@@ -21,3 +21,4 @@ toml.workspace = true
 
 [dev-dependencies]
 ocomment-core = { path = "../ocomment-core" }
+syn = { version = "3.0.3", features = ["full"] }

@@ -730,6 +730,40 @@ mod tests {
     }
 
     #[test]
+    fn the_inventory_has_exactly_the_declared_harnesses() {
+        let root = crate::root();
+        let inventory = load(&root).unwrap().inventory;
+        let source = fs::read_to_string(root.join(&inventory.harness)).unwrap();
+        let mut actual = syn::parse_file(&source)
+            .unwrap()
+            .items
+            .into_iter()
+            .filter_map(|item| {
+                let syn::Item::Fn(function) = item else {
+                    return None;
+                };
+                let kani = |name: &str| {
+                    function.attrs.iter().any(|attr| {
+                        let mut path = attr.path().segments.iter();
+                        path.next().is_some_and(|s| s.ident == "kani")
+                            && path.next().is_some_and(|s| s.ident == name)
+                            && path.next().is_none()
+                    })
+                };
+                kani("proof").then(|| (function.sig.ident.to_string(), kani("should_panic")))
+            })
+            .collect::<Vec<_>>();
+        let mut expected = inventory
+            .harnesses
+            .into_iter()
+            .map(|h| (h.name, h.kind == Kind::Counterexample))
+            .collect::<Vec<_>>();
+        actual.sort_unstable();
+        expected.sort_unstable();
+        assert_eq!(actual, expected);
+    }
+
+    #[test]
     fn the_real_inventory_loads_and_its_malformed_variants_refuse() {
         let plan = load(&crate::root()).unwrap();
         let directory = tempfile::tempdir().unwrap();
