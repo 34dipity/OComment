@@ -2,6 +2,100 @@
   "version": 1,
   "cases": [
     {
+      "id": "haskell-unicode-letter-before-comment",
+      "language": "haskell",
+      "operation": "scan",
+      "source_utf8": "é--[[",
+      "note": "A multibyte letter ends before the dashes.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 2,
+            "end": 6,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "haskell-unicode-space-before-comment",
+      "language": "haskell",
+      "operation": "scan",
+      "source_utf8": "( --[=[",
+      "note": "A nonbreaking space separates a dash run from the preceding token.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 3,
+            "end": 8,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "haskell-invalid-byte-before-comment",
+      "language": "haskell",
+      "operation": "scan",
+      "source_base64": "/y0t",
+      "note": "An invalid byte cannot turn the next two dashes into an operator.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 1,
+            "end": 3,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "cpp-backslash-breaks-raw-delimiter",
+      "language": "cpp",
+      "operation": "scan",
+      "source_utf8": "}\"\"##R\"[\\(",
+      "note": "A backslash disqualifies a C++ raw delimiter and leaves an ordinary string opener.",
+      "expect": {
+        "valid": false,
+        "comments": [],
+        "diagnostics": [
+          {
+            "code": "unterminated-string",
+            "start": 6,
+            "end": 10
+          }
+        ]
+      }
+    },
+    {
+      "id": "perl-cut-before-vertical-tab",
+      "language": "perl",
+      "operation": "scan",
+      "source_utf8": "=cut\u000b#endregion",
+      "note": "A vertical tab ends the directive name so scanning resumes at the following marker.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 5,
+            "end": 15,
+            "kind": "directive",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
       "id": "jsonc-bundled-notice",
       "language": "jsonc",
       "operation": "transform",
