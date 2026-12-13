@@ -48,6 +48,14 @@ class Sample:
 
 
 SAMPLES: dict[str, Sample] = {
+    "proof test": Sample(
+        "lean",
+        None,
+        f"{SLOT}\n-- control\n",
+        "-- RUN: lean %s",
+        "-- note about RUN",
+        KEPT_AS_LOAD_BEARING,
+    ),
     "#guard_msgs": Sample(
         "lean",
         None,

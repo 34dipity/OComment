@@ -658,6 +658,34 @@ fn html_comments_are_kept_by_both_conservative_policies() {
 }
 
 #[test]
+fn proof_protection_names_the_reason_in_context() {
+    let options = ScanOptions {
+        policy: Policy::All,
+        ..Default::default()
+    };
+    for (lang, source, name) in [
+        (
+            Language::Lean,
+            "/-- info: 2 -/\n#guard_msgs in\n#eval 2\n",
+            "#guard_msgs",
+        ),
+        (Language::Lean, "-- RUN: lean %s", "proof test"),
+    ] {
+        let input = source.as_bytes();
+        let report = scan(input, lang, options.clone());
+        assert_eq!(report.comments.len(), 1, "{source}");
+        for comment in &report.comments {
+            let raw = &input[comment.span.start..comment.span.end];
+            assert_eq!(
+                explain_comment(comment, raw, lang, &options),
+                DispositionExplanation::KeptLoadBearing { name: Some(name) },
+                "{source}"
+            );
+        }
+    }
+}
+
+#[test]
 fn a_kept_directive_names_the_matched_directive() {
     for (raw, language, name) in [
         (

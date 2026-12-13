@@ -5186,7 +5186,11 @@ let scan_proof source language options accumulator =
     if index >= Bytes.length source then ()
     else if starts source index "--" || (index = first && starts source first "#!") then begin
       let finish = line_end source index in
-      add_comment accumulator source language options Line index finish;
+      let word = Lexeme.first_word (Bytes.sub_string source (index + 2) (finish - index - 2)) in
+      let kind = match word with
+        | "RUN:" | "CHECK:" | "CHECK-NEXT:" | "CHECK-NOT:" -> LoadBearing
+        | _ -> Line in
+      add_comment accumulator source language options kind index finish;
       loop finish
     end else if starts source index "/-" then
       (match nested 1 (index + 2) with

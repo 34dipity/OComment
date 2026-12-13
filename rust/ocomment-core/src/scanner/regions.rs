@@ -47,3 +47,15 @@ pub(super) fn hash_string(bytes: &[u8], at: usize, prefix: usize, quote: u8) -> 
     close[0] = quote;
     Some(raw(bytes, at, start + hashes + 1, &close))
 }
+
+pub(super) fn token_end(bytes: &[u8], at: usize) -> usize {
+    at + bytes[at..]
+        .iter()
+        .take_while(|b| !b.is_ascii_whitespace())
+        .count()
+}
+
+pub(super) fn first_word(line: &[u8]) -> &[u8] {
+    let text = line.trim_ascii_start();
+    &text[..token_end(text, 0)]
+}

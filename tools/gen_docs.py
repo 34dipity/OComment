@@ -26,6 +26,7 @@ DEFAULT_BINARIES = (
 )
 
 PROTECTED_SAMPLES: dict[str, tuple[str, str | None, bytes]] = {
+    "proof test": ("lean", None, b"-- RUN: lean %s\n"),
     "#guard_msgs": ("lean", None, b"/-- info: 2 -/\n#guard_msgs in\n#eval 2\n"),
     "zizmor:": ("yaml", None, b"# zizmor: ignore[artipacked]\n"),
     "{-@": ("haskell", None, b"{-@ measure size @-}\n"),

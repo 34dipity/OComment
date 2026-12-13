@@ -21,6 +21,7 @@ protected = [
 ]
 
 load_bearing = [
+  "proof test",
   "#guard_msgs",
   "{-@",
   "JML",
@@ -57,7 +58,7 @@ zig = []
 php = []
 perl = []
 haskell = ["{-@", "{-#", "GHC line marker", "cabal:", "project:", "stack"]
-lean = ["#guard_msgs"]
+lean = ["proof test", "#guard_msgs"]
 python = []
 toml = []
 yaml = []

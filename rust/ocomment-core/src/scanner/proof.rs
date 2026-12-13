@@ -1,6 +1,6 @@
 use super::{
     CommentKind, Scanner, byte_order_mark_width, line_end,
-    regions::{Unclosed, block, hash_string, lean_identifier},
+    regions::{Unclosed, block, first_word, hash_string, lean_identifier},
     starts,
 };
 
@@ -39,7 +39,12 @@ impl Scanner<'_> {
                 i = end;
             } else if starts(bytes, i, b"--") {
                 let end = line_end(bytes, i);
-                self.add_comment(i, end, CommentKind::Line);
+                let kind = if line_instruction(&bytes[i + 2..end]).is_some() {
+                    CommentKind::LoadBearing
+                } else {
+                    CommentKind::Line
+                };
+                self.add_comment(i, end, kind);
                 i = end;
             } else {
                 i += 1;
@@ -69,5 +74,21 @@ fn lean_guard_follows(mut after: &[u8]) -> bool {
         } else {
             return false;
         }
+    }
+}
+
+fn line_instruction(tail: &[u8]) -> Option<&'static str> {
+    matches!(
+        first_word(tail),
+        b"RUN:" | b"CHECK:" | b"CHECK-NEXT:" | b"CHECK-NOT:"
+    )
+    .then_some("proof test")
+}
+
+pub(super) fn protected_name(raw: &[u8]) -> Option<&'static str> {
+    if raw.starts_with(b"/--") {
+        Some("#guard_msgs")
+    } else {
+        line_instruction(raw.strip_prefix(b"--")?)
     }
 }

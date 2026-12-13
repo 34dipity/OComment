@@ -157,6 +157,34 @@
         "diagnostics": [],
         "output_utf8": "jobs:\n  build:\n    steps:\n      - run: | # zizmor: ignore[artipacked]\n          echo \"# input\"\n          # shell body\n        shell: bash \n"
       }
+    },
+    {
+      "id": "lean-directive-does-not-cross-lines",
+      "language": "lean",
+      "operation": "scan",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "--\nRUN: x\n-- CHECK: result\n",
+      "note": "A blank comment cannot borrow a marker from the following source line.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 2,
+            "kind": "line",
+            "action": "remove"
+          },
+          {
+            "start": 10,
+            "end": 26,
+            "kind": "load-bearing",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": []
+      }
     }
   ]
 }

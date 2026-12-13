@@ -5831,8 +5831,10 @@ fn directive_name_of(raw: &[u8], language: Language) -> Option<&'static str> {
     if let Some(name) = specification_name(raw, language) {
         return Some(name);
     }
-    if language == Language::Lean && raw.starts_with(b"/--") {
-        return Some("#guard_msgs");
+    if matches!(language, proof_languages!())
+        && let Some(name) = proof::protected_name(raw)
+    {
+        return Some(name);
     }
     if language == Language::Haskell
         && let Some(name) = haskell::directive(raw)

@@ -32,6 +32,14 @@ let rec advance source test i =
   if i < Bytes.length source && test (Bytes.get source i) then advance source test (i + 1)
   else i
 
+let first_word text =
+  let rec after i =
+    if i = String.length text || not (ascii_whitespace text.[i]) then i else after (i + 1) in
+  let rec finish i =
+    if i = String.length text || ascii_whitespace text.[i] then i else finish (i + 1) in
+  let i = after 0 in
+  String.sub text i (finish i - i)
+
 let rec seek source token pos =
   if pos + String.length token > Bytes.length source then None
   else if starts source pos token then Some pos
