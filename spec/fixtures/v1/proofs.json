@@ -45,6 +45,50 @@
         ],
         "diagnostics": []
       }
+    },
+    {
+      "id": "lean-nested-block",
+      "language": "lean",
+      "operation": "scan",
+      "note": "Nested Lean comments close only after the outer delimiter.",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "def x := 1 /- outer /- inner -/ -- note -/\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 11,
+            "end": 42,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "lean-incomplete-block",
+      "language": "lean",
+      "operation": "transform",
+      "options": {
+        "layout": "compact"
+      },
+      "source_utf8": "def x := 1 /- bad /- nested -/ -- pause",
+      "note": "An unclosed region prevents speculative edits.",
+      "expect": {
+        "valid": false,
+        "comments": [],
+        "diagnostics": [
+          {
+            "code": "unterminated-comment",
+            "start": 11,
+            "end": 39
+          }
+        ],
+        "output_utf8": "def x := 1 /- bad /- nested -/ -- pause"
+      }
     }
   ]
 }

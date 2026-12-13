@@ -102,6 +102,8 @@ pub const TOKENS: &[&[u8]] = &[
     b"=cut\n",
     b"s///",
     b"tr///",
+    b"/-",
+    b"-/",
     b"#eval ",
     b"def name := ",
 ];

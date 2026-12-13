@@ -377,9 +377,9 @@ let unicode_trim text =
   String.sub text start (back start start - start)
 
 let comment_openers =
-  ["<!--"; "///"; "//!"; "//"; "/**"; "/*"; "(**"; "(*"; "{-"; ";;"; ";"; "--"; "%"; "#"]
+  ["<!--"; "///"; "//!"; "//"; "/**"; "/*"; "(**"; "(*"; "{-"; "/-"; ";;"; ";"; "--"; "%"; "#"]
 
-let comment_closers = ["-->"; "*/"; "*)"; "-}"]
+let comment_closers = ["-->"; "*/"; "*)"; "-}"; "-/"]
 
 let trim_markers raw =
   let start = match List.find_opt (fun marker -> String.starts_with ~prefix:marker raw) comment_openers with
@@ -5160,13 +5160,23 @@ let scan_perl source language options accumulator =
 
 let scan_proof source language options accumulator =
   let first = byte_order_mark_width source in
+  let rec nested level i =
+    if i >= Bytes.length source then None
+    else if starts source i "-/" then
+      if level = 1 then Some (i + 2) else nested (level - 1) (i + 2)
+    else if starts source i "/-" then nested (level + 1) (i + 2)
+    else nested level (i + 1) in
   let rec loop index =
     if index >= Bytes.length source then ()
     else if starts source index "--" || (index = first && starts source first "#!") then begin
       let finish = line_end source index in
       add_comment accumulator source language options Line index finish;
       loop finish
-    end else if Bytes.get source index = '"' then
+    end else if starts source index "/-" then
+      (match nested 1 (index + 2) with
+       | None -> add_error accumulator "unterminated-comment" "unterminated block comment" index (Bytes.length source)
+       | Some last -> add_comment accumulator source language options Block index last; loop last)
+    else if Bytes.get source index = '"' then
       loop (quoted_or_error source accumulator index true "quoted literal")
     else loop (index + 1)
   in loop first
