@@ -970,6 +970,45 @@
         "diagnostics": [],
         "output_utf8": "\\begin{code}\nx = {- keep -} 1\n"
       }
+    },
+    {
+      "id": "haskell-block-comment-body",
+      "language": "haskell",
+      "operation": "transform",
+      "options": {
+        "allow": {
+          "tags": [
+            "NOTE"
+          ]
+        }
+      },
+      "source_utf8": "{- NOTE: keep -}\n-- NOTE: keep\n{- region -}\nf = 1\n",
+      "note": "A block opener and closer must leave the same tag or directive as a line marker.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 16,
+            "kind": "block",
+            "action": "keep"
+          },
+          {
+            "start": 17,
+            "end": 30,
+            "kind": "line",
+            "action": "keep"
+          },
+          {
+            "start": 31,
+            "end": 43,
+            "kind": "directive",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "{- NOTE: keep -}\n-- NOTE: keep\n{- region -}\nf = 1\n"
+      }
     }
   ]
 }

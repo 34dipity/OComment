@@ -486,9 +486,9 @@ let unicode_trim text =
    Lisp's, SQL's and Lua's openers were added to the other list when that was found and not to this one.
    One definition is the only arrangement in which they cannot part again. *)
 let comment_openers =
-  ["<!--"; "///"; "//!"; "//"; "/**"; "/*"; "(**"; "(*"; ";;"; ";"; "--"; "%"; "#"]
+  ["<!--"; "///"; "//!"; "//"; "/**"; "/*"; "(**"; "(*"; "{-"; ";;"; ";"; "--"; "%"; "#"]
 
-let comment_closers = ["-->"; "*/"; "*)"]
+let comment_closers = ["-->"; "*/"; "*)"; "-}"]
 
 let trim_markers raw =
   let start = match List.find_opt (fun marker -> String.starts_with ~prefix:marker raw) comment_openers with

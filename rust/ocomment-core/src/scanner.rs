@@ -6943,11 +6943,12 @@ pub(crate) fn strip_comment_markers(raw: &[u8]) -> &[u8] {
 /// Every spelling any of the thirty reach for, in one list rather than per language: a rule about what a comment *says* has to be asked the same question in every language, and one written against a per-language list worked in some and not others — a `keep_regex` matching `^#\s*NOTE` protects a Python comment and silently fails on the identical rule in Lua,
 /// where the token opens `--`.
 pub(crate) const BUILTIN_OPENERS: &[&[u8]] = &[
-    b"<!--", b"///", b"//!", b"//", b"/**", b"/*", b"(**", b"(*", b";;", b";", b"--", b"%", b"#",
+    b"<!--", b"///", b"//!", b"//", b"/**", b"/*", b"(**", b"(*", b"{-", b";;", b";", b"--", b"%",
+    b"#",
 ];
 
 /// The delimiters the built-in languages close one with.
-pub(crate) const BUILTIN_CLOSERS: &[&[u8]] = &[b"-->", b"*/", b"*)"];
+pub(crate) const BUILTIN_CLOSERS: &[&[u8]] = &[b"-->", b"*/", b"*)", b"-}"];
 
 /// Where a comment's delimiters end and begin again: the byte after the opening marker, and the byte the closing marker starts at.
 ///
