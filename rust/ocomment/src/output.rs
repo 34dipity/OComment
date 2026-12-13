@@ -2710,34 +2710,21 @@ fn display_path(path: &Path, hyperlinks: bool) -> String {
     format!("\x1b]8;;file://{target}\x1b\\{display}\x1b]8;;\x1b\\")
 }
 
-/// The path half of a `file://` URL, with every byte a URL may not carry spelled as the `%XX` a reader of the URL puts back.
-///
-/// The unreserved set of RFC 3986 is kept as it stands, and so is the `/` that separates one path segment from the next; everything else — the space and the `#` that used to be special-cased here, the `%` that makes an encoding an encoding, and every control byte — is encoded.
-/// A path is bytes rather than characters, so the encoding is done over the UTF-8 the name is spelled in: a `%XX` pair is defined as a byte, and half an encoded character is not a character a terminal can put back together.
+/// RFC 3986 unreserved bytes and the separator between path segments.
+const PATH_ESCAPES: &percent_encoding::AsciiSet = &percent_encoding::NON_ALPHANUMERIC
+    .remove(b'-')
+    .remove(b'.')
+    .remove(b'_')
+    .remove(b'~')
+    .remove(b'/');
+
 fn percent_encode(path: impl AsRef<[u8]>) -> String {
-    let path = path.as_ref();
-    let mut encoded = String::with_capacity(path.len());
-    for byte in path.iter().copied() {
-        if byte.is_ascii_alphanumeric() || matches!(byte, b'-' | b'.' | b'_' | b'~' | b'/') {
-            encoded.push(char::from(byte));
-        } else {
-            push_percent_encoded(&mut encoded, byte);
-        }
-    }
-    encoded
+    percent_encoding::percent_encode(path.as_ref(), PATH_ESCAPES).to_string()
 }
 
 fn push_percent_encoded(output: &mut String, byte: u8) {
-    output.push('%');
-    output.push(HEX[usize::from(byte >> 4)]);
-    output.push(HEX[usize::from(byte & 0xf)]);
+    output.push_str(percent_encoding::percent_encode_byte(byte));
 }
-
-/// The digits a percent-encoded byte is spelled with.
-/// RFC 3986 asks for the upper-case ones.
-const HEX: [char; 16] = [
-    '0', '1', '2', '3', '4', '5', '6', '7', '8', '9', 'A', 'B', 'C', 'D', 'E', 'F',
-];
 
 fn render_json(
     output: &mut impl Write,
@@ -3028,15 +3015,8 @@ fn sarif_uri(path: &Path) -> String {
     if path == Path::new(STDIN_PATH) {
         return STDIN_PATH.to_owned();
     }
-    let mut encoded = String::new();
-    for byte in report_path_bytes(path) {
-        if byte.is_ascii_alphanumeric() || matches!(byte, b'-' | b'.' | b'_' | b'~' | b'/' | b':') {
-            encoded.push(char::from(byte));
-        } else {
-            push_percent_encoded(&mut encoded, byte);
-        }
-    }
-    encoded
+    const SARIF_ESCAPES: &percent_encoding::AsciiSet = &PATH_ESCAPES.remove(b':');
+    percent_encoding::percent_encode(&report_path_bytes(path), SARIF_ESCAPES).to_string()
 }
 
 /// Encode a GitHub workflow-command `file=` property from path bytes.

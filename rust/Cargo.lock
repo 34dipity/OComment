@@ -898,6 +898,7 @@ dependencies = [
  "ignore",
  "ocomment-core",
  "ocomment-plugin-sdk",
+ "percent-encoding",
  "rayon",
  "ref-cast",
  "regex",
