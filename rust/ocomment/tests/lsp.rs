@@ -1,6 +1,8 @@
 //! The LSP server, exercised over its own stdio protocol.
 
 mod common;
+#[path = "common/language_inputs.rs"]
+mod language_inputs;
 
 use serde_json::{Value, json};
 use std::{
@@ -758,6 +760,39 @@ fn editor_language_ids_name_languages_the_path_alone_would_not() {
     assert_eq!(diagnostics[0]["code"], "removable-comment");
     assert_eq!(diagnostics[0]["range"]["start"]["character"], 11);
 
+    client.stop();
+}
+
+#[test]
+fn editors_find_only_the_intended_comment_for_every_language() {
+    let workspace = tempfile::tempdir().unwrap();
+    let mut client = LspClient::start(workspace.path());
+    client.initialize(workspace.path(), &["utf-8"]);
+    for &(file, id, text, marker) in language_inputs::EXAMPLES {
+        let uri = Url::from_file_path(workspace.path().join(file)).unwrap();
+        client.send(json!({
+            "jsonrpc": "2.0", "method": "textDocument/didOpen",
+            "params": { "textDocument": {
+                "uri": uri, "languageId": id, "version": 1, "text": text
+            }}
+        }));
+        let pushed = client.notification("textDocument/publishDiagnostics");
+        assert_eq!(pushed["params"]["uri"], uri.as_str());
+        let diagnostics = pushed["params"]["diagnostics"].as_array().unwrap();
+        assert_eq!(diagnostics.len(), 1, "{file}: {pushed}");
+        let before = text.split_once(marker).unwrap().0;
+        let line = before.matches('\n').count();
+        let column = before.rsplit('\n').next().unwrap().len();
+        assert_eq!(diagnostics[0]["code"], "removable-comment", "{file}");
+        assert_eq!(
+            diagnostics[0]["range"],
+            json!({
+                "start": {"line": line, "character": column},
+                "end": {"line": line, "character": column + marker.len()}
+            }),
+            "{file}"
+        );
+    }
     client.stop();
 }
 
