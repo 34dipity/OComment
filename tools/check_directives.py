@@ -48,6 +48,14 @@ class Sample:
 
 
 SAMPLES: dict[str, Sample] = {
+    "zizmor:": Sample(
+        "yaml",
+        None,
+        f"{SLOT}\n# control\n",
+        "# zizmor: ignore[artipacked]",
+        "# note about zizmor: ignore[artipacked]",
+        KEPT_AS_DIRECTIVE,
+    ),
     "{-@": Sample(
         "haskell",
         None,

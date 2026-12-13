@@ -1,6 +1,7 @@
 version = 1
 
 protected = [
+  "zizmor:",
   "shebang", "encoding",
   "sourceMappingURL", "sourceURL",
   "lint-and-formatter", "type-checker",
@@ -85,7 +86,7 @@ scala = ["format:"]
 shell = ["hadolint"]
 swift = ["swiftlint:", "swiftformat:", "swift-format-ignore"]
 toml = [":schema", "taplo:"]
-yaml = [
+yaml = ["zizmor:",
   "yaml-language-server:",
   "yamllint",
   "renovate:",

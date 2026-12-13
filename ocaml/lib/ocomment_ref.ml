@@ -561,6 +561,10 @@ let is_directive language text raw =
       List.exists (fun prefix -> String.starts_with ~prefix compact)
         ["luacheck:"; "selene:"; "stylua:"; "luacov:"]
   | Yaml -> opens_with_keyword text "@schema" ||
+      (String.starts_with ~prefix:"zizmor:" text &&
+       let rest = String.sub text 7 (String.length text - 7) |> unicode_trim in
+       String.starts_with ~prefix:"ignore[" rest &&
+       Option.fold ~none:false ~some:((<) 7) (String.index_opt rest ']')) ||
       List.exists (opens_with_keyword compact) ["yamllint"; "nosec"; "kics-scan"] ||
       List.exists (fun prefix -> String.starts_with ~prefix compact)
         ["yaml-language-server:"; "renovate:"; "checkov:skip"; "trivy:ignore"]

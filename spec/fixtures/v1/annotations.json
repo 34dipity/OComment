@@ -128,6 +128,35 @@
         ],
         "diagnostics": []
       }
+    },
+    {
+      "id": "yaml-ci-run-block",
+      "language": "yaml",
+      "operation": "transform",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "jobs:\n  build:\n    steps:\n      - run: | # zizmor: ignore[artipacked]\n          echo \"# input\"\n          # shell body\n        shell: bash # note\n",
+      "note": "Literal workflow steps are data for YAML and retain embedded shell comments.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 41,
+            "end": 69,
+            "kind": "directive",
+            "action": "keep"
+          },
+          {
+            "start": 138,
+            "end": 144,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "jobs:\n  build:\n    steps:\n      - run: | # zizmor: ignore[artipacked]\n          echo \"# input\"\n          # shell body\n        shell: bash \n"
+      }
     }
   ]
 }

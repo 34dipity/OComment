@@ -6490,6 +6490,12 @@ fn directive_name(text: &str, language: Language, raw: &[u8]) -> Option<&'static
                 .find(|prefix| compact.starts_with(prefix))
         }
         Language::Yaml => {
+            if let Some(rest) = text.strip_prefix("zizmor:")
+                && let Some(audits) = rest.trim_start().strip_prefix("ignore[")
+                && audits.find(']').is_some_and(|end| end > 0)
+            {
+                return Some("zizmor:");
+            }
             if opens_with_keyword(text, "@schema") {
                 return Some("@schema");
             }
