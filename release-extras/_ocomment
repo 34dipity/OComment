@@ -105,7 +105,8 @@ gn\:"GN build descriptions"
 starlark\:"Bazel, Buck, and Tilt build definitions"
 just\:"Just recipes and expressions"
 gitconfig\:"Git configuration and submodule files"
-opam\:"opam packages with triple-quoted fields and nested comments"))' \
+opam\:"opam packages with triple-quoted fields and nested comments"
+dotenv\:"Environment files with quoted values"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -305,7 +306,8 @@ gn\:"GN build descriptions"
 starlark\:"Bazel, Buck, and Tilt build definitions"
 just\:"Just recipes and expressions"
 gitconfig\:"Git configuration and submodule files"
-opam\:"opam packages with triple-quoted fields and nested comments"))' \
+opam\:"opam packages with triple-quoted fields and nested comments"
+dotenv\:"Environment files with quoted values"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -498,7 +500,8 @@ gn\:"GN build descriptions"
 starlark\:"Bazel, Buck, and Tilt build definitions"
 just\:"Just recipes and expressions"
 gitconfig\:"Git configuration and submodule files"
-opam\:"opam packages with triple-quoted fields and nested comments"))' \
+opam\:"opam packages with triple-quoted fields and nested comments"
+dotenv\:"Environment files with quoted values"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -695,7 +698,8 @@ gn\:"GN build descriptions"
 starlark\:"Bazel, Buck, and Tilt build definitions"
 just\:"Just recipes and expressions"
 gitconfig\:"Git configuration and submodule files"
-opam\:"opam packages with triple-quoted fields and nested comments"))' \
+opam\:"opam packages with triple-quoted fields and nested comments"
+dotenv\:"Environment files with quoted values"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -888,7 +892,8 @@ gn\:"GN build descriptions"
 starlark\:"Bazel, Buck, and Tilt build definitions"
 just\:"Just recipes and expressions"
 gitconfig\:"Git configuration and submodule files"
-opam\:"opam packages with triple-quoted fields and nested comments"))' \
+opam\:"opam packages with triple-quoted fields and nested comments"
+dotenv\:"Environment files with quoted values"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -1080,7 +1085,8 @@ gn\:"GN build descriptions"
 starlark\:"Bazel, Buck, and Tilt build definitions"
 just\:"Just recipes and expressions"
 gitconfig\:"Git configuration and submodule files"
-opam\:"opam packages with triple-quoted fields and nested comments"))' \
+opam\:"opam packages with triple-quoted fields and nested comments"
+dotenv\:"Environment files with quoted values"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -1269,7 +1275,8 @@ gn\:"GN build descriptions"
 starlark\:"Bazel, Buck, and Tilt build definitions"
 just\:"Just recipes and expressions"
 gitconfig\:"Git configuration and submodule files"
-opam\:"opam packages with triple-quoted fields and nested comments"))' \
+opam\:"opam packages with triple-quoted fields and nested comments"
+dotenv\:"Environment files with quoted values"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -1458,7 +1465,8 @@ gn\:"GN build descriptions"
 starlark\:"Bazel, Buck, and Tilt build definitions"
 just\:"Just recipes and expressions"
 gitconfig\:"Git configuration and submodule files"
-opam\:"opam packages with triple-quoted fields and nested comments"))' \
+opam\:"opam packages with triple-quoted fields and nested comments"
+dotenv\:"Environment files with quoted values"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -1652,7 +1660,8 @@ gn\:"GN build descriptions"
 starlark\:"Bazel, Buck, and Tilt build definitions"
 just\:"Just recipes and expressions"
 gitconfig\:"Git configuration and submodule files"
-opam\:"opam packages with triple-quoted fields and nested comments"))' \
+opam\:"opam packages with triple-quoted fields and nested comments"
+dotenv\:"Environment files with quoted values"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -1842,7 +1851,8 @@ gn\:"GN build descriptions"
 starlark\:"Bazel, Buck, and Tilt build definitions"
 just\:"Just recipes and expressions"
 gitconfig\:"Git configuration and submodule files"
-opam\:"opam packages with triple-quoted fields and nested comments"))' \
+opam\:"opam packages with triple-quoted fields and nested comments"
+dotenv\:"Environment files with quoted values"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -2031,7 +2041,8 @@ gn\:"GN build descriptions"
 starlark\:"Bazel, Buck, and Tilt build definitions"
 just\:"Just recipes and expressions"
 gitconfig\:"Git configuration and submodule files"
-opam\:"opam packages with triple-quoted fields and nested comments"))' \
+opam\:"opam packages with triple-quoted fields and nested comments"
+dotenv\:"Environment files with quoted values"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -2220,7 +2231,8 @@ gn\:"GN build descriptions"
 starlark\:"Bazel, Buck, and Tilt build definitions"
 just\:"Just recipes and expressions"
 gitconfig\:"Git configuration and submodule files"
-opam\:"opam packages with triple-quoted fields and nested comments"))' \
+opam\:"opam packages with triple-quoted fields and nested comments"
+dotenv\:"Environment files with quoted values"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -2420,7 +2432,8 @@ gn\:"GN build descriptions"
 starlark\:"Bazel, Buck, and Tilt build definitions"
 just\:"Just recipes and expressions"
 gitconfig\:"Git configuration and submodule files"
-opam\:"opam packages with triple-quoted fields and nested comments"))' \
+opam\:"opam packages with triple-quoted fields and nested comments"
+dotenv\:"Environment files with quoted values"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -2610,7 +2623,8 @@ gn\:"GN build descriptions"
 starlark\:"Bazel, Buck, and Tilt build definitions"
 just\:"Just recipes and expressions"
 gitconfig\:"Git configuration and submodule files"
-opam\:"opam packages with triple-quoted fields and nested comments"))' \
+opam\:"opam packages with triple-quoted fields and nested comments"
+dotenv\:"Environment files with quoted values"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -2800,7 +2814,8 @@ gn\:"GN build descriptions"
 starlark\:"Bazel, Buck, and Tilt build definitions"
 just\:"Just recipes and expressions"
 gitconfig\:"Git configuration and submodule files"
-opam\:"opam packages with triple-quoted fields and nested comments"))' \
+opam\:"opam packages with triple-quoted fields and nested comments"
+dotenv\:"Environment files with quoted values"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -2989,7 +3004,8 @@ gn\:"GN build descriptions"
 starlark\:"Bazel, Buck, and Tilt build definitions"
 just\:"Just recipes and expressions"
 gitconfig\:"Git configuration and submodule files"
-opam\:"opam packages with triple-quoted fields and nested comments"))' \
+opam\:"opam packages with triple-quoted fields and nested comments"
+dotenv\:"Environment files with quoted values"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -3179,7 +3195,8 @@ gn\:"GN build descriptions"
 starlark\:"Bazel, Buck, and Tilt build definitions"
 just\:"Just recipes and expressions"
 gitconfig\:"Git configuration and submodule files"
-opam\:"opam packages with triple-quoted fields and nested comments"))' \
+opam\:"opam packages with triple-quoted fields and nested comments"
+dotenv\:"Environment files with quoted values"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -3369,7 +3386,8 @@ gn\:"GN build descriptions"
 starlark\:"Bazel, Buck, and Tilt build definitions"
 just\:"Just recipes and expressions"
 gitconfig\:"Git configuration and submodule files"
-opam\:"opam packages with triple-quoted fields and nested comments"))' \
+opam\:"opam packages with triple-quoted fields and nested comments"
+dotenv\:"Environment files with quoted values"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -3607,7 +3625,8 @@ gn\:"GN build descriptions"
 starlark\:"Bazel, Buck, and Tilt build definitions"
 just\:"Just recipes and expressions"
 gitconfig\:"Git configuration and submodule files"
-opam\:"opam packages with triple-quoted fields and nested comments"))' \
+opam\:"opam packages with triple-quoted fields and nested comments"
+dotenv\:"Environment files with quoted values"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -3798,7 +3817,8 @@ gn\:"GN build descriptions"
 starlark\:"Bazel, Buck, and Tilt build definitions"
 just\:"Just recipes and expressions"
 gitconfig\:"Git configuration and submodule files"
-opam\:"opam packages with triple-quoted fields and nested comments"))' \
+opam\:"opam packages with triple-quoted fields and nested comments"
+dotenv\:"Environment files with quoted values"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -3991,7 +4011,8 @@ gn\:"GN build descriptions"
 starlark\:"Bazel, Buck, and Tilt build definitions"
 just\:"Just recipes and expressions"
 gitconfig\:"Git configuration and submodule files"
-opam\:"opam packages with triple-quoted fields and nested comments"))' \
+opam\:"opam packages with triple-quoted fields and nested comments"
+dotenv\:"Environment files with quoted values"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -4184,7 +4205,8 @@ gn\:"GN build descriptions"
 starlark\:"Bazel, Buck, and Tilt build definitions"
 just\:"Just recipes and expressions"
 gitconfig\:"Git configuration and submodule files"
-opam\:"opam packages with triple-quoted fields and nested comments"))' \
+opam\:"opam packages with triple-quoted fields and nested comments"
+dotenv\:"Environment files with quoted values"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -4377,7 +4399,8 @@ gn\:"GN build descriptions"
 starlark\:"Bazel, Buck, and Tilt build definitions"
 just\:"Just recipes and expressions"
 gitconfig\:"Git configuration and submodule files"
-opam\:"opam packages with triple-quoted fields and nested comments"))' \
+opam\:"opam packages with triple-quoted fields and nested comments"
+dotenv\:"Environment files with quoted values"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -4567,7 +4590,8 @@ gn\:"GN build descriptions"
 starlark\:"Bazel, Buck, and Tilt build definitions"
 just\:"Just recipes and expressions"
 gitconfig\:"Git configuration and submodule files"
-opam\:"opam packages with triple-quoted fields and nested comments"))' \
+opam\:"opam packages with triple-quoted fields and nested comments"
+dotenv\:"Environment files with quoted values"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -4756,7 +4780,8 @@ gn\:"GN build descriptions"
 starlark\:"Bazel, Buck, and Tilt build definitions"
 just\:"Just recipes and expressions"
 gitconfig\:"Git configuration and submodule files"
-opam\:"opam packages with triple-quoted fields and nested comments"))' \
+opam\:"opam packages with triple-quoted fields and nested comments"
+dotenv\:"Environment files with quoted values"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -4945,7 +4970,8 @@ gn\:"GN build descriptions"
 starlark\:"Bazel, Buck, and Tilt build definitions"
 just\:"Just recipes and expressions"
 gitconfig\:"Git configuration and submodule files"
-opam\:"opam packages with triple-quoted fields and nested comments"))' \
+opam\:"opam packages with triple-quoted fields and nested comments"
+dotenv\:"Environment files with quoted values"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"

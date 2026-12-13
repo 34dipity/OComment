@@ -509,6 +509,7 @@
         "just",
         "gitconfig",
         "opam",
+        "dotenv",
         "unknown"
       ]
     },

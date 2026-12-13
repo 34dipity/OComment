@@ -286,7 +286,8 @@
         "starlark",
         "just",
         "gitconfig",
-        "opam"
+        "opam",
+        "dotenv"
       ]
     },
     "kind": {

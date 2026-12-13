@@ -216,6 +216,8 @@ pub enum Language {
     Gitconfig,
     /// opam packages with quoted fields and nested block comments.
     Opam,
+    /// Environment files with quoted values.
+    Dotenv,
     /// No built-in scanner, and the default.
     ///
     /// Scanning it yields no comments and one `unknown-language` error diagnostic.
@@ -244,6 +246,7 @@ impl Language {
                 | Self::Makefile
                 | Self::Just
                 | Self::Gitconfig
+                | Self::Dotenv
         )
     }
 
@@ -370,12 +373,13 @@ impl Language {
             | Self::Just
             | Self::Gitconfig
             | Self::Opam
+            | Self::Dotenv
             | Self::Unknown => &[Dialect::Standard],
         }
     }
 
     /// Every CLI-visible language; `Unknown` is deliberately excluded.
-    pub const ALL: [Self; 83] = [
+    pub const ALL: [Self; 84] = [
         Self::Rust,
         Self::Ocaml,
         Self::C,
@@ -459,6 +463,7 @@ impl Language {
         Self::Just,
         Self::Gitconfig,
         Self::Opam,
+        Self::Dotenv,
     ];
 
     /// The canonical name, identical to the serde representation.
@@ -547,6 +552,7 @@ impl Language {
             Self::Just => "just",
             Self::Gitconfig => "gitconfig",
             Self::Opam => "opam",
+            Self::Dotenv => "dotenv",
             Self::Unknown => "unknown",
         }
     }
@@ -625,6 +631,7 @@ impl Language {
             Self::Starlark => &["bazel", "buck", "tilt"],
             Self::Just => &["justfile"],
             Self::Gitconfig => &["gitmodules"],
+            Self::Dotenv => &["env"],
             Self::Cpp => &["c++", "cxx"],
             Self::Go => &["golang"],
             Self::JavaScript => &["js", "jsx", "ecmascript"],

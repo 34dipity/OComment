@@ -643,3 +643,10 @@ extensions = ["opam", "opam.locked"]
 dialects = ["standard"]
 reserved_names = ["opam", "opam.locked"]
 notes = "Quoted strings and triple-quoted descriptions can contain hashes and comment delimiters."
+
+[[languages]]
+name = "dotenv"
+editor_ids = ["dotenv", "env"]
+extensions = ["env"]
+dialects = ["standard"]
+reserved_names = [".env"]

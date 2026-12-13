@@ -198,6 +198,7 @@ Policy:
           - just:          Just recipes and expressions
           - gitconfig:     Git configuration and submodule files
           - opam:          opam packages with triple-quoted fields and nested comments
+          - dotenv:        Environment files with quoted values
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -525,6 +526,7 @@ Policy:
           - just:          Just recipes and expressions
           - gitconfig:     Git configuration and submodule files
           - opam:          opam packages with triple-quoted fields and nested comments
+          - dotenv:        Environment files with quoted values
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -839,6 +841,7 @@ Policy:
           - just:          Just recipes and expressions
           - gitconfig:     Git configuration and submodule files
           - opam:          opam packages with triple-quoted fields and nested comments
+          - dotenv:        Environment files with quoted values
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -1140,6 +1143,7 @@ Policy:
           - just:          Just recipes and expressions
           - gitconfig:     Git configuration and submodule files
           - opam:          opam packages with triple-quoted fields and nested comments
+          - dotenv:        Environment files with quoted values
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -1441,6 +1445,7 @@ Policy:
           - just:          Just recipes and expressions
           - gitconfig:     Git configuration and submodule files
           - opam:          opam packages with triple-quoted fields and nested comments
+          - dotenv:        Environment files with quoted values
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -1729,6 +1734,7 @@ Policy:
           - just:          Just recipes and expressions
           - gitconfig:     Git configuration and submodule files
           - opam:          opam packages with triple-quoted fields and nested comments
+          - dotenv:        Environment files with quoted values
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -2017,6 +2023,7 @@ Policy:
           - just:          Just recipes and expressions
           - gitconfig:     Git configuration and submodule files
           - opam:          opam packages with triple-quoted fields and nested comments
+          - dotenv:        Environment files with quoted values
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -2328,6 +2335,7 @@ Policy:
           - just:          Just recipes and expressions
           - gitconfig:     Git configuration and submodule files
           - opam:          opam packages with triple-quoted fields and nested comments
+          - dotenv:        Environment files with quoted values
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -2623,6 +2631,7 @@ Policy:
           - just:          Just recipes and expressions
           - gitconfig:     Git configuration and submodule files
           - opam:          opam packages with triple-quoted fields and nested comments
+          - dotenv:        Environment files with quoted values
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -2911,6 +2920,7 @@ Policy:
           - just:          Just recipes and expressions
           - gitconfig:     Git configuration and submodule files
           - opam:          opam packages with triple-quoted fields and nested comments
+          - dotenv:        Environment files with quoted values
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -3199,6 +3209,7 @@ Policy:
           - just:          Just recipes and expressions
           - gitconfig:     Git configuration and submodule files
           - opam:          opam packages with triple-quoted fields and nested comments
+          - dotenv:        Environment files with quoted values
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -3496,6 +3507,7 @@ Policy:
           - just:          Just recipes and expressions
           - gitconfig:     Git configuration and submodule files
           - opam:          opam packages with triple-quoted fields and nested comments
+          - dotenv:        Environment files with quoted values
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -3797,6 +3809,7 @@ Policy:
           - just:          Just recipes and expressions
           - gitconfig:     Git configuration and submodule files
           - opam:          opam packages with triple-quoted fields and nested comments
+          - dotenv:        Environment files with quoted values
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -4089,6 +4102,7 @@ Policy:
           - just:          Just recipes and expressions
           - gitconfig:     Git configuration and submodule files
           - opam:          opam packages with triple-quoted fields and nested comments
+          - dotenv:        Environment files with quoted values
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -4377,6 +4391,7 @@ Policy:
           - just:          Just recipes and expressions
           - gitconfig:     Git configuration and submodule files
           - opam:          opam packages with triple-quoted fields and nested comments
+          - dotenv:        Environment files with quoted values
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -4669,6 +4684,7 @@ Policy:
           - just:          Just recipes and expressions
           - gitconfig:     Git configuration and submodule files
           - opam:          opam packages with triple-quoted fields and nested comments
+          - dotenv:        Environment files with quoted values
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -4961,6 +4977,7 @@ Policy:
           - just:          Just recipes and expressions
           - gitconfig:     Git configuration and submodule files
           - opam:          opam packages with triple-quoted fields and nested comments
+          - dotenv:        Environment files with quoted values
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -5253,6 +5270,7 @@ Policy:
           - just:          Just recipes and expressions
           - gitconfig:     Git configuration and submodule files
           - opam:          opam packages with triple-quoted fields and nested comments
+          - dotenv:        Environment files with quoted values
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -5547,6 +5565,7 @@ Policy:
           - just:          Just recipes and expressions
           - gitconfig:     Git configuration and submodule files
           - opam:          opam packages with triple-quoted fields and nested comments
+          - dotenv:        Environment files with quoted values
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -5848,6 +5867,7 @@ Policy:
           - just:          Just recipes and expressions
           - gitconfig:     Git configuration and submodule files
           - opam:          opam packages with triple-quoted fields and nested comments
+          - dotenv:        Environment files with quoted values
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -6149,6 +6169,7 @@ Policy:
           - just:          Just recipes and expressions
           - gitconfig:     Git configuration and submodule files
           - opam:          opam packages with triple-quoted fields and nested comments
+          - dotenv:        Environment files with quoted values
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -6453,6 +6474,7 @@ Policy:
           - just:          Just recipes and expressions
           - gitconfig:     Git configuration and submodule files
           - opam:          opam packages with triple-quoted fields and nested comments
+          - dotenv:        Environment files with quoted values
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -6748,6 +6770,7 @@ Policy:
           - just:          Just recipes and expressions
           - gitconfig:     Git configuration and submodule files
           - opam:          opam packages with triple-quoted fields and nested comments
+          - dotenv:        Environment files with quoted values
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -7036,6 +7059,7 @@ Policy:
           - just:          Just recipes and expressions
           - gitconfig:     Git configuration and submodule files
           - opam:          opam packages with triple-quoted fields and nested comments
+          - dotenv:        Environment files with quoted values
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -7324,6 +7348,7 @@ Policy:
           - just:          Just recipes and expressions
           - gitconfig:     Git configuration and submodule files
           - opam:          opam packages with triple-quoted fields and nested comments
+          - dotenv:        Environment files with quoted values
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -7612,6 +7637,7 @@ Policy:
           - just:          Just recipes and expressions
           - gitconfig:     Git configuration and submodule files
           - opam:          opam packages with triple-quoted fields and nested comments
+          - dotenv:        Environment files with quoted values
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan

@@ -1353,6 +1353,7 @@ fn language_from_lsp(id: &str, uri: &Url, source: &[u8]) -> (Language, Dialect) 
         "bat" => (Language::Batch, Dialect::Standard),
         "bazel" => (Language::Starlark, Dialect::Standard),
         "justfile" => (Language::Just, Dialect::Standard),
+        "env" => (Language::Dotenv, Dialect::Standard),
         id => id
             .parse()
             .map(|language| (language, Dialect::Standard))

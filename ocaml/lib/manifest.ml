@@ -181,3 +181,28 @@ let make source emit =
           (make_hash source i last);
         read [] next
   in read [] (byte_order_mark_width source)
+
+let dotenv source emit =
+  let at = Bytes.get source in
+  let rec scan i =
+    if i < Bytes.length source then begin
+      let start = skip_space source i and last = line_end source i in
+      let emit_if_hash from finish =
+        if starts source from "#" then emit Line from finish;
+        finish in
+      let rec unquoted pos =
+        if pos + 1 < last then
+          if starts source pos " #" then emit Line (pos + 1) last
+          else unquoted (pos + 1) in
+      let finish =
+        if starts source start "#" then emit_if_hash start last else
+        let sep = advance source (function ':' | '=' | '\r' | '\n' -> false | _ -> true) start in
+        if sep >= last then last else
+        let first = skip_space source (sep + 1) in
+        if first < last && (at first = '\'' || at first = '"') then
+          let after = escaped_quote source first in
+          emit_if_hash (skip_space source after) (line_end source after)
+        else (unquoted first; last) in
+      scan (consume_newline source finish)
+    end
+  in scan (byte_order_mark_width source)

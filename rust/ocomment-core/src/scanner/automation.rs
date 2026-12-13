@@ -17,6 +17,7 @@ impl Scanner<'_> {
                 | Language::Properties
                 | Language::Dockerfile
                 | Language::Makefile
+                | Language::Dotenv
         ) {
             return self.scan_manifest();
         }

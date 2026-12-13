@@ -210,6 +210,7 @@ value_enum_wrapper!(LanguageArg, Language, |value| match value {
     Language::Just => "Just recipes and expressions",
     Language::Gitconfig => "Git configuration and submodule files",
     Language::Opam => "opam packages with triple-quoted fields and nested comments",
+    Language::Dotenv => "Environment files with quoted values",
     Language::Unknown => "An undetected language",
 });
 

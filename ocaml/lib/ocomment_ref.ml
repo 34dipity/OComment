@@ -235,6 +235,7 @@ let language_of_string value =
   | "just" | "justfile" -> Ok Just
   | "gitconfig" | "gitmodules" -> Ok Gitconfig
   | "opam" -> Ok Opam
+  | "dotenv" | "env" -> Ok Dotenv
   | _ -> Error ("unsupported language `" ^ key ^ "`")
 
 let string_of_language = function
@@ -303,6 +304,7 @@ let string_of_language = function
   | Just -> "just"
   | Gitconfig -> "gitconfig"
   | Opam -> "opam"
+  | Dotenv -> "dotenv"
   | Unknown -> "unknown"
 
 let string_of_comment_kind = function
@@ -911,7 +913,7 @@ let intrinsic_kind language lexical =
   | Twelf | Tptp | Nusmv | Promela | Ada | Systemverilog | Cryptol | Saw | Dedukti
   | Lambdapi | Abella | Beluga | Easycrypt | Proverif | Tamarin | Prism | Bmethod
   | Vhdl | Dimacs | Cabal | Ninja | Properties | Ini | Batch | Dockerfile | Makefile
-  | Cmake | Meson | Gn | Starlark | Just | Gitconfig | Opam ->
+  | Cmake | Meson | Gn | Starlark | Just | Gitconfig | Opam | Dotenv ->
     lexical = LoadBearing || lexical = DocLine || lexical = DocBlock
   | _ -> false
 
@@ -5248,6 +5250,7 @@ let scan_proof source language options accumulator =
 let scan_automation source language options accumulator =
   let emit = add_comment accumulator source language options in
   try match language with
+    | Dotenv -> Manifest.dotenv source emit
     | Makefile -> Manifest.make source emit
     | Dockerfile -> Manifest.container source emit
     | Batch | Cabal | Ini | Ninja | Properties -> Manifest.records source language emit
@@ -5258,7 +5261,7 @@ let scan_automation source language options accumulator =
 
 let preserves_layout = function
   | Haskell | Lean | Agda | Idris | Fstar | Cryptol | Saw | Cabal | Ninja | Properties
-  | Ini | Batch | Dockerfile | Makefile | Just | Gitconfig -> true
+  | Ini | Batch | Dockerfile | Makefile | Just | Gitconfig | Dotenv -> true
   | _ -> false
 
 let scan_markdown source language options accumulator =
@@ -5373,7 +5376,7 @@ let scan_markdown source language options accumulator =
         | Dedukti | Lambdapi | Abella | Beluga | Easycrypt | Proverif | Tamarin
         | Prism | Bmethod | Vhdl | Dimacs -> scan_proof child_source embedded options child
         | Cabal | Ninja | Properties | Ini | Batch | Dockerfile | Makefile | Cmake
-        | Meson | Gn | Starlark | Just | Gitconfig | Opam ->
+        | Meson | Gn | Starlark | Just | Gitconfig | Opam | Dotenv ->
           scan_automation child_source embedded options child
         | Html | Markdown | Vue | Svelte | Unknown -> ());
        let place span =
@@ -6939,7 +6942,7 @@ let reads_a_preamble = function
   | Promela | Ada | Systemverilog | Cryptol | Saw | Dedukti | Lambdapi | Abella
   | Beluga | Easycrypt | Proverif | Tamarin | Prism | Bmethod | Vhdl | Dimacs | Cabal
   | Ninja | Properties | Ini | Batch | Dockerfile | Makefile | Cmake | Meson | Gn
-  | Starlark | Just | Gitconfig | Opam | Unknown -> false
+  | Starlark | Just | Gitconfig | Opam | Dotenv | Unknown -> false
 
 let safe_to_reflow source language (run : comment list) =
   match run with
@@ -7160,7 +7163,7 @@ and scan source language options =
   | Nusmv | Promela | Ada | Systemverilog | Cryptol | Saw | Dedukti | Lambdapi
   | Abella | Beluga | Easycrypt | Proverif | Tamarin | Prism | Bmethod | Vhdl | Dimacs -> scan_proof source language options accumulator
   | Cabal | Ninja | Properties | Ini | Batch | Dockerfile | Makefile | Cmake | Meson
-  | Gn | Starlark | Just | Gitconfig | Opam ->
+  | Gn | Starlark | Just | Gitconfig | Opam | Dotenv ->
     scan_automation source language options accumulator
   | R -> scan_r source language options accumulator
   | Html -> scan_html source language options accumulator

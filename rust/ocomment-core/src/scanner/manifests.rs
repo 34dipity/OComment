@@ -27,6 +27,12 @@ fn logical_end(bytes: &[u8], mut end: usize, escape: u8) -> usize {
 
 impl Scanner<'_> {
     pub(super) fn scan_manifest(&mut self) {
+        if self.language == Language::Dotenv {
+            if let Err(error) = self.scan_dotenv() {
+                self.report_unclosed(error);
+            }
+            return;
+        }
         if self.language == Language::Makefile {
             return self.scan_makefile();
         }
@@ -134,6 +140,39 @@ fn container_bodies(bytes: &[u8], mut pos: usize, line: &[u8]) -> Result<usize, 
 }
 
 impl Scanner<'_> {
+    fn scan_dotenv(&mut self) -> Result<(), Unclosed> {
+        let bytes = self.source;
+        let mut i = byte_order_mark_width(bytes);
+        while i < bytes.len() {
+            let mut end = line_end(bytes, i);
+            let line = bytes[i..end].trim_ascii_start();
+            let comment = if line.starts_with(b"#") {
+                Some(end - line.len())
+            } else if let Some(eq) = line.iter().position(|b| matches!(b, b'=' | b':')) {
+                let value = line[eq + 1..].trim_ascii_start();
+                let start = end - value.len();
+                if matches!(value.first(), Some(b'\'' | b'"')) {
+                    let after = super::regions::escaped_quote(bytes, start)?;
+                    end = line_end(bytes, after);
+                    let rest = bytes[after..end].trim_ascii_start();
+                    rest.starts_with(b"#").then_some(end - rest.len())
+                } else {
+                    value
+                        .windows(2)
+                        .position(|pair| pair == b" #")
+                        .map(|at| start + at + 1)
+                }
+            } else {
+                None
+            };
+            if let Some(from) = comment {
+                self.add_comment(from, end, CommentKind::Line);
+            }
+            i = consume_newline(bytes, end);
+        }
+        Ok(())
+    }
+
     fn scan_makefile(&mut self) {
         let bytes = self.source;
         let mut i = byte_order_mark_width(bytes);

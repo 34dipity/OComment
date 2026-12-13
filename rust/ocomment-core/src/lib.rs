@@ -191,6 +191,7 @@ macro_rules! automation_languages {
             | $crate::Language::Just
             | $crate::Language::Gitconfig
             | $crate::Language::Opam
+            | $crate::Language::Dotenv
     };
 }
 
