@@ -202,6 +202,7 @@ fn opaque(bytes: &[u8], i: usize, lang: Language) -> Option<End> {
     use Language::*;
     let s = &bytes[i..];
     match (lang, s[0]) {
+        (Fstar, _) if s.starts_with(b"#lang-") => Some(Ok(bytes.len())),
         (Fstar, _) if s.starts_with(b"```") => Some(super::regions::raw(bytes, i, i + 3, b"```")),
         (Lean, b'r') => hash_string(bytes, i, 1, b'"'),
         (Lean, _) if s.starts_with("«".as_bytes()) => Some(lean_identifier(bytes, i)),

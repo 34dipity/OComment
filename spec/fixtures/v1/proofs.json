@@ -2049,6 +2049,23 @@
         ],
         "output_utf8": "```pulse\n// data\n"
       }
+    },
+    {
+      "language": "fstar",
+      "id": "fstar-custom-language",
+      "source_utf8": "#lang-pulse\n// data\n(* input *)\n",
+      "options": {
+        "layout": "compact",
+        "policy": "all"
+      },
+      "operation": "transform",
+      "note": "A language extension reads the rest of the file.",
+      "expect": {
+        "valid": true,
+        "comments": [],
+        "diagnostics": [],
+        "output_utf8": "#lang-pulse\n// data\n(* input *)\n"
+      }
     }
   ]
 }
