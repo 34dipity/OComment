@@ -5040,6 +5040,75 @@
         ],
         "output_utf8": "symbol {| // raw\n"
       }
+    },
+    {
+      "id": "agda-unterminated-character-dashes",
+      "language": "agda",
+      "operation": "transform",
+      "options": {
+        "layout": "compact"
+      },
+      "source_utf8": "'--% ",
+      "note": "An opening quote starts a character literal at a token boundary.",
+      "expect": {
+        "valid": false,
+        "comments": [],
+        "diagnostics": [
+          {
+            "code": "unterminated-string",
+            "start": 0,
+            "end": 5
+          }
+        ],
+        "output_utf8": "'--% "
+      }
+    },
+    {
+      "id": "agda-force-after-character-open",
+      "language": "agda",
+      "operation": "transform",
+      "options": {
+        "policy": "all",
+        "layout": "columns",
+        "force_invalid": true
+      },
+      "source_utf8": ")'-- vunit: ",
+      "note": "Forced edits stop before an incomplete character even after a closing parenthesis.",
+      "expect": {
+        "valid": false,
+        "comments": [],
+        "diagnostics": [
+          {
+            "code": "unterminated-string",
+            "start": 1,
+            "end": 12
+          }
+        ],
+        "output_utf8": ")'-- vunit: "
+      }
+    },
+    {
+      "id": "agda-primed-and-quoted-dashes",
+      "language": "agda",
+      "operation": "transform",
+      "note": "A primed identifier can contain dashes and a character can end directly before a comment.",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "module First where\nopen import Agda.Builtin.Char\nc'--flag : Char\nc'--flag = '-'-- discard\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 79,
+            "end": 89,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "module First where\nopen import Agda.Builtin.Char\nc'--flag : Char\nc'--flag = '-'\n"
+      }
     }
   ]
 }

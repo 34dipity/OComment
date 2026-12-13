@@ -535,7 +535,8 @@ fn opaque(bytes: &[u8], i: usize, lang: Language) -> Option<End> {
             | Systemverilog | Cryptol | Saw | Dedukti | Beluga | Easycrypt | Proverif | Bmethod,
             b'"',
         ) => Some(escaped_quote(bytes, i)),
-        (Lean | Agda | Idris | Fstar | Dafny | Promela | Ada | Cryptol | Saw | Vhdl, b'\'') => {
+        (Agda, b'\'') => Some(super::haskell::character_end(bytes, i).ok_or(Unclosed::Literal(i))),
+        (Lean | Idris | Fstar | Dafny | Promela | Ada | Cryptol | Saw | Vhdl, b'\'') => {
             super::haskell::character_end(bytes, i).map(Ok)
         }
         (Sml, _) => [("``", "``"), ("`", "`"), ("‘", "’"), ("“", "”")]

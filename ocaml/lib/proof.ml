@@ -287,7 +287,9 @@ let scan source lang emit =
       | Pvs | Nusmv | Promela | Systemverilog | Cryptol | Saw | Dedukti
       | Beluga | Easycrypt | Proverif | Bmethod), '"' ->
       escaped_quote source i
-    | (Lean | Agda | Idris | Fstar | Dafny | Promela | Ada | Cryptol | Saw | Vhdl), '\'' ->
+    | Agda, '\'' ->
+      (match character source i with Some stop -> stop | None -> fail Literal i)
+    | (Lean | Idris | Fstar | Dafny | Promela | Ada | Cryptol | Saw | Vhdl), '\'' ->
       Option.value (character source i) ~default:(i + 1)
     | Acl2, '#' when has i "#\\" -> min size (i + 3)
     | Acl2, '\\' -> min size (i + 2)
