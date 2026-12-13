@@ -98,6 +98,8 @@ pub(super) fn instruction(lang: Language, raw: &[u8]) -> Option<(&'static str, C
     };
     let word = first_word(body);
     match (lang, word) {
+        (Gn, b"NOSORT") => Some(("NOSORT", Directive)),
+        (Gn, b"KEEPDUPS") => Some(("KEEPDUPS", Directive)),
         (Cmake, b"cmake-format:" | b"cmf:") => Some(("cmake-format:", Directive)),
         _ => None,
     }

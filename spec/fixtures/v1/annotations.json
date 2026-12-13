@@ -344,6 +344,74 @@
         ],
         "diagnostics": []
       }
+    },
+    {
+      "id": "gn-nosort",
+      "language": "gn",
+      "operation": "scan",
+      "note": "The GN formatter reads the pragma before an assignment.",
+      "options": {
+        "policy": "conservative",
+        "layout": "lines"
+      },
+      "source_utf8": "# NOSORT\ndeps = []\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 8,
+            "kind": "directive",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "gn-keepdups",
+      "language": "gn",
+      "operation": "scan",
+      "note": "The GN formatter reads the pragma before an assignment.",
+      "options": {
+        "policy": "conservative",
+        "layout": "lines"
+      },
+      "source_utf8": "# KEEPDUPS\ndeps = []\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 10,
+            "kind": "directive",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "gn-nosort-word",
+      "language": "gn",
+      "operation": "scan",
+      "note": "A longer word is ordinary prose.",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "# NOSORTED\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 10,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
     }
   ]
 }

@@ -48,6 +48,22 @@ class Sample:
 
 
 SAMPLES: dict[str, Sample] = {
+    "KEEPDUPS": Sample(
+        "gn",
+        None,
+        f"{SLOT}\n# control\n",
+        "# KEEPDUPS",
+        "# note about KEEPDUPS",
+        KEPT_AS_DIRECTIVE,
+    ),
+    "NOSORT": Sample(
+        "gn",
+        None,
+        f"{SLOT}\n# control\n",
+        "# NOSORT",
+        "# note about NOSORT",
+        KEPT_AS_DIRECTIVE,
+    ),
     "cmake-format:": Sample(
         "cmake",
         None,

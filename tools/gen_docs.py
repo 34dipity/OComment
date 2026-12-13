@@ -26,6 +26,8 @@ DEFAULT_BINARIES = (
 )
 
 PROTECTED_SAMPLES: dict[str, tuple[str, str | None, bytes]] = {
+    "KEEPDUPS": ("gn", None, b"# KEEPDUPS\n"),
+    "NOSORT": ("gn", None, b"# NOSORT\n"),
     "cmake-format:": ("cmake", None, b"# cmake-format: off\n"),
     "check=": ("dockerfile", None, b"# check=error=true\n"),
     "escape=": ("dockerfile", None, b"# escape=`\n"),

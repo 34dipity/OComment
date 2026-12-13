@@ -47,6 +47,7 @@ let header text =
 
 let instruction lang raw =
   match lang with
+  | Gn when List.mem (first_word (header raw)) ["NOSORT"; "KEEPDUPS"] -> Some Directive
   | Cmake ->
     let body = header raw in
     let word = if String.starts_with ~prefix:"#[[" raw then
