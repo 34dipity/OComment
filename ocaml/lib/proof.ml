@@ -201,6 +201,8 @@ let scan source lang emit =
     | Abella, c when abella_first c -> advance source abella_rest i
     | Twelf, _ when has i "%." -> size
     | (Viper | Quint | Lambdapi | Abella | Prism), '"' -> through source i (i + 1) "\""
+    | Bmethod, _ when has i "'''" || has i "```" ->
+      escaped_region source i (Bytes.sub_string source i 3)
     | Bmethod, '`' -> escaped_quote source i
     | Dafny, _ when has i "@\"" -> repeated_quote source (i + 1)
     | Whyml, _ when has i "(*)" -> i + 3

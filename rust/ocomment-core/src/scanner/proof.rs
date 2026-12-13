@@ -385,6 +385,9 @@ fn opaque(bytes: &[u8], i: usize, lang: Language) -> Option<End> {
             Some(super::regions::raw(bytes, i, i + 1, b"\""))
         }
         (Abella, _) => abella_name(s).map(|len| Ok(i + len)),
+        (Bmethod, _) if s.starts_with(b"'''") || s.starts_with(b"```") => {
+            Some(super::regions::escaped_region(bytes, i, &s[..3]))
+        }
         (Bmethod, b'`') => Some(escaped_quote(bytes, i)),
         (Dafny, _) if s.starts_with(b"@\"") => Some(repeated_quote(bytes, i + 1)),
         (Whyml, _) if s.starts_with(b"(*)") => Some(Ok(i + 3)),

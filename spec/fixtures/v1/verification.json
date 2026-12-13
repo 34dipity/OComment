@@ -762,6 +762,50 @@
         ],
         "diagnostics": []
       }
+    },
+    {
+      "id": "bmethod-multiline",
+      "language": "bmethod",
+      "operation": "scan",
+      "note": "An escaped delimiter is part of the multiline content.",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "x = '''a \\'''\n// data\n''' // trim\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 26,
+            "end": 33,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "bmethod-template",
+      "language": "bmethod",
+      "operation": "scan",
+      "note": "An escaped delimiter is part of the multiline content.",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "x = ```a \\```\n// data\n``` // trim\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 26,
+            "end": 33,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
     }
   ]
 }
