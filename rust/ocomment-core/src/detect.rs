@@ -401,6 +401,7 @@ pub fn detect_language(path: Option<&Path>, source: &[u8]) -> Option<Detection> 
                 Some((Language::Idris, Dialect::IdrisTex))
             }
             "lagda.rst" => Some((Language::Agda, Dialect::AgdaRst)),
+            "lagda.tree" => Some((Language::Agda, Dialect::AgdaForester)),
             "scss" => Some((Language::Css, Dialect::Scss)),
             "sass" => Some((Language::Css, Dialect::Sass)),
             _ => None,

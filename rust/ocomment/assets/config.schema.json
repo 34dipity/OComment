@@ -374,7 +374,8 @@
         "agda-org",
         "idris-org",
         "idris-tex",
-        "agda-rst"
+        "agda-rst",
+        "agda-forester"
       ]
     },
     "nonEmptyStrings": {

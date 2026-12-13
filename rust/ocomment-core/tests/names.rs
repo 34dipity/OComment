@@ -79,7 +79,7 @@ fn language_names_are_stable() {
 #[test]
 fn dialect_names_are_stable() {
     check_stable_names!(Dialect);
-    assert_eq!(Dialect::ALL.len(), 29);
+    assert_eq!(Dialect::ALL.len(), 30);
 }
 
 #[test]
@@ -264,6 +264,7 @@ fn dialect_aliases_are_pinned() {
         ("idris-org", Dialect::IdrisOrg),
         ("idris-tex", Dialect::IdrisTex),
         ("agda-rst", Dialect::AgdaRst),
+        ("agda-forester", Dialect::AgdaForester),
     ];
     for (text, expected) in cases {
         assert_eq!(Dialect::from_str(text), Ok(expected), "`{text}`");

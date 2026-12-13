@@ -162,6 +162,7 @@ impl Language {
                 Dialect::AgdaTypst,
                 Dialect::AgdaOrg,
                 Dialect::AgdaRst,
+                Dialect::AgdaForester,
             ],
             Self::Shell => &[
                 Dialect::Standard,
@@ -443,11 +444,13 @@ pub enum Dialect {
     IdrisTex,
     /// Agda code in reStructuredText literal blocks.
     AgdaRst,
+    /// Agda code in Forester documents.
+    AgdaForester,
 }
 
 impl Dialect {
     /// Every CLI-visible dialect.
-    pub const ALL: [Self; 29] = [
+    pub const ALL: [Self; 30] = [
         Self::Standard,
         Self::Jsx,
         Self::Tsx,
@@ -477,6 +480,7 @@ impl Dialect {
         Self::IdrisOrg,
         Self::IdrisTex,
         Self::AgdaRst,
+        Self::AgdaForester,
     ];
 
     /// The canonical name, identical to the serde representation.
@@ -511,6 +515,7 @@ impl Dialect {
             Self::IdrisOrg => "idris-org",
             Self::IdrisTex => "idris-tex",
             Self::AgdaRst => "agda-rst",
+            Self::AgdaForester => "agda-forester",
         }
     }
 
@@ -537,7 +542,8 @@ impl Dialect {
             | Self::AgdaOrg
             | Self::IdrisOrg
             | Self::IdrisTex
-            | Self::AgdaRst => &[],
+            | Self::AgdaRst
+            | Self::AgdaForester => &[],
             Self::ObjectiveC => &["objc"],
             Self::ObjectiveCpp => &["objective-c++", "objcpp"],
             Self::GnuC => &["gnuc"],

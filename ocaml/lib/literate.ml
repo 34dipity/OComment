@@ -4,16 +4,16 @@ open Lexeme
 let applies language dialect =
   match language, dialect with
   | Haskell, LiterateHaskell
-  | Agda, (LiterateAgda | AgdaMarkdown | AgdaTypst | AgdaOrg | AgdaRst)
+  | Agda, (LiterateAgda | AgdaMarkdown | AgdaTypst | AgdaOrg | AgdaRst | AgdaForester)
   | Idris, (LiterateIdris | IdrisMarkdown | IdrisTypst | IdrisOrg | IdrisTex) -> true
   | _ -> false
 
-let agda_tex_opens line =
+let agda_opens marker line =
   let rec seek i =
     if i >= Bytes.length line then false
     else match Bytes.get line i with
       | '%' -> false
-      | '\\' -> starts line i "\\begin{code}" || seek (i + 2)
+      | '\\' -> starts line i marker || seek (i + 2)
       | _ -> seek (i + 1) in
   seek 0
 
@@ -96,14 +96,16 @@ let project source dialect =
         let next = consume_newline source finish in
         if dialect = AgdaRst then (rst pos finish; lines next None)
         else if List.mem dialect [AgdaMarkdown; IdrisMarkdown; AgdaTypst; IdrisTypst; AgdaOrg; IdrisOrg; IdrisTex] then (markup pos finish; lines next None)
-        else if dialect = LiterateAgda then begin
+        else if dialect = LiterateAgda || dialect = AgdaForester then begin
+          let left, right = if dialect = AgdaForester then "\\agda{", "}"
+            else "\\begin{code}", "\\end{code}" in
           let first = advance source (function ' ' | '\t' -> true | _ -> false) pos in
           match latex with
           | None ->
             hide pos finish;
-            let opens = agda_tex_opens (Bytes.sub source pos (finish - pos)) in
+            let opens = agda_opens left (Bytes.sub source pos (finish - pos)) in
             lines next (if opens then Some pos else None)
-          | Some _ when starts source first "\\end{code}" -> hide pos finish; lines next None
+          | Some _ when starts source first right -> hide pos finish; lines next None
           | Some _ -> lines next latex
         end else if dialect = LiterateIdris then begin
           hide pos (if starts source pos ">" || starts source pos "<" then pos + 1 else finish);

@@ -43,6 +43,7 @@ pub(crate) fn applies(language: Language, dialect: Dialect) -> bool {
                     | Dialect::AgdaTypst
                     | Dialect::AgdaOrg
                     | Dialect::AgdaRst
+                    | Dialect::AgdaForester
             )
     )
 }
@@ -58,12 +59,12 @@ pub(crate) fn project_literate_spans(source: &[u8], comments: &mut [Comment], di
     }
 }
 
-fn agda_tex_opens(line: &[u8]) -> bool {
+fn agda_opens(line: &[u8], marker: &[u8]) -> bool {
     let mut i = 0;
     while i < line.len() {
         match line[i] {
             b'%' => return false,
-            b'\\' if line[i..].starts_with(b"\\begin{code}") => return true,
+            b'\\' if line[i..].starts_with(marker) => return true,
             b'\\' => i += 2,
             _ => i += 1,
         }
@@ -189,20 +190,25 @@ pub(super) fn unlit(source: &[u8], dialect: Dialect) -> Result<Literate, usize> 
                 fence = opening(text, dialect).map(|(close, code)| (close, code, pos));
                 end
             }
-        } else if dialect == Dialect::LiterateAgda {
+        } else if matches!(dialect, Dialect::LiterateAgda | Dialect::AgdaForester) {
+            let (open, close): (&[u8], &[u8]) = if dialect == Dialect::AgdaForester {
+                (b"\\agda{", b"}")
+            } else {
+                (b"\\begin{code}", b"\\end{code}")
+            };
             if begin.is_some() {
                 let first = line
                     .iter()
                     .take_while(|b| matches!(b, b' ' | b'\t'))
                     .count();
-                if line[first..].starts_with(b"\\end{code}") {
+                if line[first..].starts_with(close) {
                     begin = None;
                     end
                 } else {
                     pos
                 }
             } else {
-                if agda_tex_opens(line) {
+                if agda_opens(line, open) {
                     begin = Some(pos);
                 }
                 end

@@ -1570,6 +1570,30 @@
         "diagnostics": [],
         "output_utf8": "Example::\n\n    x = 1 \n  text -- keep\n"
       }
+    },
+    {
+      "id": "agda-forester",
+      "language": "agda",
+      "operation": "transform",
+      "note": "An Agda code section ends at the closing brace of its Forester block.",
+      "options": {
+        "layout": "lines",
+        "dialect": "agda-forester"
+      },
+      "source_utf8": "\\p{Introduction -- keep}\n\\agda{\nmodule Example where\nx = 1 -- discard\n}\n\\p{End -- keep}\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 59,
+            "end": 69,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "\\p{Introduction -- keep}\n\\agda{\nmodule Example where\nx = 1 \n}\n\\p{End -- keep}\n"
+      }
     }
   ]
 }

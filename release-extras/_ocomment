@@ -87,7 +87,8 @@ idris-typst\:"Idris code in Typst blocks"
 agda-org\:"Agda code in Org source blocks"
 idris-org\:"Idris code in Org source and comment blocks"
 idris-tex\:"Idris code in TeX environments"
-agda-rst\:"Agda code in reStructuredText literal blocks"))' \
+agda-rst\:"Agda code in reStructuredText literal blocks"
+agda-forester\:"Agda code in Forester documents"))' \
 '*--keep-kind=[Comma-separated comment kinds to protect on top of the policy]:KIND:((line\:"An ordinary comment running to the end of the line"
 block\:"An ordinary delimited comment"
 doc-line\:"A documentation comment running to the end of the line"
@@ -235,7 +236,8 @@ idris-typst\:"Idris code in Typst blocks"
 agda-org\:"Agda code in Org source blocks"
 idris-org\:"Idris code in Org source and comment blocks"
 idris-tex\:"Idris code in TeX environments"
-agda-rst\:"Agda code in reStructuredText literal blocks"))' \
+agda-rst\:"Agda code in reStructuredText literal blocks"
+agda-forester\:"Agda code in Forester documents"))' \
 '*--keep-kind=[Comma-separated comment kinds to protect on top of the policy]:KIND:((line\:"An ordinary comment running to the end of the line"
 block\:"An ordinary delimited comment"
 doc-line\:"A documentation comment running to the end of the line"
@@ -376,7 +378,8 @@ idris-typst\:"Idris code in Typst blocks"
 agda-org\:"Agda code in Org source blocks"
 idris-org\:"Idris code in Org source and comment blocks"
 idris-tex\:"Idris code in TeX environments"
-agda-rst\:"Agda code in reStructuredText literal blocks"))' \
+agda-rst\:"Agda code in reStructuredText literal blocks"
+agda-forester\:"Agda code in Forester documents"))' \
 '*--keep-kind=[Comma-separated comment kinds to protect on top of the policy]:KIND:((line\:"An ordinary comment running to the end of the line"
 block\:"An ordinary delimited comment"
 doc-line\:"A documentation comment running to the end of the line"
@@ -521,7 +524,8 @@ idris-typst\:"Idris code in Typst blocks"
 agda-org\:"Agda code in Org source blocks"
 idris-org\:"Idris code in Org source and comment blocks"
 idris-tex\:"Idris code in TeX environments"
-agda-rst\:"Agda code in reStructuredText literal blocks"))' \
+agda-rst\:"Agda code in reStructuredText literal blocks"
+agda-forester\:"Agda code in Forester documents"))' \
 '*--keep-kind=[Comma-separated comment kinds to protect on top of the policy]:KIND:((line\:"An ordinary comment running to the end of the line"
 block\:"An ordinary delimited comment"
 doc-line\:"A documentation comment running to the end of the line"
@@ -662,7 +666,8 @@ idris-typst\:"Idris code in Typst blocks"
 agda-org\:"Agda code in Org source blocks"
 idris-org\:"Idris code in Org source and comment blocks"
 idris-tex\:"Idris code in TeX environments"
-agda-rst\:"Agda code in reStructuredText literal blocks"))' \
+agda-rst\:"Agda code in reStructuredText literal blocks"
+agda-forester\:"Agda code in Forester documents"))' \
 '*--keep-kind=[Comma-separated comment kinds to protect on top of the policy]:KIND:((line\:"An ordinary comment running to the end of the line"
 block\:"An ordinary delimited comment"
 doc-line\:"A documentation comment running to the end of the line"
@@ -802,7 +807,8 @@ idris-typst\:"Idris code in Typst blocks"
 agda-org\:"Agda code in Org source blocks"
 idris-org\:"Idris code in Org source and comment blocks"
 idris-tex\:"Idris code in TeX environments"
-agda-rst\:"Agda code in reStructuredText literal blocks"))' \
+agda-rst\:"Agda code in reStructuredText literal blocks"
+agda-forester\:"Agda code in Forester documents"))' \
 '*--keep-kind=[Comma-separated comment kinds to protect on top of the policy]:KIND:((line\:"An ordinary comment running to the end of the line"
 block\:"An ordinary delimited comment"
 doc-line\:"A documentation comment running to the end of the line"
@@ -939,7 +945,8 @@ idris-typst\:"Idris code in Typst blocks"
 agda-org\:"Agda code in Org source blocks"
 idris-org\:"Idris code in Org source and comment blocks"
 idris-tex\:"Idris code in TeX environments"
-agda-rst\:"Agda code in reStructuredText literal blocks"))' \
+agda-rst\:"Agda code in reStructuredText literal blocks"
+agda-forester\:"Agda code in Forester documents"))' \
 '*--keep-kind=[Comma-separated comment kinds to protect on top of the policy]:KIND:((line\:"An ordinary comment running to the end of the line"
 block\:"An ordinary delimited comment"
 doc-line\:"A documentation comment running to the end of the line"
@@ -1076,7 +1083,8 @@ idris-typst\:"Idris code in Typst blocks"
 agda-org\:"Agda code in Org source blocks"
 idris-org\:"Idris code in Org source and comment blocks"
 idris-tex\:"Idris code in TeX environments"
-agda-rst\:"Agda code in reStructuredText literal blocks"))' \
+agda-rst\:"Agda code in reStructuredText literal blocks"
+agda-forester\:"Agda code in Forester documents"))' \
 '*--keep-kind=[Comma-separated comment kinds to protect on top of the policy]:KIND:((line\:"An ordinary comment running to the end of the line"
 block\:"An ordinary delimited comment"
 doc-line\:"A documentation comment running to the end of the line"
@@ -1218,7 +1226,8 @@ idris-typst\:"Idris code in Typst blocks"
 agda-org\:"Agda code in Org source blocks"
 idris-org\:"Idris code in Org source and comment blocks"
 idris-tex\:"Idris code in TeX environments"
-agda-rst\:"Agda code in reStructuredText literal blocks"))' \
+agda-rst\:"Agda code in reStructuredText literal blocks"
+agda-forester\:"Agda code in Forester documents"))' \
 '*--keep-kind=[Comma-separated comment kinds to protect on top of the policy]:KIND:((line\:"An ordinary comment running to the end of the line"
 block\:"An ordinary delimited comment"
 doc-line\:"A documentation comment running to the end of the line"
@@ -1356,7 +1365,8 @@ idris-typst\:"Idris code in Typst blocks"
 agda-org\:"Agda code in Org source blocks"
 idris-org\:"Idris code in Org source and comment blocks"
 idris-tex\:"Idris code in TeX environments"
-agda-rst\:"Agda code in reStructuredText literal blocks"))' \
+agda-rst\:"Agda code in reStructuredText literal blocks"
+agda-forester\:"Agda code in Forester documents"))' \
 '*--keep-kind=[Comma-separated comment kinds to protect on top of the policy]:KIND:((line\:"An ordinary comment running to the end of the line"
 block\:"An ordinary delimited comment"
 doc-line\:"A documentation comment running to the end of the line"
@@ -1493,7 +1503,8 @@ idris-typst\:"Idris code in Typst blocks"
 agda-org\:"Agda code in Org source blocks"
 idris-org\:"Idris code in Org source and comment blocks"
 idris-tex\:"Idris code in TeX environments"
-agda-rst\:"Agda code in reStructuredText literal blocks"))' \
+agda-rst\:"Agda code in reStructuredText literal blocks"
+agda-forester\:"Agda code in Forester documents"))' \
 '*--keep-kind=[Comma-separated comment kinds to protect on top of the policy]:KIND:((line\:"An ordinary comment running to the end of the line"
 block\:"An ordinary delimited comment"
 doc-line\:"A documentation comment running to the end of the line"
@@ -1630,7 +1641,8 @@ idris-typst\:"Idris code in Typst blocks"
 agda-org\:"Agda code in Org source blocks"
 idris-org\:"Idris code in Org source and comment blocks"
 idris-tex\:"Idris code in TeX environments"
-agda-rst\:"Agda code in reStructuredText literal blocks"))' \
+agda-rst\:"Agda code in reStructuredText literal blocks"
+agda-forester\:"Agda code in Forester documents"))' \
 '*--keep-kind=[Comma-separated comment kinds to protect on top of the policy]:KIND:((line\:"An ordinary comment running to the end of the line"
 block\:"An ordinary delimited comment"
 doc-line\:"A documentation comment running to the end of the line"
@@ -1778,7 +1790,8 @@ idris-typst\:"Idris code in Typst blocks"
 agda-org\:"Agda code in Org source blocks"
 idris-org\:"Idris code in Org source and comment blocks"
 idris-tex\:"Idris code in TeX environments"
-agda-rst\:"Agda code in reStructuredText literal blocks"))' \
+agda-rst\:"Agda code in reStructuredText literal blocks"
+agda-forester\:"Agda code in Forester documents"))' \
 '*--keep-kind=[Comma-separated comment kinds to protect on top of the policy]:KIND:((line\:"An ordinary comment running to the end of the line"
 block\:"An ordinary delimited comment"
 doc-line\:"A documentation comment running to the end of the line"
@@ -1916,7 +1929,8 @@ idris-typst\:"Idris code in Typst blocks"
 agda-org\:"Agda code in Org source blocks"
 idris-org\:"Idris code in Org source and comment blocks"
 idris-tex\:"Idris code in TeX environments"
-agda-rst\:"Agda code in reStructuredText literal blocks"))' \
+agda-rst\:"Agda code in reStructuredText literal blocks"
+agda-forester\:"Agda code in Forester documents"))' \
 '*--keep-kind=[Comma-separated comment kinds to protect on top of the policy]:KIND:((line\:"An ordinary comment running to the end of the line"
 block\:"An ordinary delimited comment"
 doc-line\:"A documentation comment running to the end of the line"
@@ -2054,7 +2068,8 @@ idris-typst\:"Idris code in Typst blocks"
 agda-org\:"Agda code in Org source blocks"
 idris-org\:"Idris code in Org source and comment blocks"
 idris-tex\:"Idris code in TeX environments"
-agda-rst\:"Agda code in reStructuredText literal blocks"))' \
+agda-rst\:"Agda code in reStructuredText literal blocks"
+agda-forester\:"Agda code in Forester documents"))' \
 '*--keep-kind=[Comma-separated comment kinds to protect on top of the policy]:KIND:((line\:"An ordinary comment running to the end of the line"
 block\:"An ordinary delimited comment"
 doc-line\:"A documentation comment running to the end of the line"
@@ -2191,7 +2206,8 @@ idris-typst\:"Idris code in Typst blocks"
 agda-org\:"Agda code in Org source blocks"
 idris-org\:"Idris code in Org source and comment blocks"
 idris-tex\:"Idris code in TeX environments"
-agda-rst\:"Agda code in reStructuredText literal blocks"))' \
+agda-rst\:"Agda code in reStructuredText literal blocks"
+agda-forester\:"Agda code in Forester documents"))' \
 '*--keep-kind=[Comma-separated comment kinds to protect on top of the policy]:KIND:((line\:"An ordinary comment running to the end of the line"
 block\:"An ordinary delimited comment"
 doc-line\:"A documentation comment running to the end of the line"
@@ -2329,7 +2345,8 @@ idris-typst\:"Idris code in Typst blocks"
 agda-org\:"Agda code in Org source blocks"
 idris-org\:"Idris code in Org source and comment blocks"
 idris-tex\:"Idris code in TeX environments"
-agda-rst\:"Agda code in reStructuredText literal blocks"))' \
+agda-rst\:"Agda code in reStructuredText literal blocks"
+agda-forester\:"Agda code in Forester documents"))' \
 '*--keep-kind=[Comma-separated comment kinds to protect on top of the policy]:KIND:((line\:"An ordinary comment running to the end of the line"
 block\:"An ordinary delimited comment"
 doc-line\:"A documentation comment running to the end of the line"
@@ -2467,7 +2484,8 @@ idris-typst\:"Idris code in Typst blocks"
 agda-org\:"Agda code in Org source blocks"
 idris-org\:"Idris code in Org source and comment blocks"
 idris-tex\:"Idris code in TeX environments"
-agda-rst\:"Agda code in reStructuredText literal blocks"))' \
+agda-rst\:"Agda code in reStructuredText literal blocks"
+agda-forester\:"Agda code in Forester documents"))' \
 '*--keep-kind=[Comma-separated comment kinds to protect on top of the policy]:KIND:((line\:"An ordinary comment running to the end of the line"
 block\:"An ordinary delimited comment"
 doc-line\:"A documentation comment running to the end of the line"
@@ -2653,7 +2671,8 @@ idris-typst\:"Idris code in Typst blocks"
 agda-org\:"Agda code in Org source blocks"
 idris-org\:"Idris code in Org source and comment blocks"
 idris-tex\:"Idris code in TeX environments"
-agda-rst\:"Agda code in reStructuredText literal blocks"))' \
+agda-rst\:"Agda code in reStructuredText literal blocks"
+agda-forester\:"Agda code in Forester documents"))' \
 '*--keep-kind=[Comma-separated comment kinds to protect on top of the policy]:KIND:((line\:"An ordinary comment running to the end of the line"
 block\:"An ordinary delimited comment"
 doc-line\:"A documentation comment running to the end of the line"
@@ -2792,7 +2811,8 @@ idris-typst\:"Idris code in Typst blocks"
 agda-org\:"Agda code in Org source blocks"
 idris-org\:"Idris code in Org source and comment blocks"
 idris-tex\:"Idris code in TeX environments"
-agda-rst\:"Agda code in reStructuredText literal blocks"))' \
+agda-rst\:"Agda code in reStructuredText literal blocks"
+agda-forester\:"Agda code in Forester documents"))' \
 '*--keep-kind=[Comma-separated comment kinds to protect on top of the policy]:KIND:((line\:"An ordinary comment running to the end of the line"
 block\:"An ordinary delimited comment"
 doc-line\:"A documentation comment running to the end of the line"
@@ -2933,7 +2953,8 @@ idris-typst\:"Idris code in Typst blocks"
 agda-org\:"Agda code in Org source blocks"
 idris-org\:"Idris code in Org source and comment blocks"
 idris-tex\:"Idris code in TeX environments"
-agda-rst\:"Agda code in reStructuredText literal blocks"))' \
+agda-rst\:"Agda code in reStructuredText literal blocks"
+agda-forester\:"Agda code in Forester documents"))' \
 '*--keep-kind=[Comma-separated comment kinds to protect on top of the policy]:KIND:((line\:"An ordinary comment running to the end of the line"
 block\:"An ordinary delimited comment"
 doc-line\:"A documentation comment running to the end of the line"
@@ -3074,7 +3095,8 @@ idris-typst\:"Idris code in Typst blocks"
 agda-org\:"Agda code in Org source blocks"
 idris-org\:"Idris code in Org source and comment blocks"
 idris-tex\:"Idris code in TeX environments"
-agda-rst\:"Agda code in reStructuredText literal blocks"))' \
+agda-rst\:"Agda code in reStructuredText literal blocks"
+agda-forester\:"Agda code in Forester documents"))' \
 '*--keep-kind=[Comma-separated comment kinds to protect on top of the policy]:KIND:((line\:"An ordinary comment running to the end of the line"
 block\:"An ordinary delimited comment"
 doc-line\:"A documentation comment running to the end of the line"
@@ -3215,7 +3237,8 @@ idris-typst\:"Idris code in Typst blocks"
 agda-org\:"Agda code in Org source blocks"
 idris-org\:"Idris code in Org source and comment blocks"
 idris-tex\:"Idris code in TeX environments"
-agda-rst\:"Agda code in reStructuredText literal blocks"))' \
+agda-rst\:"Agda code in reStructuredText literal blocks"
+agda-forester\:"Agda code in Forester documents"))' \
 '*--keep-kind=[Comma-separated comment kinds to protect on top of the policy]:KIND:((line\:"An ordinary comment running to the end of the line"
 block\:"An ordinary delimited comment"
 doc-line\:"A documentation comment running to the end of the line"
@@ -3353,7 +3376,8 @@ idris-typst\:"Idris code in Typst blocks"
 agda-org\:"Agda code in Org source blocks"
 idris-org\:"Idris code in Org source and comment blocks"
 idris-tex\:"Idris code in TeX environments"
-agda-rst\:"Agda code in reStructuredText literal blocks"))' \
+agda-rst\:"Agda code in reStructuredText literal blocks"
+agda-forester\:"Agda code in Forester documents"))' \
 '*--keep-kind=[Comma-separated comment kinds to protect on top of the policy]:KIND:((line\:"An ordinary comment running to the end of the line"
 block\:"An ordinary delimited comment"
 doc-line\:"A documentation comment running to the end of the line"
@@ -3490,7 +3514,8 @@ idris-typst\:"Idris code in Typst blocks"
 agda-org\:"Agda code in Org source blocks"
 idris-org\:"Idris code in Org source and comment blocks"
 idris-tex\:"Idris code in TeX environments"
-agda-rst\:"Agda code in reStructuredText literal blocks"))' \
+agda-rst\:"Agda code in reStructuredText literal blocks"
+agda-forester\:"Agda code in Forester documents"))' \
 '*--keep-kind=[Comma-separated comment kinds to protect on top of the policy]:KIND:((line\:"An ordinary comment running to the end of the line"
 block\:"An ordinary delimited comment"
 doc-line\:"A documentation comment running to the end of the line"
@@ -3627,7 +3652,8 @@ idris-typst\:"Idris code in Typst blocks"
 agda-org\:"Agda code in Org source blocks"
 idris-org\:"Idris code in Org source and comment blocks"
 idris-tex\:"Idris code in TeX environments"
-agda-rst\:"Agda code in reStructuredText literal blocks"))' \
+agda-rst\:"Agda code in reStructuredText literal blocks"
+agda-forester\:"Agda code in Forester documents"))' \
 '*--keep-kind=[Comma-separated comment kinds to protect on top of the policy]:KIND:((line\:"An ordinary comment running to the end of the line"
 block\:"An ordinary delimited comment"
 doc-line\:"A documentation comment running to the end of the line"
