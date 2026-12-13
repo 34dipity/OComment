@@ -1,6 +1,6 @@
 use super::{
-    ByteSpan, CommentKind, Scanner, block_end, byte_order_mark_width, consume_newline, line_end,
-    starts,
+    ByteSpan, CommentKind, Scanner, block_end, byte_order_mark_width, consume_newline,
+    find_subslice, line_end, starts,
 };
 use crate::{haskell_rules, transform::utf8_character};
 use std::sync::LazyLock;
@@ -96,6 +96,18 @@ impl Scanner<'_> {
                 } else {
                     character_end(bytes, pos).unwrap_or(pos + 1)
                 };
+            } else if bytes[pos] == b'['
+                && let Some(body) = quasiquote_body(bytes, pos)
+            {
+                let Some(length) = find_subslice(&bytes[body..], b"|]") else {
+                    self.error(
+                        "lexical-ambiguity",
+                        "uncertain Haskell quotation boundary",
+                        ByteSpan::new(pos, bytes.len()),
+                    );
+                    break;
+                };
+                pos = body + length + 2;
             } else {
                 pos += 1;
             }
@@ -208,4 +220,18 @@ fn character_end(bytes: &[u8], start: usize) -> Option<usize> {
         pos += utf8_character(bytes, pos, bytes.len()).map_or(1, |(_, width)| width);
     }
     (bytes.get(pos) == Some(&b'\'')).then_some(pos + 1)
+}
+
+fn quasiquote_body(bytes: &[u8], start: usize) -> Option<usize> {
+    let mut pos = start + 1;
+    let byte = *bytes.get(pos)?;
+    if !byte.is_ascii_alphabetic() && byte != b'_' && byte.is_ascii() {
+        return None;
+    }
+    while bytes.get(pos).is_some_and(|b| {
+        b.is_ascii_alphanumeric() || !b.is_ascii() || matches!(b, b'_' | b'\'' | b'.')
+    }) {
+        pos += 1;
+    }
+    (bytes.get(pos) == Some(&b'|') && bytes.get(pos + 1) != Some(&b'|')).then_some(pos + 1)
 }

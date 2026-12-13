@@ -5255,6 +5255,12 @@ let scan_haskell code language options accumulator =
       else if has i "-}" then
         if depth = 1 then Some (i + 2) else nested (i + 2) (depth - 1)
       else nested (i + 1) depth in
+    let quasiquote i =
+      let lead = function 'A'..'Z' | 'a'..'z' | '_' | '\128'..'\255' -> true | _ -> false in
+      if i >= size || not (lead (at i)) then None
+      else
+        let bar = skip (fun c -> identifier c || c = '.' || lead c) i in
+        if has bar "|" && not (has bar "||") then Some (bar + 1) else None in
     let rec operator i dashes =
       if i >= size then i, dashes
       else match haskell_symbol_width code i with
@@ -5287,6 +5293,13 @@ let scan_haskell code language options accumulator =
          | None -> error "unterminated-string" "unterminated Haskell string" pos
          | Some finish -> scan false false finish)
       | '\'' -> scan false false (character pos)
+      | '[' ->
+        (match quasiquote (pos + 1) with
+         | None -> scan false false (pos + 1)
+         | Some body ->
+           match find_from code body "|]" with
+           | None -> error "lexical-ambiguity" "uncertain Haskell quotation boundary" pos
+           | Some closing -> scan false false (closing + 2))
       | _ ->
         let after, dashes = operator pos true in
         if dashes && after >= pos + 2 then begin

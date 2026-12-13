@@ -109,6 +109,48 @@
       }
     },
     {
+      "id": "haskell-quasiquotation",
+      "language": "haskell",
+      "operation": "transform",
+      "source_utf8": "a = [Xml.html|\" -- text\n{- raw -}|] -- remove\nb = [q|-- raw|]\n",
+      "note": "A qualified quasiquoter consumes its raw payload.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 36,
+            "end": 45,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "a = [Xml.html|\" -- text\n{- raw -}|] \nb = [q|-- raw|]\n"
+      }
+    },
+    {
+      "id": "haskell-open-quasiquotation",
+      "language": "haskell",
+      "operation": "transform",
+      "options": {
+        "force_invalid": true
+      },
+      "source_utf8": "a = [xml|-- inside\n-- also inside\n",
+      "note": "An uncertain quotation protects the rest of the file even under forced editing.",
+      "expect": {
+        "valid": false,
+        "comments": [],
+        "diagnostics": [
+          {
+            "code": "lexical-ambiguity",
+            "start": 4,
+            "end": 34
+          }
+        ],
+        "output_utf8": "a = [xml|-- inside\n-- also inside\n"
+      }
+    },
+    {
       "id": "haskell-open-comment",
       "language": "haskell",
       "operation": "scan",
