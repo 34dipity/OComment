@@ -8,6 +8,7 @@ import json
 import re
 import subprocess
 import sys
+import textwrap
 import tomllib
 
 
@@ -191,19 +192,49 @@ def self_test_shell_name_rule() -> int:
 
 
 def refuse_run_comments(blocks: list[tuple[int, str]], where: str) -> list[str]:
-    return [
-        f"{where}:{number}: optional shell comment"
-        for start, body in blocks
-        for number, line in enumerate(body.splitlines(), start + 1)
-        if line.lstrip().startswith("#")
-        and not re.fullmatch(r"# shellcheck disable=SC\d+(?:,SC\d+)*", line.strip())
-    ]
+    failures = []
+    for start, body in blocks:
+        if "#" not in body:
+            continue
+        result = subprocess.run(
+            ["shfmt", "--language-dialect", "bash", "--to-json"],
+            input=textwrap.dedent(body),
+            capture_output=True,
+            text=True,
+        )
+        if result.returncode:
+            failures.append(f"{where}:{start}: {result.stderr.strip()}")
+            continue
+        pending: list[object] = [json.loads(result.stdout)]
+        while pending:
+            node = pending.pop()
+            if isinstance(node, list):
+                pending.extend(reversed(node))
+            elif isinstance(node, dict):
+                if "Hash" in node and "Text" in node:
+                    if not re.fullmatch(r" shellcheck disable=SC\d+(?:,SC\d+)*", node["Text"].rstrip()):
+                        number = start + node["Hash"]["Line"]
+                        failures.append(f"{where}:{number}: optional shell comment")
+                else:
+                    pending.extend(reversed(node.values()))
+    return failures
 
 
 def self_test_run_comments() -> int:
-    sample = "run: |\n  # NOTE: optional\n  # shellcheck disable=SC2206\n  exec tool\n"
-    if refuse_run_comments(run_blocks(sample), "test.yml") != ["test.yml:2: optional shell comment"]:
-        print("the shell comment policy missed a note or rejected a directive", file=sys.stderr)
+    sample = (
+        "run: |\n"
+        "  # NOTE: optional\n"
+        "  # shellcheck disable=SC2206\n"
+        "  cat <<'END'\n"
+        "  # input\n"
+        "  END\n"
+        '  echo "${#array[@]}" "# value" # optional\n'
+    )
+    if refuse_run_comments(run_blocks(sample), "test.yml") != [
+        "test.yml:2: optional shell comment",
+        "test.yml:7: optional shell comment",
+    ]:
+        print("the shell rule must distinguish comments from script data and directives", file=sys.stderr)
         return 1
     return 0
 
