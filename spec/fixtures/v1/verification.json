@@ -279,6 +279,92 @@
         ],
         "output_utf8": "%{{ not a close }%\n"
       }
+    },
+    {
+      "id": "easycrypt-literal-and-comment",
+      "language": "easycrypt",
+      "operation": "transform",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "require import \"(* scope *)\". (* outer (* inner *) *)\n",
+      "note": "Quoted theory names do not open comments.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 30,
+            "end": 53,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "require import \"(* scope *)\". \n"
+      }
+    },
+    {
+      "id": "easycrypt-item-doc",
+      "language": "easycrypt",
+      "operation": "scan",
+      "note": "The default policy retains documentation.",
+      "options": {
+        "policy": "conservative",
+        "layout": "lines"
+      },
+      "source_utf8": "(*& theorem &*)\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 15,
+            "kind": "doc-block",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "easycrypt-global-doc",
+      "language": "easycrypt",
+      "operation": "scan",
+      "note": "The default policy retains documentation.",
+      "options": {
+        "policy": "conservative",
+        "layout": "lines"
+      },
+      "source_utf8": "(*^ section ^*)\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 15,
+            "kind": "doc-block",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "language": "easycrypt",
+      "id": "easycrypt-operator",
+      "source_utf8": "a //~= b\n",
+      "options": {
+        "layout": "compact",
+        "policy": "all"
+      },
+      "operation": "transform",
+      "note": "The operator with two slashes does not start a comment.",
+      "expect": {
+        "valid": true,
+        "comments": [],
+        "diagnostics": [],
+        "output_utf8": "a //~= b\n"
+      }
     }
   ]
 }

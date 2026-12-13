@@ -102,7 +102,10 @@ fn delimiters(lang: Language) -> Option<(&'static [u8], &'static [u8], bool)> {
         Some((b"/-", b"-/", true))
     } else if matches!(lang, Agda | Idris) {
         Some((b"{-", b"-}", true))
-    } else if matches!(lang, Rocq | Isabelle | Sml | Fstar | Whyml | Tla) {
+    } else if matches!(
+        lang,
+        Rocq | Isabelle | Sml | Fstar | Whyml | Tla | Easycrypt
+    ) {
         Some((b"(*", b"*)", true))
     } else if matches!(lang, Dafny | Boogie | Cryptol | Saw | Lambdapi | Abella) {
         Some((b"/*", b"*/", true))
@@ -321,6 +324,7 @@ fn block_kind(lang: Language, raw: &[u8], after: &[u8]) -> CommentKind {
         CommentKind::LoadBearing
     } else if (lang == Lean && (raw.starts_with(b"/--") || raw.starts_with(b"/-!")))
         || (lang == Beluga && raw.starts_with(b"%{{"))
+        || (lang == Easycrypt && (raw.starts_with(b"(*&") || raw.starts_with(b"(*^")))
         || (lang == Agda && raw.starts_with(b"{- |"))
         || (lang == Dafny && raw.starts_with(b"/**"))
         || (lang == Cryptol && raw.starts_with(b"/**") && !raw.starts_with(b"/***"))
@@ -388,7 +392,7 @@ fn opaque(bytes: &[u8], i: usize, lang: Language) -> Option<End> {
         (Isabelle, b'"' | b'`')
         | (
             Agda | Sml | Fstar | Whyml | Dafny | Boogie | Tla | Alloy | Pvs | Nusmv | Promela
-            | Systemverilog | Cryptol | Saw | Dedukti | Beluga,
+            | Systemverilog | Cryptol | Saw | Dedukti | Beluga | Easycrypt,
             b'"',
         ) => Some(escaped_quote(bytes, i)),
         (Lean | Agda | Idris | Fstar | Dafny | Promela | Ada | Cryptol | Saw, b'\'') => {

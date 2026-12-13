@@ -177,6 +177,7 @@ Policy:
           - lambdapi:      Lambdapi modules and proof scripts
           - abella:        Abella proofs and theorem declarations
           - beluga:        Beluga and Harpoon proofs
+          - easycrypt:     EasyCrypt theories
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -483,6 +484,7 @@ Policy:
           - lambdapi:      Lambdapi modules and proof scripts
           - abella:        Abella proofs and theorem declarations
           - beluga:        Beluga and Harpoon proofs
+          - easycrypt:     EasyCrypt theories
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -776,6 +778,7 @@ Policy:
           - lambdapi:      Lambdapi modules and proof scripts
           - abella:        Abella proofs and theorem declarations
           - beluga:        Beluga and Harpoon proofs
+          - easycrypt:     EasyCrypt theories
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -1056,6 +1059,7 @@ Policy:
           - lambdapi:      Lambdapi modules and proof scripts
           - abella:        Abella proofs and theorem declarations
           - beluga:        Beluga and Harpoon proofs
+          - easycrypt:     EasyCrypt theories
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -1336,6 +1340,7 @@ Policy:
           - lambdapi:      Lambdapi modules and proof scripts
           - abella:        Abella proofs and theorem declarations
           - beluga:        Beluga and Harpoon proofs
+          - easycrypt:     EasyCrypt theories
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -1603,6 +1608,7 @@ Policy:
           - lambdapi:      Lambdapi modules and proof scripts
           - abella:        Abella proofs and theorem declarations
           - beluga:        Beluga and Harpoon proofs
+          - easycrypt:     EasyCrypt theories
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -1870,6 +1876,7 @@ Policy:
           - lambdapi:      Lambdapi modules and proof scripts
           - abella:        Abella proofs and theorem declarations
           - beluga:        Beluga and Harpoon proofs
+          - easycrypt:     EasyCrypt theories
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -2160,6 +2167,7 @@ Policy:
           - lambdapi:      Lambdapi modules and proof scripts
           - abella:        Abella proofs and theorem declarations
           - beluga:        Beluga and Harpoon proofs
+          - easycrypt:     EasyCrypt theories
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -2434,6 +2442,7 @@ Policy:
           - lambdapi:      Lambdapi modules and proof scripts
           - abella:        Abella proofs and theorem declarations
           - beluga:        Beluga and Harpoon proofs
+          - easycrypt:     EasyCrypt theories
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -2701,6 +2710,7 @@ Policy:
           - lambdapi:      Lambdapi modules and proof scripts
           - abella:        Abella proofs and theorem declarations
           - beluga:        Beluga and Harpoon proofs
+          - easycrypt:     EasyCrypt theories
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -2968,6 +2978,7 @@ Policy:
           - lambdapi:      Lambdapi modules and proof scripts
           - abella:        Abella proofs and theorem declarations
           - beluga:        Beluga and Harpoon proofs
+          - easycrypt:     EasyCrypt theories
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -3244,6 +3255,7 @@ Policy:
           - lambdapi:      Lambdapi modules and proof scripts
           - abella:        Abella proofs and theorem declarations
           - beluga:        Beluga and Harpoon proofs
+          - easycrypt:     EasyCrypt theories
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -3524,6 +3536,7 @@ Policy:
           - lambdapi:      Lambdapi modules and proof scripts
           - abella:        Abella proofs and theorem declarations
           - beluga:        Beluga and Harpoon proofs
+          - easycrypt:     EasyCrypt theories
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -3795,6 +3808,7 @@ Policy:
           - lambdapi:      Lambdapi modules and proof scripts
           - abella:        Abella proofs and theorem declarations
           - beluga:        Beluga and Harpoon proofs
+          - easycrypt:     EasyCrypt theories
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -4062,6 +4076,7 @@ Policy:
           - lambdapi:      Lambdapi modules and proof scripts
           - abella:        Abella proofs and theorem declarations
           - beluga:        Beluga and Harpoon proofs
+          - easycrypt:     EasyCrypt theories
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -4333,6 +4348,7 @@ Policy:
           - lambdapi:      Lambdapi modules and proof scripts
           - abella:        Abella proofs and theorem declarations
           - beluga:        Beluga and Harpoon proofs
+          - easycrypt:     EasyCrypt theories
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -4604,6 +4620,7 @@ Policy:
           - lambdapi:      Lambdapi modules and proof scripts
           - abella:        Abella proofs and theorem declarations
           - beluga:        Beluga and Harpoon proofs
+          - easycrypt:     EasyCrypt theories
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -4875,6 +4892,7 @@ Policy:
           - lambdapi:      Lambdapi modules and proof scripts
           - abella:        Abella proofs and theorem declarations
           - beluga:        Beluga and Harpoon proofs
+          - easycrypt:     EasyCrypt theories
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -5148,6 +5166,7 @@ Policy:
           - lambdapi:      Lambdapi modules and proof scripts
           - abella:        Abella proofs and theorem declarations
           - beluga:        Beluga and Harpoon proofs
+          - easycrypt:     EasyCrypt theories
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -5428,6 +5447,7 @@ Policy:
           - lambdapi:      Lambdapi modules and proof scripts
           - abella:        Abella proofs and theorem declarations
           - beluga:        Beluga and Harpoon proofs
+          - easycrypt:     EasyCrypt theories
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -5708,6 +5728,7 @@ Policy:
           - lambdapi:      Lambdapi modules and proof scripts
           - abella:        Abella proofs and theorem declarations
           - beluga:        Beluga and Harpoon proofs
+          - easycrypt:     EasyCrypt theories
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -5991,6 +6012,7 @@ Policy:
           - lambdapi:      Lambdapi modules and proof scripts
           - abella:        Abella proofs and theorem declarations
           - beluga:        Beluga and Harpoon proofs
+          - easycrypt:     EasyCrypt theories
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -6265,6 +6287,7 @@ Policy:
           - lambdapi:      Lambdapi modules and proof scripts
           - abella:        Abella proofs and theorem declarations
           - beluga:        Beluga and Harpoon proofs
+          - easycrypt:     EasyCrypt theories
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -6532,6 +6555,7 @@ Policy:
           - lambdapi:      Lambdapi modules and proof scripts
           - abella:        Abella proofs and theorem declarations
           - beluga:        Beluga and Harpoon proofs
+          - easycrypt:     EasyCrypt theories
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -6799,6 +6823,7 @@ Policy:
           - lambdapi:      Lambdapi modules and proof scripts
           - abella:        Abella proofs and theorem declarations
           - beluga:        Beluga and Harpoon proofs
+          - easycrypt:     EasyCrypt theories
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -7066,6 +7091,7 @@ Policy:
           - lambdapi:      Lambdapi modules and proof scripts
           - abella:        Abella proofs and theorem declarations
           - beluga:        Beluga and Harpoon proofs
+          - easycrypt:     EasyCrypt theories
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan

@@ -73,6 +73,7 @@ let block_kind source lang first last =
       ["(* begin hide *)"; "(* end hide *)"; "(* begin show *)"; "(* end show *)"] -> LoadBearing
   | Rocq | Fstar | Whyml when starts_raw "(**" && not (starts_raw "(***") -> DocBlock
   | Cryptol when starts_raw "/**" && not (starts_raw "/***") -> DocBlock
+  | Easycrypt when starts_raw "(*&" || starts_raw "(*^" -> DocBlock
   | Dafny when starts_raw "/**" -> DocBlock
   | _ -> Block
 
@@ -180,7 +181,7 @@ let scan source lang emit =
   let region = match lang with
     | Lean -> Some ("/-", "-/", true)
     | Agda | Idris -> Some ("{-", "-}", true)
-    | Rocq | Isabelle | Sml | Fstar | Whyml | Tla -> Some ("(*", "*)", true)
+    | Rocq | Isabelle | Sml | Fstar | Whyml | Tla | Easycrypt -> Some ("(*", "*)", true)
     | Dafny | Boogie | Cryptol | Saw | Lambdapi | Abella -> Some ("/*", "*/", true)
     | Viper | Quint | Alloy | Tptp | Promela | Systemverilog -> Some ("/*", "*/", false)
     | Acl2 -> Some ("#|", "|#", true)
@@ -213,7 +214,7 @@ let scan source lang emit =
     | Isabelle, ('"' | '`')
     | (Agda | Sml | Fstar | Whyml | Dafny | Boogie | Tla | Alloy
       | Pvs | Nusmv | Promela | Systemverilog | Cryptol | Saw | Dedukti
-      | Beluga), '"' ->
+      | Beluga | Easycrypt), '"' ->
       escaped_quote source i
     | (Lean | Agda | Idris | Fstar | Dafny | Promela | Ada | Cryptol | Saw), '\'' ->
       Option.value (character source i) ~default:(i + 1)

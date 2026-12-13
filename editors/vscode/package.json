@@ -1,7 +1,7 @@
 {
   "name": "ocomment",
   "displayName": "OComment",
-  "description": "Fast, byte-preserving comment checker and remover for 62 languages.",
+  "description": "Fast, byte-preserving comment checker and remover for 63 languages.",
   "version": "0.1.0",
   "publisher": "P4suta",
   "license": "MIT",
@@ -130,6 +130,7 @@
     "onLanguage:ansible",
     "onLanguage:abella",
     "onLanguage:beluga",
+    "onLanguage:easycrypt",
     "workspaceContains:**/.ocomment.toml"
   ],
   "contributes": {
@@ -253,7 +254,8 @@
             "azure-pipelines",
             "ansible",
             "abella",
-            "beluga"
+            "beluga",
+            "easycrypt"
           ],
           "description": "Language identifiers the server is attached to.",
           "scope": "window"

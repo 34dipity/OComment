@@ -487,3 +487,9 @@ name = "beluga"
 editor_ids = ["beluga"]
 extensions = ["bel"]
 dialects = ["standard"]
+
+[[languages]]
+name = "easycrypt"
+editor_ids = ["easycrypt"]
+extensions = ["ec", "eca"]
+dialects = ["standard"]

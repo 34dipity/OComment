@@ -165,6 +165,7 @@ macro_rules! proof_languages {
             | $crate::Language::Lambdapi
             | $crate::Language::Abella
             | $crate::Language::Beluga
+            | $crate::Language::Easycrypt
     };
 }
 
