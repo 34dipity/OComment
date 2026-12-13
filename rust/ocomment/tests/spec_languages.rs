@@ -222,6 +222,22 @@ fn every_listed_shebang_detects_its_language() {
 }
 
 #[test]
+fn the_incremental_test_pool_covers_every_language_and_dialect_once() {
+    let mut actual: Vec<_> = ocomment_core::lexical_pool::language_dialects()
+        .map(|(language, dialect)| (language.to_string(), dialect.to_string()))
+        .collect();
+    let mut expected = Vec::new();
+    for entry in table().languages {
+        for dialect in entry.dialects {
+            expected.push((entry.name.clone(), dialect));
+        }
+    }
+    actual.sort();
+    expected.sort();
+    assert_eq!(actual, expected);
+}
+
+#[test]
 fn every_language_lists_its_dialects_in_specification_order() {
     for entry in table().languages {
         let language = entry.name.parse::<Language>().unwrap();

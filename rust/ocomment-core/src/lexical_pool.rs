@@ -1,4 +1,14 @@
 #[doc(hidden)]
+pub fn language_dialects() -> impl Iterator<Item = (crate::Language, crate::Dialect)> {
+    crate::Language::ALL.into_iter().flat_map(|language| {
+        language
+            .dialects()
+            .iter()
+            .map(move |&dialect| (language, dialect))
+    })
+}
+
+#[doc(hidden)]
 pub const BYTES: &[u8] = b"\n\r/*'\"#`{}<>=[]-|?\\$%()@:!~";
 
 #[doc(hidden)]
