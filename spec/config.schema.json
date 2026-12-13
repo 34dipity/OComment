@@ -244,7 +244,8 @@
         "fstar",
         "whyml",
         "dafny",
-        "boogie"
+        "boogie",
+        "viper"
       ]
     },
     "kind": {

@@ -144,6 +144,7 @@ macro_rules! proof_languages {
             | $crate::Language::Whyml
             | $crate::Language::Dafny
             | $crate::Language::Boogie
+            | $crate::Language::Viper
     };
 }
 

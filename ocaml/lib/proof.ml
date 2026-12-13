@@ -107,16 +107,18 @@ let scan source lang emit =
   let begins_line i = match lang, at i with
     | (Lean | Agda | Idris), '-' -> has i "--"
     | Idris, '|' -> has i "|||"
-    | (Fstar | Dafny | Boogie), '/' -> has i "//"
+    | (Fstar | Dafny | Boogie | Viper), '/' -> has i "//"
     | _ -> false in
   let region = match lang with
     | Lean -> Some ("/-", "-/", true)
     | Agda | Idris -> Some ("{-", "-}", true)
     | Rocq | Isabelle | Sml | Fstar | Whyml -> Some ("(*", "*)", true)
     | Dafny | Boogie -> Some ("/*", "*/", true)
+    | Viper -> Some ("/*", "*/", false)
     | _ -> None in
   let token i =
     match lang, at i with
+    | Viper, '"' -> through source i (i + 1) "\""
     | Dafny, _ when has i "@\"" -> repeated_quote source (i + 1)
     | Whyml, _ when has i "(*)" -> i + 3
     | Fstar, _ when has i "#lang-" -> size

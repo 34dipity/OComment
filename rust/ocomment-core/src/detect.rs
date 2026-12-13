@@ -408,6 +408,7 @@ pub fn detect_language(path: Option<&Path>, source: &[u8]) -> Option<Detection> 
             "why" | "mlw" => Some((Language::Whyml, Dialect::Standard)),
             "dfy" => Some((Language::Dafny, Dialect::Standard)),
             "bpl" => Some((Language::Boogie, Dialect::Standard)),
+            "vpr" => Some((Language::Viper, Dialect::Standard)),
             "scss" => Some((Language::Css, Dialect::Scss)),
             "sass" => Some((Language::Css, Dialect::Sass)),
             _ => None,

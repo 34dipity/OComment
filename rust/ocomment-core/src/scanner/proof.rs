@@ -92,6 +92,8 @@ fn delimiters(lang: Language) -> Option<(&'static [u8], &'static [u8], bool)> {
         Some((b"(*", b"*)", true))
     } else if matches!(lang, Dafny | Boogie) {
         Some((b"/*", b"*/", true))
+    } else if lang == Viper {
+        Some((b"/*", b"*/", false))
     } else {
         None
     }
@@ -144,7 +146,7 @@ fn line_body(lang: Language, raw: &[u8]) -> Option<&[u8]> {
     match (lang, raw.first()?) {
         (Lean | Agda | Idris, b'-') => raw.strip_prefix(b"--"),
         (Idris, b'|') => raw.strip_prefix(b"|||"),
-        (Fstar | Dafny | Boogie, b'/') => raw.strip_prefix(b"//"),
+        (Fstar | Dafny | Boogie | Viper, b'/') => raw.strip_prefix(b"//"),
         _ => None,
     }
 }
@@ -208,6 +210,7 @@ fn opaque(bytes: &[u8], i: usize, lang: Language) -> Option<End> {
     use Language::*;
     let s = &bytes[i..];
     match (lang, s[0]) {
+        (Viper, b'"') => Some(super::regions::raw(bytes, i, i + 1, b"\"")),
         (Dafny, _) if s.starts_with(b"@\"") => Some(repeated_quote(bytes, i + 1)),
         (Whyml, _) if s.starts_with(b"(*)") => Some(Ok(i + 3)),
         (Fstar, _) if s.starts_with(b"#lang-") => Some(Ok(bytes.len())),

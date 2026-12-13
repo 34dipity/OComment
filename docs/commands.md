@@ -156,6 +156,7 @@ Policy:
           - whyml:      Why3 theories and WhyML programs
           - dafny:      Dafny programs and specifications
           - boogie:     Boogie verification programs
+          - viper:      Viper verification programs
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -438,6 +439,7 @@ Policy:
           - whyml:      Why3 theories and WhyML programs
           - dafny:      Dafny programs and specifications
           - boogie:     Boogie verification programs
+          - viper:      Viper verification programs
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -707,6 +709,7 @@ Policy:
           - whyml:      Why3 theories and WhyML programs
           - dafny:      Dafny programs and specifications
           - boogie:     Boogie verification programs
+          - viper:      Viper verification programs
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -963,6 +966,7 @@ Policy:
           - whyml:      Why3 theories and WhyML programs
           - dafny:      Dafny programs and specifications
           - boogie:     Boogie verification programs
+          - viper:      Viper verification programs
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -1219,6 +1223,7 @@ Policy:
           - whyml:      Why3 theories and WhyML programs
           - dafny:      Dafny programs and specifications
           - boogie:     Boogie verification programs
+          - viper:      Viper verification programs
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -1462,6 +1467,7 @@ Policy:
           - whyml:      Why3 theories and WhyML programs
           - dafny:      Dafny programs and specifications
           - boogie:     Boogie verification programs
+          - viper:      Viper verification programs
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -1705,6 +1711,7 @@ Policy:
           - whyml:      Why3 theories and WhyML programs
           - dafny:      Dafny programs and specifications
           - boogie:     Boogie verification programs
+          - viper:      Viper verification programs
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -1971,6 +1978,7 @@ Policy:
           - whyml:      Why3 theories and WhyML programs
           - dafny:      Dafny programs and specifications
           - boogie:     Boogie verification programs
+          - viper:      Viper verification programs
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -2221,6 +2229,7 @@ Policy:
           - whyml:      Why3 theories and WhyML programs
           - dafny:      Dafny programs and specifications
           - boogie:     Boogie verification programs
+          - viper:      Viper verification programs
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -2464,6 +2473,7 @@ Policy:
           - whyml:      Why3 theories and WhyML programs
           - dafny:      Dafny programs and specifications
           - boogie:     Boogie verification programs
+          - viper:      Viper verification programs
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -2707,6 +2717,7 @@ Policy:
           - whyml:      Why3 theories and WhyML programs
           - dafny:      Dafny programs and specifications
           - boogie:     Boogie verification programs
+          - viper:      Viper verification programs
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -2959,6 +2970,7 @@ Policy:
           - whyml:      Why3 theories and WhyML programs
           - dafny:      Dafny programs and specifications
           - boogie:     Boogie verification programs
+          - viper:      Viper verification programs
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -3215,6 +3227,7 @@ Policy:
           - whyml:      Why3 theories and WhyML programs
           - dafny:      Dafny programs and specifications
           - boogie:     Boogie verification programs
+          - viper:      Viper verification programs
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -3462,6 +3475,7 @@ Policy:
           - whyml:      Why3 theories and WhyML programs
           - dafny:      Dafny programs and specifications
           - boogie:     Boogie verification programs
+          - viper:      Viper verification programs
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -3705,6 +3719,7 @@ Policy:
           - whyml:      Why3 theories and WhyML programs
           - dafny:      Dafny programs and specifications
           - boogie:     Boogie verification programs
+          - viper:      Viper verification programs
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -3952,6 +3967,7 @@ Policy:
           - whyml:      Why3 theories and WhyML programs
           - dafny:      Dafny programs and specifications
           - boogie:     Boogie verification programs
+          - viper:      Viper verification programs
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -4199,6 +4215,7 @@ Policy:
           - whyml:      Why3 theories and WhyML programs
           - dafny:      Dafny programs and specifications
           - boogie:     Boogie verification programs
+          - viper:      Viper verification programs
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -4446,6 +4463,7 @@ Policy:
           - whyml:      Why3 theories and WhyML programs
           - dafny:      Dafny programs and specifications
           - boogie:     Boogie verification programs
+          - viper:      Viper verification programs
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -4695,6 +4713,7 @@ Policy:
           - whyml:      Why3 theories and WhyML programs
           - dafny:      Dafny programs and specifications
           - boogie:     Boogie verification programs
+          - viper:      Viper verification programs
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -4951,6 +4970,7 @@ Policy:
           - whyml:      Why3 theories and WhyML programs
           - dafny:      Dafny programs and specifications
           - boogie:     Boogie verification programs
+          - viper:      Viper verification programs
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -5207,6 +5227,7 @@ Policy:
           - whyml:      Why3 theories and WhyML programs
           - dafny:      Dafny programs and specifications
           - boogie:     Boogie verification programs
+          - viper:      Viper verification programs
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -5466,6 +5487,7 @@ Policy:
           - whyml:      Why3 theories and WhyML programs
           - dafny:      Dafny programs and specifications
           - boogie:     Boogie verification programs
+          - viper:      Viper verification programs
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -5716,6 +5738,7 @@ Policy:
           - whyml:      Why3 theories and WhyML programs
           - dafny:      Dafny programs and specifications
           - boogie:     Boogie verification programs
+          - viper:      Viper verification programs
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -5959,6 +5982,7 @@ Policy:
           - whyml:      Why3 theories and WhyML programs
           - dafny:      Dafny programs and specifications
           - boogie:     Boogie verification programs
+          - viper:      Viper verification programs
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -6202,6 +6226,7 @@ Policy:
           - whyml:      Why3 theories and WhyML programs
           - dafny:      Dafny programs and specifications
           - boogie:     Boogie verification programs
+          - viper:      Viper verification programs
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -6445,6 +6470,7 @@ Policy:
           - whyml:      Why3 theories and WhyML programs
           - dafny:      Dafny programs and specifications
           - boogie:     Boogie verification programs
+          - viper:      Viper verification programs
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan

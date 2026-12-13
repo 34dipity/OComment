@@ -2360,6 +2360,118 @@
         ],
         "diagnostics": []
       }
+    },
+    {
+      "id": "viper-literal-and-comment",
+      "language": "viper",
+      "operation": "transform",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "method test() {} // trim\n",
+      "note": "A line comment can follow a Viper method.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 17,
+            "end": 24,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "method test() {} \n"
+      }
+    },
+    {
+      "id": "viper-block-comment",
+      "language": "viper",
+      "operation": "scan",
+      "note": "The first closing delimiter ends the block.",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "/* a /* b */\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 12,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "viper-test-driver",
+      "language": "viper",
+      "operation": "scan",
+      "note": "The test driver consumes a command in the comment.",
+      "options": {
+        "policy": "all",
+        "layout": "lines"
+      },
+      "source_utf8": "// RUN: check %s\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 16,
+            "kind": "load-bearing",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "viper-import",
+      "language": "viper",
+      "operation": "scan",
+      "note": "Imports can contain comment markers.",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "import \"x//y.vpr\" // discard\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 18,
+            "end": 28,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "viper-raw-string",
+      "language": "viper",
+      "operation": "scan",
+      "note": "A raw string ends at the next double quote.",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "@note(\"path\\\") // discard\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 15,
+            "end": 25,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
     }
   ]
 }

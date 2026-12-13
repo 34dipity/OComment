@@ -358,3 +358,9 @@ name = "boogie"
 editor_ids = ["boogie"]
 extensions = ["bpl"]
 dialects = ["standard"]
+
+[[languages]]
+name = "viper"
+editor_ids = ["viper", "silver"]
+extensions = ["vpr"]
+dialects = ["standard"]

@@ -162,6 +162,7 @@ value_enum_wrapper!(LanguageArg, Language, |value| match value {
     Language::Whyml => "Why3 theories and WhyML programs",
     Language::Dafny => "Dafny programs and specifications",
     Language::Boogie => "Boogie verification programs",
+    Language::Viper => "Viper verification programs",
     Language::Unknown => "An undetected language",
 });
 

@@ -132,6 +132,8 @@ pub enum Language {
     Dafny,
     /// Boogie verification programs.
     Boogie,
+    /// Viper verification programs.
+    Viper,
     /// No built-in scanner, and the default.
     ///
     /// Scanning it yields no comments and one `unknown-language` error diagnostic.
@@ -224,12 +226,13 @@ impl Language {
             | Self::Whyml
             | Self::Dafny
             | Self::Boogie
+            | Self::Viper
             | Self::Unknown => &[Dialect::Standard],
         }
     }
 
     /// Every CLI-visible language; `Unknown` is deliberately excluded.
-    pub const ALL: [Self; 41] = [
+    pub const ALL: [Self; 42] = [
         Self::Rust,
         Self::Ocaml,
         Self::C,
@@ -271,6 +274,7 @@ impl Language {
         Self::Whyml,
         Self::Dafny,
         Self::Boogie,
+        Self::Viper,
     ];
 
     /// The canonical name, identical to the serde representation.
@@ -317,6 +321,7 @@ impl Language {
             Self::Whyml => "whyml",
             Self::Dafny => "dafny",
             Self::Boogie => "boogie",
+            Self::Viper => "viper",
             Self::Unknown => "unknown",
         }
     }
@@ -353,6 +358,7 @@ impl Language {
             Self::Sml => &["standardml", "hol4"],
             Self::Fstar => &["f*"],
             Self::Whyml => &["why3"],
+            Self::Viper => &["silver"],
             Self::Cpp => &["c++", "cxx"],
             Self::Go => &["golang"],
             Self::JavaScript => &["js", "jsx", "ecmascript"],
