@@ -1,5 +1,6 @@
 use anyhow::{Context, Result, bail, ensure};
 use std::{
+    ffi::OsStr,
     fs,
     path::{Component, Path},
     process::{Command, Output},
@@ -40,6 +41,11 @@ const SUITES: &[Suite] = &[
         name: "git",
         image: RUST,
         run: Sandbox::git,
+    },
+    Suite {
+        name: "fuzz",
+        image: RUST,
+        run: Sandbox::fuzz,
     },
     Suite {
         name: "proofs",
@@ -375,6 +381,86 @@ impl Sandbox {
             ],
         )
     }
+
+    fn fuzz(&self) -> Result<()> {
+        let nightly = "nightly-2026-08-21";
+        let toolchain = format!("+{nightly}");
+        self.prepare(&["rustup", "component", "add", "clippy", "rustfmt"])?;
+        self.prepare(&[
+            "rustup",
+            "toolchain",
+            "install",
+            nightly,
+            "--profile",
+            "minimal",
+            "--component",
+            "rust-src",
+        ])?;
+        self.prepare(&[
+            "cargo",
+            "install",
+            "--locked",
+            "--debug",
+            "--version",
+            "0.13.2",
+            "cargo-fuzz",
+        ])?;
+        self.prepare(&[
+            "cargo",
+            &toolchain,
+            "fetch",
+            "--locked",
+            "--manifest-path",
+            "rust/fuzz/Cargo.toml",
+        ])?;
+        self.check(&[
+            "cargo",
+            "fmt",
+            "--manifest-path",
+            "rust/fuzz/Cargo.toml",
+            "--",
+            "--check",
+        ])?;
+        self.check(&[
+            "cargo",
+            "clippy",
+            "--manifest-path",
+            "rust/fuzz/Cargo.toml",
+            "--locked",
+            "--all-targets",
+            "--",
+            "-D",
+            "warnings",
+        ])?;
+        let args = [
+            "--fuzz-dir",
+            "rust/fuzz",
+            "--codegen-units",
+            "16",
+            "incremental_matches_full",
+        ];
+        let mut build = vec!["cargo", &toolchain, "fuzz", "build"];
+        build.extend(args);
+        self.check(&build)?;
+        let output = capture(
+            self.command(RUST, false, &[])
+                .args(["cargo", &toolchain, "fuzz", "run"])
+                .args(args)
+                .args([
+                    "inputs",
+                    "--",
+                    "-runs=4096",
+                    "-seed=1",
+                    "-max_len=192",
+                    "-timeout=20",
+                    "-rss_limit_mb=1400",
+                    "-print_final_stats=1",
+                ]),
+        )?;
+        fuzz_complete(std::str::from_utf8(&output.stderr)?)?;
+        println!("Completed 4096 incremental fuzz inputs");
+        Ok(())
+    }
 }
 
 fn test_results(output: &str, required: &[&str]) -> Result<()> {
@@ -389,10 +475,59 @@ fn test_results(output: &str, required: &[&str]) -> Result<()> {
     Ok(())
 }
 
+fn fuzz_complete(output: &str) -> Result<()> {
+    let totals = output
+        .lines()
+        .filter_map(|line| line.strip_prefix("stat::number_of_executed_units:"))
+        .map(str::trim)
+        .collect::<Vec<_>>();
+    ensure!(totals == ["4096"], "incomplete fuzz run: {totals:?}");
+    Ok(())
+}
+
+fn seeds(source: &Path) -> Result<()> {
+    let inputs = source.join("inputs");
+    fs::create_dir(&inputs)?;
+    let mut fixtures = fs::read_dir(source.join("spec/fixtures/v1"))?
+        .map(|entry| entry.map(|entry| entry.path()))
+        .collect::<std::io::Result<Vec<_>>>()?;
+    fixtures.sort();
+    let mut count = 0;
+    for path in fixtures {
+        if path.extension() != Some(OsStr::new("json")) {
+            continue;
+        }
+        let spec: serde_json::Value = serde_json::from_slice(&fs::read(path)?)?;
+        let cases = spec["cases"].as_array().context("missing fixture cases")?;
+        for case in cases {
+            let Some(text) = case["source_utf8"].as_str() else {
+                continue;
+            };
+            if text.is_empty() || text.len() > 160 {
+                continue;
+            }
+            let length = u8::try_from(text.len())?;
+            let mut data = vec![length, length / 2, length / 2];
+            data.extend_from_slice(text.as_bytes());
+            data.extend_from_slice(b"\n-- ");
+            fs::write(inputs.join(format!("case-{count}")), data)?;
+            count += 1;
+        }
+    }
+    ensure!(
+        (1..4096).contains(&count),
+        "unexpected fuzz seed count: {count}"
+    );
+    Ok(())
+}
+
 pub(crate) fn run(root: &Path, args: &[String]) -> Result<()> {
     let suites = selection(args)?;
     let source = tempfile::tempdir()?;
     snapshot(root, source.path())?;
+    if suites.iter().any(|suite| suite.name == "fuzz") {
+        seeds(source.path())?;
+    }
     for group in suites.chunk_by(|a, b| a.image == b.image) {
         let sandbox = Sandbox::new(group[0].image, source.path())?;
         for suite in group {
@@ -417,7 +552,7 @@ mod tests {
                 .map(|s| s.name)
                 .collect::<Vec<_>>()
         };
-        assert_eq!(names(&[]), ["ghc", "properties", "git", "proofs"]);
+        assert_eq!(names(&[]), ["ghc", "properties", "git", "fuzz", "proofs"]);
         for suite in SUITES {
             assert_eq!(names(&[suite.name.to_owned()]), [suite.name]);
             assert!(super::super::USAGE.contains(suite.name));
@@ -428,6 +563,11 @@ mod tests {
 
     #[test]
     fn missing_runs_do_not_pass() {
+        let full = "stat::number_of_executed_units: 4096\n";
+        assert!(fuzz_complete(full).is_ok());
+        for partial in ["", "stat::number_of_executed_units: 409", "4096"] {
+            assert!(fuzz_complete(partial).is_err());
+        }
         let output = "test module::required ... ok\ntest ignored ... ignored\n";
         assert!(test_results(output, &["required"]).is_ok());
         assert!(test_results(output, &["other"]).is_err());
