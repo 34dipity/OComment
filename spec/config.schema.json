@@ -254,7 +254,8 @@
         "acl2",
         "metamath",
         "mizar",
-        "twelf"
+        "twelf",
+        "tptp"
       ]
     },
     "kind": {

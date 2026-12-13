@@ -166,6 +166,7 @@ Policy:
           - metamath:   Metamath databases with delimited comments
           - mizar:      Mizar articles
           - twelf:      Twelf signatures and logic programs
+          - tptp:       TPTP problems and axioms
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -458,6 +459,7 @@ Policy:
           - metamath:   Metamath databases with delimited comments
           - mizar:      Mizar articles
           - twelf:      Twelf signatures and logic programs
+          - tptp:       TPTP problems and axioms
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -737,6 +739,7 @@ Policy:
           - metamath:   Metamath databases with delimited comments
           - mizar:      Mizar articles
           - twelf:      Twelf signatures and logic programs
+          - tptp:       TPTP problems and axioms
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -1003,6 +1006,7 @@ Policy:
           - metamath:   Metamath databases with delimited comments
           - mizar:      Mizar articles
           - twelf:      Twelf signatures and logic programs
+          - tptp:       TPTP problems and axioms
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -1269,6 +1273,7 @@ Policy:
           - metamath:   Metamath databases with delimited comments
           - mizar:      Mizar articles
           - twelf:      Twelf signatures and logic programs
+          - tptp:       TPTP problems and axioms
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -1522,6 +1527,7 @@ Policy:
           - metamath:   Metamath databases with delimited comments
           - mizar:      Mizar articles
           - twelf:      Twelf signatures and logic programs
+          - tptp:       TPTP problems and axioms
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -1775,6 +1781,7 @@ Policy:
           - metamath:   Metamath databases with delimited comments
           - mizar:      Mizar articles
           - twelf:      Twelf signatures and logic programs
+          - tptp:       TPTP problems and axioms
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -2051,6 +2058,7 @@ Policy:
           - metamath:   Metamath databases with delimited comments
           - mizar:      Mizar articles
           - twelf:      Twelf signatures and logic programs
+          - tptp:       TPTP problems and axioms
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -2311,6 +2319,7 @@ Policy:
           - metamath:   Metamath databases with delimited comments
           - mizar:      Mizar articles
           - twelf:      Twelf signatures and logic programs
+          - tptp:       TPTP problems and axioms
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -2564,6 +2573,7 @@ Policy:
           - metamath:   Metamath databases with delimited comments
           - mizar:      Mizar articles
           - twelf:      Twelf signatures and logic programs
+          - tptp:       TPTP problems and axioms
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -2817,6 +2827,7 @@ Policy:
           - metamath:   Metamath databases with delimited comments
           - mizar:      Mizar articles
           - twelf:      Twelf signatures and logic programs
+          - tptp:       TPTP problems and axioms
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -3079,6 +3090,7 @@ Policy:
           - metamath:   Metamath databases with delimited comments
           - mizar:      Mizar articles
           - twelf:      Twelf signatures and logic programs
+          - tptp:       TPTP problems and axioms
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -3345,6 +3357,7 @@ Policy:
           - metamath:   Metamath databases with delimited comments
           - mizar:      Mizar articles
           - twelf:      Twelf signatures and logic programs
+          - tptp:       TPTP problems and axioms
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -3602,6 +3615,7 @@ Policy:
           - metamath:   Metamath databases with delimited comments
           - mizar:      Mizar articles
           - twelf:      Twelf signatures and logic programs
+          - tptp:       TPTP problems and axioms
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -3855,6 +3869,7 @@ Policy:
           - metamath:   Metamath databases with delimited comments
           - mizar:      Mizar articles
           - twelf:      Twelf signatures and logic programs
+          - tptp:       TPTP problems and axioms
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -4112,6 +4127,7 @@ Policy:
           - metamath:   Metamath databases with delimited comments
           - mizar:      Mizar articles
           - twelf:      Twelf signatures and logic programs
+          - tptp:       TPTP problems and axioms
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -4369,6 +4385,7 @@ Policy:
           - metamath:   Metamath databases with delimited comments
           - mizar:      Mizar articles
           - twelf:      Twelf signatures and logic programs
+          - tptp:       TPTP problems and axioms
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -4626,6 +4643,7 @@ Policy:
           - metamath:   Metamath databases with delimited comments
           - mizar:      Mizar articles
           - twelf:      Twelf signatures and logic programs
+          - tptp:       TPTP problems and axioms
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -4885,6 +4903,7 @@ Policy:
           - metamath:   Metamath databases with delimited comments
           - mizar:      Mizar articles
           - twelf:      Twelf signatures and logic programs
+          - tptp:       TPTP problems and axioms
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -5151,6 +5170,7 @@ Policy:
           - metamath:   Metamath databases with delimited comments
           - mizar:      Mizar articles
           - twelf:      Twelf signatures and logic programs
+          - tptp:       TPTP problems and axioms
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -5417,6 +5437,7 @@ Policy:
           - metamath:   Metamath databases with delimited comments
           - mizar:      Mizar articles
           - twelf:      Twelf signatures and logic programs
+          - tptp:       TPTP problems and axioms
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -5686,6 +5707,7 @@ Policy:
           - metamath:   Metamath databases with delimited comments
           - mizar:      Mizar articles
           - twelf:      Twelf signatures and logic programs
+          - tptp:       TPTP problems and axioms
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -5946,6 +5968,7 @@ Policy:
           - metamath:   Metamath databases with delimited comments
           - mizar:      Mizar articles
           - twelf:      Twelf signatures and logic programs
+          - tptp:       TPTP problems and axioms
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -6199,6 +6222,7 @@ Policy:
           - metamath:   Metamath databases with delimited comments
           - mizar:      Mizar articles
           - twelf:      Twelf signatures and logic programs
+          - tptp:       TPTP problems and axioms
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -6452,6 +6476,7 @@ Policy:
           - metamath:   Metamath databases with delimited comments
           - mizar:      Mizar articles
           - twelf:      Twelf signatures and logic programs
+          - tptp:       TPTP problems and axioms
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -6705,6 +6730,7 @@ Policy:
           - metamath:   Metamath databases with delimited comments
           - mizar:      Mizar articles
           - twelf:      Twelf signatures and logic programs
+          - tptp:       TPTP problems and axioms
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan

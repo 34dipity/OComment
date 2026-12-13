@@ -7,8 +7,8 @@ All notable changes to OComment will be documented here. The project follows
 
 ### Added
 
-- OComment scans 51 built-in languages.
-- The VS Code extension recognizes 76 language identifiers.
+- OComment scans 52 built-in languages.
+- The VS Code extension recognizes 77 language identifiers.
 
 - A second axis: what a comment *says*, as well as whether it stays.
   `[style]` is a table beside `[policy.allow]` rather than inside it, because

@@ -419,3 +419,9 @@ name = "twelf"
 editor_ids = ["twelf"]
 extensions = ["elf", "lf"]
 dialects = ["standard"]
+
+[[languages]]
+name = "tptp"
+editor_ids = ["tptp"]
+extensions = ["p", "ax", "tptp"]
+dialects = ["standard"]

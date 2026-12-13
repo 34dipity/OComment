@@ -3,7 +3,7 @@ open Lexeme
 
 let line_kind lang raw =
   let begins prefix = String.starts_with ~prefix raw in
-  let width = if List.mem lang [Smtlib; Pvs; Acl2; Twelf] then 1 else 2 in
+  let width = if List.mem lang [Smtlib; Pvs; Acl2; Twelf; Tptp] then 1 else 2 in
   let text = String.sub raw width (String.length raw - width) in
   if (lang = Idris && begins "|||") || (List.mem lang [Fstar; Dafny; Quint] && begins "///") then DocLine
   else if lang = Pvs && begins "%|-" then LoadBearing
@@ -133,7 +133,7 @@ let scan source lang emit =
   end else first in
   let begins_line i = match lang, at i with
     | (Lean | Agda | Idris | Alloy), '-' -> has i "--"
-    | Pvs, '%' | (Smtlib | Acl2), ';' -> true
+    | (Pvs | Tptp), '%' | (Smtlib | Acl2), ';' -> true
     | Mizar, ':' -> has i "::"
     | Twelf, '%' -> i + 1 = size || ascii_whitespace (at (i + 1))
         || at (i + 1) = '%' || at (i + 1) = '\011'
@@ -146,12 +146,13 @@ let scan source lang emit =
     | Agda | Idris -> Some ("{-", "-}", true)
     | Rocq | Isabelle | Sml | Fstar | Whyml | Tla -> Some ("(*", "*)", true)
     | Dafny | Boogie -> Some ("/*", "*/", true)
-    | Viper | Quint | Alloy -> Some ("/*", "*/", false)
+    | Viper | Quint | Alloy | Tptp -> Some ("/*", "*/", false)
     | Acl2 -> Some ("#|", "|#", true)
     | Twelf -> Some ("%{", "}%", true)
     | _ -> None in
   let token i =
     match lang, at i with
+    | Tptp, ('\'' | '"') -> escaped_quote source i
     | Twelf, _ when has i "%." -> size
     | (Viper | Quint), '"' -> through source i (i + 1) "\""
     | Dafny, _ when has i "@\"" -> repeated_quote source (i + 1)

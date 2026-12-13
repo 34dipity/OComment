@@ -104,7 +104,7 @@ fn delimiters(lang: Language) -> Option<(&'static [u8], &'static [u8], bool)> {
         Some((b"(*", b"*)", true))
     } else if matches!(lang, Dafny | Boogie) {
         Some((b"/*", b"*/", true))
-    } else if matches!(lang, Viper | Quint | Alloy) {
+    } else if matches!(lang, Viper | Quint | Alloy | Tptp) {
         Some((b"/*", b"*/", false))
     } else if lang == Acl2 {
         Some((b"#|", b"|#", true))
@@ -162,7 +162,7 @@ fn line_body(lang: Language, raw: &[u8]) -> Option<&[u8]> {
     match (lang, raw.first()?) {
         (Lean | Agda | Idris | Alloy, b'-') => raw.strip_prefix(b"--"),
         (Tla, b'\\') => raw.strip_prefix(b"\\*"),
-        (Pvs, b'%') | (Smtlib | Acl2, b';') => Some(&raw[1..]),
+        (Pvs | Tptp, b'%') | (Smtlib | Acl2, b';') => Some(&raw[1..]),
         (Mizar, b':') => raw.strip_prefix(b"::"),
         (Twelf, b'%')
             if raw
@@ -274,6 +274,7 @@ fn opaque(bytes: &[u8], i: usize, lang: Language) -> Option<End> {
     use Language::*;
     let s = &bytes[i..];
     match (lang, s[0]) {
+        (Tptp, b'\'' | b'"') => Some(escaped_quote(bytes, i)),
         (Twelf, _) if s.starts_with(b"%.") => Some(Ok(bytes.len())),
         (Viper | Quint, b'"') => Some(super::regions::raw(bytes, i, i + 1, b"\"")),
         (Dafny, _) if s.starts_with(b"@\"") => Some(repeated_quote(bytes, i + 1)),

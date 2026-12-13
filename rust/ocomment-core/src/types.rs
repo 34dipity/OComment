@@ -152,6 +152,8 @@ pub enum Language {
     Mizar,
     /// Twelf signatures and logic programs.
     Twelf,
+    /// TPTP problems and axioms.
+    Tptp,
     /// No built-in scanner, and the default.
     ///
     /// Scanning it yields no comments and one `unknown-language` error diagnostic.
@@ -254,12 +256,13 @@ impl Language {
             | Self::Metamath
             | Self::Mizar
             | Self::Twelf
+            | Self::Tptp
             | Self::Unknown => &[Dialect::Standard],
         }
     }
 
     /// Every CLI-visible language; `Unknown` is deliberately excluded.
-    pub const ALL: [Self; 51] = [
+    pub const ALL: [Self; 52] = [
         Self::Rust,
         Self::Ocaml,
         Self::C,
@@ -311,6 +314,7 @@ impl Language {
         Self::Metamath,
         Self::Mizar,
         Self::Twelf,
+        Self::Tptp,
     ];
 
     /// The canonical name, identical to the serde representation.
@@ -367,6 +371,7 @@ impl Language {
             Self::Metamath => "metamath",
             Self::Mizar => "mizar",
             Self::Twelf => "twelf",
+            Self::Tptp => "tptp",
             Self::Unknown => "unknown",
         }
     }
@@ -400,6 +405,7 @@ impl Language {
             | Self::Pvs
             | Self::Metamath
             | Self::Mizar
+            | Self::Tptp
             | Self::Unknown => &[],
             Self::Lean => &["lean4"],
             Self::Rocq => &["coq"],

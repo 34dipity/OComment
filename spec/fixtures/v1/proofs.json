@@ -3682,6 +3682,96 @@
         "diagnostics": [],
         "output_utf8": "nat : type.\n%.\n% data\n%{ not LF\n"
       }
+    },
+    {
+      "id": "tptp-literal-and-comment",
+      "language": "tptp",
+      "operation": "transform",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "fof(a, axiom, p('a%b')). % trim\n",
+      "note": "Quoted TPTP atoms can contain percent signs.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 25,
+            "end": 31,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "fof(a, axiom, p('a%b')). \n"
+      }
+    },
+    {
+      "id": "tptp-test-driver",
+      "language": "tptp",
+      "operation": "scan",
+      "note": "The test driver consumes a command in the comment.",
+      "options": {
+        "policy": "all",
+        "layout": "lines"
+      },
+      "source_utf8": "% RUN: check %s\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 15,
+            "kind": "load-bearing",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "tptp-distinct-object",
+      "language": "tptp",
+      "operation": "scan",
+      "note": "Percent signs inside distinct objects remain literal.",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "fof(t, axiom, p(\"x%y\")). /* discard */\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 25,
+            "end": 38,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "tptp-open-atom",
+      "language": "tptp",
+      "operation": "transform",
+      "options": {
+        "layout": "compact"
+      },
+      "source_utf8": "fof(a,axiom,p('x%y)).",
+      "note": "An unclosed region prevents speculative edits.",
+      "expect": {
+        "valid": false,
+        "comments": [],
+        "diagnostics": [
+          {
+            "code": "unterminated-string",
+            "start": 14,
+            "end": 21
+          }
+        ],
+        "output_utf8": "fof(a,axiom,p('x%y))."
+      }
     }
   ]
 }

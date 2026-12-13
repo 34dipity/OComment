@@ -73,7 +73,8 @@ pvs\:"PVS theories and embedded proof scripts"
 acl2\:"ACL2 books and Common Lisp sources"
 metamath\:"Metamath databases with delimited comments"
 mizar\:"Mizar articles"
-twelf\:"Twelf signatures and logic programs"))' \
+twelf\:"Twelf signatures and logic programs"
+tptp\:"TPTP problems and axioms"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -238,7 +239,8 @@ pvs\:"PVS theories and embedded proof scripts"
 acl2\:"ACL2 books and Common Lisp sources"
 metamath\:"Metamath databases with delimited comments"
 mizar\:"Mizar articles"
-twelf\:"Twelf signatures and logic programs"))' \
+twelf\:"Twelf signatures and logic programs"
+tptp\:"TPTP problems and axioms"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -396,7 +398,8 @@ pvs\:"PVS theories and embedded proof scripts"
 acl2\:"ACL2 books and Common Lisp sources"
 metamath\:"Metamath databases with delimited comments"
 mizar\:"Mizar articles"
-twelf\:"Twelf signatures and logic programs"))' \
+twelf\:"Twelf signatures and logic programs"
+tptp\:"TPTP problems and axioms"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -558,7 +561,8 @@ pvs\:"PVS theories and embedded proof scripts"
 acl2\:"ACL2 books and Common Lisp sources"
 metamath\:"Metamath databases with delimited comments"
 mizar\:"Mizar articles"
-twelf\:"Twelf signatures and logic programs"))' \
+twelf\:"Twelf signatures and logic programs"
+tptp\:"TPTP problems and axioms"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -716,7 +720,8 @@ pvs\:"PVS theories and embedded proof scripts"
 acl2\:"ACL2 books and Common Lisp sources"
 metamath\:"Metamath databases with delimited comments"
 mizar\:"Mizar articles"
-twelf\:"Twelf signatures and logic programs"))' \
+twelf\:"Twelf signatures and logic programs"
+tptp\:"TPTP problems and axioms"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -873,7 +878,8 @@ pvs\:"PVS theories and embedded proof scripts"
 acl2\:"ACL2 books and Common Lisp sources"
 metamath\:"Metamath databases with delimited comments"
 mizar\:"Mizar articles"
-twelf\:"Twelf signatures and logic programs"))' \
+twelf\:"Twelf signatures and logic programs"
+tptp\:"TPTP problems and axioms"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -1027,7 +1033,8 @@ pvs\:"PVS theories and embedded proof scripts"
 acl2\:"ACL2 books and Common Lisp sources"
 metamath\:"Metamath databases with delimited comments"
 mizar\:"Mizar articles"
-twelf\:"Twelf signatures and logic programs"))' \
+twelf\:"Twelf signatures and logic programs"
+tptp\:"TPTP problems and axioms"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -1181,7 +1188,8 @@ pvs\:"PVS theories and embedded proof scripts"
 acl2\:"ACL2 books and Common Lisp sources"
 metamath\:"Metamath databases with delimited comments"
 mizar\:"Mizar articles"
-twelf\:"Twelf signatures and logic programs"))' \
+twelf\:"Twelf signatures and logic programs"
+tptp\:"TPTP problems and axioms"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -1340,7 +1348,8 @@ pvs\:"PVS theories and embedded proof scripts"
 acl2\:"ACL2 books and Common Lisp sources"
 metamath\:"Metamath databases with delimited comments"
 mizar\:"Mizar articles"
-twelf\:"Twelf signatures and logic programs"))' \
+twelf\:"Twelf signatures and logic programs"
+tptp\:"TPTP problems and axioms"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -1495,7 +1504,8 @@ pvs\:"PVS theories and embedded proof scripts"
 acl2\:"ACL2 books and Common Lisp sources"
 metamath\:"Metamath databases with delimited comments"
 mizar\:"Mizar articles"
-twelf\:"Twelf signatures and logic programs"))' \
+twelf\:"Twelf signatures and logic programs"
+tptp\:"TPTP problems and axioms"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -1649,7 +1659,8 @@ pvs\:"PVS theories and embedded proof scripts"
 acl2\:"ACL2 books and Common Lisp sources"
 metamath\:"Metamath databases with delimited comments"
 mizar\:"Mizar articles"
-twelf\:"Twelf signatures and logic programs"))' \
+twelf\:"Twelf signatures and logic programs"
+tptp\:"TPTP problems and axioms"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -1803,7 +1814,8 @@ pvs\:"PVS theories and embedded proof scripts"
 acl2\:"ACL2 books and Common Lisp sources"
 metamath\:"Metamath databases with delimited comments"
 mizar\:"Mizar articles"
-twelf\:"Twelf signatures and logic programs"))' \
+twelf\:"Twelf signatures and logic programs"
+tptp\:"TPTP problems and axioms"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -1968,7 +1980,8 @@ pvs\:"PVS theories and embedded proof scripts"
 acl2\:"ACL2 books and Common Lisp sources"
 metamath\:"Metamath databases with delimited comments"
 mizar\:"Mizar articles"
-twelf\:"Twelf signatures and logic programs"))' \
+twelf\:"Twelf signatures and logic programs"
+tptp\:"TPTP problems and axioms"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -2123,7 +2136,8 @@ pvs\:"PVS theories and embedded proof scripts"
 acl2\:"ACL2 books and Common Lisp sources"
 metamath\:"Metamath databases with delimited comments"
 mizar\:"Mizar articles"
-twelf\:"Twelf signatures and logic programs"))' \
+twelf\:"Twelf signatures and logic programs"
+tptp\:"TPTP problems and axioms"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -2278,7 +2292,8 @@ pvs\:"PVS theories and embedded proof scripts"
 acl2\:"ACL2 books and Common Lisp sources"
 metamath\:"Metamath databases with delimited comments"
 mizar\:"Mizar articles"
-twelf\:"Twelf signatures and logic programs"))' \
+twelf\:"Twelf signatures and logic programs"
+tptp\:"TPTP problems and axioms"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -2432,7 +2447,8 @@ pvs\:"PVS theories and embedded proof scripts"
 acl2\:"ACL2 books and Common Lisp sources"
 metamath\:"Metamath databases with delimited comments"
 mizar\:"Mizar articles"
-twelf\:"Twelf signatures and logic programs"))' \
+twelf\:"Twelf signatures and logic programs"
+tptp\:"TPTP problems and axioms"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -2587,7 +2603,8 @@ pvs\:"PVS theories and embedded proof scripts"
 acl2\:"ACL2 books and Common Lisp sources"
 metamath\:"Metamath databases with delimited comments"
 mizar\:"Mizar articles"
-twelf\:"Twelf signatures and logic programs"))' \
+twelf\:"Twelf signatures and logic programs"
+tptp\:"TPTP problems and axioms"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -2742,7 +2759,8 @@ pvs\:"PVS theories and embedded proof scripts"
 acl2\:"ACL2 books and Common Lisp sources"
 metamath\:"Metamath databases with delimited comments"
 mizar\:"Mizar articles"
-twelf\:"Twelf signatures and logic programs"))' \
+twelf\:"Twelf signatures and logic programs"
+tptp\:"TPTP problems and axioms"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -2945,7 +2963,8 @@ pvs\:"PVS theories and embedded proof scripts"
 acl2\:"ACL2 books and Common Lisp sources"
 metamath\:"Metamath databases with delimited comments"
 mizar\:"Mizar articles"
-twelf\:"Twelf signatures and logic programs"))' \
+twelf\:"Twelf signatures and logic programs"
+tptp\:"TPTP problems and axioms"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -3101,7 +3120,8 @@ pvs\:"PVS theories and embedded proof scripts"
 acl2\:"ACL2 books and Common Lisp sources"
 metamath\:"Metamath databases with delimited comments"
 mizar\:"Mizar articles"
-twelf\:"Twelf signatures and logic programs"))' \
+twelf\:"Twelf signatures and logic programs"
+tptp\:"TPTP problems and axioms"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -3259,7 +3279,8 @@ pvs\:"PVS theories and embedded proof scripts"
 acl2\:"ACL2 books and Common Lisp sources"
 metamath\:"Metamath databases with delimited comments"
 mizar\:"Mizar articles"
-twelf\:"Twelf signatures and logic programs"))' \
+twelf\:"Twelf signatures and logic programs"
+tptp\:"TPTP problems and axioms"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -3417,7 +3438,8 @@ pvs\:"PVS theories and embedded proof scripts"
 acl2\:"ACL2 books and Common Lisp sources"
 metamath\:"Metamath databases with delimited comments"
 mizar\:"Mizar articles"
-twelf\:"Twelf signatures and logic programs"))' \
+twelf\:"Twelf signatures and logic programs"
+tptp\:"TPTP problems and axioms"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -3575,7 +3597,8 @@ pvs\:"PVS theories and embedded proof scripts"
 acl2\:"ACL2 books and Common Lisp sources"
 metamath\:"Metamath databases with delimited comments"
 mizar\:"Mizar articles"
-twelf\:"Twelf signatures and logic programs"))' \
+twelf\:"Twelf signatures and logic programs"
+tptp\:"TPTP problems and axioms"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -3730,7 +3753,8 @@ pvs\:"PVS theories and embedded proof scripts"
 acl2\:"ACL2 books and Common Lisp sources"
 metamath\:"Metamath databases with delimited comments"
 mizar\:"Mizar articles"
-twelf\:"Twelf signatures and logic programs"))' \
+twelf\:"Twelf signatures and logic programs"
+tptp\:"TPTP problems and axioms"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -3884,7 +3908,8 @@ pvs\:"PVS theories and embedded proof scripts"
 acl2\:"ACL2 books and Common Lisp sources"
 metamath\:"Metamath databases with delimited comments"
 mizar\:"Mizar articles"
-twelf\:"Twelf signatures and logic programs"))' \
+twelf\:"Twelf signatures and logic programs"
+tptp\:"TPTP problems and axioms"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -4038,7 +4063,8 @@ pvs\:"PVS theories and embedded proof scripts"
 acl2\:"ACL2 books and Common Lisp sources"
 metamath\:"Metamath databases with delimited comments"
 mizar\:"Mizar articles"
-twelf\:"Twelf signatures and logic programs"))' \
+twelf\:"Twelf signatures and logic programs"
+tptp\:"TPTP problems and axioms"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"

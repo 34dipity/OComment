@@ -175,6 +175,7 @@ value_enum_wrapper!(LanguageArg, Language, |value| match value {
     Language::Metamath => "Metamath databases with delimited comments",
     Language::Mizar => "Mizar articles",
     Language::Twelf => "Twelf signatures and logic programs",
+    Language::Tptp => "TPTP problems and axioms",
     Language::Unknown => "An undetected language",
 });
 
