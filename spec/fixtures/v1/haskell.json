@@ -2,6 +2,122 @@
   "version": 1,
   "cases": [
     {
+      "id": "markdown-haskell-haddock-with-prose",
+      "language": "markdown",
+      "operation": "transform",
+      "options": {
+        "layout": "lines",
+        "remove_regex": [
+          "^<!-- trim -->$"
+        ],
+        "style": {
+          "wrap": "sentence"
+        }
+      },
+      "source_utf8": "A <!-- trim -->sentence.\n\n~~~haskell\n-- | A long\n--   description\nx = 1 -- remove\n~~~\n",
+      "note": "Markdown and Haskell edits preserve the Haddock continuation inside the fence.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 2,
+            "end": 15,
+            "kind": "html-comment",
+            "action": "remove"
+          },
+          {
+            "start": 37,
+            "end": 48,
+            "kind": "doc-line",
+            "action": "keep"
+          },
+          {
+            "start": 49,
+            "end": 65,
+            "kind": "doc-line",
+            "action": "keep"
+          },
+          {
+            "start": 72,
+            "end": 81,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "A sentence.\n\n~~~haskell\n-- | A long\n--   description\nx = 1 \n~~~\n"
+      }
+    },
+    {
+      "id": "markdown-haskell-layout-lines",
+      "language": "markdown",
+      "operation": "transform",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "Example\n\n~~~haskell\nf = let {- x -} a = 1\n                b = 2\n    in a + b\n~~~\n",
+      "note": "A fenced Haskell block keeps both bindings in the same column.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 28,
+            "end": 35,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "Example\n\n~~~haskell\nf = let         a = 1\n                b = 2\n    in a + b\n~~~\n"
+      }
+    },
+    {
+      "id": "markdown-haskell-layout-columns",
+      "language": "markdown",
+      "operation": "transform",
+      "options": {
+        "layout": "columns"
+      },
+      "source_utf8": "Example\n\n  ```haskell\n  f = let {- x -} a = 1\n                  b = 2\n      in a + b\n  ```\n",
+      "note": "A fenced Haskell block keeps both bindings in the same column.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 32,
+            "end": 39,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "Example\n\n  ```haskell\n  f = let         a = 1\n                  b = 2\n      in a + b\n  ```\n"
+      }
+    },
+    {
+      "id": "markdown-haskell-layout-compact",
+      "language": "markdown",
+      "operation": "transform",
+      "options": {
+        "layout": "compact"
+      },
+      "source_utf8": "Example\n\n```haskell\nf = let {- x -} a = 1\n                b = 2\n    in a + b\n```\n",
+      "note": "A fenced Haskell block keeps both bindings in the same column.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 28,
+            "end": 35,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "Example\n\n```haskell\nf = let         a = 1\n                b = 2\n    in a + b\n```\n"
+      }
+    },
+    {
       "id": "haskell-quasiquotation-leading-bar",
       "language": "haskell",
       "operation": "transform",

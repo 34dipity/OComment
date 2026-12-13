@@ -84,7 +84,8 @@ let subject_to_style = function
 type comment =
   { span : byte_span; kind : comment_kind; disposition : disposition;
     shape : shape_rule option; kept_by_regex : (int * string) option;
-    literate_gaps : byte_span list }
+    literate_gaps : byte_span list;
+    embedded_haskell : bool }
 
 (** The verdict a shape rule reaches, which is fixed per rule.
    Both fields of a comment a rule settled are written from this one value, so they cannot drift apart. *)
@@ -995,7 +996,7 @@ let add_comment ?(literate_gaps = []) accumulator source language options lexica
   let kind = classify source language lexical start finish in
   let raw = Bytes.sub_string source start (finish - start) in
   let kind, decided = claim options kind raw in
-  accumulator.comments_rev <- { span = { start; finish }; kind; disposition = decided; shape = None; kept_by_regex = None; literate_gaps } :: accumulator.comments_rev
+  accumulator.comments_rev <- { span = { start; finish }; kind; disposition = decided; shape = None; kept_by_regex = None; literate_gaps; embedded_haskell = false } :: accumulator.comments_rev
 
 let add_error accumulator code message start finish =
   accumulator.diagnostics_rev <- { code; message; severity = Error; span = { start; finish } } :: accumulator.diagnostics_rev
@@ -5780,7 +5781,7 @@ let scan_markdown source language options accumulator =
          let span = mapped_span mapping span in
          { start = span.start + info_finish; finish = span.finish + info_finish } in
        List.iter (fun (comment : comment) ->
-         accumulator.comments_rev <- { comment with span = place comment.span }
+         accumulator.comments_rev <- { comment with span = place comment.span; embedded_haskell = (embedded = Haskell) }
            :: accumulator.comments_rev)
          (List.rev child.comments_rev);
        List.iter (fun (diagnostic : diagnostic) ->
@@ -7205,8 +7206,7 @@ let apply_style_rules_with source language options openers closers (comments : c
     let eligible run =
       let reachable (comment : comment) =
         (match comment.disposition with Keep _ -> true | Remove | Rewrite _ -> false)
-        && subject_to_style comment.kind in
-      (* NOTE: A delimited comment is a paragraph on its own: it carries its own opener, closer and continuation prefix, and a line comment written directly under one is a separate remark rather than more of it. *)
+        && not comment.embedded_haskell && subject_to_style comment.kind in
       let alone (comment : comment) =
         is_block (Bytes.sub_string source comment.span.start
           (max 0 (comment.span.finish - comment.span.start))) closers in
@@ -7239,7 +7239,7 @@ let apply_style_rules_with source language options openers closers (comments : c
       match comment.disposition with
       | Remove | Rewrite _ -> comment
       | Keep _ ->
-        if (language = Haskell && comment.kind <> Line) ||
+        if comment.embedded_haskell || (language = Haskell && comment.kind <> Line) ||
            not (subject_to_style comment.kind) || covered comment.span then comment
         else
           let raw = Bytes.sub_string source comment.span.start
@@ -7509,7 +7509,7 @@ let profile_comment source profile options start finish kind =
   let kind = classify source Unknown kind start finish in
   let raw = Bytes.sub_string source start (finish - start) in
   match List.find_opt (fun item -> contains raw item.pattern) profile.protected_patterns with
-  | None -> { span = { start; finish }; kind; disposition = disposition options kind raw; shape = None; kept_by_regex = None; literate_gaps = [] }
+  | None -> { span = { start; finish }; kind; disposition = disposition options kind raw; shape = None; kept_by_regex = None; literate_gaps = []; embedded_haskell = false }
   | Some protected ->
     let kind = match protected.tier with
       | Tool -> Directive
@@ -7517,7 +7517,7 @@ let profile_comment source profile options start finish kind =
     let selected = disposition options kind raw in
     let disposition = match selected with
       | Keep _ | Rewrite _ -> Keep protected.reason | Remove -> Remove in
-    { span = { start; finish }; kind; disposition; shape = None; kept_by_regex = None; literate_gaps = [] }
+    { span = { start; finish }; kind; disposition; shape = None; kept_by_regex = None; literate_gaps = []; embedded_haskell = false }
 
 let scan_profile source profile options =
   match validate_profile profile with
@@ -8204,11 +8204,12 @@ let transform_report source report options =
     if not report.valid && not options.scan.force_invalid then []
     else if report.language = Haskell then haskell_edits source options planned
     else
-    (* NOTE: The one hole whose own bytes carry meaning, so the layouts that leave a line behind have to be told where not to.
-       `compact` takes the line already. *)
+    let embedded, planned =
+      if report.language = Markdown then List.partition (fun c -> c.embedded_haskell) planned
+      else [], planned in
     let swallow = lines_a_removal_must_swallow source report.language planned in
     let swallowed index = if index < Array.length swallow then swallow.(index) else None in
-    match options.layout with
+    let ordinary = match options.layout with
     | Columns ->
       let rec loop index cursor column edits = function
         | [] -> List.rev edits
@@ -8248,7 +8249,8 @@ let transform_report source report options =
                   replacement = line_replacement source comment.kind comment.span } in
             loop (index + 1) edit.span.finish (edit :: edits) tail)
       in loop 0 0 [] planned
-    | Compact -> compact_edits source planned swallowed
+    | Compact -> compact_edits source planned swallowed in
+    haskell_edits source options embedded @ ordinary
   in
   (* NOTE: A run's edit cannot collide with a comment's.
      A run is only recorded over comments the policy kept and no other rule touched, so the layouts above have nothing to say about any of them, and the two sets are disjoint by construction rather than by a check here. *)
@@ -8284,7 +8286,7 @@ let transform_spans source language spans options =
       else if index > 0 && span.start < cursor then
         Result.Error (Printf.sprintf "external comment #%d is out of order or overlaps its predecessor" index)
       else let raw = Bytes.sub_string source span.start (span.finish - span.start) in
-        let comment = { span; kind; disposition = disposition options.scan kind raw; shape = None; kept_by_regex = None; literate_gaps = [] } in
+        let comment = { span; kind; disposition = disposition options.scan kind raw; shape = None; kept_by_regex = None; literate_gaps = []; embedded_haskell = false } in
         validate span.finish (index + 1) (comment :: comments) tail
   in
   match validate 0 0 [] spans with

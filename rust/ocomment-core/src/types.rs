@@ -1053,6 +1053,8 @@ pub struct Comment {
     /// Non-code bytes inside a literate block, relative to the comment start.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub(crate) literate_gaps: Option<Box<[ByteSpan]>>,
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub(crate) embedded_haskell: bool,
 }
 
 impl Comment {
@@ -1067,6 +1069,7 @@ impl Comment {
             shape: None,
             kept_by_regex: None,
             literate_gaps: None,
+            embedded_haskell: false,
         }
     }
 

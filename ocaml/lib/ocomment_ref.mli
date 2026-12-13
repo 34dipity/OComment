@@ -45,7 +45,8 @@ type shape_rule = Tagged of string | Trailing | TooLong of int * int
 type comment =
   { span : byte_span; kind : comment_kind; disposition : disposition;
     shape : shape_rule option; kept_by_regex : (int * string) option;
-    literate_gaps : byte_span list }
+    literate_gaps : byte_span list;
+    embedded_haskell : bool }
 type layout = Lines | Columns | Compact
 
 (** How a comment that survives is written.

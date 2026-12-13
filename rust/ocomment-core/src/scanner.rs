@@ -505,7 +505,9 @@ pub(crate) fn apply_style_rules_with(
         }
     }
     for comment in comments.iter_mut() {
-        if language == Language::Haskell && comment.kind != CommentKind::Line {
+        if comment.embedded_haskell
+            || (language == Language::Haskell && comment.kind != CommentKind::Line)
+        {
             continue;
         }
         if subject_to_style(comment.kind) && !covered_by(&runs, comment.span) {
@@ -536,12 +538,9 @@ fn eligible_stretches(
     let mut stretches = Vec::new();
     let mut open: Option<usize> = None;
     for (index, comment) in run.iter().enumerate() {
-        /* NOTE: "not going", and not `== Keep`, which is the opposite of the choice two rules above.
-         * Those run before the style rules and cannot meet a rewritten comment; this one can, because an incremental rescan hands the style pass the comments of the previous revision and some of them have already been through it.
-         * A comment that is being rewritten is a comment that is staying, and reading it as unreachable cut the paragraph in half at the line an earlier edit had touched. */
-        let reachable = !comment.action().removes() && subject_to_style(comment.kind);
-        /* NOTE: A delimited comment is a paragraph on its own.
-         * It carries its own opener, closer and continuation prefix, and a line comment written directly under one is a separate remark rather than more of it -- which is what a `///` under a `/* ... */` is, and grouping the two refused both. */
+        let reachable = !comment.embedded_haskell
+            && !comment.action().removes()
+            && subject_to_style(comment.kind);
         let alone = crate::style::is_block(
             source
                 .get(comment.span.start..comment.span.end)
@@ -5763,6 +5762,7 @@ impl<'a> Scanner<'a> {
                 Language::Html | Language::Vue | Language::Svelte | Language::Markdown
             )
         {
+            let first = self.comments.len();
             let content = &bytes[info_end..content_end];
             if indent == 0 {
                 let mut child = Scanner::child(
@@ -5785,6 +5785,11 @@ impl<'a> Scanner<'a> {
                 );
                 child.scan_language();
                 self.merge_mapped(child, &mapped, info_end);
+            }
+            if language == Language::Haskell {
+                for comment in &mut self.comments[first..] {
+                    comment.embedded_haskell = true;
+                }
             }
         }
         closer.map_or(bytes.len(), |(_, resume)| resume)

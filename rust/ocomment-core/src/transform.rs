@@ -273,17 +273,17 @@ fn plan_edits(
             Edits::All(layout) if report.language == Language::Haskell => {
                 haskell_edits(source, &considered, layout)
             }
-            Edits::All(layout) => {
-                /* NOTE: The one hole whose own bytes carry meaning, so every layout has to be told where not to leave one.
-                 * `compact` takes the line already;
-                 * what it does not know on its own is how far past the line to go under a `|+` body. */
-                let swallow = lines_a_removal_must_swallow(source, report.language, &considered);
-                match layout {
-                    Layout::Lines => line_edits(source, &considered, &swallow),
-                    Layout::Columns => column_edits(source, &considered, &swallow),
-                    Layout::Compact => compact_edits(source, &considered, &swallow),
-                }
+            Edits::All(layout)
+                if report.language == Language::Markdown
+                    && considered.iter().any(|c| c.embedded_haskell) =>
+            {
+                let (code, other): (Vec<_>, Vec<_>) =
+                    considered.iter().cloned().partition(|c| c.embedded_haskell);
+                let mut edits = haskell_edits(source, &code, layout);
+                edits.extend(ordinary_edits(source, report.language, &other, layout));
+                edits
             }
+            Edits::All(layout) => ordinary_edits(source, report.language, &considered, layout),
             Edits::Rewrites => considered.iter().filter_map(rewrite_edit).collect(),
         };
         /* NOTE: A run's edit cannot collide with a comment's.
@@ -350,6 +350,20 @@ fn rewrite_edit(comment: &Comment) -> Option<Edit> {
         span: comment.span,
         replacement: comment.disposition().replacement()?.to_vec(),
     })
+}
+
+fn ordinary_edits(
+    source: &[u8],
+    language: Language,
+    comments: &[Comment],
+    layout: Layout,
+) -> Vec<Edit> {
+    let swallow = lines_a_removal_must_swallow(source, language, comments);
+    match layout {
+        Layout::Lines => line_edits(source, comments, &swallow),
+        Layout::Columns => column_edits(source, comments, &swallow),
+        Layout::Compact => compact_edits(source, comments, &swallow),
+    }
 }
 
 fn haskell_edits(source: &[u8], comments: &[Comment], layout: Layout) -> Vec<Edit> {
