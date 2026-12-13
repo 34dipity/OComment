@@ -717,6 +717,11 @@ fn proof_protection_names_the_reason_in_context() {
             "PowerShell signature",
         ),
         (Language::Xml, "<!--[if IE]-->", "XML conditional"),
+        (
+            Language::Xml,
+            "<x>]]<!-- keep -->></x>\n",
+            "XML text boundary",
+        ),
     ] {
         let input = source.as_bytes();
         let report = scan(input, lang, options.clone());

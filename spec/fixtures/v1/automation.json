@@ -4832,6 +4832,84 @@
         ],
         "output_utf8": "<abc"
       }
+    },
+    {
+      "id": "xml-separator",
+      "language": "xml",
+      "operation": "transform",
+      "note": "Dropping this separator would put the CDATA terminator in text.",
+      "options": {
+        "policy": "all",
+        "layout": "lines"
+      },
+      "source_utf8": "<x>]]<!-- keep -->></x>\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 5,
+            "end": 18,
+            "kind": "load-bearing",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "<x>]]<!-- keep -->></x>\n"
+      }
+    },
+    {
+      "id": "xml-single-bracket",
+      "language": "xml",
+      "operation": "transform",
+      "note": "Dropping this separator would put the CDATA terminator in text.",
+      "options": {
+        "policy": "all",
+        "layout": "lines"
+      },
+      "source_utf8": "<x>]<!-- keep -->]></x>\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 4,
+            "end": 17,
+            "kind": "load-bearing",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "<x>]<!-- keep -->]></x>\n"
+      }
+    },
+    {
+      "id": "xml-chain",
+      "language": "xml",
+      "operation": "transform",
+      "note": "Dropping this separator would put the CDATA terminator in text.",
+      "options": {
+        "policy": "all",
+        "layout": "lines"
+      },
+      "source_utf8": "<x>]<!-- trim -->]<!-- keep -->></x>\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 4,
+            "end": 17,
+            "kind": "block",
+            "action": "remove"
+          },
+          {
+            "start": 18,
+            "end": 31,
+            "kind": "load-bearing",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "<x>]]<!-- keep -->></x>\n"
+      }
     }
   ]
 }

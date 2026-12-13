@@ -5970,7 +5970,11 @@ fn explain_kept_or_removed(
                 name: if language == Language::Rego {
                     Some("Rego metadata")
                 } else if language == Language::Xml {
-                    Some("XML conditional")
+                    if templates::xml_conditional(raw) {
+                        Some("XML conditional")
+                    } else {
+                        Some("XML text boundary")
+                    }
                 } else {
                     directive_name_of(raw, language).or_else(|| {
                         if language == Language::Powershell {
