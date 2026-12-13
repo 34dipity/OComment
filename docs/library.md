@@ -30,8 +30,11 @@ cargo run -p ocomment-core --example profile
 `apply_edits` is the last step of `transform`, exposed on its own for a caller that wants to filter or postpone the edits.
 
 ```rust
-use ocomment_core::{CommentKind, Language, ScanOptions, scan};
+use ocomment_core::{CommentKind, Language, Policy, ScanOptions, TransformOptions, scan};
 
+assert_eq!(Policy::default(), Policy::Conservative);
+assert_eq!(ScanOptions::default().policy, Policy::Standard);
+assert_eq!(TransformOptions::default().scan.policy, Policy::Standard);
 let report = scan(b"let x = 1; // note\n", Language::Rust, ScanOptions::default());
 assert_eq!(report.comments.len(), 1);
 assert_eq!(report.comments[0].kind, CommentKind::Line);
@@ -106,13 +109,15 @@ A caller that reads only `comments` finds every removal and no reflow.
 
 ## What survives
 
-Every comment is classified as a `CommentKind` first — from its delimiters, then from its own text and position — and the `Policy` then decides that kind:
+The CLI and `Policy::default()` use `conservative` and keep documentation and license notices.
+`ScanOptions::default()` and `TransformOptions::default()` use `standard` and remove both.
+Set `ScanOptions::policy` to `Policy::Conservative` to match the CLI.
 
 | Kind | `conservative` | `standard` | `all` |
 | --- | --- | --- | --- |
 | `line`, `block` | remove | remove | remove |
 | `doc-line`, `doc-block` | keep | remove | remove |
-| `license` | remove | keep | remove |
+| `license` | keep | remove | remove |
 | `directive`, `html-comment` | keep | keep | remove |
 | `shebang`, `encoding` | keep | keep | keep unless forced |
 | `load-bearing`, `optimizer-hint`, `version-comment` | keep | keep | keep unless forced |
