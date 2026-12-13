@@ -11,7 +11,7 @@ use std::{
 };
 
 const INVENTORY: &str = "proofs/inventory.toml";
-const TOOL_CONFIG: &str = "proofs/mise.toml";
+pub(crate) const TOOL_CONFIG: &str = "proofs/mise.toml";
 const KANI_TOOL: &str = "cargo:kani-verifier";
 const INPUT_LIMIT: usize = 4 * 1024 * 1024;
 const REPORT_LIMIT: usize = 32 * 1024 * 1024;
@@ -188,6 +188,25 @@ fn identifier(name: &str) -> bool {
         && bytes.all(|byte| byte.is_ascii_alphanumeric() || byte == b'_')
 }
 
+pub(crate) fn verifier_version(bytes: &[u8]) -> Result<String> {
+    let config: ToolConfig = toml::from_str(std::str::from_utf8(bytes)?)?;
+    let version = config
+        .tools
+        .get(KANI_TOOL)
+        .context("missing pinned Kani tool")?
+        .clone();
+    let parts: Vec<_> = version.split('.').collect();
+    ensure!(
+        config.tools.len() == 1
+            && parts.len() == 3
+            && parts
+                .iter()
+                .all(|part| !part.is_empty() && part.bytes().all(|byte| byte.is_ascii_digit())),
+        "the proof verifier needs one exact version"
+    );
+    Ok(version)
+}
+
 fn load(root: &Path) -> Result<Plan> {
     let declaration = input(root, INVENTORY)?;
     let inventory: Inventory = toml::from_str(std::str::from_utf8(&declaration.bytes)?)?;
@@ -258,21 +277,7 @@ fn load(root: &Path) -> Result<Plan> {
         "the inventory needs proofs and rejecting probes"
     );
     let tool = input(root, TOOL_CONFIG)?;
-    let config: ToolConfig = toml::from_str(std::str::from_utf8(&tool.bytes)?)?;
-    let version = config
-        .tools
-        .get(KANI_TOOL)
-        .context("missing pinned Kani tool")?
-        .clone();
-    let parts: Vec<_> = version.split('.').collect();
-    ensure!(
-        config.tools.len() == 1
-            && parts.len() == 3
-            && parts
-                .iter()
-                .all(|part| !part.is_empty() && part.bytes().all(|byte| byte.is_ascii_digit())),
-        "the proof verifier needs one exact version"
-    );
+    let version = verifier_version(&tool.bytes)?;
     let mut inputs = Vec::new();
     for source in &inventory.sources {
         inputs.push(input(root, &source.path)?);
