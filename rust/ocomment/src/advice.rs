@@ -1,16 +1,3 @@
-//! What to do about a comment, read from where it sits.
-//!
-//! A verdict says a comment may go.
-//! That is not the question its author has.
-//! Theirs is "and then what" — and the answer is not the same for a line that explains the function under it, a note wedged beside an assignment, and a promise nobody kept.
-//! The engine cannot tell them apart because the verdict does not depend on the difference; a reader deciding what to do can tell them apart at a glance, from the bytes around the comment, and so can this.
-//!
-//! Nothing here changes a verdict.
-//! Every decision below is a rendering of a comment the scanner already reported, and a comment whose situation is not one this recognises gets the weakest advice rather than a guess.
-//!
-//! It lives in the CLI rather than in the engine on purpose.
-//! The two implementations are held to each other over what they *decide*, and that is where the cross-check earns its keep; advice decides nothing, so mirroring it in OCaml would double the work and prove nothing.
-
 use crate::output::{ProcessedFile, sanitize_source_line};
 use ocomment_core::{
     Age, Comment, CommentKind, Disposition, Language, Policy, ShapeRule, StyleRule,
@@ -18,43 +5,21 @@ use ocomment_core::{
 use std::collections::BTreeSet;
 use std::path::PathBuf;
 
-/// The decision a removable comment asks its author for.
-///
-/// Ordered by which claim wins when a comment is several of these at once: a `// TODO:` beside an assignment is a promise first, because "do it or delete it" is a larger question than which line it sits on.
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub enum Decision {
-    /// It opens with a tag that promises something.
-    /// The tag is on the item rather than here, so that two promises are one decision asked twice rather than two decisions that happen to rhyme.
     Promise,
-    /// It shares a line with code.
     BesideCode,
-    /// Its text reads as code rather than as prose.
     CommentedOutCode,
-    /// The next thing in the file is an item the language documents.
     ExplainsTheItemBelow,
-    /// Nothing but blank lines come before it.
     AtTheTopOfTheFile,
-    /// Anything else: it sits among statements.
     AmongStatements,
-    /// A promise whose deadline has passed.
-    /// The engine decided this one and knows by how much, so its words win over anything read from the surrounding lines.
     Expired { age: Age, limit: Age },
-    /// Longer than the configured paragraph.
-    /// Also the engine's, and also answered by an edit to the comment rather than by deleting it.
     TooLong { limit: usize },
-    /// The policy is stricter than the kind of comment this is, and a gentler one keeps it.
-    /// Nothing about where it sits enters into that, and reading the surrounding lines for advice would answer a question nobody asked:
-    /// a documentation comment taken out by `--policy all` is not a comment in the wrong place, it is a run asking for more than the reader meant.
     StricterThanTheKind { kind: CommentKind, keeps: Policy },
-    /// It stays, and a style rule would write it differently.
-    ///
-    /// Last, because it is the only one of these the tool can answer itself.
-    /// Every other decision here is a question put to a reader; this one is an edit already computed, and it is in the list rather than beside it so that a caller parsing the report finds every change in one place — a format that showed removals and silently omitted rewrites would disagree with the exit code.
     Restyle { rule: StyleRule },
 }
 
 impl Decision {
-    /// The imperative a reader acts on, in the order this is asked.
     #[must_use]
     pub fn instruction(&self) -> String {
         match self {
@@ -74,15 +39,12 @@ impl Decision {
             Self::StricterThanTheKind { kind, keeps } => {
                 format!("keep `{kind}` comments with `{keeps}`, or mean to remove them")
             }
-            /* NOTE: What to run, and not what to write.
-             * The other instructions here name an edit a reader has to make; this one names the command that makes it, because the edit is in the finding beside it. */
             Self::Restyle { .. } => {
                 "run `ocomment fix --tidy` and it is written for you".to_owned()
             }
         }
     }
 
-    /// A short name a machine reads, and a heading groups by.
     #[must_use]
     pub const fn name(&self) -> &'static str {
         match self {
@@ -99,10 +61,6 @@ impl Decision {
         }
     }
 
-    /// The setting that would stop this being reported, and the table it goes in.
-    ///
-    /// The other half of every decision.
-    /// A gate that can only say "delete it" is a gate somebody turns off the first time it is wrong about one comment, so the way to keep a comment has to be as visible as the way to remove it — and it has to be a setting rather than a flag, because a flag makes one run pass and a setting is a decision the repository keeps.
     #[must_use]
     pub fn keep_route(&self, tags: &BTreeSet<String>, longest: usize) -> Option<String> {
         let named = |names: &BTreeSet<String>| {
@@ -115,8 +73,6 @@ impl Decision {
             Self::AmongStatements | Self::AtTheTopOfTheFile | Self::ExplainsTheItemBelow => {
                 Some("[policy.allow]\ntags = [\"NOTE\"]".to_owned())
             }
-            /* NOTE: A deadline is kept by changing the deadline, so the value is left for the reader to choose.
-             * Filling one in would be this offering a number nobody decided, for a rule whose whole point is that somebody did. */
             Self::Expired { .. } => Some(format!(
                 "[policy.allow.expiry]\n{} = \"...\"  # longer than the oldest above",
                 tags.iter().next().map_or("TODO", String::as_str)
@@ -124,58 +80,35 @@ impl Decision {
             Self::TooLong { limit } => Some(format!(
                 "[policy.allow]\nmax_lines = {longest}  # {limit} now, {longest} is the longest above"
             )),
-            /* NOTE: The policy itself, because the policy is what decided it.
-             * Offering `[policy.allow] tags` here was the old answer and it was wrong twice over: a `///` carries no tag to allow, and allowing one would not reach a rule that is about kinds. */
             Self::StricterThanTheKind { keeps, .. } => {
                 Some(format!("[policy]\nmode = \"{keeps}\""))
             }
-            /* NOTE: The style rule that asked, turned off, and written as the value that means "leave it alone" rather than as the table removed.
-             * The other half of a rewrite is the same as the other half of a removal: a reader who disagrees with the edit has to be able to say so as a setting the repository keeps. */
             Self::Restyle { rule } => Some(match rule {
                 StyleRule::Wrap => "[style]\nwrap = \"preserve\"".to_owned(),
                 StyleRule::SpaceAfterMarker => "[style]\nspace_after_marker = false".to_owned(),
                 StyleRule::TrailingWhitespace => "[style]\ntrailing_whitespace = true".to_owned(),
             }),
-            /* NOTE: None on purpose.
-             * Commented-out code is the one situation with nothing worth keeping, and offering a way to keep it would be this file's own advice arguing against itself. */
             Self::CommentedOutCode => None,
         }
     }
 }
 
-/// One comment, or one run of them, and what its author can do about it.
 #[derive(Clone, Debug)]
 pub struct Item {
     pub path: PathBuf,
-    /// The bytes the run covers, from its first comment's first byte to its last comment's last.
-    ///
-    /// The path and the line do not identify a finding.
-    /// Two removable comments share a line whenever one of them sits beside code, and a lookup keyed on the line returned the first of them for both — so `--explain` printed one comment's verdict under the other, which is the one thing a reader consults `--explain` to check, and two findings reached a machine format identical in every field.
     pub start: usize,
     pub end: usize,
-    /// One-based, the column the first comment of the run opens at.
     pub column: usize,
-    /// Something other than whitespace is in front of it on its line.
-    ///
-    /// Which is exactly when a path and a line stop naming one finding: the thing in front may be code, and it may be another comment.
     pub beside: bool,
-    /// One-based, inclusive on both ends.
     pub first_line: usize,
     pub last_line: usize,
-    /// How many comments the run holds.
     pub comments: usize,
-    /// The lines as they are, sanitised.
     pub old: Vec<String>,
-    /// What would replace them, sanitised.
-    /// Empty when the advice is to delete.
     pub new: Vec<String>,
-    /// The line the comment is about, when there is one worth showing.
     pub subject: Option<String>,
-    /// The promise it opens with, when it opens with one.
     pub tag: Option<String>,
 }
 
-/// One decision and everything that asks for it.
 #[derive(Clone, Debug)]
 pub struct Group {
     pub decision: Decision,
@@ -183,13 +116,11 @@ pub struct Group {
 }
 
 impl Group {
-    /// How many comments the group covers, which is not how many items it has.
     #[must_use]
     pub fn comments(&self) -> usize {
         self.items.iter().map(|item| item.comments).sum()
     }
 
-    /// The setting that would stop this group being reported.
     #[must_use]
     pub fn keep_route(&self) -> Option<String> {
         let tags: BTreeSet<String> = self
@@ -207,16 +138,8 @@ impl Group {
     }
 }
 
-/// The tags that promise something, as opposed to the ones that remark.
-///
-/// `NOTE`, `SAFETY` and the rest say why the code is as it is and are answered by reading them.
-/// These say the code is not as it should be, which is a debt somebody took on, and the only two ways to answer a debt are to pay it or to write it off.
 const PROMISES: [&str; 5] = ["TODO", "FIXME", "HACK", "XXX", "BUG"];
 
-/// How a language spells a documentation comment that a prefix rewrite reaches.
-///
-/// Only the languages where the rewrite is the whole edit: `//` becomes `///` and the comment is documentation.
-/// A language whose documentation lives somewhere else -- Python's inside the item, Java's in a block that has to be opened and closed -- is absent, and the advice for it says what to do without pretending the edit is one character.
 const DOC_PREFIX: [(Language, &str); 8] = [
     (Language::Rust, "///"),
     (Language::C, "///"),
@@ -228,9 +151,6 @@ const DOC_PREFIX: [(Language, &str); 8] = [
     (Language::Lua, "---"),
 ];
 
-/// Everything the run found, grouped by the decision it asks for.
-///
-/// Groups come out in the order the decisions are declared, so two runs over the same tree print the same report.
 #[must_use]
 pub fn plan(files: &[ProcessedFile], policy: Policy) -> Vec<Group> {
     let mut groups: Vec<Group> = Vec::new();
@@ -250,14 +170,8 @@ pub fn plan(files: &[ProcessedFile], policy: Policy) -> Vec<Group> {
     groups
 }
 
-/// The removable comments of one file, as runs, each with its decision.
-///
-/// Runs are formed before anything is decided, and that order is the whole of it: a paragraph's decision is read from the line *under the paragraph*, so deciding comment by comment asks the first line what the second line is,
-/// gets "another comment", and files four lines of prose about a struct under "it sits among statements".
 fn file_items(file: &ProcessedFile, policy: Policy) -> Vec<(Decision, Item)> {
     let lines = source_lines(&file.source);
-    /* NOTE: Once per file.
-     * Building it per comment turns a report over a large file into a quadratic one, and a file with a thousand comments is exactly the file somebody runs this on first. */
     let index = crate::output::LineIndex::new(&file.source);
     let mut runs: Vec<Run> = Vec::new();
     for comment in &file.result.report.comments {
@@ -270,22 +184,14 @@ fn file_items(file: &ProcessedFile, policy: Policy) -> Vec<(Decision, Item)> {
             continue;
         };
         match runs.last_mut() {
-            /* NOTE: A run of adjacent comment lines is one paragraph to a reader and one decision to its author.
-             * A promise never joins one: it asks a different question, and merging it would hide that question inside a block of prose. */
             Some(open)
                 if open.comments > 0
                     && open.column == placed.column
                     && open.last + 1 == placed.first
                     && open.tag.is_none()
                     && placed.tag.is_none()
-                    /* NOTE: A comment beside code is never part of a paragraph.
-                     * Forty trailing notes on forty consecutive assignments share a column and are adjacent, and they are forty decisions: each one is about the statement it sits on,
-                     * and the statement is different every time. */
                     && !open.beside
                     && !placed.beside
-                    /* NOTE: Equal, not absent.
-                     * A paragraph that ran over the line limit carries the same `TooLong` on every line it covers, and splitting it back into one finding per line would report a single paragraph as several.
-                     * A deadline is the other way: each one is its own promise. */
                     && open.shape == placed.shape
                     && open.kind == placed.kind =>
             {
@@ -312,17 +218,10 @@ fn file_items(file: &ProcessedFile, policy: Policy) -> Vec<(Decision, Item)> {
         .filter(|run| run.comments > 0)
         .filter_map(|run| item_of(file, &lines, run, policy))
         .collect();
-    /* NOTE: And the rewrites, which are decided over a paragraph rather than over the line under it.
-     * A rewrite has no run to form and no surroundings to read: the engine already reached the verdict and already computed the bytes, so the work here is placing them, not deciding them. */
     items.extend(restyled(file, &lines, &index));
     items
 }
 
-/// The rewrites of one file, as items, in source order.
-///
-/// Two sources, and the difference between them is the unit the rule is about.
-/// A reflow is recorded against a run because the bytes it moves belong to no single comment; every other style rule is recorded against the comment it read.
-/// A comment a run already covers is not reported twice — the run wrote its marker back itself.
 fn restyled(
     file: &ProcessedFile,
     lines: &[String],
@@ -354,7 +253,6 @@ fn restyled(
     items.into_iter().map(|(_, item)| item).collect()
 }
 
-/// One rewrite, placed: the lines it covers as they are, and the lines it would write.
 fn rewrite_item(
     file: &ProcessedFile,
     lines: &[String],
@@ -374,8 +272,6 @@ fn rewrite_item(
         return None;
     }
     let old: Vec<String> = lines.get(first - 1..last)?.to_vec();
-    /* NOTE: The replacement written back where it sits, and not on its own.
-     * The span opens at the comment's first byte rather than at the start of its line, so the bytes in front of it on that line -- the indentation, or the code a trailing comment sits after -- are the file's and have to be shown with it, exactly as `old` shows them. */
     let head = lines.get(first - 1)?.get(..column.saturating_sub(1))?;
     let text = String::from_utf8_lossy(replacement);
     let new: Vec<String> = format!("{head}{text}")
@@ -401,10 +297,7 @@ fn rewrite_item(
     ))
 }
 
-/// A run of adjacent comments, before anything has been decided about it.
 struct Run {
-    /// From the first comment's first byte to the last comment's last.
-    /// A run is reported by path and line, and neither a reader asking the engine for the verdict behind one finding nor a program applying its edit can name it by the line: two removable comments share a line whenever one of them sits beside code.
     start: usize,
     end: usize,
     first: usize,
@@ -418,7 +311,6 @@ struct Run {
 }
 
 impl Run {
-    /// A run that nothing joins, which is how a kept comment or a comment this could not place separates the two paragraphs around it.
     const BREAK: Self = Self {
         start: 0,
         end: 0,
@@ -433,7 +325,6 @@ impl Run {
     };
 }
 
-/// One run, decided and rendered.
 fn item_of(
     file: &ProcessedFile,
     lines: &[String],
@@ -450,9 +341,6 @@ fn item_of(
         .get(..run.column.saturating_sub(1))?
         .trim();
     let body = body_of(lines.get(run.first - 1)?, run.column);
-    /* NOTE: A rule the engine decided over the whole file wins.
-     * It knows by how much a deadline was missed and by how many lines a paragraph ran over, and a situation read from the surrounding lines cannot say either.
-     * `Tagged` never reaches here, because a tagged comment was kept. */
     let decision = if let Some(shape) = &run.shape {
         match shape {
             ShapeRule::Expired { age, limit, .. } => Decision::Expired {
@@ -511,10 +399,7 @@ fn item_of(
     ))
 }
 
-/// One comment, placed: which lines it covers and whether it opens a promise.
 struct Placed {
-    /// The bytes the comment covers.
-    /// The start is the only thing about a comment that is unique: two of them share a line whenever one sits beside code.
     start: usize,
     end: usize,
     first: usize,
@@ -556,15 +441,11 @@ fn place(lines: &[String], index: &crate::output::LineIndex, comment: &Comment) 
     })
 }
 
-/// A policy gentler than this run's that would keep a comment of this kind.
-///
-/// `None` when no policy keeps it, which is every ordinary comment: the reader of one of those has a decision to make about the comment, and the reader of a documentation comment removed by `--policy all` has a decision to make about the run.
 fn gentler_policy(kind: CommentKind, policy: Policy) -> Option<Policy> {
     let keeps = Policy::strongest_keeping(&[kind])?;
     (keeps != policy && !policy.keeps(kind)).then_some(keeps)
 }
 
-/// The comment's own text, without the code that may share its line.
 fn body_of(line: &str, column: usize) -> String {
     line.get(column.saturating_sub(1)..)
         .unwrap_or("")
@@ -573,9 +454,6 @@ fn body_of(line: &str, column: usize) -> String {
         .to_owned()
 }
 
-/// The promise a comment opens with, upper-cased, or `None` when it opens with prose.
-///
-/// The tag has to end at a boundary: `TODO:` and `TODO(name)` are promises and `TODOs are tracked elsewhere` is a sentence about them.
 fn promise_tag(body: &str) -> Option<String> {
     let word: String = body
         .chars()
@@ -588,10 +466,6 @@ fn promise_tag(body: &str) -> Option<String> {
     (bounded && PROMISES.contains(&word.as_str())).then_some(word)
 }
 
-/// Whether a comment's text reads as code rather than as prose.
-///
-/// Deliberately timid.
-/// Calling prose "code" advises deleting something a reader wrote on purpose, so this only answers yes for text that ends the way a statement ends and does not end the way a sentence does.
 fn reads_as_code(body: &str) -> bool {
     let trimmed = body.trim_end();
     trimmed.ends_with([';', '{', '}'])
@@ -599,9 +473,6 @@ fn reads_as_code(body: &str) -> bool {
         && trimmed.contains(|character: char| "=()".contains(character))
 }
 
-/// Whether a line opens something a language would document.
-///
-/// One list for every language, which is coarse and is the right kind of coarse: the question is only whether a doc comment would have somewhere to attach, and a word that opens a definition in one language is not a word that opens a statement in another.
 fn opens_an_item(line: &str) -> bool {
     const OPENERS: [&str; 16] = [
         "fn ",
@@ -641,7 +512,6 @@ fn opens_an_item(line: &str) -> bool {
     OPENERS.iter().any(|opener| without.starts_with(opener))
 }
 
-/// The documentation spelling a prefix rewrite reaches in this language.
 #[must_use]
 pub fn doc_prefix(language: Language) -> Option<&'static str> {
     DOC_PREFIX
@@ -650,7 +520,6 @@ pub fn doc_prefix(language: Language) -> Option<&'static str> {
         .map(|(_, prefix)| *prefix)
 }
 
-/// The file's lines, sanitised once, so nothing downstream has to remember to.
 fn source_lines(source: &[u8]) -> Vec<String> {
     String::from_utf8_lossy(source)
         .split('\n')
@@ -658,7 +527,6 @@ fn source_lines(source: &[u8]) -> Vec<String> {
         .collect()
 }
 
-/// Rewrite a run of comment lines as documentation, when a prefix reaches it.
 #[must_use]
 pub fn promote(lines: &[String], prefix: &str) -> Vec<String> {
     lines
@@ -680,11 +548,6 @@ pub fn promote(lines: &[String], prefix: &str) -> Vec<String> {
 }
 
 impl Item {
-    /// The path and lines as every report here writes them, so a reader searching one can search the other.
-    ///
-    /// The column comes too when something other than whitespace is in front of the comment.
-    /// That is exactly when a path and a line stop naming one finding — a second comment on a line always has the first in front of it — and the report was printing the two as one location twice.
-    /// An indented comment is the only one on its line and does not need it.
     #[must_use]
     pub fn where_it_is(&self) -> String {
         let path = crate::output::sanitize_path(&self.path.to_string_lossy());
