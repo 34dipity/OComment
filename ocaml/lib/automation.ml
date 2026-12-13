@@ -38,15 +38,28 @@ let argument_start ?escape source i separators =
    (ascii_whitespace before || String.contains separators before) &&
    not (Option.fold ~none:false ~some:(escaped (i - 1)) escape))
 
-let fish_string source first =
+let nu_literal source i =
+  match Bytes.get source i with
+  | 'r' when starts source i "r#" ->
+    let pos = advance source ((=) '#') (i + 1) in
+    if starts source pos "'" then through source i (pos + 1) ("'" ^ String.make (pos - i - 1) '#')
+    else i + 1
+  | ('\'' | '`') as q -> through source i (i + 1) (String.make 1 q)
+  | '"' -> escaped_quote source i
+  | _ -> i + 1
+
+let shell_string source lang first =
+  let nu_quote i = starts source i "$\"" || starts source i "$'" in
   let rec quoted depth start =
     if depth > 48 then fail Uncertain start;
+    let quote = Bytes.get source start in
     let rec body i =
       if i >= Bytes.length source then fail Literal start else
       match Bytes.get source i with
-      | '"' -> i + 1
-      | '\\' -> body (i + 2)
-      | '$' when starts source i "$(" -> body (command depth (i + 1))
+      | c when c = quote -> i + 1
+      | '\\' when quote = '"' -> body (i + 2)
+      | '$' when lang = Fish && starts source i "$(" -> body (command depth (i + 1))
+      | '(' when lang = Nushell -> body (command depth i)
       | _ -> body (i + 1) in
     body (start + 1)
   and command depth start =
@@ -56,6 +69,9 @@ let fish_string source first =
       | ')' when balance = 1 -> i + 1
       | ')' -> contents (balance - 1) (i + 1)
       | '(' -> contents (balance + 1) (i + 1)
+      | '$' when lang = Nushell && nu_quote i -> contents balance (quoted (depth + 1) (i + 1))
+      | '#' when lang = Nushell && argument_start source i ";|({[" -> contents balance (line_end source i)
+      | _ when lang = Nushell -> contents balance (nu_literal source i)
       | '"' -> contents balance (quoted (depth + 1) i)
       | '\'' -> contents balance (escaped_quote source i)
       | '\\' -> contents balance (i + 2)
@@ -76,16 +92,13 @@ let literal source lang i =
       let close = if starts source i triple then triple else String.make 1 q in
       through source i (i + String.length close) close
   | (Gitconfig | Earthly | Fish), '\\' -> i + 2
-  | Fish, '"' -> fish_string source i
+  | Fish, '"' -> shell_string source lang i
   | Earthly, ('\'' | '"') | Fish, '\'' -> escaped_quote source i
-  | Nushell, 'r' when starts source i "r#" ->
-      let pos = advance source ((=) '#') (i + 1) in
-      if starts source pos "'" then through source i (pos + 1) ("'" ^ String.make (pos - i - 1) '#')
-      else i + 1
-  | Nushell, (('\'' | '`') as q) -> through source i (i + 1) (String.make 1 q)
+  | Nushell, '$' when starts source i "$\"" || starts source i "$'" -> shell_string source lang (i + 1)
+  | Nushell, _ -> nu_literal source i
   | Cmake, '\\' -> i + 2
   | Cmake, '[' -> Option.value (bracket source i) ~default:(i + 1)
-  | (Cmake | Gn | Gitconfig | Nushell), '"' -> escaped_quote source i
+  | (Cmake | Gn | Gitconfig), '"' -> escaped_quote source i
   | _ -> i + 1
 
 let rec recipe_after source last =

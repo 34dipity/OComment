@@ -2265,6 +2265,94 @@
         ],
         "output_utf8": "print r###'x'#\n# keep"
       }
+    },
+    {
+      "id": "nu-interpolation",
+      "language": "nushell",
+      "operation": "scan",
+      "note": "Quoted strings inside a Nushell interpolation own their hashes.",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "print $\"test (\"a # b\")\" # discard\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 24,
+            "end": 33,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "nu-raw-interpolation",
+      "language": "nushell",
+      "operation": "scan",
+      "note": "Raw strings inside an expression can contain quotes and hashes.",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "print $\"outer (r#'a \" # text'#) # b\" # trim\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 37,
+            "end": 43,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "nu-single-interpolation",
+      "language": "nushell",
+      "operation": "scan",
+      "note": "Single quotes can also delimit an interpolated string.",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "print $'Result ('# key') # data' # trim\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 33,
+            "end": 39,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "nu-broken-interpolation",
+      "language": "nushell",
+      "operation": "transform",
+      "options": {
+        "layout": "compact"
+      },
+      "source_utf8": "print $\"result (2 + 1\n# unfinished",
+      "note": "An unclosed region prevents speculative edits.",
+      "expect": {
+        "valid": false,
+        "comments": [],
+        "diagnostics": [
+          {
+            "code": "lexical-ambiguity",
+            "start": 15,
+            "end": 34
+          }
+        ],
+        "output_utf8": "print $\"result (2 + 1\n# unfinished"
+      }
     }
   ]
 }

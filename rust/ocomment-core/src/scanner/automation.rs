@@ -113,7 +113,10 @@ fn string_end(lang: Language, bytes: &[u8], i: usize) -> Option<End> {
             Some(raw(bytes, i, i + n, &bytes[i..i + n]))
         }
         (Gitconfig | Earthly | Fish, b'\\') => Some(Ok(i + 2)),
-        (Fish, b'"') => Some(fish_string(bytes, i, 0)),
+        (Fish, b'"') => Some(shell_string(lang, bytes, i, 0)),
+        (Nushell, b'$') if matches!(bytes.get(i + 1), Some(b'\'' | b'"')) => {
+            Some(shell_string(lang, bytes, i + 1, 0))
+        }
         (Earthly, b'\'' | b'"') | (Fish, b'\'') => Some(escaped_quote(bytes, i)),
         (Nushell, b'r') if starts(bytes, i, b"r#") => hash_string(bytes, i, 1, b'\''),
         (Nushell, q @ (b'\'' | b'`')) => Some(raw(bytes, i, i + 1, &[q])),
@@ -225,23 +228,27 @@ fn argument_start(bytes: &[u8], i: usize, separators: &[u8], escape: Option<u8>)
         && !escape.is_some_and(|b| head.iter().rev().take_while(|&&c| c == b).count() % 2 == 1)
 }
 
-fn fish_string(bytes: &[u8], start: usize, depth: usize) -> End {
+fn shell_string(lang: Language, bytes: &[u8], start: usize, depth: usize) -> End {
     if depth > 48 {
         return Err(Unclosed::Region(start));
     }
+    let quote = bytes[start];
     let mut i = start + 1;
     while let Some(&b) = bytes.get(i) {
         match b {
-            b'"' => return Ok(i + 1),
-            b'\\' => i += 2,
-            b'$' if starts(bytes, i, b"$(") => i = fish_substitution(bytes, i + 1, depth)?,
+            c if c == quote => return Ok(i + 1),
+            b'\\' if quote == b'"' => i += 2,
+            b'$' if lang == Language::Fish && starts(bytes, i, b"$(") => {
+                i = shell_substitution(lang, bytes, i + 1, depth)?;
+            }
+            b'(' if lang == Language::Nushell => i = shell_substitution(lang, bytes, i, depth)?,
             _ => i += 1,
         }
     }
     Err(Unclosed::Literal(start))
 }
 
-fn fish_substitution(bytes: &[u8], start: usize, depth: usize) -> End {
+fn shell_substitution(lang: Language, bytes: &[u8], start: usize, depth: usize) -> End {
     let mut i = start + 1;
     let mut balance = 1usize;
     while let Some(&b) = bytes.get(i) {
@@ -253,20 +260,24 @@ fn fish_substitution(bytes: &[u8], start: usize, depth: usize) -> End {
                     return Ok(i + 1);
                 }
             }
-            b'"' => {
-                i = fish_string(bytes, i, depth + 1)?;
+            b'"' if lang == Language::Fish => {
+                i = shell_string(lang, bytes, i, depth + 1)?;
                 continue;
             }
-            b'\'' => {
-                i = escaped_quote(bytes, i)?;
+            b'$' if lang == Language::Nushell && matches!(bytes.get(i + 1), Some(b'\'' | b'"')) => {
+                i = shell_string(lang, bytes, i + 1, depth + 1)?;
                 continue;
             }
-            b'#' if starts_line(bytes, i, Language::Fish) => {
+            b'#' if starts_line(bytes, i, lang) => {
                 i = line_end(bytes, i);
                 continue;
             }
-            b'\\' => i += 1,
-            _ => {}
+            _ => {
+                if let Some(end) = string_end(lang, bytes, i) {
+                    i = end?;
+                    continue;
+                }
+            }
         }
         i += 1;
     }
