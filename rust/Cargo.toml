@@ -49,8 +49,6 @@ missing_docs = "warn"
 unexpected_cfgs = { level = "warn", check-cfg = ["cfg(kani)"] }
 
 [workspace.lints.clippy]
-# NOTE: A `_ =>` over an enum is a variant added later landing silently in an arm nobody wrote for it.
-# NOTE: Every decision this program makes is a match over a closed vocabulary, so the wildcard is the one shortcut that turns adding a kind into a wrong answer rather than a build failure.
 wildcard_enum_match_arm = "deny"
 
 [profile.release]
