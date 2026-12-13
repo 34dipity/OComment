@@ -74,15 +74,22 @@ no comment is kept or removed because of it.
 | `columns` | As `lines`, plus spaces of the comment's own display width, so every following column keeps its number as well. A tab counts to the next multiple of eight. |
 | `compact` | As `lines`, except that a line which held nothing but a removed comment goes away with it, terminator included, and the whitespace a removal would leave at the end of a line is trimmed. |
 
-`compact` never touches a line that code survives on.
-Such a line keeps its terminator and its CRLF or LF style, and a comment running across several lines with code before or after it closes up to a single line rather than joining two statements.
-A surviving line keeps the ending it had in the source — the same LF or CRLF, from inside the comment if that is where it was — or no ending at all if the file stopped there without one.
-Being alone on a line is judged from the original bytes, so a line holding two comments and nothing else keeps its terminator: neither of them was alone on it.
+The table describes ordinary removals.
+When code shares a line with a comment, `compact` normally keeps the line ending, including CRLF or a missing final newline.
+A line with two removed comments keeps its terminator because neither comment was alone on the original line.
 
-YAML has one exception, and it is the only one in any language: a block scalar decides where its body ends from the lines *below* it, so a whole-line comment under a body is what terminates it and anything a removal writes on that line is read back as part of the value.
-There every layout takes the whole line —
-`lines` gives up that line's number and `columns` its columns rather than give up the value.
-[Languages](languages.md#anything-else) states the rule in full.
+Language rules take precedence when replacing a comment with whitespace would change the value or the parse.
+
+- A YAML block scalar can absorb the line left behind by a comment that ends the scalar.
+  Every layout removes the complete line in that case.
+  See the [YAML rules](languages.md#anything-else) for the effect of trailing blank lines.
+- Haskell and layout-sensitive proof languages preserve significant indentation and line breaks even under `compact`.
+- Makefile comments leave line endings without padding that could change a variable value.
+  In Bazel configuration files, `lines` and `compact` can remove a comment spanning multiple physical lines.
+- XML, Jinja, and Go template comments leave no padding in any layout.
+  Removing a multiline comment can change the next line number.
+
+See [layout and migration](languages.md#layout-and-migration) for format-specific guidance.
 
 [Policies and layouts](policies.md) shows all three on one sample.
 
