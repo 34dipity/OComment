@@ -580,6 +580,7 @@ pub fn detect_language(path: Option<&Path>, source: &[u8]) -> Option<Detection> 
                 {
                     Language::Dotenv
                 }
+                "jenkinsfile" => Language::Groovy,
                 _ => return None,
             };
             Some((syntax, Dialect::Standard))
@@ -761,6 +762,14 @@ mod tests {
         assert_eq!(guess("ci/.env.test.local"), Some(Language::Dotenv));
         assert_eq!(guess(".env.rc.sh"), Some(Language::Shell));
         assert_eq!(guess("app.env.local"), None);
+    }
+
+    #[test]
+    fn groovy_suffix_keeps_recognized_extensions() {
+        let guess =
+            |path: &str| detect_language(Some(Path::new(path)), b"").map(|value| value.language);
+        assert_eq!(guess("Jenkinsfile.prod"), Some(Language::Groovy));
+        assert_eq!(guess("Jenkinsfile.yaml"), Some(Language::Yaml));
     }
 
     #[test]

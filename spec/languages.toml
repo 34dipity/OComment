@@ -730,3 +730,4 @@ extensions = ["groovy", "gvy", "gy", "gsh", "gradle", "jenkinsfile"]
 dialects = ["standard"]
 reserved_names = ["Jenkinsfile"]
 shebangs = ["groovy"]
+notes = "Also recognizes Jenkinsfile with an unclaimed suffix."
