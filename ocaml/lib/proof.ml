@@ -35,6 +35,17 @@ let block_kind source lang first last =
   | Rocq when starts_raw "(**" && not (starts_raw "(***") -> DocBlock
   | _ -> Block
 
+let agda_name_end source first =
+  let rec consume i =
+    if i = Bytes.length source || String.contains ".;{}()@\"" (Bytes.get source i) then i
+    else
+      let decoded = Bytes.get_utf_8_uchar source i in
+      let last = i + Uchar.utf_decode_length decoded in
+      if Uucp.White.is_white_space (Uchar.utf_decode_uchar decoded) then
+        if i = first then last else i
+      else consume last in
+  max (first + 1) (consume first)
+
 let scan source lang emit =
   let size = Bytes.length source and at = Bytes.get source and has = starts source in
   let first = byte_order_mark_width source in
@@ -66,6 +77,7 @@ let scan source lang emit =
         let last = block source i left right ~nested ~quoted:(lang = Rocq) in
         emit (block_kind source lang i last) i last;
         last
+      | _ when lang = Agda -> agda_name_end source i
       | _ -> i + 1 in
   let rec walk i = if i < size then walk (token i) in
   walk first

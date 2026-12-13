@@ -610,6 +610,73 @@
         ],
         "diagnostics": []
       }
+    },
+    {
+      "id": "agda-dashes-in-name",
+      "language": "agda",
+      "operation": "transform",
+      "note": "Agda accepts two adjacent dashes inside a name.",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "module Name where\nopen import Agda.Builtin.Nat\ncount--total : Nat\ncount--total = 42 -- discard\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 84,
+            "end": 94,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "module Name where\nopen import Agda.Builtin.Nat\ncount--total : Nat\ncount--total = 42 \n"
+      }
+    },
+    {
+      "id": "agda-name-with-unicode-boundary",
+      "language": "agda",
+      "operation": "scan",
+      "note": "A Unicode space terminates a primed name before a comment.",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "α--β' -- discard\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 10,
+            "end": 20,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "agda-comment-after-parenthesis",
+      "language": "agda",
+      "operation": "scan",
+      "note": "A closing parenthesis marks the end of a token.",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "count = (3)--discard\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 11,
+            "end": 20,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
     }
   ]
 }

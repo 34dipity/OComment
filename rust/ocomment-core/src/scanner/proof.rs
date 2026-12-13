@@ -48,6 +48,10 @@ impl Scanner<'_> {
                     block(bytes, start, b"{-", b"-}", true)?
                 }
                 Language::Rocq if rest.starts_with(b"(*") => rocq_comment(bytes, start)?,
+                Language::Agda => {
+                    i = agda_name_end(bytes, i);
+                    continue;
+                }
                 _ => {
                     i += 1;
                     continue;
@@ -58,6 +62,25 @@ impl Scanner<'_> {
         }
         Ok(())
     }
+}
+
+fn agda_name_end(bytes: &[u8], start: usize) -> usize {
+    let mut i = start;
+    while let Some(&byte) = bytes.get(i) {
+        let (ch, width) = crate::transform::utf8_character(bytes, i, bytes.len()).unwrap_or((
+            if byte.is_ascii() {
+                char::from(byte)
+            } else {
+                char::REPLACEMENT_CHARACTER
+            },
+            1,
+        ));
+        if ch.is_whitespace() || ".;{}()@\"".contains(ch) {
+            return if i == start { i + width } else { i };
+        }
+        i += width;
+    }
+    i
 }
 
 fn lean_guard_follows(mut after: &[u8]) -> bool {
