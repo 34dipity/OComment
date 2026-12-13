@@ -1183,7 +1183,21 @@ mod tests {
     #[test]
     fn typo_hint_uses_nearest_key() {
         let message = "unknown field `layuot`, expected one of `mode`, `layout`, `keep_kind`";
-        assert!(unknown_key_hint(message).contains("layout"));
+        assert_eq!(unknown_key_hint(message), "; did you mean `layout`?");
+    }
+
+    #[test]
+    fn typo_hint_uses_byte_distance_and_the_first_closest_candidate() {
+        for (key, expected) in [
+            ("mat", "; did you mean `map`?"),
+            ("map中", "; did you mean `map`?"),
+            ("map中x", ""),
+            ("map😀", ""),
+            ("", "; did you mean `map`?"),
+        ] {
+            let message = format!("unknown field `{key}`, expected one of `map`, `max`");
+            assert_eq!(unknown_key_hint(&message), expected, "{key:?}");
+        }
     }
 
     /// `for_path_traced` must not become a second copy of the merge that can drift from it: the values it returns are `for_path`'s own, and the trace beside them lines up with those values position for position.
