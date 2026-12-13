@@ -475,3 +475,9 @@ name = "lambdapi"
 editor_ids = ["lambdapi"]
 extensions = ["lp"]
 dialects = ["standard"]
+
+[[languages]]
+name = "abella"
+editor_ids = ["abella"]
+extensions = ["thm"]
+dialects = ["standard"]

@@ -102,7 +102,7 @@ fn delimiters(lang: Language) -> Option<(&'static [u8], &'static [u8], bool)> {
         Some((b"{-", b"-}", true))
     } else if matches!(lang, Rocq | Isabelle | Sml | Fstar | Whyml | Tla) {
         Some((b"(*", b"*)", true))
-    } else if matches!(lang, Dafny | Boogie | Cryptol | Saw | Lambdapi) {
+    } else if matches!(lang, Dafny | Boogie | Cryptol | Saw | Lambdapi | Abella) {
         Some((b"/*", b"*/", true))
     } else if matches!(lang, Viper | Quint | Alloy | Tptp | Promela | Systemverilog) {
         Some((b"/*", b"*/", false))
@@ -164,7 +164,7 @@ fn line_body(lang: Language, raw: &[u8]) -> Option<&[u8]> {
     match (lang, raw.first()?) {
         (Lean | Agda | Idris | Alloy | Nusmv | Ada, b'-') => raw.strip_prefix(b"--"),
         (Tla, b'\\') => raw.strip_prefix(b"\\*"),
-        (Pvs | Tptp, b'%') | (Smtlib | Acl2, b';') => Some(&raw[1..]),
+        (Pvs | Tptp | Abella, b'%') | (Smtlib | Acl2, b';') => Some(&raw[1..]),
         (Mizar, b':') => raw.strip_prefix(b"::"),
         (Twelf, b'%')
             if raw
@@ -197,8 +197,31 @@ fn synthesis(body: &[u8]) -> bool {
     .any(|marker| word.eq_ignore_ascii_case(marker))
 }
 
+fn abella_name(raw: &[u8]) -> Option<usize> {
+    fn initial(c: u8) -> bool {
+        c.is_ascii_alphabetic() || b"=`'?$".contains(&c)
+    }
+
+    if !initial(*raw.first()?) {
+        return None;
+    }
+    Some(
+        raw.iter()
+            .take_while(|&&c| initial(c) || c.is_ascii_digit() || b"_-/*@+#!~".contains(&c))
+            .count(),
+    )
+}
+
 fn line_instruction(lang: Language, tail: &[u8]) -> Option<&'static str> {
     let body = tail.trim_ascii_start();
+    if lang == Language::Abella
+        && tail
+            .strip_prefix(b":")
+            .and_then(abella_name)
+            .is_some_and(|n| tail.get(n + 1) == Some(&b':'))
+    {
+        return Some("Abella clause");
+    }
     if lang == Language::Systemverilog && synthesis(body) {
         return Some("synthesis");
     }
@@ -342,7 +365,10 @@ fn opaque(bytes: &[u8], i: usize, lang: Language) -> Option<End> {
             Some(super::regions::raw(bytes, i, i + 2, b"|}"))
         }
         (Twelf, _) if s.starts_with(b"%.") => Some(Ok(bytes.len())),
-        (Viper | Quint | Lambdapi, b'"') => Some(super::regions::raw(bytes, i, i + 1, b"\"")),
+        (Viper | Quint | Lambdapi | Abella, b'"') => {
+            Some(super::regions::raw(bytes, i, i + 1, b"\""))
+        }
+        (Abella, _) => abella_name(s).map(|len| Ok(i + len)),
         (Dafny, _) if s.starts_with(b"@\"") => Some(repeated_quote(bytes, i + 1)),
         (Whyml, _) if s.starts_with(b"(*)") => Some(Ok(i + 3)),
         (Fstar, _) if s.starts_with(b"#lang-") => Some(Ok(bytes.len())),

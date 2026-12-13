@@ -170,6 +170,8 @@ pub enum Language {
     Dedukti,
     /// Lambdapi modules and proof scripts.
     Lambdapi,
+    /// Abella proofs and theorem declarations.
+    Abella,
     /// No built-in scanner, and the default.
     ///
     /// Scanning it yields no comments and one `unknown-language` error diagnostic.
@@ -292,12 +294,13 @@ impl Language {
             | Self::Saw
             | Self::Dedukti
             | Self::Lambdapi
+            | Self::Abella
             | Self::Unknown => &[Dialect::Standard],
         }
     }
 
     /// Every CLI-visible language; `Unknown` is deliberately excluded.
-    pub const ALL: [Self; 60] = [
+    pub const ALL: [Self; 61] = [
         Self::Rust,
         Self::Ocaml,
         Self::C,
@@ -358,6 +361,7 @@ impl Language {
         Self::Saw,
         Self::Dedukti,
         Self::Lambdapi,
+        Self::Abella,
     ];
 
     /// The canonical name, identical to the serde representation.
@@ -423,6 +427,7 @@ impl Language {
             Self::Saw => "saw",
             Self::Dedukti => "dedukti",
             Self::Lambdapi => "lambdapi",
+            Self::Abella => "abella",
             Self::Unknown => "unknown",
         }
     }
@@ -460,6 +465,7 @@ impl Language {
             | Self::Cryptol
             | Self::Dedukti
             | Self::Lambdapi
+            | Self::Abella
             | Self::Unknown => &[],
             Self::Lean => &["lean4"],
             Self::Rocq => &["coq"],

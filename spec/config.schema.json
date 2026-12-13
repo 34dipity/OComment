@@ -263,7 +263,8 @@
         "cryptol",
         "saw",
         "dedukti",
-        "lambdapi"
+        "lambdapi",
+        "abella"
       ]
     },
     "kind": {

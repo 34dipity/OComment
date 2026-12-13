@@ -5,14 +5,27 @@ let synthesis text =
   List.mem (String.lowercase_ascii (first_word text))
     ["pragma"; "synopsys"; "synthesis"; "translate_off"; "translate_on"; "verilator"]
 
+let abella_first = function
+  | 'A'..'Z' | 'a'..'z' | '=' | '`' | '\'' | '?' | '$' -> true
+  | _ -> false
+
+let abella_rest ch = abella_first ch || String.contains "0123456789_-/*@+#!~" ch
+
+let abella_clause text =
+  String.length text >= 3 && match String.index_from_opt text 1 ':' with
+  | Some i when i > 1 && text.[0] = ':' && abella_first text.[1] ->
+    String.for_all abella_rest (String.sub text 1 (i - 1))
+  | Some _ | None -> false
+
 let line_kind lang raw =
   let begins prefix = String.starts_with ~prefix raw in
-  let width = if List.mem lang [Smtlib; Pvs; Acl2; Twelf; Tptp] then 1 else 2 in
+  let width = if List.mem lang [Smtlib; Pvs; Acl2; Twelf; Tptp; Abella] then 1 else 2 in
   let text = String.sub raw width (String.length raw - width) in
   if (lang = Idris && begins "|||") || (List.mem lang [Fstar; Dafny; Quint] && begins "///") then DocLine
   else if lang = Tptp && begins "%$" then LoadBearing
   else if lang = Ada && (begins "--#" || begins "--%") then LoadBearing
   else if lang = Systemverilog && synthesis text then LoadBearing
+  else if lang = Abella && abella_clause text then LoadBearing
   else if lang = Pvs && begins "%|-" then LoadBearing
   else if lang = Smtlib && List.exists (fun prefix -> String.starts_with ~prefix (String.trim text))
       ["COMMAND-LINE:"; "DISABLE-TESTER:"; "ERROR-SCRUBBER:"; "EXIT:";
@@ -154,7 +167,7 @@ let scan source lang emit =
   end else first in
   let begins_line i = match lang, at i with
     | (Lean | Agda | Idris | Alloy | Nusmv | Ada), '-' -> has i "--"
-    | (Pvs | Tptp), '%' | (Smtlib | Acl2), ';' -> true
+    | (Pvs | Tptp | Abella), '%' | (Smtlib | Acl2), ';' -> true
     | Mizar, ':' -> has i "::"
     | Twelf, '%' -> i + 1 = size || ascii_whitespace (at (i + 1))
         || at (i + 1) = '%' || at (i + 1) = '\011'
@@ -167,7 +180,7 @@ let scan source lang emit =
     | Lean -> Some ("/-", "-/", true)
     | Agda | Idris -> Some ("{-", "-}", true)
     | Rocq | Isabelle | Sml | Fstar | Whyml | Tla -> Some ("(*", "*)", true)
-    | Dafny | Boogie | Cryptol | Saw | Lambdapi -> Some ("/*", "*/", true)
+    | Dafny | Boogie | Cryptol | Saw | Lambdapi | Abella -> Some ("/*", "*/", true)
     | Viper | Quint | Alloy | Tptp | Promela | Systemverilog -> Some ("/*", "*/", false)
     | Acl2 -> Some ("#|", "|#", true)
     | Dedukti -> Some ("(;", ";)", true)
@@ -179,8 +192,9 @@ let scan source lang emit =
     | Systemverilog, '\\' -> advance source (fun ch -> not (ascii_whitespace ch)) i
     | Dedukti, '#' -> dedukti_pragma source i
     | (Dedukti | Lambdapi), _ when has i "{|" -> through source i (i + 2) "|}"
+    | Abella, c when abella_first c -> advance source abella_rest i
     | Twelf, _ when has i "%." -> size
-    | (Viper | Quint | Lambdapi), '"' -> through source i (i + 1) "\""
+    | (Viper | Quint | Lambdapi | Abella), '"' -> through source i (i + 1) "\""
     | Dafny, _ when has i "@\"" -> repeated_quote source (i + 1)
     | Whyml, _ when has i "(*)" -> i + 3
     | Fstar, _ when has i "#lang-" -> size

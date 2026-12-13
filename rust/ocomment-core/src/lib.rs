@@ -163,6 +163,7 @@ macro_rules! proof_languages {
             | $crate::Language::Saw
             | $crate::Language::Dedukti
             | $crate::Language::Lambdapi
+            | $crate::Language::Abella
     };
 }
 

@@ -48,6 +48,14 @@ class Sample:
 
 
 SAMPLES: dict[str, Sample] = {
+    "Abella clause": Sample(
+        "abella",
+        None,
+        f"{SLOT}\n% control\n",
+        "%:step:",
+        "% about step",
+        KEPT_AS_LOAD_BEARING,
+    ),
     "synthesis": Sample(
         "systemverilog",
         None,

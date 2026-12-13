@@ -175,6 +175,7 @@ Policy:
           - saw:           SAWScript verification scripts
           - dedukti:       Dedukti signatures and rewrite rules
           - lambdapi:      Lambdapi modules and proof scripts
+          - abella:        Abella proofs and theorem declarations
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -479,6 +480,7 @@ Policy:
           - saw:           SAWScript verification scripts
           - dedukti:       Dedukti signatures and rewrite rules
           - lambdapi:      Lambdapi modules and proof scripts
+          - abella:        Abella proofs and theorem declarations
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -770,6 +772,7 @@ Policy:
           - saw:           SAWScript verification scripts
           - dedukti:       Dedukti signatures and rewrite rules
           - lambdapi:      Lambdapi modules and proof scripts
+          - abella:        Abella proofs and theorem declarations
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -1048,6 +1051,7 @@ Policy:
           - saw:           SAWScript verification scripts
           - dedukti:       Dedukti signatures and rewrite rules
           - lambdapi:      Lambdapi modules and proof scripts
+          - abella:        Abella proofs and theorem declarations
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -1326,6 +1330,7 @@ Policy:
           - saw:           SAWScript verification scripts
           - dedukti:       Dedukti signatures and rewrite rules
           - lambdapi:      Lambdapi modules and proof scripts
+          - abella:        Abella proofs and theorem declarations
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -1591,6 +1596,7 @@ Policy:
           - saw:           SAWScript verification scripts
           - dedukti:       Dedukti signatures and rewrite rules
           - lambdapi:      Lambdapi modules and proof scripts
+          - abella:        Abella proofs and theorem declarations
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -1856,6 +1862,7 @@ Policy:
           - saw:           SAWScript verification scripts
           - dedukti:       Dedukti signatures and rewrite rules
           - lambdapi:      Lambdapi modules and proof scripts
+          - abella:        Abella proofs and theorem declarations
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -2144,6 +2151,7 @@ Policy:
           - saw:           SAWScript verification scripts
           - dedukti:       Dedukti signatures and rewrite rules
           - lambdapi:      Lambdapi modules and proof scripts
+          - abella:        Abella proofs and theorem declarations
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -2416,6 +2424,7 @@ Policy:
           - saw:           SAWScript verification scripts
           - dedukti:       Dedukti signatures and rewrite rules
           - lambdapi:      Lambdapi modules and proof scripts
+          - abella:        Abella proofs and theorem declarations
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -2681,6 +2690,7 @@ Policy:
           - saw:           SAWScript verification scripts
           - dedukti:       Dedukti signatures and rewrite rules
           - lambdapi:      Lambdapi modules and proof scripts
+          - abella:        Abella proofs and theorem declarations
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -2946,6 +2956,7 @@ Policy:
           - saw:           SAWScript verification scripts
           - dedukti:       Dedukti signatures and rewrite rules
           - lambdapi:      Lambdapi modules and proof scripts
+          - abella:        Abella proofs and theorem declarations
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -3220,6 +3231,7 @@ Policy:
           - saw:           SAWScript verification scripts
           - dedukti:       Dedukti signatures and rewrite rules
           - lambdapi:      Lambdapi modules and proof scripts
+          - abella:        Abella proofs and theorem declarations
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -3498,6 +3510,7 @@ Policy:
           - saw:           SAWScript verification scripts
           - dedukti:       Dedukti signatures and rewrite rules
           - lambdapi:      Lambdapi modules and proof scripts
+          - abella:        Abella proofs and theorem declarations
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -3767,6 +3780,7 @@ Policy:
           - saw:           SAWScript verification scripts
           - dedukti:       Dedukti signatures and rewrite rules
           - lambdapi:      Lambdapi modules and proof scripts
+          - abella:        Abella proofs and theorem declarations
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -4032,6 +4046,7 @@ Policy:
           - saw:           SAWScript verification scripts
           - dedukti:       Dedukti signatures and rewrite rules
           - lambdapi:      Lambdapi modules and proof scripts
+          - abella:        Abella proofs and theorem declarations
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -4301,6 +4316,7 @@ Policy:
           - saw:           SAWScript verification scripts
           - dedukti:       Dedukti signatures and rewrite rules
           - lambdapi:      Lambdapi modules and proof scripts
+          - abella:        Abella proofs and theorem declarations
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -4570,6 +4586,7 @@ Policy:
           - saw:           SAWScript verification scripts
           - dedukti:       Dedukti signatures and rewrite rules
           - lambdapi:      Lambdapi modules and proof scripts
+          - abella:        Abella proofs and theorem declarations
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -4839,6 +4856,7 @@ Policy:
           - saw:           SAWScript verification scripts
           - dedukti:       Dedukti signatures and rewrite rules
           - lambdapi:      Lambdapi modules and proof scripts
+          - abella:        Abella proofs and theorem declarations
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -5110,6 +5128,7 @@ Policy:
           - saw:           SAWScript verification scripts
           - dedukti:       Dedukti signatures and rewrite rules
           - lambdapi:      Lambdapi modules and proof scripts
+          - abella:        Abella proofs and theorem declarations
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -5388,6 +5407,7 @@ Policy:
           - saw:           SAWScript verification scripts
           - dedukti:       Dedukti signatures and rewrite rules
           - lambdapi:      Lambdapi modules and proof scripts
+          - abella:        Abella proofs and theorem declarations
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -5666,6 +5686,7 @@ Policy:
           - saw:           SAWScript verification scripts
           - dedukti:       Dedukti signatures and rewrite rules
           - lambdapi:      Lambdapi modules and proof scripts
+          - abella:        Abella proofs and theorem declarations
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -5947,6 +5968,7 @@ Policy:
           - saw:           SAWScript verification scripts
           - dedukti:       Dedukti signatures and rewrite rules
           - lambdapi:      Lambdapi modules and proof scripts
+          - abella:        Abella proofs and theorem declarations
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -6219,6 +6241,7 @@ Policy:
           - saw:           SAWScript verification scripts
           - dedukti:       Dedukti signatures and rewrite rules
           - lambdapi:      Lambdapi modules and proof scripts
+          - abella:        Abella proofs and theorem declarations
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -6484,6 +6507,7 @@ Policy:
           - saw:           SAWScript verification scripts
           - dedukti:       Dedukti signatures and rewrite rules
           - lambdapi:      Lambdapi modules and proof scripts
+          - abella:        Abella proofs and theorem declarations
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -6749,6 +6773,7 @@ Policy:
           - saw:           SAWScript verification scripts
           - dedukti:       Dedukti signatures and rewrite rules
           - lambdapi:      Lambdapi modules and proof scripts
+          - abella:        Abella proofs and theorem declarations
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -7014,6 +7039,7 @@ Policy:
           - saw:           SAWScript verification scripts
           - dedukti:       Dedukti signatures and rewrite rules
           - lambdapi:      Lambdapi modules and proof scripts
+          - abella:        Abella proofs and theorem declarations
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan

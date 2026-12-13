@@ -686,6 +686,7 @@ fn proof_protection_names_the_reason_in_context() {
             "/*verilator lint_on WIDTH*/",
             "synthesis",
         ),
+        (Language::Abella, "%:case-1: body", "Abella clause"),
     ] {
         let input = source.as_bytes();
         let report = scan(input, lang, options.clone());

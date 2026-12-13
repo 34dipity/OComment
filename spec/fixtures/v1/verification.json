@@ -1,0 +1,142 @@
+{
+  "version": 1,
+  "cases": [
+    {
+      "id": "abella-named-clause",
+      "language": "abella",
+      "operation": "transform",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "%:step:\nTheorem step : true. /* outer /* inner */ done */ % trim\n",
+      "note": "Clause labels carry names and block comments can nest.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 7,
+            "kind": "load-bearing",
+            "action": "keep"
+          },
+          {
+            "start": 29,
+            "end": 57,
+            "kind": "block",
+            "action": "remove"
+          },
+          {
+            "start": 58,
+            "end": 64,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "%:step:\nTheorem step : true.  \n"
+      }
+    },
+    {
+      "id": "abella-test-driver",
+      "language": "abella",
+      "operation": "scan",
+      "note": "The test driver consumes a command in the comment.",
+      "options": {
+        "policy": "all",
+        "layout": "lines"
+      },
+      "source_utf8": "% RUN: check %s\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 15,
+            "kind": "load-bearing",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "abella-clause-with-body",
+      "language": "abella",
+      "operation": "scan",
+      "note": "Text after a clause label does not cancel the label.",
+      "options": {
+        "policy": "all",
+        "layout": "lines"
+      },
+      "source_utf8": "%:case-1: body\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 14,
+            "kind": "load-bearing",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "abella-prose",
+      "language": "abella",
+      "operation": "scan",
+      "note": "A clause name cannot contain a space.",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "%:a b:\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 6,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "language": "abella",
+      "id": "abella-qstring",
+      "source_utf8": "Specification \"%file/*x*/\".\n",
+      "options": {
+        "layout": "compact",
+        "policy": "all"
+      },
+      "operation": "transform",
+      "note": "Abella accepts quoted file names.",
+      "expect": {
+        "valid": true,
+        "comments": [],
+        "diagnostics": [],
+        "output_utf8": "Specification \"%file/*x*/\".\n"
+      }
+    },
+    {
+      "language": "abella",
+      "id": "abella-name",
+      "source_utf8": "Theorem a/*b*/ : true.\n",
+      "options": {
+        "layout": "compact",
+        "policy": "all"
+      },
+      "operation": "transform",
+      "note": "A slash and an asterisk may occur in a name.",
+      "expect": {
+        "valid": true,
+        "comments": [],
+        "diagnostics": [],
+        "output_utf8": "Theorem a/*b*/ : true.\n"
+      }
+    }
+  ]
+}
