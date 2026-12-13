@@ -385,6 +385,13 @@ fn layout_edits(
             });
             continue;
         }
+        if selected == Language::Bazelrc && layout != Layout::Columns {
+            edits.push(Edit {
+                span,
+                replacement: Vec::new(),
+            });
+            continue;
+        }
         if selected == Language::Makefile {
             edits.push(Edit {
                 span,

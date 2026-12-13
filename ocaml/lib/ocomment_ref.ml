@@ -253,6 +253,7 @@ let language_of_string value =
   | "xml" | "maven" | "msbuild" | "ant" -> Ok Xml
   | "jinja" | "jinja2" -> Ok Jinja
   | "gotemplate" | "gotmpl" | "helm" -> Ok Gotemplate
+  | "bazelrc" -> Ok Bazelrc
   | _ -> Error ("unsupported language `" ^ key ^ "`")
 
 let string_of_language = function
@@ -339,6 +340,7 @@ let string_of_language = function
   | Xml -> "xml"
   | Jinja -> "jinja"
   | Gotemplate -> "gotemplate"
+  | Bazelrc -> "bazelrc"
   | Unknown -> "unknown"
 
 let string_of_comment_kind = function
@@ -949,7 +951,7 @@ let intrinsic_kind language lexical =
   | Vhdl | Dimacs | Cabal | Ninja | Properties | Ini | Batch | Dockerfile | Makefile
   | Cmake | Meson | Gn | Starlark | Just | Gitconfig | Opam | Dotenv | Earthly | Fish
   | Nushell | Protobuf | Rego | Hcl | Nix | Dhall | Jsonnet | Cue | Bicep | Groovy
-  | Powershell | Puppet | Xml | Jinja | Gotemplate ->
+  | Powershell | Puppet | Xml | Jinja | Gotemplate | Bazelrc ->
     lexical = LoadBearing || lexical = DocLine || lexical = DocBlock
   | _ -> false
 
@@ -5292,6 +5294,7 @@ let scan_automation source language options accumulator =
     | Dockerfile -> Manifest.container source emit
     | Batch | Cabal | Ini | Ninja | Properties -> Manifest.records source language emit
     | Powershell -> Powershell.scan source emit
+    | Bazelrc -> Manifest.bazelrc source emit
     | Gotemplate -> Markup.gotemplate source emit
     | Jinja -> Markup.jinja source emit
     | Xml -> Markup.xml source emit
@@ -5303,7 +5306,7 @@ let scan_automation source language options accumulator =
 let preserves_layout = function
   | Haskell | Lean | Agda | Idris | Fstar | Cryptol | Saw | Cabal | Ninja | Properties
   | Ini | Batch | Dockerfile | Makefile | Just | Gitconfig | Dotenv | Earthly
-  | Powershell | Puppet | Xml | Jinja | Gotemplate -> true
+  | Powershell | Puppet | Xml | Jinja | Gotemplate | Bazelrc -> true
   | _ -> false
 
 let scan_markdown source language options accumulator =
@@ -5420,7 +5423,7 @@ let scan_markdown source language options accumulator =
         | Cabal | Ninja | Properties | Ini | Batch | Dockerfile | Makefile | Cmake
         | Meson | Gn | Starlark | Just | Gitconfig | Opam | Dotenv | Earthly | Fish
         | Nushell | Protobuf | Rego | Hcl | Nix | Dhall | Jsonnet | Cue | Bicep
-        | Groovy | Powershell | Puppet | Xml | Jinja | Gotemplate ->
+        | Groovy | Powershell | Puppet | Xml | Jinja | Gotemplate | Bazelrc ->
           scan_automation child_source embedded options child
         | Html | Markdown | Vue | Svelte | Unknown -> ());
        let place span =
@@ -6988,7 +6991,7 @@ let reads_a_preamble = function
   | Ninja | Properties | Ini | Batch | Dockerfile | Makefile | Cmake | Meson | Gn
   | Starlark | Just | Gitconfig | Opam | Dotenv | Earthly | Fish | Nushell | Protobuf
   | Rego | Hcl | Nix | Dhall | Jsonnet | Cue | Bicep | Groovy | Powershell | Puppet
-  | Xml | Jinja | Gotemplate | Unknown -> false
+  | Xml | Jinja | Gotemplate | Bazelrc | Unknown -> false
 
 let safe_to_reflow source language (run : comment list) =
   match run with
@@ -7211,7 +7214,7 @@ and scan source language options =
   | Cabal | Ninja | Properties | Ini | Batch | Dockerfile | Makefile | Cmake | Meson
   | Gn | Starlark | Just | Gitconfig | Opam | Dotenv | Earthly | Fish | Nushell
   | Protobuf | Rego | Hcl | Nix | Dhall | Jsonnet | Cue | Bicep | Groovy | Powershell
-  | Puppet | Xml | Jinja | Gotemplate ->
+  | Puppet | Xml | Jinja | Gotemplate | Bazelrc ->
     scan_automation source language options accumulator
   | R -> scan_r source language options accumulator
   | Html -> scan_html source language options accumulator
@@ -7868,6 +7871,7 @@ let layout_edits source language options comments =
         else
           let replacement =
             if selected = Xml || selected = Jinja || selected = Gotemplate then Bytes.empty
+            else if selected = Bazelrc && options.layout <> Columns then Bytes.empty
             else if selected = Makefile then begin
               let lines = Buffer.create 16 in
               for i = start to finish - 1 do

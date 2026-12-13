@@ -231,6 +231,7 @@ value_enum_wrapper!(LanguageArg, Language, |value| match value {
     Language::Xml => "XML files including Maven, Ant, MSBuild, and NuGet projects",
     Language::Jinja => "Jinja templates with raw blocks",
     Language::Gotemplate => "Go templates and Helm helper definitions",
+    Language::Bazelrc => "Bazel options and configuration files",
     Language::Unknown => "An undetected language",
 });
 

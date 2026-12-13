@@ -781,3 +781,10 @@ name = "gotemplate"
 editor_ids = ["gotmpl", "go-template", "helm"]
 extensions = ["gotmpl", "gohtml", "tpl"]
 dialects = ["standard"]
+
+[[languages]]
+name = "bazelrc"
+editor_ids = ["bazelrc"]
+extensions = ["bazelrc"]
+dialects = ["standard"]
+reserved_names = [".bazelrc", "bazel.rc"]

@@ -206,3 +206,28 @@ let dotenv source emit =
       scan (consume_newline source finish)
     end
   in scan (byte_order_mark_width source)
+
+let bazelrc source emit =
+  let n = Bytes.length source and at = Bytes.get source and has = starts source in
+  let splice i = has i "\\\n" || has i "\\\r\n" in
+  let rec comment i =
+    if i >= n || has i "\n" || has i "\r\n" then i
+    else if splice i then comment (consume_newline source (i+1))
+    else comment (i+1) in
+  let rec read quote escaped i =
+    if i = n || at i = '\n' then begin
+      match quote with
+      | Some start -> fail Literal start
+      | None -> if i < n then read None false (i+1)
+    end else if splice i then read quote escaped (consume_newline source (i+1))
+    else if escaped then read quote false (i+1)
+    else match at i, quote with
+      | '\\', _ -> read quote true (i+1)
+      | c, Some start when c = at start -> read None false (i+1)
+      | ('\'' | '"'), None -> read (Some i) false (i+1)
+      | '#', None ->
+        let stop = comment (i+1) in
+        emit Line i stop;
+        read None false stop
+      | _ -> read quote false (i+1)
+  in read None false (byte_order_mark_width source)

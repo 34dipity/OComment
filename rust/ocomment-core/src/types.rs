@@ -252,6 +252,8 @@ pub enum Language {
     Jinja,
     /// Go templates and Helm helper definitions.
     Gotemplate,
+    /// Bazel options and configuration files.
+    Bazelrc,
     /// No built-in scanner, and the default.
     ///
     /// Scanning it yields no comments and one `unknown-language` error diagnostic.
@@ -287,6 +289,7 @@ impl Language {
                 | Self::Xml
                 | Self::Jinja
                 | Self::Gotemplate
+                | Self::Bazelrc
         )
     }
 
@@ -431,12 +434,13 @@ impl Language {
             | Self::Xml
             | Self::Jinja
             | Self::Gotemplate
+            | Self::Bazelrc
             | Self::Unknown => &[Dialect::Standard],
         }
     }
 
     /// Every CLI-visible language; `Unknown` is deliberately excluded.
-    pub const ALL: [Self; 101] = [
+    pub const ALL: [Self; 102] = [
         Self::Rust,
         Self::Ocaml,
         Self::C,
@@ -538,6 +542,7 @@ impl Language {
         Self::Xml,
         Self::Jinja,
         Self::Gotemplate,
+        Self::Bazelrc,
     ];
 
     /// The canonical name, identical to the serde representation.
@@ -644,6 +649,7 @@ impl Language {
             Self::Xml => "xml",
             Self::Jinja => "jinja",
             Self::Gotemplate => "gotemplate",
+            Self::Bazelrc => "bazelrc",
             Self::Unknown => "unknown",
         }
     }
@@ -699,6 +705,7 @@ impl Language {
             | Self::Cue
             | Self::Bicep
             | Self::Puppet
+            | Self::Bazelrc
             | Self::Unknown => &[],
             Self::Lean => &["lean4"],
             Self::Rocq => &["coq"],

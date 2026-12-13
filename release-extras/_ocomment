@@ -123,7 +123,8 @@ powershell\:"PowerShell scripts, modules, and data files"
 puppet\:"Puppet manifests with regular expressions and heredocs"
 xml\:"XML files including Maven, Ant, MSBuild, and NuGet projects"
 jinja\:"Jinja templates with raw blocks"
-gotemplate\:"Go templates and Helm helper definitions"))' \
+gotemplate\:"Go templates and Helm helper definitions"
+bazelrc\:"Bazel options and configuration files"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -341,7 +342,8 @@ powershell\:"PowerShell scripts, modules, and data files"
 puppet\:"Puppet manifests with regular expressions and heredocs"
 xml\:"XML files including Maven, Ant, MSBuild, and NuGet projects"
 jinja\:"Jinja templates with raw blocks"
-gotemplate\:"Go templates and Helm helper definitions"))' \
+gotemplate\:"Go templates and Helm helper definitions"
+bazelrc\:"Bazel options and configuration files"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -552,7 +554,8 @@ powershell\:"PowerShell scripts, modules, and data files"
 puppet\:"Puppet manifests with regular expressions and heredocs"
 xml\:"XML files including Maven, Ant, MSBuild, and NuGet projects"
 jinja\:"Jinja templates with raw blocks"
-gotemplate\:"Go templates and Helm helper definitions"))' \
+gotemplate\:"Go templates and Helm helper definitions"
+bazelrc\:"Bazel options and configuration files"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -767,7 +770,8 @@ powershell\:"PowerShell scripts, modules, and data files"
 puppet\:"Puppet manifests with regular expressions and heredocs"
 xml\:"XML files including Maven, Ant, MSBuild, and NuGet projects"
 jinja\:"Jinja templates with raw blocks"
-gotemplate\:"Go templates and Helm helper definitions"))' \
+gotemplate\:"Go templates and Helm helper definitions"
+bazelrc\:"Bazel options and configuration files"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -978,7 +982,8 @@ powershell\:"PowerShell scripts, modules, and data files"
 puppet\:"Puppet manifests with regular expressions and heredocs"
 xml\:"XML files including Maven, Ant, MSBuild, and NuGet projects"
 jinja\:"Jinja templates with raw blocks"
-gotemplate\:"Go templates and Helm helper definitions"))' \
+gotemplate\:"Go templates and Helm helper definitions"
+bazelrc\:"Bazel options and configuration files"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -1188,7 +1193,8 @@ powershell\:"PowerShell scripts, modules, and data files"
 puppet\:"Puppet manifests with regular expressions and heredocs"
 xml\:"XML files including Maven, Ant, MSBuild, and NuGet projects"
 jinja\:"Jinja templates with raw blocks"
-gotemplate\:"Go templates and Helm helper definitions"))' \
+gotemplate\:"Go templates and Helm helper definitions"
+bazelrc\:"Bazel options and configuration files"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -1395,7 +1401,8 @@ powershell\:"PowerShell scripts, modules, and data files"
 puppet\:"Puppet manifests with regular expressions and heredocs"
 xml\:"XML files including Maven, Ant, MSBuild, and NuGet projects"
 jinja\:"Jinja templates with raw blocks"
-gotemplate\:"Go templates and Helm helper definitions"))' \
+gotemplate\:"Go templates and Helm helper definitions"
+bazelrc\:"Bazel options and configuration files"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -1602,7 +1609,8 @@ powershell\:"PowerShell scripts, modules, and data files"
 puppet\:"Puppet manifests with regular expressions and heredocs"
 xml\:"XML files including Maven, Ant, MSBuild, and NuGet projects"
 jinja\:"Jinja templates with raw blocks"
-gotemplate\:"Go templates and Helm helper definitions"))' \
+gotemplate\:"Go templates and Helm helper definitions"
+bazelrc\:"Bazel options and configuration files"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -1814,7 +1822,8 @@ powershell\:"PowerShell scripts, modules, and data files"
 puppet\:"Puppet manifests with regular expressions and heredocs"
 xml\:"XML files including Maven, Ant, MSBuild, and NuGet projects"
 jinja\:"Jinja templates with raw blocks"
-gotemplate\:"Go templates and Helm helper definitions"))' \
+gotemplate\:"Go templates and Helm helper definitions"
+bazelrc\:"Bazel options and configuration files"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -2022,7 +2031,8 @@ powershell\:"PowerShell scripts, modules, and data files"
 puppet\:"Puppet manifests with regular expressions and heredocs"
 xml\:"XML files including Maven, Ant, MSBuild, and NuGet projects"
 jinja\:"Jinja templates with raw blocks"
-gotemplate\:"Go templates and Helm helper definitions"))' \
+gotemplate\:"Go templates and Helm helper definitions"
+bazelrc\:"Bazel options and configuration files"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -2229,7 +2239,8 @@ powershell\:"PowerShell scripts, modules, and data files"
 puppet\:"Puppet manifests with regular expressions and heredocs"
 xml\:"XML files including Maven, Ant, MSBuild, and NuGet projects"
 jinja\:"Jinja templates with raw blocks"
-gotemplate\:"Go templates and Helm helper definitions"))' \
+gotemplate\:"Go templates and Helm helper definitions"
+bazelrc\:"Bazel options and configuration files"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -2436,7 +2447,8 @@ powershell\:"PowerShell scripts, modules, and data files"
 puppet\:"Puppet manifests with regular expressions and heredocs"
 xml\:"XML files including Maven, Ant, MSBuild, and NuGet projects"
 jinja\:"Jinja templates with raw blocks"
-gotemplate\:"Go templates and Helm helper definitions"))' \
+gotemplate\:"Go templates and Helm helper definitions"
+bazelrc\:"Bazel options and configuration files"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -2654,7 +2666,8 @@ powershell\:"PowerShell scripts, modules, and data files"
 puppet\:"Puppet manifests with regular expressions and heredocs"
 xml\:"XML files including Maven, Ant, MSBuild, and NuGet projects"
 jinja\:"Jinja templates with raw blocks"
-gotemplate\:"Go templates and Helm helper definitions"))' \
+gotemplate\:"Go templates and Helm helper definitions"
+bazelrc\:"Bazel options and configuration files"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -2862,7 +2875,8 @@ powershell\:"PowerShell scripts, modules, and data files"
 puppet\:"Puppet manifests with regular expressions and heredocs"
 xml\:"XML files including Maven, Ant, MSBuild, and NuGet projects"
 jinja\:"Jinja templates with raw blocks"
-gotemplate\:"Go templates and Helm helper definitions"))' \
+gotemplate\:"Go templates and Helm helper definitions"
+bazelrc\:"Bazel options and configuration files"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -3070,7 +3084,8 @@ powershell\:"PowerShell scripts, modules, and data files"
 puppet\:"Puppet manifests with regular expressions and heredocs"
 xml\:"XML files including Maven, Ant, MSBuild, and NuGet projects"
 jinja\:"Jinja templates with raw blocks"
-gotemplate\:"Go templates and Helm helper definitions"))' \
+gotemplate\:"Go templates and Helm helper definitions"
+bazelrc\:"Bazel options and configuration files"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -3277,7 +3292,8 @@ powershell\:"PowerShell scripts, modules, and data files"
 puppet\:"Puppet manifests with regular expressions and heredocs"
 xml\:"XML files including Maven, Ant, MSBuild, and NuGet projects"
 jinja\:"Jinja templates with raw blocks"
-gotemplate\:"Go templates and Helm helper definitions"))' \
+gotemplate\:"Go templates and Helm helper definitions"
+bazelrc\:"Bazel options and configuration files"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -3485,7 +3501,8 @@ powershell\:"PowerShell scripts, modules, and data files"
 puppet\:"Puppet manifests with regular expressions and heredocs"
 xml\:"XML files including Maven, Ant, MSBuild, and NuGet projects"
 jinja\:"Jinja templates with raw blocks"
-gotemplate\:"Go templates and Helm helper definitions"))' \
+gotemplate\:"Go templates and Helm helper definitions"
+bazelrc\:"Bazel options and configuration files"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -3693,7 +3710,8 @@ powershell\:"PowerShell scripts, modules, and data files"
 puppet\:"Puppet manifests with regular expressions and heredocs"
 xml\:"XML files including Maven, Ant, MSBuild, and NuGet projects"
 jinja\:"Jinja templates with raw blocks"
-gotemplate\:"Go templates and Helm helper definitions"))' \
+gotemplate\:"Go templates and Helm helper definitions"
+bazelrc\:"Bazel options and configuration files"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -3949,7 +3967,8 @@ powershell\:"PowerShell scripts, modules, and data files"
 puppet\:"Puppet manifests with regular expressions and heredocs"
 xml\:"XML files including Maven, Ant, MSBuild, and NuGet projects"
 jinja\:"Jinja templates with raw blocks"
-gotemplate\:"Go templates and Helm helper definitions"))' \
+gotemplate\:"Go templates and Helm helper definitions"
+bazelrc\:"Bazel options and configuration files"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -4158,7 +4177,8 @@ powershell\:"PowerShell scripts, modules, and data files"
 puppet\:"Puppet manifests with regular expressions and heredocs"
 xml\:"XML files including Maven, Ant, MSBuild, and NuGet projects"
 jinja\:"Jinja templates with raw blocks"
-gotemplate\:"Go templates and Helm helper definitions"))' \
+gotemplate\:"Go templates and Helm helper definitions"
+bazelrc\:"Bazel options and configuration files"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -4369,7 +4389,8 @@ powershell\:"PowerShell scripts, modules, and data files"
 puppet\:"Puppet manifests with regular expressions and heredocs"
 xml\:"XML files including Maven, Ant, MSBuild, and NuGet projects"
 jinja\:"Jinja templates with raw blocks"
-gotemplate\:"Go templates and Helm helper definitions"))' \
+gotemplate\:"Go templates and Helm helper definitions"
+bazelrc\:"Bazel options and configuration files"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -4580,7 +4601,8 @@ powershell\:"PowerShell scripts, modules, and data files"
 puppet\:"Puppet manifests with regular expressions and heredocs"
 xml\:"XML files including Maven, Ant, MSBuild, and NuGet projects"
 jinja\:"Jinja templates with raw blocks"
-gotemplate\:"Go templates and Helm helper definitions"))' \
+gotemplate\:"Go templates and Helm helper definitions"
+bazelrc\:"Bazel options and configuration files"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -4791,7 +4813,8 @@ powershell\:"PowerShell scripts, modules, and data files"
 puppet\:"Puppet manifests with regular expressions and heredocs"
 xml\:"XML files including Maven, Ant, MSBuild, and NuGet projects"
 jinja\:"Jinja templates with raw blocks"
-gotemplate\:"Go templates and Helm helper definitions"))' \
+gotemplate\:"Go templates and Helm helper definitions"
+bazelrc\:"Bazel options and configuration files"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -4999,7 +5022,8 @@ powershell\:"PowerShell scripts, modules, and data files"
 puppet\:"Puppet manifests with regular expressions and heredocs"
 xml\:"XML files including Maven, Ant, MSBuild, and NuGet projects"
 jinja\:"Jinja templates with raw blocks"
-gotemplate\:"Go templates and Helm helper definitions"))' \
+gotemplate\:"Go templates and Helm helper definitions"
+bazelrc\:"Bazel options and configuration files"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -5206,7 +5230,8 @@ powershell\:"PowerShell scripts, modules, and data files"
 puppet\:"Puppet manifests with regular expressions and heredocs"
 xml\:"XML files including Maven, Ant, MSBuild, and NuGet projects"
 jinja\:"Jinja templates with raw blocks"
-gotemplate\:"Go templates and Helm helper definitions"))' \
+gotemplate\:"Go templates and Helm helper definitions"
+bazelrc\:"Bazel options and configuration files"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -5413,7 +5438,8 @@ powershell\:"PowerShell scripts, modules, and data files"
 puppet\:"Puppet manifests with regular expressions and heredocs"
 xml\:"XML files including Maven, Ant, MSBuild, and NuGet projects"
 jinja\:"Jinja templates with raw blocks"
-gotemplate\:"Go templates and Helm helper definitions"))' \
+gotemplate\:"Go templates and Helm helper definitions"
+bazelrc\:"Bazel options and configuration files"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"

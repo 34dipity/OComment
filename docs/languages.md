@@ -25,7 +25,7 @@ $ ocomment strip --language rust --dialect mysql
 ocomment: invalid effective language/dialect selection: unsupported dialect `mysql` for rust; supported: standard
 ```
 
-OComment has 101 built-in languages covering 255 file extensions and 33 named dialects.
+OComment has 102 built-in languages covering 256 file extensions and 33 named dialects.
 
 | Language | Extensions | Dialects |
 | --- | --- | --- |
@@ -130,6 +130,7 @@ OComment has 101 built-in languages covering 255 file extensions and 33 named di
 | `xml` | `.xml`, `.pom`, `.csproj`, `.vcxproj`, `.fsproj`, `.vbproj`, `.props`, `.targets`, `.xaml`, `.nuspec`, `.resx`, `.runsettings`, `.wixproj`, `.xslt`, `.xsl`, `.xsd`, `.plist` | `standard` |
 | `jinja` | `.j2`, `.jinja`, `.jinja2` | `standard` |
 | `gotemplate` | `.gotmpl`, `.gohtml`, `.tpl` | `standard` |
+| `bazelrc` | `.bazelrc` | `standard` |
 
 ## Detected without an extension
 
@@ -181,6 +182,7 @@ an interpreter-looking name.
 | `groovy` | `Jenkinsfile` | `groovy` |
 | `powershell` | — | `pwsh`, `powershell` |
 | `xml` | `NuGet.Config`, `packages.config`, `App.config`, `Web.config` | — |
+| `bazelrc` | `.bazelrc`, `bazel.rc` | — |
 
 ## Anything else
 

@@ -527,6 +527,7 @@
         "xml",
         "jinja",
         "gotemplate",
+        "bazelrc",
         "unknown"
       ]
     },

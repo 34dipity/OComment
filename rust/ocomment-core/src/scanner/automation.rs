@@ -24,6 +24,8 @@ impl Scanner<'_> {
         }
         let result = if self.language == Language::Powershell {
             self.scan_powershell()
+        } else if self.language == Language::Bazelrc {
+            self.scan_bazelrc()
         } else if self.language == Language::Gotemplate {
             self.scan_gotemplate()
         } else if self.language == Language::Jinja {

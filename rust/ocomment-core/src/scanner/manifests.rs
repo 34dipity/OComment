@@ -357,3 +357,57 @@ fn set_recipe_prefix(text: &[u8], prefix: &mut u8) -> bool {
     };
     true
 }
+
+impl Scanner<'_> {
+    pub(super) fn scan_bazelrc(&mut self) -> Result<(), Unclosed> {
+        let source = self.source;
+        let mut i = byte_order_mark_width(source);
+        let mut quote = None;
+        let mut escaped = false;
+        while let Some(&byte) = source.get(i) {
+            if starts(source, i, b"\\\n") || starts(source, i, b"\\\r\n") {
+                i = consume_newline(source, i + 1);
+                continue;
+            }
+            if byte == b'\n' {
+                if let Some(at) = quote {
+                    return Err(Unclosed::Literal(at));
+                }
+                escaped = false;
+            } else if escaped {
+                escaped = false;
+            } else if byte == b'\\' {
+                escaped = true;
+            } else if let Some(at) = quote {
+                if byte == source[at] {
+                    quote = None;
+                }
+            } else if matches!(byte, b'"' | b'\'') {
+                quote = Some(i);
+            } else if byte == b'#' {
+                let start = i;
+                i = bazel_comment_end(source, i);
+                self.add_comment(start, i, CommentKind::Line);
+                continue;
+            }
+            i += 1;
+        }
+        quote.map_or(Ok(()), |at| Err(Unclosed::Literal(at)))
+    }
+}
+
+fn bazel_comment_end(source: &[u8], mut i: usize) -> usize {
+    while let Some(offset) = source[i..].iter().position(|&b| b == b'\n') {
+        let line = i + offset;
+        let end = if source[line - 1] == b'\r' {
+            line - 1
+        } else {
+            line
+        };
+        if source[end - 1] != b'\\' {
+            return end;
+        }
+        i = line + 1;
+    }
+    source.len()
+}

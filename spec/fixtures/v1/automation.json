@@ -5515,6 +5515,114 @@
         ],
         "diagnostics": []
       }
+    },
+    {
+      "id": "bazelrc-arguments",
+      "language": "bazelrc",
+      "operation": "transform",
+      "note": "Only an unquoted and unescaped hash opens a comment.",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "common --tool_tag='a#b' --define=\"C#D\" --label=\\#tag # note\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 53,
+            "end": 59,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "common --tool_tag='a#b' --define=\"C#D\" --label=\\#tag \n"
+      }
+    },
+    {
+      "id": "bazelrc-spliced-comment",
+      "language": "bazelrc",
+      "operation": "transform",
+      "note": "Bazel joins lines before scanning comments.",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "common --curses=no # off\\\ncommon --bogus\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 19,
+            "end": 40,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "common --curses=no \n"
+      }
+    },
+    {
+      "id": "bazelrc-quoted-splice",
+      "language": "bazelrc",
+      "operation": "transform",
+      "note": "A spliced quoted argument can start the next physical line with a hash.",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "common --tool_tag=\"a\\\r\n#value\"# remove\r\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 30,
+            "end": 38,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "common --tool_tag=\"a\\\r\n#value\"\r\n"
+      }
+    },
+    {
+      "language": "bazelrc",
+      "id": "bazelrc-escaped-across-lines",
+      "source_utf8": "build --define=K=a\\\\\n#tag\n",
+      "options": {
+        "layout": "compact",
+        "policy": "all"
+      },
+      "operation": "transform",
+      "note": "After splicing, the remaining backslash quotes the hash.",
+      "expect": {
+        "valid": true,
+        "comments": [],
+        "diagnostics": [],
+        "output_utf8": "build --define=K=a\\\\\n#tag\n"
+      }
+    },
+    {
+      "id": "bazelrc-open-string",
+      "language": "bazelrc",
+      "operation": "transform",
+      "options": {
+        "layout": "compact"
+      },
+      "source_utf8": "common --tool_tag=\"unterminated\n# note\n",
+      "note": "An unclosed region prevents speculative edits.",
+      "expect": {
+        "valid": false,
+        "comments": [],
+        "diagnostics": [
+          {
+            "code": "unterminated-string",
+            "start": 18,
+            "end": 39
+          }
+        ],
+        "output_utf8": "common --tool_tag=\"unterminated\n# note\n"
+      }
     }
   ]
 }
