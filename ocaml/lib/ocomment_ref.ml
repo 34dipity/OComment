@@ -6944,8 +6944,11 @@ let apply_allow_rules source options (comments : comment list) : comment list =
     if options.keep_regex = [] && rules.trailing <> Some false && rules.max_lines = None then source
     else match haskell_code source options.dialect with
       | Ok (visible, _) ->
-        if options.dialect = LiterateHaskell then
+        if options.dialect = LiterateHaskell then begin
           Bytes.fill visible 0 (byte_order_mark_width source) ' ';
+          Bytes.iteri (fun i c ->
+            if c = '\r' && not (starts source i "\r\n") then Bytes.set visible i '\n') visible
+        end;
         visible
       | Error _ -> source in
   let comments = apply_keep_blocks source code options comments in
@@ -6978,7 +6981,7 @@ let apply_allow_rules source options (comments : comment list) : comment list =
         | [] -> []
         | (first : comment) :: _ ->
           let last : comment = List.nth run (List.length run - 1) in
-          let lines = line_span source first.span.start last.span.finish in
+          let lines = line_span code first.span.start last.span.finish in
           if lines <= limit then run
           else List.map (fun (comment : comment) ->
             if reachable source options comment

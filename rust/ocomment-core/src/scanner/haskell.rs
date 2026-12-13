@@ -411,6 +411,11 @@ pub(crate) fn project_literate_spans(source: &[u8], comments: &mut [Comment]) {
 pub(super) fn projected_code(source: &[u8]) -> Option<Vec<u8>> {
     let mut code = unlit(source).ok()?.bytes;
     code[..byte_order_mark_width(source)].fill(b' ');
+    for (i, byte) in code.iter_mut().enumerate() {
+        if *byte == b'\r' && source.get(i + 1) != Some(&b'\n') {
+            *byte = b'\n';
+        }
+    }
     Some(code)
 }
 

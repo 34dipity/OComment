@@ -1586,6 +1586,78 @@
         "diagnostics": [],
         "output_base64": "77u/PiAtLSBOT1RFOiByZXRhaW4KPiBhID0gMQo="
       }
+    },
+    {
+      "id": "haskell-bird-bare-cr",
+      "language": "haskell",
+      "operation": "transform",
+      "options": {
+        "dialect": "literate-haskell",
+        "layout": "compact",
+        "allow": {
+          "tags": [
+            "NOTE"
+          ],
+          "trailing": false
+        }
+      },
+      "source_utf8": "> a = 1\r> -- NOTE: first\r> -- NOTE: second\r",
+      "note": "A lone carriage return separates a binding from a standalone tagged comment.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 10,
+            "end": 24,
+            "kind": "line",
+            "action": "keep"
+          },
+          {
+            "start": 27,
+            "end": 42,
+            "kind": "line",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "> a = 1\r> -- NOTE: first\r> -- NOTE: second\r"
+      }
+    },
+    {
+      "id": "haskell-bird-cr-length",
+      "language": "haskell",
+      "operation": "transform",
+      "options": {
+        "dialect": "literate-haskell",
+        "layout": "compact",
+        "allow": {
+          "tags": [
+            "NOTE"
+          ],
+          "max_lines": 1
+        }
+      },
+      "source_utf8": "> -- NOTE: first\r> -- NOTE: second\r",
+      "note": "Two comments separated by a carriage return occupy two lines.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 2,
+            "end": 16,
+            "kind": "line",
+            "action": "remove"
+          },
+          {
+            "start": 19,
+            "end": 34,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "> \r> \r"
+      }
     }
   ]
 }

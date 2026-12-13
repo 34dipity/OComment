@@ -288,7 +288,7 @@ pub(crate) fn apply_allow_rules(
             let run = &mut comments[start..end];
             let first = run[0].span.start;
             let last = run[run.len() - 1].span.end;
-            let lines = line_span(source, first, last);
+            let lines = line_span(code, first, last);
             if lines <= limit {
                 continue;
             }
