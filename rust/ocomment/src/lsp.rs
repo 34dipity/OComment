@@ -1350,6 +1350,7 @@ fn language_from_lsp(id: &str, uri: &Url, source: &[u8]) -> (Language, Dialect) 
         "spthy" => (Language::Tamarin, Dialect::Standard),
         "cnf" => (Language::Dimacs, Dialect::Standard),
         "java-properties" => (Language::Properties, Dialect::Standard),
+        "bat" => (Language::Batch, Dialect::Standard),
         id => id
             .parse()
             .map(|language| (language, Dialect::Standard))

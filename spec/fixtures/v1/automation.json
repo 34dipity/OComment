@@ -203,6 +203,85 @@
         ],
         "diagnostics": []
       }
+    },
+    {
+      "id": "batch-literal-and-comment",
+      "language": "batch",
+      "operation": "transform",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "@echo off\r\n@REM trim\r\necho rem literal\r\n:label\r\n",
+      "note": "Batch comments start with a command and a colon introduces a label.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 11,
+            "end": 20,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "@echo off\r\n\r\necho rem literal\r\n:label\r\n"
+      }
+    },
+    {
+      "language": "batch",
+      "id": "batch-compound",
+      "source_utf8": "rem title & echo value\r\nREM > output\r\n:: label\r\n",
+      "options": {
+        "layout": "compact",
+        "policy": "all"
+      },
+      "operation": "transform",
+      "note": "Compound commands and labels are not removable statements.",
+      "expect": {
+        "valid": true,
+        "comments": [],
+        "diagnostics": [],
+        "output_utf8": "rem title & echo value\r\nREM > output\r\n:: label\r\n"
+      }
+    },
+    {
+      "language": "batch",
+      "id": "batch-continued",
+      "source_utf8": "echo line ^\r\nREM data\r\n",
+      "options": {
+        "layout": "compact",
+        "policy": "all"
+      },
+      "operation": "transform",
+      "note": "A caret continues the command.",
+      "expect": {
+        "valid": true,
+        "comments": [],
+        "diagnostics": [],
+        "output_utf8": "echo line ^\r\nREM data\r\n"
+      }
+    },
+    {
+      "id": "batch-at",
+      "language": "batch",
+      "operation": "scan",
+      "note": "The command is case insensitive and requires a word boundary.",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "  @rEm trim\r\nREMINDER demo\r\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 2,
+            "end": 11,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
     }
   ]
 }

@@ -499,6 +499,7 @@
         "ninja",
         "properties",
         "ini",
+        "batch",
         "unknown"
       ]
     },

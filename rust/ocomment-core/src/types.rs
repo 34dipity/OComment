@@ -196,6 +196,8 @@ pub enum Language {
     Properties,
     /// INI configuration and section files.
     Ini,
+    /// Windows batch scripts.
+    Batch,
     /// No built-in scanner, and the default.
     ///
     /// Scanning it yields no comments and one `unknown-language` error diagnostic.
@@ -219,6 +221,7 @@ impl Language {
                 | Self::Ninja
                 | Self::Properties
                 | Self::Ini
+                | Self::Batch
         )
     }
 
@@ -335,12 +338,13 @@ impl Language {
             | Self::Ninja
             | Self::Properties
             | Self::Ini
+            | Self::Batch
             | Self::Unknown => &[Dialect::Standard],
         }
     }
 
     /// Every CLI-visible language; `Unknown` is deliberately excluded.
-    pub const ALL: [Self; 73] = [
+    pub const ALL: [Self; 74] = [
         Self::Rust,
         Self::Ocaml,
         Self::C,
@@ -414,6 +418,7 @@ impl Language {
         Self::Ninja,
         Self::Properties,
         Self::Ini,
+        Self::Batch,
     ];
 
     /// The canonical name, identical to the serde representation.
@@ -492,6 +497,7 @@ impl Language {
             Self::Ninja => "ninja",
             Self::Properties => "properties",
             Self::Ini => "ini",
+            Self::Batch => "batch",
             Self::Unknown => "unknown",
         }
     }
@@ -560,6 +566,7 @@ impl Language {
             Self::Vhdl => &["vhdl2008"],
             Self::Dimacs => &["cnf", "qdimacs"],
             Self::Properties => &["javaproperties"],
+            Self::Batch => &["bat", "cmd"],
             Self::Cpp => &["c++", "cxx"],
             Self::Go => &["golang"],
             Self::JavaScript => &["js", "jsx", "ecmascript"],

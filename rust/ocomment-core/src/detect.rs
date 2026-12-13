@@ -443,6 +443,7 @@ pub fn detect_language(path: Option<&Path>, source: &[u8]) -> Option<Detection> 
             "ninja" => Some((Language::Ninja, Dialect::Standard)),
             "properties" => Some((Language::Properties, Dialect::Standard)),
             "ini" => Some((Language::Ini, Dialect::Standard)),
+            "bat" | "cmd" => Some((Language::Batch, Dialect::Standard)),
             "scss" => Some((Language::Css, Dialect::Scss)),
             "sass" => Some((Language::Css, Dialect::Sass)),
             _ => None,

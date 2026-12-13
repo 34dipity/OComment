@@ -23,13 +23,19 @@ let records source lang emit =
     if i < Bytes.length source then begin
       let finish = line_end source i and start = advance source space i in
       let comment = match lang with
+        | Batch ->
+          let text = slice source start finish in
+          List.mem (String.lowercase_ascii (first_word text)) ["@rem"; "rem"] &&
+          not (String.exists (String.contains "^()<>|&") text)
         | Cabal -> starts source start "--"
         | Ini -> starts source start ";" || starts source start "#"
         | Properties -> starts source start "!" || starts source start "#"
         | _ -> starts source start "#" in
       if comment then emit Line start finish;
       let last = if comment || lang = Ini || lang = Cabal then finish
-        else logical_end source (if lang = Ninja then '$' else '\\') i finish in
+        else
+          let escape = match lang with Ninja -> '$' | Batch -> '^' | _ -> '\\' in
+          logical_end source escape i finish in
       visit (consume_newline source last)
     end
   in visit (byte_order_mark_width source)

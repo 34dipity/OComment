@@ -181,6 +181,7 @@ macro_rules! automation_languages {
             | $crate::Language::Ninja
             | $crate::Language::Properties
             | $crate::Language::Ini
+            | $crate::Language::Batch
     };
 }
 

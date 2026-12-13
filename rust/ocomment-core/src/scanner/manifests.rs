@@ -37,7 +37,11 @@ impl Scanner<'_> {
                 })
                 .count();
             let text = &bytes[start..end];
-            let comment = if lang == Language::Cabal {
+            let comment = if lang == Language::Batch {
+                let word = super::regions::first_word(text);
+                (word.eq_ignore_ascii_case(b"rem") || word.eq_ignore_ascii_case(b"@rem"))
+                    && !text.iter().any(|b| b"&|<>()^".contains(b))
+            } else if lang == Language::Cabal {
                 text.starts_with(b"--")
             } else {
                 text.starts_with(b"#")
@@ -47,7 +51,13 @@ impl Scanner<'_> {
             if comment {
                 self.add_comment(start, end, CommentKind::Line);
             } else {
-                let escape = if lang == Language::Ninja { b'$' } else { b'\\' };
+                let escape = if lang == Language::Batch {
+                    b'^'
+                } else if lang == Language::Ninja {
+                    b'$'
+                } else {
+                    b'\\'
+                };
                 if !matches!(lang, Language::Cabal | Language::Ini) && continued(line, escape) {
                     end = logical_end(bytes, end, escape);
                 }

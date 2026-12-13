@@ -188,6 +188,7 @@ Policy:
           - ninja:         Ninja build descriptions
           - properties:    Java and Gradle properties
           - ini:           INI configuration and section files
+          - batch:         Windows batch scripts
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -505,6 +506,7 @@ Policy:
           - ninja:         Ninja build descriptions
           - properties:    Java and Gradle properties
           - ini:           INI configuration and section files
+          - batch:         Windows batch scripts
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -809,6 +811,7 @@ Policy:
           - ninja:         Ninja build descriptions
           - properties:    Java and Gradle properties
           - ini:           INI configuration and section files
+          - batch:         Windows batch scripts
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -1100,6 +1103,7 @@ Policy:
           - ninja:         Ninja build descriptions
           - properties:    Java and Gradle properties
           - ini:           INI configuration and section files
+          - batch:         Windows batch scripts
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -1391,6 +1395,7 @@ Policy:
           - ninja:         Ninja build descriptions
           - properties:    Java and Gradle properties
           - ini:           INI configuration and section files
+          - batch:         Windows batch scripts
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -1669,6 +1674,7 @@ Policy:
           - ninja:         Ninja build descriptions
           - properties:    Java and Gradle properties
           - ini:           INI configuration and section files
+          - batch:         Windows batch scripts
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -1947,6 +1953,7 @@ Policy:
           - ninja:         Ninja build descriptions
           - properties:    Java and Gradle properties
           - ini:           INI configuration and section files
+          - batch:         Windows batch scripts
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -2248,6 +2255,7 @@ Policy:
           - ninja:         Ninja build descriptions
           - properties:    Java and Gradle properties
           - ini:           INI configuration and section files
+          - batch:         Windows batch scripts
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -2533,6 +2541,7 @@ Policy:
           - ninja:         Ninja build descriptions
           - properties:    Java and Gradle properties
           - ini:           INI configuration and section files
+          - batch:         Windows batch scripts
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -2811,6 +2820,7 @@ Policy:
           - ninja:         Ninja build descriptions
           - properties:    Java and Gradle properties
           - ini:           INI configuration and section files
+          - batch:         Windows batch scripts
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -3089,6 +3099,7 @@ Policy:
           - ninja:         Ninja build descriptions
           - properties:    Java and Gradle properties
           - ini:           INI configuration and section files
+          - batch:         Windows batch scripts
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -3376,6 +3387,7 @@ Policy:
           - ninja:         Ninja build descriptions
           - properties:    Java and Gradle properties
           - ini:           INI configuration and section files
+          - batch:         Windows batch scripts
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -3667,6 +3679,7 @@ Policy:
           - ninja:         Ninja build descriptions
           - properties:    Java and Gradle properties
           - ini:           INI configuration and section files
+          - batch:         Windows batch scripts
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -3949,6 +3962,7 @@ Policy:
           - ninja:         Ninja build descriptions
           - properties:    Java and Gradle properties
           - ini:           INI configuration and section files
+          - batch:         Windows batch scripts
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -4227,6 +4241,7 @@ Policy:
           - ninja:         Ninja build descriptions
           - properties:    Java and Gradle properties
           - ini:           INI configuration and section files
+          - batch:         Windows batch scripts
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -4509,6 +4524,7 @@ Policy:
           - ninja:         Ninja build descriptions
           - properties:    Java and Gradle properties
           - ini:           INI configuration and section files
+          - batch:         Windows batch scripts
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -4791,6 +4807,7 @@ Policy:
           - ninja:         Ninja build descriptions
           - properties:    Java and Gradle properties
           - ini:           INI configuration and section files
+          - batch:         Windows batch scripts
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -5073,6 +5090,7 @@ Policy:
           - ninja:         Ninja build descriptions
           - properties:    Java and Gradle properties
           - ini:           INI configuration and section files
+          - batch:         Windows batch scripts
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -5357,6 +5375,7 @@ Policy:
           - ninja:         Ninja build descriptions
           - properties:    Java and Gradle properties
           - ini:           INI configuration and section files
+          - batch:         Windows batch scripts
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -5648,6 +5667,7 @@ Policy:
           - ninja:         Ninja build descriptions
           - properties:    Java and Gradle properties
           - ini:           INI configuration and section files
+          - batch:         Windows batch scripts
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -5939,6 +5959,7 @@ Policy:
           - ninja:         Ninja build descriptions
           - properties:    Java and Gradle properties
           - ini:           INI configuration and section files
+          - batch:         Windows batch scripts
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -6233,6 +6254,7 @@ Policy:
           - ninja:         Ninja build descriptions
           - properties:    Java and Gradle properties
           - ini:           INI configuration and section files
+          - batch:         Windows batch scripts
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -6518,6 +6540,7 @@ Policy:
           - ninja:         Ninja build descriptions
           - properties:    Java and Gradle properties
           - ini:           INI configuration and section files
+          - batch:         Windows batch scripts
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -6796,6 +6819,7 @@ Policy:
           - ninja:         Ninja build descriptions
           - properties:    Java and Gradle properties
           - ini:           INI configuration and section files
+          - batch:         Windows batch scripts
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -7074,6 +7098,7 @@ Policy:
           - ninja:         Ninja build descriptions
           - properties:    Java and Gradle properties
           - ini:           INI configuration and section files
+          - batch:         Windows batch scripts
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -7352,6 +7377,7 @@ Policy:
           - ninja:         Ninja build descriptions
           - properties:    Java and Gradle properties
           - ini:           INI configuration and section files
+          - batch:         Windows batch scripts
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan

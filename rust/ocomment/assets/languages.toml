@@ -566,3 +566,9 @@ reserved_names = [
   "setup.cfg",
   "ansible.cfg",
 ]
+
+[[languages]]
+name = "batch"
+editor_ids = ["bat"]
+extensions = ["bat", "cmd"]
+dialects = ["standard"]

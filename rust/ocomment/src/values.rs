@@ -199,6 +199,7 @@ value_enum_wrapper!(LanguageArg, Language, |value| match value {
     Language::Ninja => "Ninja build descriptions",
     Language::Properties => "Java and Gradle properties",
     Language::Ini => "INI configuration and section files",
+    Language::Batch => "Windows batch scripts",
     Language::Unknown => "An undetected language",
 });
 

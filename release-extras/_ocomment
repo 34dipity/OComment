@@ -95,7 +95,8 @@ dimacs\:"DIMACS and quantified constraint files"
 cabal\:"Cabal packages and project files"
 ninja\:"Ninja build descriptions"
 properties\:"Java and Gradle properties"
-ini\:"INI configuration and section files"))' \
+ini\:"INI configuration and section files"
+batch\:"Windows batch scripts"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -285,7 +286,8 @@ dimacs\:"DIMACS and quantified constraint files"
 cabal\:"Cabal packages and project files"
 ninja\:"Ninja build descriptions"
 properties\:"Java and Gradle properties"
-ini\:"INI configuration and section files"))' \
+ini\:"INI configuration and section files"
+batch\:"Windows batch scripts"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -468,7 +470,8 @@ dimacs\:"DIMACS and quantified constraint files"
 cabal\:"Cabal packages and project files"
 ninja\:"Ninja build descriptions"
 properties\:"Java and Gradle properties"
-ini\:"INI configuration and section files"))' \
+ini\:"INI configuration and section files"
+batch\:"Windows batch scripts"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -655,7 +658,8 @@ dimacs\:"DIMACS and quantified constraint files"
 cabal\:"Cabal packages and project files"
 ninja\:"Ninja build descriptions"
 properties\:"Java and Gradle properties"
-ini\:"INI configuration and section files"))' \
+ini\:"INI configuration and section files"
+batch\:"Windows batch scripts"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -838,7 +842,8 @@ dimacs\:"DIMACS and quantified constraint files"
 cabal\:"Cabal packages and project files"
 ninja\:"Ninja build descriptions"
 properties\:"Java and Gradle properties"
-ini\:"INI configuration and section files"))' \
+ini\:"INI configuration and section files"
+batch\:"Windows batch scripts"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -1020,7 +1025,8 @@ dimacs\:"DIMACS and quantified constraint files"
 cabal\:"Cabal packages and project files"
 ninja\:"Ninja build descriptions"
 properties\:"Java and Gradle properties"
-ini\:"INI configuration and section files"))' \
+ini\:"INI configuration and section files"
+batch\:"Windows batch scripts"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -1199,7 +1205,8 @@ dimacs\:"DIMACS and quantified constraint files"
 cabal\:"Cabal packages and project files"
 ninja\:"Ninja build descriptions"
 properties\:"Java and Gradle properties"
-ini\:"INI configuration and section files"))' \
+ini\:"INI configuration and section files"
+batch\:"Windows batch scripts"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -1378,7 +1385,8 @@ dimacs\:"DIMACS and quantified constraint files"
 cabal\:"Cabal packages and project files"
 ninja\:"Ninja build descriptions"
 properties\:"Java and Gradle properties"
-ini\:"INI configuration and section files"))' \
+ini\:"INI configuration and section files"
+batch\:"Windows batch scripts"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -1562,7 +1570,8 @@ dimacs\:"DIMACS and quantified constraint files"
 cabal\:"Cabal packages and project files"
 ninja\:"Ninja build descriptions"
 properties\:"Java and Gradle properties"
-ini\:"INI configuration and section files"))' \
+ini\:"INI configuration and section files"
+batch\:"Windows batch scripts"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -1742,7 +1751,8 @@ dimacs\:"DIMACS and quantified constraint files"
 cabal\:"Cabal packages and project files"
 ninja\:"Ninja build descriptions"
 properties\:"Java and Gradle properties"
-ini\:"INI configuration and section files"))' \
+ini\:"INI configuration and section files"
+batch\:"Windows batch scripts"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -1921,7 +1931,8 @@ dimacs\:"DIMACS and quantified constraint files"
 cabal\:"Cabal packages and project files"
 ninja\:"Ninja build descriptions"
 properties\:"Java and Gradle properties"
-ini\:"INI configuration and section files"))' \
+ini\:"INI configuration and section files"
+batch\:"Windows batch scripts"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -2100,7 +2111,8 @@ dimacs\:"DIMACS and quantified constraint files"
 cabal\:"Cabal packages and project files"
 ninja\:"Ninja build descriptions"
 properties\:"Java and Gradle properties"
-ini\:"INI configuration and section files"))' \
+ini\:"INI configuration and section files"
+batch\:"Windows batch scripts"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -2290,7 +2302,8 @@ dimacs\:"DIMACS and quantified constraint files"
 cabal\:"Cabal packages and project files"
 ninja\:"Ninja build descriptions"
 properties\:"Java and Gradle properties"
-ini\:"INI configuration and section files"))' \
+ini\:"INI configuration and section files"
+batch\:"Windows batch scripts"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -2470,7 +2483,8 @@ dimacs\:"DIMACS and quantified constraint files"
 cabal\:"Cabal packages and project files"
 ninja\:"Ninja build descriptions"
 properties\:"Java and Gradle properties"
-ini\:"INI configuration and section files"))' \
+ini\:"INI configuration and section files"
+batch\:"Windows batch scripts"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -2650,7 +2664,8 @@ dimacs\:"DIMACS and quantified constraint files"
 cabal\:"Cabal packages and project files"
 ninja\:"Ninja build descriptions"
 properties\:"Java and Gradle properties"
-ini\:"INI configuration and section files"))' \
+ini\:"INI configuration and section files"
+batch\:"Windows batch scripts"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -2829,7 +2844,8 @@ dimacs\:"DIMACS and quantified constraint files"
 cabal\:"Cabal packages and project files"
 ninja\:"Ninja build descriptions"
 properties\:"Java and Gradle properties"
-ini\:"INI configuration and section files"))' \
+ini\:"INI configuration and section files"
+batch\:"Windows batch scripts"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -3009,7 +3025,8 @@ dimacs\:"DIMACS and quantified constraint files"
 cabal\:"Cabal packages and project files"
 ninja\:"Ninja build descriptions"
 properties\:"Java and Gradle properties"
-ini\:"INI configuration and section files"))' \
+ini\:"INI configuration and section files"
+batch\:"Windows batch scripts"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -3189,7 +3206,8 @@ dimacs\:"DIMACS and quantified constraint files"
 cabal\:"Cabal packages and project files"
 ninja\:"Ninja build descriptions"
 properties\:"Java and Gradle properties"
-ini\:"INI configuration and section files"))' \
+ini\:"INI configuration and section files"
+batch\:"Windows batch scripts"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -3417,7 +3435,8 @@ dimacs\:"DIMACS and quantified constraint files"
 cabal\:"Cabal packages and project files"
 ninja\:"Ninja build descriptions"
 properties\:"Java and Gradle properties"
-ini\:"INI configuration and section files"))' \
+ini\:"INI configuration and section files"
+batch\:"Windows batch scripts"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -3598,7 +3617,8 @@ dimacs\:"DIMACS and quantified constraint files"
 cabal\:"Cabal packages and project files"
 ninja\:"Ninja build descriptions"
 properties\:"Java and Gradle properties"
-ini\:"INI configuration and section files"))' \
+ini\:"INI configuration and section files"
+batch\:"Windows batch scripts"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -3781,7 +3801,8 @@ dimacs\:"DIMACS and quantified constraint files"
 cabal\:"Cabal packages and project files"
 ninja\:"Ninja build descriptions"
 properties\:"Java and Gradle properties"
-ini\:"INI configuration and section files"))' \
+ini\:"INI configuration and section files"
+batch\:"Windows batch scripts"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -3964,7 +3985,8 @@ dimacs\:"DIMACS and quantified constraint files"
 cabal\:"Cabal packages and project files"
 ninja\:"Ninja build descriptions"
 properties\:"Java and Gradle properties"
-ini\:"INI configuration and section files"))' \
+ini\:"INI configuration and section files"
+batch\:"Windows batch scripts"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -4147,7 +4169,8 @@ dimacs\:"DIMACS and quantified constraint files"
 cabal\:"Cabal packages and project files"
 ninja\:"Ninja build descriptions"
 properties\:"Java and Gradle properties"
-ini\:"INI configuration and section files"))' \
+ini\:"INI configuration and section files"
+batch\:"Windows batch scripts"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -4327,7 +4350,8 @@ dimacs\:"DIMACS and quantified constraint files"
 cabal\:"Cabal packages and project files"
 ninja\:"Ninja build descriptions"
 properties\:"Java and Gradle properties"
-ini\:"INI configuration and section files"))' \
+ini\:"INI configuration and section files"
+batch\:"Windows batch scripts"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -4506,7 +4530,8 @@ dimacs\:"DIMACS and quantified constraint files"
 cabal\:"Cabal packages and project files"
 ninja\:"Ninja build descriptions"
 properties\:"Java and Gradle properties"
-ini\:"INI configuration and section files"))' \
+ini\:"INI configuration and section files"
+batch\:"Windows batch scripts"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -4685,7 +4710,8 @@ dimacs\:"DIMACS and quantified constraint files"
 cabal\:"Cabal packages and project files"
 ninja\:"Ninja build descriptions"
 properties\:"Java and Gradle properties"
-ini\:"INI configuration and section files"))' \
+ini\:"INI configuration and section files"
+batch\:"Windows batch scripts"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
