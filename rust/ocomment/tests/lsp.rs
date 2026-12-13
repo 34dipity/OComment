@@ -764,6 +764,36 @@ fn editor_language_ids_name_languages_the_path_alone_would_not() {
 }
 
 #[test]
+fn haskell_editor_ids_preserve_operators_and_literate_prose() {
+    let workspace = tempfile::tempdir().unwrap();
+    let mut client = LspClient::start(workspace.path());
+    client.initialize(workspace.path(), &["utf-8"]);
+    for (file, id, first, track) in [
+        ("plain", "haskell", "{-# LANGUAGE LambdaCase #-}", ""),
+        ("literate", "literate haskell", "Title -- not code", "> "),
+        ("Boot.lhs-boot", "haskell", "Title -- not code", "> "),
+    ] {
+        let uri = Url::from_file_path(workspace.path().join(file)).unwrap();
+        client.send(json!({
+            "jsonrpc": "2.0", "method": "textDocument/didOpen",
+            "params": { "textDocument": {
+                "uri": uri, "languageId": id, "version": 1,
+                "text": format!("{first}\n\n{track}x <-- y = x + y -- remove\n")
+            }}
+        }));
+        let pushed = client.notification("textDocument/publishDiagnostics");
+        let diagnostics = pushed["params"]["diagnostics"].as_array().unwrap();
+        assert_eq!(diagnostics.len(), 1, "{pushed}");
+        assert_eq!(diagnostics[0]["code"], "removable-comment");
+        assert_eq!(
+            diagnostics[0]["range"]["start"],
+            json!({"line": 2, "character": 16 + track.len()})
+        );
+    }
+    client.stop();
+}
+
+#[test]
 fn configured_profiles_precede_editor_detection() {
     let workspace = tempfile::tempdir().unwrap();
     std::fs::write(

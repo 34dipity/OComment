@@ -1305,6 +1305,11 @@ fn language_from_lsp(id: &str, uri: &Url, source: &[u8]) -> (Language, Dialect) 
         "typescriptreact" => (Language::TypeScript, Dialect::Tsx),
         "objective-c" => (Language::C, Dialect::ObjectiveC),
         "objective-cpp" => (Language::Cpp, Dialect::ObjectiveCpp),
+        "literate haskell" => (Language::Haskell, Dialect::LiterateHaskell),
+        "haskell" => (
+            Language::Haskell,
+            detected_dialect(uri, source, Language::Haskell).unwrap_or(Dialect::Standard),
+        ),
         "cuda-cpp" => (Language::Cpp, Dialect::Cuda),
         /* NOTE: One editor id covers sh, Bash, and zsh alike, and the dialects differ — `$'...'` is an ANSI-C quoted string in the last two only.
          * The id settles the language, so the dialect is taken from the path and the bytes whenever they agree it is a shell script at all, and falls back to the language default when a buffer offers neither. */
