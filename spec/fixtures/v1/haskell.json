@@ -63,6 +63,32 @@
       }
     },
     {
+      "id": "haskell-primes-characters-and-gaps",
+      "language": "haskell",
+      "operation": "transform",
+      "source_utf8": "f' '\"' = \"one\\\n   \\-- two\" -- remove\ns = '\\'' -- more\n",
+      "note": "An identifier prime, a character literal and a string gap each have a different closing rule.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 27,
+            "end": 36,
+            "kind": "line",
+            "action": "remove"
+          },
+          {
+            "start": 46,
+            "end": 53,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "f' '\"' = \"one\\\n   \\-- two\" \ns = '\\'' \n"
+      }
+    },
+    {
       "id": "haskell-open-comment",
       "language": "haskell",
       "operation": "scan",

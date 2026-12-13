@@ -5219,6 +5219,8 @@ let scan_haskell code language options accumulator =
     let add = add_comment accumulator code language options in
     let rec skip predicate i =
       if i < size && predicate (at i) then skip predicate (i + 1) else i in
+    let alnum = function '0'..'9' | 'a'..'z' | 'A'..'Z' -> true | _ -> false in
+    let identifier c = alnum c || c = '_' || c = '\'' in
     let quoted start =
       let delimiter = "\"" in
       let width = String.length delimiter in
@@ -5233,6 +5235,15 @@ let scan_haskell code language options accumulator =
           | ('\r' | '\n' | '\012') when width = 1 -> None
           | _ -> read (i + 1)
       in read (start + width) in
+    let character start =
+      let i = start + 1 in
+      if i >= size || (start > 0 && identifier (at (start - 1))) then i
+      else
+        let closing =
+          if at i <> '\\' then i + Uchar.utf_decode_length (Bytes.get_utf_8_uchar code i)
+          else if i + 1 < size && alnum (at (i + 1)) then skip alnum (i + 1)
+          else if has (i + 1) "^" then i + 3 else i + 2 in
+        if has closing "'" then closing + 1 else i in
     let rec pragma i =
       if i >= size then None
       else if has i "#-}" then Some (i + 3)
@@ -5275,6 +5286,7 @@ let scan_haskell code language options accumulator =
         (match quoted pos with
          | None -> error "unterminated-string" "unterminated Haskell string" pos
          | Some finish -> scan false false finish)
+      | '\'' -> scan false false (character pos)
       | _ ->
         let after, dashes = operator pos true in
         if dashes && after >= pos + 2 then begin

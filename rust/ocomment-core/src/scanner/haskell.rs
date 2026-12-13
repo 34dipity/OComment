@@ -2,7 +2,7 @@ use super::{
     ByteSpan, CommentKind, Scanner, block_end, byte_order_mark_width, consume_newline, line_end,
     starts,
 };
-use crate::haskell_rules;
+use crate::{haskell_rules, transform::utf8_character};
 use std::sync::LazyLock;
 
 impl Scanner<'_> {
@@ -87,6 +87,15 @@ impl Scanner<'_> {
                     break;
                 };
                 pos = end;
+            } else if bytes[pos] == b'\'' {
+                let prime = pos > 0
+                    && (bytes[pos - 1].is_ascii_alphanumeric()
+                        || matches!(bytes[pos - 1], b'_' | b'\''));
+                pos = if prime {
+                    pos + 1
+                } else {
+                    character_end(bytes, pos).unwrap_or(pos + 1)
+                };
             } else {
                 pos += 1;
             }
@@ -178,4 +187,21 @@ fn string_end(bytes: &[u8], start: usize) -> Option<usize> {
         pos += 1;
     }
     None
+}
+
+fn character_end(bytes: &[u8], start: usize) -> Option<usize> {
+    let mut pos = start + 1;
+    if *bytes.get(pos)? == b'\\' {
+        pos += 1;
+        if bytes.get(pos)?.is_ascii_alphanumeric() {
+            while bytes.get(pos).is_some_and(u8::is_ascii_alphanumeric) {
+                pos += 1;
+            }
+        } else {
+            pos += if bytes[pos] == b'^' { 2 } else { 1 };
+        }
+    } else {
+        pos += utf8_character(bytes, pos, bytes.len()).map_or(1, |(_, width)| width);
+    }
+    (bytes.get(pos) == Some(&b'\'')).then_some(pos + 1)
 }

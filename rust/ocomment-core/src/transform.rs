@@ -860,7 +860,7 @@ fn advance_display_column(source: &[u8], mut index: usize, end: usize, mut colum
     column
 }
 
-fn utf8_character(source: &[u8], index: usize, end: usize) -> Option<(char, usize)> {
+pub(crate) fn utf8_character(source: &[u8], index: usize, end: usize) -> Option<(char, usize)> {
     let length = match *source.get(index)? {
         0xc2..=0xdf => 2,
         0xe0..=0xef => 3,
