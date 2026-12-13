@@ -104,7 +104,7 @@ fn delimiters(lang: Language) -> Option<(&'static [u8], &'static [u8], bool)> {
         Some((b"(*", b"*)", true))
     } else if matches!(lang, Dafny | Boogie) {
         Some((b"/*", b"*/", true))
-    } else if matches!(lang, Viper | Quint | Alloy | Tptp | Promela) {
+    } else if matches!(lang, Viper | Quint | Alloy | Tptp | Promela | Systemverilog) {
         Some((b"/*", b"*/", false))
     } else if lang == Acl2 {
         Some((b"#|", b"|#", true))
@@ -172,7 +172,9 @@ fn line_body(lang: Language, raw: &[u8]) -> Option<&[u8]> {
             Some(&raw[1..])
         }
         (Idris, b'|') => raw.strip_prefix(b"|||"),
-        (Fstar | Dafny | Boogie | Viper | Quint | Alloy | Promela, b'/') => raw.strip_prefix(b"//"),
+        (Fstar | Dafny | Boogie | Viper | Quint | Alloy | Promela | Systemverilog, b'/') => {
+            raw.strip_prefix(b"//")
+        }
         _ => None,
     }
 }
@@ -286,6 +288,7 @@ fn opaque(bytes: &[u8], i: usize, lang: Language) -> Option<End> {
     let s = &bytes[i..];
     match (lang, s[0]) {
         (Tptp, b'\'' | b'"') => Some(escaped_quote(bytes, i)),
+        (Systemverilog, b'\\') => Some(Ok(super::regions::token_end(bytes, i))),
         (Twelf, _) if s.starts_with(b"%.") => Some(Ok(bytes.len())),
         (Viper | Quint, b'"') => Some(super::regions::raw(bytes, i, i + 1, b"\"")),
         (Dafny, _) if s.starts_with(b"@\"") => Some(repeated_quote(bytes, i + 1)),
@@ -302,7 +305,8 @@ fn opaque(bytes: &[u8], i: usize, lang: Language) -> Option<End> {
         }
         (Isabelle, b'"' | b'`')
         | (
-            Agda | Sml | Fstar | Whyml | Dafny | Boogie | Tla | Alloy | Pvs | Nusmv | Promela,
+            Agda | Sml | Fstar | Whyml | Dafny | Boogie | Tla | Alloy | Pvs | Nusmv | Promela
+            | Systemverilog,
             b'"',
         ) => Some(escaped_quote(bytes, i)),
         (Lean | Agda | Idris | Fstar | Dafny | Promela | Ada, b'\'') => {

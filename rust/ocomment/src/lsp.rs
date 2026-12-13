@@ -1345,6 +1345,7 @@ fn language_from_lsp(id: &str, uri: &Url, source: &[u8]) -> (Language, Dialect) 
         "lisp" => (Language::Acl2, Dialect::Standard),
         "smv" => (Language::Nusmv, Dialect::Standard),
         "gpr" => (Language::Ada, Dialect::Standard),
+        "verilog" => (Language::Systemverilog, Dialect::Standard),
         id => id
             .parse()
             .map(|language| (language, Dialect::Standard))

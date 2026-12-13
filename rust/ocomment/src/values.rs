@@ -27,6 +27,7 @@ fn possible_value(
         "tla" => &["tla-plus"],
         "smtlib" => &["smt-lib", "smt-lib2"],
         "acl2" => &["common-lisp"],
+        "systemverilog" => &["system-verilog"],
         _ => &[],
     };
     let spellings = aliases.iter().chain(extra);
@@ -179,6 +180,7 @@ value_enum_wrapper!(LanguageArg, Language, |value| match value {
     Language::Nusmv => "NuSMV and nuXmv models",
     Language::Promela => "Promela models for SPIN",
     Language::Ada => "Ada programs, SPARK contracts, and GPR projects",
+    Language::Systemverilog => "SystemVerilog and Verilog hardware descriptions",
     Language::Unknown => "An undetected language",
 });
 
@@ -275,6 +277,7 @@ mod tests {
             "smt-lib",
             "smt-lib2",
             "common-lisp",
+            "system-verilog",
             "liquid-haskell",
         ] {
             let expected = spelling.parse::<Language>().unwrap();

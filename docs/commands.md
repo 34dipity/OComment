@@ -115,61 +115,62 @@ Policy:
           Force this language instead of detecting it from path and contents
 
           Possible values:
-          - rust:       Rust source files
-          - ocaml:      OCaml implementation and interface files
-          - c:          C source and header files
-          - cpp:        C++ source and header files
-          - go:         Go source files
-          - java:       Java source files, including Unicode escape translation
-          - javascript: JavaScript modules and scripts, including JSX
-          - typescript: TypeScript modules and scripts, including TSX
-          - python:     Python source and stub files
-          - shell:      POSIX sh, Bash, and zsh scripts
-          - html:       HTML documents, including nested script and style elements
-          - css:        CSS stylesheets
-          - jsonc:      JSON with comments, including JSON5
-          - sql:        SQL for every supported database dialect
-          - kotlin:     Kotlin source and script files
-          - toml:       TOML documents, including the lock files written in it
-          - lua:        Lua chunks and LuaRocks rockspecs
-          - yaml:       YAML documents, including the tool configurations written in it
-          - php:        PHP scripts and templates; the inline HTML around the tags is content
-          - ruby:       Ruby scripts, gem manifests, and the project files named after their tool
-          - zig:        Zig source files and Zig Object Notation data
-          - r:          R scripts and the `.Rprofile` an R session sources at start-up
-          - dart:       Dart source files, whose block comments nest
-          - swift:      Swift source files, whose block comments nest and whose `#/../#` is a regex
-          - csharp:     C# source and script files, whose `#` lines are preprocessor directives
-          - scala:      Scala source and script files, whose block comments nest and whose XML literals are opaque
-          - vue:        Vue single-file components, whose templates are HTML with `{{ ... }}` code
-          - svelte:     Svelte components, whose templates are HTML with `{ ... }` code
-          - markdown:   Markdown documents, whose fenced code blocks are scanned as their named languages
-          - perl:       Perl scripts and modules, whose quote words and regexes hide a `#`
-          - haskell:    Haskell source, boot modules and signatures with protected GHC pragmas
-          - lean:       Lean proofs, programs, and Lake build definitions
-          - rocq:       Rocq and Coq vernacular files
-          - agda:       Agda modules, pragmas, and literate proofs
-          - idris:      Idris modules, packages, and Bird-style literate sources
-          - isabelle:   Isabelle theories with nested cartouches
-          - sml:        Standard ML and HOL4 sources
-          - fstar:      F* modules and interfaces
-          - whyml:      Why3 theories and WhyML programs
-          - dafny:      Dafny programs and specifications
-          - boogie:     Boogie verification programs
-          - viper:      Viper verification programs
-          - tla:        TLA+ specifications with embedded PlusCal algorithms
-          - quint:      Quint specifications
-          - alloy:      Alloy models
-          - smtlib:     SMT-LIB scripts and SyGuS problems
-          - pvs:        PVS theories and embedded proof scripts
-          - acl2:       ACL2 books and Common Lisp sources
-          - metamath:   Metamath databases with delimited comments
-          - mizar:      Mizar articles
-          - twelf:      Twelf signatures and logic programs
-          - tptp:       TPTP problems and axioms
-          - nusmv:      NuSMV and nuXmv models
-          - promela:    Promela models for SPIN
-          - ada:        Ada programs, SPARK contracts, and GPR projects
+          - rust:          Rust source files
+          - ocaml:         OCaml implementation and interface files
+          - c:             C source and header files
+          - cpp:           C++ source and header files
+          - go:            Go source files
+          - java:          Java source files, including Unicode escape translation
+          - javascript:    JavaScript modules and scripts, including JSX
+          - typescript:    TypeScript modules and scripts, including TSX
+          - python:        Python source and stub files
+          - shell:         POSIX sh, Bash, and zsh scripts
+          - html:          HTML documents, including nested script and style elements
+          - css:           CSS stylesheets
+          - jsonc:         JSON with comments, including JSON5
+          - sql:           SQL for every supported database dialect
+          - kotlin:        Kotlin source and script files
+          - toml:          TOML documents, including the lock files written in it
+          - lua:           Lua chunks and LuaRocks rockspecs
+          - yaml:          YAML documents, including the tool configurations written in it
+          - php:           PHP scripts and templates; the inline HTML around the tags is content
+          - ruby:          Ruby scripts, gem manifests, and the project files named after their tool
+          - zig:           Zig source files and Zig Object Notation data
+          - r:             R scripts and the `.Rprofile` an R session sources at start-up
+          - dart:          Dart source files, whose block comments nest
+          - swift:         Swift source files, whose block comments nest and whose `#/../#` is a regex
+          - csharp:        C# source and script files, whose `#` lines are preprocessor directives
+          - scala:         Scala source and script files, whose block comments nest and whose XML literals are opaque
+          - vue:           Vue single-file components, whose templates are HTML with `{{ ... }}` code
+          - svelte:        Svelte components, whose templates are HTML with `{ ... }` code
+          - markdown:      Markdown documents, whose fenced code blocks are scanned as their named languages
+          - perl:          Perl scripts and modules, whose quote words and regexes hide a `#`
+          - haskell:       Haskell source, boot modules and signatures with protected GHC pragmas
+          - lean:          Lean proofs, programs, and Lake build definitions
+          - rocq:          Rocq and Coq vernacular files
+          - agda:          Agda modules, pragmas, and literate proofs
+          - idris:         Idris modules, packages, and Bird-style literate sources
+          - isabelle:      Isabelle theories with nested cartouches
+          - sml:           Standard ML and HOL4 sources
+          - fstar:         F* modules and interfaces
+          - whyml:         Why3 theories and WhyML programs
+          - dafny:         Dafny programs and specifications
+          - boogie:        Boogie verification programs
+          - viper:         Viper verification programs
+          - tla:           TLA+ specifications with embedded PlusCal algorithms
+          - quint:         Quint specifications
+          - alloy:         Alloy models
+          - smtlib:        SMT-LIB scripts and SyGuS problems
+          - pvs:           PVS theories and embedded proof scripts
+          - acl2:          ACL2 books and Common Lisp sources
+          - metamath:      Metamath databases with delimited comments
+          - mizar:         Mizar articles
+          - twelf:         Twelf signatures and logic programs
+          - tptp:          TPTP problems and axioms
+          - nusmv:         NuSMV and nuXmv models
+          - promela:       Promela models for SPIN
+          - ada:           Ada programs, SPARK contracts, and GPR projects
+          - systemverilog: SystemVerilog and Verilog hardware descriptions
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -411,61 +412,62 @@ Policy:
           Force this language instead of detecting it from path and contents
 
           Possible values:
-          - rust:       Rust source files
-          - ocaml:      OCaml implementation and interface files
-          - c:          C source and header files
-          - cpp:        C++ source and header files
-          - go:         Go source files
-          - java:       Java source files, including Unicode escape translation
-          - javascript: JavaScript modules and scripts, including JSX
-          - typescript: TypeScript modules and scripts, including TSX
-          - python:     Python source and stub files
-          - shell:      POSIX sh, Bash, and zsh scripts
-          - html:       HTML documents, including nested script and style elements
-          - css:        CSS stylesheets
-          - jsonc:      JSON with comments, including JSON5
-          - sql:        SQL for every supported database dialect
-          - kotlin:     Kotlin source and script files
-          - toml:       TOML documents, including the lock files written in it
-          - lua:        Lua chunks and LuaRocks rockspecs
-          - yaml:       YAML documents, including the tool configurations written in it
-          - php:        PHP scripts and templates; the inline HTML around the tags is content
-          - ruby:       Ruby scripts, gem manifests, and the project files named after their tool
-          - zig:        Zig source files and Zig Object Notation data
-          - r:          R scripts and the `.Rprofile` an R session sources at start-up
-          - dart:       Dart source files, whose block comments nest
-          - swift:      Swift source files, whose block comments nest and whose `#/../#` is a regex
-          - csharp:     C# source and script files, whose `#` lines are preprocessor directives
-          - scala:      Scala source and script files, whose block comments nest and whose XML literals are opaque
-          - vue:        Vue single-file components, whose templates are HTML with `{{ ... }}` code
-          - svelte:     Svelte components, whose templates are HTML with `{ ... }` code
-          - markdown:   Markdown documents, whose fenced code blocks are scanned as their named languages
-          - perl:       Perl scripts and modules, whose quote words and regexes hide a `#`
-          - haskell:    Haskell source, boot modules and signatures with protected GHC pragmas
-          - lean:       Lean proofs, programs, and Lake build definitions
-          - rocq:       Rocq and Coq vernacular files
-          - agda:       Agda modules, pragmas, and literate proofs
-          - idris:      Idris modules, packages, and Bird-style literate sources
-          - isabelle:   Isabelle theories with nested cartouches
-          - sml:        Standard ML and HOL4 sources
-          - fstar:      F* modules and interfaces
-          - whyml:      Why3 theories and WhyML programs
-          - dafny:      Dafny programs and specifications
-          - boogie:     Boogie verification programs
-          - viper:      Viper verification programs
-          - tla:        TLA+ specifications with embedded PlusCal algorithms
-          - quint:      Quint specifications
-          - alloy:      Alloy models
-          - smtlib:     SMT-LIB scripts and SyGuS problems
-          - pvs:        PVS theories and embedded proof scripts
-          - acl2:       ACL2 books and Common Lisp sources
-          - metamath:   Metamath databases with delimited comments
-          - mizar:      Mizar articles
-          - twelf:      Twelf signatures and logic programs
-          - tptp:       TPTP problems and axioms
-          - nusmv:      NuSMV and nuXmv models
-          - promela:    Promela models for SPIN
-          - ada:        Ada programs, SPARK contracts, and GPR projects
+          - rust:          Rust source files
+          - ocaml:         OCaml implementation and interface files
+          - c:             C source and header files
+          - cpp:           C++ source and header files
+          - go:            Go source files
+          - java:          Java source files, including Unicode escape translation
+          - javascript:    JavaScript modules and scripts, including JSX
+          - typescript:    TypeScript modules and scripts, including TSX
+          - python:        Python source and stub files
+          - shell:         POSIX sh, Bash, and zsh scripts
+          - html:          HTML documents, including nested script and style elements
+          - css:           CSS stylesheets
+          - jsonc:         JSON with comments, including JSON5
+          - sql:           SQL for every supported database dialect
+          - kotlin:        Kotlin source and script files
+          - toml:          TOML documents, including the lock files written in it
+          - lua:           Lua chunks and LuaRocks rockspecs
+          - yaml:          YAML documents, including the tool configurations written in it
+          - php:           PHP scripts and templates; the inline HTML around the tags is content
+          - ruby:          Ruby scripts, gem manifests, and the project files named after their tool
+          - zig:           Zig source files and Zig Object Notation data
+          - r:             R scripts and the `.Rprofile` an R session sources at start-up
+          - dart:          Dart source files, whose block comments nest
+          - swift:         Swift source files, whose block comments nest and whose `#/../#` is a regex
+          - csharp:        C# source and script files, whose `#` lines are preprocessor directives
+          - scala:         Scala source and script files, whose block comments nest and whose XML literals are opaque
+          - vue:           Vue single-file components, whose templates are HTML with `{{ ... }}` code
+          - svelte:        Svelte components, whose templates are HTML with `{ ... }` code
+          - markdown:      Markdown documents, whose fenced code blocks are scanned as their named languages
+          - perl:          Perl scripts and modules, whose quote words and regexes hide a `#`
+          - haskell:       Haskell source, boot modules and signatures with protected GHC pragmas
+          - lean:          Lean proofs, programs, and Lake build definitions
+          - rocq:          Rocq and Coq vernacular files
+          - agda:          Agda modules, pragmas, and literate proofs
+          - idris:         Idris modules, packages, and Bird-style literate sources
+          - isabelle:      Isabelle theories with nested cartouches
+          - sml:           Standard ML and HOL4 sources
+          - fstar:         F* modules and interfaces
+          - whyml:         Why3 theories and WhyML programs
+          - dafny:         Dafny programs and specifications
+          - boogie:        Boogie verification programs
+          - viper:         Viper verification programs
+          - tla:           TLA+ specifications with embedded PlusCal algorithms
+          - quint:         Quint specifications
+          - alloy:         Alloy models
+          - smtlib:        SMT-LIB scripts and SyGuS problems
+          - pvs:           PVS theories and embedded proof scripts
+          - acl2:          ACL2 books and Common Lisp sources
+          - metamath:      Metamath databases with delimited comments
+          - mizar:         Mizar articles
+          - twelf:         Twelf signatures and logic programs
+          - tptp:          TPTP problems and axioms
+          - nusmv:         NuSMV and nuXmv models
+          - promela:       Promela models for SPIN
+          - ada:           Ada programs, SPARK contracts, and GPR projects
+          - systemverilog: SystemVerilog and Verilog hardware descriptions
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -694,61 +696,62 @@ Policy:
           Force this language instead of detecting it from path and contents
 
           Possible values:
-          - rust:       Rust source files
-          - ocaml:      OCaml implementation and interface files
-          - c:          C source and header files
-          - cpp:        C++ source and header files
-          - go:         Go source files
-          - java:       Java source files, including Unicode escape translation
-          - javascript: JavaScript modules and scripts, including JSX
-          - typescript: TypeScript modules and scripts, including TSX
-          - python:     Python source and stub files
-          - shell:      POSIX sh, Bash, and zsh scripts
-          - html:       HTML documents, including nested script and style elements
-          - css:        CSS stylesheets
-          - jsonc:      JSON with comments, including JSON5
-          - sql:        SQL for every supported database dialect
-          - kotlin:     Kotlin source and script files
-          - toml:       TOML documents, including the lock files written in it
-          - lua:        Lua chunks and LuaRocks rockspecs
-          - yaml:       YAML documents, including the tool configurations written in it
-          - php:        PHP scripts and templates; the inline HTML around the tags is content
-          - ruby:       Ruby scripts, gem manifests, and the project files named after their tool
-          - zig:        Zig source files and Zig Object Notation data
-          - r:          R scripts and the `.Rprofile` an R session sources at start-up
-          - dart:       Dart source files, whose block comments nest
-          - swift:      Swift source files, whose block comments nest and whose `#/../#` is a regex
-          - csharp:     C# source and script files, whose `#` lines are preprocessor directives
-          - scala:      Scala source and script files, whose block comments nest and whose XML literals are opaque
-          - vue:        Vue single-file components, whose templates are HTML with `{{ ... }}` code
-          - svelte:     Svelte components, whose templates are HTML with `{ ... }` code
-          - markdown:   Markdown documents, whose fenced code blocks are scanned as their named languages
-          - perl:       Perl scripts and modules, whose quote words and regexes hide a `#`
-          - haskell:    Haskell source, boot modules and signatures with protected GHC pragmas
-          - lean:       Lean proofs, programs, and Lake build definitions
-          - rocq:       Rocq and Coq vernacular files
-          - agda:       Agda modules, pragmas, and literate proofs
-          - idris:      Idris modules, packages, and Bird-style literate sources
-          - isabelle:   Isabelle theories with nested cartouches
-          - sml:        Standard ML and HOL4 sources
-          - fstar:      F* modules and interfaces
-          - whyml:      Why3 theories and WhyML programs
-          - dafny:      Dafny programs and specifications
-          - boogie:     Boogie verification programs
-          - viper:      Viper verification programs
-          - tla:        TLA+ specifications with embedded PlusCal algorithms
-          - quint:      Quint specifications
-          - alloy:      Alloy models
-          - smtlib:     SMT-LIB scripts and SyGuS problems
-          - pvs:        PVS theories and embedded proof scripts
-          - acl2:       ACL2 books and Common Lisp sources
-          - metamath:   Metamath databases with delimited comments
-          - mizar:      Mizar articles
-          - twelf:      Twelf signatures and logic programs
-          - tptp:       TPTP problems and axioms
-          - nusmv:      NuSMV and nuXmv models
-          - promela:    Promela models for SPIN
-          - ada:        Ada programs, SPARK contracts, and GPR projects
+          - rust:          Rust source files
+          - ocaml:         OCaml implementation and interface files
+          - c:             C source and header files
+          - cpp:           C++ source and header files
+          - go:            Go source files
+          - java:          Java source files, including Unicode escape translation
+          - javascript:    JavaScript modules and scripts, including JSX
+          - typescript:    TypeScript modules and scripts, including TSX
+          - python:        Python source and stub files
+          - shell:         POSIX sh, Bash, and zsh scripts
+          - html:          HTML documents, including nested script and style elements
+          - css:           CSS stylesheets
+          - jsonc:         JSON with comments, including JSON5
+          - sql:           SQL for every supported database dialect
+          - kotlin:        Kotlin source and script files
+          - toml:          TOML documents, including the lock files written in it
+          - lua:           Lua chunks and LuaRocks rockspecs
+          - yaml:          YAML documents, including the tool configurations written in it
+          - php:           PHP scripts and templates; the inline HTML around the tags is content
+          - ruby:          Ruby scripts, gem manifests, and the project files named after their tool
+          - zig:           Zig source files and Zig Object Notation data
+          - r:             R scripts and the `.Rprofile` an R session sources at start-up
+          - dart:          Dart source files, whose block comments nest
+          - swift:         Swift source files, whose block comments nest and whose `#/../#` is a regex
+          - csharp:        C# source and script files, whose `#` lines are preprocessor directives
+          - scala:         Scala source and script files, whose block comments nest and whose XML literals are opaque
+          - vue:           Vue single-file components, whose templates are HTML with `{{ ... }}` code
+          - svelte:        Svelte components, whose templates are HTML with `{ ... }` code
+          - markdown:      Markdown documents, whose fenced code blocks are scanned as their named languages
+          - perl:          Perl scripts and modules, whose quote words and regexes hide a `#`
+          - haskell:       Haskell source, boot modules and signatures with protected GHC pragmas
+          - lean:          Lean proofs, programs, and Lake build definitions
+          - rocq:          Rocq and Coq vernacular files
+          - agda:          Agda modules, pragmas, and literate proofs
+          - idris:         Idris modules, packages, and Bird-style literate sources
+          - isabelle:      Isabelle theories with nested cartouches
+          - sml:           Standard ML and HOL4 sources
+          - fstar:         F* modules and interfaces
+          - whyml:         Why3 theories and WhyML programs
+          - dafny:         Dafny programs and specifications
+          - boogie:        Boogie verification programs
+          - viper:         Viper verification programs
+          - tla:           TLA+ specifications with embedded PlusCal algorithms
+          - quint:         Quint specifications
+          - alloy:         Alloy models
+          - smtlib:        SMT-LIB scripts and SyGuS problems
+          - pvs:           PVS theories and embedded proof scripts
+          - acl2:          ACL2 books and Common Lisp sources
+          - metamath:      Metamath databases with delimited comments
+          - mizar:         Mizar articles
+          - twelf:         Twelf signatures and logic programs
+          - tptp:          TPTP problems and axioms
+          - nusmv:         NuSMV and nuXmv models
+          - promela:       Promela models for SPIN
+          - ada:           Ada programs, SPARK contracts, and GPR projects
+          - systemverilog: SystemVerilog and Verilog hardware descriptions
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -964,61 +967,62 @@ Policy:
           Force this language instead of detecting it from path and contents
 
           Possible values:
-          - rust:       Rust source files
-          - ocaml:      OCaml implementation and interface files
-          - c:          C source and header files
-          - cpp:        C++ source and header files
-          - go:         Go source files
-          - java:       Java source files, including Unicode escape translation
-          - javascript: JavaScript modules and scripts, including JSX
-          - typescript: TypeScript modules and scripts, including TSX
-          - python:     Python source and stub files
-          - shell:      POSIX sh, Bash, and zsh scripts
-          - html:       HTML documents, including nested script and style elements
-          - css:        CSS stylesheets
-          - jsonc:      JSON with comments, including JSON5
-          - sql:        SQL for every supported database dialect
-          - kotlin:     Kotlin source and script files
-          - toml:       TOML documents, including the lock files written in it
-          - lua:        Lua chunks and LuaRocks rockspecs
-          - yaml:       YAML documents, including the tool configurations written in it
-          - php:        PHP scripts and templates; the inline HTML around the tags is content
-          - ruby:       Ruby scripts, gem manifests, and the project files named after their tool
-          - zig:        Zig source files and Zig Object Notation data
-          - r:          R scripts and the `.Rprofile` an R session sources at start-up
-          - dart:       Dart source files, whose block comments nest
-          - swift:      Swift source files, whose block comments nest and whose `#/../#` is a regex
-          - csharp:     C# source and script files, whose `#` lines are preprocessor directives
-          - scala:      Scala source and script files, whose block comments nest and whose XML literals are opaque
-          - vue:        Vue single-file components, whose templates are HTML with `{{ ... }}` code
-          - svelte:     Svelte components, whose templates are HTML with `{ ... }` code
-          - markdown:   Markdown documents, whose fenced code blocks are scanned as their named languages
-          - perl:       Perl scripts and modules, whose quote words and regexes hide a `#`
-          - haskell:    Haskell source, boot modules and signatures with protected GHC pragmas
-          - lean:       Lean proofs, programs, and Lake build definitions
-          - rocq:       Rocq and Coq vernacular files
-          - agda:       Agda modules, pragmas, and literate proofs
-          - idris:      Idris modules, packages, and Bird-style literate sources
-          - isabelle:   Isabelle theories with nested cartouches
-          - sml:        Standard ML and HOL4 sources
-          - fstar:      F* modules and interfaces
-          - whyml:      Why3 theories and WhyML programs
-          - dafny:      Dafny programs and specifications
-          - boogie:     Boogie verification programs
-          - viper:      Viper verification programs
-          - tla:        TLA+ specifications with embedded PlusCal algorithms
-          - quint:      Quint specifications
-          - alloy:      Alloy models
-          - smtlib:     SMT-LIB scripts and SyGuS problems
-          - pvs:        PVS theories and embedded proof scripts
-          - acl2:       ACL2 books and Common Lisp sources
-          - metamath:   Metamath databases with delimited comments
-          - mizar:      Mizar articles
-          - twelf:      Twelf signatures and logic programs
-          - tptp:       TPTP problems and axioms
-          - nusmv:      NuSMV and nuXmv models
-          - promela:    Promela models for SPIN
-          - ada:        Ada programs, SPARK contracts, and GPR projects
+          - rust:          Rust source files
+          - ocaml:         OCaml implementation and interface files
+          - c:             C source and header files
+          - cpp:           C++ source and header files
+          - go:            Go source files
+          - java:          Java source files, including Unicode escape translation
+          - javascript:    JavaScript modules and scripts, including JSX
+          - typescript:    TypeScript modules and scripts, including TSX
+          - python:        Python source and stub files
+          - shell:         POSIX sh, Bash, and zsh scripts
+          - html:          HTML documents, including nested script and style elements
+          - css:           CSS stylesheets
+          - jsonc:         JSON with comments, including JSON5
+          - sql:           SQL for every supported database dialect
+          - kotlin:        Kotlin source and script files
+          - toml:          TOML documents, including the lock files written in it
+          - lua:           Lua chunks and LuaRocks rockspecs
+          - yaml:          YAML documents, including the tool configurations written in it
+          - php:           PHP scripts and templates; the inline HTML around the tags is content
+          - ruby:          Ruby scripts, gem manifests, and the project files named after their tool
+          - zig:           Zig source files and Zig Object Notation data
+          - r:             R scripts and the `.Rprofile` an R session sources at start-up
+          - dart:          Dart source files, whose block comments nest
+          - swift:         Swift source files, whose block comments nest and whose `#/../#` is a regex
+          - csharp:        C# source and script files, whose `#` lines are preprocessor directives
+          - scala:         Scala source and script files, whose block comments nest and whose XML literals are opaque
+          - vue:           Vue single-file components, whose templates are HTML with `{{ ... }}` code
+          - svelte:        Svelte components, whose templates are HTML with `{ ... }` code
+          - markdown:      Markdown documents, whose fenced code blocks are scanned as their named languages
+          - perl:          Perl scripts and modules, whose quote words and regexes hide a `#`
+          - haskell:       Haskell source, boot modules and signatures with protected GHC pragmas
+          - lean:          Lean proofs, programs, and Lake build definitions
+          - rocq:          Rocq and Coq vernacular files
+          - agda:          Agda modules, pragmas, and literate proofs
+          - idris:         Idris modules, packages, and Bird-style literate sources
+          - isabelle:      Isabelle theories with nested cartouches
+          - sml:           Standard ML and HOL4 sources
+          - fstar:         F* modules and interfaces
+          - whyml:         Why3 theories and WhyML programs
+          - dafny:         Dafny programs and specifications
+          - boogie:        Boogie verification programs
+          - viper:         Viper verification programs
+          - tla:           TLA+ specifications with embedded PlusCal algorithms
+          - quint:         Quint specifications
+          - alloy:         Alloy models
+          - smtlib:        SMT-LIB scripts and SyGuS problems
+          - pvs:           PVS theories and embedded proof scripts
+          - acl2:          ACL2 books and Common Lisp sources
+          - metamath:      Metamath databases with delimited comments
+          - mizar:         Mizar articles
+          - twelf:         Twelf signatures and logic programs
+          - tptp:          TPTP problems and axioms
+          - nusmv:         NuSMV and nuXmv models
+          - promela:       Promela models for SPIN
+          - ada:           Ada programs, SPARK contracts, and GPR projects
+          - systemverilog: SystemVerilog and Verilog hardware descriptions
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -1234,61 +1238,62 @@ Policy:
           Force this language instead of detecting it from path and contents
 
           Possible values:
-          - rust:       Rust source files
-          - ocaml:      OCaml implementation and interface files
-          - c:          C source and header files
-          - cpp:        C++ source and header files
-          - go:         Go source files
-          - java:       Java source files, including Unicode escape translation
-          - javascript: JavaScript modules and scripts, including JSX
-          - typescript: TypeScript modules and scripts, including TSX
-          - python:     Python source and stub files
-          - shell:      POSIX sh, Bash, and zsh scripts
-          - html:       HTML documents, including nested script and style elements
-          - css:        CSS stylesheets
-          - jsonc:      JSON with comments, including JSON5
-          - sql:        SQL for every supported database dialect
-          - kotlin:     Kotlin source and script files
-          - toml:       TOML documents, including the lock files written in it
-          - lua:        Lua chunks and LuaRocks rockspecs
-          - yaml:       YAML documents, including the tool configurations written in it
-          - php:        PHP scripts and templates; the inline HTML around the tags is content
-          - ruby:       Ruby scripts, gem manifests, and the project files named after their tool
-          - zig:        Zig source files and Zig Object Notation data
-          - r:          R scripts and the `.Rprofile` an R session sources at start-up
-          - dart:       Dart source files, whose block comments nest
-          - swift:      Swift source files, whose block comments nest and whose `#/../#` is a regex
-          - csharp:     C# source and script files, whose `#` lines are preprocessor directives
-          - scala:      Scala source and script files, whose block comments nest and whose XML literals are opaque
-          - vue:        Vue single-file components, whose templates are HTML with `{{ ... }}` code
-          - svelte:     Svelte components, whose templates are HTML with `{ ... }` code
-          - markdown:   Markdown documents, whose fenced code blocks are scanned as their named languages
-          - perl:       Perl scripts and modules, whose quote words and regexes hide a `#`
-          - haskell:    Haskell source, boot modules and signatures with protected GHC pragmas
-          - lean:       Lean proofs, programs, and Lake build definitions
-          - rocq:       Rocq and Coq vernacular files
-          - agda:       Agda modules, pragmas, and literate proofs
-          - idris:      Idris modules, packages, and Bird-style literate sources
-          - isabelle:   Isabelle theories with nested cartouches
-          - sml:        Standard ML and HOL4 sources
-          - fstar:      F* modules and interfaces
-          - whyml:      Why3 theories and WhyML programs
-          - dafny:      Dafny programs and specifications
-          - boogie:     Boogie verification programs
-          - viper:      Viper verification programs
-          - tla:        TLA+ specifications with embedded PlusCal algorithms
-          - quint:      Quint specifications
-          - alloy:      Alloy models
-          - smtlib:     SMT-LIB scripts and SyGuS problems
-          - pvs:        PVS theories and embedded proof scripts
-          - acl2:       ACL2 books and Common Lisp sources
-          - metamath:   Metamath databases with delimited comments
-          - mizar:      Mizar articles
-          - twelf:      Twelf signatures and logic programs
-          - tptp:       TPTP problems and axioms
-          - nusmv:      NuSMV and nuXmv models
-          - promela:    Promela models for SPIN
-          - ada:        Ada programs, SPARK contracts, and GPR projects
+          - rust:          Rust source files
+          - ocaml:         OCaml implementation and interface files
+          - c:             C source and header files
+          - cpp:           C++ source and header files
+          - go:            Go source files
+          - java:          Java source files, including Unicode escape translation
+          - javascript:    JavaScript modules and scripts, including JSX
+          - typescript:    TypeScript modules and scripts, including TSX
+          - python:        Python source and stub files
+          - shell:         POSIX sh, Bash, and zsh scripts
+          - html:          HTML documents, including nested script and style elements
+          - css:           CSS stylesheets
+          - jsonc:         JSON with comments, including JSON5
+          - sql:           SQL for every supported database dialect
+          - kotlin:        Kotlin source and script files
+          - toml:          TOML documents, including the lock files written in it
+          - lua:           Lua chunks and LuaRocks rockspecs
+          - yaml:          YAML documents, including the tool configurations written in it
+          - php:           PHP scripts and templates; the inline HTML around the tags is content
+          - ruby:          Ruby scripts, gem manifests, and the project files named after their tool
+          - zig:           Zig source files and Zig Object Notation data
+          - r:             R scripts and the `.Rprofile` an R session sources at start-up
+          - dart:          Dart source files, whose block comments nest
+          - swift:         Swift source files, whose block comments nest and whose `#/../#` is a regex
+          - csharp:        C# source and script files, whose `#` lines are preprocessor directives
+          - scala:         Scala source and script files, whose block comments nest and whose XML literals are opaque
+          - vue:           Vue single-file components, whose templates are HTML with `{{ ... }}` code
+          - svelte:        Svelte components, whose templates are HTML with `{ ... }` code
+          - markdown:      Markdown documents, whose fenced code blocks are scanned as their named languages
+          - perl:          Perl scripts and modules, whose quote words and regexes hide a `#`
+          - haskell:       Haskell source, boot modules and signatures with protected GHC pragmas
+          - lean:          Lean proofs, programs, and Lake build definitions
+          - rocq:          Rocq and Coq vernacular files
+          - agda:          Agda modules, pragmas, and literate proofs
+          - idris:         Idris modules, packages, and Bird-style literate sources
+          - isabelle:      Isabelle theories with nested cartouches
+          - sml:           Standard ML and HOL4 sources
+          - fstar:         F* modules and interfaces
+          - whyml:         Why3 theories and WhyML programs
+          - dafny:         Dafny programs and specifications
+          - boogie:        Boogie verification programs
+          - viper:         Viper verification programs
+          - tla:           TLA+ specifications with embedded PlusCal algorithms
+          - quint:         Quint specifications
+          - alloy:         Alloy models
+          - smtlib:        SMT-LIB scripts and SyGuS problems
+          - pvs:           PVS theories and embedded proof scripts
+          - acl2:          ACL2 books and Common Lisp sources
+          - metamath:      Metamath databases with delimited comments
+          - mizar:         Mizar articles
+          - twelf:         Twelf signatures and logic programs
+          - tptp:          TPTP problems and axioms
+          - nusmv:         NuSMV and nuXmv models
+          - promela:       Promela models for SPIN
+          - ada:           Ada programs, SPARK contracts, and GPR projects
+          - systemverilog: SystemVerilog and Verilog hardware descriptions
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -1491,61 +1496,62 @@ Policy:
           Force this language instead of detecting it from path and contents
 
           Possible values:
-          - rust:       Rust source files
-          - ocaml:      OCaml implementation and interface files
-          - c:          C source and header files
-          - cpp:        C++ source and header files
-          - go:         Go source files
-          - java:       Java source files, including Unicode escape translation
-          - javascript: JavaScript modules and scripts, including JSX
-          - typescript: TypeScript modules and scripts, including TSX
-          - python:     Python source and stub files
-          - shell:      POSIX sh, Bash, and zsh scripts
-          - html:       HTML documents, including nested script and style elements
-          - css:        CSS stylesheets
-          - jsonc:      JSON with comments, including JSON5
-          - sql:        SQL for every supported database dialect
-          - kotlin:     Kotlin source and script files
-          - toml:       TOML documents, including the lock files written in it
-          - lua:        Lua chunks and LuaRocks rockspecs
-          - yaml:       YAML documents, including the tool configurations written in it
-          - php:        PHP scripts and templates; the inline HTML around the tags is content
-          - ruby:       Ruby scripts, gem manifests, and the project files named after their tool
-          - zig:        Zig source files and Zig Object Notation data
-          - r:          R scripts and the `.Rprofile` an R session sources at start-up
-          - dart:       Dart source files, whose block comments nest
-          - swift:      Swift source files, whose block comments nest and whose `#/../#` is a regex
-          - csharp:     C# source and script files, whose `#` lines are preprocessor directives
-          - scala:      Scala source and script files, whose block comments nest and whose XML literals are opaque
-          - vue:        Vue single-file components, whose templates are HTML with `{{ ... }}` code
-          - svelte:     Svelte components, whose templates are HTML with `{ ... }` code
-          - markdown:   Markdown documents, whose fenced code blocks are scanned as their named languages
-          - perl:       Perl scripts and modules, whose quote words and regexes hide a `#`
-          - haskell:    Haskell source, boot modules and signatures with protected GHC pragmas
-          - lean:       Lean proofs, programs, and Lake build definitions
-          - rocq:       Rocq and Coq vernacular files
-          - agda:       Agda modules, pragmas, and literate proofs
-          - idris:      Idris modules, packages, and Bird-style literate sources
-          - isabelle:   Isabelle theories with nested cartouches
-          - sml:        Standard ML and HOL4 sources
-          - fstar:      F* modules and interfaces
-          - whyml:      Why3 theories and WhyML programs
-          - dafny:      Dafny programs and specifications
-          - boogie:     Boogie verification programs
-          - viper:      Viper verification programs
-          - tla:        TLA+ specifications with embedded PlusCal algorithms
-          - quint:      Quint specifications
-          - alloy:      Alloy models
-          - smtlib:     SMT-LIB scripts and SyGuS problems
-          - pvs:        PVS theories and embedded proof scripts
-          - acl2:       ACL2 books and Common Lisp sources
-          - metamath:   Metamath databases with delimited comments
-          - mizar:      Mizar articles
-          - twelf:      Twelf signatures and logic programs
-          - tptp:       TPTP problems and axioms
-          - nusmv:      NuSMV and nuXmv models
-          - promela:    Promela models for SPIN
-          - ada:        Ada programs, SPARK contracts, and GPR projects
+          - rust:          Rust source files
+          - ocaml:         OCaml implementation and interface files
+          - c:             C source and header files
+          - cpp:           C++ source and header files
+          - go:            Go source files
+          - java:          Java source files, including Unicode escape translation
+          - javascript:    JavaScript modules and scripts, including JSX
+          - typescript:    TypeScript modules and scripts, including TSX
+          - python:        Python source and stub files
+          - shell:         POSIX sh, Bash, and zsh scripts
+          - html:          HTML documents, including nested script and style elements
+          - css:           CSS stylesheets
+          - jsonc:         JSON with comments, including JSON5
+          - sql:           SQL for every supported database dialect
+          - kotlin:        Kotlin source and script files
+          - toml:          TOML documents, including the lock files written in it
+          - lua:           Lua chunks and LuaRocks rockspecs
+          - yaml:          YAML documents, including the tool configurations written in it
+          - php:           PHP scripts and templates; the inline HTML around the tags is content
+          - ruby:          Ruby scripts, gem manifests, and the project files named after their tool
+          - zig:           Zig source files and Zig Object Notation data
+          - r:             R scripts and the `.Rprofile` an R session sources at start-up
+          - dart:          Dart source files, whose block comments nest
+          - swift:         Swift source files, whose block comments nest and whose `#/../#` is a regex
+          - csharp:        C# source and script files, whose `#` lines are preprocessor directives
+          - scala:         Scala source and script files, whose block comments nest and whose XML literals are opaque
+          - vue:           Vue single-file components, whose templates are HTML with `{{ ... }}` code
+          - svelte:        Svelte components, whose templates are HTML with `{ ... }` code
+          - markdown:      Markdown documents, whose fenced code blocks are scanned as their named languages
+          - perl:          Perl scripts and modules, whose quote words and regexes hide a `#`
+          - haskell:       Haskell source, boot modules and signatures with protected GHC pragmas
+          - lean:          Lean proofs, programs, and Lake build definitions
+          - rocq:          Rocq and Coq vernacular files
+          - agda:          Agda modules, pragmas, and literate proofs
+          - idris:         Idris modules, packages, and Bird-style literate sources
+          - isabelle:      Isabelle theories with nested cartouches
+          - sml:           Standard ML and HOL4 sources
+          - fstar:         F* modules and interfaces
+          - whyml:         Why3 theories and WhyML programs
+          - dafny:         Dafny programs and specifications
+          - boogie:        Boogie verification programs
+          - viper:         Viper verification programs
+          - tla:           TLA+ specifications with embedded PlusCal algorithms
+          - quint:         Quint specifications
+          - alloy:         Alloy models
+          - smtlib:        SMT-LIB scripts and SyGuS problems
+          - pvs:           PVS theories and embedded proof scripts
+          - acl2:          ACL2 books and Common Lisp sources
+          - metamath:      Metamath databases with delimited comments
+          - mizar:         Mizar articles
+          - twelf:         Twelf signatures and logic programs
+          - tptp:          TPTP problems and axioms
+          - nusmv:         NuSMV and nuXmv models
+          - promela:       Promela models for SPIN
+          - ada:           Ada programs, SPARK contracts, and GPR projects
+          - systemverilog: SystemVerilog and Verilog hardware descriptions
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -1748,61 +1754,62 @@ Policy:
           Force this language instead of detecting it from path and contents
 
           Possible values:
-          - rust:       Rust source files
-          - ocaml:      OCaml implementation and interface files
-          - c:          C source and header files
-          - cpp:        C++ source and header files
-          - go:         Go source files
-          - java:       Java source files, including Unicode escape translation
-          - javascript: JavaScript modules and scripts, including JSX
-          - typescript: TypeScript modules and scripts, including TSX
-          - python:     Python source and stub files
-          - shell:      POSIX sh, Bash, and zsh scripts
-          - html:       HTML documents, including nested script and style elements
-          - css:        CSS stylesheets
-          - jsonc:      JSON with comments, including JSON5
-          - sql:        SQL for every supported database dialect
-          - kotlin:     Kotlin source and script files
-          - toml:       TOML documents, including the lock files written in it
-          - lua:        Lua chunks and LuaRocks rockspecs
-          - yaml:       YAML documents, including the tool configurations written in it
-          - php:        PHP scripts and templates; the inline HTML around the tags is content
-          - ruby:       Ruby scripts, gem manifests, and the project files named after their tool
-          - zig:        Zig source files and Zig Object Notation data
-          - r:          R scripts and the `.Rprofile` an R session sources at start-up
-          - dart:       Dart source files, whose block comments nest
-          - swift:      Swift source files, whose block comments nest and whose `#/../#` is a regex
-          - csharp:     C# source and script files, whose `#` lines are preprocessor directives
-          - scala:      Scala source and script files, whose block comments nest and whose XML literals are opaque
-          - vue:        Vue single-file components, whose templates are HTML with `{{ ... }}` code
-          - svelte:     Svelte components, whose templates are HTML with `{ ... }` code
-          - markdown:   Markdown documents, whose fenced code blocks are scanned as their named languages
-          - perl:       Perl scripts and modules, whose quote words and regexes hide a `#`
-          - haskell:    Haskell source, boot modules and signatures with protected GHC pragmas
-          - lean:       Lean proofs, programs, and Lake build definitions
-          - rocq:       Rocq and Coq vernacular files
-          - agda:       Agda modules, pragmas, and literate proofs
-          - idris:      Idris modules, packages, and Bird-style literate sources
-          - isabelle:   Isabelle theories with nested cartouches
-          - sml:        Standard ML and HOL4 sources
-          - fstar:      F* modules and interfaces
-          - whyml:      Why3 theories and WhyML programs
-          - dafny:      Dafny programs and specifications
-          - boogie:     Boogie verification programs
-          - viper:      Viper verification programs
-          - tla:        TLA+ specifications with embedded PlusCal algorithms
-          - quint:      Quint specifications
-          - alloy:      Alloy models
-          - smtlib:     SMT-LIB scripts and SyGuS problems
-          - pvs:        PVS theories and embedded proof scripts
-          - acl2:       ACL2 books and Common Lisp sources
-          - metamath:   Metamath databases with delimited comments
-          - mizar:      Mizar articles
-          - twelf:      Twelf signatures and logic programs
-          - tptp:       TPTP problems and axioms
-          - nusmv:      NuSMV and nuXmv models
-          - promela:    Promela models for SPIN
-          - ada:        Ada programs, SPARK contracts, and GPR projects
+          - rust:          Rust source files
+          - ocaml:         OCaml implementation and interface files
+          - c:             C source and header files
+          - cpp:           C++ source and header files
+          - go:            Go source files
+          - java:          Java source files, including Unicode escape translation
+          - javascript:    JavaScript modules and scripts, including JSX
+          - typescript:    TypeScript modules and scripts, including TSX
+          - python:        Python source and stub files
+          - shell:         POSIX sh, Bash, and zsh scripts
+          - html:          HTML documents, including nested script and style elements
+          - css:           CSS stylesheets
+          - jsonc:         JSON with comments, including JSON5
+          - sql:           SQL for every supported database dialect
+          - kotlin:        Kotlin source and script files
+          - toml:          TOML documents, including the lock files written in it
+          - lua:           Lua chunks and LuaRocks rockspecs
+          - yaml:          YAML documents, including the tool configurations written in it
+          - php:           PHP scripts and templates; the inline HTML around the tags is content
+          - ruby:          Ruby scripts, gem manifests, and the project files named after their tool
+          - zig:           Zig source files and Zig Object Notation data
+          - r:             R scripts and the `.Rprofile` an R session sources at start-up
+          - dart:          Dart source files, whose block comments nest
+          - swift:         Swift source files, whose block comments nest and whose `#/../#` is a regex
+          - csharp:        C# source and script files, whose `#` lines are preprocessor directives
+          - scala:         Scala source and script files, whose block comments nest and whose XML literals are opaque
+          - vue:           Vue single-file components, whose templates are HTML with `{{ ... }}` code
+          - svelte:        Svelte components, whose templates are HTML with `{ ... }` code
+          - markdown:      Markdown documents, whose fenced code blocks are scanned as their named languages
+          - perl:          Perl scripts and modules, whose quote words and regexes hide a `#`
+          - haskell:       Haskell source, boot modules and signatures with protected GHC pragmas
+          - lean:          Lean proofs, programs, and Lake build definitions
+          - rocq:          Rocq and Coq vernacular files
+          - agda:          Agda modules, pragmas, and literate proofs
+          - idris:         Idris modules, packages, and Bird-style literate sources
+          - isabelle:      Isabelle theories with nested cartouches
+          - sml:           Standard ML and HOL4 sources
+          - fstar:         F* modules and interfaces
+          - whyml:         Why3 theories and WhyML programs
+          - dafny:         Dafny programs and specifications
+          - boogie:        Boogie verification programs
+          - viper:         Viper verification programs
+          - tla:           TLA+ specifications with embedded PlusCal algorithms
+          - quint:         Quint specifications
+          - alloy:         Alloy models
+          - smtlib:        SMT-LIB scripts and SyGuS problems
+          - pvs:           PVS theories and embedded proof scripts
+          - acl2:          ACL2 books and Common Lisp sources
+          - metamath:      Metamath databases with delimited comments
+          - mizar:         Mizar articles
+          - twelf:         Twelf signatures and logic programs
+          - tptp:          TPTP problems and axioms
+          - nusmv:         NuSMV and nuXmv models
+          - promela:       Promela models for SPIN
+          - ada:           Ada programs, SPARK contracts, and GPR projects
+          - systemverilog: SystemVerilog and Verilog hardware descriptions
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -2028,61 +2035,62 @@ Policy:
           Force this language instead of detecting it from path and contents
 
           Possible values:
-          - rust:       Rust source files
-          - ocaml:      OCaml implementation and interface files
-          - c:          C source and header files
-          - cpp:        C++ source and header files
-          - go:         Go source files
-          - java:       Java source files, including Unicode escape translation
-          - javascript: JavaScript modules and scripts, including JSX
-          - typescript: TypeScript modules and scripts, including TSX
-          - python:     Python source and stub files
-          - shell:      POSIX sh, Bash, and zsh scripts
-          - html:       HTML documents, including nested script and style elements
-          - css:        CSS stylesheets
-          - jsonc:      JSON with comments, including JSON5
-          - sql:        SQL for every supported database dialect
-          - kotlin:     Kotlin source and script files
-          - toml:       TOML documents, including the lock files written in it
-          - lua:        Lua chunks and LuaRocks rockspecs
-          - yaml:       YAML documents, including the tool configurations written in it
-          - php:        PHP scripts and templates; the inline HTML around the tags is content
-          - ruby:       Ruby scripts, gem manifests, and the project files named after their tool
-          - zig:        Zig source files and Zig Object Notation data
-          - r:          R scripts and the `.Rprofile` an R session sources at start-up
-          - dart:       Dart source files, whose block comments nest
-          - swift:      Swift source files, whose block comments nest and whose `#/../#` is a regex
-          - csharp:     C# source and script files, whose `#` lines are preprocessor directives
-          - scala:      Scala source and script files, whose block comments nest and whose XML literals are opaque
-          - vue:        Vue single-file components, whose templates are HTML with `{{ ... }}` code
-          - svelte:     Svelte components, whose templates are HTML with `{ ... }` code
-          - markdown:   Markdown documents, whose fenced code blocks are scanned as their named languages
-          - perl:       Perl scripts and modules, whose quote words and regexes hide a `#`
-          - haskell:    Haskell source, boot modules and signatures with protected GHC pragmas
-          - lean:       Lean proofs, programs, and Lake build definitions
-          - rocq:       Rocq and Coq vernacular files
-          - agda:       Agda modules, pragmas, and literate proofs
-          - idris:      Idris modules, packages, and Bird-style literate sources
-          - isabelle:   Isabelle theories with nested cartouches
-          - sml:        Standard ML and HOL4 sources
-          - fstar:      F* modules and interfaces
-          - whyml:      Why3 theories and WhyML programs
-          - dafny:      Dafny programs and specifications
-          - boogie:     Boogie verification programs
-          - viper:      Viper verification programs
-          - tla:        TLA+ specifications with embedded PlusCal algorithms
-          - quint:      Quint specifications
-          - alloy:      Alloy models
-          - smtlib:     SMT-LIB scripts and SyGuS problems
-          - pvs:        PVS theories and embedded proof scripts
-          - acl2:       ACL2 books and Common Lisp sources
-          - metamath:   Metamath databases with delimited comments
-          - mizar:      Mizar articles
-          - twelf:      Twelf signatures and logic programs
-          - tptp:       TPTP problems and axioms
-          - nusmv:      NuSMV and nuXmv models
-          - promela:    Promela models for SPIN
-          - ada:        Ada programs, SPARK contracts, and GPR projects
+          - rust:          Rust source files
+          - ocaml:         OCaml implementation and interface files
+          - c:             C source and header files
+          - cpp:           C++ source and header files
+          - go:            Go source files
+          - java:          Java source files, including Unicode escape translation
+          - javascript:    JavaScript modules and scripts, including JSX
+          - typescript:    TypeScript modules and scripts, including TSX
+          - python:        Python source and stub files
+          - shell:         POSIX sh, Bash, and zsh scripts
+          - html:          HTML documents, including nested script and style elements
+          - css:           CSS stylesheets
+          - jsonc:         JSON with comments, including JSON5
+          - sql:           SQL for every supported database dialect
+          - kotlin:        Kotlin source and script files
+          - toml:          TOML documents, including the lock files written in it
+          - lua:           Lua chunks and LuaRocks rockspecs
+          - yaml:          YAML documents, including the tool configurations written in it
+          - php:           PHP scripts and templates; the inline HTML around the tags is content
+          - ruby:          Ruby scripts, gem manifests, and the project files named after their tool
+          - zig:           Zig source files and Zig Object Notation data
+          - r:             R scripts and the `.Rprofile` an R session sources at start-up
+          - dart:          Dart source files, whose block comments nest
+          - swift:         Swift source files, whose block comments nest and whose `#/../#` is a regex
+          - csharp:        C# source and script files, whose `#` lines are preprocessor directives
+          - scala:         Scala source and script files, whose block comments nest and whose XML literals are opaque
+          - vue:           Vue single-file components, whose templates are HTML with `{{ ... }}` code
+          - svelte:        Svelte components, whose templates are HTML with `{ ... }` code
+          - markdown:      Markdown documents, whose fenced code blocks are scanned as their named languages
+          - perl:          Perl scripts and modules, whose quote words and regexes hide a `#`
+          - haskell:       Haskell source, boot modules and signatures with protected GHC pragmas
+          - lean:          Lean proofs, programs, and Lake build definitions
+          - rocq:          Rocq and Coq vernacular files
+          - agda:          Agda modules, pragmas, and literate proofs
+          - idris:         Idris modules, packages, and Bird-style literate sources
+          - isabelle:      Isabelle theories with nested cartouches
+          - sml:           Standard ML and HOL4 sources
+          - fstar:         F* modules and interfaces
+          - whyml:         Why3 theories and WhyML programs
+          - dafny:         Dafny programs and specifications
+          - boogie:        Boogie verification programs
+          - viper:         Viper verification programs
+          - tla:           TLA+ specifications with embedded PlusCal algorithms
+          - quint:         Quint specifications
+          - alloy:         Alloy models
+          - smtlib:        SMT-LIB scripts and SyGuS problems
+          - pvs:           PVS theories and embedded proof scripts
+          - acl2:          ACL2 books and Common Lisp sources
+          - metamath:      Metamath databases with delimited comments
+          - mizar:         Mizar articles
+          - twelf:         Twelf signatures and logic programs
+          - tptp:          TPTP problems and axioms
+          - nusmv:         NuSMV and nuXmv models
+          - promela:       Promela models for SPIN
+          - ada:           Ada programs, SPARK contracts, and GPR projects
+          - systemverilog: SystemVerilog and Verilog hardware descriptions
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -2292,61 +2300,62 @@ Policy:
           Force this language instead of detecting it from path and contents
 
           Possible values:
-          - rust:       Rust source files
-          - ocaml:      OCaml implementation and interface files
-          - c:          C source and header files
-          - cpp:        C++ source and header files
-          - go:         Go source files
-          - java:       Java source files, including Unicode escape translation
-          - javascript: JavaScript modules and scripts, including JSX
-          - typescript: TypeScript modules and scripts, including TSX
-          - python:     Python source and stub files
-          - shell:      POSIX sh, Bash, and zsh scripts
-          - html:       HTML documents, including nested script and style elements
-          - css:        CSS stylesheets
-          - jsonc:      JSON with comments, including JSON5
-          - sql:        SQL for every supported database dialect
-          - kotlin:     Kotlin source and script files
-          - toml:       TOML documents, including the lock files written in it
-          - lua:        Lua chunks and LuaRocks rockspecs
-          - yaml:       YAML documents, including the tool configurations written in it
-          - php:        PHP scripts and templates; the inline HTML around the tags is content
-          - ruby:       Ruby scripts, gem manifests, and the project files named after their tool
-          - zig:        Zig source files and Zig Object Notation data
-          - r:          R scripts and the `.Rprofile` an R session sources at start-up
-          - dart:       Dart source files, whose block comments nest
-          - swift:      Swift source files, whose block comments nest and whose `#/../#` is a regex
-          - csharp:     C# source and script files, whose `#` lines are preprocessor directives
-          - scala:      Scala source and script files, whose block comments nest and whose XML literals are opaque
-          - vue:        Vue single-file components, whose templates are HTML with `{{ ... }}` code
-          - svelte:     Svelte components, whose templates are HTML with `{ ... }` code
-          - markdown:   Markdown documents, whose fenced code blocks are scanned as their named languages
-          - perl:       Perl scripts and modules, whose quote words and regexes hide a `#`
-          - haskell:    Haskell source, boot modules and signatures with protected GHC pragmas
-          - lean:       Lean proofs, programs, and Lake build definitions
-          - rocq:       Rocq and Coq vernacular files
-          - agda:       Agda modules, pragmas, and literate proofs
-          - idris:      Idris modules, packages, and Bird-style literate sources
-          - isabelle:   Isabelle theories with nested cartouches
-          - sml:        Standard ML and HOL4 sources
-          - fstar:      F* modules and interfaces
-          - whyml:      Why3 theories and WhyML programs
-          - dafny:      Dafny programs and specifications
-          - boogie:     Boogie verification programs
-          - viper:      Viper verification programs
-          - tla:        TLA+ specifications with embedded PlusCal algorithms
-          - quint:      Quint specifications
-          - alloy:      Alloy models
-          - smtlib:     SMT-LIB scripts and SyGuS problems
-          - pvs:        PVS theories and embedded proof scripts
-          - acl2:       ACL2 books and Common Lisp sources
-          - metamath:   Metamath databases with delimited comments
-          - mizar:      Mizar articles
-          - twelf:      Twelf signatures and logic programs
-          - tptp:       TPTP problems and axioms
-          - nusmv:      NuSMV and nuXmv models
-          - promela:    Promela models for SPIN
-          - ada:        Ada programs, SPARK contracts, and GPR projects
+          - rust:          Rust source files
+          - ocaml:         OCaml implementation and interface files
+          - c:             C source and header files
+          - cpp:           C++ source and header files
+          - go:            Go source files
+          - java:          Java source files, including Unicode escape translation
+          - javascript:    JavaScript modules and scripts, including JSX
+          - typescript:    TypeScript modules and scripts, including TSX
+          - python:        Python source and stub files
+          - shell:         POSIX sh, Bash, and zsh scripts
+          - html:          HTML documents, including nested script and style elements
+          - css:           CSS stylesheets
+          - jsonc:         JSON with comments, including JSON5
+          - sql:           SQL for every supported database dialect
+          - kotlin:        Kotlin source and script files
+          - toml:          TOML documents, including the lock files written in it
+          - lua:           Lua chunks and LuaRocks rockspecs
+          - yaml:          YAML documents, including the tool configurations written in it
+          - php:           PHP scripts and templates; the inline HTML around the tags is content
+          - ruby:          Ruby scripts, gem manifests, and the project files named after their tool
+          - zig:           Zig source files and Zig Object Notation data
+          - r:             R scripts and the `.Rprofile` an R session sources at start-up
+          - dart:          Dart source files, whose block comments nest
+          - swift:         Swift source files, whose block comments nest and whose `#/../#` is a regex
+          - csharp:        C# source and script files, whose `#` lines are preprocessor directives
+          - scala:         Scala source and script files, whose block comments nest and whose XML literals are opaque
+          - vue:           Vue single-file components, whose templates are HTML with `{{ ... }}` code
+          - svelte:        Svelte components, whose templates are HTML with `{ ... }` code
+          - markdown:      Markdown documents, whose fenced code blocks are scanned as their named languages
+          - perl:          Perl scripts and modules, whose quote words and regexes hide a `#`
+          - haskell:       Haskell source, boot modules and signatures with protected GHC pragmas
+          - lean:          Lean proofs, programs, and Lake build definitions
+          - rocq:          Rocq and Coq vernacular files
+          - agda:          Agda modules, pragmas, and literate proofs
+          - idris:         Idris modules, packages, and Bird-style literate sources
+          - isabelle:      Isabelle theories with nested cartouches
+          - sml:           Standard ML and HOL4 sources
+          - fstar:         F* modules and interfaces
+          - whyml:         Why3 theories and WhyML programs
+          - dafny:         Dafny programs and specifications
+          - boogie:        Boogie verification programs
+          - viper:         Viper verification programs
+          - tla:           TLA+ specifications with embedded PlusCal algorithms
+          - quint:         Quint specifications
+          - alloy:         Alloy models
+          - smtlib:        SMT-LIB scripts and SyGuS problems
+          - pvs:           PVS theories and embedded proof scripts
+          - acl2:          ACL2 books and Common Lisp sources
+          - metamath:      Metamath databases with delimited comments
+          - mizar:         Mizar articles
+          - twelf:         Twelf signatures and logic programs
+          - tptp:          TPTP problems and axioms
+          - nusmv:         NuSMV and nuXmv models
+          - promela:       Promela models for SPIN
+          - ada:           Ada programs, SPARK contracts, and GPR projects
+          - systemverilog: SystemVerilog and Verilog hardware descriptions
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -2549,61 +2558,62 @@ Policy:
           Force this language instead of detecting it from path and contents
 
           Possible values:
-          - rust:       Rust source files
-          - ocaml:      OCaml implementation and interface files
-          - c:          C source and header files
-          - cpp:        C++ source and header files
-          - go:         Go source files
-          - java:       Java source files, including Unicode escape translation
-          - javascript: JavaScript modules and scripts, including JSX
-          - typescript: TypeScript modules and scripts, including TSX
-          - python:     Python source and stub files
-          - shell:      POSIX sh, Bash, and zsh scripts
-          - html:       HTML documents, including nested script and style elements
-          - css:        CSS stylesheets
-          - jsonc:      JSON with comments, including JSON5
-          - sql:        SQL for every supported database dialect
-          - kotlin:     Kotlin source and script files
-          - toml:       TOML documents, including the lock files written in it
-          - lua:        Lua chunks and LuaRocks rockspecs
-          - yaml:       YAML documents, including the tool configurations written in it
-          - php:        PHP scripts and templates; the inline HTML around the tags is content
-          - ruby:       Ruby scripts, gem manifests, and the project files named after their tool
-          - zig:        Zig source files and Zig Object Notation data
-          - r:          R scripts and the `.Rprofile` an R session sources at start-up
-          - dart:       Dart source files, whose block comments nest
-          - swift:      Swift source files, whose block comments nest and whose `#/../#` is a regex
-          - csharp:     C# source and script files, whose `#` lines are preprocessor directives
-          - scala:      Scala source and script files, whose block comments nest and whose XML literals are opaque
-          - vue:        Vue single-file components, whose templates are HTML with `{{ ... }}` code
-          - svelte:     Svelte components, whose templates are HTML with `{ ... }` code
-          - markdown:   Markdown documents, whose fenced code blocks are scanned as their named languages
-          - perl:       Perl scripts and modules, whose quote words and regexes hide a `#`
-          - haskell:    Haskell source, boot modules and signatures with protected GHC pragmas
-          - lean:       Lean proofs, programs, and Lake build definitions
-          - rocq:       Rocq and Coq vernacular files
-          - agda:       Agda modules, pragmas, and literate proofs
-          - idris:      Idris modules, packages, and Bird-style literate sources
-          - isabelle:   Isabelle theories with nested cartouches
-          - sml:        Standard ML and HOL4 sources
-          - fstar:      F* modules and interfaces
-          - whyml:      Why3 theories and WhyML programs
-          - dafny:      Dafny programs and specifications
-          - boogie:     Boogie verification programs
-          - viper:      Viper verification programs
-          - tla:        TLA+ specifications with embedded PlusCal algorithms
-          - quint:      Quint specifications
-          - alloy:      Alloy models
-          - smtlib:     SMT-LIB scripts and SyGuS problems
-          - pvs:        PVS theories and embedded proof scripts
-          - acl2:       ACL2 books and Common Lisp sources
-          - metamath:   Metamath databases with delimited comments
-          - mizar:      Mizar articles
-          - twelf:      Twelf signatures and logic programs
-          - tptp:       TPTP problems and axioms
-          - nusmv:      NuSMV and nuXmv models
-          - promela:    Promela models for SPIN
-          - ada:        Ada programs, SPARK contracts, and GPR projects
+          - rust:          Rust source files
+          - ocaml:         OCaml implementation and interface files
+          - c:             C source and header files
+          - cpp:           C++ source and header files
+          - go:            Go source files
+          - java:          Java source files, including Unicode escape translation
+          - javascript:    JavaScript modules and scripts, including JSX
+          - typescript:    TypeScript modules and scripts, including TSX
+          - python:        Python source and stub files
+          - shell:         POSIX sh, Bash, and zsh scripts
+          - html:          HTML documents, including nested script and style elements
+          - css:           CSS stylesheets
+          - jsonc:         JSON with comments, including JSON5
+          - sql:           SQL for every supported database dialect
+          - kotlin:        Kotlin source and script files
+          - toml:          TOML documents, including the lock files written in it
+          - lua:           Lua chunks and LuaRocks rockspecs
+          - yaml:          YAML documents, including the tool configurations written in it
+          - php:           PHP scripts and templates; the inline HTML around the tags is content
+          - ruby:          Ruby scripts, gem manifests, and the project files named after their tool
+          - zig:           Zig source files and Zig Object Notation data
+          - r:             R scripts and the `.Rprofile` an R session sources at start-up
+          - dart:          Dart source files, whose block comments nest
+          - swift:         Swift source files, whose block comments nest and whose `#/../#` is a regex
+          - csharp:        C# source and script files, whose `#` lines are preprocessor directives
+          - scala:         Scala source and script files, whose block comments nest and whose XML literals are opaque
+          - vue:           Vue single-file components, whose templates are HTML with `{{ ... }}` code
+          - svelte:        Svelte components, whose templates are HTML with `{ ... }` code
+          - markdown:      Markdown documents, whose fenced code blocks are scanned as their named languages
+          - perl:          Perl scripts and modules, whose quote words and regexes hide a `#`
+          - haskell:       Haskell source, boot modules and signatures with protected GHC pragmas
+          - lean:          Lean proofs, programs, and Lake build definitions
+          - rocq:          Rocq and Coq vernacular files
+          - agda:          Agda modules, pragmas, and literate proofs
+          - idris:         Idris modules, packages, and Bird-style literate sources
+          - isabelle:      Isabelle theories with nested cartouches
+          - sml:           Standard ML and HOL4 sources
+          - fstar:         F* modules and interfaces
+          - whyml:         Why3 theories and WhyML programs
+          - dafny:         Dafny programs and specifications
+          - boogie:        Boogie verification programs
+          - viper:         Viper verification programs
+          - tla:           TLA+ specifications with embedded PlusCal algorithms
+          - quint:         Quint specifications
+          - alloy:         Alloy models
+          - smtlib:        SMT-LIB scripts and SyGuS problems
+          - pvs:           PVS theories and embedded proof scripts
+          - acl2:          ACL2 books and Common Lisp sources
+          - metamath:      Metamath databases with delimited comments
+          - mizar:         Mizar articles
+          - twelf:         Twelf signatures and logic programs
+          - tptp:          TPTP problems and axioms
+          - nusmv:         NuSMV and nuXmv models
+          - promela:       Promela models for SPIN
+          - ada:           Ada programs, SPARK contracts, and GPR projects
+          - systemverilog: SystemVerilog and Verilog hardware descriptions
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -2806,61 +2816,62 @@ Policy:
           Force this language instead of detecting it from path and contents
 
           Possible values:
-          - rust:       Rust source files
-          - ocaml:      OCaml implementation and interface files
-          - c:          C source and header files
-          - cpp:        C++ source and header files
-          - go:         Go source files
-          - java:       Java source files, including Unicode escape translation
-          - javascript: JavaScript modules and scripts, including JSX
-          - typescript: TypeScript modules and scripts, including TSX
-          - python:     Python source and stub files
-          - shell:      POSIX sh, Bash, and zsh scripts
-          - html:       HTML documents, including nested script and style elements
-          - css:        CSS stylesheets
-          - jsonc:      JSON with comments, including JSON5
-          - sql:        SQL for every supported database dialect
-          - kotlin:     Kotlin source and script files
-          - toml:       TOML documents, including the lock files written in it
-          - lua:        Lua chunks and LuaRocks rockspecs
-          - yaml:       YAML documents, including the tool configurations written in it
-          - php:        PHP scripts and templates; the inline HTML around the tags is content
-          - ruby:       Ruby scripts, gem manifests, and the project files named after their tool
-          - zig:        Zig source files and Zig Object Notation data
-          - r:          R scripts and the `.Rprofile` an R session sources at start-up
-          - dart:       Dart source files, whose block comments nest
-          - swift:      Swift source files, whose block comments nest and whose `#/../#` is a regex
-          - csharp:     C# source and script files, whose `#` lines are preprocessor directives
-          - scala:      Scala source and script files, whose block comments nest and whose XML literals are opaque
-          - vue:        Vue single-file components, whose templates are HTML with `{{ ... }}` code
-          - svelte:     Svelte components, whose templates are HTML with `{ ... }` code
-          - markdown:   Markdown documents, whose fenced code blocks are scanned as their named languages
-          - perl:       Perl scripts and modules, whose quote words and regexes hide a `#`
-          - haskell:    Haskell source, boot modules and signatures with protected GHC pragmas
-          - lean:       Lean proofs, programs, and Lake build definitions
-          - rocq:       Rocq and Coq vernacular files
-          - agda:       Agda modules, pragmas, and literate proofs
-          - idris:      Idris modules, packages, and Bird-style literate sources
-          - isabelle:   Isabelle theories with nested cartouches
-          - sml:        Standard ML and HOL4 sources
-          - fstar:      F* modules and interfaces
-          - whyml:      Why3 theories and WhyML programs
-          - dafny:      Dafny programs and specifications
-          - boogie:     Boogie verification programs
-          - viper:      Viper verification programs
-          - tla:        TLA+ specifications with embedded PlusCal algorithms
-          - quint:      Quint specifications
-          - alloy:      Alloy models
-          - smtlib:     SMT-LIB scripts and SyGuS problems
-          - pvs:        PVS theories and embedded proof scripts
-          - acl2:       ACL2 books and Common Lisp sources
-          - metamath:   Metamath databases with delimited comments
-          - mizar:      Mizar articles
-          - twelf:      Twelf signatures and logic programs
-          - tptp:       TPTP problems and axioms
-          - nusmv:      NuSMV and nuXmv models
-          - promela:    Promela models for SPIN
-          - ada:        Ada programs, SPARK contracts, and GPR projects
+          - rust:          Rust source files
+          - ocaml:         OCaml implementation and interface files
+          - c:             C source and header files
+          - cpp:           C++ source and header files
+          - go:            Go source files
+          - java:          Java source files, including Unicode escape translation
+          - javascript:    JavaScript modules and scripts, including JSX
+          - typescript:    TypeScript modules and scripts, including TSX
+          - python:        Python source and stub files
+          - shell:         POSIX sh, Bash, and zsh scripts
+          - html:          HTML documents, including nested script and style elements
+          - css:           CSS stylesheets
+          - jsonc:         JSON with comments, including JSON5
+          - sql:           SQL for every supported database dialect
+          - kotlin:        Kotlin source and script files
+          - toml:          TOML documents, including the lock files written in it
+          - lua:           Lua chunks and LuaRocks rockspecs
+          - yaml:          YAML documents, including the tool configurations written in it
+          - php:           PHP scripts and templates; the inline HTML around the tags is content
+          - ruby:          Ruby scripts, gem manifests, and the project files named after their tool
+          - zig:           Zig source files and Zig Object Notation data
+          - r:             R scripts and the `.Rprofile` an R session sources at start-up
+          - dart:          Dart source files, whose block comments nest
+          - swift:         Swift source files, whose block comments nest and whose `#/../#` is a regex
+          - csharp:        C# source and script files, whose `#` lines are preprocessor directives
+          - scala:         Scala source and script files, whose block comments nest and whose XML literals are opaque
+          - vue:           Vue single-file components, whose templates are HTML with `{{ ... }}` code
+          - svelte:        Svelte components, whose templates are HTML with `{ ... }` code
+          - markdown:      Markdown documents, whose fenced code blocks are scanned as their named languages
+          - perl:          Perl scripts and modules, whose quote words and regexes hide a `#`
+          - haskell:       Haskell source, boot modules and signatures with protected GHC pragmas
+          - lean:          Lean proofs, programs, and Lake build definitions
+          - rocq:          Rocq and Coq vernacular files
+          - agda:          Agda modules, pragmas, and literate proofs
+          - idris:         Idris modules, packages, and Bird-style literate sources
+          - isabelle:      Isabelle theories with nested cartouches
+          - sml:           Standard ML and HOL4 sources
+          - fstar:         F* modules and interfaces
+          - whyml:         Why3 theories and WhyML programs
+          - dafny:         Dafny programs and specifications
+          - boogie:        Boogie verification programs
+          - viper:         Viper verification programs
+          - tla:           TLA+ specifications with embedded PlusCal algorithms
+          - quint:         Quint specifications
+          - alloy:         Alloy models
+          - smtlib:        SMT-LIB scripts and SyGuS problems
+          - pvs:           PVS theories and embedded proof scripts
+          - acl2:          ACL2 books and Common Lisp sources
+          - metamath:      Metamath databases with delimited comments
+          - mizar:         Mizar articles
+          - twelf:         Twelf signatures and logic programs
+          - tptp:          TPTP problems and axioms
+          - nusmv:         NuSMV and nuXmv models
+          - promela:       Promela models for SPIN
+          - ada:           Ada programs, SPARK contracts, and GPR projects
+          - systemverilog: SystemVerilog and Verilog hardware descriptions
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -3072,61 +3083,62 @@ Policy:
           Force this language instead of detecting it from path and contents
 
           Possible values:
-          - rust:       Rust source files
-          - ocaml:      OCaml implementation and interface files
-          - c:          C source and header files
-          - cpp:        C++ source and header files
-          - go:         Go source files
-          - java:       Java source files, including Unicode escape translation
-          - javascript: JavaScript modules and scripts, including JSX
-          - typescript: TypeScript modules and scripts, including TSX
-          - python:     Python source and stub files
-          - shell:      POSIX sh, Bash, and zsh scripts
-          - html:       HTML documents, including nested script and style elements
-          - css:        CSS stylesheets
-          - jsonc:      JSON with comments, including JSON5
-          - sql:        SQL for every supported database dialect
-          - kotlin:     Kotlin source and script files
-          - toml:       TOML documents, including the lock files written in it
-          - lua:        Lua chunks and LuaRocks rockspecs
-          - yaml:       YAML documents, including the tool configurations written in it
-          - php:        PHP scripts and templates; the inline HTML around the tags is content
-          - ruby:       Ruby scripts, gem manifests, and the project files named after their tool
-          - zig:        Zig source files and Zig Object Notation data
-          - r:          R scripts and the `.Rprofile` an R session sources at start-up
-          - dart:       Dart source files, whose block comments nest
-          - swift:      Swift source files, whose block comments nest and whose `#/../#` is a regex
-          - csharp:     C# source and script files, whose `#` lines are preprocessor directives
-          - scala:      Scala source and script files, whose block comments nest and whose XML literals are opaque
-          - vue:        Vue single-file components, whose templates are HTML with `{{ ... }}` code
-          - svelte:     Svelte components, whose templates are HTML with `{ ... }` code
-          - markdown:   Markdown documents, whose fenced code blocks are scanned as their named languages
-          - perl:       Perl scripts and modules, whose quote words and regexes hide a `#`
-          - haskell:    Haskell source, boot modules and signatures with protected GHC pragmas
-          - lean:       Lean proofs, programs, and Lake build definitions
-          - rocq:       Rocq and Coq vernacular files
-          - agda:       Agda modules, pragmas, and literate proofs
-          - idris:      Idris modules, packages, and Bird-style literate sources
-          - isabelle:   Isabelle theories with nested cartouches
-          - sml:        Standard ML and HOL4 sources
-          - fstar:      F* modules and interfaces
-          - whyml:      Why3 theories and WhyML programs
-          - dafny:      Dafny programs and specifications
-          - boogie:     Boogie verification programs
-          - viper:      Viper verification programs
-          - tla:        TLA+ specifications with embedded PlusCal algorithms
-          - quint:      Quint specifications
-          - alloy:      Alloy models
-          - smtlib:     SMT-LIB scripts and SyGuS problems
-          - pvs:        PVS theories and embedded proof scripts
-          - acl2:       ACL2 books and Common Lisp sources
-          - metamath:   Metamath databases with delimited comments
-          - mizar:      Mizar articles
-          - twelf:      Twelf signatures and logic programs
-          - tptp:       TPTP problems and axioms
-          - nusmv:      NuSMV and nuXmv models
-          - promela:    Promela models for SPIN
-          - ada:        Ada programs, SPARK contracts, and GPR projects
+          - rust:          Rust source files
+          - ocaml:         OCaml implementation and interface files
+          - c:             C source and header files
+          - cpp:           C++ source and header files
+          - go:            Go source files
+          - java:          Java source files, including Unicode escape translation
+          - javascript:    JavaScript modules and scripts, including JSX
+          - typescript:    TypeScript modules and scripts, including TSX
+          - python:        Python source and stub files
+          - shell:         POSIX sh, Bash, and zsh scripts
+          - html:          HTML documents, including nested script and style elements
+          - css:           CSS stylesheets
+          - jsonc:         JSON with comments, including JSON5
+          - sql:           SQL for every supported database dialect
+          - kotlin:        Kotlin source and script files
+          - toml:          TOML documents, including the lock files written in it
+          - lua:           Lua chunks and LuaRocks rockspecs
+          - yaml:          YAML documents, including the tool configurations written in it
+          - php:           PHP scripts and templates; the inline HTML around the tags is content
+          - ruby:          Ruby scripts, gem manifests, and the project files named after their tool
+          - zig:           Zig source files and Zig Object Notation data
+          - r:             R scripts and the `.Rprofile` an R session sources at start-up
+          - dart:          Dart source files, whose block comments nest
+          - swift:         Swift source files, whose block comments nest and whose `#/../#` is a regex
+          - csharp:        C# source and script files, whose `#` lines are preprocessor directives
+          - scala:         Scala source and script files, whose block comments nest and whose XML literals are opaque
+          - vue:           Vue single-file components, whose templates are HTML with `{{ ... }}` code
+          - svelte:        Svelte components, whose templates are HTML with `{ ... }` code
+          - markdown:      Markdown documents, whose fenced code blocks are scanned as their named languages
+          - perl:          Perl scripts and modules, whose quote words and regexes hide a `#`
+          - haskell:       Haskell source, boot modules and signatures with protected GHC pragmas
+          - lean:          Lean proofs, programs, and Lake build definitions
+          - rocq:          Rocq and Coq vernacular files
+          - agda:          Agda modules, pragmas, and literate proofs
+          - idris:         Idris modules, packages, and Bird-style literate sources
+          - isabelle:      Isabelle theories with nested cartouches
+          - sml:           Standard ML and HOL4 sources
+          - fstar:         F* modules and interfaces
+          - whyml:         Why3 theories and WhyML programs
+          - dafny:         Dafny programs and specifications
+          - boogie:        Boogie verification programs
+          - viper:         Viper verification programs
+          - tla:           TLA+ specifications with embedded PlusCal algorithms
+          - quint:         Quint specifications
+          - alloy:         Alloy models
+          - smtlib:        SMT-LIB scripts and SyGuS problems
+          - pvs:           PVS theories and embedded proof scripts
+          - acl2:          ACL2 books and Common Lisp sources
+          - metamath:      Metamath databases with delimited comments
+          - mizar:         Mizar articles
+          - twelf:         Twelf signatures and logic programs
+          - tptp:          TPTP problems and axioms
+          - nusmv:         NuSMV and nuXmv models
+          - promela:       Promela models for SPIN
+          - ada:           Ada programs, SPARK contracts, and GPR projects
+          - systemverilog: SystemVerilog and Verilog hardware descriptions
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -3342,61 +3354,62 @@ Policy:
           Force this language instead of detecting it from path and contents
 
           Possible values:
-          - rust:       Rust source files
-          - ocaml:      OCaml implementation and interface files
-          - c:          C source and header files
-          - cpp:        C++ source and header files
-          - go:         Go source files
-          - java:       Java source files, including Unicode escape translation
-          - javascript: JavaScript modules and scripts, including JSX
-          - typescript: TypeScript modules and scripts, including TSX
-          - python:     Python source and stub files
-          - shell:      POSIX sh, Bash, and zsh scripts
-          - html:       HTML documents, including nested script and style elements
-          - css:        CSS stylesheets
-          - jsonc:      JSON with comments, including JSON5
-          - sql:        SQL for every supported database dialect
-          - kotlin:     Kotlin source and script files
-          - toml:       TOML documents, including the lock files written in it
-          - lua:        Lua chunks and LuaRocks rockspecs
-          - yaml:       YAML documents, including the tool configurations written in it
-          - php:        PHP scripts and templates; the inline HTML around the tags is content
-          - ruby:       Ruby scripts, gem manifests, and the project files named after their tool
-          - zig:        Zig source files and Zig Object Notation data
-          - r:          R scripts and the `.Rprofile` an R session sources at start-up
-          - dart:       Dart source files, whose block comments nest
-          - swift:      Swift source files, whose block comments nest and whose `#/../#` is a regex
-          - csharp:     C# source and script files, whose `#` lines are preprocessor directives
-          - scala:      Scala source and script files, whose block comments nest and whose XML literals are opaque
-          - vue:        Vue single-file components, whose templates are HTML with `{{ ... }}` code
-          - svelte:     Svelte components, whose templates are HTML with `{ ... }` code
-          - markdown:   Markdown documents, whose fenced code blocks are scanned as their named languages
-          - perl:       Perl scripts and modules, whose quote words and regexes hide a `#`
-          - haskell:    Haskell source, boot modules and signatures with protected GHC pragmas
-          - lean:       Lean proofs, programs, and Lake build definitions
-          - rocq:       Rocq and Coq vernacular files
-          - agda:       Agda modules, pragmas, and literate proofs
-          - idris:      Idris modules, packages, and Bird-style literate sources
-          - isabelle:   Isabelle theories with nested cartouches
-          - sml:        Standard ML and HOL4 sources
-          - fstar:      F* modules and interfaces
-          - whyml:      Why3 theories and WhyML programs
-          - dafny:      Dafny programs and specifications
-          - boogie:     Boogie verification programs
-          - viper:      Viper verification programs
-          - tla:        TLA+ specifications with embedded PlusCal algorithms
-          - quint:      Quint specifications
-          - alloy:      Alloy models
-          - smtlib:     SMT-LIB scripts and SyGuS problems
-          - pvs:        PVS theories and embedded proof scripts
-          - acl2:       ACL2 books and Common Lisp sources
-          - metamath:   Metamath databases with delimited comments
-          - mizar:      Mizar articles
-          - twelf:      Twelf signatures and logic programs
-          - tptp:       TPTP problems and axioms
-          - nusmv:      NuSMV and nuXmv models
-          - promela:    Promela models for SPIN
-          - ada:        Ada programs, SPARK contracts, and GPR projects
+          - rust:          Rust source files
+          - ocaml:         OCaml implementation and interface files
+          - c:             C source and header files
+          - cpp:           C++ source and header files
+          - go:            Go source files
+          - java:          Java source files, including Unicode escape translation
+          - javascript:    JavaScript modules and scripts, including JSX
+          - typescript:    TypeScript modules and scripts, including TSX
+          - python:        Python source and stub files
+          - shell:         POSIX sh, Bash, and zsh scripts
+          - html:          HTML documents, including nested script and style elements
+          - css:           CSS stylesheets
+          - jsonc:         JSON with comments, including JSON5
+          - sql:           SQL for every supported database dialect
+          - kotlin:        Kotlin source and script files
+          - toml:          TOML documents, including the lock files written in it
+          - lua:           Lua chunks and LuaRocks rockspecs
+          - yaml:          YAML documents, including the tool configurations written in it
+          - php:           PHP scripts and templates; the inline HTML around the tags is content
+          - ruby:          Ruby scripts, gem manifests, and the project files named after their tool
+          - zig:           Zig source files and Zig Object Notation data
+          - r:             R scripts and the `.Rprofile` an R session sources at start-up
+          - dart:          Dart source files, whose block comments nest
+          - swift:         Swift source files, whose block comments nest and whose `#/../#` is a regex
+          - csharp:        C# source and script files, whose `#` lines are preprocessor directives
+          - scala:         Scala source and script files, whose block comments nest and whose XML literals are opaque
+          - vue:           Vue single-file components, whose templates are HTML with `{{ ... }}` code
+          - svelte:        Svelte components, whose templates are HTML with `{ ... }` code
+          - markdown:      Markdown documents, whose fenced code blocks are scanned as their named languages
+          - perl:          Perl scripts and modules, whose quote words and regexes hide a `#`
+          - haskell:       Haskell source, boot modules and signatures with protected GHC pragmas
+          - lean:          Lean proofs, programs, and Lake build definitions
+          - rocq:          Rocq and Coq vernacular files
+          - agda:          Agda modules, pragmas, and literate proofs
+          - idris:         Idris modules, packages, and Bird-style literate sources
+          - isabelle:      Isabelle theories with nested cartouches
+          - sml:           Standard ML and HOL4 sources
+          - fstar:         F* modules and interfaces
+          - whyml:         Why3 theories and WhyML programs
+          - dafny:         Dafny programs and specifications
+          - boogie:        Boogie verification programs
+          - viper:         Viper verification programs
+          - tla:           TLA+ specifications with embedded PlusCal algorithms
+          - quint:         Quint specifications
+          - alloy:         Alloy models
+          - smtlib:        SMT-LIB scripts and SyGuS problems
+          - pvs:           PVS theories and embedded proof scripts
+          - acl2:          ACL2 books and Common Lisp sources
+          - metamath:      Metamath databases with delimited comments
+          - mizar:         Mizar articles
+          - twelf:         Twelf signatures and logic programs
+          - tptp:          TPTP problems and axioms
+          - nusmv:         NuSMV and nuXmv models
+          - promela:       Promela models for SPIN
+          - ada:           Ada programs, SPARK contracts, and GPR projects
+          - systemverilog: SystemVerilog and Verilog hardware descriptions
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -3603,61 +3616,62 @@ Policy:
           Force this language instead of detecting it from path and contents
 
           Possible values:
-          - rust:       Rust source files
-          - ocaml:      OCaml implementation and interface files
-          - c:          C source and header files
-          - cpp:        C++ source and header files
-          - go:         Go source files
-          - java:       Java source files, including Unicode escape translation
-          - javascript: JavaScript modules and scripts, including JSX
-          - typescript: TypeScript modules and scripts, including TSX
-          - python:     Python source and stub files
-          - shell:      POSIX sh, Bash, and zsh scripts
-          - html:       HTML documents, including nested script and style elements
-          - css:        CSS stylesheets
-          - jsonc:      JSON with comments, including JSON5
-          - sql:        SQL for every supported database dialect
-          - kotlin:     Kotlin source and script files
-          - toml:       TOML documents, including the lock files written in it
-          - lua:        Lua chunks and LuaRocks rockspecs
-          - yaml:       YAML documents, including the tool configurations written in it
-          - php:        PHP scripts and templates; the inline HTML around the tags is content
-          - ruby:       Ruby scripts, gem manifests, and the project files named after their tool
-          - zig:        Zig source files and Zig Object Notation data
-          - r:          R scripts and the `.Rprofile` an R session sources at start-up
-          - dart:       Dart source files, whose block comments nest
-          - swift:      Swift source files, whose block comments nest and whose `#/../#` is a regex
-          - csharp:     C# source and script files, whose `#` lines are preprocessor directives
-          - scala:      Scala source and script files, whose block comments nest and whose XML literals are opaque
-          - vue:        Vue single-file components, whose templates are HTML with `{{ ... }}` code
-          - svelte:     Svelte components, whose templates are HTML with `{ ... }` code
-          - markdown:   Markdown documents, whose fenced code blocks are scanned as their named languages
-          - perl:       Perl scripts and modules, whose quote words and regexes hide a `#`
-          - haskell:    Haskell source, boot modules and signatures with protected GHC pragmas
-          - lean:       Lean proofs, programs, and Lake build definitions
-          - rocq:       Rocq and Coq vernacular files
-          - agda:       Agda modules, pragmas, and literate proofs
-          - idris:      Idris modules, packages, and Bird-style literate sources
-          - isabelle:   Isabelle theories with nested cartouches
-          - sml:        Standard ML and HOL4 sources
-          - fstar:      F* modules and interfaces
-          - whyml:      Why3 theories and WhyML programs
-          - dafny:      Dafny programs and specifications
-          - boogie:     Boogie verification programs
-          - viper:      Viper verification programs
-          - tla:        TLA+ specifications with embedded PlusCal algorithms
-          - quint:      Quint specifications
-          - alloy:      Alloy models
-          - smtlib:     SMT-LIB scripts and SyGuS problems
-          - pvs:        PVS theories and embedded proof scripts
-          - acl2:       ACL2 books and Common Lisp sources
-          - metamath:   Metamath databases with delimited comments
-          - mizar:      Mizar articles
-          - twelf:      Twelf signatures and logic programs
-          - tptp:       TPTP problems and axioms
-          - nusmv:      NuSMV and nuXmv models
-          - promela:    Promela models for SPIN
-          - ada:        Ada programs, SPARK contracts, and GPR projects
+          - rust:          Rust source files
+          - ocaml:         OCaml implementation and interface files
+          - c:             C source and header files
+          - cpp:           C++ source and header files
+          - go:            Go source files
+          - java:          Java source files, including Unicode escape translation
+          - javascript:    JavaScript modules and scripts, including JSX
+          - typescript:    TypeScript modules and scripts, including TSX
+          - python:        Python source and stub files
+          - shell:         POSIX sh, Bash, and zsh scripts
+          - html:          HTML documents, including nested script and style elements
+          - css:           CSS stylesheets
+          - jsonc:         JSON with comments, including JSON5
+          - sql:           SQL for every supported database dialect
+          - kotlin:        Kotlin source and script files
+          - toml:          TOML documents, including the lock files written in it
+          - lua:           Lua chunks and LuaRocks rockspecs
+          - yaml:          YAML documents, including the tool configurations written in it
+          - php:           PHP scripts and templates; the inline HTML around the tags is content
+          - ruby:          Ruby scripts, gem manifests, and the project files named after their tool
+          - zig:           Zig source files and Zig Object Notation data
+          - r:             R scripts and the `.Rprofile` an R session sources at start-up
+          - dart:          Dart source files, whose block comments nest
+          - swift:         Swift source files, whose block comments nest and whose `#/../#` is a regex
+          - csharp:        C# source and script files, whose `#` lines are preprocessor directives
+          - scala:         Scala source and script files, whose block comments nest and whose XML literals are opaque
+          - vue:           Vue single-file components, whose templates are HTML with `{{ ... }}` code
+          - svelte:        Svelte components, whose templates are HTML with `{ ... }` code
+          - markdown:      Markdown documents, whose fenced code blocks are scanned as their named languages
+          - perl:          Perl scripts and modules, whose quote words and regexes hide a `#`
+          - haskell:       Haskell source, boot modules and signatures with protected GHC pragmas
+          - lean:          Lean proofs, programs, and Lake build definitions
+          - rocq:          Rocq and Coq vernacular files
+          - agda:          Agda modules, pragmas, and literate proofs
+          - idris:         Idris modules, packages, and Bird-style literate sources
+          - isabelle:      Isabelle theories with nested cartouches
+          - sml:           Standard ML and HOL4 sources
+          - fstar:         F* modules and interfaces
+          - whyml:         Why3 theories and WhyML programs
+          - dafny:         Dafny programs and specifications
+          - boogie:        Boogie verification programs
+          - viper:         Viper verification programs
+          - tla:           TLA+ specifications with embedded PlusCal algorithms
+          - quint:         Quint specifications
+          - alloy:         Alloy models
+          - smtlib:        SMT-LIB scripts and SyGuS problems
+          - pvs:           PVS theories and embedded proof scripts
+          - acl2:          ACL2 books and Common Lisp sources
+          - metamath:      Metamath databases with delimited comments
+          - mizar:         Mizar articles
+          - twelf:         Twelf signatures and logic programs
+          - tptp:          TPTP problems and axioms
+          - nusmv:         NuSMV and nuXmv models
+          - promela:       Promela models for SPIN
+          - ada:           Ada programs, SPARK contracts, and GPR projects
+          - systemverilog: SystemVerilog and Verilog hardware descriptions
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -3860,61 +3874,62 @@ Policy:
           Force this language instead of detecting it from path and contents
 
           Possible values:
-          - rust:       Rust source files
-          - ocaml:      OCaml implementation and interface files
-          - c:          C source and header files
-          - cpp:        C++ source and header files
-          - go:         Go source files
-          - java:       Java source files, including Unicode escape translation
-          - javascript: JavaScript modules and scripts, including JSX
-          - typescript: TypeScript modules and scripts, including TSX
-          - python:     Python source and stub files
-          - shell:      POSIX sh, Bash, and zsh scripts
-          - html:       HTML documents, including nested script and style elements
-          - css:        CSS stylesheets
-          - jsonc:      JSON with comments, including JSON5
-          - sql:        SQL for every supported database dialect
-          - kotlin:     Kotlin source and script files
-          - toml:       TOML documents, including the lock files written in it
-          - lua:        Lua chunks and LuaRocks rockspecs
-          - yaml:       YAML documents, including the tool configurations written in it
-          - php:        PHP scripts and templates; the inline HTML around the tags is content
-          - ruby:       Ruby scripts, gem manifests, and the project files named after their tool
-          - zig:        Zig source files and Zig Object Notation data
-          - r:          R scripts and the `.Rprofile` an R session sources at start-up
-          - dart:       Dart source files, whose block comments nest
-          - swift:      Swift source files, whose block comments nest and whose `#/../#` is a regex
-          - csharp:     C# source and script files, whose `#` lines are preprocessor directives
-          - scala:      Scala source and script files, whose block comments nest and whose XML literals are opaque
-          - vue:        Vue single-file components, whose templates are HTML with `{{ ... }}` code
-          - svelte:     Svelte components, whose templates are HTML with `{ ... }` code
-          - markdown:   Markdown documents, whose fenced code blocks are scanned as their named languages
-          - perl:       Perl scripts and modules, whose quote words and regexes hide a `#`
-          - haskell:    Haskell source, boot modules and signatures with protected GHC pragmas
-          - lean:       Lean proofs, programs, and Lake build definitions
-          - rocq:       Rocq and Coq vernacular files
-          - agda:       Agda modules, pragmas, and literate proofs
-          - idris:      Idris modules, packages, and Bird-style literate sources
-          - isabelle:   Isabelle theories with nested cartouches
-          - sml:        Standard ML and HOL4 sources
-          - fstar:      F* modules and interfaces
-          - whyml:      Why3 theories and WhyML programs
-          - dafny:      Dafny programs and specifications
-          - boogie:     Boogie verification programs
-          - viper:      Viper verification programs
-          - tla:        TLA+ specifications with embedded PlusCal algorithms
-          - quint:      Quint specifications
-          - alloy:      Alloy models
-          - smtlib:     SMT-LIB scripts and SyGuS problems
-          - pvs:        PVS theories and embedded proof scripts
-          - acl2:       ACL2 books and Common Lisp sources
-          - metamath:   Metamath databases with delimited comments
-          - mizar:      Mizar articles
-          - twelf:      Twelf signatures and logic programs
-          - tptp:       TPTP problems and axioms
-          - nusmv:      NuSMV and nuXmv models
-          - promela:    Promela models for SPIN
-          - ada:        Ada programs, SPARK contracts, and GPR projects
+          - rust:          Rust source files
+          - ocaml:         OCaml implementation and interface files
+          - c:             C source and header files
+          - cpp:           C++ source and header files
+          - go:            Go source files
+          - java:          Java source files, including Unicode escape translation
+          - javascript:    JavaScript modules and scripts, including JSX
+          - typescript:    TypeScript modules and scripts, including TSX
+          - python:        Python source and stub files
+          - shell:         POSIX sh, Bash, and zsh scripts
+          - html:          HTML documents, including nested script and style elements
+          - css:           CSS stylesheets
+          - jsonc:         JSON with comments, including JSON5
+          - sql:           SQL for every supported database dialect
+          - kotlin:        Kotlin source and script files
+          - toml:          TOML documents, including the lock files written in it
+          - lua:           Lua chunks and LuaRocks rockspecs
+          - yaml:          YAML documents, including the tool configurations written in it
+          - php:           PHP scripts and templates; the inline HTML around the tags is content
+          - ruby:          Ruby scripts, gem manifests, and the project files named after their tool
+          - zig:           Zig source files and Zig Object Notation data
+          - r:             R scripts and the `.Rprofile` an R session sources at start-up
+          - dart:          Dart source files, whose block comments nest
+          - swift:         Swift source files, whose block comments nest and whose `#/../#` is a regex
+          - csharp:        C# source and script files, whose `#` lines are preprocessor directives
+          - scala:         Scala source and script files, whose block comments nest and whose XML literals are opaque
+          - vue:           Vue single-file components, whose templates are HTML with `{{ ... }}` code
+          - svelte:        Svelte components, whose templates are HTML with `{ ... }` code
+          - markdown:      Markdown documents, whose fenced code blocks are scanned as their named languages
+          - perl:          Perl scripts and modules, whose quote words and regexes hide a `#`
+          - haskell:       Haskell source, boot modules and signatures with protected GHC pragmas
+          - lean:          Lean proofs, programs, and Lake build definitions
+          - rocq:          Rocq and Coq vernacular files
+          - agda:          Agda modules, pragmas, and literate proofs
+          - idris:         Idris modules, packages, and Bird-style literate sources
+          - isabelle:      Isabelle theories with nested cartouches
+          - sml:           Standard ML and HOL4 sources
+          - fstar:         F* modules and interfaces
+          - whyml:         Why3 theories and WhyML programs
+          - dafny:         Dafny programs and specifications
+          - boogie:        Boogie verification programs
+          - viper:         Viper verification programs
+          - tla:           TLA+ specifications with embedded PlusCal algorithms
+          - quint:         Quint specifications
+          - alloy:         Alloy models
+          - smtlib:        SMT-LIB scripts and SyGuS problems
+          - pvs:           PVS theories and embedded proof scripts
+          - acl2:          ACL2 books and Common Lisp sources
+          - metamath:      Metamath databases with delimited comments
+          - mizar:         Mizar articles
+          - twelf:         Twelf signatures and logic programs
+          - tptp:          TPTP problems and axioms
+          - nusmv:         NuSMV and nuXmv models
+          - promela:       Promela models for SPIN
+          - ada:           Ada programs, SPARK contracts, and GPR projects
+          - systemverilog: SystemVerilog and Verilog hardware descriptions
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -4121,61 +4136,62 @@ Policy:
           Force this language instead of detecting it from path and contents
 
           Possible values:
-          - rust:       Rust source files
-          - ocaml:      OCaml implementation and interface files
-          - c:          C source and header files
-          - cpp:        C++ source and header files
-          - go:         Go source files
-          - java:       Java source files, including Unicode escape translation
-          - javascript: JavaScript modules and scripts, including JSX
-          - typescript: TypeScript modules and scripts, including TSX
-          - python:     Python source and stub files
-          - shell:      POSIX sh, Bash, and zsh scripts
-          - html:       HTML documents, including nested script and style elements
-          - css:        CSS stylesheets
-          - jsonc:      JSON with comments, including JSON5
-          - sql:        SQL for every supported database dialect
-          - kotlin:     Kotlin source and script files
-          - toml:       TOML documents, including the lock files written in it
-          - lua:        Lua chunks and LuaRocks rockspecs
-          - yaml:       YAML documents, including the tool configurations written in it
-          - php:        PHP scripts and templates; the inline HTML around the tags is content
-          - ruby:       Ruby scripts, gem manifests, and the project files named after their tool
-          - zig:        Zig source files and Zig Object Notation data
-          - r:          R scripts and the `.Rprofile` an R session sources at start-up
-          - dart:       Dart source files, whose block comments nest
-          - swift:      Swift source files, whose block comments nest and whose `#/../#` is a regex
-          - csharp:     C# source and script files, whose `#` lines are preprocessor directives
-          - scala:      Scala source and script files, whose block comments nest and whose XML literals are opaque
-          - vue:        Vue single-file components, whose templates are HTML with `{{ ... }}` code
-          - svelte:     Svelte components, whose templates are HTML with `{ ... }` code
-          - markdown:   Markdown documents, whose fenced code blocks are scanned as their named languages
-          - perl:       Perl scripts and modules, whose quote words and regexes hide a `#`
-          - haskell:    Haskell source, boot modules and signatures with protected GHC pragmas
-          - lean:       Lean proofs, programs, and Lake build definitions
-          - rocq:       Rocq and Coq vernacular files
-          - agda:       Agda modules, pragmas, and literate proofs
-          - idris:      Idris modules, packages, and Bird-style literate sources
-          - isabelle:   Isabelle theories with nested cartouches
-          - sml:        Standard ML and HOL4 sources
-          - fstar:      F* modules and interfaces
-          - whyml:      Why3 theories and WhyML programs
-          - dafny:      Dafny programs and specifications
-          - boogie:     Boogie verification programs
-          - viper:      Viper verification programs
-          - tla:        TLA+ specifications with embedded PlusCal algorithms
-          - quint:      Quint specifications
-          - alloy:      Alloy models
-          - smtlib:     SMT-LIB scripts and SyGuS problems
-          - pvs:        PVS theories and embedded proof scripts
-          - acl2:       ACL2 books and Common Lisp sources
-          - metamath:   Metamath databases with delimited comments
-          - mizar:      Mizar articles
-          - twelf:      Twelf signatures and logic programs
-          - tptp:       TPTP problems and axioms
-          - nusmv:      NuSMV and nuXmv models
-          - promela:    Promela models for SPIN
-          - ada:        Ada programs, SPARK contracts, and GPR projects
+          - rust:          Rust source files
+          - ocaml:         OCaml implementation and interface files
+          - c:             C source and header files
+          - cpp:           C++ source and header files
+          - go:            Go source files
+          - java:          Java source files, including Unicode escape translation
+          - javascript:    JavaScript modules and scripts, including JSX
+          - typescript:    TypeScript modules and scripts, including TSX
+          - python:        Python source and stub files
+          - shell:         POSIX sh, Bash, and zsh scripts
+          - html:          HTML documents, including nested script and style elements
+          - css:           CSS stylesheets
+          - jsonc:         JSON with comments, including JSON5
+          - sql:           SQL for every supported database dialect
+          - kotlin:        Kotlin source and script files
+          - toml:          TOML documents, including the lock files written in it
+          - lua:           Lua chunks and LuaRocks rockspecs
+          - yaml:          YAML documents, including the tool configurations written in it
+          - php:           PHP scripts and templates; the inline HTML around the tags is content
+          - ruby:          Ruby scripts, gem manifests, and the project files named after their tool
+          - zig:           Zig source files and Zig Object Notation data
+          - r:             R scripts and the `.Rprofile` an R session sources at start-up
+          - dart:          Dart source files, whose block comments nest
+          - swift:         Swift source files, whose block comments nest and whose `#/../#` is a regex
+          - csharp:        C# source and script files, whose `#` lines are preprocessor directives
+          - scala:         Scala source and script files, whose block comments nest and whose XML literals are opaque
+          - vue:           Vue single-file components, whose templates are HTML with `{{ ... }}` code
+          - svelte:        Svelte components, whose templates are HTML with `{ ... }` code
+          - markdown:      Markdown documents, whose fenced code blocks are scanned as their named languages
+          - perl:          Perl scripts and modules, whose quote words and regexes hide a `#`
+          - haskell:       Haskell source, boot modules and signatures with protected GHC pragmas
+          - lean:          Lean proofs, programs, and Lake build definitions
+          - rocq:          Rocq and Coq vernacular files
+          - agda:          Agda modules, pragmas, and literate proofs
+          - idris:         Idris modules, packages, and Bird-style literate sources
+          - isabelle:      Isabelle theories with nested cartouches
+          - sml:           Standard ML and HOL4 sources
+          - fstar:         F* modules and interfaces
+          - whyml:         Why3 theories and WhyML programs
+          - dafny:         Dafny programs and specifications
+          - boogie:        Boogie verification programs
+          - viper:         Viper verification programs
+          - tla:           TLA+ specifications with embedded PlusCal algorithms
+          - quint:         Quint specifications
+          - alloy:         Alloy models
+          - smtlib:        SMT-LIB scripts and SyGuS problems
+          - pvs:           PVS theories and embedded proof scripts
+          - acl2:          ACL2 books and Common Lisp sources
+          - metamath:      Metamath databases with delimited comments
+          - mizar:         Mizar articles
+          - twelf:         Twelf signatures and logic programs
+          - tptp:          TPTP problems and axioms
+          - nusmv:         NuSMV and nuXmv models
+          - promela:       Promela models for SPIN
+          - ada:           Ada programs, SPARK contracts, and GPR projects
+          - systemverilog: SystemVerilog and Verilog hardware descriptions
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -4382,61 +4398,62 @@ Policy:
           Force this language instead of detecting it from path and contents
 
           Possible values:
-          - rust:       Rust source files
-          - ocaml:      OCaml implementation and interface files
-          - c:          C source and header files
-          - cpp:        C++ source and header files
-          - go:         Go source files
-          - java:       Java source files, including Unicode escape translation
-          - javascript: JavaScript modules and scripts, including JSX
-          - typescript: TypeScript modules and scripts, including TSX
-          - python:     Python source and stub files
-          - shell:      POSIX sh, Bash, and zsh scripts
-          - html:       HTML documents, including nested script and style elements
-          - css:        CSS stylesheets
-          - jsonc:      JSON with comments, including JSON5
-          - sql:        SQL for every supported database dialect
-          - kotlin:     Kotlin source and script files
-          - toml:       TOML documents, including the lock files written in it
-          - lua:        Lua chunks and LuaRocks rockspecs
-          - yaml:       YAML documents, including the tool configurations written in it
-          - php:        PHP scripts and templates; the inline HTML around the tags is content
-          - ruby:       Ruby scripts, gem manifests, and the project files named after their tool
-          - zig:        Zig source files and Zig Object Notation data
-          - r:          R scripts and the `.Rprofile` an R session sources at start-up
-          - dart:       Dart source files, whose block comments nest
-          - swift:      Swift source files, whose block comments nest and whose `#/../#` is a regex
-          - csharp:     C# source and script files, whose `#` lines are preprocessor directives
-          - scala:      Scala source and script files, whose block comments nest and whose XML literals are opaque
-          - vue:        Vue single-file components, whose templates are HTML with `{{ ... }}` code
-          - svelte:     Svelte components, whose templates are HTML with `{ ... }` code
-          - markdown:   Markdown documents, whose fenced code blocks are scanned as their named languages
-          - perl:       Perl scripts and modules, whose quote words and regexes hide a `#`
-          - haskell:    Haskell source, boot modules and signatures with protected GHC pragmas
-          - lean:       Lean proofs, programs, and Lake build definitions
-          - rocq:       Rocq and Coq vernacular files
-          - agda:       Agda modules, pragmas, and literate proofs
-          - idris:      Idris modules, packages, and Bird-style literate sources
-          - isabelle:   Isabelle theories with nested cartouches
-          - sml:        Standard ML and HOL4 sources
-          - fstar:      F* modules and interfaces
-          - whyml:      Why3 theories and WhyML programs
-          - dafny:      Dafny programs and specifications
-          - boogie:     Boogie verification programs
-          - viper:      Viper verification programs
-          - tla:        TLA+ specifications with embedded PlusCal algorithms
-          - quint:      Quint specifications
-          - alloy:      Alloy models
-          - smtlib:     SMT-LIB scripts and SyGuS problems
-          - pvs:        PVS theories and embedded proof scripts
-          - acl2:       ACL2 books and Common Lisp sources
-          - metamath:   Metamath databases with delimited comments
-          - mizar:      Mizar articles
-          - twelf:      Twelf signatures and logic programs
-          - tptp:       TPTP problems and axioms
-          - nusmv:      NuSMV and nuXmv models
-          - promela:    Promela models for SPIN
-          - ada:        Ada programs, SPARK contracts, and GPR projects
+          - rust:          Rust source files
+          - ocaml:         OCaml implementation and interface files
+          - c:             C source and header files
+          - cpp:           C++ source and header files
+          - go:            Go source files
+          - java:          Java source files, including Unicode escape translation
+          - javascript:    JavaScript modules and scripts, including JSX
+          - typescript:    TypeScript modules and scripts, including TSX
+          - python:        Python source and stub files
+          - shell:         POSIX sh, Bash, and zsh scripts
+          - html:          HTML documents, including nested script and style elements
+          - css:           CSS stylesheets
+          - jsonc:         JSON with comments, including JSON5
+          - sql:           SQL for every supported database dialect
+          - kotlin:        Kotlin source and script files
+          - toml:          TOML documents, including the lock files written in it
+          - lua:           Lua chunks and LuaRocks rockspecs
+          - yaml:          YAML documents, including the tool configurations written in it
+          - php:           PHP scripts and templates; the inline HTML around the tags is content
+          - ruby:          Ruby scripts, gem manifests, and the project files named after their tool
+          - zig:           Zig source files and Zig Object Notation data
+          - r:             R scripts and the `.Rprofile` an R session sources at start-up
+          - dart:          Dart source files, whose block comments nest
+          - swift:         Swift source files, whose block comments nest and whose `#/../#` is a regex
+          - csharp:        C# source and script files, whose `#` lines are preprocessor directives
+          - scala:         Scala source and script files, whose block comments nest and whose XML literals are opaque
+          - vue:           Vue single-file components, whose templates are HTML with `{{ ... }}` code
+          - svelte:        Svelte components, whose templates are HTML with `{ ... }` code
+          - markdown:      Markdown documents, whose fenced code blocks are scanned as their named languages
+          - perl:          Perl scripts and modules, whose quote words and regexes hide a `#`
+          - haskell:       Haskell source, boot modules and signatures with protected GHC pragmas
+          - lean:          Lean proofs, programs, and Lake build definitions
+          - rocq:          Rocq and Coq vernacular files
+          - agda:          Agda modules, pragmas, and literate proofs
+          - idris:         Idris modules, packages, and Bird-style literate sources
+          - isabelle:      Isabelle theories with nested cartouches
+          - sml:           Standard ML and HOL4 sources
+          - fstar:         F* modules and interfaces
+          - whyml:         Why3 theories and WhyML programs
+          - dafny:         Dafny programs and specifications
+          - boogie:        Boogie verification programs
+          - viper:         Viper verification programs
+          - tla:           TLA+ specifications with embedded PlusCal algorithms
+          - quint:         Quint specifications
+          - alloy:         Alloy models
+          - smtlib:        SMT-LIB scripts and SyGuS problems
+          - pvs:           PVS theories and embedded proof scripts
+          - acl2:          ACL2 books and Common Lisp sources
+          - metamath:      Metamath databases with delimited comments
+          - mizar:         Mizar articles
+          - twelf:         Twelf signatures and logic programs
+          - tptp:          TPTP problems and axioms
+          - nusmv:         NuSMV and nuXmv models
+          - promela:       Promela models for SPIN
+          - ada:           Ada programs, SPARK contracts, and GPR projects
+          - systemverilog: SystemVerilog and Verilog hardware descriptions
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -4643,61 +4660,62 @@ Policy:
           Force this language instead of detecting it from path and contents
 
           Possible values:
-          - rust:       Rust source files
-          - ocaml:      OCaml implementation and interface files
-          - c:          C source and header files
-          - cpp:        C++ source and header files
-          - go:         Go source files
-          - java:       Java source files, including Unicode escape translation
-          - javascript: JavaScript modules and scripts, including JSX
-          - typescript: TypeScript modules and scripts, including TSX
-          - python:     Python source and stub files
-          - shell:      POSIX sh, Bash, and zsh scripts
-          - html:       HTML documents, including nested script and style elements
-          - css:        CSS stylesheets
-          - jsonc:      JSON with comments, including JSON5
-          - sql:        SQL for every supported database dialect
-          - kotlin:     Kotlin source and script files
-          - toml:       TOML documents, including the lock files written in it
-          - lua:        Lua chunks and LuaRocks rockspecs
-          - yaml:       YAML documents, including the tool configurations written in it
-          - php:        PHP scripts and templates; the inline HTML around the tags is content
-          - ruby:       Ruby scripts, gem manifests, and the project files named after their tool
-          - zig:        Zig source files and Zig Object Notation data
-          - r:          R scripts and the `.Rprofile` an R session sources at start-up
-          - dart:       Dart source files, whose block comments nest
-          - swift:      Swift source files, whose block comments nest and whose `#/../#` is a regex
-          - csharp:     C# source and script files, whose `#` lines are preprocessor directives
-          - scala:      Scala source and script files, whose block comments nest and whose XML literals are opaque
-          - vue:        Vue single-file components, whose templates are HTML with `{{ ... }}` code
-          - svelte:     Svelte components, whose templates are HTML with `{ ... }` code
-          - markdown:   Markdown documents, whose fenced code blocks are scanned as their named languages
-          - perl:       Perl scripts and modules, whose quote words and regexes hide a `#`
-          - haskell:    Haskell source, boot modules and signatures with protected GHC pragmas
-          - lean:       Lean proofs, programs, and Lake build definitions
-          - rocq:       Rocq and Coq vernacular files
-          - agda:       Agda modules, pragmas, and literate proofs
-          - idris:      Idris modules, packages, and Bird-style literate sources
-          - isabelle:   Isabelle theories with nested cartouches
-          - sml:        Standard ML and HOL4 sources
-          - fstar:      F* modules and interfaces
-          - whyml:      Why3 theories and WhyML programs
-          - dafny:      Dafny programs and specifications
-          - boogie:     Boogie verification programs
-          - viper:      Viper verification programs
-          - tla:        TLA+ specifications with embedded PlusCal algorithms
-          - quint:      Quint specifications
-          - alloy:      Alloy models
-          - smtlib:     SMT-LIB scripts and SyGuS problems
-          - pvs:        PVS theories and embedded proof scripts
-          - acl2:       ACL2 books and Common Lisp sources
-          - metamath:   Metamath databases with delimited comments
-          - mizar:      Mizar articles
-          - twelf:      Twelf signatures and logic programs
-          - tptp:       TPTP problems and axioms
-          - nusmv:      NuSMV and nuXmv models
-          - promela:    Promela models for SPIN
-          - ada:        Ada programs, SPARK contracts, and GPR projects
+          - rust:          Rust source files
+          - ocaml:         OCaml implementation and interface files
+          - c:             C source and header files
+          - cpp:           C++ source and header files
+          - go:            Go source files
+          - java:          Java source files, including Unicode escape translation
+          - javascript:    JavaScript modules and scripts, including JSX
+          - typescript:    TypeScript modules and scripts, including TSX
+          - python:        Python source and stub files
+          - shell:         POSIX sh, Bash, and zsh scripts
+          - html:          HTML documents, including nested script and style elements
+          - css:           CSS stylesheets
+          - jsonc:         JSON with comments, including JSON5
+          - sql:           SQL for every supported database dialect
+          - kotlin:        Kotlin source and script files
+          - toml:          TOML documents, including the lock files written in it
+          - lua:           Lua chunks and LuaRocks rockspecs
+          - yaml:          YAML documents, including the tool configurations written in it
+          - php:           PHP scripts and templates; the inline HTML around the tags is content
+          - ruby:          Ruby scripts, gem manifests, and the project files named after their tool
+          - zig:           Zig source files and Zig Object Notation data
+          - r:             R scripts and the `.Rprofile` an R session sources at start-up
+          - dart:          Dart source files, whose block comments nest
+          - swift:         Swift source files, whose block comments nest and whose `#/../#` is a regex
+          - csharp:        C# source and script files, whose `#` lines are preprocessor directives
+          - scala:         Scala source and script files, whose block comments nest and whose XML literals are opaque
+          - vue:           Vue single-file components, whose templates are HTML with `{{ ... }}` code
+          - svelte:        Svelte components, whose templates are HTML with `{ ... }` code
+          - markdown:      Markdown documents, whose fenced code blocks are scanned as their named languages
+          - perl:          Perl scripts and modules, whose quote words and regexes hide a `#`
+          - haskell:       Haskell source, boot modules and signatures with protected GHC pragmas
+          - lean:          Lean proofs, programs, and Lake build definitions
+          - rocq:          Rocq and Coq vernacular files
+          - agda:          Agda modules, pragmas, and literate proofs
+          - idris:         Idris modules, packages, and Bird-style literate sources
+          - isabelle:      Isabelle theories with nested cartouches
+          - sml:           Standard ML and HOL4 sources
+          - fstar:         F* modules and interfaces
+          - whyml:         Why3 theories and WhyML programs
+          - dafny:         Dafny programs and specifications
+          - boogie:        Boogie verification programs
+          - viper:         Viper verification programs
+          - tla:           TLA+ specifications with embedded PlusCal algorithms
+          - quint:         Quint specifications
+          - alloy:         Alloy models
+          - smtlib:        SMT-LIB scripts and SyGuS problems
+          - pvs:           PVS theories and embedded proof scripts
+          - acl2:          ACL2 books and Common Lisp sources
+          - metamath:      Metamath databases with delimited comments
+          - mizar:         Mizar articles
+          - twelf:         Twelf signatures and logic programs
+          - tptp:          TPTP problems and axioms
+          - nusmv:         NuSMV and nuXmv models
+          - promela:       Promela models for SPIN
+          - ada:           Ada programs, SPARK contracts, and GPR projects
+          - systemverilog: SystemVerilog and Verilog hardware descriptions
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -4906,61 +4924,62 @@ Policy:
           Force this language instead of detecting it from path and contents
 
           Possible values:
-          - rust:       Rust source files
-          - ocaml:      OCaml implementation and interface files
-          - c:          C source and header files
-          - cpp:        C++ source and header files
-          - go:         Go source files
-          - java:       Java source files, including Unicode escape translation
-          - javascript: JavaScript modules and scripts, including JSX
-          - typescript: TypeScript modules and scripts, including TSX
-          - python:     Python source and stub files
-          - shell:      POSIX sh, Bash, and zsh scripts
-          - html:       HTML documents, including nested script and style elements
-          - css:        CSS stylesheets
-          - jsonc:      JSON with comments, including JSON5
-          - sql:        SQL for every supported database dialect
-          - kotlin:     Kotlin source and script files
-          - toml:       TOML documents, including the lock files written in it
-          - lua:        Lua chunks and LuaRocks rockspecs
-          - yaml:       YAML documents, including the tool configurations written in it
-          - php:        PHP scripts and templates; the inline HTML around the tags is content
-          - ruby:       Ruby scripts, gem manifests, and the project files named after their tool
-          - zig:        Zig source files and Zig Object Notation data
-          - r:          R scripts and the `.Rprofile` an R session sources at start-up
-          - dart:       Dart source files, whose block comments nest
-          - swift:      Swift source files, whose block comments nest and whose `#/../#` is a regex
-          - csharp:     C# source and script files, whose `#` lines are preprocessor directives
-          - scala:      Scala source and script files, whose block comments nest and whose XML literals are opaque
-          - vue:        Vue single-file components, whose templates are HTML with `{{ ... }}` code
-          - svelte:     Svelte components, whose templates are HTML with `{ ... }` code
-          - markdown:   Markdown documents, whose fenced code blocks are scanned as their named languages
-          - perl:       Perl scripts and modules, whose quote words and regexes hide a `#`
-          - haskell:    Haskell source, boot modules and signatures with protected GHC pragmas
-          - lean:       Lean proofs, programs, and Lake build definitions
-          - rocq:       Rocq and Coq vernacular files
-          - agda:       Agda modules, pragmas, and literate proofs
-          - idris:      Idris modules, packages, and Bird-style literate sources
-          - isabelle:   Isabelle theories with nested cartouches
-          - sml:        Standard ML and HOL4 sources
-          - fstar:      F* modules and interfaces
-          - whyml:      Why3 theories and WhyML programs
-          - dafny:      Dafny programs and specifications
-          - boogie:     Boogie verification programs
-          - viper:      Viper verification programs
-          - tla:        TLA+ specifications with embedded PlusCal algorithms
-          - quint:      Quint specifications
-          - alloy:      Alloy models
-          - smtlib:     SMT-LIB scripts and SyGuS problems
-          - pvs:        PVS theories and embedded proof scripts
-          - acl2:       ACL2 books and Common Lisp sources
-          - metamath:   Metamath databases with delimited comments
-          - mizar:      Mizar articles
-          - twelf:      Twelf signatures and logic programs
-          - tptp:       TPTP problems and axioms
-          - nusmv:      NuSMV and nuXmv models
-          - promela:    Promela models for SPIN
-          - ada:        Ada programs, SPARK contracts, and GPR projects
+          - rust:          Rust source files
+          - ocaml:         OCaml implementation and interface files
+          - c:             C source and header files
+          - cpp:           C++ source and header files
+          - go:            Go source files
+          - java:          Java source files, including Unicode escape translation
+          - javascript:    JavaScript modules and scripts, including JSX
+          - typescript:    TypeScript modules and scripts, including TSX
+          - python:        Python source and stub files
+          - shell:         POSIX sh, Bash, and zsh scripts
+          - html:          HTML documents, including nested script and style elements
+          - css:           CSS stylesheets
+          - jsonc:         JSON with comments, including JSON5
+          - sql:           SQL for every supported database dialect
+          - kotlin:        Kotlin source and script files
+          - toml:          TOML documents, including the lock files written in it
+          - lua:           Lua chunks and LuaRocks rockspecs
+          - yaml:          YAML documents, including the tool configurations written in it
+          - php:           PHP scripts and templates; the inline HTML around the tags is content
+          - ruby:          Ruby scripts, gem manifests, and the project files named after their tool
+          - zig:           Zig source files and Zig Object Notation data
+          - r:             R scripts and the `.Rprofile` an R session sources at start-up
+          - dart:          Dart source files, whose block comments nest
+          - swift:         Swift source files, whose block comments nest and whose `#/../#` is a regex
+          - csharp:        C# source and script files, whose `#` lines are preprocessor directives
+          - scala:         Scala source and script files, whose block comments nest and whose XML literals are opaque
+          - vue:           Vue single-file components, whose templates are HTML with `{{ ... }}` code
+          - svelte:        Svelte components, whose templates are HTML with `{ ... }` code
+          - markdown:      Markdown documents, whose fenced code blocks are scanned as their named languages
+          - perl:          Perl scripts and modules, whose quote words and regexes hide a `#`
+          - haskell:       Haskell source, boot modules and signatures with protected GHC pragmas
+          - lean:          Lean proofs, programs, and Lake build definitions
+          - rocq:          Rocq and Coq vernacular files
+          - agda:          Agda modules, pragmas, and literate proofs
+          - idris:         Idris modules, packages, and Bird-style literate sources
+          - isabelle:      Isabelle theories with nested cartouches
+          - sml:           Standard ML and HOL4 sources
+          - fstar:         F* modules and interfaces
+          - whyml:         Why3 theories and WhyML programs
+          - dafny:         Dafny programs and specifications
+          - boogie:        Boogie verification programs
+          - viper:         Viper verification programs
+          - tla:           TLA+ specifications with embedded PlusCal algorithms
+          - quint:         Quint specifications
+          - alloy:         Alloy models
+          - smtlib:        SMT-LIB scripts and SyGuS problems
+          - pvs:           PVS theories and embedded proof scripts
+          - acl2:          ACL2 books and Common Lisp sources
+          - metamath:      Metamath databases with delimited comments
+          - mizar:         Mizar articles
+          - twelf:         Twelf signatures and logic programs
+          - tptp:          TPTP problems and axioms
+          - nusmv:         NuSMV and nuXmv models
+          - promela:       Promela models for SPIN
+          - ada:           Ada programs, SPARK contracts, and GPR projects
+          - systemverilog: SystemVerilog and Verilog hardware descriptions
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -5176,61 +5195,62 @@ Policy:
           Force this language instead of detecting it from path and contents
 
           Possible values:
-          - rust:       Rust source files
-          - ocaml:      OCaml implementation and interface files
-          - c:          C source and header files
-          - cpp:        C++ source and header files
-          - go:         Go source files
-          - java:       Java source files, including Unicode escape translation
-          - javascript: JavaScript modules and scripts, including JSX
-          - typescript: TypeScript modules and scripts, including TSX
-          - python:     Python source and stub files
-          - shell:      POSIX sh, Bash, and zsh scripts
-          - html:       HTML documents, including nested script and style elements
-          - css:        CSS stylesheets
-          - jsonc:      JSON with comments, including JSON5
-          - sql:        SQL for every supported database dialect
-          - kotlin:     Kotlin source and script files
-          - toml:       TOML documents, including the lock files written in it
-          - lua:        Lua chunks and LuaRocks rockspecs
-          - yaml:       YAML documents, including the tool configurations written in it
-          - php:        PHP scripts and templates; the inline HTML around the tags is content
-          - ruby:       Ruby scripts, gem manifests, and the project files named after their tool
-          - zig:        Zig source files and Zig Object Notation data
-          - r:          R scripts and the `.Rprofile` an R session sources at start-up
-          - dart:       Dart source files, whose block comments nest
-          - swift:      Swift source files, whose block comments nest and whose `#/../#` is a regex
-          - csharp:     C# source and script files, whose `#` lines are preprocessor directives
-          - scala:      Scala source and script files, whose block comments nest and whose XML literals are opaque
-          - vue:        Vue single-file components, whose templates are HTML with `{{ ... }}` code
-          - svelte:     Svelte components, whose templates are HTML with `{ ... }` code
-          - markdown:   Markdown documents, whose fenced code blocks are scanned as their named languages
-          - perl:       Perl scripts and modules, whose quote words and regexes hide a `#`
-          - haskell:    Haskell source, boot modules and signatures with protected GHC pragmas
-          - lean:       Lean proofs, programs, and Lake build definitions
-          - rocq:       Rocq and Coq vernacular files
-          - agda:       Agda modules, pragmas, and literate proofs
-          - idris:      Idris modules, packages, and Bird-style literate sources
-          - isabelle:   Isabelle theories with nested cartouches
-          - sml:        Standard ML and HOL4 sources
-          - fstar:      F* modules and interfaces
-          - whyml:      Why3 theories and WhyML programs
-          - dafny:      Dafny programs and specifications
-          - boogie:     Boogie verification programs
-          - viper:      Viper verification programs
-          - tla:        TLA+ specifications with embedded PlusCal algorithms
-          - quint:      Quint specifications
-          - alloy:      Alloy models
-          - smtlib:     SMT-LIB scripts and SyGuS problems
-          - pvs:        PVS theories and embedded proof scripts
-          - acl2:       ACL2 books and Common Lisp sources
-          - metamath:   Metamath databases with delimited comments
-          - mizar:      Mizar articles
-          - twelf:      Twelf signatures and logic programs
-          - tptp:       TPTP problems and axioms
-          - nusmv:      NuSMV and nuXmv models
-          - promela:    Promela models for SPIN
-          - ada:        Ada programs, SPARK contracts, and GPR projects
+          - rust:          Rust source files
+          - ocaml:         OCaml implementation and interface files
+          - c:             C source and header files
+          - cpp:           C++ source and header files
+          - go:            Go source files
+          - java:          Java source files, including Unicode escape translation
+          - javascript:    JavaScript modules and scripts, including JSX
+          - typescript:    TypeScript modules and scripts, including TSX
+          - python:        Python source and stub files
+          - shell:         POSIX sh, Bash, and zsh scripts
+          - html:          HTML documents, including nested script and style elements
+          - css:           CSS stylesheets
+          - jsonc:         JSON with comments, including JSON5
+          - sql:           SQL for every supported database dialect
+          - kotlin:        Kotlin source and script files
+          - toml:          TOML documents, including the lock files written in it
+          - lua:           Lua chunks and LuaRocks rockspecs
+          - yaml:          YAML documents, including the tool configurations written in it
+          - php:           PHP scripts and templates; the inline HTML around the tags is content
+          - ruby:          Ruby scripts, gem manifests, and the project files named after their tool
+          - zig:           Zig source files and Zig Object Notation data
+          - r:             R scripts and the `.Rprofile` an R session sources at start-up
+          - dart:          Dart source files, whose block comments nest
+          - swift:         Swift source files, whose block comments nest and whose `#/../#` is a regex
+          - csharp:        C# source and script files, whose `#` lines are preprocessor directives
+          - scala:         Scala source and script files, whose block comments nest and whose XML literals are opaque
+          - vue:           Vue single-file components, whose templates are HTML with `{{ ... }}` code
+          - svelte:        Svelte components, whose templates are HTML with `{ ... }` code
+          - markdown:      Markdown documents, whose fenced code blocks are scanned as their named languages
+          - perl:          Perl scripts and modules, whose quote words and regexes hide a `#`
+          - haskell:       Haskell source, boot modules and signatures with protected GHC pragmas
+          - lean:          Lean proofs, programs, and Lake build definitions
+          - rocq:          Rocq and Coq vernacular files
+          - agda:          Agda modules, pragmas, and literate proofs
+          - idris:         Idris modules, packages, and Bird-style literate sources
+          - isabelle:      Isabelle theories with nested cartouches
+          - sml:           Standard ML and HOL4 sources
+          - fstar:         F* modules and interfaces
+          - whyml:         Why3 theories and WhyML programs
+          - dafny:         Dafny programs and specifications
+          - boogie:        Boogie verification programs
+          - viper:         Viper verification programs
+          - tla:           TLA+ specifications with embedded PlusCal algorithms
+          - quint:         Quint specifications
+          - alloy:         Alloy models
+          - smtlib:        SMT-LIB scripts and SyGuS problems
+          - pvs:           PVS theories and embedded proof scripts
+          - acl2:          ACL2 books and Common Lisp sources
+          - metamath:      Metamath databases with delimited comments
+          - mizar:         Mizar articles
+          - twelf:         Twelf signatures and logic programs
+          - tptp:          TPTP problems and axioms
+          - nusmv:         NuSMV and nuXmv models
+          - promela:       Promela models for SPIN
+          - ada:           Ada programs, SPARK contracts, and GPR projects
+          - systemverilog: SystemVerilog and Verilog hardware descriptions
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -5446,61 +5466,62 @@ Policy:
           Force this language instead of detecting it from path and contents
 
           Possible values:
-          - rust:       Rust source files
-          - ocaml:      OCaml implementation and interface files
-          - c:          C source and header files
-          - cpp:        C++ source and header files
-          - go:         Go source files
-          - java:       Java source files, including Unicode escape translation
-          - javascript: JavaScript modules and scripts, including JSX
-          - typescript: TypeScript modules and scripts, including TSX
-          - python:     Python source and stub files
-          - shell:      POSIX sh, Bash, and zsh scripts
-          - html:       HTML documents, including nested script and style elements
-          - css:        CSS stylesheets
-          - jsonc:      JSON with comments, including JSON5
-          - sql:        SQL for every supported database dialect
-          - kotlin:     Kotlin source and script files
-          - toml:       TOML documents, including the lock files written in it
-          - lua:        Lua chunks and LuaRocks rockspecs
-          - yaml:       YAML documents, including the tool configurations written in it
-          - php:        PHP scripts and templates; the inline HTML around the tags is content
-          - ruby:       Ruby scripts, gem manifests, and the project files named after their tool
-          - zig:        Zig source files and Zig Object Notation data
-          - r:          R scripts and the `.Rprofile` an R session sources at start-up
-          - dart:       Dart source files, whose block comments nest
-          - swift:      Swift source files, whose block comments nest and whose `#/../#` is a regex
-          - csharp:     C# source and script files, whose `#` lines are preprocessor directives
-          - scala:      Scala source and script files, whose block comments nest and whose XML literals are opaque
-          - vue:        Vue single-file components, whose templates are HTML with `{{ ... }}` code
-          - svelte:     Svelte components, whose templates are HTML with `{ ... }` code
-          - markdown:   Markdown documents, whose fenced code blocks are scanned as their named languages
-          - perl:       Perl scripts and modules, whose quote words and regexes hide a `#`
-          - haskell:    Haskell source, boot modules and signatures with protected GHC pragmas
-          - lean:       Lean proofs, programs, and Lake build definitions
-          - rocq:       Rocq and Coq vernacular files
-          - agda:       Agda modules, pragmas, and literate proofs
-          - idris:      Idris modules, packages, and Bird-style literate sources
-          - isabelle:   Isabelle theories with nested cartouches
-          - sml:        Standard ML and HOL4 sources
-          - fstar:      F* modules and interfaces
-          - whyml:      Why3 theories and WhyML programs
-          - dafny:      Dafny programs and specifications
-          - boogie:     Boogie verification programs
-          - viper:      Viper verification programs
-          - tla:        TLA+ specifications with embedded PlusCal algorithms
-          - quint:      Quint specifications
-          - alloy:      Alloy models
-          - smtlib:     SMT-LIB scripts and SyGuS problems
-          - pvs:        PVS theories and embedded proof scripts
-          - acl2:       ACL2 books and Common Lisp sources
-          - metamath:   Metamath databases with delimited comments
-          - mizar:      Mizar articles
-          - twelf:      Twelf signatures and logic programs
-          - tptp:       TPTP problems and axioms
-          - nusmv:      NuSMV and nuXmv models
-          - promela:    Promela models for SPIN
-          - ada:        Ada programs, SPARK contracts, and GPR projects
+          - rust:          Rust source files
+          - ocaml:         OCaml implementation and interface files
+          - c:             C source and header files
+          - cpp:           C++ source and header files
+          - go:            Go source files
+          - java:          Java source files, including Unicode escape translation
+          - javascript:    JavaScript modules and scripts, including JSX
+          - typescript:    TypeScript modules and scripts, including TSX
+          - python:        Python source and stub files
+          - shell:         POSIX sh, Bash, and zsh scripts
+          - html:          HTML documents, including nested script and style elements
+          - css:           CSS stylesheets
+          - jsonc:         JSON with comments, including JSON5
+          - sql:           SQL for every supported database dialect
+          - kotlin:        Kotlin source and script files
+          - toml:          TOML documents, including the lock files written in it
+          - lua:           Lua chunks and LuaRocks rockspecs
+          - yaml:          YAML documents, including the tool configurations written in it
+          - php:           PHP scripts and templates; the inline HTML around the tags is content
+          - ruby:          Ruby scripts, gem manifests, and the project files named after their tool
+          - zig:           Zig source files and Zig Object Notation data
+          - r:             R scripts and the `.Rprofile` an R session sources at start-up
+          - dart:          Dart source files, whose block comments nest
+          - swift:         Swift source files, whose block comments nest and whose `#/../#` is a regex
+          - csharp:        C# source and script files, whose `#` lines are preprocessor directives
+          - scala:         Scala source and script files, whose block comments nest and whose XML literals are opaque
+          - vue:           Vue single-file components, whose templates are HTML with `{{ ... }}` code
+          - svelte:        Svelte components, whose templates are HTML with `{ ... }` code
+          - markdown:      Markdown documents, whose fenced code blocks are scanned as their named languages
+          - perl:          Perl scripts and modules, whose quote words and regexes hide a `#`
+          - haskell:       Haskell source, boot modules and signatures with protected GHC pragmas
+          - lean:          Lean proofs, programs, and Lake build definitions
+          - rocq:          Rocq and Coq vernacular files
+          - agda:          Agda modules, pragmas, and literate proofs
+          - idris:         Idris modules, packages, and Bird-style literate sources
+          - isabelle:      Isabelle theories with nested cartouches
+          - sml:           Standard ML and HOL4 sources
+          - fstar:         F* modules and interfaces
+          - whyml:         Why3 theories and WhyML programs
+          - dafny:         Dafny programs and specifications
+          - boogie:        Boogie verification programs
+          - viper:         Viper verification programs
+          - tla:           TLA+ specifications with embedded PlusCal algorithms
+          - quint:         Quint specifications
+          - alloy:         Alloy models
+          - smtlib:        SMT-LIB scripts and SyGuS problems
+          - pvs:           PVS theories and embedded proof scripts
+          - acl2:          ACL2 books and Common Lisp sources
+          - metamath:      Metamath databases with delimited comments
+          - mizar:         Mizar articles
+          - twelf:         Twelf signatures and logic programs
+          - tptp:          TPTP problems and axioms
+          - nusmv:         NuSMV and nuXmv models
+          - promela:       Promela models for SPIN
+          - ada:           Ada programs, SPARK contracts, and GPR projects
+          - systemverilog: SystemVerilog and Verilog hardware descriptions
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -5719,61 +5740,62 @@ Policy:
           Force this language instead of detecting it from path and contents
 
           Possible values:
-          - rust:       Rust source files
-          - ocaml:      OCaml implementation and interface files
-          - c:          C source and header files
-          - cpp:        C++ source and header files
-          - go:         Go source files
-          - java:       Java source files, including Unicode escape translation
-          - javascript: JavaScript modules and scripts, including JSX
-          - typescript: TypeScript modules and scripts, including TSX
-          - python:     Python source and stub files
-          - shell:      POSIX sh, Bash, and zsh scripts
-          - html:       HTML documents, including nested script and style elements
-          - css:        CSS stylesheets
-          - jsonc:      JSON with comments, including JSON5
-          - sql:        SQL for every supported database dialect
-          - kotlin:     Kotlin source and script files
-          - toml:       TOML documents, including the lock files written in it
-          - lua:        Lua chunks and LuaRocks rockspecs
-          - yaml:       YAML documents, including the tool configurations written in it
-          - php:        PHP scripts and templates; the inline HTML around the tags is content
-          - ruby:       Ruby scripts, gem manifests, and the project files named after their tool
-          - zig:        Zig source files and Zig Object Notation data
-          - r:          R scripts and the `.Rprofile` an R session sources at start-up
-          - dart:       Dart source files, whose block comments nest
-          - swift:      Swift source files, whose block comments nest and whose `#/../#` is a regex
-          - csharp:     C# source and script files, whose `#` lines are preprocessor directives
-          - scala:      Scala source and script files, whose block comments nest and whose XML literals are opaque
-          - vue:        Vue single-file components, whose templates are HTML with `{{ ... }}` code
-          - svelte:     Svelte components, whose templates are HTML with `{ ... }` code
-          - markdown:   Markdown documents, whose fenced code blocks are scanned as their named languages
-          - perl:       Perl scripts and modules, whose quote words and regexes hide a `#`
-          - haskell:    Haskell source, boot modules and signatures with protected GHC pragmas
-          - lean:       Lean proofs, programs, and Lake build definitions
-          - rocq:       Rocq and Coq vernacular files
-          - agda:       Agda modules, pragmas, and literate proofs
-          - idris:      Idris modules, packages, and Bird-style literate sources
-          - isabelle:   Isabelle theories with nested cartouches
-          - sml:        Standard ML and HOL4 sources
-          - fstar:      F* modules and interfaces
-          - whyml:      Why3 theories and WhyML programs
-          - dafny:      Dafny programs and specifications
-          - boogie:     Boogie verification programs
-          - viper:      Viper verification programs
-          - tla:        TLA+ specifications with embedded PlusCal algorithms
-          - quint:      Quint specifications
-          - alloy:      Alloy models
-          - smtlib:     SMT-LIB scripts and SyGuS problems
-          - pvs:        PVS theories and embedded proof scripts
-          - acl2:       ACL2 books and Common Lisp sources
-          - metamath:   Metamath databases with delimited comments
-          - mizar:      Mizar articles
-          - twelf:      Twelf signatures and logic programs
-          - tptp:       TPTP problems and axioms
-          - nusmv:      NuSMV and nuXmv models
-          - promela:    Promela models for SPIN
-          - ada:        Ada programs, SPARK contracts, and GPR projects
+          - rust:          Rust source files
+          - ocaml:         OCaml implementation and interface files
+          - c:             C source and header files
+          - cpp:           C++ source and header files
+          - go:            Go source files
+          - java:          Java source files, including Unicode escape translation
+          - javascript:    JavaScript modules and scripts, including JSX
+          - typescript:    TypeScript modules and scripts, including TSX
+          - python:        Python source and stub files
+          - shell:         POSIX sh, Bash, and zsh scripts
+          - html:          HTML documents, including nested script and style elements
+          - css:           CSS stylesheets
+          - jsonc:         JSON with comments, including JSON5
+          - sql:           SQL for every supported database dialect
+          - kotlin:        Kotlin source and script files
+          - toml:          TOML documents, including the lock files written in it
+          - lua:           Lua chunks and LuaRocks rockspecs
+          - yaml:          YAML documents, including the tool configurations written in it
+          - php:           PHP scripts and templates; the inline HTML around the tags is content
+          - ruby:          Ruby scripts, gem manifests, and the project files named after their tool
+          - zig:           Zig source files and Zig Object Notation data
+          - r:             R scripts and the `.Rprofile` an R session sources at start-up
+          - dart:          Dart source files, whose block comments nest
+          - swift:         Swift source files, whose block comments nest and whose `#/../#` is a regex
+          - csharp:        C# source and script files, whose `#` lines are preprocessor directives
+          - scala:         Scala source and script files, whose block comments nest and whose XML literals are opaque
+          - vue:           Vue single-file components, whose templates are HTML with `{{ ... }}` code
+          - svelte:        Svelte components, whose templates are HTML with `{ ... }` code
+          - markdown:      Markdown documents, whose fenced code blocks are scanned as their named languages
+          - perl:          Perl scripts and modules, whose quote words and regexes hide a `#`
+          - haskell:       Haskell source, boot modules and signatures with protected GHC pragmas
+          - lean:          Lean proofs, programs, and Lake build definitions
+          - rocq:          Rocq and Coq vernacular files
+          - agda:          Agda modules, pragmas, and literate proofs
+          - idris:         Idris modules, packages, and Bird-style literate sources
+          - isabelle:      Isabelle theories with nested cartouches
+          - sml:           Standard ML and HOL4 sources
+          - fstar:         F* modules and interfaces
+          - whyml:         Why3 theories and WhyML programs
+          - dafny:         Dafny programs and specifications
+          - boogie:        Boogie verification programs
+          - viper:         Viper verification programs
+          - tla:           TLA+ specifications with embedded PlusCal algorithms
+          - quint:         Quint specifications
+          - alloy:         Alloy models
+          - smtlib:        SMT-LIB scripts and SyGuS problems
+          - pvs:           PVS theories and embedded proof scripts
+          - acl2:          ACL2 books and Common Lisp sources
+          - metamath:      Metamath databases with delimited comments
+          - mizar:         Mizar articles
+          - twelf:         Twelf signatures and logic programs
+          - tptp:          TPTP problems and axioms
+          - nusmv:         NuSMV and nuXmv models
+          - promela:       Promela models for SPIN
+          - ada:           Ada programs, SPARK contracts, and GPR projects
+          - systemverilog: SystemVerilog and Verilog hardware descriptions
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -5983,61 +6005,62 @@ Policy:
           Force this language instead of detecting it from path and contents
 
           Possible values:
-          - rust:       Rust source files
-          - ocaml:      OCaml implementation and interface files
-          - c:          C source and header files
-          - cpp:        C++ source and header files
-          - go:         Go source files
-          - java:       Java source files, including Unicode escape translation
-          - javascript: JavaScript modules and scripts, including JSX
-          - typescript: TypeScript modules and scripts, including TSX
-          - python:     Python source and stub files
-          - shell:      POSIX sh, Bash, and zsh scripts
-          - html:       HTML documents, including nested script and style elements
-          - css:        CSS stylesheets
-          - jsonc:      JSON with comments, including JSON5
-          - sql:        SQL for every supported database dialect
-          - kotlin:     Kotlin source and script files
-          - toml:       TOML documents, including the lock files written in it
-          - lua:        Lua chunks and LuaRocks rockspecs
-          - yaml:       YAML documents, including the tool configurations written in it
-          - php:        PHP scripts and templates; the inline HTML around the tags is content
-          - ruby:       Ruby scripts, gem manifests, and the project files named after their tool
-          - zig:        Zig source files and Zig Object Notation data
-          - r:          R scripts and the `.Rprofile` an R session sources at start-up
-          - dart:       Dart source files, whose block comments nest
-          - swift:      Swift source files, whose block comments nest and whose `#/../#` is a regex
-          - csharp:     C# source and script files, whose `#` lines are preprocessor directives
-          - scala:      Scala source and script files, whose block comments nest and whose XML literals are opaque
-          - vue:        Vue single-file components, whose templates are HTML with `{{ ... }}` code
-          - svelte:     Svelte components, whose templates are HTML with `{ ... }` code
-          - markdown:   Markdown documents, whose fenced code blocks are scanned as their named languages
-          - perl:       Perl scripts and modules, whose quote words and regexes hide a `#`
-          - haskell:    Haskell source, boot modules and signatures with protected GHC pragmas
-          - lean:       Lean proofs, programs, and Lake build definitions
-          - rocq:       Rocq and Coq vernacular files
-          - agda:       Agda modules, pragmas, and literate proofs
-          - idris:      Idris modules, packages, and Bird-style literate sources
-          - isabelle:   Isabelle theories with nested cartouches
-          - sml:        Standard ML and HOL4 sources
-          - fstar:      F* modules and interfaces
-          - whyml:      Why3 theories and WhyML programs
-          - dafny:      Dafny programs and specifications
-          - boogie:     Boogie verification programs
-          - viper:      Viper verification programs
-          - tla:        TLA+ specifications with embedded PlusCal algorithms
-          - quint:      Quint specifications
-          - alloy:      Alloy models
-          - smtlib:     SMT-LIB scripts and SyGuS problems
-          - pvs:        PVS theories and embedded proof scripts
-          - acl2:       ACL2 books and Common Lisp sources
-          - metamath:   Metamath databases with delimited comments
-          - mizar:      Mizar articles
-          - twelf:      Twelf signatures and logic programs
-          - tptp:       TPTP problems and axioms
-          - nusmv:      NuSMV and nuXmv models
-          - promela:    Promela models for SPIN
-          - ada:        Ada programs, SPARK contracts, and GPR projects
+          - rust:          Rust source files
+          - ocaml:         OCaml implementation and interface files
+          - c:             C source and header files
+          - cpp:           C++ source and header files
+          - go:            Go source files
+          - java:          Java source files, including Unicode escape translation
+          - javascript:    JavaScript modules and scripts, including JSX
+          - typescript:    TypeScript modules and scripts, including TSX
+          - python:        Python source and stub files
+          - shell:         POSIX sh, Bash, and zsh scripts
+          - html:          HTML documents, including nested script and style elements
+          - css:           CSS stylesheets
+          - jsonc:         JSON with comments, including JSON5
+          - sql:           SQL for every supported database dialect
+          - kotlin:        Kotlin source and script files
+          - toml:          TOML documents, including the lock files written in it
+          - lua:           Lua chunks and LuaRocks rockspecs
+          - yaml:          YAML documents, including the tool configurations written in it
+          - php:           PHP scripts and templates; the inline HTML around the tags is content
+          - ruby:          Ruby scripts, gem manifests, and the project files named after their tool
+          - zig:           Zig source files and Zig Object Notation data
+          - r:             R scripts and the `.Rprofile` an R session sources at start-up
+          - dart:          Dart source files, whose block comments nest
+          - swift:         Swift source files, whose block comments nest and whose `#/../#` is a regex
+          - csharp:        C# source and script files, whose `#` lines are preprocessor directives
+          - scala:         Scala source and script files, whose block comments nest and whose XML literals are opaque
+          - vue:           Vue single-file components, whose templates are HTML with `{{ ... }}` code
+          - svelte:        Svelte components, whose templates are HTML with `{ ... }` code
+          - markdown:      Markdown documents, whose fenced code blocks are scanned as their named languages
+          - perl:          Perl scripts and modules, whose quote words and regexes hide a `#`
+          - haskell:       Haskell source, boot modules and signatures with protected GHC pragmas
+          - lean:          Lean proofs, programs, and Lake build definitions
+          - rocq:          Rocq and Coq vernacular files
+          - agda:          Agda modules, pragmas, and literate proofs
+          - idris:         Idris modules, packages, and Bird-style literate sources
+          - isabelle:      Isabelle theories with nested cartouches
+          - sml:           Standard ML and HOL4 sources
+          - fstar:         F* modules and interfaces
+          - whyml:         Why3 theories and WhyML programs
+          - dafny:         Dafny programs and specifications
+          - boogie:        Boogie verification programs
+          - viper:         Viper verification programs
+          - tla:           TLA+ specifications with embedded PlusCal algorithms
+          - quint:         Quint specifications
+          - alloy:         Alloy models
+          - smtlib:        SMT-LIB scripts and SyGuS problems
+          - pvs:           PVS theories and embedded proof scripts
+          - acl2:          ACL2 books and Common Lisp sources
+          - metamath:      Metamath databases with delimited comments
+          - mizar:         Mizar articles
+          - twelf:         Twelf signatures and logic programs
+          - tptp:          TPTP problems and axioms
+          - nusmv:         NuSMV and nuXmv models
+          - promela:       Promela models for SPIN
+          - ada:           Ada programs, SPARK contracts, and GPR projects
+          - systemverilog: SystemVerilog and Verilog hardware descriptions
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -6240,61 +6263,62 @@ Policy:
           Force this language instead of detecting it from path and contents
 
           Possible values:
-          - rust:       Rust source files
-          - ocaml:      OCaml implementation and interface files
-          - c:          C source and header files
-          - cpp:        C++ source and header files
-          - go:         Go source files
-          - java:       Java source files, including Unicode escape translation
-          - javascript: JavaScript modules and scripts, including JSX
-          - typescript: TypeScript modules and scripts, including TSX
-          - python:     Python source and stub files
-          - shell:      POSIX sh, Bash, and zsh scripts
-          - html:       HTML documents, including nested script and style elements
-          - css:        CSS stylesheets
-          - jsonc:      JSON with comments, including JSON5
-          - sql:        SQL for every supported database dialect
-          - kotlin:     Kotlin source and script files
-          - toml:       TOML documents, including the lock files written in it
-          - lua:        Lua chunks and LuaRocks rockspecs
-          - yaml:       YAML documents, including the tool configurations written in it
-          - php:        PHP scripts and templates; the inline HTML around the tags is content
-          - ruby:       Ruby scripts, gem manifests, and the project files named after their tool
-          - zig:        Zig source files and Zig Object Notation data
-          - r:          R scripts and the `.Rprofile` an R session sources at start-up
-          - dart:       Dart source files, whose block comments nest
-          - swift:      Swift source files, whose block comments nest and whose `#/../#` is a regex
-          - csharp:     C# source and script files, whose `#` lines are preprocessor directives
-          - scala:      Scala source and script files, whose block comments nest and whose XML literals are opaque
-          - vue:        Vue single-file components, whose templates are HTML with `{{ ... }}` code
-          - svelte:     Svelte components, whose templates are HTML with `{ ... }` code
-          - markdown:   Markdown documents, whose fenced code blocks are scanned as their named languages
-          - perl:       Perl scripts and modules, whose quote words and regexes hide a `#`
-          - haskell:    Haskell source, boot modules and signatures with protected GHC pragmas
-          - lean:       Lean proofs, programs, and Lake build definitions
-          - rocq:       Rocq and Coq vernacular files
-          - agda:       Agda modules, pragmas, and literate proofs
-          - idris:      Idris modules, packages, and Bird-style literate sources
-          - isabelle:   Isabelle theories with nested cartouches
-          - sml:        Standard ML and HOL4 sources
-          - fstar:      F* modules and interfaces
-          - whyml:      Why3 theories and WhyML programs
-          - dafny:      Dafny programs and specifications
-          - boogie:     Boogie verification programs
-          - viper:      Viper verification programs
-          - tla:        TLA+ specifications with embedded PlusCal algorithms
-          - quint:      Quint specifications
-          - alloy:      Alloy models
-          - smtlib:     SMT-LIB scripts and SyGuS problems
-          - pvs:        PVS theories and embedded proof scripts
-          - acl2:       ACL2 books and Common Lisp sources
-          - metamath:   Metamath databases with delimited comments
-          - mizar:      Mizar articles
-          - twelf:      Twelf signatures and logic programs
-          - tptp:       TPTP problems and axioms
-          - nusmv:      NuSMV and nuXmv models
-          - promela:    Promela models for SPIN
-          - ada:        Ada programs, SPARK contracts, and GPR projects
+          - rust:          Rust source files
+          - ocaml:         OCaml implementation and interface files
+          - c:             C source and header files
+          - cpp:           C++ source and header files
+          - go:            Go source files
+          - java:          Java source files, including Unicode escape translation
+          - javascript:    JavaScript modules and scripts, including JSX
+          - typescript:    TypeScript modules and scripts, including TSX
+          - python:        Python source and stub files
+          - shell:         POSIX sh, Bash, and zsh scripts
+          - html:          HTML documents, including nested script and style elements
+          - css:           CSS stylesheets
+          - jsonc:         JSON with comments, including JSON5
+          - sql:           SQL for every supported database dialect
+          - kotlin:        Kotlin source and script files
+          - toml:          TOML documents, including the lock files written in it
+          - lua:           Lua chunks and LuaRocks rockspecs
+          - yaml:          YAML documents, including the tool configurations written in it
+          - php:           PHP scripts and templates; the inline HTML around the tags is content
+          - ruby:          Ruby scripts, gem manifests, and the project files named after their tool
+          - zig:           Zig source files and Zig Object Notation data
+          - r:             R scripts and the `.Rprofile` an R session sources at start-up
+          - dart:          Dart source files, whose block comments nest
+          - swift:         Swift source files, whose block comments nest and whose `#/../#` is a regex
+          - csharp:        C# source and script files, whose `#` lines are preprocessor directives
+          - scala:         Scala source and script files, whose block comments nest and whose XML literals are opaque
+          - vue:           Vue single-file components, whose templates are HTML with `{{ ... }}` code
+          - svelte:        Svelte components, whose templates are HTML with `{ ... }` code
+          - markdown:      Markdown documents, whose fenced code blocks are scanned as their named languages
+          - perl:          Perl scripts and modules, whose quote words and regexes hide a `#`
+          - haskell:       Haskell source, boot modules and signatures with protected GHC pragmas
+          - lean:          Lean proofs, programs, and Lake build definitions
+          - rocq:          Rocq and Coq vernacular files
+          - agda:          Agda modules, pragmas, and literate proofs
+          - idris:         Idris modules, packages, and Bird-style literate sources
+          - isabelle:      Isabelle theories with nested cartouches
+          - sml:           Standard ML and HOL4 sources
+          - fstar:         F* modules and interfaces
+          - whyml:         Why3 theories and WhyML programs
+          - dafny:         Dafny programs and specifications
+          - boogie:        Boogie verification programs
+          - viper:         Viper verification programs
+          - tla:           TLA+ specifications with embedded PlusCal algorithms
+          - quint:         Quint specifications
+          - alloy:         Alloy models
+          - smtlib:        SMT-LIB scripts and SyGuS problems
+          - pvs:           PVS theories and embedded proof scripts
+          - acl2:          ACL2 books and Common Lisp sources
+          - metamath:      Metamath databases with delimited comments
+          - mizar:         Mizar articles
+          - twelf:         Twelf signatures and logic programs
+          - tptp:          TPTP problems and axioms
+          - nusmv:         NuSMV and nuXmv models
+          - promela:       Promela models for SPIN
+          - ada:           Ada programs, SPARK contracts, and GPR projects
+          - systemverilog: SystemVerilog and Verilog hardware descriptions
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -6497,61 +6521,62 @@ Policy:
           Force this language instead of detecting it from path and contents
 
           Possible values:
-          - rust:       Rust source files
-          - ocaml:      OCaml implementation and interface files
-          - c:          C source and header files
-          - cpp:        C++ source and header files
-          - go:         Go source files
-          - java:       Java source files, including Unicode escape translation
-          - javascript: JavaScript modules and scripts, including JSX
-          - typescript: TypeScript modules and scripts, including TSX
-          - python:     Python source and stub files
-          - shell:      POSIX sh, Bash, and zsh scripts
-          - html:       HTML documents, including nested script and style elements
-          - css:        CSS stylesheets
-          - jsonc:      JSON with comments, including JSON5
-          - sql:        SQL for every supported database dialect
-          - kotlin:     Kotlin source and script files
-          - toml:       TOML documents, including the lock files written in it
-          - lua:        Lua chunks and LuaRocks rockspecs
-          - yaml:       YAML documents, including the tool configurations written in it
-          - php:        PHP scripts and templates; the inline HTML around the tags is content
-          - ruby:       Ruby scripts, gem manifests, and the project files named after their tool
-          - zig:        Zig source files and Zig Object Notation data
-          - r:          R scripts and the `.Rprofile` an R session sources at start-up
-          - dart:       Dart source files, whose block comments nest
-          - swift:      Swift source files, whose block comments nest and whose `#/../#` is a regex
-          - csharp:     C# source and script files, whose `#` lines are preprocessor directives
-          - scala:      Scala source and script files, whose block comments nest and whose XML literals are opaque
-          - vue:        Vue single-file components, whose templates are HTML with `{{ ... }}` code
-          - svelte:     Svelte components, whose templates are HTML with `{ ... }` code
-          - markdown:   Markdown documents, whose fenced code blocks are scanned as their named languages
-          - perl:       Perl scripts and modules, whose quote words and regexes hide a `#`
-          - haskell:    Haskell source, boot modules and signatures with protected GHC pragmas
-          - lean:       Lean proofs, programs, and Lake build definitions
-          - rocq:       Rocq and Coq vernacular files
-          - agda:       Agda modules, pragmas, and literate proofs
-          - idris:      Idris modules, packages, and Bird-style literate sources
-          - isabelle:   Isabelle theories with nested cartouches
-          - sml:        Standard ML and HOL4 sources
-          - fstar:      F* modules and interfaces
-          - whyml:      Why3 theories and WhyML programs
-          - dafny:      Dafny programs and specifications
-          - boogie:     Boogie verification programs
-          - viper:      Viper verification programs
-          - tla:        TLA+ specifications with embedded PlusCal algorithms
-          - quint:      Quint specifications
-          - alloy:      Alloy models
-          - smtlib:     SMT-LIB scripts and SyGuS problems
-          - pvs:        PVS theories and embedded proof scripts
-          - acl2:       ACL2 books and Common Lisp sources
-          - metamath:   Metamath databases with delimited comments
-          - mizar:      Mizar articles
-          - twelf:      Twelf signatures and logic programs
-          - tptp:       TPTP problems and axioms
-          - nusmv:      NuSMV and nuXmv models
-          - promela:    Promela models for SPIN
-          - ada:        Ada programs, SPARK contracts, and GPR projects
+          - rust:          Rust source files
+          - ocaml:         OCaml implementation and interface files
+          - c:             C source and header files
+          - cpp:           C++ source and header files
+          - go:            Go source files
+          - java:          Java source files, including Unicode escape translation
+          - javascript:    JavaScript modules and scripts, including JSX
+          - typescript:    TypeScript modules and scripts, including TSX
+          - python:        Python source and stub files
+          - shell:         POSIX sh, Bash, and zsh scripts
+          - html:          HTML documents, including nested script and style elements
+          - css:           CSS stylesheets
+          - jsonc:         JSON with comments, including JSON5
+          - sql:           SQL for every supported database dialect
+          - kotlin:        Kotlin source and script files
+          - toml:          TOML documents, including the lock files written in it
+          - lua:           Lua chunks and LuaRocks rockspecs
+          - yaml:          YAML documents, including the tool configurations written in it
+          - php:           PHP scripts and templates; the inline HTML around the tags is content
+          - ruby:          Ruby scripts, gem manifests, and the project files named after their tool
+          - zig:           Zig source files and Zig Object Notation data
+          - r:             R scripts and the `.Rprofile` an R session sources at start-up
+          - dart:          Dart source files, whose block comments nest
+          - swift:         Swift source files, whose block comments nest and whose `#/../#` is a regex
+          - csharp:        C# source and script files, whose `#` lines are preprocessor directives
+          - scala:         Scala source and script files, whose block comments nest and whose XML literals are opaque
+          - vue:           Vue single-file components, whose templates are HTML with `{{ ... }}` code
+          - svelte:        Svelte components, whose templates are HTML with `{ ... }` code
+          - markdown:      Markdown documents, whose fenced code blocks are scanned as their named languages
+          - perl:          Perl scripts and modules, whose quote words and regexes hide a `#`
+          - haskell:       Haskell source, boot modules and signatures with protected GHC pragmas
+          - lean:          Lean proofs, programs, and Lake build definitions
+          - rocq:          Rocq and Coq vernacular files
+          - agda:          Agda modules, pragmas, and literate proofs
+          - idris:         Idris modules, packages, and Bird-style literate sources
+          - isabelle:      Isabelle theories with nested cartouches
+          - sml:           Standard ML and HOL4 sources
+          - fstar:         F* modules and interfaces
+          - whyml:         Why3 theories and WhyML programs
+          - dafny:         Dafny programs and specifications
+          - boogie:        Boogie verification programs
+          - viper:         Viper verification programs
+          - tla:           TLA+ specifications with embedded PlusCal algorithms
+          - quint:         Quint specifications
+          - alloy:         Alloy models
+          - smtlib:        SMT-LIB scripts and SyGuS problems
+          - pvs:           PVS theories and embedded proof scripts
+          - acl2:          ACL2 books and Common Lisp sources
+          - metamath:      Metamath databases with delimited comments
+          - mizar:         Mizar articles
+          - twelf:         Twelf signatures and logic programs
+          - tptp:          TPTP problems and axioms
+          - nusmv:         NuSMV and nuXmv models
+          - promela:       Promela models for SPIN
+          - ada:           Ada programs, SPARK contracts, and GPR projects
+          - systemverilog: SystemVerilog and Verilog hardware descriptions
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -6754,61 +6779,62 @@ Policy:
           Force this language instead of detecting it from path and contents
 
           Possible values:
-          - rust:       Rust source files
-          - ocaml:      OCaml implementation and interface files
-          - c:          C source and header files
-          - cpp:        C++ source and header files
-          - go:         Go source files
-          - java:       Java source files, including Unicode escape translation
-          - javascript: JavaScript modules and scripts, including JSX
-          - typescript: TypeScript modules and scripts, including TSX
-          - python:     Python source and stub files
-          - shell:      POSIX sh, Bash, and zsh scripts
-          - html:       HTML documents, including nested script and style elements
-          - css:        CSS stylesheets
-          - jsonc:      JSON with comments, including JSON5
-          - sql:        SQL for every supported database dialect
-          - kotlin:     Kotlin source and script files
-          - toml:       TOML documents, including the lock files written in it
-          - lua:        Lua chunks and LuaRocks rockspecs
-          - yaml:       YAML documents, including the tool configurations written in it
-          - php:        PHP scripts and templates; the inline HTML around the tags is content
-          - ruby:       Ruby scripts, gem manifests, and the project files named after their tool
-          - zig:        Zig source files and Zig Object Notation data
-          - r:          R scripts and the `.Rprofile` an R session sources at start-up
-          - dart:       Dart source files, whose block comments nest
-          - swift:      Swift source files, whose block comments nest and whose `#/../#` is a regex
-          - csharp:     C# source and script files, whose `#` lines are preprocessor directives
-          - scala:      Scala source and script files, whose block comments nest and whose XML literals are opaque
-          - vue:        Vue single-file components, whose templates are HTML with `{{ ... }}` code
-          - svelte:     Svelte components, whose templates are HTML with `{ ... }` code
-          - markdown:   Markdown documents, whose fenced code blocks are scanned as their named languages
-          - perl:       Perl scripts and modules, whose quote words and regexes hide a `#`
-          - haskell:    Haskell source, boot modules and signatures with protected GHC pragmas
-          - lean:       Lean proofs, programs, and Lake build definitions
-          - rocq:       Rocq and Coq vernacular files
-          - agda:       Agda modules, pragmas, and literate proofs
-          - idris:      Idris modules, packages, and Bird-style literate sources
-          - isabelle:   Isabelle theories with nested cartouches
-          - sml:        Standard ML and HOL4 sources
-          - fstar:      F* modules and interfaces
-          - whyml:      Why3 theories and WhyML programs
-          - dafny:      Dafny programs and specifications
-          - boogie:     Boogie verification programs
-          - viper:      Viper verification programs
-          - tla:        TLA+ specifications with embedded PlusCal algorithms
-          - quint:      Quint specifications
-          - alloy:      Alloy models
-          - smtlib:     SMT-LIB scripts and SyGuS problems
-          - pvs:        PVS theories and embedded proof scripts
-          - acl2:       ACL2 books and Common Lisp sources
-          - metamath:   Metamath databases with delimited comments
-          - mizar:      Mizar articles
-          - twelf:      Twelf signatures and logic programs
-          - tptp:       TPTP problems and axioms
-          - nusmv:      NuSMV and nuXmv models
-          - promela:    Promela models for SPIN
-          - ada:        Ada programs, SPARK contracts, and GPR projects
+          - rust:          Rust source files
+          - ocaml:         OCaml implementation and interface files
+          - c:             C source and header files
+          - cpp:           C++ source and header files
+          - go:            Go source files
+          - java:          Java source files, including Unicode escape translation
+          - javascript:    JavaScript modules and scripts, including JSX
+          - typescript:    TypeScript modules and scripts, including TSX
+          - python:        Python source and stub files
+          - shell:         POSIX sh, Bash, and zsh scripts
+          - html:          HTML documents, including nested script and style elements
+          - css:           CSS stylesheets
+          - jsonc:         JSON with comments, including JSON5
+          - sql:           SQL for every supported database dialect
+          - kotlin:        Kotlin source and script files
+          - toml:          TOML documents, including the lock files written in it
+          - lua:           Lua chunks and LuaRocks rockspecs
+          - yaml:          YAML documents, including the tool configurations written in it
+          - php:           PHP scripts and templates; the inline HTML around the tags is content
+          - ruby:          Ruby scripts, gem manifests, and the project files named after their tool
+          - zig:           Zig source files and Zig Object Notation data
+          - r:             R scripts and the `.Rprofile` an R session sources at start-up
+          - dart:          Dart source files, whose block comments nest
+          - swift:         Swift source files, whose block comments nest and whose `#/../#` is a regex
+          - csharp:        C# source and script files, whose `#` lines are preprocessor directives
+          - scala:         Scala source and script files, whose block comments nest and whose XML literals are opaque
+          - vue:           Vue single-file components, whose templates are HTML with `{{ ... }}` code
+          - svelte:        Svelte components, whose templates are HTML with `{ ... }` code
+          - markdown:      Markdown documents, whose fenced code blocks are scanned as their named languages
+          - perl:          Perl scripts and modules, whose quote words and regexes hide a `#`
+          - haskell:       Haskell source, boot modules and signatures with protected GHC pragmas
+          - lean:          Lean proofs, programs, and Lake build definitions
+          - rocq:          Rocq and Coq vernacular files
+          - agda:          Agda modules, pragmas, and literate proofs
+          - idris:         Idris modules, packages, and Bird-style literate sources
+          - isabelle:      Isabelle theories with nested cartouches
+          - sml:           Standard ML and HOL4 sources
+          - fstar:         F* modules and interfaces
+          - whyml:         Why3 theories and WhyML programs
+          - dafny:         Dafny programs and specifications
+          - boogie:        Boogie verification programs
+          - viper:         Viper verification programs
+          - tla:           TLA+ specifications with embedded PlusCal algorithms
+          - quint:         Quint specifications
+          - alloy:         Alloy models
+          - smtlib:        SMT-LIB scripts and SyGuS problems
+          - pvs:           PVS theories and embedded proof scripts
+          - acl2:          ACL2 books and Common Lisp sources
+          - metamath:      Metamath databases with delimited comments
+          - mizar:         Mizar articles
+          - twelf:         Twelf signatures and logic programs
+          - tptp:          TPTP problems and axioms
+          - nusmv:         NuSMV and nuXmv models
+          - promela:       Promela models for SPIN
+          - ada:           Ada programs, SPARK contracts, and GPR projects
+          - systemverilog: SystemVerilog and Verilog hardware descriptions
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan

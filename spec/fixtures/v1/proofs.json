@@ -4120,6 +4120,96 @@
         ],
         "diagnostics": []
       }
+    },
+    {
+      "id": "systemverilog-literal-and-comment",
+      "language": "systemverilog",
+      "operation": "transform",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "(* keep = \"true\" *) string x = \"// data\"; // trim\n",
+      "note": "A synthesis attribute is part of the hardware description.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 42,
+            "end": 49,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "(* keep = \"true\" *) string x = \"// data\"; \n"
+      }
+    },
+    {
+      "id": "systemverilog-block-comment",
+      "language": "systemverilog",
+      "operation": "scan",
+      "note": "The first closing delimiter ends the block.",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "/* a /* b */\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 12,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "systemverilog-test-driver",
+      "language": "systemverilog",
+      "operation": "scan",
+      "note": "The test driver consumes a command in the comment.",
+      "options": {
+        "policy": "all",
+        "layout": "lines"
+      },
+      "source_utf8": "// RUN: check %s\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 16,
+            "kind": "load-bearing",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "systemverilog-escaped-name",
+      "language": "systemverilog",
+      "operation": "scan",
+      "note": "An escaped identifier ends at whitespace.",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "wire \\path//input ; // discard\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 20,
+            "end": 30,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
     }
   ]
 }

@@ -443,3 +443,9 @@ name = "ada"
 editor_ids = ["ada", "gpr"]
 extensions = ["adb", "ads", "ada", "gpr"]
 dialects = ["standard"]
+
+[[languages]]
+name = "systemverilog"
+editor_ids = ["systemverilog", "verilog"]
+extensions = ["sv", "svh", "vh"]
+dialects = ["standard"]

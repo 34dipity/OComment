@@ -258,7 +258,8 @@
         "tptp",
         "nusmv",
         "promela",
-        "ada"
+        "ada",
+        "systemverilog"
       ]
     },
     "kind": {
