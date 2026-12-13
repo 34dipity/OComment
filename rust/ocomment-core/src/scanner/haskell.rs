@@ -248,6 +248,15 @@ fn pragma_end(bytes: &[u8], start: usize) -> (usize, bool) {
     (bytes.len(), false)
 }
 
+fn gap_width(bytes: &[u8], pos: usize) -> Option<usize> {
+    let byte = *bytes.get(pos)?;
+    if byte.is_ascii() {
+        return char::from(byte).is_whitespace().then_some(1);
+    }
+    let (character, width) = utf8_character(bytes, pos, bytes.len())?;
+    character.is_whitespace().then_some(width)
+}
+
 fn string_end(bytes: &[u8], start: usize) -> Option<usize> {
     let quotes = if starts(bytes, start, b"\"\"\"") {
         3
@@ -262,9 +271,10 @@ fn string_end(bytes: &[u8], start: usize) -> Option<usize> {
                 pos += 1;
                 if *bytes.get(pos)? == b'^' && matches!(bytes.get(pos + 1), Some(b'@'..=b'_')) {
                     pos += 1;
-                } else if bytes[pos].is_ascii_whitespace() {
-                    while bytes.get(pos).is_some_and(u8::is_ascii_whitespace) {
-                        pos += 1;
+                } else if let Some(first) = gap_width(bytes, pos) {
+                    pos += first;
+                    while let Some(width) = gap_width(bytes, pos) {
+                        pos += width;
                     }
                     if bytes.get(pos) != Some(&b'\\') {
                         return None;

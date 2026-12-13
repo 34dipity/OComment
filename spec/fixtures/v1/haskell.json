@@ -739,6 +739,46 @@
         "diagnostics": [],
         "output_utf8": "control = \"\\^\\\\\" -- literal text\" \n"
       }
+    },
+    {
+      "id": "haskell-vertical-string-gap",
+      "language": "haskell",
+      "operation": "transform",
+      "source_utf8": "vertical = \"\\\u000b\\\\\" -- literal text\" -- remove\n",
+      "note": "A vertical tab can separate the slashes of a Haskell string gap.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 35,
+            "end": 44,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "vertical = \"\\\u000b\\\\\" -- literal text\" \n"
+      }
+    },
+    {
+      "id": "haskell-unicode-string-gap",
+      "language": "haskell",
+      "operation": "transform",
+      "source_utf8": "spaceGap = \"\\ \\\\\" -- literal text\" -- remove\n",
+      "note": "A nonbreaking space in a string gap precedes an escaped quotation mark.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 36,
+            "end": 45,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "spaceGap = \"\\ \\\\\" -- literal text\" \n"
+      }
     }
   ]
 }

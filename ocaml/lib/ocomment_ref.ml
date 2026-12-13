@@ -5273,6 +5273,13 @@ let scan_haskell_mode source language options ambiguous quotes accumulator =
         | `Ll | `Lu | `Lt | `Lm | `Lo | `Mn | `Mc | `Me | `Nd | `Nl | `No ->
           word_end (i + Uchar.utf_decode_length decoded)
         | _ -> i in
+    let rec gap_end i =
+      if i >= size then i
+      else
+        let decoded = Bytes.get_utf_8_uchar code i in
+        if unicode_whitespace (Uchar.to_int (Uchar.utf_decode_uchar decoded)) then
+          gap_end (i + Uchar.utf_decode_length decoded)
+        else i in
     let quoted start =
       let delimiter = if has start "\"\"\"" then "\"\"\"" else "\"" in
       let width = String.length delimiter in
@@ -5282,10 +5289,10 @@ let scan_haskell_mode source language options ambiguous quotes accumulator =
         else match at i with
           | '\\' when i + 2 < size && at (i + 1) = '^' && at (i + 2) >= '@' && at (i + 2) <= '_' ->
             read (i + 3)
-          | '\\' when i + 1 < size && ascii_whitespace (at (i + 1)) ->
-            let after = skip ascii_whitespace (i + 1) in
-            if has after "\\" then read (after + 1) else None
-          | '\\' -> read (i + 2)
+          | '\\' ->
+            let after = gap_end (i + 1) in
+            if after = i + 1 then read (i + 2)
+            else if has after "\\" then read (after + 1) else None
           | ('\r' | '\n' | '\012') when width = 1 -> None
           | _ -> read (i + 1)
       in read (start + width) in
