@@ -30,6 +30,7 @@ let reason = function
 
 let fail kind start = raise (Unclosed (kind, start))
 
+let slice source first last = Bytes.sub_string source first (last - first)
 let rec advance source test i =
   if i < Bytes.length source && test (Bytes.get source i) then advance source test (i + 1)
   else i

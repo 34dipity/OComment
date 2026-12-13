@@ -5161,49 +5161,8 @@ let scan_perl source language options accumulator =
   loop 0 (Some true)
 
 let scan_proof source language options accumulator =
-  let first = byte_order_mark_width source in
-  let guard last =
-    let rec command from =
-      let i = Lexeme.advance source ascii_whitespace from in
-      let has marker = starts source i marker in
-      if has "--" then command (line_end source (i + 2))
-      else if has "/-" && not (has "/--" || has "/-!") then
-        command (Lexeme.block source i "/-" "-/")
-      else
-        let marker = "#guard_msgs" in
-        let after = i + String.length marker in
-        has marker && (after = Bytes.length source || ascii_whitespace (Bytes.get source after)
-          || Bytes.get source after = '(' || starts source after "--" || starts source after "/-")
-    in
-    try command last with Lexeme.Unclosed _ -> false in
-  let rec loop index =
-    if index >= Bytes.length source then ()
-    else if starts source index "--" || (index = first && starts source first "#!") then begin
-      let finish = line_end source index in
-      let word = Lexeme.first_word (Bytes.sub_string source (index + 2) (finish - index - 2)) in
-      let kind = match word with
-        | "RUN:" | "CHECK:" | "CHECK-NEXT:" | "CHECK-NOT:" -> LoadBearing
-        | _ -> Line in
-      add_comment accumulator source language options kind index finish;
-      loop finish
-    end else if starts source index "/-" then begin
-      let last = Lexeme.block source index "/-" "-/" in
-      let kind =
-        if starts source index "/--" && guard last then LoadBearing
-        else if starts source index "/--" || starts source index "/-!" then DocBlock
-        else Block in
-      add_comment accumulator source language options kind index last;
-      loop last
-    end else if Bytes.get source index = '\'' then
-      loop (Option.value (Lexeme.character source index) ~default:(index + 1))
-    else if starts source index "«" then loop (Lexeme.lean_identifier source index)
-    else if Bytes.get source index = 'r' then
-      loop (Option.value (Lexeme.lean_raw source index) ~default:(index + 1))
-    else if Bytes.get source index = '"' then
-      loop (Lexeme.lean_string source index)
-    else loop (index + 1)
-  in
-  try loop first with Lexeme.Unclosed (why, start) ->
+  try Proof.scan source (add_comment accumulator source language options)
+  with Lexeme.Unclosed (why, start) ->
     let code, message = Lexeme.reason why in
     add_error accumulator code message start (Bytes.length source)
 
