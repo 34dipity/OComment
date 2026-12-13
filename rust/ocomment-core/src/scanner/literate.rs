@@ -41,7 +41,24 @@ fn host_language(dialect: Dialect) -> Option<Language> {
         | Dialect::AgdaOrg
         | Dialect::AgdaRst
         | Dialect::AgdaForester => Some(Language::Agda),
-        _ => None,
+        Dialect::Standard
+        | Dialect::Jsx
+        | Dialect::Tsx
+        | Dialect::ObjectiveC
+        | Dialect::ObjectiveCpp
+        | Dialect::GnuC
+        | Dialect::GnuCpp
+        | Dialect::Cuda
+        | Dialect::PosixSh
+        | Dialect::Bash53
+        | Dialect::Zsh
+        | Dialect::PostgreSql
+        | Dialect::MySql
+        | Dialect::Sqlite
+        | Dialect::TSql
+        | Dialect::Oracle
+        | Dialect::Scss
+        | Dialect::Sass => None,
     }
 }
 
