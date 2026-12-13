@@ -13,11 +13,23 @@ impl Scanner<'_> {
             self.add_comment(i, end, CommentKind::Shebang);
             i = end;
         }
+        let mut help = None;
         while let Some(&b) = bytes.get(i) {
             let first = i;
             if b == b'#' && boundary(bytes, i) {
                 i = line_end(bytes, i);
-                self.add_comment(first, i, CommentKind::Line);
+                let kind = if help == Some(first) || help_keyword(first_word(&bytes[first + 1..i]))
+                {
+                    let mut next = consume_newline(bytes, i);
+                    while matches!(bytes.get(next), Some(b' ' | b'\t')) {
+                        next += 1;
+                    }
+                    help = Some(next);
+                    CommentKind::DocLine
+                } else {
+                    CommentKind::Line
+                };
+                self.add_comment(first, i, kind);
             } else if starts(bytes, i, b"<#") && boundary(bytes, i) {
                 i = block(bytes, i, b"<#", b"#>", false)?;
                 let doc = bytes[first + 2..i - 2]

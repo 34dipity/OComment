@@ -4375,6 +4375,75 @@
         "diagnostics": [],
         "output_utf8": "<#\n.SYNOPSIS\nRun.\n#>\nWrite-Output                      42 \n"
       }
+    },
+    {
+      "id": "powershell-help-continuation",
+      "language": "powershell",
+      "operation": "transform",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "# .Synopsis\n# Test command.\n  # .PARAMETER Value\n  # A number.\n\n# .unrecognized\n",
+      "note": "Help includes adjacent comment lines up to a blank line.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 11,
+            "kind": "doc-line",
+            "action": "keep"
+          },
+          {
+            "start": 12,
+            "end": 27,
+            "kind": "doc-line",
+            "action": "keep"
+          },
+          {
+            "start": 30,
+            "end": 48,
+            "kind": "doc-line",
+            "action": "keep"
+          },
+          {
+            "start": 51,
+            "end": 62,
+            "kind": "doc-line",
+            "action": "keep"
+          },
+          {
+            "start": 64,
+            "end": 79,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "# .Synopsis\n# Test command.\n  # .PARAMETER Value\n  # A number.\n\n\n"
+      }
+    },
+    {
+      "id": "powershell-unrelated-keyword",
+      "language": "powershell",
+      "operation": "scan",
+      "note": "An unknown keyword is not a help section.",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "# .SynopsisInfo\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 15,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
     }
   ]
 }

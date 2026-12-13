@@ -39,11 +39,16 @@ let help_keyword line =
 
 let scan source emit =
   let start = byte_order_mark_width source in
+  let continuation = ref None in
   let rec walk i =
     if i < Bytes.length source then begin
       if starts source i "#" && boundary source i then begin
         let last = line_end source i in
-        emit Line i last;
+        let kind = if !continuation = Some i || help_keyword (slice source (i+1) last) then begin
+          continuation := Some (advance source (function ' ' | '\t' -> true | _ -> false) (consume_newline source last));
+          DocLine
+        end else Line in
+        emit kind i last;
         walk last
       end else if starts source i "<#" && boundary source i then begin
         let last = block ~nested:false source i "<#" "#>" in
