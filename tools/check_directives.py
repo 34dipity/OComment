@@ -32,9 +32,6 @@ Where every way of running letters on past a marker is still that marker --
 `//go:` is a namespace, and `//go:ish` is exactly the shape of a Go directive
 -- the near-miss mentions the marker instead of opening with it, which is the
 one thing the scanner still has to be able to tell apart.
-
-Only the standard library is used, because this runs next to
-`tools/check_hooks.py` in a job that installs nothing.
 """
 
 from __future__ import annotations

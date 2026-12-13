@@ -1,0 +1,117 @@
+from __future__ import annotations
+
+import os
+import shutil
+import subprocess
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+import yaml
+
+ROOT = Path(__file__).resolve().parents[1]
+MANIFEST = ROOT / ".pre-commit-hooks.yaml"
+
+
+class PublishedHooks(unittest.TestCase):
+    def test_manifest_contract(self) -> None:
+        text = MANIFEST.read_text(encoding="utf-8")
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            (root / "tools").mkdir()
+            script = root / "tools/check_hooks.py"
+            shutil.copyfile(ROOT / "tools/check_hooks.py", script)
+
+            def check(source: str, expected: int) -> None:
+                (root / MANIFEST.name).write_text(source, encoding="utf-8")
+                result = subprocess.run(
+                    [sys.executable, str(script)],
+                    cwd=root,
+                    capture_output=True,
+                    text=True,
+                    check=False,
+                )
+                self.assertEqual(
+                    result.returncode, expected, result.stdout + result.stderr
+                )
+
+            check(text, 0)
+            check(text.replace("[text]", "\n    - text"), 0)
+            for before, after in [
+                ("ocomment-tidy", "ocomment-check"),
+                ("fix --tidy", "fix"),
+                ("require_serial: true", "require_serial: false"),
+                ("types: [text]", "types: [text]\n  files: '[.]rs$'"),
+                ("types: [text]", "types: [text]\n  exclude: 'Main.hs'"),
+                ("types: [text]", "types: [text]\n  unknown_option: true"),
+                ("types: [text]", "types: [python]"),
+                ("types: [text]", "types: text"),
+                ("language: system", "language: unsupported"),
+            ]:
+                with self.subTest(after=after):
+                    changed = text.replace(before, after)
+                    self.assertNotEqual(changed, text)
+                    check(changed, 1)
+
+    def test_pre_commit_runs_every_entry_on_an_extensionless_script(self) -> None:
+        hooks = yaml.safe_load(MANIFEST.read_text(encoding="utf-8"))
+        binary = (
+            ROOT
+            / "rust/target/debug"
+            / ("ocomment.exe" if os.name == "nt" else "ocomment")
+        )
+        self.assertTrue(
+            binary.is_file(), f"Build {binary} before running the hook tests."
+        )
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            env = {
+                k: v
+                for k, v in os.environ.items()
+                if not k.startswith("GIT_") and k != "SKIP"
+            }
+            env["GIT_CONFIG_GLOBAL"] = os.devnull
+            env["GIT_CONFIG_NOSYSTEM"] = "1"
+            env["PRE_COMMIT_HOME"] = str(root / "cache")
+            env["PATH"] = str(binary.parent) + os.pathsep + env["PATH"]
+            subprocess.run(["git", "init", "-q"], cwd=root, env=env, check=True)
+            (root / ".pre-commit-config.yaml").write_text(
+                yaml.safe_dump({"repos": [{"repo": "local", "hooks": hooks}]}),
+                encoding="utf-8",
+            )
+            (root / ".ocomment.toml").write_text(
+                "version = 1\n[policy]\nmode = 'conservative'\n[policy.allow]\ntags = ['NOTE']\n"
+                "[style]\nspace_after_marker = true\n",
+                encoding="utf-8",
+            )
+            path = root / "run"
+            header = b"#!/usr/bin/env runghc\n{-# LANGUAGE LambdaCase #-}\n"
+            body = b"main = pure ()\n"
+            original = b"--NOTE: keep\n-- remove\n"
+            tidy = b"-- NOTE: keep\n-- remove\n"
+            fixed = b"-- NOTE: keep\n\n"
+            for hook, comment, status in [
+                ("ocomment-check", original, 1),
+                ("ocomment-tidy", tidy, 1),
+                ("ocomment-fix", fixed, 1),
+                ("ocomment-check", fixed, 0),
+            ]:
+                path.write_bytes(header + (original if status else fixed) + body)
+                subprocess.run(["git", "add", "run"], cwd=root, env=env, check=True)
+                result = subprocess.run(
+                    ["pre-commit", "run", hook, "--all-files", "--verbose"],
+                    cwd=root,
+                    env=env,
+                    capture_output=True,
+                    text=True,
+                    check=False,
+                )
+                self.assertEqual(
+                    result.returncode, status, result.stdout + result.stderr
+                )
+                self.assertIn(f"hook id: {hook}", result.stdout)
+                self.assertNotIn("Skipped", result.stdout)
+                self.assertEqual(
+                    path.read_bytes(), header + comment + body, result.stdout
+                )
