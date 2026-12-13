@@ -141,6 +141,9 @@ HTML comments keep their existing whitespace behavior.
 
 ### Changed
 
+The repository permits only comments required for builds, public APIs, CLI help, licenses, or tool behavior.
+Tests and specifications keep their input comments.
+
 - The three dependency groups Dependabot proposed, taken after checking them
   rather than because a bot asked.
 
