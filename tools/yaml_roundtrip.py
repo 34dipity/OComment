@@ -1,42 +1,5 @@
 #!/usr/bin/env python3
-"""Removing a comment from a YAML document must not change what it parses to.
-
-Every other language OComment knows lets a removal be judged by the bytes it
-leaves behind. YAML does not: a block scalar decides where its body ends from
-the lines *below* it, so the hole a removal leaves on a line can be read back
-as content of the scalar above it. That is a property of the parsed value, not
-of the bytes, and no byte-level fixture can state it. This tool states it.
-
-    python3 tools/yaml_roundtrip.py                 the full sweep: corpus, sweeps, 2400 generated
-    python3 tools/yaml_roundtrip.py --cases 200     what CI runs, to a time budget
-    python3 tools/yaml_roundtrip.py --cases 20000   a longer sweep
-    python3 tools/yaml_roundtrip.py --seed 7        a different generated set
-
-The documents come from four places:
-
-* every YAML case in `spec/fixtures/v1/*.json`, so the corpus is re-read as
-  values rather than as bytes;
-* a systematic sweep of every block scalar header crossed with every short
-  arrangement of blank, comment, and directive lines under one, which is where
-  the hazard lives;
-* a second sweep of the same headers over trails whose comments sit *below* the
-  body's own indentation, where a surviving comment is what the body would
-  swallow and the comment above it is the only thing holding it out;
-* a pseudo-random generator of nested mappings, sequences, and block scalars
-  with comments in every position, in LF and in CRLF.
-
-A document PyYAML rejects before the removal is skipped, not failed: YAML has
-shapes a lexer cannot rule out and a parser will not take, and this tool is
-about the ones that parse. What it asserts is that
-`yaml.safe_load_all(before) == yaml.safe_load_all(after)` for every layout and
-every policy, and that a document that parsed before still parses after.
-
-The layout/policy passes are independent, so they run concurrently: the cost of
-a pass is one `fsync` per rewritten file, which is latency rather than work, and
-overlapping them is what keeps the CI step inside its budget.
-
-Needs PyYAML (`pip install pyyaml`) and a built `ocomment`.
-"""
+"""Removing a comment from a YAML document must not change what it parses to."""
 
 import argparse
 import base64
@@ -60,55 +23,36 @@ ROOT = pathlib.Path(__file__).resolve().parents[1]
 DEFAULT_BINARY = (ROOT / "rust/target/debug/ocomment").with_suffix(".exe" if sys.platform == "win32" else "")
 CORPUS = ROOT / "spec/fixtures/v1"
 LAYOUTS = ("lines", "columns", "compact")
-# NOTE: `all` takes every comment out, which is the widest removal there is;
-# NOTE: `safe` keeps the directives, which is the only way to reach the shapes where a surviving comment still shelters the empty lines under it;
-# NOTE: `legal` keeps a licence notice, which is a second kind of survivor and reaches those shapes through a comment no directive marker explains.
 POLICIES = ("safe", "legal", "all")
 
-# NOTE: The sweep the docstring calls the full one, and the size the floor below is written against.
 DEFAULT_CASES = 2400
 
-# INVARIANT: The generated set is the gate, so a run whose generator produced almost nothing parseable is a broken generator rather than a pass.
-# INVARIANT: This many *generated* documents have to parse before the removal;
-# INVARIANT: the corpus and the sweeps are counted separately and do not fill it.
 MINIMUM_CHECKED = 2000
 
-# INVARIANT: The same floor as a fraction, for the shorter runs CI asks for.
-# INVARIANT: A full-length run is still held to the absolute count above, so this relaxes nothing there; it is what keeps a generator that started emitting garbage from passing a `--cases 200` run.
 MINIMUM_PARSE_RATE = MINIMUM_CHECKED / DEFAULT_CASES
 
-# NOTE: How many `ocomment fix` runs are kept in flight.
-# NOTE: Each one costs an `fsync` per rewritten file, so the sweep is latency-bound rather than CPU-bound and oversubscribing the cores is what makes it finish.
 DEFAULT_JOBS = 24
 
 
 def minimum_checked(cases):
-    """How many generated documents must parse for a run of `cases` to count."""
     if cases >= DEFAULT_CASES:
         return MINIMUM_CHECKED
     return math.ceil(MINIMUM_PARSE_RATE * cases)
 
 
-# INVARIANT: A run where nothing was removed proves nothing at all, so the fraction of documents the binary actually rewrote is checked too.
-# INVARIANT: This is what would catch a harness that quietly stopped stripping.
 MINIMUM_REWRITTEN = 0.5
 
 BLOCK_HEADERS = ("|", "|-", "|+", ">", ">-", ">+", "|2", "|2+", "|+2", ">2-")
 
-# NOTE: A comment `safe` keeps.
-# NOTE: Under that policy it still shelters the empty lines beneath it, so the removals around it must leave its own line alone and still take what they were sheltering.
 DIRECTIVE = "# yamllint disable-line rule:line-length"
 
-# NOTE: A second directive marker, so a kept trail line is not always the same bytes, and a licence notice, which only `legal` keeps -- between them every policy under test has a comment it will not remove.
 SCHEMA = "# yaml-language-server: $schema=https://example.test/schema.json"
 LICENSE = "# SPDX-License-Identifier: MIT"
 
-# NOTE: The comments a trail may hold, by the policy that keeps each one.
 SURVIVORS = (DIRECTIVE, SCHEMA, LICENSE)
 
 
 def corpus_documents():
-    """Every YAML source in the shared fixture corpus, by fixture id."""
     documents = []
     for path in sorted(CORPUS.glob("*.json")):
         for case in json.loads(path.read_text(encoding="utf-8"))["cases"]:
@@ -126,15 +70,6 @@ def corpus_documents():
 
 
 def swept_documents():
-    """The block scalar hazard, enumerated rather than sampled.
-
-    One header, one body, then every arrangement of up to four blank and
-    comment lines under it, with and without a blank line between the body and
-    the first of them, and with and without a sibling key below. The two
-    reviewer-verified shapes are members of this sweep, so it fails loudly
-    while either is unfixed instead of waiting for the generator to stumble
-    onto them.
-    """
     documents = []
     patterns = [""]
     for width in range(1, 5):
@@ -167,22 +102,6 @@ def swept_documents():
 
 
 def structural_documents():
-    """The trail read against the body's *content* indentation, enumerated.
-
-    `swept_documents` writes every trail line in column zero, which is always
-    shallower than the body and therefore always safe to take. The hazard this
-    sweep is about needs the other side: a trail line indented to the content
-    depth or past it, which the body swallows the moment the line above it goes
-    away. The body is written at two depths and the headers include explicit
-    indentation indicators, so the content depth and the floor a body line has
-    to clear are different numbers in some of these and equal in others.
-
-    Each trail line is one of: a blank; an ordinary comment in column zero or at
-    the body depth; a survivor -- a directive or a licence notice, kept by one of
-    the policies -- in either place. Two lines are enough to state the hazard --
-    one that ends the body and one the body would take back -- so the product
-    stops there and the generator below reaches the longer trails.
-    """
     documents = []
     survivors = {"D": DIRECTIVE, "S": SCHEMA, "L": LICENSE}
     alphabet = ("B", "C", "c", "D", "d", "S", "s", "L", "l")
@@ -191,7 +110,6 @@ def structural_documents():
         patterns.extend(
             "".join(item)
             for item in itertools.product(alphabet, repeat=width)
-            # NOTE: A trail with no indented line in it is what the sweep above already enumerates, in more arrangements than this one.
             if any(item.islower() for item in item)
         )
     for header in BLOCK_HEADERS:
@@ -213,8 +131,6 @@ def structural_documents():
 
 
 class Generator:
-    """Nested YAML with comments wherever one may stand."""
-
     def __init__(self, rng):
         self.rng = rng
         self.counter = 0
@@ -224,19 +140,12 @@ class Generator:
         return f"{prefix}{self.counter}"
 
     def comment_line(self, limit):
-        """A whole-line comment indented anywhere it is still a comment.
-
-        One in three is a comment some policy under test keeps, because a trail
-        the removal empties out states only half the hazard: the other half
-        needs a survivor left standing in it.
-        """
         indent = self.rng.randrange(0, max(limit, 0) + 1)
         if self.rng.random() < 0.3:
             return " " * indent + self.rng.choice(SURVIVORS)
         return " " * indent + f"# {self.name('note')}"
 
     def separators(self, lines, limit):
-        """Blank and comment lines between two siblings, in any order."""
         for _ in range(self.rng.randrange(0, 3)):
             if self.rng.random() < 0.45:
                 lines.append("")
@@ -259,7 +168,6 @@ class Generator:
         )
 
     def header(self, extra):
-        """A block scalar header, in every spelling one may take."""
         style = self.rng.choice("|>")
         chomping = self.rng.choice(["", "", "-", "+", "+"])
         indicator = str(extra) if self.rng.random() < 0.3 else ""
@@ -268,22 +176,6 @@ class Generator:
         return style + indicator + chomping
 
     def block_scalar(self, lines, head, owner_indent, own_line):
-        """A block scalar value plus its body, its trail, and the trail's comments.
-
-        The indentation indicator counts from the node the scalar hangs off, so
-        the body is written at `owner_indent + extra` whether or not the
-        indicator spells `extra` out — and `own_line` puts the header on the
-        line below its key, where its own column says nothing about how deep
-        the body has to be. The trail below the body is the hazard: a blank
-        line there is content under `+` and separation under a comment, which
-        is the whole of what a removal has to get right.
-
-        The trail is swept on both sides of the body's own indentation. A trail
-        comment shallower than the content is what ends the scalar and is safe
-        to take; one as deep as the content is content again the moment the
-        line above it goes, and capping the indent at the body's depth would
-        have left that half of the hazard ungenerated.
-        """
         extra = self.rng.choice([1, 2, 2, 3])
         header = self.header(extra)
         comment = f" # {self.name('head')}" if self.rng.random() < 0.2 else ""
@@ -304,7 +196,6 @@ class Generator:
                 lines.append(self.comment_line(owner_indent + extra + 2))
 
     def value(self, lines, indent, depth, prefix):
-        """One `key:`/`- ` entry, whose value may be inline, nested, or a block."""
         roll = self.rng.random()
         if depth <= 0 or roll < 0.4:
             trailing = f" # {self.name('eol')}" if self.rng.random() < 0.3 else ""
@@ -351,8 +242,6 @@ def generated_documents(count, seed):
 
 
 def parse(text):
-    """The documents `text` holds, or `None` when PyYAML will not have it."""
-    # NOTE: Every complaint a YAML parser can make means the same thing here -- this document is not one the invariant is about -- so they are all caught together rather than enumerated.
     try:
         return list(yaml.safe_load_all(text))
     except Exception:
@@ -360,12 +249,6 @@ def parse(text):
 
 
 def strip_chunk(binary, layout, policy, sources, room):
-    """One `ocomment fix` run over one chunk of documents, in the same order.
-
-    One run for a whole chunk rather than one process per document: the point is
-    to sweep thousands of layouts of the same hazard, and the walk is what the
-    binary is for.
-    """
     if room.exists():
         shutil.rmtree(room)
     room.mkdir(parents=True)
@@ -395,7 +278,6 @@ def strip_chunk(binary, layout, policy, sources, room):
         check=False,
     )
     report = result.stdout.decode("utf-8", "replace")
-    # NOTE: Only documents PyYAML accepted are written here, so a file the scanner calls invalid — exit code 2 — is a disagreement worth the run, not a document to skip past.
     if result.returncode not in (0, 1) or "invalid syntax" in report:
         raise SystemExit(
             f"ocomment fix --policy {policy} --layout {layout} exited "
@@ -405,13 +287,6 @@ def strip_chunk(binary, layout, policy, sources, room):
 
 
 def strip_all(binary, runs, sources, workdir, jobs):
-    """Every source under every layout and policy, keyed by the pair.
-
-    A pass costs one `fsync` per rewritten file, which is latency and not work,
-    so the passes are cut into chunks and the chunks are run together: the
-    binary is already parallel *within* a run, and what is left to overlap is
-    the waiting. `jobs` is how many of those runs may be in flight at once.
-    """
     chunks = max(1, -(-jobs // len(runs)))
     size = max(1, -(-len(sources) // chunks))
     tasks = [
