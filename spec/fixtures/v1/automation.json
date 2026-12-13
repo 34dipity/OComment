@@ -1432,6 +1432,118 @@
         ],
         "output_utf8": "value := '''\n# literal\n"
       }
+    },
+    {
+      "id": "just-default-help",
+      "language": "just",
+      "operation": "scan",
+      "note": "The recipe listing includes documentation even with parameter defaults.",
+      "options": {
+        "policy": "conservative",
+        "layout": "lines"
+      },
+      "source_utf8": "# Help\nbuild arg=\"ok\":\n    echo ok\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 6,
+            "kind": "doc-line",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "just-attributes",
+      "language": "just",
+      "operation": "scan",
+      "note": "Recipe documentation can precede attributes.",
+      "options": {
+        "policy": "conservative",
+        "layout": "lines"
+      },
+      "source_utf8": "# Help\n[confirm]\n[macos]\nbuild:\n    echo ok\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 6,
+            "kind": "doc-line",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "just-hidden-help",
+      "language": "just",
+      "operation": "scan",
+      "note": "The doc attribute suppresses a preceding comment.",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "# trim\n[doc]\nbuild:\n    echo ok\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 6,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "just-assignment",
+      "language": "just",
+      "operation": "scan",
+      "note": "Variable definitions are not recipe headers.",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "# trim\nmsg := 'x:y'\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 6,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "just-at-end",
+      "language": "just",
+      "operation": "scan",
+      "note": "A final comment has no following recipe.",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "# trim",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 6,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
     }
   ]
 }

@@ -48,7 +48,13 @@ impl Scanner<'_> {
                 self.add_comment(start, i, CommentKind::Block);
             } else if starts_line(bytes, i, lang) {
                 i = line_end(bytes, i);
-                self.add_comment(start, i, CommentKind::Line);
+                let kind =
+                    if lang == Language::Just && line_start(bytes, start) && just_doc(bytes, i) {
+                        CommentKind::DocLine
+                    } else {
+                        CommentKind::Line
+                    };
+                self.add_comment(start, i, kind);
             } else if let Some(end) = string_end(lang, bytes, i) {
                 i = end?;
             } else {
@@ -127,4 +133,28 @@ pub(super) fn instruction(lang: Language, raw: &[u8]) -> Option<(&'static str, C
 
 fn line_start(bytes: &[u8], i: usize) -> bool {
     i == byte_order_mark_width(bytes) || (i > 0 && matches!(bytes[i - 1], b'\r' | b'\n'))
+}
+
+fn just_doc(bytes: &[u8], end: usize) -> bool {
+    let mut pos = end;
+    while pos < bytes.len() {
+        let first = super::consume_newline(bytes, pos);
+        pos = line_end(bytes, first);
+        let line = &bytes[first..pos];
+        if let Some(attr) = line.strip_prefix(b"[") {
+            let attr = attr.trim_ascii_start();
+            if attr.starts_with(b"doc(") || attr.starts_with(b"doc]") {
+                return false;
+            }
+            continue;
+        }
+        if matches!(line.first(), None | Some(b' ' | b'\t' | b'#')) {
+            return false;
+        }
+        return line
+            .iter()
+            .position(|&b| b == b':')
+            .is_some_and(|at| line.get(at + 1) != Some(&b'='));
+    }
+    false
 }

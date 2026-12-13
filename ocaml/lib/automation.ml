@@ -28,11 +28,26 @@ let literal source lang i =
   | (Cmake | Gn), '"' -> escaped_quote source i
   | _ -> i + 1
 
+let rec recipe_after source last =
+  if last >= Bytes.length source then false else
+  let start = consume_newline source last in
+  let finish = line_end source start in
+  let line = slice source start finish in
+  if String.length line = 0 || String.contains " \t#" line.[0] then false
+  else if line.[0] = '[' then
+    let attr = String.sub line 1 (String.length line - 1) |> String.trim in
+    if String.starts_with ~prefix:"doc(" attr || String.starts_with ~prefix:"doc]" attr then false
+    else recipe_after source finish
+  else match String.index_opt line ':' with
+    | None -> false
+    | Some at -> not (starts source (start + at) ":=")
+
 let script source lang emit =
   let at = Bytes.get source and has = starts source in
   let line i =
     let last = line_end source i in
-    emit Line i last;
+    let kind = if lang = Just && line_start source i && recipe_after source last then DocLine else Line in
+    emit kind i last;
     last in
   let step i = match lang, at i with
     | (Meson | Gn | Starlark | Just), '#' -> line i
