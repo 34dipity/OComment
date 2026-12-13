@@ -357,6 +357,41 @@ def check_ci_selection(workflow: str) -> list[str]:
     return []
 
 
+def check_action_pins(text: str, where: str, seen: set[str]) -> list[str]:
+    failures = []
+    lines = text.splitlines()
+    for line_number, line in enumerate(lines, start=1):
+        if "uses:" not in line or line.lstrip().startswith("#"):
+            continue
+        if re.search(r"\buses:\s*\./", line):
+            continue
+        match = USES.match(line)
+        if match is None:
+            failures.append(f"{where}:{line_number}: remote action is not SHA-pinned")
+            continue
+        action, revision, comment = match.groups()
+        pin_name = next(
+            (name for name in PINS if action == name or action.startswith(f"{name}/")),
+            None,
+        )
+        if pin_name is None:
+            failures.append(f"{where}:{line_number}: unreviewed action {action}")
+            continue
+        seen.add(pin_name)
+        expected = PINS[pin_name]
+        if revision != expected[0]:
+            failures.append(
+                f"{where}:{line_number}: {action} is {revision}, expected {expected[0]}"
+            )
+        above = lines[line_number - 2].strip() if line_number >= 2 else ""
+        annotation = comment or (above[1:].strip() if above.startswith("#") else "")
+        if expected[1] not in annotation:
+            failures.append(
+                f"{where}:{line_number}: {action} needs version comment {expected[1]!r}"
+            )
+    return failures
+
+
 def main() -> int:
     self_tests = (
         self_test_shell_rule,
@@ -369,39 +404,9 @@ def main() -> int:
     if any(self_test() != 0 for self_test in self_tests):
         return 1
     failures = check_ci_selection((ROOT / ".github/workflows/ci.yml").read_text(encoding="utf-8"))
-    seen = set()
+    seen: set[str] = set()
     for path in AUTOMATION:
-        text = path.read_text(encoding="utf-8")
-        lines = text.splitlines()
-        for line_number, line in enumerate(lines, start=1):
-            if "uses:" not in line or line.lstrip().startswith("#"):
-                continue
-            if re.search(r"\buses:\s*\./", line):
-                continue
-            match = USES.match(line)
-            if match is None:
-                failures.append(f"{path.relative_to(ROOT)}:{line_number}: remote action is not SHA-pinned")
-                continue
-            action, revision, comment = match.groups()
-            pin_name = next(
-                (name for name in PINS if action == name or action.startswith(f"{name}/")),
-                None,
-            )
-            if pin_name is None:
-                failures.append(f"{path.relative_to(ROOT)}:{line_number}: unreviewed action {action}")
-                continue
-            seen.add(pin_name)
-            expected = PINS[pin_name]
-            if revision != expected[0]:
-                failures.append(
-                    f"{path.relative_to(ROOT)}:{line_number}: {action} is {revision}, expected {expected[0]}"
-                )
-            above = lines[line_number - 2].strip() if line_number >= 2 else ""
-            annotation = comment or (above[1:].strip() if above.startswith("#") else "")
-            if expected[1] not in annotation:
-                failures.append(
-                    f"{path.relative_to(ROOT)}:{line_number}: {action} needs version comment {expected[1]!r}"
-                )
+        failures.extend(check_action_pins(path.read_text(encoding="utf-8"), str(path.relative_to(ROOT)), seen))
     unused = sorted(set(PINS) - seen)
     if unused:
         failures.append(f"reviewed action pin table has unused entries: {', '.join(unused)}")
