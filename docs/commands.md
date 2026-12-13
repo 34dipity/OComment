@@ -186,6 +186,7 @@ Policy:
           - dimacs:        DIMACS and quantified constraint files
           - cabal:         Cabal packages and project files
           - ninja:         Ninja build descriptions
+          - properties:    Java and Gradle properties
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -501,6 +502,7 @@ Policy:
           - dimacs:        DIMACS and quantified constraint files
           - cabal:         Cabal packages and project files
           - ninja:         Ninja build descriptions
+          - properties:    Java and Gradle properties
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -803,6 +805,7 @@ Policy:
           - dimacs:        DIMACS and quantified constraint files
           - cabal:         Cabal packages and project files
           - ninja:         Ninja build descriptions
+          - properties:    Java and Gradle properties
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -1092,6 +1095,7 @@ Policy:
           - dimacs:        DIMACS and quantified constraint files
           - cabal:         Cabal packages and project files
           - ninja:         Ninja build descriptions
+          - properties:    Java and Gradle properties
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -1381,6 +1385,7 @@ Policy:
           - dimacs:        DIMACS and quantified constraint files
           - cabal:         Cabal packages and project files
           - ninja:         Ninja build descriptions
+          - properties:    Java and Gradle properties
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -1657,6 +1662,7 @@ Policy:
           - dimacs:        DIMACS and quantified constraint files
           - cabal:         Cabal packages and project files
           - ninja:         Ninja build descriptions
+          - properties:    Java and Gradle properties
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -1933,6 +1939,7 @@ Policy:
           - dimacs:        DIMACS and quantified constraint files
           - cabal:         Cabal packages and project files
           - ninja:         Ninja build descriptions
+          - properties:    Java and Gradle properties
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -2232,6 +2239,7 @@ Policy:
           - dimacs:        DIMACS and quantified constraint files
           - cabal:         Cabal packages and project files
           - ninja:         Ninja build descriptions
+          - properties:    Java and Gradle properties
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -2515,6 +2523,7 @@ Policy:
           - dimacs:        DIMACS and quantified constraint files
           - cabal:         Cabal packages and project files
           - ninja:         Ninja build descriptions
+          - properties:    Java and Gradle properties
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -2791,6 +2800,7 @@ Policy:
           - dimacs:        DIMACS and quantified constraint files
           - cabal:         Cabal packages and project files
           - ninja:         Ninja build descriptions
+          - properties:    Java and Gradle properties
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -3067,6 +3077,7 @@ Policy:
           - dimacs:        DIMACS and quantified constraint files
           - cabal:         Cabal packages and project files
           - ninja:         Ninja build descriptions
+          - properties:    Java and Gradle properties
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -3352,6 +3363,7 @@ Policy:
           - dimacs:        DIMACS and quantified constraint files
           - cabal:         Cabal packages and project files
           - ninja:         Ninja build descriptions
+          - properties:    Java and Gradle properties
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -3641,6 +3653,7 @@ Policy:
           - dimacs:        DIMACS and quantified constraint files
           - cabal:         Cabal packages and project files
           - ninja:         Ninja build descriptions
+          - properties:    Java and Gradle properties
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -3921,6 +3934,7 @@ Policy:
           - dimacs:        DIMACS and quantified constraint files
           - cabal:         Cabal packages and project files
           - ninja:         Ninja build descriptions
+          - properties:    Java and Gradle properties
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -4197,6 +4211,7 @@ Policy:
           - dimacs:        DIMACS and quantified constraint files
           - cabal:         Cabal packages and project files
           - ninja:         Ninja build descriptions
+          - properties:    Java and Gradle properties
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -4477,6 +4492,7 @@ Policy:
           - dimacs:        DIMACS and quantified constraint files
           - cabal:         Cabal packages and project files
           - ninja:         Ninja build descriptions
+          - properties:    Java and Gradle properties
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -4757,6 +4773,7 @@ Policy:
           - dimacs:        DIMACS and quantified constraint files
           - cabal:         Cabal packages and project files
           - ninja:         Ninja build descriptions
+          - properties:    Java and Gradle properties
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -5037,6 +5054,7 @@ Policy:
           - dimacs:        DIMACS and quantified constraint files
           - cabal:         Cabal packages and project files
           - ninja:         Ninja build descriptions
+          - properties:    Java and Gradle properties
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -5319,6 +5337,7 @@ Policy:
           - dimacs:        DIMACS and quantified constraint files
           - cabal:         Cabal packages and project files
           - ninja:         Ninja build descriptions
+          - properties:    Java and Gradle properties
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -5608,6 +5627,7 @@ Policy:
           - dimacs:        DIMACS and quantified constraint files
           - cabal:         Cabal packages and project files
           - ninja:         Ninja build descriptions
+          - properties:    Java and Gradle properties
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -5897,6 +5917,7 @@ Policy:
           - dimacs:        DIMACS and quantified constraint files
           - cabal:         Cabal packages and project files
           - ninja:         Ninja build descriptions
+          - properties:    Java and Gradle properties
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -6189,6 +6210,7 @@ Policy:
           - dimacs:        DIMACS and quantified constraint files
           - cabal:         Cabal packages and project files
           - ninja:         Ninja build descriptions
+          - properties:    Java and Gradle properties
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -6472,6 +6494,7 @@ Policy:
           - dimacs:        DIMACS and quantified constraint files
           - cabal:         Cabal packages and project files
           - ninja:         Ninja build descriptions
+          - properties:    Java and Gradle properties
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -6748,6 +6771,7 @@ Policy:
           - dimacs:        DIMACS and quantified constraint files
           - cabal:         Cabal packages and project files
           - ninja:         Ninja build descriptions
+          - properties:    Java and Gradle properties
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -7024,6 +7048,7 @@ Policy:
           - dimacs:        DIMACS and quantified constraint files
           - cabal:         Cabal packages and project files
           - ninja:         Ninja build descriptions
+          - properties:    Java and Gradle properties
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -7300,6 +7325,7 @@ Policy:
           - dimacs:        DIMACS and quantified constraint files
           - cabal:         Cabal packages and project files
           - ninja:         Ninja build descriptions
+          - properties:    Java and Gradle properties
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan

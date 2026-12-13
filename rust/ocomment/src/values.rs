@@ -28,6 +28,7 @@ fn possible_value(
         "smtlib" => &["smt-lib", "smt-lib2"],
         "acl2" => &["common-lisp"],
         "systemverilog" => &["system-verilog"],
+        "properties" => &["java-properties"],
         _ => &[],
     };
     let spellings = aliases.iter().chain(extra);
@@ -196,6 +197,7 @@ value_enum_wrapper!(LanguageArg, Language, |value| match value {
     Language::Dimacs => "DIMACS and quantified constraint files",
     Language::Cabal => "Cabal packages and project files",
     Language::Ninja => "Ninja build descriptions",
+    Language::Properties => "Java and Gradle properties",
     Language::Unknown => "An undetected language",
 });
 
@@ -296,6 +298,7 @@ mod tests {
             "smt-lib2",
             "common-lisp",
             "system-verilog",
+            "java-properties",
             "liquid-haskell",
         ] {
             let expected = spelling.parse::<Language>().unwrap();

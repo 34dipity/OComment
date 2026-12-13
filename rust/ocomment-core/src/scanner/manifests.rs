@@ -27,21 +27,28 @@ impl Scanner<'_> {
         while i < bytes.len() {
             let mut end = line_end(bytes, i);
             let line = &bytes[i..end];
-            let ninja = self.language == Language::Ninja;
+            let lang = self.language;
             let start = i + line
                 .iter()
-                .take_while(|&&b| b == b' ' || (!ninja && b == b'\t'))
+                .take_while(|&&b| {
+                    b == b' '
+                        || (lang != Language::Ninja && b == b'\t')
+                        || (lang == Language::Properties && b == 0x0c)
+                })
                 .count();
             let text = &bytes[start..end];
-            let comment = if ninja {
-                text.starts_with(b"#")
-            } else {
+            let comment = if lang == Language::Cabal {
                 text.starts_with(b"--")
+            } else {
+                text.starts_with(b"#") || (lang == Language::Properties && text.starts_with(b"!"))
             };
             if comment {
                 self.add_comment(start, end, CommentKind::Line);
-            } else if ninja && continued(line, b'$') {
-                end = logical_end(bytes, end, b'$');
+            } else {
+                let escape = if lang == Language::Ninja { b'$' } else { b'\\' };
+                if lang != Language::Cabal && continued(line, escape) {
+                    end = logical_end(bytes, end, escape);
+                }
             }
             i = consume_newline(bytes, end);
         }

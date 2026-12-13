@@ -192,6 +192,8 @@ pub enum Language {
     Cabal,
     /// Ninja build descriptions.
     Ninja,
+    /// Java and Gradle properties.
+    Properties,
     /// No built-in scanner, and the default.
     ///
     /// Scanning it yields no comments and one `unknown-language` error diagnostic.
@@ -213,6 +215,7 @@ impl Language {
                 | Self::Saw
                 | Self::Cabal
                 | Self::Ninja
+                | Self::Properties
         )
     }
 
@@ -327,12 +330,13 @@ impl Language {
             | Self::Dimacs
             | Self::Cabal
             | Self::Ninja
+            | Self::Properties
             | Self::Unknown => &[Dialect::Standard],
         }
     }
 
     /// Every CLI-visible language; `Unknown` is deliberately excluded.
-    pub const ALL: [Self; 71] = [
+    pub const ALL: [Self; 72] = [
         Self::Rust,
         Self::Ocaml,
         Self::C,
@@ -404,6 +408,7 @@ impl Language {
         Self::Dimacs,
         Self::Cabal,
         Self::Ninja,
+        Self::Properties,
     ];
 
     /// The canonical name, identical to the serde representation.
@@ -480,6 +485,7 @@ impl Language {
             Self::Dimacs => "dimacs",
             Self::Cabal => "cabal",
             Self::Ninja => "ninja",
+            Self::Properties => "properties",
             Self::Unknown => "unknown",
         }
     }
@@ -546,6 +552,7 @@ impl Language {
             Self::Bmethod => &["prob"],
             Self::Vhdl => &["vhdl2008"],
             Self::Dimacs => &["cnf", "qdimacs"],
+            Self::Properties => &["javaproperties"],
             Self::Cpp => &["c++", "cxx"],
             Self::Go => &["golang"],
             Self::JavaScript => &["js", "jsx", "ecmascript"],

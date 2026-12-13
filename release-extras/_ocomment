@@ -93,7 +93,8 @@ bmethod\:"B machines, refinements, and implementations"
 vhdl\:"VHDL with embedded property specifications"
 dimacs\:"DIMACS and quantified constraint files"
 cabal\:"Cabal packages and project files"
-ninja\:"Ninja build descriptions"))' \
+ninja\:"Ninja build descriptions"
+properties\:"Java and Gradle properties"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -281,7 +282,8 @@ bmethod\:"B machines, refinements, and implementations"
 vhdl\:"VHDL with embedded property specifications"
 dimacs\:"DIMACS and quantified constraint files"
 cabal\:"Cabal packages and project files"
-ninja\:"Ninja build descriptions"))' \
+ninja\:"Ninja build descriptions"
+properties\:"Java and Gradle properties"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -462,7 +464,8 @@ bmethod\:"B machines, refinements, and implementations"
 vhdl\:"VHDL with embedded property specifications"
 dimacs\:"DIMACS and quantified constraint files"
 cabal\:"Cabal packages and project files"
-ninja\:"Ninja build descriptions"))' \
+ninja\:"Ninja build descriptions"
+properties\:"Java and Gradle properties"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -647,7 +650,8 @@ bmethod\:"B machines, refinements, and implementations"
 vhdl\:"VHDL with embedded property specifications"
 dimacs\:"DIMACS and quantified constraint files"
 cabal\:"Cabal packages and project files"
-ninja\:"Ninja build descriptions"))' \
+ninja\:"Ninja build descriptions"
+properties\:"Java and Gradle properties"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -828,7 +832,8 @@ bmethod\:"B machines, refinements, and implementations"
 vhdl\:"VHDL with embedded property specifications"
 dimacs\:"DIMACS and quantified constraint files"
 cabal\:"Cabal packages and project files"
-ninja\:"Ninja build descriptions"))' \
+ninja\:"Ninja build descriptions"
+properties\:"Java and Gradle properties"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -1008,7 +1013,8 @@ bmethod\:"B machines, refinements, and implementations"
 vhdl\:"VHDL with embedded property specifications"
 dimacs\:"DIMACS and quantified constraint files"
 cabal\:"Cabal packages and project files"
-ninja\:"Ninja build descriptions"))' \
+ninja\:"Ninja build descriptions"
+properties\:"Java and Gradle properties"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -1185,7 +1191,8 @@ bmethod\:"B machines, refinements, and implementations"
 vhdl\:"VHDL with embedded property specifications"
 dimacs\:"DIMACS and quantified constraint files"
 cabal\:"Cabal packages and project files"
-ninja\:"Ninja build descriptions"))' \
+ninja\:"Ninja build descriptions"
+properties\:"Java and Gradle properties"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -1362,7 +1369,8 @@ bmethod\:"B machines, refinements, and implementations"
 vhdl\:"VHDL with embedded property specifications"
 dimacs\:"DIMACS and quantified constraint files"
 cabal\:"Cabal packages and project files"
-ninja\:"Ninja build descriptions"))' \
+ninja\:"Ninja build descriptions"
+properties\:"Java and Gradle properties"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -1544,7 +1552,8 @@ bmethod\:"B machines, refinements, and implementations"
 vhdl\:"VHDL with embedded property specifications"
 dimacs\:"DIMACS and quantified constraint files"
 cabal\:"Cabal packages and project files"
-ninja\:"Ninja build descriptions"))' \
+ninja\:"Ninja build descriptions"
+properties\:"Java and Gradle properties"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -1722,7 +1731,8 @@ bmethod\:"B machines, refinements, and implementations"
 vhdl\:"VHDL with embedded property specifications"
 dimacs\:"DIMACS and quantified constraint files"
 cabal\:"Cabal packages and project files"
-ninja\:"Ninja build descriptions"))' \
+ninja\:"Ninja build descriptions"
+properties\:"Java and Gradle properties"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -1899,7 +1909,8 @@ bmethod\:"B machines, refinements, and implementations"
 vhdl\:"VHDL with embedded property specifications"
 dimacs\:"DIMACS and quantified constraint files"
 cabal\:"Cabal packages and project files"
-ninja\:"Ninja build descriptions"))' \
+ninja\:"Ninja build descriptions"
+properties\:"Java and Gradle properties"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -2076,7 +2087,8 @@ bmethod\:"B machines, refinements, and implementations"
 vhdl\:"VHDL with embedded property specifications"
 dimacs\:"DIMACS and quantified constraint files"
 cabal\:"Cabal packages and project files"
-ninja\:"Ninja build descriptions"))' \
+ninja\:"Ninja build descriptions"
+properties\:"Java and Gradle properties"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -2264,7 +2276,8 @@ bmethod\:"B machines, refinements, and implementations"
 vhdl\:"VHDL with embedded property specifications"
 dimacs\:"DIMACS and quantified constraint files"
 cabal\:"Cabal packages and project files"
-ninja\:"Ninja build descriptions"))' \
+ninja\:"Ninja build descriptions"
+properties\:"Java and Gradle properties"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -2442,7 +2455,8 @@ bmethod\:"B machines, refinements, and implementations"
 vhdl\:"VHDL with embedded property specifications"
 dimacs\:"DIMACS and quantified constraint files"
 cabal\:"Cabal packages and project files"
-ninja\:"Ninja build descriptions"))' \
+ninja\:"Ninja build descriptions"
+properties\:"Java and Gradle properties"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -2620,7 +2634,8 @@ bmethod\:"B machines, refinements, and implementations"
 vhdl\:"VHDL with embedded property specifications"
 dimacs\:"DIMACS and quantified constraint files"
 cabal\:"Cabal packages and project files"
-ninja\:"Ninja build descriptions"))' \
+ninja\:"Ninja build descriptions"
+properties\:"Java and Gradle properties"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -2797,7 +2812,8 @@ bmethod\:"B machines, refinements, and implementations"
 vhdl\:"VHDL with embedded property specifications"
 dimacs\:"DIMACS and quantified constraint files"
 cabal\:"Cabal packages and project files"
-ninja\:"Ninja build descriptions"))' \
+ninja\:"Ninja build descriptions"
+properties\:"Java and Gradle properties"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -2975,7 +2991,8 @@ bmethod\:"B machines, refinements, and implementations"
 vhdl\:"VHDL with embedded property specifications"
 dimacs\:"DIMACS and quantified constraint files"
 cabal\:"Cabal packages and project files"
-ninja\:"Ninja build descriptions"))' \
+ninja\:"Ninja build descriptions"
+properties\:"Java and Gradle properties"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -3153,7 +3170,8 @@ bmethod\:"B machines, refinements, and implementations"
 vhdl\:"VHDL with embedded property specifications"
 dimacs\:"DIMACS and quantified constraint files"
 cabal\:"Cabal packages and project files"
-ninja\:"Ninja build descriptions"))' \
+ninja\:"Ninja build descriptions"
+properties\:"Java and Gradle properties"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -3379,7 +3397,8 @@ bmethod\:"B machines, refinements, and implementations"
 vhdl\:"VHDL with embedded property specifications"
 dimacs\:"DIMACS and quantified constraint files"
 cabal\:"Cabal packages and project files"
-ninja\:"Ninja build descriptions"))' \
+ninja\:"Ninja build descriptions"
+properties\:"Java and Gradle properties"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -3558,7 +3577,8 @@ bmethod\:"B machines, refinements, and implementations"
 vhdl\:"VHDL with embedded property specifications"
 dimacs\:"DIMACS and quantified constraint files"
 cabal\:"Cabal packages and project files"
-ninja\:"Ninja build descriptions"))' \
+ninja\:"Ninja build descriptions"
+properties\:"Java and Gradle properties"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -3739,7 +3759,8 @@ bmethod\:"B machines, refinements, and implementations"
 vhdl\:"VHDL with embedded property specifications"
 dimacs\:"DIMACS and quantified constraint files"
 cabal\:"Cabal packages and project files"
-ninja\:"Ninja build descriptions"))' \
+ninja\:"Ninja build descriptions"
+properties\:"Java and Gradle properties"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -3920,7 +3941,8 @@ bmethod\:"B machines, refinements, and implementations"
 vhdl\:"VHDL with embedded property specifications"
 dimacs\:"DIMACS and quantified constraint files"
 cabal\:"Cabal packages and project files"
-ninja\:"Ninja build descriptions"))' \
+ninja\:"Ninja build descriptions"
+properties\:"Java and Gradle properties"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -4101,7 +4123,8 @@ bmethod\:"B machines, refinements, and implementations"
 vhdl\:"VHDL with embedded property specifications"
 dimacs\:"DIMACS and quantified constraint files"
 cabal\:"Cabal packages and project files"
-ninja\:"Ninja build descriptions"))' \
+ninja\:"Ninja build descriptions"
+properties\:"Java and Gradle properties"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -4279,7 +4302,8 @@ bmethod\:"B machines, refinements, and implementations"
 vhdl\:"VHDL with embedded property specifications"
 dimacs\:"DIMACS and quantified constraint files"
 cabal\:"Cabal packages and project files"
-ninja\:"Ninja build descriptions"))' \
+ninja\:"Ninja build descriptions"
+properties\:"Java and Gradle properties"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -4456,7 +4480,8 @@ bmethod\:"B machines, refinements, and implementations"
 vhdl\:"VHDL with embedded property specifications"
 dimacs\:"DIMACS and quantified constraint files"
 cabal\:"Cabal packages and project files"
-ninja\:"Ninja build descriptions"))' \
+ninja\:"Ninja build descriptions"
+properties\:"Java and Gradle properties"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -4633,7 +4658,8 @@ bmethod\:"B machines, refinements, and implementations"
 vhdl\:"VHDL with embedded property specifications"
 dimacs\:"DIMACS and quantified constraint files"
 cabal\:"Cabal packages and project files"
-ninja\:"Ninja build descriptions"))' \
+ninja\:"Ninja build descriptions"
+properties\:"Java and Gradle properties"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"

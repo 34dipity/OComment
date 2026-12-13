@@ -274,7 +274,8 @@
         "vhdl",
         "dimacs",
         "cabal",
-        "ninja"
+        "ninja",
+        "properties"
       ]
     },
     "kind": {

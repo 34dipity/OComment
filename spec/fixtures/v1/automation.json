@@ -62,6 +62,96 @@
         "diagnostics": [],
         "output_utf8": "key = a$\n  # first$\n  # second\n"
       }
+    },
+    {
+      "id": "properties-literal-and-comment",
+      "language": "properties",
+      "operation": "transform",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "v=one\\\n  # continued value\n  ! trim\nk:v # literal\n# trim\n",
+      "note": "A property value can continue across a physical line that begins with a hash.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 29,
+            "end": 35,
+            "kind": "line",
+            "action": "remove"
+          },
+          {
+            "start": 50,
+            "end": 56,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "v=one\\\n  # continued value\n  \nk:v # literal\n\n"
+      }
+    },
+    {
+      "id": "properties-even-escape",
+      "language": "properties",
+      "operation": "scan",
+      "note": "A pair of backslashes ends a logical line.",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "x=a\\\\\r\n\f# trim\r\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 8,
+            "end": 14,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "language": "properties",
+      "id": "properties-continued-bang",
+      "source_utf8": "x=abc\\\n\t!value\n",
+      "options": {
+        "layout": "compact",
+        "policy": "all"
+      },
+      "operation": "transform",
+      "note": "An exclamation mark remains data in a continued value.",
+      "expect": {
+        "valid": true,
+        "comments": [],
+        "diagnostics": [],
+        "output_utf8": "x=abc\\\n\t!value\n"
+      }
+    },
+    {
+      "id": "properties-comment-escape",
+      "language": "properties",
+      "operation": "scan",
+      "note": "A comment cannot extend onto the next line.",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "! trim\\\nx=1\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 7,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
     }
   ]
 }

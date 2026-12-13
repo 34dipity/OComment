@@ -547,3 +547,9 @@ name = "ninja"
 editor_ids = ["ninja"]
 extensions = ["ninja"]
 dialects = ["standard"]
+
+[[languages]]
+name = "properties"
+editor_ids = ["properties", "java-properties"]
+extensions = ["properties"]
+dialects = ["standard"]

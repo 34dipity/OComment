@@ -497,6 +497,7 @@
         "dimacs",
         "cabal",
         "ninja",
+        "properties",
         "unknown"
       ]
     },
