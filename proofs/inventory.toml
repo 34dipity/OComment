@@ -1,0 +1,239 @@
+version = 1
+harness = "proofs/keep_blocks.rs"
+
+[[sources]]
+module = "production"
+path = "rust/ocomment-core/src/keep_blocks.rs"
+
+[[sources]]
+module = "admission"
+path = "rust/xtask/src/proof_rules.rs"
+
+[[sources]]
+module = "biome"
+path = "rust/ocomment-core/src/biome_rules.rs"
+
+[[sources]]
+module = "tsx"
+path = "rust/ocomment-core/src/tsx_rules.rs"
+
+[[sources]]
+module = "pins"
+path = "rust/ocomment-core/src/action_pins.rs"
+
+[[harnesses]]
+name = "adjacency_up_to_16_bytes_matches_logical_line_endings"
+kind = "proof"
+covers = 2
+assertions = ["adjacency agrees with the bounded byte specification"]
+
+[[harnesses]]
+name = "blocks_of_0_members_keep_exactly_the_matching_run"
+kind = "proof"
+covers = 1
+assertions = ["every member receives one decision"]
+
+[[harnesses]]
+name = "blocks_of_1_members_keep_exactly_the_matching_run"
+kind = "proof"
+covers = 2
+assertions = [
+  "every member receives one decision",
+  "only matches inside this run keep its member",
+]
+
+[[harnesses]]
+name = "blocks_of_2_members_keep_exactly_the_matching_run"
+kind = "proof"
+covers = 2
+assertions = [
+  "every member receives one decision",
+  "only matches inside this run keep its member",
+]
+
+[[harnesses]]
+name = "blocks_of_3_members_keep_exactly_the_matching_run"
+kind = "proof"
+covers = 2
+assertions = [
+  "every member receives one decision",
+  "only matches inside this run keep its member",
+]
+
+[[harnesses]]
+name = "blocks_of_4_members_keep_exactly_the_matching_run"
+kind = "proof"
+covers = 2
+assertions = [
+  "every member receives one decision",
+  "only matches inside this run keep its member",
+]
+
+[[harnesses]]
+name = "blocks_of_5_members_keep_exactly_the_matching_run"
+kind = "proof"
+covers = 2
+assertions = [
+  "every member receives one decision",
+  "only matches inside this run keep its member",
+]
+
+[[harnesses]]
+name = "blocks_of_6_members_keep_exactly_the_matching_run"
+kind = "proof"
+covers = 2
+assertions = [
+  "every member receives one decision",
+  "only matches inside this run keep its member",
+]
+
+[[harnesses]]
+name = "blocks_of_7_members_keep_exactly_the_matching_run"
+kind = "proof"
+covers = 2
+assertions = [
+  "every member receives one decision",
+  "only matches inside this run keep its member",
+]
+
+[[harnesses]]
+name = "blocks_of_8_members_keep_exactly_the_matching_run"
+kind = "proof"
+covers = 2
+assertions = [
+  "every member receives one decision",
+  "only matches inside this run keep its member",
+]
+
+[[harnesses]]
+name = "reject_joining_across_a_blank_line"
+kind = "counterexample"
+assertion = "probe: joining across a blank line"
+
+[[harnesses]]
+name = "reject_joining_across_code"
+kind = "counterexample"
+assertion = "probe: joining across code"
+
+[[harnesses]]
+name = "reject_counting_crlf_as_two_endings"
+kind = "counterexample"
+assertion = "probe: counting CRLF twice"
+
+[[harnesses]]
+name = "reject_keeping_only_the_matching_member"
+kind = "counterexample"
+assertion = "probe: keeping only the matching member"
+
+[[harnesses]]
+name = "reject_keeping_a_separate_run"
+kind = "counterexample"
+assertion = "probe: keeping a separate run"
+
+[[harnesses]]
+name = "proof_admission_requires_every_fact"
+kind = "proof"
+covers = 2
+assertions = ["proof admission requires every verified fact"]
+
+[[harnesses]]
+name = "reject_incomplete_proof_evidence"
+kind = "counterexample"
+assertion = "probe: accepting incomplete proof evidence"
+
+[[harnesses]]
+name = "biome_keywords_up_to_24_bytes_match_only_four_headers"
+kind = "proof"
+covers = 5
+assertions = [
+  "only four exact Biome keyword byte sequences are accepted",
+  "a recognized Biome keyword keeps its name",
+]
+
+[[harnesses]]
+name = "reject_a_biome_marker_prefix_in_a_longer_word"
+kind = "counterexample"
+assertion = "probe: protecting a Biome marker prefix"
+
+[[harnesses]]
+name = "reject_an_unknown_biome_suppression_keyword"
+kind = "counterexample"
+assertion = "probe: protecting an unknown Biome suppression keyword"
+
+[[harnesses]]
+name = "tsx_goals_cover_the_complete_lookahead_table"
+kind = "proof"
+covers = 2
+assertions = ["TSX goal matches the complete lookahead decision table"]
+
+[[harnesses]]
+name = "reject_type_parameters_for_a_jsx_attribute"
+kind = "counterexample"
+assertion = "probe: reading a JSX attribute as a type constraint"
+
+[[harnesses]]
+name = "reject_jsx_for_a_disambiguating_comma"
+kind = "counterexample"
+assertion = "probe: reading a type parameter comma as JSX"
+
+[[harnesses]]
+name = "unicode_escape_prefixes_up_to_12_bytes_match_scalar_syntax"
+kind = "proof"
+covers = 2
+assertions = [
+  "Unicode escape decoding matches the bounded scalar specification",
+]
+
+[[harnesses]]
+name = "reject_a_surrogate_identifier_escape"
+kind = "counterexample"
+assertion = "probe: accepting a surrogate identifier escape"
+
+[[harnesses]]
+name = "reject_an_out_of_range_identifier_escape"
+kind = "counterexample"
+assertion = "probe: accepting an out-of-range identifier escape"
+
+[[harnesses]]
+name = "action_digests_up_to_65_bytes_are_full_hex_pins"
+kind = "proof"
+covers = 3
+assertions = ["action pins require a full hexadecimal digest"]
+
+[[harnesses]]
+name = "action_refs_up_to_24_bytes_follow_git_ref_rules"
+kind = "proof"
+covers = 2
+assertions = ["action references follow the bounded Git name specification"]
+
+[[harnesses]]
+name = "action_annotations_up_to_24_bytes_require_metadata"
+kind = "proof"
+covers = 2
+assertions = ["action annotations require a ref or version metadata"]
+
+[[harnesses]]
+name = "action_context_forms_require_their_pin_and_annotation"
+kind = "proof"
+covers = 4
+assertions = ["action context keeps exactly its pin metadata"]
+
+[[harnesses]]
+name = "reject_action_metadata_without_uses"
+kind = "counterexample"
+assertion = "probe: protecting metadata without uses"
+
+[[harnesses]]
+name = "reject_action_metadata_without_a_full_pin"
+kind = "counterexample"
+assertion = "probe: protecting a short action pin"
+
+[[harnesses]]
+name = "reject_a_bare_action_version_comment"
+kind = "counterexample"
+assertion = "probe: protecting a version without action context"
+
+[[harnesses]]
+name = "reject_an_action_pin_with_a_nonhex_digit"
+kind = "counterexample"
+assertion = "probe: protecting a nonhexadecimal action pin"

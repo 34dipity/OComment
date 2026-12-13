@@ -399,9 +399,159 @@ let check_all_spans_are_bounded () =
   Alcotest.(check bool) "diagnostic bounds" true
     (List.for_all (fun (diagnostic : diagnostic) -> bounded diagnostic.span) report.diagnostics)
 
+let check_kept_comment_blocks () =
+  let source = Bytes.of_string "// first\n// middle\n// last\n" in
+  List.iter (fun pattern ->
+    List.iter (fun (policy : policy) ->
+      let options = { default_scan_options with policy;
+        keep_regex = [pattern]; remove_regex = [".*"] } in
+      let report = scan source Rust options in
+      Alcotest.(check bool) "valid" true report.valid;
+      Alcotest.(check int) "whole block" 3 (List.length report.comments);
+      List.iter (fun comment ->
+        Alcotest.(check bool) "kept" true
+          (match comment.disposition with Keep _ -> true | Remove | Rewrite _ -> false))
+        report.comments)
+      [RemoveNothing; Conservative; Standard; All]) ["first"; "middle"; "last"];
+  List.iter (fun source ->
+    let options = { default_scan_options with policy = All; keep_regex = ["KEEP"] } in
+    let report = scan (Bytes.of_string source) Rust options in
+    let actions = List.map (fun comment ->
+      match comment.disposition with Keep _ -> true | Remove | Rewrite _ -> false)
+      report.comments in
+    Alcotest.(check (list bool)) "separate blocks"
+      (true :: List.init (List.length actions - 1) (fun _ -> false)) actions)
+    ["// KEEP\n\n// other\n"; "// KEEP\r\n\r\n// other\r\n";
+     "// KEEP\r\r// other\r"; "// KEEP\nlet value = 1;\n// other\n";
+     "// KEEP\n/* other */\n// other\n"; "// KEEP\n/// other\n// other\n"];
+  let options = { default_scan_options with policy = All; keep_regex = ["KEEP"];
+    allow = { default_scan_options.allow with max_lines = Some 1; trailing = Some false } } in
+  let report = scan (Bytes.of_string "let value = 1; // KEEP\n// continuation\n// final\n")
+    Rust options in
+  List.iter (fun comment ->
+    Alcotest.(check bool) "keep wins over shape" true
+      (match comment.disposition with Keep _ -> true | Remove | Rewrite _ -> false))
+    report.comments
+
+let check_biome_suppressions () =
+  let markers = ["biome-ignore"; "biome-ignore-all"; "biome-ignore-start"; "biome-ignore-end"] in
+  List.iter (fun marker ->
+    List.iter (fun (language, source) ->
+      List.iter (fun policy ->
+        let options = { default_scan_options with policy } in
+        let report = scan (Bytes.of_string source) language options in
+        Alcotest.(check bool) "valid suppression" true report.valid;
+        Alcotest.(check int) "one suppression" 1 (List.length report.comments);
+        let comment = List.hd report.comments in
+        Alcotest.(check bool) "directive" true (comment.kind = Directive);
+        Alcotest.(check bool) "policy disposition" (policy <> All)
+          (match comment.disposition with Keep _ -> true | Remove | Rewrite _ -> false))
+        [Conservative; Standard; All])
+      [JavaScript, "// " ^ marker ^ " lint: reason\nconst value = 1;\n";
+       TypeScript, "// " ^ marker ^ " lint/suspicious/noExplicitAny: reason\nconst value: any = 1;\n";
+       Jsonc, "// " ^ marker ^ " lint: reason\n{\"value\":1}\n";
+       Css, "/* " ^ marker ^ " format: reason */\na { color: red; }\n"])
+    markers;
+  let source = Bytes.of_string
+    "/* rationale\n * biome-ignore-start lint: reason\n */\nlet value = 1;\n" in
+  let report = scan source TypeScript default_scan_options in
+  Alcotest.(check bool) "directive inside block" true
+    ((List.hd report.comments).kind = Directive);
+  List.iter (fun source ->
+    let report = scan (Bytes.of_string source) TypeScript default_scan_options in
+    Alcotest.(check bool) "whitespace and case normalization" true
+      ((List.hd report.comments).kind = Directive))
+    ["// biome-ignore\n"; "// BIOME-IGNORE lint: reason\n";
+     "// biome-ignore\xc2\xa0lint: reason\n";
+     "/* rationale\n *\xe2\x80\x83biome-ignore\tlint: reason\n */\n"];
+  List.iter (fun text ->
+    let source = Bytes.of_string ("// " ^ text ^ "\nconst value = 1;\n") in
+    let report = scan source TypeScript default_scan_options in
+    let comment = List.hd report.comments in
+    Alcotest.(check bool) "ordinary comment" true (comment.kind = Line);
+    Alcotest.(check bool) "ordinary prose is removable" true
+      (match comment.disposition with Remove -> true | Keep _ | Rewrite _ -> false))
+    ["biome-ignoreish lint: prose"; "biome-ignore-alligator lint: prose";
+     "biome-ignore-started lint: prose"; "biome-ignore-ending lint: prose";
+     "biome-ignore-next lint: prose"; "This mentions biome-ignore lint: prose"]
+
+let check_tsx_generic_arrows () =
+  let options = { default_scan_options with dialect = Tsx } in
+  List.iter (fun head ->
+    let source = Bytes.of_string
+      ("// note\ntype U = string;\nconst pick = " ^ head ^
+       "(value: T): T => value;\nconst view = <div>{pick(\"a\") /* inside */}</div>; // after\n") in
+    let report = scan source TypeScript options in
+    Alcotest.(check bool) "generic arrow parses" true report.valid;
+    List.iter (fun raw ->
+      Alcotest.(check bool) "comments remain visible" true
+        (List.mem raw (raw_comments source report)))
+      ["// note"; "/* inside */"; "// after"])
+    ["<T extends U>"; "<T,>"; "<T = U>"; "<const T extends U>";
+     "<T /* type */ extends /* bound */ U>";
+     "<T\xe2\x80\x83extends\xc2\xa0U>";
+     "<T extends Record<string, unknown> = {}>"; "<T, U>"];
+  List.iter (fun head ->
+    let source = Bytes.of_string
+      ("const pick = " ^ head ^ "(value: Te): Te => value; // after\n" ^
+       "const view = <div>{pick(\"a\") /* inside */}</div>;\n") in
+    let report = scan source TypeScript options in
+    Alcotest.(check bool) "escaped parameter stays TypeScript" true report.valid;
+    Alcotest.(check int) "escaped parameter preserves comments" 2
+      (List.length report.comments))
+    ["<T\\u0065 extends string>"; "<T\\u{65},>";
+     "<T\\u{000000065},>"; "<T\\u0065 = string>"; "<\\u0054e extends string>"];
+  List.iter (fun element ->
+    let source = Bytes.of_string ("const view = " ^ element ^ "; // after\n") in
+    let report = scan source TypeScript options in
+    Alcotest.(check bool) "JSX attributes remain JSX" true report.valid;
+    Alcotest.(check bool) "trailing comment survives scanning" true
+      (List.mem "// after" (raw_comments source report)))
+    ["<View extends />"; "<View extends>text {1 /* inside */}</View>";
+     "<View extends=\"value\">text {1 /* inside */}</View>";
+     "<View extends={value}>text {1 /* inside */}</View>"];
+  List.iter (fun source ->
+    let report = scan (Bytes.of_string source) TypeScript options in
+    Alcotest.(check bool) "broken JSX stays invalid" false report.valid;
+    Alcotest.(check bool) "JSX diagnostic remains" true
+      (List.exists (fun (diagnostic : diagnostic) ->
+         diagnostic.code = "unterminated-jsx-element" || diagnostic.code = "unterminated-jsx-tag")
+         report.diagnostics))
+    ["const view = <View>;"; "const view = <View extends>;";
+     "const view = <View extends=\"value\";"; "const view = <class,>;"]
+
+let check_action_pins () =
+  let sha = "3d3c42e5aac5ba805825da76410c181273ba90b1" in
+  List.iter (fun reference ->
+    let source = Bytes.of_string
+      ("steps:\n  - uses: owner/repo@" ^ sha ^ " # " ^ reference ^ "\n# ordinary note\n") in
+    let report = scan source Yaml default_scan_options in
+    Alcotest.(check bool) "pinned action stays valid" true report.valid;
+    match report.comments with
+    | first :: second :: [] ->
+      Alcotest.(check bool) "annotation is a directive" true (first.kind = Directive);
+      Alcotest.(check bool) "annotation stays" true
+        (match first.disposition with Keep _ -> true | Remove | Rewrite _ -> false);
+      Alcotest.(check bool) "ordinary note is removed" true (second.disposition = Remove)
+    | _ -> Alcotest.fail "expected the annotation and its ordinary control")
+    ["v7.0.1"; "v2"; "master"; "release/v2"; "prefix-v1.2.3";
+     "v2.1.0 because the API is stable"; "pin v2.1.0"; "tag = v2.1.0"];
+  List.iter (fun line ->
+    let report = scan (Bytes.of_string line) Yaml default_scan_options in
+    Alcotest.(check int) "ordinary comment is present" 1 (List.length report.comments);
+    Alcotest.(check bool) "ordinary annotation remains removable" true
+      (List.for_all (fun comment -> comment.kind = Line && comment.disposition = Remove)
+        report.comments))
+    ["# v2"; "  uses: owner/repo@v2 # v2"; "  uses: owner/repo@abc1234 # v2";
+     "  uses: owner/repo@" ^ sha ^ " # ordinary prose"]
+
 let () = Alcotest.run "ocomment-ref" [
   "core", [
     Alcotest.test_case "transform" `Quick check_transform;
+    Alcotest.test_case "kept-comment-blocks" `Quick check_kept_comment_blocks;
+    Alcotest.test_case "biome-suppressions" `Quick check_biome_suppressions;
+    Alcotest.test_case "tsx-generic-arrows" `Quick check_tsx_generic_arrows;
+    Alcotest.test_case "action-pins" `Quick check_action_pins;
     Alcotest.test_case "nested" `Quick check_nested;
     Alcotest.test_case "string" `Quick check_string;
     Alcotest.test_case "rust-multiline-string" `Quick check_rust_multiline_string;

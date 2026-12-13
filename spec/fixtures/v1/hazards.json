@@ -2,6 +2,1073 @@
   "version": 1,
   "cases": [
     {
+      "id": "tsx-generic-escaped-parameter-names",
+      "language": "typescript",
+      "dialect": "tsx",
+      "operation": "transform",
+      "source_utf8": "const first = <T\\u0065 extends string>(value: Te): Te => value; // fixed\nconst second = <T\\u{65},>(value: Te): Te => value; // braced\nconst third = <T\\u{000000065} = string>(value: Te): Te => value; // leading zeros\nconst view = <div>{first(\"a\") /* inside */}</div>;\n",
+      "note": "Unicode escapes inside a parameter name remain part of that identifier, including leading zeros in a braced scalar escape.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 64,
+            "end": 72,
+            "kind": "line",
+            "action": "remove"
+          },
+          {
+            "start": 124,
+            "end": 133,
+            "kind": "line",
+            "action": "remove"
+          },
+          {
+            "start": 199,
+            "end": 215,
+            "kind": "line",
+            "action": "remove"
+          },
+          {
+            "start": 246,
+            "end": 258,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "const first = <T\\u0065 extends string>(value: Te): Te => value; \nconst second = <T\\u{65},>(value: Te): Te => value; \nconst third = <T\\u{000000065} = string>(value: Te): Te => value; \nconst view = <div>{first(\"a\") }</div>;\n"
+      }
+    },
+    {
+      "id": "tsx-generic-constraint-arrow",
+      "language": "typescript",
+      "dialect": "tsx",
+      "operation": "transform",
+      "source_utf8": "// ordinary note\nexport const pick = <Key extends string>(key: Key): Key => key;\nexport const view = () => <div>{pick(\"a\") /* inside */}</div>;\n",
+      "note": "TypeScript 5.9.3 disambiguates a type parameter constraint from JSX by the tokens after the name: https://github.com/microsoft/TypeScript/blob/v5.9.3/src/compiler/parser.ts#L5341.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 16,
+            "kind": "line",
+            "action": "remove"
+          },
+          {
+            "start": 123,
+            "end": 135,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "\nexport const pick = <Key extends string>(key: Key): Key => key;\nexport const view = () => <div>{pick(\"a\") }</div>;\n"
+      }
+    },
+    {
+      "id": "tsx-generic-trailing-comma-arrow",
+      "language": "typescript",
+      "dialect": "tsx",
+      "operation": "transform",
+      "source_utf8": "// ordinary note\nconst pick = <T,>(value: T): T => value;\nconst view = <div>{pick(1) /* inside */}</div>; // after\n",
+      "note": "A comma after the first type parameter selects TypeScript syntax.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 16,
+            "kind": "line",
+            "action": "remove"
+          },
+          {
+            "start": 85,
+            "end": 97,
+            "kind": "block",
+            "action": "remove"
+          },
+          {
+            "start": 106,
+            "end": 114,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "\nconst pick = <T,>(value: T): T => value;\nconst view = <div>{pick(1) }</div>; \n"
+      }
+    },
+    {
+      "id": "tsx-generic-default-type-arrow",
+      "language": "typescript",
+      "dialect": "tsx",
+      "operation": "transform",
+      "source_utf8": "type U = string;\nconst pick = <T = U>(value: T): T => value; // after\nconst view = <div>{1 /* inside */}</div>;\n",
+      "note": "An equals token after the first type parameter selects a default type rather than a JSX attribute.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 61,
+            "end": 69,
+            "kind": "line",
+            "action": "remove"
+          },
+          {
+            "start": 91,
+            "end": 103,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "type U = string;\nconst pick = <T = U>(value: T): T => value; \nconst view = <div>{1 }</div>;\n"
+      }
+    },
+    {
+      "id": "tsx-generic-const-parameter-arrow",
+      "language": "typescript",
+      "dialect": "tsx",
+      "operation": "transform",
+      "source_utf8": "const pick = <const T extends string>(value: T): T => value; // after\nconst view = <div>{pick(\"a\") /* inside */}</div>;\n",
+      "note": "The optional const modifier precedes the type parameter name.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 61,
+            "end": 69,
+            "kind": "line",
+            "action": "remove"
+          },
+          {
+            "start": 99,
+            "end": 111,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "const pick = <const T extends string>(value: T): T => value; \nconst view = <div>{pick(\"a\") }</div>;\n"
+      }
+    },
+    {
+      "id": "tsx-generic-trivia-and-unicode-space",
+      "language": "typescript",
+      "dialect": "tsx",
+      "operation": "transform",
+      "source_utf8": "type U = string;\r\nconst pick = <T /* type */ extends /* bound */ U>(value: T): T => value; // after\r\nconst view = <div>{pick(\"a\") /* inside */}</div>;\r\n",
+      "note": "Lookahead skips lexical trivia without consuming comments from the real scan.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 34,
+            "end": 44,
+            "kind": "block",
+            "action": "remove"
+          },
+          {
+            "start": 55,
+            "end": 66,
+            "kind": "block",
+            "action": "remove"
+          },
+          {
+            "start": 94,
+            "end": 102,
+            "kind": "line",
+            "action": "remove"
+          },
+          {
+            "start": 133,
+            "end": 145,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "type U = string;\r\nconst pick = <T  extends   U>(value: T): T => value; \r\nconst view = <div>{pick(\"a\") }</div>;\r\n"
+      }
+    },
+    {
+      "id": "tsx-generic-nested-and-multiple-parameters",
+      "language": "typescript",
+      "dialect": "tsx",
+      "operation": "transform",
+      "source_utf8": "const first = <T extends Record<string, unknown> = {}>(value: T) => value; // after\nconst second = <T, U>(left: T, right: U) => [left, right];\nconst view = <div>{1 /* inside */}</div>;\n",
+      "note": "Nested constraints and later parameters leave the surrounding JSX goal intact.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 75,
+            "end": 83,
+            "kind": "line",
+            "action": "remove"
+          },
+          {
+            "start": 164,
+            "end": 176,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "const first = <T extends Record<string, unknown> = {}>(value: T) => value; \nconst second = <T, U>(left: T, right: U) => [left, right];\nconst view = <div>{1 }</div>;\n"
+      }
+    },
+    {
+      "id": "tsx-generic-jsx-extends-attributes",
+      "language": "typescript",
+      "dialect": "tsx",
+      "operation": "transform",
+      "source_utf8": "const first = <View extends />;\nconst second = <View extends>text {1 /* inside */}</View>;\nconst third = <View extends=\"value\">text {1 /* inside */}</View>;\nconst fourth = <View extends={value}>text {1 /* inside */}</View>; // after\n",
+      "note": "Equals, greater-than and slash after extends belong to JSX attributes rather than a type constraint.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 69,
+            "end": 81,
+            "kind": "block",
+            "action": "remove"
+          },
+          {
+            "start": 135,
+            "end": 147,
+            "kind": "block",
+            "action": "remove"
+          },
+          {
+            "start": 202,
+            "end": 214,
+            "kind": "block",
+            "action": "remove"
+          },
+          {
+            "start": 224,
+            "end": 232,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "const first = <View extends />;\nconst second = <View extends>text {1 }</View>;\nconst third = <View extends=\"value\">text {1 }</View>;\nconst fourth = <View extends={value}>text {1 }</View>; \n"
+      }
+    },
+    {
+      "id": "tsx-generic-broken-jsx-element",
+      "language": "typescript",
+      "dialect": "tsx",
+      "operation": "scan",
+      "source_utf8": "const view = <View extends>; // still inside the unclosed element\n",
+      "note": "An unfinished ordinary JSX element keeps its diagnostic.",
+      "expect": {
+        "valid": false,
+        "comments": [],
+        "diagnostics": [
+          {
+            "code": "unterminated-jsx-element",
+            "start": 13,
+            "end": 66
+          }
+        ]
+      }
+    },
+    {
+      "id": "tsx-generic-broken-jsx-tag",
+      "language": "typescript",
+      "dialect": "tsx",
+      "operation": "scan",
+      "source_utf8": "const view = <View extends=\"value\";\n",
+      "note": "An unfinished JSX opening tag keeps its diagnostic.",
+      "expect": {
+        "valid": false,
+        "comments": [],
+        "diagnostics": [
+          {
+            "code": "unterminated-jsx-tag",
+            "start": 13,
+            "end": 36
+          }
+        ]
+      }
+    },
+    {
+      "id": "tsx-generic-ambiguous-single-parameter",
+      "language": "typescript",
+      "dialect": "tsx",
+      "operation": "scan",
+      "source_utf8": "const pick = <T>(value: T) => value; // ambiguous in TSX\n",
+      "note": "A bare singleton parameter lacks the comma, default or constraint that disambiguates TSX.",
+      "expect": {
+        "valid": false,
+        "comments": [],
+        "diagnostics": [
+          {
+            "code": "unterminated-jsx-element",
+            "start": 13,
+            "end": 57
+          }
+        ]
+      }
+    },
+    {
+      "id": "tsx-generic-reserved-first-word",
+      "language": "typescript",
+      "dialect": "tsx",
+      "operation": "scan",
+      "source_utf8": "const view = <class,>;\n",
+      "note": "A reserved word cannot stand in for the first type parameter name.",
+      "expect": {
+        "valid": false,
+        "comments": [],
+        "diagnostics": [
+          {
+            "code": "unterminated-jsx-element",
+            "start": 13,
+            "end": 23
+          }
+        ]
+      }
+    },
+    {
+      "id": "tsx-generic-standard-typescript",
+      "language": "typescript",
+      "dialect": "standard",
+      "operation": "transform",
+      "source_utf8": "type U = string;\nconst pick = <T extends U>(value: T): T => value; // after\n",
+      "note": "The standard TypeScript dialect keeps its existing lexical goal.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 67,
+            "end": 75,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "type U = string;\nconst pick = <T extends U>(value: T): T => value; \n"
+      }
+    },
+    {
+      "id": "tsx-generic-javascript-jsx-control",
+      "language": "javascript",
+      "dialect": "jsx",
+      "operation": "scan",
+      "source_utf8": "const pick = <T extends string>(value: T) => value;\n",
+      "note": "JavaScript JSX does not acquire TypeScript type parameters.",
+      "expect": {
+        "valid": false,
+        "comments": [],
+        "diagnostics": [
+          {
+            "code": "unterminated-jsx-element",
+            "start": 13,
+            "end": 52
+          }
+        ]
+      }
+    },
+    {
+      "id": "biome-typescript-inline-suppression",
+      "language": "typescript",
+      "operation": "transform",
+      "source_utf8": "// biome-ignore lint/suspicious/noExplicitAny: external data\nexport const value: any = 1;\n// ordinary prose\n",
+      "note": "Biome's documented suppression syntax addresses its analyzer rather than a reader: https://biomejs.dev/analyzer/suppressions/.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 60,
+            "kind": "directive",
+            "action": "keep"
+          },
+          {
+            "start": 90,
+            "end": 107,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "// biome-ignore lint/suspicious/noExplicitAny: external data\nexport const value: any = 1;\n\n"
+      }
+    },
+    {
+      "id": "biome-javascript-file-suppression",
+      "language": "javascript",
+      "operation": "transform",
+      "source_utf8": "// biome-ignore-all lint: generated fixture\nconst value = 1;\n// ordinary prose\n",
+      "note": "A file suppression has its own exact keyword.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 43,
+            "kind": "directive",
+            "action": "keep"
+          },
+          {
+            "start": 61,
+            "end": 78,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "// biome-ignore-all lint: generated fixture\nconst value = 1;\n\n"
+      }
+    },
+    {
+      "id": "biome-css-range-start-suppression",
+      "language": "css",
+      "operation": "transform",
+      "source_utf8": "/* biome-ignore-start lint: fixture */\na { color: red; }\n/* ordinary prose */\n",
+      "note": "The same tool marker works in a CSS block comment.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 38,
+            "kind": "directive",
+            "action": "keep"
+          },
+          {
+            "start": 57,
+            "end": 77,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "/* biome-ignore-start lint: fixture */\na { color: red; }\n\n"
+      }
+    },
+    {
+      "id": "biome-jsonc-range-end-suppression",
+      "language": "jsonc",
+      "operation": "transform",
+      "source_utf8": "// biome-ignore-end lint: fixture\n{\"value\":1}\n// ordinary prose\n",
+      "note": "The closing range marker remains a directive in JSON with comments.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 33,
+            "kind": "directive",
+            "action": "keep"
+          },
+          {
+            "start": 46,
+            "end": 63,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "// biome-ignore-end lint: fixture\n{\"value\":1}\n\n"
+      }
+    },
+    {
+      "id": "biome-graphql-profile-suppressions",
+      "language": "c",
+      "operation": "transform-profile",
+      "profile": {
+        "name": "graphql",
+        "extensions": [
+          "graphql"
+        ],
+        "line_comments": [
+          {
+            "start": "#",
+            "kind": "line"
+          }
+        ],
+        "block_comments": [],
+        "strings": [],
+        "protected_patterns": []
+      },
+      "source_utf8": "# biome-ignore-all lint: fixture\n# biome-ignore-start lint: fixture\n# biome-ignore lint: fixture\ntype Query { value: String }\n# biome-ignore-end lint: fixture\n# ordinary prose\n",
+      "note": "A declared GraphQL comment reader uses the common directive classifier without adding a built-in language.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 32,
+            "kind": "directive",
+            "action": "keep"
+          },
+          {
+            "start": 33,
+            "end": 67,
+            "kind": "directive",
+            "action": "keep"
+          },
+          {
+            "start": 68,
+            "end": 96,
+            "kind": "directive",
+            "action": "keep"
+          },
+          {
+            "start": 126,
+            "end": 158,
+            "kind": "directive",
+            "action": "keep"
+          },
+          {
+            "start": 159,
+            "end": 175,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "# biome-ignore-all lint: fixture\n# biome-ignore-start lint: fixture\n# biome-ignore lint: fixture\ntype Query { value: String }\n# biome-ignore-end lint: fixture\n\n"
+      }
+    },
+    {
+      "id": "biome-directives-remain-subject-to-all",
+      "language": "typescript",
+      "operation": "transform",
+      "options": {
+        "policy": "all"
+      },
+      "source_utf8": "// biome-ignore-all lint: fixture\n// biome-ignore-start lint: fixture\n// biome-ignore lint: fixture\nconst value = 1;\n// biome-ignore-end lint: fixture\n",
+      "note": "Biome suppressions use the tool directive tier, which the all policy can remove.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 33,
+            "kind": "directive",
+            "action": "remove"
+          },
+          {
+            "start": 34,
+            "end": 69,
+            "kind": "directive",
+            "action": "remove"
+          },
+          {
+            "start": 70,
+            "end": 99,
+            "kind": "directive",
+            "action": "remove"
+          },
+          {
+            "start": 117,
+            "end": 150,
+            "kind": "directive",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "\n\n\nconst value = 1;\n\n"
+      }
+    },
+    {
+      "id": "biome-nearby-words-remain-prose",
+      "language": "typescript",
+      "operation": "transform",
+      "source_utf8": "// biome-ignoreish lint: prose\n// biome-ignore-alligator lint: prose\n// biome-ignore-started lint: prose\n// biome-ignore-ending lint: prose\n// biome-ignore-next lint: prose\n// This mentions biome-ignore lint: prose\nconst value = 1;\n",
+      "note": "Only a complete marker at the start of a comment-content line addresses the tool.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 30,
+            "kind": "line",
+            "action": "remove"
+          },
+          {
+            "start": 31,
+            "end": 68,
+            "kind": "line",
+            "action": "remove"
+          },
+          {
+            "start": 69,
+            "end": 104,
+            "kind": "line",
+            "action": "remove"
+          },
+          {
+            "start": 105,
+            "end": 139,
+            "kind": "line",
+            "action": "remove"
+          },
+          {
+            "start": 140,
+            "end": 172,
+            "kind": "line",
+            "action": "remove"
+          },
+          {
+            "start": 173,
+            "end": 214,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "\n\n\n\n\n\nconst value = 1;\n"
+      }
+    },
+    {
+      "id": "biome-suppression-after-block-rationale",
+      "language": "typescript",
+      "operation": "transform",
+      "source_utf8": "/* rationale\n * biome-ignore-start lint: fixture\n */\nconst value = 1;\n",
+      "note": "Biome reads suppression lines within a block comment, including lines with decorative stars.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 52,
+            "kind": "directive",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "/* rationale\n * biome-ignore-start lint: fixture\n */\nconst value = 1;\n"
+      }
+    },
+    {
+      "id": "biome-unicode-and-tab-boundaries",
+      "language": "javascript",
+      "operation": "transform",
+      "source_utf8": "// biome-ignore lint: fixture\nconst first = 1;\n/* rationale\n * biome-ignore-all\tlint: fixture\n */\nconst second = 2;\n",
+      "note": "Whitespace ends the keyword without becoming part of its name.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 30,
+            "kind": "directive",
+            "action": "keep"
+          },
+          {
+            "start": 48,
+            "end": 100,
+            "kind": "directive",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "// biome-ignore lint: fixture\nconst first = 1;\n/* rationale\n * biome-ignore-all\tlint: fixture\n */\nconst second = 2;\n"
+      }
+    },
+    {
+      "id": "biome-stars-only-decorate-block-comments",
+      "language": "typescript",
+      "operation": "transform",
+      "source_utf8": "// * biome-ignore lint: prose\nconst first = 1;\n/* * biome-ignore format: fixture */\nconst second = 2;\n",
+      "note": "A leading star decorates a block comment rather than a line comment.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 29,
+            "kind": "line",
+            "action": "remove"
+          },
+          {
+            "start": 47,
+            "end": 83,
+            "kind": "directive",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "\nconst first = 1;\n/* * biome-ignore format: fixture */\nconst second = 2;\n"
+      }
+    },
+    {
+      "id": "keep-regex-first-line-block",
+      "language": "rust",
+      "operation": "transform",
+      "options": {
+        "policy": "conservative",
+        "keep_regex": [
+          "SAFETY:"
+        ]
+      },
+      "source_utf8": "// SAFETY: the caller supplies a live buffer.\n// The buffer outlives this call.\n// The pointer stays in bounds.\n",
+      "note": "The configuration contract keeps the entire contiguous same-kind block when its first comment matches keep_regex, preserving every line of the safety argument from issue #81.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 45,
+            "kind": "line",
+            "action": "keep"
+          },
+          {
+            "start": 46,
+            "end": 79,
+            "kind": "line",
+            "action": "keep"
+          },
+          {
+            "start": 80,
+            "end": 111,
+            "kind": "line",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "// SAFETY: the caller supplies a live buffer.\n// The buffer outlives this call.\n// The pointer stays in bounds.\n"
+      }
+    },
+    {
+      "id": "keep-regex-middle-line-block",
+      "language": "rust",
+      "operation": "transform",
+      "options": {
+        "policy": "all",
+        "keep_regex": [
+          "KEEP"
+        ],
+        "remove_regex": [
+          ".*"
+        ]
+      },
+      "source_utf8": "// first\n// KEEP\n// last\n",
+      "note": "The configuration contract lets a matching middle comment keep both sides of its same-kind run before remove_regex and the all policy.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 8,
+            "kind": "line",
+            "action": "keep"
+          },
+          {
+            "start": 9,
+            "end": 16,
+            "kind": "line",
+            "action": "keep"
+          },
+          {
+            "start": 17,
+            "end": 24,
+            "kind": "line",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "// first\n// KEEP\n// last\n"
+      }
+    },
+    {
+      "id": "keep-regex-last-line-block",
+      "language": "rust",
+      "operation": "transform",
+      "options": {
+        "policy": "standard",
+        "keep_regex": [
+          "KEEP"
+        ],
+        "allow": {
+          "max_lines": 1,
+          "trailing": false
+        }
+      },
+      "source_utf8": "let value = 1; // first\n// middle\n// KEEP\n",
+      "note": "The configuration contract lets a matching last comment keep the whole run outside trailing and length removals.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 15,
+            "end": 23,
+            "kind": "line",
+            "action": "keep"
+          },
+          {
+            "start": 24,
+            "end": 33,
+            "kind": "line",
+            "action": "keep"
+          },
+          {
+            "start": 34,
+            "end": 41,
+            "kind": "line",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "let value = 1; // first\n// middle\n// KEEP\n"
+      }
+    },
+    {
+      "id": "keep-regex-block-boundaries",
+      "language": "rust",
+      "operation": "transform",
+      "options": {
+        "policy": "all",
+        "keep_regex": [
+          "KEEP"
+        ]
+      },
+      "source_utf8": "// KEEP\n\n// other\nlet value = 1;\n// KEEP\n/* other */\n// other\n",
+      "note": "The configuration contract ends a kept block at blank lines, intervening code, and a change of comment kind.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 7,
+            "kind": "line",
+            "action": "keep"
+          },
+          {
+            "start": 9,
+            "end": 17,
+            "kind": "line",
+            "action": "remove"
+          },
+          {
+            "start": 33,
+            "end": 40,
+            "kind": "line",
+            "action": "keep"
+          },
+          {
+            "start": 41,
+            "end": 52,
+            "kind": "block",
+            "action": "remove"
+          },
+          {
+            "start": 53,
+            "end": 61,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "// KEEP\n\n\nlet value = 1;\n// KEEP\n\n\n"
+      }
+    },
+    {
+      "id": "keep-regex-block-crlf",
+      "language": "rust",
+      "operation": "transform",
+      "options": {
+        "policy": "all",
+        "keep_regex": [
+          "KEEP"
+        ]
+      },
+      "source_utf8": "// first\r\n// KEEP\r\n// last\r\n",
+      "note": "A CRLF pair separates consecutive comment lines once, so a middle keep_regex match protects the whole block.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 8,
+            "kind": "line",
+            "action": "keep"
+          },
+          {
+            "start": 10,
+            "end": 17,
+            "kind": "line",
+            "action": "keep"
+          },
+          {
+            "start": 19,
+            "end": 26,
+            "kind": "line",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "// first\r\n// KEEP\r\n// last\r\n"
+      }
+    },
+    {
+      "id": "keep-regex-block-bare-cr",
+      "language": "rust",
+      "operation": "transform",
+      "options": {
+        "policy": "all",
+        "keep_regex": [
+          "KEEP"
+        ]
+      },
+      "source_utf8": "// first\r// KEEP\r// last\r",
+      "note": "A lone CR separates consecutive comment lines once, so a middle keep_regex match protects the whole block.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 8,
+            "kind": "line",
+            "action": "keep"
+          },
+          {
+            "start": 9,
+            "end": 16,
+            "kind": "line",
+            "action": "keep"
+          },
+          {
+            "start": 17,
+            "end": 24,
+            "kind": "line",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "// first\r// KEEP\r// last\r"
+      }
+    },
+    {
+      "id": "keep-regex-block-yaml-structural-fallback",
+      "language": "yaml",
+      "operation": "transform",
+      "options": {
+        "policy": "all",
+        "keep_regex": [
+          "KEEPME"
+        ]
+      },
+      "source_utf8": "k: |\n  a\n# ends the block\n  # KEEPME\nz: 1\n",
+      "note": "The inherited keep_regex decision precedes the YAML structural fallback while preserving both comments and the block scalar boundary.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 9,
+            "end": 25,
+            "kind": "line",
+            "action": "keep"
+          },
+          {
+            "start": 28,
+            "end": 36,
+            "kind": "line",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "k: |\n  a\n# ends the block\n  # KEEPME\nz: 1\n"
+      }
+    },
+    {
+      "id": "keep-regex-block-still-applies-style",
+      "language": "rust",
+      "operation": "transform",
+      "options": {
+        "policy": "all",
+        "keep_regex": [
+          "KEEP"
+        ],
+        "style": {
+          "space_after_marker": true
+        }
+      },
+      "source_utf8": "//KEEP\n//continuation\n",
+      "note": "The configuration contract preserves every kept member while still applying the requested marker spacing to its text.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 6,
+            "kind": "line",
+            "action": "rewrite"
+          },
+          {
+            "start": 7,
+            "end": 21,
+            "kind": "line",
+            "action": "rewrite"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "// KEEP\n// continuation\n"
+      }
+    },
+    {
+      "id": "keep-regex-block-declarative-profile",
+      "language": "c",
+      "operation": "transform-profile",
+      "options": {
+        "policy": "all",
+        "keep_regex": [
+          "KEEP"
+        ]
+      },
+      "profile": {
+        "name": "kept-lines",
+        "extensions": [
+          "kept"
+        ],
+        "line_comments": [
+          {
+            "start": ";;",
+            "kind": "line"
+          }
+        ],
+        "block_comments": [],
+        "strings": [],
+        "protected_patterns": []
+      },
+      "source_utf8": ";; first\n;; KEEP\n;; last\n",
+      "note": "Declarative scanners apply the same keep_regex block contract to their own comment delimiters.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 8,
+            "kind": "line",
+            "action": "keep"
+          },
+          {
+            "start": 9,
+            "end": 16,
+            "kind": "line",
+            "action": "keep"
+          },
+          {
+            "start": 17,
+            "end": 24,
+            "kind": "line",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": ";; first\n;; KEEP\n;; last\n"
+      }
+    },
+    {
       "id": "rust-nested-raw",
       "language": "rust",
       "operation": "transform",
@@ -12519,7 +13586,7 @@
           }
         ],
         "diagnostics": [],
-        "output_utf8": "\npub const A: &str = \"//\";\n\npub fn hazards() -> usize {\n    let raw_deep = r##\"a \"# inside // and /* here\"##;\n    let raw_star = r#\"closing */ inside a raw string\"#;\n    let byte = b\"// not a comment\";\n    let byte_raw = br#\"// nor this\"#;\n    let slash = '/';\n    let quote = '\\'';\n    let backslash = '\\\\';\n    let nul = '\\u{0}';\n    let solidus = \"\\u{2F}\\u{2F} escaped slashes\";\n    let ends_in_escape = \"trailing \\\\\";\n    let lifetime: &'static str = \"//\";\n    let nested = 1  + 2;\n    let empty = 3  + 4;\n    let stars = 5  + 6;\n    let joined = 7 + 8;\n    let negate = - -9_i32;\n    let cast = 10_i32 as i32;\n    let generic: Vec<Vec <u8>> = Vec::new();\n    let attr = ATTRIBUTED;\n    raw_deep.len() + raw_star.len() + byte.len() + byte_raw.len() + solidus.len()\n        + ends_in_escape.len() + lifetime.len() + generic.len() + attr.len()\n        + usize::try_from(nested + empty + stars + joined + negate.abs() + cast).unwrap_or(0)\n        + usize::from(slash == quote || backslash == nul)\n}\n\n#[doc = \"// not a comment either\"]\npub const ATTRIBUTED: &str = \"/* nor this */\";\n\nmacro_rules! holding {\n    () => {\n        \"// inside a macro body\"\n    };\n}\n\npub fn expanded() -> &'static str {\n    holding!()\n}\n"
+        "output_utf8": "\npub const A: &str = \"//\";\n\npub fn hazards() -> usize {\n    let raw_deep = r##\"a \"# inside // and /* here\"##;\n    let raw_star = r#\"closing */ inside a raw string\"#;\n    let byte = b\"// not a comment\";\n    let byte_raw = br#\"// nor this\"#;\n    let slash = '/';\n    let quote = '\\'';\n    let backslash = '\\\\';\n    let nul = '\\u{0}';\n    let solidus = \"\\u{2F}\\u{2F} escaped slashes\";\n    let ends_in_escape = \"trailing \\\\\";\n    let lifetime: &'static str = \"//\";\n    let nested = 1 + 2;\n    let empty = 3 + 4;\n    let stars = 5 + 6;\n    let joined = 7 + 8;\n    let negate = - -9_i32;\n    let cast = 10_i32 as i32;\n    let generic: Vec<Vec <u8>> = Vec::new();\n    let attr = ATTRIBUTED;\n    raw_deep.len() + raw_star.len() + byte.len() + byte_raw.len() + solidus.len()\n        + ends_in_escape.len() + lifetime.len() + generic.len() + attr.len()\n        + usize::try_from(nested + empty + stars + joined + negate.abs() + cast).unwrap_or(0)\n        + usize::from(slash == quote || backslash == nul)\n}\n\n#[doc = \"// not a comment either\"]\npub const ATTRIBUTED: &str = \"/* nor this */\";\n\nmacro_rules! holding {\n    () => {\n        \"// inside a macro body\"\n    };\n}\n\npub fn expanded() -> &'static str {\n    holding!()\n}\n"
       }
     },
     {
@@ -12795,7 +13862,7 @@
         ]
       },
       "source_utf8": "// rust-mutants: skip\nfn a() {}\n// my-linter: allow\nfn b() {}\n// ordinary\n",
-      "note": "A project's own tools are not in anybody's catalogue, and `keep_regex` cannot stand in for one: a pattern leaves the comment an ordinary line comment, and `--policy all` is entitled to an ordinary comment. A `[policy] protected` entry decides what the comment *is*. The stronger tier records it as `load-bearing`, which no policy reaches; the weaker one records it as a `directive`, which every policy but `all` keeps and which `all` -- having said it would take every comment -- takes. The third comment is what the run is otherwise doing.",
+      "note": "A project's own tools are not in anybody's catalogue. A `[policy] protected` entry classifies their comments rather than attaching a keep_regex decision to an ordinary comment. The stronger tier records a load-bearing comment, which no policy reaches; the weaker tier records a directive, which every policy but all keeps. The third comment is what the run is otherwise doing.",
       "expect": {
         "valid": true,
         "comments": [
@@ -14305,6 +15372,39 @@
         ],
         "diagnostics": [],
         "output_utf8": "fn head() {}\nfn also() {}\n/// One sentence.\n/// And a second on the same line.\nfn a() {}\n"
+      }
+    },
+    {
+      "id": "wrap-leaves-a-doubled-opener-alone",
+      "language": "rust",
+      "operation": "transform",
+      "options": {
+        "policy": "none",
+        "layout": "lines",
+        "style": {
+          "wrap": "sentence"
+        }
+      },
+      "source_utf8": "fn head() {}\nfn also() {}\n//// First sentence. Second sentence.\n//// Third sentence.\nfn a() {}\n",
+      "note": "Four slashes are an ordinary Rust comment, and the longest opener they start with is the doc opener `///`. Rebuilding the lines behind that opener would turn them into doc comments, so a line that repeats its opener's last character stays as written.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 26,
+            "end": 63,
+            "kind": "line",
+            "action": "keep"
+          },
+          {
+            "start": 64,
+            "end": 84,
+            "kind": "line",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "fn head() {}\nfn also() {}\n//// First sentence. Second sentence.\n//// Third sentence.\nfn a() {}\n"
       }
     },
     {
@@ -16202,6 +17302,78 @@
           }
         ],
         "diagnostics": []
+      }
+    },
+    {
+      "id": "compact-inline-comment-keeps-the-longer-run-beside-it",
+      "language": "rust",
+      "operation": "transform",
+      "options": {
+        "policy": "all",
+        "layout": "compact"
+      },
+      "source_utf8": "fn main() {\n    let total = 1 + /* widen */ 2;\n}\n",
+      "note": "Removing an inline block comment retains the longer neighboring whitespace run.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 32,
+            "end": 43,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "fn main() {\n    let total = 1 + 2;\n}\n"
+      }
+    },
+    {
+      "id": "compact-inline-comment-keeps-the-run-before-it",
+      "language": "rust",
+      "operation": "transform",
+      "options": {
+        "policy": "all",
+        "layout": "compact"
+      },
+      "source_utf8": "fn main() {\n    /* note */ let a = 1;\n}\n",
+      "note": "The removal consumes following whitespace and preserves preceding indentation.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 16,
+            "end": 26,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "fn main() {\n    let a = 1;\n}\n"
+      }
+    },
+    {
+      "id": "compact-html-comment-keeps-neighboring-whitespace",
+      "language": "html",
+      "operation": "transform",
+      "options": {
+        "policy": "all",
+        "layout": "compact"
+      },
+      "source_utf8": "a <!-- note --> b",
+      "note": "HTML comments retain the whitespace behavior shared by every layout.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 2,
+            "end": 15,
+            "kind": "html-comment",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "a  b"
       }
     },
     {

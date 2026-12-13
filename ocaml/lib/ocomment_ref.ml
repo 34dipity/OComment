@@ -83,7 +83,7 @@ let subject_to_style = function
 
 type comment =
   { span : byte_span; kind : comment_kind; disposition : disposition;
-    shape : shape_rule option }
+    shape : shape_rule option; kept_by_regex : (int * string) option }
 
 (** The verdict a shape rule reaches, which is fixed per rule.
    Both fields of a comment a rule settled are written from this one value, so they cannot drift apart. *)
@@ -147,7 +147,7 @@ type scan_options = {
   allow : allow_rules;
   style : style_rules;
   (* NOTE: Markers this project's own tools read.
-     A `keep_regex` leaves the comment ordinary, which `all` is entitled to remove; a pattern here decides what the comment is. *)
+     A keep pattern preserves comments without changing their kinds, while a protected pattern assigns their kinds. *)
   protected : protected_pattern list;
 }
 
@@ -611,9 +611,23 @@ let mise_task_header raw =
         (String.length rest = size || ascii_whitespace rest.[size]))
       ["MISE"; "[MISE]"; "USAGE"; "[USAGE]"]
 
+let biome_suppression text raw =
+  let block = String.starts_with ~prefix:"/*" raw
+    || String.starts_with ~prefix:"<!--" raw in
+  String.split_on_char '\n' text |> List.exists (fun line ->
+    let line = unicode_trim line in
+    let line = if block then
+      line |> String.to_seq |> Seq.drop_while ((=) '*') |> String.of_seq |> unicode_trim
+      else line in
+    List.exists (fun marker ->
+      let size = String.length marker in
+      String.starts_with ~prefix:marker line
+      && (String.length line = size || unicode_whitespace (fst (utf8_decode line size))))
+      ["biome-ignore"; "biome-ignore-all"; "biome-ignore-start"; "biome-ignore-end"])
+
 let is_directive language text raw =
   let compact = directive_compact text in
-  mise_task_header raw ||
+  mise_task_header raw || biome_suppression text raw ||
   let prefixes = ["sourcemappingurl="; "sourceurl="; "#__pure__"; "@__pure__";
     "__pure__"; "#__no_side_effects__"; "__no_side_effects__"; "ts-ignore";
     "ts-expect-error"; "ts-nocheck"; "ts-check"; "eslint"; "prettier-ignore";
@@ -842,6 +856,106 @@ let encoding_declaration source start raw =
       let encoding = skip_space (cursor + 1) in
       encoding < String.length body && valid_encoding_char (String.get body encoding)
 
+let action_space = function
+  | ' ' | '\t' | '\n' | '\012' | '\r' -> true
+  | _ -> false
+
+let action_trim text =
+  let length = String.length text in
+  let rec left index = if index < length && action_space text.[index]
+    then left (index + 1) else index in
+  let first = left 0 in
+  let rec right index = if index > first && action_space text.[index - 1]
+    then right (index - 1) else index in
+  String.sub text first (right length - first)
+
+let action_reference text =
+  let length = String.length text in
+  let byte_valid byte = Char.code byte > Char.code ' ' &&
+    not (List.mem byte ['\127'; '~'; '^'; ':'; '?'; '*'; '['; '\\']) in
+  let rec pairs index = index + 1 >= length ||
+    (not ((text.[index] = '.' && text.[index + 1] = '.') ||
+          (text.[index] = '@' && text.[index + 1] = '{')) && pairs (index + 1)) in
+  length > 0 && text <> "@" && text.[length - 1] <> '.' &&
+  String.for_all byte_valid text && pairs 0 &&
+  List.for_all (fun part -> part <> "" && part.[0] <> '.' &&
+    not (String.ends_with ~suffix:".lock" part)) (String.split_on_char '/' text)
+
+let action_version text =
+  let length = String.length text in
+  let digit_at index = index < length && text.[index] >= '0' && text.[index] <= '9' in
+  let number_at index = digit_at (if index < length && text.[index] = 'v'
+    then index + 1 else index) in
+  let prefix_byte = function
+    | 'a' .. 'z' | 'A' .. 'Z' | '0' .. '9' | '_' | '-' -> true
+    | _ -> false in
+  let rec candidate index = index < length &&
+    ((number_at index && (index = 0 ||
+      (List.mem text.[index - 1] ['-'; '/'] &&
+       String.for_all prefix_byte (String.sub text 0 (index - 1))))) ||
+     candidate (index + 1)) in
+  action_reference text && candidate 0
+
+let action_annotation text =
+  let text = action_trim text in
+  if action_reference text then true
+  else
+    let words = String.map (fun byte -> if action_space byte then ' ' else byte) text
+      |> String.split_on_char ' ' |> List.filter (fun word -> word <> "") in
+    let version = match words with
+      | "pin" :: version :: _ -> version
+      | "tag" :: "=" :: version :: _ -> version
+      | "tag" :: value :: _ when String.starts_with ~prefix:"=" value ->
+        String.sub value 1 (String.length value - 1)
+      | word :: rest when String.starts_with ~prefix:"tag=" word ->
+        let value = String.sub word 4 (String.length word - 4) in
+        if value <> "" then value else (match rest with next :: _ -> next | [] -> "")
+      | version :: _ -> version
+      | [] -> "" in
+    action_version version
+
+let action_pin_line source start raw =
+  let rec line_start index =
+    if index = 0 || List.mem (Bytes.get source (index - 1)) ['\r'; '\n'] then index
+    else line_start (index - 1) in
+  let first = line_start start in
+  let prefix = Bytes.sub_string source first (start - first) in
+  let prefix = if String.starts_with ~prefix:"\xef\xbb\xbf" prefix
+    then String.sub prefix 3 (String.length prefix - 3) else prefix in
+  let prefix = action_trim prefix in
+  let prefix = if String.starts_with ~prefix:"-" prefix then
+    if String.length prefix > 1 && action_space prefix.[1]
+    then action_trim (String.sub prefix 1 (String.length prefix - 1)) else ""
+    else prefix in
+  match String.index_opt prefix ':' with
+  | None -> false
+  | Some colon ->
+    let key = action_trim (String.sub prefix 0 colon) in
+    let value = String.sub prefix (colon + 1) (String.length prefix - colon - 1) in
+    if not (List.mem key ["uses"; "'uses'"; "\"uses\""]) || value = "" ||
+      not (List.mem value.[0] [' '; '\t']) then false else
+    let value = action_trim value in
+    let length = String.length value in
+    let value = if length > 0 && List.mem value.[0] ['\''; '"'] then
+      if length >= 2 && value.[length - 1] = value.[0]
+      then String.sub value 1 (length - 2) else ""
+      else value in
+    match String.rindex_opt value '@' with
+    | None -> false
+    | Some at ->
+      let path = String.sub value 0 at in
+      let digest = String.sub value (at + 1) (String.length value - at - 1) in
+      let parts = String.split_on_char '/' path in
+      let path_byte = function
+        | 'a' .. 'z' | 'A' .. 'Z' | '0' .. '9' | '_' | '-' | '.' | '/' -> true
+        | _ -> false in
+      let hex = function '0' .. '9' | 'a' .. 'f' | 'A' .. 'F' -> true | _ -> false in
+      List.length parts >= 2 && String.for_all path_byte path &&
+      List.for_all (fun part -> part <> "" && part <> "." && part <> "..") parts &&
+      List.mem (String.length digest) [40; 64] && String.for_all hex digest &&
+      String.starts_with ~prefix:"#" raw &&
+      action_annotation (String.sub raw 1 (String.length raw - 1))
+
 let classify source language lexical start finish =
   let raw = Bytes.sub_string source start (finish - start) in
   let text = trim_markers raw in
@@ -851,6 +965,7 @@ let classify source language lexical start finish =
   else if language = Sql && String.starts_with ~prefix:"/*+" raw then OptimizerHint
   else if language = Sql && String.starts_with ~prefix:"/*!" raw then VersionComment
   else if is_legal text then License
+  else if language = Yaml && action_pin_line source start raw then Directive
   else if is_directive language text raw then
     (if is_load_bearing language text raw then LoadBearing else Directive)
   else lexical
@@ -875,7 +990,7 @@ let add_comment accumulator source language options lexical start finish =
   let kind = classify source language lexical start finish in
   let raw = Bytes.sub_string source start (finish - start) in
   let kind, decided = claim options kind raw in
-  accumulator.comments_rev <- { span = { start; finish }; kind; disposition = decided; shape = None } :: accumulator.comments_rev
+  accumulator.comments_rev <- { span = { start; finish }; kind; disposition = decided; shape = None; kept_by_regex = None } :: accumulator.comments_rev
 
 let add_error accumulator code message start finish =
   accumulator.diagnostics_rev <- { code; message; severity = Error; span = { start; finish } } :: accumulator.diagnostics_rev
@@ -1586,6 +1701,99 @@ let jsx_open source index =
   (next >= 'a' && next <= 'z') || (next >= 'A' && next <= 'Z') ||
   next = '>' || next = '_'
 
+type type_head_token =
+  | HeadIdentifier | HeadConst | HeadExtends | HeadComma | HeadEquals
+  | HeadCloseAngle | HeadSlash | HeadOther
+
+let tsx_space_width source index =
+  if index >= Bytes.length source then None
+  else if js_is_space (Bytes.get source index) then Some 1
+  else
+    let tail = Bytes.sub_string source index (min 4 (Bytes.length source - index)) in
+    let scalar, width = utf8_decode tail 0 in
+    if scalar = 0xfeff || (scalar <> 0x85 && unicode_whitespace scalar)
+    then Some width else None
+
+let tsx_unicode_escape source start =
+  if not (starts source start "\\u") then None
+  else
+    let length = Bytes.length source in
+    let braced = start + 2 < length && Bytes.get source (start + 2) = '{' in
+    let first = start + (if braced then 3 else 2) in
+    let limit = if braced then length - first else 4 in
+    let digit = function
+      | '0' .. '9' as byte -> Some (Char.code byte - Char.code '0')
+      | 'a' .. 'f' as byte -> Some (Char.code byte - Char.code 'a' + 10)
+      | 'A' .. 'F' as byte -> Some (Char.code byte - Char.code 'A' + 10)
+      | _ -> None in
+    let rec digits index count value =
+      if count = limit || index >= length || value > 0x10ffff then (index, count, value)
+      else match digit (Bytes.get source index) with
+        | None -> (index, count, value)
+        | Some next -> digits (index + 1) (count + 1) (value * 16 + next) in
+    let finish, count, scalar = digits first 0 0 in
+    let valid = if braced then count > 0 && finish < length && Bytes.get source finish = '}'
+      else count = 4 in
+    if not valid || scalar > 0x10ffff || (scalar >= 0xd800 && scalar <= 0xdfff)
+    then None
+    else Some (finish + (if braced then 1 else 0), scalar)
+
+let tsx_head_token source start =
+  let length = Bytes.length source in
+  let rec trivia index =
+    match tsx_space_width source index with
+    | Some width -> trivia (index + width)
+    | None ->
+      if starts source index "//" then trivia (js_line_end source (index + 2))
+      else if starts source index "/*" then
+        let finish, closed = block_end source index false in
+        if closed then trivia finish else finish
+      else index in
+  let index = trivia start in
+  if index >= length then (HeadOther, index)
+  else if js_identifier_start (Bytes.get source index) then
+    let rec identifier finish =
+      if finish < length && js_identifier_continue (Bytes.get source finish)
+        && tsx_space_width source finish = None
+      then identifier (finish + 1)
+      else match tsx_unicode_escape source finish with
+        | Some (next, scalar) when
+            (scalar < 128 && js_identifier_continue (Char.chr scalar)) ||
+            (scalar >= 128 && scalar <> 0xfeff &&
+              (scalar = 0x85 || not (unicode_whitespace scalar))) -> identifier next
+        | None | Some _ -> finish in
+    let finish = identifier (index + 1) in
+    let word_is word = String.length word = finish - index && starts source index word in
+    let kind = if word_is "const" then HeadConst
+      else if word_is "extends" then HeadExtends
+      else if List.exists word_is
+        ["break"; "case"; "catch"; "class"; "continue"; "debugger"; "default";
+         "delete"; "do"; "else"; "enum"; "export"; "false"; "finally"; "for";
+         "function"; "if"; "import"; "in"; "instanceof"; "new"; "null";
+         "return"; "super"; "switch"; "this"; "throw"; "true"; "try";
+         "typeof"; "var"; "void"; "while"; "with"]
+      then HeadOther else HeadIdentifier in
+    (kind, finish)
+  else
+    let kind = match Bytes.get source index with
+      | ',' -> HeadComma | '=' -> HeadEquals | '>' -> HeadCloseAngle
+      | '/' -> HeadSlash | _ -> HeadOther in
+    (kind, index + 1)
+
+let tsx_type_parameter_start source index =
+  let first, after_first = tsx_head_token source (index + 1) in
+  let name, after_name = if first = HeadConst then tsx_head_token source after_first
+    else (first, after_first) in
+  if name <> HeadIdentifier then false
+  else let following, after_following = tsx_head_token source after_name in
+    match following with
+    | HeadComma | HeadEquals -> true
+    | HeadExtends ->
+      (match fst (tsx_head_token source after_following) with
+       | HeadEquals | HeadCloseAngle | HeadSlash -> false
+       | HeadIdentifier | HeadConst | HeadExtends | HeadComma | HeadOther -> true)
+    | HeadIdentifier | HeadConst | HeadCloseAngle | HeadSlash | HeadOther -> false
+
 let rec scan_js_code source language options accumulator index stop_brace depth =
   if depth > 256 then begin
     add_error accumulator "nesting-limit" "JavaScript lexical nesting limit exceeded" index index;
@@ -1620,7 +1828,8 @@ let rec scan_js_code source language options accumulator index stop_brace depth 
       loop finish brace_depth regex_allowed control_parentheses pending_control
         brace_blocks statement_start pending_block
     end else if (options.dialect = Jsx || options.dialect = Tsx) && regex_allowed &&
-      jsx_open source index
+      jsx_open source index &&
+      not (language = TypeScript && options.dialect = Tsx && tsx_type_parameter_start source index)
     then loop (scan_jsx_element source language options accumulator index (depth + 1))
       brace_depth false control_parentheses false brace_blocks false false
     else match Bytes.get source index with
@@ -6430,13 +6639,60 @@ let named_outright options kind raw =
 let reachable source options (comment : comment) =
   let raw = Bytes.sub_string source comment.span.start
       (max 0 (comment.span.finish - comment.span.start)) in
-  subject_to_shape comment.kind && not (named_outright options comment.kind raw)
+  subject_to_shape comment.kind && comment.kept_by_regex = None
+  && not (named_outright options comment.kind raw)
+
+(** Keep each same-kind run when a configured pattern matches any member. *)
+let apply_keep_blocks source options (comments : comment list) =
+  if options.keep_regex = [] then comments else
+  let raw (comment : comment) =
+    Bytes.sub_string source comment.span.start
+      (comment.span.finish - comment.span.start) in
+  let adjacent (previous : comment) (next : comment) =
+    let finish = next.span.start in
+    let rec gap index lines =
+      if lines > 1 then false
+      else if index >= finish then lines = 1
+      else match Bytes.get source index with
+        | '\r' ->
+          let width = if index + 1 < finish && Bytes.get source (index + 1) = '\n'
+            then 2 else 1 in
+          gap (index + width) (lines + 1)
+        | '\n' -> gap (index + 1) (lines + 1)
+        | ' ' | '\t' | '\012' -> gap (index + 1) lines
+        | _ -> false in
+    previous.kind = next.kind && previous.span.finish <= finish
+    && gap previous.span.finish 0 in
+  let keep run =
+    let rec first_pattern index = function
+      | [] -> None
+      | pattern :: rest ->
+        if List.exists (fun comment -> regex_matches [pattern] (raw comment)) run
+        then Some (index, pattern)
+        else first_pattern (index + 1) rest in
+    match first_pattern 0 options.keep_regex with
+    | None -> run
+    | Some matched ->
+      List.map (fun (comment : comment) ->
+        if named_outright options comment.kind (raw comment) then comment
+        else { comment with disposition = Keep "kept by keep_regex";
+          kept_by_regex = Some matched }) run in
+  let rec blocks current complete = function
+    | [] -> List.concat (List.rev (keep (List.rev current) :: complete))
+    | comment :: rest ->
+      (match current with
+       | previous :: _ when adjacent previous comment ->
+         blocks (comment :: current) complete rest
+       | [] -> blocks [comment] complete rest
+       | _ -> blocks [comment] (keep (List.rev current) :: complete) rest) in
+  blocks [] [] comments
 
 (** Apply the rules that are about a comment's shape rather than its kind.
 
    [RemoveNothing] answers before these rules for the reason it answers before the policy table: the mode whose whole meaning is that it removes nothing cannot carry an axis that removes something anyway.
    [tags] alone would be harmless, since it keeps what the policy would have taken and this policy takes nothing, but the other three name removals. *)
 let apply_allow_rules source options (comments : comment list) : comment list =
+  let comments = apply_keep_blocks source options comments in
   let rules = options.allow in
   let tags = rules.tags @ rules.expiring_tags in
   if options.policy = RemoveNothing then comments
@@ -6510,6 +6766,10 @@ let take_run_apart source openers (run : comment list) =
           else best) None openers in
         match found with
         | None -> None
+        (* NOTE: A line that repeats its opener's last character right after it is a ruler or another kind of comment: Rust reads [////] as a remark, not as the doc opener [///] it starts with.
+           Rebuilding that line behind the opener would change what the comment is, so the run stays as written. *)
+        | Some found when String.length raw > String.length found
+                          && raw.[String.length found] = found.[String.length found - 1] -> None
         | Some found when opener <> None && opener <> Some found -> None
         | Some found ->
           let start = line_start comment.span.start in
@@ -7083,7 +7343,7 @@ let profile_comment source profile options start finish kind =
   let kind = classify source Unknown kind start finish in
   let raw = Bytes.sub_string source start (finish - start) in
   match List.find_opt (fun item -> contains raw item.pattern) profile.protected_patterns with
-  | None -> { span = { start; finish }; kind; disposition = disposition options kind raw; shape = None }
+  | None -> { span = { start; finish }; kind; disposition = disposition options kind raw; shape = None; kept_by_regex = None }
   | Some protected ->
     let kind = match protected.tier with
       | Tool -> Directive
@@ -7091,7 +7351,7 @@ let profile_comment source profile options start finish kind =
     let selected = disposition options kind raw in
     let disposition = match selected with
       | Keep _ | Rewrite _ -> Keep protected.reason | Remove -> Remove in
-    { span = { start; finish }; kind; disposition; shape = None }
+    { span = { start; finish }; kind; disposition; shape = None; kept_by_regex = None }
 
 let scan_profile source profile options =
   match validate_profile profile with
@@ -7261,7 +7521,7 @@ let prepended_concatenation_mark value =
   value = 0x0890 || value = 0x0891 || value = 0x08e2 || value = 0x110bd ||
   value = 0x110cd
 
-(* INVARIANT: Keep this character-level policy aligned with unicode-width's documented Unicode 17 rules.
+(* INVARIANT: Use the same Unicode character properties as unicode-width.
    Uucp's tty_width_hint deliberately follows the much simpler historical wcwidth heuristic and, in particular, gives decomposed Hangul vowel/trailing jamo a width of one. *)
 let unicode_width value =
   let character = Uchar.of_int value in
@@ -7391,9 +7651,21 @@ let compact_edit source (comment : comment) line_start floor ceiling =
     | Some (blanks, terminator) ->
       blanks + (if eats_the_terminator then terminator else 0)
     | None -> span.finish in
+  let finish =
+    if ends_the_line || html then finish
+    else
+      let before = span.start - blank_start source span.start (max floor line_start) in
+      let rec scan index =
+        if index < ceiling && index < Bytes.length source
+           && unicode_line_terminator_width source index = None
+           && (match Bytes.get source index with
+               | ' ' | '\t' | '\n' | '\r' | '\012' -> true
+               | _ -> false)
+        then scan (index + 1) else index in
+      finish + min before (scan span.finish - span.finish) in
   let replacement =
     if html then Bytes.empty
-    (* NOTE: An interior comment: the line goes on after it, so keeping the two tokens either side apart is the whole story, exactly as under `lines`. *)
+    (* NOTE: The surviving whitespace or this replacement keeps the tokens apart. *)
     else if not ends_the_line then line_replacement source comment.kind span
     else match interior with
     (* NOTE: The code before the comment keeps its own line, and the terminator that ended that line was inside the comment. *)
@@ -7814,7 +8086,7 @@ let transform_spans source language spans options =
       else if index > 0 && span.start < cursor then
         Result.Error (Printf.sprintf "external comment #%d is out of order or overlaps its predecessor" index)
       else let raw = Bytes.sub_string source span.start (span.finish - span.start) in
-        let comment = { span; kind; disposition = disposition options.scan kind raw; shape = None } in
+        let comment = { span; kind; disposition = disposition options.scan kind raw; shape = None; kept_by_regex = None } in
         validate span.finish (index + 1) (comment :: comments) tail
   in
   match validate 0 0 [] spans with

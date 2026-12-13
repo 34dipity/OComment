@@ -224,6 +224,38 @@ SAMPLES: dict[str, Sample] = {
         "// a note about eslint-disable-next-line",
         KEPT_AS_DIRECTIVE,
     ),
+    "biome-ignore": Sample(
+        "typescript",
+        None,
+        f"{SLOT}\n// control\n",
+        "// biome-ignore lint/suspicious/noExplicitAny: external data",
+        "// biome-ignoreish lint: ordinary prose",
+        KEPT_AS_DIRECTIVE,
+    ),
+    "biome-ignore-all": Sample(
+        "javascript",
+        None,
+        f"{SLOT}\n// control\n",
+        "// biome-ignore-all lint: fixture",
+        "// biome-ignore-alligator lint: ordinary prose",
+        KEPT_AS_DIRECTIVE,
+    ),
+    "biome-ignore-start": Sample(
+        "css",
+        None,
+        f"{SLOT}\n/* control */\n",
+        "/* biome-ignore-start lint: fixture */",
+        "/* biome-ignore-started lint: ordinary prose */",
+        KEPT_AS_DIRECTIVE,
+    ),
+    "biome-ignore-end": Sample(
+        "jsonc",
+        None,
+        f"{SLOT}\n// control\n",
+        "// biome-ignore-end lint: fixture",
+        "// biome-ignore-ending lint: ordinary prose",
+        KEPT_AS_DIRECTIVE,
+    ),
     "type-checker": Sample(
         "python",
         None,
@@ -370,6 +402,17 @@ SAMPLES: dict[str, Sample] = {
         f"{SLOT}\n# control\n",
         "# renovate: datasource=docker depName=alpine",
         "# a note about renovate: datasource",
+        KEPT_AS_DIRECTIVE,
+    ),
+    "github-action-ref": Sample(
+        "yaml",
+        None,
+        (
+            "  - uses: owner/repo@3d3c42e5aac5ba805825da76410c181273ba90b1 "
+            f"{SLOT}\n# control\n"
+        ),
+        "# v2",
+        "# a note about v2",
         KEPT_AS_DIRECTIVE,
     ),
     "checkov:skip": Sample(

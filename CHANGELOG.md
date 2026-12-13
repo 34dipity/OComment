@@ -55,6 +55,26 @@ All notable changes to OComment will be documented here. The project follows
 
 ### Fixed
 
+Compact layout now retains the longer whitespace run around an inline block comment.
+Removing `1 + /* note */ 2` produces `1 + 2` while preserving indentation, token boundaries, and the other layouts.
+HTML comments keep their existing whitespace behavior.
+
+- GitHub Actions version, tag, and branch annotations beside full commit pins remain tool directives.
+  Ordinary YAML comments and annotations beside unpinned values retain their policy behavior.
+  Workflows and composite actions no longer need a `keep_regex` workaround for those annotations.
+
+- TSX generic arrows with constraints, commas, or default types keep their TypeScript lexical goal.
+  Plain JSX and its unfinished-tag diagnostics keep their existing behavior.
+  Type-parameter comments remain visible to full and incremental scans.
+
+- Biome suppression headers remain tool directives in built-in readers and declared profiles.
+  Exact keywords protect all four forms without protecting longer words or mentions inside prose.
+  Block comment lines and incremental edits follow the same classification.
+
+- A `keep_regex` match preserves its whole contiguous same-kind comment block.
+  Blank lines, intervening code, and kind changes end the block.
+  Explanations and incremental edits follow the same decision, while style rules still apply to the kept text.
+
 - A fenced code block indented under a list item is read the way CommonMark reads it.
   Up to as many spaces as the opening fence is indented come off each line of the body, and a tab that crosses that column leaves the rest of its width as spaces.
   The body was scanned with the indentation still on, so a heredoc terminator written at the fence's indentation was not one, and the page was reported as invalid syntax with exit status 2.
