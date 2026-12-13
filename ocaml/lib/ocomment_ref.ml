@@ -1153,7 +1153,7 @@ let cpp_raw_end source index =
       let delimiter = Bytes.sub_string source delimiter_start (opening - delimiter_start) in
       (* NOTE: [lex.string]: a d-char is any member of the basic source character set except space, "(", ")", "\\", and the control characters horizontal tab, vertical tab, form feed and new-line. *)
       if String.length delimiter > 16 || String.exists
-        (fun character -> String.contains " ()\t\011\012\n\r" character) delimiter
+        (fun character -> String.contains " ()\\\t\011\012\n\r" character) delimiter
       then None
       else let closing = ")" ^ delimiter ^ "\"" in
         match find_from source (opening + 1) closing with
