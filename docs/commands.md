@@ -186,6 +186,7 @@ Policy:
           - agda-org:         Agda code in Org source blocks
           - idris-org:        Idris code in Org source and comment blocks
           - idris-tex:        Idris code in TeX environments
+          - agda-rst:         Agda code in reStructuredText literal blocks
 
       --keep-kind <KIND>
           Comma-separated comment kinds to protect on top of the policy
@@ -460,6 +461,7 @@ Policy:
           - agda-org:         Agda code in Org source blocks
           - idris-org:        Idris code in Org source and comment blocks
           - idris-tex:        Idris code in TeX environments
+          - agda-rst:         Agda code in reStructuredText literal blocks
 
       --keep-kind <KIND>
           Comma-separated comment kinds to protect on top of the policy
@@ -721,6 +723,7 @@ Policy:
           - agda-org:         Agda code in Org source blocks
           - idris-org:        Idris code in Org source and comment blocks
           - idris-tex:        Idris code in TeX environments
+          - agda-rst:         Agda code in reStructuredText literal blocks
 
       --keep-kind <KIND>
           Comma-separated comment kinds to protect on top of the policy
@@ -969,6 +972,7 @@ Policy:
           - agda-org:         Agda code in Org source blocks
           - idris-org:        Idris code in Org source and comment blocks
           - idris-tex:        Idris code in TeX environments
+          - agda-rst:         Agda code in reStructuredText literal blocks
 
       --keep-kind <KIND>
           Comma-separated comment kinds to protect on top of the policy
@@ -1217,6 +1221,7 @@ Policy:
           - agda-org:         Agda code in Org source blocks
           - idris-org:        Idris code in Org source and comment blocks
           - idris-tex:        Idris code in TeX environments
+          - agda-rst:         Agda code in reStructuredText literal blocks
 
       --keep-kind <KIND>
           Comma-separated comment kinds to protect on top of the policy
@@ -1452,6 +1457,7 @@ Policy:
           - agda-org:         Agda code in Org source blocks
           - idris-org:        Idris code in Org source and comment blocks
           - idris-tex:        Idris code in TeX environments
+          - agda-rst:         Agda code in reStructuredText literal blocks
 
       --keep-kind <KIND>
           Comma-separated comment kinds to protect on top of the policy
@@ -1687,6 +1693,7 @@ Policy:
           - agda-org:         Agda code in Org source blocks
           - idris-org:        Idris code in Org source and comment blocks
           - idris-tex:        Idris code in TeX environments
+          - agda-rst:         Agda code in reStructuredText literal blocks
 
       --keep-kind <KIND>
           Comma-separated comment kinds to protect on top of the policy
@@ -1945,6 +1952,7 @@ Policy:
           - agda-org:         Agda code in Org source blocks
           - idris-org:        Idris code in Org source and comment blocks
           - idris-tex:        Idris code in TeX environments
+          - agda-rst:         Agda code in reStructuredText literal blocks
 
       --keep-kind <KIND>
           Comma-separated comment kinds to protect on top of the policy
@@ -2187,6 +2195,7 @@ Policy:
           - agda-org:         Agda code in Org source blocks
           - idris-org:        Idris code in Org source and comment blocks
           - idris-tex:        Idris code in TeX environments
+          - agda-rst:         Agda code in reStructuredText literal blocks
 
       --keep-kind <KIND>
           Comma-separated comment kinds to protect on top of the policy
@@ -2422,6 +2431,7 @@ Policy:
           - agda-org:         Agda code in Org source blocks
           - idris-org:        Idris code in Org source and comment blocks
           - idris-tex:        Idris code in TeX environments
+          - agda-rst:         Agda code in reStructuredText literal blocks
 
       --keep-kind <KIND>
           Comma-separated comment kinds to protect on top of the policy
@@ -2657,6 +2667,7 @@ Policy:
           - agda-org:         Agda code in Org source blocks
           - idris-org:        Idris code in Org source and comment blocks
           - idris-tex:        Idris code in TeX environments
+          - agda-rst:         Agda code in reStructuredText literal blocks
 
       --keep-kind <KIND>
           Comma-separated comment kinds to protect on top of the policy
@@ -2901,6 +2912,7 @@ Policy:
           - agda-org:         Agda code in Org source blocks
           - idris-org:        Idris code in Org source and comment blocks
           - idris-tex:        Idris code in TeX environments
+          - agda-rst:         Agda code in reStructuredText literal blocks
 
       --keep-kind <KIND>
           Comma-separated comment kinds to protect on top of the policy
@@ -3149,6 +3161,7 @@ Policy:
           - agda-org:         Agda code in Org source blocks
           - idris-org:        Idris code in Org source and comment blocks
           - idris-tex:        Idris code in TeX environments
+          - agda-rst:         Agda code in reStructuredText literal blocks
 
       --keep-kind <KIND>
           Comma-separated comment kinds to protect on top of the policy
@@ -3388,6 +3401,7 @@ Policy:
           - agda-org:         Agda code in Org source blocks
           - idris-org:        Idris code in Org source and comment blocks
           - idris-tex:        Idris code in TeX environments
+          - agda-rst:         Agda code in reStructuredText literal blocks
 
       --keep-kind <KIND>
           Comma-separated comment kinds to protect on top of the policy
@@ -3623,6 +3637,7 @@ Policy:
           - agda-org:         Agda code in Org source blocks
           - idris-org:        Idris code in Org source and comment blocks
           - idris-tex:        Idris code in TeX environments
+          - agda-rst:         Agda code in reStructuredText literal blocks
 
       --keep-kind <KIND>
           Comma-separated comment kinds to protect on top of the policy
@@ -3862,6 +3877,7 @@ Policy:
           - agda-org:         Agda code in Org source blocks
           - idris-org:        Idris code in Org source and comment blocks
           - idris-tex:        Idris code in TeX environments
+          - agda-rst:         Agda code in reStructuredText literal blocks
 
       --keep-kind <KIND>
           Comma-separated comment kinds to protect on top of the policy
@@ -4101,6 +4117,7 @@ Policy:
           - agda-org:         Agda code in Org source blocks
           - idris-org:        Idris code in Org source and comment blocks
           - idris-tex:        Idris code in TeX environments
+          - agda-rst:         Agda code in reStructuredText literal blocks
 
       --keep-kind <KIND>
           Comma-separated comment kinds to protect on top of the policy
@@ -4340,6 +4357,7 @@ Policy:
           - agda-org:         Agda code in Org source blocks
           - idris-org:        Idris code in Org source and comment blocks
           - idris-tex:        Idris code in TeX environments
+          - agda-rst:         Agda code in reStructuredText literal blocks
 
       --keep-kind <KIND>
           Comma-separated comment kinds to protect on top of the policy
@@ -4581,6 +4599,7 @@ Policy:
           - agda-org:         Agda code in Org source blocks
           - idris-org:        Idris code in Org source and comment blocks
           - idris-tex:        Idris code in TeX environments
+          - agda-rst:         Agda code in reStructuredText literal blocks
 
       --keep-kind <KIND>
           Comma-separated comment kinds to protect on top of the policy
@@ -4829,6 +4848,7 @@ Policy:
           - agda-org:         Agda code in Org source blocks
           - idris-org:        Idris code in Org source and comment blocks
           - idris-tex:        Idris code in TeX environments
+          - agda-rst:         Agda code in reStructuredText literal blocks
 
       --keep-kind <KIND>
           Comma-separated comment kinds to protect on top of the policy
@@ -5077,6 +5097,7 @@ Policy:
           - agda-org:         Agda code in Org source blocks
           - idris-org:        Idris code in Org source and comment blocks
           - idris-tex:        Idris code in TeX environments
+          - agda-rst:         Agda code in reStructuredText literal blocks
 
       --keep-kind <KIND>
           Comma-separated comment kinds to protect on top of the policy
@@ -5328,6 +5349,7 @@ Policy:
           - agda-org:         Agda code in Org source blocks
           - idris-org:        Idris code in Org source and comment blocks
           - idris-tex:        Idris code in TeX environments
+          - agda-rst:         Agda code in reStructuredText literal blocks
 
       --keep-kind <KIND>
           Comma-separated comment kinds to protect on top of the policy
@@ -5570,6 +5592,7 @@ Policy:
           - agda-org:         Agda code in Org source blocks
           - idris-org:        Idris code in Org source and comment blocks
           - idris-tex:        Idris code in TeX environments
+          - agda-rst:         Agda code in reStructuredText literal blocks
 
       --keep-kind <KIND>
           Comma-separated comment kinds to protect on top of the policy
@@ -5805,6 +5828,7 @@ Policy:
           - agda-org:         Agda code in Org source blocks
           - idris-org:        Idris code in Org source and comment blocks
           - idris-tex:        Idris code in TeX environments
+          - agda-rst:         Agda code in reStructuredText literal blocks
 
       --keep-kind <KIND>
           Comma-separated comment kinds to protect on top of the policy
@@ -6040,6 +6064,7 @@ Policy:
           - agda-org:         Agda code in Org source blocks
           - idris-org:        Idris code in Org source and comment blocks
           - idris-tex:        Idris code in TeX environments
+          - agda-rst:         Agda code in reStructuredText literal blocks
 
       --keep-kind <KIND>
           Comma-separated comment kinds to protect on top of the policy
@@ -6275,6 +6300,7 @@ Policy:
           - agda-org:         Agda code in Org source blocks
           - idris-org:        Idris code in Org source and comment blocks
           - idris-tex:        Idris code in TeX environments
+          - agda-rst:         Agda code in reStructuredText literal blocks
 
       --keep-kind <KIND>
           Comma-separated comment kinds to protect on top of the policy

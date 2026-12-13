@@ -400,6 +400,7 @@ pub fn detect_language(path: Option<&Path>, source: &[u8]) -> Option<Detection> 
             "idr.tex" | "lidr.tex" | "idr.ltx" | "lidr.ltx" => {
                 Some((Language::Idris, Dialect::IdrisTex))
             }
+            "lagda.rst" => Some((Language::Agda, Dialect::AgdaRst)),
             "scss" => Some((Language::Css, Dialect::Scss)),
             "sass" => Some((Language::Css, Dialect::Sass)),
             _ => None,

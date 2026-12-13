@@ -42,6 +42,7 @@ pub(crate) fn applies(language: Language, dialect: Dialect) -> bool {
                     | Dialect::AgdaMarkdown
                     | Dialect::AgdaTypst
                     | Dialect::AgdaOrg
+                    | Dialect::AgdaRst
             )
     )
 }
@@ -130,6 +131,7 @@ pub(super) fn unlit(source: &[u8], dialect: Dialect) -> Result<Literate, usize> 
     let mut bytes = source.to_vec();
     let mut gaps = Vec::new();
     let mut begin = None;
+    let mut rst_prefix: Option<&[u8]> = None;
     let mut fence: Option<(&[u8], bool, usize)> = None;
     let mut pos = byte_order_mark_width(source);
     while pos < source.len() {
@@ -139,7 +141,25 @@ pub(super) fn unlit(source: &[u8], dialect: Dialect) -> Result<Literate, usize> 
             line_end(source, pos)
         };
         let line = &source[pos..end];
-        let until = if matches!(
+        let until = if dialect == Dialect::AgdaRst {
+            let indent = line
+                .iter()
+                .take_while(|b| matches!(b, b' ' | b'\t'))
+                .count();
+            let text = line[indent..].trim_ascii_end();
+            if text.is_empty() {
+                pos
+            } else if indent > 0 && rst_prefix.is_some_and(|prefix| line.starts_with(prefix)) {
+                if rst_prefix == Some(b"") {
+                    rst_prefix = Some(&line[..indent]);
+                }
+                pos
+            } else {
+                let directive = super::regions::first_word(text) == b"..";
+                rst_prefix = (!directive && text.ends_with(b"::")).then_some(&[][..]);
+                end
+            }
+        } else if matches!(
             dialect,
             Dialect::AgdaMarkdown
                 | Dialect::IdrisMarkdown

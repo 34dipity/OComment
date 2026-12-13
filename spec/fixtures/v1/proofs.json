@@ -1498,6 +1498,78 @@
         "diagnostics": [],
         "output_utf8": "\\begin{code}\nx = {- keep -} 1\n"
       }
+    },
+    {
+      "id": "agda-rst-literal",
+      "language": "agda",
+      "operation": "transform",
+      "note": "A dedent ends a literal block after an empty line.",
+      "options": {
+        "layout": "lines",
+        "dialect": "agda-rst"
+      },
+      "source_utf8": "A sample::\n\n  module Rest where\n  open import Agda.Builtin.Nat\n  x : Nat\n  x = 2 -- discard\n\nProse -- keep.\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 81,
+            "end": 91,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "A sample::\n\n  module Rest where\n  open import Agda.Builtin.Nat\n  x : Nat\n  x = 2 \n\nProse -- keep.\n"
+      }
+    },
+    {
+      "id": "agda-rst-display",
+      "language": "agda",
+      "operation": "transform",
+      "note": "A display directive does not feed the Agda compiler.",
+      "options": {
+        "layout": "lines",
+        "dialect": "agda-rst"
+      },
+      "source_utf8": ".. code-block:: agda\n\n  -- keep\n\nProgram::\n\n  y = 1 -- discard\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 52,
+            "end": 62,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": ".. code-block:: agda\n\n  -- keep\n\nProgram::\n\n  y = 1 \n"
+      }
+    },
+    {
+      "id": "agda-rst-prefix",
+      "language": "agda",
+      "operation": "transform",
+      "note": "A shorter indentation prefix ends the current code block.",
+      "options": {
+        "layout": "lines",
+        "dialect": "agda-rst"
+      },
+      "source_utf8": "Example::\n\n    x = 1 -- discard\n  text -- keep\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 21,
+            "end": 31,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "Example::\n\n    x = 1 \n  text -- keep\n"
+      }
     }
   ]
 }
