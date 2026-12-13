@@ -7714,7 +7714,8 @@ let layout_edits source options comments =
     | Keep _ -> edits
     | Rewrite (_, replacement) -> { span = comment.span; replacement } :: edits
     | Remove ->
-      let pad = options.layout = Columns || starts source comment.span.start "{-" in
+      let pad = options.layout = Columns ||
+        List.exists (starts source comment.span.start) ["{-"; "/-"] in
       let segment edits start finish =
         if start >= finish then edits
         else

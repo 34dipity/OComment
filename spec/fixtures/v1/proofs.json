@@ -89,6 +89,52 @@
         ],
         "output_utf8": "def x := 1 /- bad /- nested -/ -- pause"
       }
+    },
+    {
+      "id": "lean-layout",
+      "language": "lean",
+      "operation": "transform",
+      "options": {
+        "layout": "compact"
+      },
+      "source_utf8": "def answer : Nat :=\n  let /- 星 -/ a := 1\n  let b := 2\n  a + b\n",
+      "note": "The first binding keeps its character column after a Unicode block.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 26,
+            "end": 35,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "def answer : Nat :=\n  let         a := 1\n  let b := 2\n  a + b\n"
+      }
+    },
+    {
+      "id": "lean-markdown-layout",
+      "language": "markdown",
+      "operation": "transform",
+      "options": {
+        "layout": "compact"
+      },
+      "source_utf8": "```lean\ndef answer : Nat :=\n  let /- 星 -/ a := 1\n  let b := 2\n  a + b\n```\n",
+      "note": "Markdown delegates indentation to the fenced Lean code.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 34,
+            "end": 43,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "```lean\ndef answer : Nat :=\n  let         a := 1\n  let b := 2\n  a + b\n```\n"
+      }
     }
   ]
 }
