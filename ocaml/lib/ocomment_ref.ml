@@ -8121,6 +8121,33 @@ let established_everything report =
   List.for_all (fun (diagnostic : diagnostic) -> diagnostic.severity <> Error)
     report.diagnostics
 
+let haskell_edits source options comments =
+  let blank start finish =
+    let result = Buffer.create (finish - start) in
+    let rec write i =
+      if i < finish then begin
+        Buffer.add_char result (match Bytes.get source i with
+          | ('\t' | '\r' | '\n' | '\012') as c -> c
+          | _ -> ' ');
+        let width = match utf8_character source i finish with
+          | Some (_, width) -> width | None -> 1 in
+        write (i + width)
+      end in
+    write start;
+    Buffer.to_bytes result in
+  let add edits (comment : comment) = match comment.disposition with
+    | Keep _ -> edits
+    | Rewrite (_, replacement) -> { span = comment.span; replacement } :: edits
+    | Remove ->
+      let pad = options.layout = Columns || starts source comment.span.start "{-" in
+      let segment edits start finish =
+        if start >= finish then edits
+        else
+          let replacement = if pad then blank start finish else Bytes.empty in
+          { span = { start; finish }; replacement } :: edits in
+      segment edits comment.span.start comment.span.finish in
+  List.rev (List.fold_left add [] comments)
+
 let transform_report source report options =
   (* NOTE: [force_invalid] asks for the edits a broken file still supports, not for every edit a broken report happens to name.
      The report keeps all of them: what the scanner saw is not changed by what the planner does. *)
@@ -8130,6 +8157,7 @@ let transform_report source report options =
   in
   let edits =
     if not report.valid && not options.scan.force_invalid then []
+    else if report.language = Haskell then haskell_edits source options planned
     else
     (* NOTE: The one hole whose own bytes carry meaning, so the layouts that leave a line behind have to be told where not to.
        `compact` takes the line already. *)

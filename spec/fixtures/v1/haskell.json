@@ -308,6 +308,75 @@
         "diagnostics": [],
         "output_utf8": "-- * API\n-- $intro\n--   preformatted\nf = 1 -- ^ Result\n--   second line\n\n\n"
       }
+    },
+    {
+      "id": "haskell-layout-lines",
+      "language": "haskell",
+      "operation": "transform",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "f = let {- 中 -} x = 1\r\n                y = 2\r\n    in x+y\r\n",
+      "note": "A layout list begins in the column of its first binding.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 8,
+            "end": 17,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "f = let         x = 1\r\n                y = 2\r\n    in x+y\r\n"
+      }
+    },
+    {
+      "id": "haskell-layout-columns",
+      "language": "haskell",
+      "operation": "transform",
+      "options": {
+        "layout": "columns"
+      },
+      "source_utf8": "f = let {- 中 -} x = 1\r\n                y = 2\r\n    in x+y\r\n",
+      "note": "A layout list begins in the column of its first binding.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 8,
+            "end": 17,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "f = let         x = 1\r\n                y = 2\r\n    in x+y\r\n"
+      }
+    },
+    {
+      "id": "haskell-layout-compact",
+      "language": "haskell",
+      "operation": "transform",
+      "options": {
+        "layout": "compact"
+      },
+      "source_utf8": "f = let {- 中 -} x = 1\r\n                y = 2\r\n    in x+y\r\n",
+      "note": "A layout list begins in the column of its first binding.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 8,
+            "end": 17,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "f = let         x = 1\r\n                y = 2\r\n    in x+y\r\n"
+      }
     }
   ]
 }

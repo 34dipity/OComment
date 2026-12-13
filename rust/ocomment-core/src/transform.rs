@@ -269,6 +269,9 @@ fn plan_edits(
             )
         };
         let mut edits = match plan {
+            Edits::All(layout) if report.language == Language::Haskell => {
+                haskell_edits(source, &considered, layout)
+            }
             Edits::All(layout) => {
                 /* NOTE: The one hole whose own bytes carry meaning, so every layout has to be told where not to leave one.
                  * `compact` takes the line already;
@@ -394,6 +397,45 @@ pub fn apply_edits(source: &[u8], edits: &[Edit]) -> Vec<u8> {
     }
     output.extend_from_slice(&source[cursor..]);
     output
+}
+
+fn haskell_edits(source: &[u8], comments: &[Comment], layout: Layout) -> Vec<Edit> {
+    let mut edits = Vec::new();
+    for comment in comments {
+        match comment.action() {
+            Action::Keep => continue,
+            Action::Rewrite => {
+                edits.extend(rewrite_edit(comment));
+                continue;
+            }
+            Action::Remove => {}
+        }
+        let span = comment.span;
+        let pad = layout == Layout::Columns || source[span.start..span.end].starts_with(b"{-");
+        push_haskell_edit(source, span.start, span.end, pad, &mut edits);
+    }
+    edits
+}
+
+fn push_haskell_edit(source: &[u8], start: usize, end: usize, pad: bool, edits: &mut Vec<Edit>) {
+    if start >= end {
+        return;
+    }
+    let mut replacement = Vec::new();
+    if pad {
+        let mut pos = start;
+        while pos < end {
+            replacement.push(match source[pos] {
+                byte @ (b'\r' | b'\n' | b'\t' | 12) => byte,
+                _ => b' ',
+            });
+            pos += utf8_character(source, pos, end).map_or(1, |(_, width)| width);
+        }
+    }
+    edits.push(Edit {
+        span: ByteSpan::new(start, end),
+        replacement,
+    });
 }
 
 /// The edits [`Layout::Lines`] makes: one per removed comment, over exactly the bytes that comment covers — save where `swallow` names a whole line,
