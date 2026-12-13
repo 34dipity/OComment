@@ -34,7 +34,7 @@ CORPUS = ROOT / "spec/fixtures/v1"
 # INVARIANT: `rust/ocomment-core/tests/spec_fixtures.rs` reads the same file, so the two runners cannot hold the corpus to different floors.
 FLOOR = CORPUS / "floor.txt"
 
-DEFAULT_OPTIONS = {"policy": "safe", "layout": "lines"}
+DEFAULT_OPTIONS = {"policy": "conservative", "layout": "lines"}
 PAYLOAD_KEYS = ("spans", "edits", "profile")
 FIELD_ORDER = ("id", "language", "dialect", "operation", "options", "spans", "edits", "profile",
                "source_utf8", "source_base64", "note", "expect")
