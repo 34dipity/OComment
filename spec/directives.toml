@@ -20,6 +20,7 @@ protected = [
 ]
 
 load_bearing = [
+  "{-@",
   "JML",
   "ACSL",
   "go:", "+build", "triple-slash-reference", "syntax=",
@@ -53,7 +54,7 @@ csharp = []
 zig = []
 php = []
 perl = []
-haskell = ["{-#", "GHC line marker", "cabal:", "project:", "stack"]
+haskell = ["{-@", "{-#", "GHC line marker", "cabal:", "project:", "stack"]
 python = []
 toml = []
 yaml = []

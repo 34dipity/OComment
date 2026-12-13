@@ -99,6 +99,35 @@
         ],
         "diagnostics": []
       }
+    },
+    {
+      "id": "haskell-refinement",
+      "language": "haskell",
+      "operation": "scan",
+      "options": {
+        "policy": "all",
+        "layout": "compact"
+      },
+      "source_utf8": "module Foo where\n{-@ measure size @-}\n-- note\n",
+      "note": "LiquidHaskell specifications can appear after the module header.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 17,
+            "end": 37,
+            "kind": "load-bearing",
+            "action": "keep"
+          },
+          {
+            "start": 38,
+            "end": 45,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
     }
   ]
 }

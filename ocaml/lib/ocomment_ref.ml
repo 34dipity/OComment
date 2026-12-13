@@ -4745,7 +4745,7 @@ let scan_haskell_mode source language options ending ambiguous multiline_strings
       let rec first i = if i < finish && ascii_whitespace (at i) then first (i + 1) else i in
       let text = first (start + 2) in
       let doc = first body in
-      if has start "{-#" || (block && haskell_line_marker code body finish) || (header &&
+      if has start "{-#" || has start "{-@" || (block && haskell_line_marker code body finish) || (header &&
         ((block && (has text "cabal:" || has text "project:")) ||
           (has text "stack" && text + 5 < finish && ascii_whitespace (at (text + 5)))))
       then LoadBearing

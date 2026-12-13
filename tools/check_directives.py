@@ -48,6 +48,14 @@ class Sample:
 
 
 SAMPLES: dict[str, Sample] = {
+    "{-@": Sample(
+        "haskell",
+        None,
+        f"{SLOT}\n-- control\n",
+        "{-@ measure size @-}",
+        "{- note about measure -}",
+        KEPT_AS_LOAD_BEARING,
+    ),
     "JML": Sample(
         "java",
         None,

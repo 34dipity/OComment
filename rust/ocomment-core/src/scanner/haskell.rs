@@ -205,6 +205,7 @@ impl Scanner<'_> {
                     );
                 }
                 let kind = if pragma
+                    || raw.starts_with(b"{-@")
                     || line_marker(raw).is_some()
                     || (header && script_directive(raw).is_some())
                 {
@@ -403,6 +404,9 @@ pub(crate) fn line_marker(raw: &[u8]) -> Option<&'static str> {
 }
 
 pub(super) fn directive(raw: &[u8]) -> Option<&'static str> {
+    if raw.starts_with(b"{-@") {
+        return Some("{-@");
+    }
     if raw.starts_with(b"{-#") {
         return Some("{-#");
     }
