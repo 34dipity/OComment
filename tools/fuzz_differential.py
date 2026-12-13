@@ -222,6 +222,11 @@ SCSS_STRUCTURE = [
     "// c", "/* c */", "a {", "}",
 ]
 
+HASKELL_STRUCTURE = [
+    "<--", "-->", "--⊕", "--", "{-", "-}", "{-#", "#-}", "-- |", "[q|", "|]",
+    "\\begin{code}", "\\end{code}", "\n> ", "f'", '"', '"""', "\\\n\\",
+]
+
 PERL_STRUCTURE = [
     "#", "q{", "q}", "qq{", "qw(", "qx`", "m/", "s/", "tr{", "y{", "/",
     "<<'EOF'", "<<EOF", "=head1", "=cut", "=begin", "=pod", "//", "=>",
@@ -255,6 +260,7 @@ TOKENS = (
     + SVELTE_STRUCTURE
     + SCSS_STRUCTURE
     + PERL_STRUCTURE
+    + HASKELL_STRUCTURE
     + AWKWARD_BYTES
 )
 
