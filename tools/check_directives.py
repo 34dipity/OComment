@@ -48,6 +48,14 @@ class Sample:
 
 
 SAMPLES: dict[str, Sample] = {
+    "buf:lint:ignore": Sample(
+        "protobuf",
+        None,
+        f"{SLOT}\n// control\n",
+        "// buf:lint:ignore PACKAGE_VERSION_SUFFIX",
+        "// note about buf:lint:ignore",
+        KEPT_AS_DIRECTIVE,
+    ),
     "buildifier:": Sample(
         "starlark",
         None,

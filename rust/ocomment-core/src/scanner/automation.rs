@@ -165,6 +165,7 @@ pub(super) fn instruction(lang: Language, raw: &[u8]) -> Option<(&'static str, C
         (Starlark, _) if body == b"keep" || word == b"keep:" => Some(("keep", LoadBearing)),
         (Starlark, b"buildifier:") => Some(("buildifier:", Directive)),
         (Starlark, w) if w.starts_with(b"gazelle:") => Some(("gazelle:", LoadBearing)),
+        (Protobuf, b"buf:lint:ignore") => Some(("buf:lint:ignore", Directive)),
         (Cmake, b"cmake-format:" | b"cmf:") => Some(("cmake-format:", Directive)),
         _ => None,
     }

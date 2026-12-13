@@ -26,6 +26,7 @@ DEFAULT_BINARIES = (
 )
 
 PROTECTED_SAMPLES: dict[str, tuple[str, str | None, bytes]] = {
+    "buf:lint:ignore": ("protobuf", None, b"// buf:lint:ignore PACKAGE_VERSION_SUFFIX\n"),
     "buildifier:": ("starlark", None, b"# buildifier: disable=unused-variable\n"),
     "keep": ("starlark", None, b"# keep\n"),
     "gazelle:": ("starlark", None, b"# gazelle:prefix example.test/app\n"),

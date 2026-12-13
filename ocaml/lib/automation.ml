@@ -167,6 +167,7 @@ let instruction lang raw =
   | Starlark when header raw = "keep" || first_word (header raw) = "keep:" -> Some LoadBearing
   | Starlark when first_word (header raw) = "buildifier:" -> Some Directive
   | Starlark when String.starts_with ~prefix:"gazelle:" (header raw) -> Some LoadBearing
+  | Protobuf when first_word (header raw) = "buf:lint:ignore" -> Some Directive
   | Cmake ->
     let body = header raw in
     let word = if String.starts_with ~prefix:"#[[" raw then

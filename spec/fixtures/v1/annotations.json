@@ -515,6 +515,75 @@
         ],
         "diagnostics": []
       }
+    },
+    {
+      "id": "protobuf-tool-tier",
+      "language": "protobuf",
+      "operation": "transform",
+      "options": {
+        "policy": "all",
+        "layout": "lines"
+      },
+      "source_utf8": "// buf:lint:ignore DIRECTORY_SAME_PACKAGE\n",
+      "note": "A linter instruction can be removed with the all policy.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 41,
+            "kind": "directive",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "\n"
+      }
+    },
+    {
+      "id": "buf-ignore",
+      "language": "protobuf",
+      "operation": "scan",
+      "note": "Buf reads the rule identifier from this comment.",
+      "options": {
+        "policy": "conservative",
+        "layout": "lines"
+      },
+      "source_utf8": "// buf:lint:ignore PACKAGE_LOWER_SNAKE_CASE\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 43,
+            "kind": "directive",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "buf-ignore-prefix",
+      "language": "protobuf",
+      "operation": "scan",
+      "note": "A longer word is ordinary prose.",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "// buf:lint:ignored\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 19,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
     }
   ]
 }
