@@ -135,6 +135,9 @@ fn string_end(lang: Language, bytes: &[u8], i: usize) -> Option<End> {
         (Nushell, b'r') if starts(bytes, i, b"r#") => hash_string(bytes, i, 1, b'\''),
         (Nushell, q @ (b'\'' | b'`')) => Some(raw(bytes, i, i + 1, &[q])),
         (Rego, b'`') => Some(raw(bytes, i, i + 1, b"`")),
+        (Rego, b'$') if matches!(bytes.get(i + 1), Some(b'"' | b'`')) => {
+            Some(template(lang, bytes, i + 1, 1, 0))
+        }
         (Cmake, b'\\') => Some(Ok(i + 2)),
         (Cmake, b'[') => bracket(bytes, i),
         (Cmake | Gn | Gitconfig | Nushell | Rego, b'"') => Some(escaped_quote(bytes, i)),
@@ -299,4 +302,60 @@ fn shell_substitution(lang: Language, bytes: &[u8], start: usize, depth: usize) 
         i += 1;
     }
     Err(Unclosed::Region(start))
+}
+
+fn template(lang: Language, bytes: &[u8], start: usize, width: usize, depth: usize) -> End {
+    if depth > 48 {
+        return Err(Unclosed::Region(start));
+    }
+    let close = &bytes[start..start + width];
+    let mut i = start + width;
+    while let Some(&b) = bytes.get(i) {
+        if starts(bytes, i, close) {
+            return Ok(i + width);
+        }
+        if b == b'\\' && (close != b"`" || bytes.get(i + 1) == Some(&b'{')) {
+            i += 2;
+        } else if lang == Language::Rego && b == b'{' {
+            i = expression(lang, bytes, i, depth)?;
+        } else {
+            i += 1;
+        }
+    }
+    Err(Unclosed::Literal(start))
+}
+
+fn expression(lang: Language, bytes: &[u8], at: usize, depth: usize) -> End {
+    let mut count = 1usize;
+    let mut i = at + 1;
+    while let Some(&b) = bytes.get(i) {
+        match (lang, b) {
+            (_, b'{') => count += 1,
+            (_, b'}') => {
+                count -= 1;
+                if count == 0 {
+                    return Ok(i + 1);
+                }
+            }
+            (Language::Rego, b'$') if matches!(bytes.get(i + 1), Some(b'"' | b'`')) => {
+                i = template(lang, bytes, i + 1, 1, depth + 1)?;
+                continue;
+            }
+            (Language::Rego, b'"') => {
+                i = escaped_quote(bytes, i)?;
+                continue;
+            }
+            (Language::Rego, b'`') => {
+                i = raw(bytes, i, i + 1, b"`")?;
+                continue;
+            }
+            (Language::Rego, b'#') => {
+                i = line_end(bytes, i);
+                continue;
+            }
+            _ => {}
+        }
+        i += 1;
+    }
+    Err(Unclosed::Region(at))
 }

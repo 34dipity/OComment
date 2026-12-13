@@ -2589,6 +2589,72 @@
         ],
         "output_utf8": "package test\nx := `# literal"
       }
+    },
+    {
+      "id": "rego-template-text",
+      "language": "rego",
+      "operation": "scan",
+      "note": "Template expressions can contain literals and nested braces.",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "value := $\"raw {concat(\" # \", [\"a\", \"b\"])}\" # trim\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 44,
+            "end": 50,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "rego-template-multi",
+      "language": "rego",
+      "operation": "scan",
+      "note": "Template expressions can contain literals and nested braces.",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "value := $`raw \\{ {{\"k\": $`{ \"# value\" }`}[\"k\"]}` # trim\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 50,
+            "end": 56,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "rego-template-incomplete",
+      "language": "rego",
+      "operation": "transform",
+      "options": {
+        "layout": "compact"
+      },
+      "source_utf8": "x := $\"value {1 + 2 # stranded\n",
+      "note": "An unclosed region prevents speculative edits.",
+      "expect": {
+        "valid": false,
+        "comments": [],
+        "diagnostics": [
+          {
+            "code": "lexical-ambiguity",
+            "start": 13,
+            "end": 31
+          }
+        ],
+        "output_utf8": "x := $\"value {1 + 2 # stranded\n"
+      }
     }
   ]
 }

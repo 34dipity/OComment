@@ -80,6 +80,33 @@ let shell_string source lang first =
     contents 1 (start + 1)
   in quoted 0 first
 
+let template source lang first width =
+  let at = Bytes.get source and has = starts source and size = Bytes.length source in
+  let rec quoted depth start width =
+    if depth > 48 then fail Uncertain start;
+    let close = slice source start (start + width) in
+    let rec read i =
+      if i >= size then fail Literal start
+      else if has i close then i + width
+      else match at i, lang with
+        | '\\', _ when close <> "`" || has i "\\{" -> read (i + 2)
+        | '{', Rego -> read (term depth i)
+        | _ -> read (i + 1)
+    in read (start + width)
+  and term depth begin_at =
+    let rec loop level i =
+      if i >= size then fail Uncertain begin_at;
+      match at i, lang with
+      | '{', _ -> loop (level + 1) (i + 1)
+      | '}', _ -> if level = 1 then i + 1 else loop (level - 1) (i + 1)
+      | '$', Rego when has i "$\"" || has i "$`" -> loop level (quoted (depth + 1) (i + 1) 1)
+      | '"', Rego -> loop level (escaped_quote source i)
+      | '`', Rego -> loop level (through source i (i + 1) "`")
+      | '#', Rego -> loop level (line_end source i)
+      | _ -> loop level (i + 1)
+    in loop 1 (begin_at + 1)
+  in quoted 0 first width
+
 let literal source lang i =
   match lang, Bytes.get source i with
   | Meson, '\'' when starts source i "'''" -> through source i (i + 3) "'''"
@@ -97,6 +124,7 @@ let literal source lang i =
   | Nushell, '$' when starts source i "$\"" || starts source i "$'" -> shell_string source lang (i + 1)
   | Nushell, _ -> nu_literal source i
   | Rego, '`' -> through source i (i + 1) "`"
+  | Rego, '$' when starts source i "$\"" || starts source i "$`" -> template source lang (i + 1) 1
   | Cmake, '\\' -> i + 2
   | Cmake, '[' -> Option.value (bracket source i) ~default:(i + 1)
   | (Cmake | Gn | Gitconfig | Rego), '"' -> escaped_quote source i
