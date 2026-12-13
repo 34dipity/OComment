@@ -400,3 +400,9 @@ name = "acl2"
 editor_ids = ["acl2", "commonlisp", "lisp"]
 extensions = ["acl2", "lisp", "lsp"]
 dialects = ["standard"]
+
+[[languages]]
+name = "metamath"
+editor_ids = ["metamath"]
+extensions = ["metamath"]
+dialects = ["standard"]

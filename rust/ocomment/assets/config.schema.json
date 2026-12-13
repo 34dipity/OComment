@@ -251,7 +251,8 @@
         "alloy",
         "smtlib",
         "pvs",
-        "acl2"
+        "acl2",
+        "metamath"
       ]
     },
     "kind": {

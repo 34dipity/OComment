@@ -70,7 +70,8 @@ quint\:"Quint specifications"
 alloy\:"Alloy models"
 smtlib\:"SMT-LIB scripts and SyGuS problems"
 pvs\:"PVS theories and embedded proof scripts"
-acl2\:"ACL2 books and Common Lisp sources"))' \
+acl2\:"ACL2 books and Common Lisp sources"
+metamath\:"Metamath databases with delimited comments"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -232,7 +233,8 @@ quint\:"Quint specifications"
 alloy\:"Alloy models"
 smtlib\:"SMT-LIB scripts and SyGuS problems"
 pvs\:"PVS theories and embedded proof scripts"
-acl2\:"ACL2 books and Common Lisp sources"))' \
+acl2\:"ACL2 books and Common Lisp sources"
+metamath\:"Metamath databases with delimited comments"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -387,7 +389,8 @@ quint\:"Quint specifications"
 alloy\:"Alloy models"
 smtlib\:"SMT-LIB scripts and SyGuS problems"
 pvs\:"PVS theories and embedded proof scripts"
-acl2\:"ACL2 books and Common Lisp sources"))' \
+acl2\:"ACL2 books and Common Lisp sources"
+metamath\:"Metamath databases with delimited comments"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -546,7 +549,8 @@ quint\:"Quint specifications"
 alloy\:"Alloy models"
 smtlib\:"SMT-LIB scripts and SyGuS problems"
 pvs\:"PVS theories and embedded proof scripts"
-acl2\:"ACL2 books and Common Lisp sources"))' \
+acl2\:"ACL2 books and Common Lisp sources"
+metamath\:"Metamath databases with delimited comments"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -701,7 +705,8 @@ quint\:"Quint specifications"
 alloy\:"Alloy models"
 smtlib\:"SMT-LIB scripts and SyGuS problems"
 pvs\:"PVS theories and embedded proof scripts"
-acl2\:"ACL2 books and Common Lisp sources"))' \
+acl2\:"ACL2 books and Common Lisp sources"
+metamath\:"Metamath databases with delimited comments"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -855,7 +860,8 @@ quint\:"Quint specifications"
 alloy\:"Alloy models"
 smtlib\:"SMT-LIB scripts and SyGuS problems"
 pvs\:"PVS theories and embedded proof scripts"
-acl2\:"ACL2 books and Common Lisp sources"))' \
+acl2\:"ACL2 books and Common Lisp sources"
+metamath\:"Metamath databases with delimited comments"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -1006,7 +1012,8 @@ quint\:"Quint specifications"
 alloy\:"Alloy models"
 smtlib\:"SMT-LIB scripts and SyGuS problems"
 pvs\:"PVS theories and embedded proof scripts"
-acl2\:"ACL2 books and Common Lisp sources"))' \
+acl2\:"ACL2 books and Common Lisp sources"
+metamath\:"Metamath databases with delimited comments"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -1157,7 +1164,8 @@ quint\:"Quint specifications"
 alloy\:"Alloy models"
 smtlib\:"SMT-LIB scripts and SyGuS problems"
 pvs\:"PVS theories and embedded proof scripts"
-acl2\:"ACL2 books and Common Lisp sources"))' \
+acl2\:"ACL2 books and Common Lisp sources"
+metamath\:"Metamath databases with delimited comments"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -1313,7 +1321,8 @@ quint\:"Quint specifications"
 alloy\:"Alloy models"
 smtlib\:"SMT-LIB scripts and SyGuS problems"
 pvs\:"PVS theories and embedded proof scripts"
-acl2\:"ACL2 books and Common Lisp sources"))' \
+acl2\:"ACL2 books and Common Lisp sources"
+metamath\:"Metamath databases with delimited comments"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -1465,7 +1474,8 @@ quint\:"Quint specifications"
 alloy\:"Alloy models"
 smtlib\:"SMT-LIB scripts and SyGuS problems"
 pvs\:"PVS theories and embedded proof scripts"
-acl2\:"ACL2 books and Common Lisp sources"))' \
+acl2\:"ACL2 books and Common Lisp sources"
+metamath\:"Metamath databases with delimited comments"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -1616,7 +1626,8 @@ quint\:"Quint specifications"
 alloy\:"Alloy models"
 smtlib\:"SMT-LIB scripts and SyGuS problems"
 pvs\:"PVS theories and embedded proof scripts"
-acl2\:"ACL2 books and Common Lisp sources"))' \
+acl2\:"ACL2 books and Common Lisp sources"
+metamath\:"Metamath databases with delimited comments"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -1767,7 +1778,8 @@ quint\:"Quint specifications"
 alloy\:"Alloy models"
 smtlib\:"SMT-LIB scripts and SyGuS problems"
 pvs\:"PVS theories and embedded proof scripts"
-acl2\:"ACL2 books and Common Lisp sources"))' \
+acl2\:"ACL2 books and Common Lisp sources"
+metamath\:"Metamath databases with delimited comments"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -1929,7 +1941,8 @@ quint\:"Quint specifications"
 alloy\:"Alloy models"
 smtlib\:"SMT-LIB scripts and SyGuS problems"
 pvs\:"PVS theories and embedded proof scripts"
-acl2\:"ACL2 books and Common Lisp sources"))' \
+acl2\:"ACL2 books and Common Lisp sources"
+metamath\:"Metamath databases with delimited comments"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -2081,7 +2094,8 @@ quint\:"Quint specifications"
 alloy\:"Alloy models"
 smtlib\:"SMT-LIB scripts and SyGuS problems"
 pvs\:"PVS theories and embedded proof scripts"
-acl2\:"ACL2 books and Common Lisp sources"))' \
+acl2\:"ACL2 books and Common Lisp sources"
+metamath\:"Metamath databases with delimited comments"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -2233,7 +2247,8 @@ quint\:"Quint specifications"
 alloy\:"Alloy models"
 smtlib\:"SMT-LIB scripts and SyGuS problems"
 pvs\:"PVS theories and embedded proof scripts"
-acl2\:"ACL2 books and Common Lisp sources"))' \
+acl2\:"ACL2 books and Common Lisp sources"
+metamath\:"Metamath databases with delimited comments"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -2384,7 +2399,8 @@ quint\:"Quint specifications"
 alloy\:"Alloy models"
 smtlib\:"SMT-LIB scripts and SyGuS problems"
 pvs\:"PVS theories and embedded proof scripts"
-acl2\:"ACL2 books and Common Lisp sources"))' \
+acl2\:"ACL2 books and Common Lisp sources"
+metamath\:"Metamath databases with delimited comments"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -2536,7 +2552,8 @@ quint\:"Quint specifications"
 alloy\:"Alloy models"
 smtlib\:"SMT-LIB scripts and SyGuS problems"
 pvs\:"PVS theories and embedded proof scripts"
-acl2\:"ACL2 books and Common Lisp sources"))' \
+acl2\:"ACL2 books and Common Lisp sources"
+metamath\:"Metamath databases with delimited comments"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -2688,7 +2705,8 @@ quint\:"Quint specifications"
 alloy\:"Alloy models"
 smtlib\:"SMT-LIB scripts and SyGuS problems"
 pvs\:"PVS theories and embedded proof scripts"
-acl2\:"ACL2 books and Common Lisp sources"))' \
+acl2\:"ACL2 books and Common Lisp sources"
+metamath\:"Metamath databases with delimited comments"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -2888,7 +2906,8 @@ quint\:"Quint specifications"
 alloy\:"Alloy models"
 smtlib\:"SMT-LIB scripts and SyGuS problems"
 pvs\:"PVS theories and embedded proof scripts"
-acl2\:"ACL2 books and Common Lisp sources"))' \
+acl2\:"ACL2 books and Common Lisp sources"
+metamath\:"Metamath databases with delimited comments"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -3041,7 +3060,8 @@ quint\:"Quint specifications"
 alloy\:"Alloy models"
 smtlib\:"SMT-LIB scripts and SyGuS problems"
 pvs\:"PVS theories and embedded proof scripts"
-acl2\:"ACL2 books and Common Lisp sources"))' \
+acl2\:"ACL2 books and Common Lisp sources"
+metamath\:"Metamath databases with delimited comments"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -3196,7 +3216,8 @@ quint\:"Quint specifications"
 alloy\:"Alloy models"
 smtlib\:"SMT-LIB scripts and SyGuS problems"
 pvs\:"PVS theories and embedded proof scripts"
-acl2\:"ACL2 books and Common Lisp sources"))' \
+acl2\:"ACL2 books and Common Lisp sources"
+metamath\:"Metamath databases with delimited comments"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -3351,7 +3372,8 @@ quint\:"Quint specifications"
 alloy\:"Alloy models"
 smtlib\:"SMT-LIB scripts and SyGuS problems"
 pvs\:"PVS theories and embedded proof scripts"
-acl2\:"ACL2 books and Common Lisp sources"))' \
+acl2\:"ACL2 books and Common Lisp sources"
+metamath\:"Metamath databases with delimited comments"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -3506,7 +3528,8 @@ quint\:"Quint specifications"
 alloy\:"Alloy models"
 smtlib\:"SMT-LIB scripts and SyGuS problems"
 pvs\:"PVS theories and embedded proof scripts"
-acl2\:"ACL2 books and Common Lisp sources"))' \
+acl2\:"ACL2 books and Common Lisp sources"
+metamath\:"Metamath databases with delimited comments"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -3658,7 +3681,8 @@ quint\:"Quint specifications"
 alloy\:"Alloy models"
 smtlib\:"SMT-LIB scripts and SyGuS problems"
 pvs\:"PVS theories and embedded proof scripts"
-acl2\:"ACL2 books and Common Lisp sources"))' \
+acl2\:"ACL2 books and Common Lisp sources"
+metamath\:"Metamath databases with delimited comments"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -3809,7 +3833,8 @@ quint\:"Quint specifications"
 alloy\:"Alloy models"
 smtlib\:"SMT-LIB scripts and SyGuS problems"
 pvs\:"PVS theories and embedded proof scripts"
-acl2\:"ACL2 books and Common Lisp sources"))' \
+acl2\:"ACL2 books and Common Lisp sources"
+metamath\:"Metamath databases with delimited comments"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -3960,7 +3985,8 @@ quint\:"Quint specifications"
 alloy\:"Alloy models"
 smtlib\:"SMT-LIB scripts and SyGuS problems"
 pvs\:"PVS theories and embedded proof scripts"
-acl2\:"ACL2 books and Common Lisp sources"))' \
+acl2\:"ACL2 books and Common Lisp sources"
+metamath\:"Metamath databases with delimited comments"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"

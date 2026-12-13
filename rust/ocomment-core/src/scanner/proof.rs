@@ -34,6 +34,18 @@ impl Scanner<'_> {
         while i < bytes.len() {
             let start = i;
             let rest = &bytes[i..];
+            if lang == Language::Metamath {
+                if bytes[i].is_ascii_whitespace() {
+                    i += 1;
+                } else {
+                    i = super::regions::token_end(bytes, start);
+                    if &bytes[start..i] == b"$(" {
+                        i = metamath_comment(bytes, start, i)?;
+                        self.add_comment(start, i, block_kind(lang, &bytes[start..i], &bytes[i..]));
+                    }
+                }
+                continue;
+            }
             if let Some(end) = opaque(bytes, i, lang) {
                 i = end?;
                 continue;
@@ -415,4 +427,19 @@ fn cartouche(bytes: &[u8], start: usize) -> End {
         }
     }
     Err(Unclosed::Literal(start))
+}
+
+fn metamath_comment(bytes: &[u8], start: usize, mut i: usize) -> End {
+    while i < bytes.len() {
+        if bytes[i].is_ascii_whitespace() {
+            i += 1;
+        } else {
+            let end = super::regions::token_end(bytes, i);
+            if &bytes[i..end] == b"$)" {
+                return Ok(end);
+            }
+            i = end;
+        }
+    }
+    Err(Unclosed::Block(start))
 }

@@ -107,6 +107,20 @@ let cartouche source first =
   and close depth i = if depth = 1 then i else read (depth - 1) i in
   read 0 first
 
+let metamath source emit first =
+  let rec tokens inside i =
+    let pos = advance source ascii_whitespace i in
+    if pos >= Bytes.length source then Option.iter (fail Comment) inside
+    else
+      let last = advance source (fun ch -> not (ascii_whitespace ch)) pos in
+      match inside, slice source pos last with
+      | None, "$(" -> tokens (Some pos) last
+      | Some first, "$)" ->
+        emit (block_kind source Metamath first last) first last;
+        tokens None last
+      | _ -> tokens inside last
+  in tokens None first
+
 let scan source lang emit =
   let size = Bytes.length source and at = Bytes.get source and has = starts source in
   let first = byte_order_mark_width source in
@@ -169,4 +183,6 @@ let scan source lang emit =
       | _ when lang = Agda -> agda_name_end source i
       | _ -> i + 1 in
   let rec walk i = if i < size then walk (token i) in
-  walk first
+  match lang with
+  | Metamath -> metamath source emit first
+  | _ -> walk first

@@ -3328,6 +3328,73 @@
         ],
         "output_utf8": "#| x #| inner |#\n"
       }
+    },
+    {
+      "id": "metamath-literal-and-comment",
+      "language": "metamath",
+      "operation": "transform",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "$c wff $. $( note $)\n",
+      "note": "Metamath comments use separate dollar tokens.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 10,
+            "end": 20,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "$c wff $. \n"
+      }
+    },
+    {
+      "id": "metamath-unclosed-comment",
+      "language": "metamath",
+      "operation": "transform",
+      "options": {
+        "layout": "compact"
+      },
+      "source_utf8": "$c x $. $( test$)\n",
+      "note": "An unclosed region prevents speculative edits.",
+      "expect": {
+        "valid": false,
+        "comments": [],
+        "diagnostics": [
+          {
+            "code": "unterminated-comment",
+            "start": 8,
+            "end": 18
+          }
+        ],
+        "output_utf8": "$c x $. $( test$)\n"
+      }
+    },
+    {
+      "id": "metamath-token-boundaries",
+      "language": "metamath",
+      "operation": "scan",
+      "note": "The closing delimiter must form a separate token.",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "$c x $. $( dollar$) text $)\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 8,
+            "end": 27,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
     }
   ]
 }

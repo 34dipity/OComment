@@ -151,6 +151,7 @@ macro_rules! proof_languages {
             | $crate::Language::Smtlib
             | $crate::Language::Pvs
             | $crate::Language::Acl2
+            | $crate::Language::Metamath
     };
 }
 
