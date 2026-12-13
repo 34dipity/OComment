@@ -401,17 +401,13 @@ A plugin returns the comment kind itself, so it can return `load-bearing` direct
 
 ### The profiles OComment ships with
 
-`spec/profiles.toml` carries a few, and `ocomment profiles` lists them — with the ones this project declared or replaced marked as its own.
-They have a listing of their own rather than a place in `ocomment languages` because they are not built-in languages and are not meant to become one: a built-in language is a hand-written scanner, and a format earns that when its lexical form has something a delimiter list cannot say — a string that hides a comment token, a nesting rule, an embedded language.
-The formats here have none of that, so a profile says everything there is to say, and says it in data rather than in a `match` arm that would then have to be written twice, once in Rust and once in OCaml.
+`spec/profiles.toml` defines the bundled profiles.
+Run `ocomment profiles` to list the bundled and project profiles.
+Run `ocomment coverage` to see which scanner or profile handled each file.
 
-They exist because of what `ocomment coverage` reported without them.
-A gate that says "no removable comments in 143 files" while 25 files were never opened is a gate over 85% of a repository, and the files it was missing here were `.gitignore`, `CODEOWNERS`, `dune` and OComment's own `.wit` interface — every one of which holds comments.
-
-**A profile added to a build changes what a gate covers.** Files the previous version passed over in silence are read by the next one, and the comments in them are reported against the same policy as everything else — the reader does not change the verdict, and a `#` line of prose is prose wherever it sits.
-That is deliberate: a rule that softened for files a profile happened to read would mean the same bytes getting different answers from different readers.
-What must not be silent is the change in what is *read*, so `ocomment coverage` names the reader for every file it scanned, and the count that moves out of `no built-in language for this file` and into `read by the \`hash-line\` profile` is the size of the change.
-A project that wants the prose in those files kept says so where every other such decision is said:
+A profile can bring files into a check for the first time.
+The configured policy applies to their comments.
+For example, an override can preserve comments in selected pattern files.
 
 ```toml
 [[overrides]]
@@ -419,12 +415,12 @@ paths = [".gitignore", ".gitattributes", ".github/CODEOWNERS"]
 keep_kind = ["line"]
 ```
 
-- **`hash-line`** is the pattern-list family: `CODEOWNERS`, the `ignore` files,
-  `.editorconfig`, and OComment's own ledger.
-  A `#` opens a comment here only as the first byte of its line.
-  Anywhere else it belongs to the pattern —
-  `file#name` names a file with one in it, `\#literal` is how a pattern that starts with one is written, and a `#` after the pattern is still the pattern.
-  Reading any of those as a comment wrote a shorter pattern back, so a default `fix` quietly stopped ignoring what the line named.
+- **`hash-line`** covers `CODEOWNERS`, pattern files such as `.gitignore`, `.bazelignore`, and `.dockerignore`, `.editorconfig`, and the OComment ledger.
+  A hash starts a comment only at the beginning of a line.
+  Patterns such as `file#name` and `\#literal` keep their hashes.
+- **`rocq-project`** handles `_RocqProject` and `_CoqProject`.
+  A hash starts a comment outside a double-quoted argument.
+  Quoted arguments can span lines.
 - **`dune`** is a Lisp: `;` opens a line comment, `"..."` is a string with backslash escapes so a `;` inside one is text, and `#|...|#` nests.
 - **`go-module`** is `go.mod` and `go.work`: `//` to end of line, no block comment, no string form a `//` could hide inside.
   Two markers in them are kept, at the strength each has earned.
