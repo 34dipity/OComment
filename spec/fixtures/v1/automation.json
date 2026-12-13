@@ -2795,6 +2795,45 @@
         ],
         "diagnostics": []
       }
+    },
+    {
+      "language": "hcl",
+      "id": "hcl-nested-heredoc",
+      "source_utf8": "  text = <<OUT\nHello\n${join(\"\", [\n    <<INNER\nOUT\n# data\nINNER\n  ])}\n# text\n  OUT\n",
+      "options": {
+        "layout": "compact",
+        "policy": "all"
+      },
+      "operation": "transform",
+      "note": "The inner value contains the outer delimiter on a line of its own.",
+      "expect": {
+        "valid": true,
+        "comments": [],
+        "diagnostics": [],
+        "output_utf8": "  text = <<OUT\nHello\n${join(\"\", [\n    <<INNER\nOUT\n# data\nINNER\n  ])}\n# text\n  OUT\n"
+      }
+    },
+    {
+      "id": "hcl-unterminated-inner",
+      "language": "hcl",
+      "operation": "transform",
+      "options": {
+        "layout": "compact"
+      },
+      "source_utf8": "  text = <<OUT\nHello\n${join(\"\", [\n    <<INNER\nOUT\n# data",
+      "note": "An unclosed region prevents speculative edits.",
+      "expect": {
+        "valid": false,
+        "comments": [],
+        "diagnostics": [
+          {
+            "code": "unterminated-heredoc",
+            "start": 38,
+            "end": 56
+          }
+        ],
+        "output_utf8": "  text = <<OUT\nHello\n${join(\"\", [\n    <<INNER\nOUT\n# data"
+      }
     }
   ]
 }

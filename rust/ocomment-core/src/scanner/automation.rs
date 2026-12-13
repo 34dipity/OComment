@@ -139,7 +139,7 @@ fn string_end(lang: Language, bytes: &[u8], i: usize) -> Option<End> {
             Some(template(lang, bytes, i + 1, 1, 0))
         }
         (Hcl, b'"') => Some(template(lang, bytes, i, 1, 0)),
-        (Hcl, b'<') if starts(bytes, i, b"<<") => Some(hcl_body(bytes, i)),
+        (Hcl, b'<') if starts(bytes, i, b"<<") => Some(hcl_body(bytes, i, 0)),
         (Cmake, b'\\') => Some(Ok(i + 2)),
         (Cmake, b'[') => bracket(bytes, i),
         (Cmake | Gn | Gitconfig | Nushell | Rego, b'"') => Some(escaped_quote(bytes, i)),
@@ -359,6 +359,10 @@ fn expression(lang: Language, bytes: &[u8], at: usize, depth: usize) -> End {
                 i = raw(bytes, i, i + 1, b"`")?;
                 continue;
             }
+            (Language::Hcl, b'<') if starts(bytes, i, b"<<") => {
+                i = hcl_body(bytes, i, depth + 1)?;
+                continue;
+            }
             (Language::Hcl, b'"') => {
                 i = template(lang, bytes, i, 1, depth + 1)?;
                 continue;
@@ -382,7 +386,10 @@ fn expression(lang: Language, bytes: &[u8], at: usize, depth: usize) -> End {
     Err(Unclosed::Region(at))
 }
 
-fn hcl_body(bytes: &[u8], start: usize) -> End {
+fn hcl_body(bytes: &[u8], start: usize, depth: usize) -> End {
+    if depth > 48 {
+        return Err(Unclosed::Region(start));
+    }
     let end = line_end(bytes, start + 2);
     let value = &bytes[start + 2..end];
     let tag = value.strip_prefix(b"-").unwrap_or(value);
@@ -391,11 +398,19 @@ fn hcl_body(bytes: &[u8], start: usize) -> End {
     }
     let mut i = super::consume_newline(bytes, end);
     while i < bytes.len() {
-        let end = line_end(bytes, i);
-        if bytes[i..end].trim_ascii() == tag {
-            return Ok(end);
+        if line_start(bytes, i) {
+            let end = line_end(bytes, i);
+            if bytes[i..end].trim_ascii() == tag {
+                return Ok(end);
+            }
         }
-        i = super::consume_newline(bytes, end);
+        if starts(bytes, i, b"$${") || starts(bytes, i, b"%%{") {
+            i += 3;
+        } else if starts(bytes, i, b"${") || starts(bytes, i, b"%{") {
+            i = expression(Language::Hcl, bytes, i + 1, depth)?;
+        } else {
+            i += 1;
+        }
     }
     Err(Unclosed::Heredoc(start))
 }
