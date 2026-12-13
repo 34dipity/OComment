@@ -1,0 +1,17 @@
+type language =
+  | Rust | Ocaml | C | Cpp | Go | Java | JavaScript | TypeScript | Python
+  | Shell | Html | Css | Jsonc | Sql | Kotlin | Toml | Lua | Yaml | Php | Ruby
+  | Zig | R | Dart | Swift | CSharp | Scala | Vue | Svelte | Markdown | Perl | Haskell | Unknown
+
+type policy = RemoveNothing | Conservative | Standard | All
+
+type dialect =
+  | Standard | Jsx | Tsx | ObjectiveC | ObjectiveCpp | GnuC | GnuCpp | Cuda
+  | PosixSh | Bash53 | Zsh | PostgreSql | MySql | Sqlite | TSql | Oracle | Scss
+  | Sass | LiterateHaskell
+
+type byte_span = { start : int; finish : int }
+
+type comment_kind =
+  | Line | Block | DocLine | DocBlock | Directive | License | HtmlComment
+  | Shebang | Encoding | OptimizerHint | VersionComment | LoadBearing
