@@ -482,6 +482,7 @@
         "promela",
         "ada",
         "systemverilog",
+        "cryptol",
         "unknown"
       ]
     },

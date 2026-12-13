@@ -65,7 +65,7 @@ macro_rules! check_stable_names {
 #[test]
 fn language_names_are_stable() {
     let seen = check_stable_names!(Language);
-    assert_eq!(Language::ALL.len(), 56);
+    assert_eq!(Language::ALL.len(), 57);
     assert!(
         !seen.contains("unknown"),
         "Unknown must stay out of the parseable set"
@@ -213,6 +213,7 @@ fn language_aliases_are_pinned() {
         ("spark", Language::Ada),
         ("systemverilog", Language::Systemverilog),
         ("verilog", Language::Systemverilog),
+        ("cryptol", Language::Cryptol),
         ("githubactionsworkflow", Language::Yaml),
         ("githubactions", Language::Yaml),
         ("gitlabci", Language::Yaml),

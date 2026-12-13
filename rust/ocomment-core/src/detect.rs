@@ -423,6 +423,7 @@ pub fn detect_language(path: Option<&Path>, source: &[u8]) -> Option<Detection> 
             "pml" | "prom" => Some((Language::Promela, Dialect::Standard)),
             "adb" | "ads" | "ada" | "gpr" => Some((Language::Ada, Dialect::Standard)),
             "sv" | "svh" | "vh" => Some((Language::Systemverilog, Dialect::Standard)),
+            "cry" => Some((Language::Cryptol, Dialect::Standard)),
             "scss" => Some((Language::Css, Dialect::Scss)),
             "sass" => Some((Language::Css, Dialect::Sass)),
             _ => None,

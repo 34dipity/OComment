@@ -450,3 +450,9 @@ name = "systemverilog"
 editor_ids = ["systemverilog", "verilog"]
 extensions = ["sv", "svh", "vh"]
 dialects = ["standard"]
+
+[[languages]]
+name = "cryptol"
+editor_ids = ["cryptol"]
+extensions = ["cry"]
+dialects = ["standard"]

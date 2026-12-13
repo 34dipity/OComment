@@ -59,6 +59,7 @@ let block_kind source lang first last =
   | Rocq when List.mem raw
       ["(* begin hide *)"; "(* end hide *)"; "(* begin show *)"; "(* end show *)"] -> LoadBearing
   | Rocq | Fstar | Whyml when starts_raw "(**" && not (starts_raw "(***") -> DocBlock
+  | Cryptol when starts_raw "/**" && not (starts_raw "/***") -> DocBlock
   | Dafny when starts_raw "/**" -> DocBlock
   | _ -> Block
 
@@ -147,14 +148,14 @@ let scan source lang emit =
     | Twelf, '%' -> i + 1 = size || ascii_whitespace (at (i + 1))
         || at (i + 1) = '%' || at (i + 1) = '\011'
     | Idris, '|' -> has i "|||"
-    | (Fstar | Dafny | Boogie | Viper | Quint | Alloy | Promela | Systemverilog), '/' -> has i "//"
+    | (Fstar | Dafny | Boogie | Viper | Quint | Alloy | Promela | Systemverilog | Cryptol), '/' -> has i "//"
     | Tla, '\\' -> has i "\\*"
     | _ -> false in
   let region = match lang with
     | Lean -> Some ("/-", "-/", true)
     | Agda | Idris -> Some ("{-", "-}", true)
     | Rocq | Isabelle | Sml | Fstar | Whyml | Tla -> Some ("(*", "*)", true)
-    | Dafny | Boogie -> Some ("/*", "*/", true)
+    | Dafny | Boogie | Cryptol -> Some ("/*", "*/", true)
     | Viper | Quint | Alloy | Tptp | Promela | Systemverilog -> Some ("/*", "*/", false)
     | Acl2 -> Some ("#|", "|#", true)
     | Twelf -> Some ("%{", "}%", true)
@@ -181,9 +182,9 @@ let scan source lang emit =
     | Isabelle, _ when has i "‹" || has i "\\<open>" -> cartouche source i
     | Isabelle, ('"' | '`')
     | (Agda | Sml | Fstar | Whyml | Dafny | Boogie | Tla | Alloy
-      | Pvs | Nusmv | Promela | Systemverilog), '"' ->
+      | Pvs | Nusmv | Promela | Systemverilog | Cryptol), '"' ->
       escaped_quote source i
-    | (Lean | Agda | Idris | Fstar | Dafny | Promela | Ada), '\'' ->
+    | (Lean | Agda | Idris | Fstar | Dafny | Promela | Ada | Cryptol), '\'' ->
       Option.value (character source i) ~default:(i + 1)
     | Acl2, '#' when has i "#\\" -> min size (i + 3)
     | Acl2, '\\' -> min size (i + 2)

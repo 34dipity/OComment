@@ -162,6 +162,8 @@ pub enum Language {
     Ada,
     /// SystemVerilog and Verilog hardware descriptions.
     Systemverilog,
+    /// Cryptol specifications.
+    Cryptol,
     /// No built-in scanner, and the default.
     ///
     /// Scanning it yields no comments and one `unknown-language` error diagnostic.
@@ -174,7 +176,7 @@ impl Language {
     pub(crate) const fn preserves_layout(self) -> bool {
         matches!(
             self,
-            Self::Haskell | Self::Lean | Self::Agda | Self::Idris | Self::Fstar
+            Self::Haskell | Self::Lean | Self::Agda | Self::Idris | Self::Fstar | Self::Cryptol
         )
     }
 
@@ -269,12 +271,13 @@ impl Language {
             | Self::Promela
             | Self::Ada
             | Self::Systemverilog
+            | Self::Cryptol
             | Self::Unknown => &[Dialect::Standard],
         }
     }
 
     /// Every CLI-visible language; `Unknown` is deliberately excluded.
-    pub const ALL: [Self; 56] = [
+    pub const ALL: [Self; 57] = [
         Self::Rust,
         Self::Ocaml,
         Self::C,
@@ -331,6 +334,7 @@ impl Language {
         Self::Promela,
         Self::Ada,
         Self::Systemverilog,
+        Self::Cryptol,
     ];
 
     /// The canonical name, identical to the serde representation.
@@ -392,6 +396,7 @@ impl Language {
             Self::Promela => "promela",
             Self::Ada => "ada",
             Self::Systemverilog => "systemverilog",
+            Self::Cryptol => "cryptol",
             Self::Unknown => "unknown",
         }
     }
@@ -426,6 +431,7 @@ impl Language {
             | Self::Metamath
             | Self::Mizar
             | Self::Tptp
+            | Self::Cryptol
             | Self::Unknown => &[],
             Self::Lean => &["lean4"],
             Self::Rocq => &["coq"],

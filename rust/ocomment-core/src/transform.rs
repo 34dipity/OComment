@@ -370,7 +370,7 @@ fn layout_edits(source: &[u8], comments: &[Comment], layout: Layout) -> Vec<Edit
         let span = comment.span;
         let raw = &source[span.start..span.end];
         let pad = layout == Layout::Columns
-            || [b"{-", b"/-", b"(*"]
+            || [b"{-", b"/-", b"(*", b"/*"]
                 .iter()
                 .any(|opener| raw.starts_with(*opener));
         let mut from = span.start;

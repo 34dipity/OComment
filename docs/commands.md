@@ -171,6 +171,7 @@ Policy:
           - promela:       Promela models for SPIN
           - ada:           Ada programs, SPARK contracts, and GPR projects
           - systemverilog: SystemVerilog and Verilog hardware descriptions
+          - cryptol:       Cryptol specifications
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -468,6 +469,7 @@ Policy:
           - promela:       Promela models for SPIN
           - ada:           Ada programs, SPARK contracts, and GPR projects
           - systemverilog: SystemVerilog and Verilog hardware descriptions
+          - cryptol:       Cryptol specifications
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -752,6 +754,7 @@ Policy:
           - promela:       Promela models for SPIN
           - ada:           Ada programs, SPARK contracts, and GPR projects
           - systemverilog: SystemVerilog and Verilog hardware descriptions
+          - cryptol:       Cryptol specifications
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -1023,6 +1026,7 @@ Policy:
           - promela:       Promela models for SPIN
           - ada:           Ada programs, SPARK contracts, and GPR projects
           - systemverilog: SystemVerilog and Verilog hardware descriptions
+          - cryptol:       Cryptol specifications
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -1294,6 +1298,7 @@ Policy:
           - promela:       Promela models for SPIN
           - ada:           Ada programs, SPARK contracts, and GPR projects
           - systemverilog: SystemVerilog and Verilog hardware descriptions
+          - cryptol:       Cryptol specifications
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -1552,6 +1557,7 @@ Policy:
           - promela:       Promela models for SPIN
           - ada:           Ada programs, SPARK contracts, and GPR projects
           - systemverilog: SystemVerilog and Verilog hardware descriptions
+          - cryptol:       Cryptol specifications
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -1810,6 +1816,7 @@ Policy:
           - promela:       Promela models for SPIN
           - ada:           Ada programs, SPARK contracts, and GPR projects
           - systemverilog: SystemVerilog and Verilog hardware descriptions
+          - cryptol:       Cryptol specifications
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -2091,6 +2098,7 @@ Policy:
           - promela:       Promela models for SPIN
           - ada:           Ada programs, SPARK contracts, and GPR projects
           - systemverilog: SystemVerilog and Verilog hardware descriptions
+          - cryptol:       Cryptol specifications
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -2356,6 +2364,7 @@ Policy:
           - promela:       Promela models for SPIN
           - ada:           Ada programs, SPARK contracts, and GPR projects
           - systemverilog: SystemVerilog and Verilog hardware descriptions
+          - cryptol:       Cryptol specifications
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -2614,6 +2623,7 @@ Policy:
           - promela:       Promela models for SPIN
           - ada:           Ada programs, SPARK contracts, and GPR projects
           - systemverilog: SystemVerilog and Verilog hardware descriptions
+          - cryptol:       Cryptol specifications
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -2872,6 +2882,7 @@ Policy:
           - promela:       Promela models for SPIN
           - ada:           Ada programs, SPARK contracts, and GPR projects
           - systemverilog: SystemVerilog and Verilog hardware descriptions
+          - cryptol:       Cryptol specifications
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -3139,6 +3150,7 @@ Policy:
           - promela:       Promela models for SPIN
           - ada:           Ada programs, SPARK contracts, and GPR projects
           - systemverilog: SystemVerilog and Verilog hardware descriptions
+          - cryptol:       Cryptol specifications
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -3410,6 +3422,7 @@ Policy:
           - promela:       Promela models for SPIN
           - ada:           Ada programs, SPARK contracts, and GPR projects
           - systemverilog: SystemVerilog and Verilog hardware descriptions
+          - cryptol:       Cryptol specifications
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -3672,6 +3685,7 @@ Policy:
           - promela:       Promela models for SPIN
           - ada:           Ada programs, SPARK contracts, and GPR projects
           - systemverilog: SystemVerilog and Verilog hardware descriptions
+          - cryptol:       Cryptol specifications
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -3930,6 +3944,7 @@ Policy:
           - promela:       Promela models for SPIN
           - ada:           Ada programs, SPARK contracts, and GPR projects
           - systemverilog: SystemVerilog and Verilog hardware descriptions
+          - cryptol:       Cryptol specifications
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -4192,6 +4207,7 @@ Policy:
           - promela:       Promela models for SPIN
           - ada:           Ada programs, SPARK contracts, and GPR projects
           - systemverilog: SystemVerilog and Verilog hardware descriptions
+          - cryptol:       Cryptol specifications
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -4454,6 +4470,7 @@ Policy:
           - promela:       Promela models for SPIN
           - ada:           Ada programs, SPARK contracts, and GPR projects
           - systemverilog: SystemVerilog and Verilog hardware descriptions
+          - cryptol:       Cryptol specifications
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -4716,6 +4733,7 @@ Policy:
           - promela:       Promela models for SPIN
           - ada:           Ada programs, SPARK contracts, and GPR projects
           - systemverilog: SystemVerilog and Verilog hardware descriptions
+          - cryptol:       Cryptol specifications
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -4980,6 +4998,7 @@ Policy:
           - promela:       Promela models for SPIN
           - ada:           Ada programs, SPARK contracts, and GPR projects
           - systemverilog: SystemVerilog and Verilog hardware descriptions
+          - cryptol:       Cryptol specifications
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -5251,6 +5270,7 @@ Policy:
           - promela:       Promela models for SPIN
           - ada:           Ada programs, SPARK contracts, and GPR projects
           - systemverilog: SystemVerilog and Verilog hardware descriptions
+          - cryptol:       Cryptol specifications
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -5522,6 +5542,7 @@ Policy:
           - promela:       Promela models for SPIN
           - ada:           Ada programs, SPARK contracts, and GPR projects
           - systemverilog: SystemVerilog and Verilog hardware descriptions
+          - cryptol:       Cryptol specifications
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -5796,6 +5817,7 @@ Policy:
           - promela:       Promela models for SPIN
           - ada:           Ada programs, SPARK contracts, and GPR projects
           - systemverilog: SystemVerilog and Verilog hardware descriptions
+          - cryptol:       Cryptol specifications
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -6061,6 +6083,7 @@ Policy:
           - promela:       Promela models for SPIN
           - ada:           Ada programs, SPARK contracts, and GPR projects
           - systemverilog: SystemVerilog and Verilog hardware descriptions
+          - cryptol:       Cryptol specifications
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -6319,6 +6342,7 @@ Policy:
           - promela:       Promela models for SPIN
           - ada:           Ada programs, SPARK contracts, and GPR projects
           - systemverilog: SystemVerilog and Verilog hardware descriptions
+          - cryptol:       Cryptol specifications
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -6577,6 +6601,7 @@ Policy:
           - promela:       Promela models for SPIN
           - ada:           Ada programs, SPARK contracts, and GPR projects
           - systemverilog: SystemVerilog and Verilog hardware descriptions
+          - cryptol:       Cryptol specifications
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -6835,6 +6860,7 @@ Policy:
           - promela:       Promela models for SPIN
           - ada:           Ada programs, SPARK contracts, and GPR projects
           - systemverilog: SystemVerilog and Verilog hardware descriptions
+          - cryptol:       Cryptol specifications
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan

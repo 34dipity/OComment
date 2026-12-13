@@ -181,6 +181,7 @@ value_enum_wrapper!(LanguageArg, Language, |value| match value {
     Language::Promela => "Promela models for SPIN",
     Language::Ada => "Ada programs, SPARK contracts, and GPR projects",
     Language::Systemverilog => "SystemVerilog and Verilog hardware descriptions",
+    Language::Cryptol => "Cryptol specifications",
     Language::Unknown => "An undetected language",
 });
 

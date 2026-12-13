@@ -102,7 +102,7 @@ fn delimiters(lang: Language) -> Option<(&'static [u8], &'static [u8], bool)> {
         Some((b"{-", b"-}", true))
     } else if matches!(lang, Rocq | Isabelle | Sml | Fstar | Whyml | Tla) {
         Some((b"(*", b"*)", true))
-    } else if matches!(lang, Dafny | Boogie) {
+    } else if matches!(lang, Dafny | Boogie | Cryptol) {
         Some((b"/*", b"*/", true))
     } else if matches!(lang, Viper | Quint | Alloy | Tptp | Promela | Systemverilog) {
         Some((b"/*", b"*/", false))
@@ -172,9 +172,10 @@ fn line_body(lang: Language, raw: &[u8]) -> Option<&[u8]> {
             Some(&raw[1..])
         }
         (Idris, b'|') => raw.strip_prefix(b"|||"),
-        (Fstar | Dafny | Boogie | Viper | Quint | Alloy | Promela | Systemverilog, b'/') => {
-            raw.strip_prefix(b"//")
-        }
+        (
+            Fstar | Dafny | Boogie | Viper | Quint | Alloy | Promela | Systemverilog | Cryptol,
+            b'/',
+        ) => raw.strip_prefix(b"//"),
         _ => None,
     }
 }
@@ -292,6 +293,7 @@ fn block_kind(lang: Language, raw: &[u8], after: &[u8]) -> CommentKind {
     } else if (lang == Lean && (raw.starts_with(b"/--") || raw.starts_with(b"/-!")))
         || (lang == Agda && raw.starts_with(b"{- |"))
         || (lang == Dafny && raw.starts_with(b"/**"))
+        || (lang == Cryptol && raw.starts_with(b"/**") && !raw.starts_with(b"/***"))
         || (matches!(lang, Rocq | Fstar | Whyml)
             && raw.starts_with(b"(**")
             && !raw.starts_with(b"(***"))
@@ -325,10 +327,10 @@ fn opaque(bytes: &[u8], i: usize, lang: Language) -> Option<End> {
         (Isabelle, b'"' | b'`')
         | (
             Agda | Sml | Fstar | Whyml | Dafny | Boogie | Tla | Alloy | Pvs | Nusmv | Promela
-            | Systemverilog,
+            | Systemverilog | Cryptol,
             b'"',
         ) => Some(escaped_quote(bytes, i)),
-        (Lean | Agda | Idris | Fstar | Dafny | Promela | Ada, b'\'') => {
+        (Lean | Agda | Idris | Fstar | Dafny | Promela | Ada | Cryptol, b'\'') => {
             super::haskell::character_end(bytes, i).map(Ok)
         }
         (Sml, _) => [("``", "``"), ("`", "`"), ("‘", "’"), ("“", "”")]

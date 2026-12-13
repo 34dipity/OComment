@@ -259,7 +259,8 @@
         "nusmv",
         "promela",
         "ada",
-        "systemverilog"
+        "systemverilog",
+        "cryptol"
       ]
     },
     "kind": {
