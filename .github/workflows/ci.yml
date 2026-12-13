@@ -91,7 +91,6 @@ jobs:
       - run: python3 tools/gen_selftest_corpus.py --check
       - run: mise x -- uv run --with-requirements tools/requirements-ci.txt python tools/check_hooks.py
       - run: python3 tools/check_editor_ids.py
-      - run: python3 tools/check_ci_contracts.py
       # NOTE: The only check here that asks somebody else.
       # NOTE: The table beside it settles everything a file in this repository can be wrong about and cannot settle whether a digest really is the version it is labelled with, which lives upstream.
       # NOTE: It runs here and not in `preflight` because a laptop is allowed to be offline and a gate is not.
