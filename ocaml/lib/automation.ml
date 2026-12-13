@@ -38,6 +38,32 @@ let argument_start ?escape source i separators =
    (ascii_whitespace before || String.contains separators before) &&
    not (Option.fold ~none:false ~some:(escaped (i - 1)) escape))
 
+let fish_string source first =
+  let rec quoted depth start =
+    if depth > 48 then fail Uncertain start;
+    let rec body i =
+      if i >= Bytes.length source then fail Literal start else
+      match Bytes.get source i with
+      | '"' -> i + 1
+      | '\\' -> body (i + 2)
+      | '$' when starts source i "$(" -> body (command depth (i + 1))
+      | _ -> body (i + 1) in
+    body (start + 1)
+  and command depth start =
+    let rec contents balance i =
+      if i >= Bytes.length source then fail Uncertain start else
+      match Bytes.get source i with
+      | ')' when balance = 1 -> i + 1
+      | ')' -> contents (balance - 1) (i + 1)
+      | '(' -> contents (balance + 1) (i + 1)
+      | '"' -> contents balance (quoted (depth + 1) i)
+      | '\'' -> contents balance (escaped_quote source i)
+      | '\\' -> contents balance (i + 2)
+      | '#' when argument_start ~escape:'\\' source i ";|(&" -> contents balance (line_end source i)
+      | _ -> contents balance (i + 1) in
+    contents 1 (start + 1)
+  in quoted 0 first
+
 let literal source lang i =
   match lang, Bytes.get source i with
   | Meson, '\'' when starts source i "'''" -> through source i (i + 3) "'''"
@@ -50,7 +76,8 @@ let literal source lang i =
       let close = if starts source i triple then triple else String.make 1 q in
       through source i (i + String.length close) close
   | (Gitconfig | Earthly | Fish), '\\' -> i + 2
-  | (Earthly | Fish), ('\'' | '"') -> escaped_quote source i
+  | Fish, '"' -> fish_string source i
+  | Earthly, ('\'' | '"') | Fish, '\'' -> escaped_quote source i
   | Cmake, '\\' -> i + 2
   | Cmake, '[' -> Option.value (bracket source i) ~default:(i + 1)
   | (Cmake | Gn | Gitconfig), '"' -> escaped_quote source i

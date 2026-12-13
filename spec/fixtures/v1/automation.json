@@ -2059,6 +2059,89 @@
         ],
         "output_utf8": "echo \"one\n# marker"
       }
+    },
+    {
+      "id": "fish-nested-expansion",
+      "language": "fish",
+      "operation": "scan",
+      "note": "Command substitution in double quotes can contain quoted arguments.",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "echo \"Value $(echo \"a # quoted\") # still\" # discard\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 42,
+            "end": 51,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "fish-recursive",
+      "language": "fish",
+      "operation": "scan",
+      "note": "A nested expansion starts a fresh quotation context.",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "echo \"inner $(echo \"child $(echo \"literal # data\")\")\" # discard\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 54,
+            "end": 63,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "language": "fish",
+      "id": "fish-expansion-comment",
+      "source_utf8": "echo \"$(echo ok # )\necho 'next')\"\n",
+      "options": {
+        "layout": "compact",
+        "policy": "all"
+      },
+      "operation": "transform",
+      "note": "A hash inside a substitution can hide a closing parenthesis.",
+      "expect": {
+        "valid": true,
+        "comments": [],
+        "diagnostics": [],
+        "output_utf8": "echo \"$(echo ok # )\necho 'next')\"\n"
+      }
+    },
+    {
+      "id": "fish-missing-paren",
+      "language": "fish",
+      "operation": "transform",
+      "options": {
+        "layout": "compact"
+      },
+      "source_utf8": "echo \"$(echo value\n# keep\n",
+      "note": "An unclosed region prevents speculative edits.",
+      "expect": {
+        "valid": false,
+        "comments": [],
+        "diagnostics": [
+          {
+            "code": "lexical-ambiguity",
+            "start": 7,
+            "end": 26
+          }
+        ],
+        "output_utf8": "echo \"$(echo value\n# keep\n"
+      }
     }
   ]
 }

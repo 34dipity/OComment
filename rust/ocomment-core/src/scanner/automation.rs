@@ -111,7 +111,8 @@ fn string_end(lang: Language, bytes: &[u8], i: usize) -> Option<End> {
             Some(raw(bytes, i, i + n, &bytes[i..i + n]))
         }
         (Gitconfig | Earthly | Fish, b'\\') => Some(Ok(i + 2)),
-        (Earthly | Fish, b'\'' | b'"') => Some(escaped_quote(bytes, i)),
+        (Fish, b'"') => Some(fish_string(bytes, i, 0)),
+        (Earthly, b'\'' | b'"') | (Fish, b'\'') => Some(escaped_quote(bytes, i)),
         (Cmake, b'\\') => Some(Ok(i + 2)),
         (Cmake, b'[') => bracket(bytes, i),
         (Cmake | Gn | Gitconfig, b'"') => Some(escaped_quote(bytes, i)),
@@ -218,4 +219,52 @@ fn argument_start(bytes: &[u8], i: usize, separators: &[u8], escape: Option<u8>)
     };
     (last.is_ascii_whitespace() || separators.contains(last))
         && !escape.is_some_and(|b| head.iter().rev().take_while(|&&c| c == b).count() % 2 == 1)
+}
+
+fn fish_string(bytes: &[u8], start: usize, depth: usize) -> End {
+    if depth > 48 {
+        return Err(Unclosed::Region(start));
+    }
+    let mut i = start + 1;
+    while let Some(&b) = bytes.get(i) {
+        match b {
+            b'"' => return Ok(i + 1),
+            b'\\' => i += 2,
+            b'$' if starts(bytes, i, b"$(") => i = fish_substitution(bytes, i + 1, depth)?,
+            _ => i += 1,
+        }
+    }
+    Err(Unclosed::Literal(start))
+}
+
+fn fish_substitution(bytes: &[u8], start: usize, depth: usize) -> End {
+    let mut i = start + 1;
+    let mut balance = 1usize;
+    while let Some(&b) = bytes.get(i) {
+        match b {
+            b'(' => balance += 1,
+            b')' => {
+                balance -= 1;
+                if balance == 0 {
+                    return Ok(i + 1);
+                }
+            }
+            b'"' => {
+                i = fish_string(bytes, i, depth + 1)?;
+                continue;
+            }
+            b'\'' => {
+                i = escaped_quote(bytes, i)?;
+                continue;
+            }
+            b'#' if starts_line(bytes, i, Language::Fish) => {
+                i = line_end(bytes, i);
+                continue;
+            }
+            b'\\' => i += 1,
+            _ => {}
+        }
+        i += 1;
+    }
+    Err(Unclosed::Region(start))
 }
