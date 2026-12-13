@@ -46,7 +46,8 @@ let agda_name_end source first =
       else consume last in
   max (first + 1) (consume first)
 
-let idris_string source first =
+let rec idris_string source depth first =
+  if depth > 48 then fail Uncertain first;
   let at = advance source ((=) '#') first in
   if not (starts source at "\"") then at
   else
@@ -58,10 +59,26 @@ let idris_string source first =
     let rec read i =
       if i >= Bytes.length source then fail Literal first
       else if starts source i close then i + String.length close
-      else if starts source i escape then read (i + String.length escape + 1)
+      else if starts source i escape then
+        let next = i + String.length escape in
+        read (if starts source next "{" then idris_expression source depth next else next + 1)
       else if not multiple && String.contains "\r\n" (Bytes.get source i) then fail Literal first
       else read (i + 1)
     in read (at + (if multiple then 3 else 1))
+
+and idris_expression source depth first =
+  let rec step i level =
+    if i >= Bytes.length source then fail Uncertain first
+    else match Bytes.get source i with
+      | '{' when starts source i "{-" ->
+        step (block ~idris:true source i "{-" "-}") level
+      | '{' -> step (i + 1) (level + 1)
+      | '}' -> if level = 1 then i + 1 else step (i + 1) (level - 1)
+      | '"' | '#' -> step (idris_string source (depth + 1) i) level
+      | '\'' -> step (Option.value (character source i) ~default:(i + 1)) level
+      | '-' when starts source i "--" -> step (line_end source i) level
+      | _ -> step (i + 1) level
+  in step (first + 1) 1
 
 let scan source lang emit =
   let size = Bytes.length source and at = Bytes.get source and has = starts source in
@@ -81,7 +98,7 @@ let scan source lang emit =
     | Lean, 'r' -> Option.value (lean_raw source i) ~default:(i + 1)
     | Lean, _ when has i "«" -> lean_identifier source i
     | Lean, '"' -> lean_string source i
-    | Idris, ('"' | '#') -> idris_string source i
+    | Idris, ('"' | '#') -> idris_string source 0 i
     | Agda, '"' -> escaped_quote source i
     | (Lean | Agda | Idris), '\'' -> Option.value (character source i) ~default:(i + 1)
     | Rocq, '"' -> repeated_quote source i

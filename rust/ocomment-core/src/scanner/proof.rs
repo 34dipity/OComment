@@ -169,7 +169,7 @@ fn opaque(bytes: &[u8], i: usize, lang: Language) -> Option<End> {
         (Lean, b'r') => hash_string(bytes, i, 1, b'"'),
         (Lean, _) if s.starts_with("«".as_bytes()) => Some(lean_identifier(bytes, i)),
         (Lean, b'"') => Some(lean_string(bytes, i, 0)),
-        (Idris, b'"' | b'#') => Some(idris_string(bytes, i)),
+        (Idris, b'"' | b'#') => Some(idris_string(bytes, i, 0)),
         (Agda, b'"') => Some(escaped_quote(bytes, i)),
         (Lean | Agda | Idris, b'\'') => super::haskell::character_end(bytes, i).map(Ok),
         (Rocq, b'"') => Some(repeated_quote(bytes, i)),
@@ -177,7 +177,10 @@ fn opaque(bytes: &[u8], i: usize, lang: Language) -> Option<End> {
     }
 }
 
-fn idris_string(bytes: &[u8], start: usize) -> End {
+fn idris_string(bytes: &[u8], start: usize, depth: usize) -> End {
+    if depth > 48 {
+        return Err(Unclosed::Region(start));
+    }
     let n = bytes[start..].iter().take_while(|&&b| b == b'#').count();
     let at = start + n;
     if bytes.get(at) != Some(&b'"') {
@@ -197,7 +200,12 @@ fn idris_string(bytes: &[u8], start: usize) -> End {
     let mut i = at + width;
     while let Some(&b) = bytes.get(i) {
         if b == b'\\' && starts(bytes, i + 1, hashes) {
-            i += n + 2;
+            let escaped = i + n + 1;
+            i = if bytes.get(escaped) == Some(&b'{') {
+                idris_expression(bytes, escaped, depth)?
+            } else {
+                escaped + 1
+            };
         } else if starts(bytes, i, close) && starts(bytes, i + width, hashes) {
             return Ok(i + width + n);
         } else if width == 1 && matches!(b, b'\r' | b'\n') {
@@ -207,6 +215,32 @@ fn idris_string(bytes: &[u8], start: usize) -> End {
         }
     }
     Err(Unclosed::Literal(start))
+}
+
+fn idris_expression(bytes: &[u8], start: usize, depth: usize) -> End {
+    let mut level = 1;
+    let mut i = start + 1;
+    while let Some(&b) = bytes.get(i) {
+        match b {
+            b'{' if starts(bytes, i, b"{-") => i = quoted_comment(bytes, i, Language::Idris)?,
+            b'{' => {
+                level += 1;
+                i += 1;
+            }
+            b'}' => {
+                level -= 1;
+                i += 1;
+                if level == 0 {
+                    return Ok(i);
+                }
+            }
+            b'"' | b'#' => i = idris_string(bytes, i, depth + 1)?,
+            b'\'' => i = super::haskell::character_end(bytes, i).unwrap_or(i + 1),
+            b'-' if starts(bytes, i, b"--") => i = line_end(bytes, i),
+            _ => i += 1,
+        }
+    }
+    Err(Unclosed::Region(start))
 }
 
 fn quoted_comment(bytes: &[u8], start: usize, lang: Language) -> End {

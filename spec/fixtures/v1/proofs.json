@@ -817,6 +817,49 @@
         ],
         "diagnostics": []
       }
+    },
+    {
+      "id": "idris-interpolation",
+      "language": "idris",
+      "operation": "scan",
+      "note": "An interpolated expression may contain another string.",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "msg = \"answer: \\{show \"-- content\"}\" -- trim\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 37,
+            "end": 44,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "idris-incomplete-interpolation",
+      "language": "idris",
+      "operation": "scan",
+      "note": "An unclosed interpolation makes the boundary uncertain.",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "msg = \"answer: \\{show \"-- content\"",
+      "expect": {
+        "valid": false,
+        "comments": [],
+        "diagnostics": [
+          {
+            "code": "lexical-ambiguity",
+            "start": 16,
+            "end": 34
+          }
+        ]
+      }
     }
   ]
 }
