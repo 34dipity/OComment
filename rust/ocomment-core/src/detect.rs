@@ -420,6 +420,14 @@ pub fn detect_language(path: Option<&Path>, source: &[u8]) -> Option<Detection> 
             "sass" => Some((Language::Css, Dialect::Sass)),
             _ => None,
         };
+        let content = source.strip_prefix(b"\xef\xbb\xbf").unwrap_or(source);
+        if extension == "mm" && metamath_database(content) {
+            return Some(Detection::new(
+                Language::Metamath,
+                Dialect::Standard,
+                "extension",
+            ));
+        }
         let by_extension = lower
             .rmatch_indices('.')
             .nth(1)
@@ -477,11 +485,42 @@ pub fn detect_language(path: Option<&Path>, source: &[u8]) -> Option<Detection> 
     None
 }
 
+fn metamath_database(source: &[u8]) -> bool {
+    let Some(start) = source.trim_ascii_start().strip_prefix(b"$") else {
+        return false;
+    };
+    matches!(start, [b'(' | b'{' | b'c' | b'v' | b'd' | b'[', next, ..] if next.is_ascii_whitespace())
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
 
     type ExpectedDetection = Option<(Language, Dialect)>;
+
+    #[test]
+    fn metamath_tokens_disambiguate_objective_cpp_files() {
+        let language = |source: &str| {
+            detect_language(Some(Path::new("model.mm")), source.as_bytes())
+                .map(|found| (found.language, found.dialect))
+        };
+        for sample in [
+            "\u{feff}$( demo $)\n$c x $.",
+            "\n $c wff $.",
+            "$[ set.mm $]",
+        ] {
+            assert_eq!(
+                language(sample),
+                Some((Language::Metamath, Dialect::Standard))
+            );
+        }
+        for sample in ["", "// $c wff $.\n", "@interface Model\n@end", "$class *p;"] {
+            assert_eq!(
+                language(sample),
+                Some((Language::Cpp, Dialect::ObjectiveCpp))
+            );
+        }
+    }
 
     #[test]
     fn extensions_and_shebangs() {

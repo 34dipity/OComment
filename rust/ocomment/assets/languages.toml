@@ -406,3 +406,4 @@ name = "metamath"
 editor_ids = ["metamath"]
 extensions = ["metamath"]
 dialects = ["standard"]
+notes = "A Metamath database opener in an .mm file selects this scanner."
