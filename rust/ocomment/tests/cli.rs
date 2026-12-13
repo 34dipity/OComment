@@ -5048,6 +5048,21 @@ fn stdin_filename_selects_a_reader_without_opening_the_named_path() {
             "let s = \"// data\"; \n",
         ),
         ("demo.py", "x = '# text' # drop\n", "x = '# text' \n"),
+        (
+            "Jenkinsfile",
+            "echo '// source' // drop\n",
+            "echo '// source' \n",
+        ),
+        (
+            "proof.lean",
+            "def s := \"-- text\" -- drop\n",
+            "def s := \"-- text\" \n",
+        ),
+        (
+            "a.lagda.md",
+            "Prose -- keep\n```agda\nx -- drop\n```\n",
+            "Prose -- keep\n```agda\nx \n```\n",
+        ),
     ] {
         let stripped = run_stdin(root, &["strip", "--stdin-filename", name], input.as_bytes());
         assert!(stripped.status.success(), "{name}: {stripped:?}");
@@ -5071,7 +5086,9 @@ fn stdin_filename_selects_a_reader_without_opening_the_named_path() {
         fs::read(root.join("sample.rs")).unwrap(),
         b"let x = 1; // disk\n"
     );
-    assert!(!root.join("demo.py").exists());
+    for name in ["demo.py", "proof.lean", "Jenkinsfile", "a.lagda.md"] {
+        assert!(!root.join(name).exists(), "{name}");
+    }
 }
 
 #[test]
