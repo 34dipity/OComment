@@ -290,12 +290,7 @@ pub fn run_staged(request: StagedRequest<'_>) -> Result<u8> {
             presentation,
             verbosity,
             preview,
-            /* NOTE: A staged run reports index blobs through a path that carries no policy trace, so there is nothing to explain from;
-             * `run_target` refuses the pair before it gets here. */
-            json: crate::output::JsonOptions {
-                explain: false,
-                ..json
-            },
+            json,
             explain: false,
             dry_run,
             annotation_level,
