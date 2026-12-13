@@ -1,10 +1,4 @@
 //! The shared fixture corpus in `spec/fixtures/v1`, run against this crate.
-//!
-//! `tools/differential.py` feeds the same corpus to this implementation and to the OCaml reference and compares the two.
-//! That says the pair agree; it does not say what they agree on, and it needs a built OCaml tree to say anything at all.
-//! This test is the other half: it runs every case here, checks the ones carrying a recorded `expect` block against it, and holds the whole corpus to the engine's structural promises — a scan never panics, and the edits of a transformation are sorted, non-overlapping, and reproduce the output when applied in one pass.
-//!
-//! `spec/fixtures/README.md` documents the case schema and how an `expect` block is recorded.
 
 use ocomment_core::{
     ByteSpan, CommentKind, DeclarativeProfile, Disposition, Edit, Language, Layout,
@@ -14,18 +8,8 @@ use ocomment_core::{
 use serde_json::{Value, json};
 use std::{collections::BTreeSet, fs, path::PathBuf, str::FromStr};
 
-/// The file both corpus runners read their floors from.
-///
-/// `tools/differential.py` reads it too, so a case deleted from the corpus fails the Rust test suite as well — on a machine with no OCaml toolchain —
-/// and neither runner can be raised or lowered on its own.
-/// `cases` is the least number of cases the corpus may hold; `expectations` is the least number of those that must carry a recorded `expect` block.
-/// A case with none is still held to the structural promises below, so the second floor is what stops the corpus from quietly degrading into that weaker check.
-///
-/// Deleting a block to re-record it is the documented way to change a recorded behaviour, and `differential.py --record` puts it back before this test is meant to run again.
 const FLOOR_FILE: &str = "floor.txt";
 
-/// One floor from `floor.txt`, which holds a `#` comment or a name and a decimal count per line.
-/// A missing name is a failure rather than a zero: the file is the only place either runner reads these numbers from.
 fn floor(name: &str) -> usize {
     let path = corpus_directory().join(FLOOR_FILE);
     let text = std::fs::read_to_string(&path)
@@ -55,7 +39,6 @@ fn floor(name: &str) -> usize {
     panic!("{FLOOR_FILE}: no `{name}` floor");
 }
 
-/// One comment as an `expect` block records it, and as the checks compare it.
 #[derive(Debug, Eq, PartialEq)]
 struct ExpectedComment {
     start: usize,
@@ -64,9 +47,6 @@ struct ExpectedComment {
     action: String,
 }
 
-/// One rewritten run of prose as an `expect` block records it.
-///
-/// The replacement is here and the comments' `action` is not enough on its own: a run's bytes belong to no single comment, so a report that named the right span and wrote the wrong bytes would agree with every other field.
 #[derive(Debug, Eq, PartialEq)]
 struct ExpectedRun {
     start: usize,
@@ -76,7 +56,6 @@ struct ExpectedRun {
     replacement: String,
 }
 
-/// One diagnostic as an `expect` block records it.
 #[derive(Debug, Eq, PartialEq)]
 struct ExpectedDiagnostic {
     code: String,
@@ -84,12 +63,10 @@ struct ExpectedDiagnostic {
     end: usize,
 }
 
-/// Where the corpus and its `floor.txt` live, relative to this crate.
 fn corpus_directory() -> PathBuf {
     PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../spec/fixtures/v1")
 }
 
-/// Every corpus document, in file-name order, with the file each case came from.
 fn corpus() -> Vec<(String, Value)> {
     let directory = corpus_directory();
     let mut paths: Vec<_> = fs::read_dir(&directory)
@@ -125,7 +102,6 @@ fn corpus() -> Vec<(String, Value)> {
         .collect()
 }
 
-/// Every case in the corpus, paired with the document it came from.
 fn cases() -> Vec<(String, Value)> {
     corpus()
         .into_iter()
@@ -140,12 +116,10 @@ fn cases() -> Vec<(String, Value)> {
         .collect()
 }
 
-/// The `id` of a case, which every message names.
 fn id(case: &Value) -> &str {
     case["id"].as_str().expect("case `id` is a string")
 }
 
-/// The case source, from whichever of the two encodings it carries.
 fn source_bytes(case: &Value) -> Vec<u8> {
     match (case.get("source_utf8"), case.get("source_base64")) {
         (Some(text), None) => text
@@ -166,7 +140,6 @@ fn source_bytes(case: &Value) -> Vec<u8> {
     }
 }
 
-/// The scan options a case asks for; `dialect` sits beside `language`, not in `options`, and `layout` belongs to the transformation rather than the scan.
 fn options(case: &Value) -> TransformOptions {
     let mut value = case.get("options").cloned().unwrap_or_else(|| json!({}));
     let object = value
@@ -188,7 +161,6 @@ fn options(case: &Value) -> TransformOptions {
     }
 }
 
-/// The language a case names.
 fn language(case: &Value) -> Language {
     Language::from_str(
         case["language"]
@@ -198,7 +170,6 @@ fn language(case: &Value) -> Language {
     .unwrap_or_else(|error| panic!("{}: {error}", id(case)))
 }
 
-/// The external comment spans of a `transform-spans` case.
 fn spans(case: &Value) -> Vec<(ByteSpan, CommentKind)> {
     case["spans"]
         .as_array()
@@ -216,7 +187,6 @@ fn spans(case: &Value) -> Vec<(ByteSpan, CommentKind)> {
         .collect()
 }
 
-/// The caller-supplied edits of an `apply_edits` case.
 fn edits(case: &Value) -> Vec<Edit> {
     case["edits"]
         .as_array()
@@ -242,20 +212,17 @@ fn edits(case: &Value) -> Vec<Edit> {
         .collect()
 }
 
-/// The declarative profile of a `*-profile` case.
 fn profile(case: &Value) -> DeclarativeProfile {
     serde_json::from_value(case["profile"].clone())
         .unwrap_or_else(|error| panic!("{}: `profile` {error}", id(case)))
 }
 
-/// What running one case produced: a report, and the bytes when it made any.
 struct Outcome {
     report: Option<ScanReport>,
     output: Option<Vec<u8>>,
 }
 
 impl Outcome {
-    /// A transformation, whose edits must reproduce its own output.
     fn transformed(case: &Value, source: &[u8], result: TransformResult) -> Self {
         assert!(
             result
@@ -289,7 +256,6 @@ impl Outcome {
     }
 }
 
-/// Run one case through the operation it names.
 fn run(case: &Value, source: &[u8]) -> Outcome {
     let operation = case
         .get("operation")
@@ -373,7 +339,6 @@ fn run(case: &Value, source: &[u8]) -> Outcome {
     }
 }
 
-/// Check one case against its recorded `expect` block.
 fn check_expectation(case: &Value, expect: &Value, outcome: &Outcome) {
     let case_id = id(case);
     if let Some(valid) = expect.get("valid") {
@@ -496,7 +461,6 @@ fn check_expectation(case: &Value, expect: &Value, outcome: &Outcome) {
     }
 }
 
-/// The output bytes an `expect` block pins, if it pins any.
 fn expected_output(case_id: &str, expect: &Value) -> Option<Vec<u8>> {
     match (expect.get("output_utf8"), expect.get("output_base64")) {
         (Some(text), None) => Some(
