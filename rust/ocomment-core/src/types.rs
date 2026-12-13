@@ -1641,8 +1641,30 @@ pub struct Comment {
     kept_by_regex: Option<RegexKeep>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub(crate) literate_gaps: Option<Box<[ByteSpan]>>,
-    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        default,
+        alias = "embedded_haskell",
+        deserialize_with = "read_embedded_layout",
+        skip_serializing_if = "Option::is_none"
+    )]
     pub(crate) embedded_layout: Option<Language>,
+}
+
+fn read_embedded_layout<'de, D: serde::Deserializer<'de>>(
+    deserializer: D,
+) -> Result<Option<Language>, D::Error> {
+    #[derive(Deserialize)]
+    #[serde(untagged)]
+    enum LayoutHint {
+        Language(Language),
+        Haskell(bool),
+    }
+
+    Ok(match Option::<LayoutHint>::deserialize(deserializer)? {
+        Some(LayoutHint::Language(language)) => Some(language),
+        Some(LayoutHint::Haskell(true)) => Some(Language::Haskell),
+        Some(LayoutHint::Haskell(false)) | None => None,
+    })
 }
 
 impl Comment {

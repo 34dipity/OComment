@@ -5766,6 +5766,26 @@ fn markdown_fenced_code_blocks_are_scanned_per_language() {
 }
 
 #[test]
+fn markdown_reports_with_a_haskell_flag_keep_the_binding_column() {
+    let source =
+        b"```haskell\nf = let {- pad -} x = 1\n                  y = 2\n    in x + y\n```\n";
+    let report = scan(source, Language::Markdown, ScanOptions::default());
+    let mut wire = serde_json::to_value(&report).unwrap();
+    let comment = wire["comments"][0].as_object_mut().unwrap();
+    comment.remove("embedded_layout");
+    comment.insert("embedded_haskell".into(), true.into());
+    let restored: ocomment_core::ScanReport = serde_json::from_value(wire).unwrap();
+    for layout in Layout::ALL {
+        let plan = ocomment_core::plan_report(source, restored.clone(), layout, false);
+        assert_eq!(
+            plan.finish(source).output,
+            b"```haskell\nf = let           x = 1\n                  y = 2\n    in x + y\n```\n"
+        );
+    }
+    assert_eq!(restored, report);
+}
+
+#[test]
 fn markdown_reports_the_layout_language_of_each_fenced_comment() {
     let input = b"```haskell\nx = 1 -- drop\n```\n```rust\n// ordinary\n```\n";
     let report = scan(input, Language::Markdown, ScanOptions::default());
