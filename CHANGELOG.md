@@ -254,12 +254,9 @@ Tests and specifications keep their input comments.
   passed, because the result still lexed and was still idempotent: nothing in
   it could know the file now means something else.
 
-  `LineDelimiter` gains `requires_line_start`, in both implementations and in
-  the shared corpus, and the shipped profile is split. `hash-line` is the
-  pattern-list family — `CODEOWNERS`, the `ignore` files, `.editorconfig`, the
-  ledger — and `hash-anywhere` is `.gitmodules` and `.opam`, whose syntaxes do
-  let a comment open after a value. They are two profiles because the two rules
-  disagree about the same byte.
+  Both scanners support `requires_line_start` on `LineDelimiter`.
+  The `hash-line` profile applies the rule to `CODEOWNERS`, ignore files, `.editorconfig`, and the ledger.
+  Git configuration and opam scanners handle inline comments in `.gitmodules` and `.opam`.
 
   **If you ran `ocomment fix` over a pattern file with a build that had the
   bundled profiles, check it.** The lines at risk are the ones with a `#` in
