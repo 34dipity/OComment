@@ -47,23 +47,21 @@ impl Scanner<'_> {
                 self.add_comment(start, i, kind);
                 continue;
             }
-            i = match lang {
-                Language::Lean if rest.starts_with(b"/-") => {
-                    block(bytes, start, b"/-", b"-/", true)?
-                }
-                Language::Agda if rest.starts_with(b"{-") => {
-                    block(bytes, start, b"{-", b"-}", true)?
-                }
-                Language::Rocq if rest.starts_with(b"(*") => quoted_comment(bytes, start, lang)?,
-                Language::Idris if rest.starts_with(b"{-") => quoted_comment(bytes, start, lang)?,
-                Language::Agda => {
-                    i = agda_name_end(bytes, i);
-                    continue;
-                }
-                _ => {
-                    i += 1;
-                    continue;
-                }
+            i = if lang == Language::Lean && rest.starts_with(b"/-") {
+                block(bytes, start, b"/-", b"-/", true)?
+            } else if (lang == Language::Rocq && rest.starts_with(b"(*"))
+                || (lang == Language::Idris && rest.starts_with(b"{-"))
+            {
+                quoted_comment(bytes, start, lang)?
+            } else if lang == Language::Agda && rest.starts_with(b"{-") {
+                block(bytes, start, b"{-", b"-}", true)?
+            } else {
+                i = if lang == Language::Agda {
+                    agda_name_end(bytes, i)
+                } else {
+                    i + 1
+                };
+                continue;
             };
             let kind = block_kind(lang, &bytes[start..i], &bytes[i..]);
             self.add_comment(start, i, kind);
