@@ -55,8 +55,8 @@ All notable changes to OComment will be documented here. The project follows
 ### Fixed
 
 - The differential runner now uses `conservative` for fixtures that omit the policy.
-  The CLI and Rust API already kept documentation by default.
-  Use `--policy standard` to remove documentation and license notices.
+  The CLI and `Policy::default()` use `conservative` and keep documentation and license notices.
+  `ScanOptions::default()` and `TransformOptions::default()` use `standard` and remove both.
 
 - The language server now honors explicit language and dialect settings when a file also matches a configured profile.
 - The Rust scanner recognizes a vertical tab after a Perl POD directive, matching the OCaml scanner.

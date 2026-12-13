@@ -27,8 +27,11 @@
 //! exposed on its own for a caller that wants to filter or postpone the edits.
 //!
 //! ```
-//! use ocomment_core::{CommentKind, Language, ScanOptions, scan};
+//! use ocomment_core::{CommentKind, Language, Policy, ScanOptions, TransformOptions, scan};
 //!
+//! assert_eq!(Policy::default(), Policy::Conservative);
+//! assert_eq!(ScanOptions::default().policy, Policy::Standard);
+//! assert_eq!(TransformOptions::default().scan.policy, Policy::Standard);
 //! let report = scan(b"let x = 1; // note\n", Language::Rust, ScanOptions::default());
 //! assert_eq!(report.comments.len(), 1);
 //! assert_eq!(report.comments[0].kind, CommentKind::Line);
@@ -66,7 +69,9 @@
 //!
 //! Every comment is classified as a [`CommentKind`] first — from its delimiters, then from its own text and position — and the [`Policy`] then decides that kind:
 //!
-//! The columns are in the order of how much each policy takes, and the first of them is the default.
+//! The CLI and [`Policy::default()`] use [`Policy::Conservative`].
+//! [`ScanOptions::default()`] and [`TransformOptions::default()`] use [`Policy::Standard`].
+//! Set [`ScanOptions::policy`] to [`Policy::Conservative`] to keep documentation and license notices.
 //!
 //! | Kind | [`Policy::Conservative`] | [`Policy::Standard`] | [`Policy::All`] |
 //! | --- | --- | --- | --- |
