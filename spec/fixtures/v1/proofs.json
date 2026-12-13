@@ -1221,6 +1221,30 @@
         "diagnostics": [],
         "output_utf8": "~~~idris\nx = 1 \n~~~\n-- keep\n"
       }
+    },
+    {
+      "id": "agda-typst",
+      "language": "agda",
+      "operation": "transform",
+      "note": "A Typst fence delimits code in a literate Agda file.",
+      "options": {
+        "layout": "lines",
+        "dialect": "agda-typst"
+      },
+      "source_utf8": "Chapter -- keep\n```agda\nx = 1 -- discard\n```\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 30,
+            "end": 40,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "Chapter -- keep\n```agda\nx = 1 \n```\n"
+      }
     }
   ]
 }

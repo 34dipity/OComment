@@ -34,7 +34,7 @@ pub(crate) fn applies(language: Language, dialect: Dialect) -> bool {
             )
             | (
                 Language::Agda,
-                Dialect::LiterateAgda | Dialect::AgdaMarkdown
+                Dialect::LiterateAgda | Dialect::AgdaMarkdown | Dialect::AgdaTypst
             )
     )
 }
@@ -99,7 +99,10 @@ pub(super) fn unlit(source: &[u8], dialect: Dialect) -> Result<Literate, usize> 
             line_end(source, pos)
         };
         let line = &source[pos..end];
-        let until = if matches!(dialect, Dialect::AgdaMarkdown | Dialect::IdrisMarkdown) {
+        let until = if matches!(
+            dialect,
+            Dialect::AgdaMarkdown | Dialect::IdrisMarkdown | Dialect::AgdaTypst
+        ) {
             let text = line.trim_ascii();
             if let Some((close, code, _)) = fence {
                 if text == close

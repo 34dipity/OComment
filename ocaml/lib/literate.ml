@@ -4,7 +4,7 @@ open Lexeme
 let applies language dialect =
   match language, dialect with
   | Haskell, LiterateHaskell
-  | Agda, (LiterateAgda | AgdaMarkdown)
+  | Agda, (LiterateAgda | AgdaMarkdown | AgdaTypst)
   | Idris, (LiterateIdris | IdrisMarkdown) -> true
   | _ -> false
 
@@ -63,7 +63,7 @@ let project source dialect =
           if dialect = LiterateHaskell then ghc_line_end source pos
           else line_end source pos in
         let next = consume_newline source finish in
-        if dialect = AgdaMarkdown || dialect = IdrisMarkdown then (markup pos finish; lines next None)
+        if List.mem dialect [AgdaMarkdown; IdrisMarkdown; AgdaTypst] then (markup pos finish; lines next None)
         else if dialect = LiterateAgda then begin
           let first = advance source (function ' ' | '\t' -> true | _ -> false) pos in
           match latex with

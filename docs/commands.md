@@ -181,6 +181,7 @@ Policy:
           - literate-agda:    Agda code in TeX environments
           - agda-markdown:    Agda code in Markdown fences
           - idris-markdown:   Idris code in Markdown or Djot
+          - agda-typst:       Agda code in Typst fences
 
       --keep-kind <KIND>
           Comma-separated comment kinds to protect on top of the policy
@@ -450,6 +451,7 @@ Policy:
           - literate-agda:    Agda code in TeX environments
           - agda-markdown:    Agda code in Markdown fences
           - idris-markdown:   Idris code in Markdown or Djot
+          - agda-typst:       Agda code in Typst fences
 
       --keep-kind <KIND>
           Comma-separated comment kinds to protect on top of the policy
@@ -706,6 +708,7 @@ Policy:
           - literate-agda:    Agda code in TeX environments
           - agda-markdown:    Agda code in Markdown fences
           - idris-markdown:   Idris code in Markdown or Djot
+          - agda-typst:       Agda code in Typst fences
 
       --keep-kind <KIND>
           Comma-separated comment kinds to protect on top of the policy
@@ -949,6 +952,7 @@ Policy:
           - literate-agda:    Agda code in TeX environments
           - agda-markdown:    Agda code in Markdown fences
           - idris-markdown:   Idris code in Markdown or Djot
+          - agda-typst:       Agda code in Typst fences
 
       --keep-kind <KIND>
           Comma-separated comment kinds to protect on top of the policy
@@ -1192,6 +1196,7 @@ Policy:
           - literate-agda:    Agda code in TeX environments
           - agda-markdown:    Agda code in Markdown fences
           - idris-markdown:   Idris code in Markdown or Djot
+          - agda-typst:       Agda code in Typst fences
 
       --keep-kind <KIND>
           Comma-separated comment kinds to protect on top of the policy
@@ -1422,6 +1427,7 @@ Policy:
           - literate-agda:    Agda code in TeX environments
           - agda-markdown:    Agda code in Markdown fences
           - idris-markdown:   Idris code in Markdown or Djot
+          - agda-typst:       Agda code in Typst fences
 
       --keep-kind <KIND>
           Comma-separated comment kinds to protect on top of the policy
@@ -1652,6 +1658,7 @@ Policy:
           - literate-agda:    Agda code in TeX environments
           - agda-markdown:    Agda code in Markdown fences
           - idris-markdown:   Idris code in Markdown or Djot
+          - agda-typst:       Agda code in Typst fences
 
       --keep-kind <KIND>
           Comma-separated comment kinds to protect on top of the policy
@@ -1905,6 +1912,7 @@ Policy:
           - literate-agda:    Agda code in TeX environments
           - agda-markdown:    Agda code in Markdown fences
           - idris-markdown:   Idris code in Markdown or Djot
+          - agda-typst:       Agda code in Typst fences
 
       --keep-kind <KIND>
           Comma-separated comment kinds to protect on top of the policy
@@ -2142,6 +2150,7 @@ Policy:
           - literate-agda:    Agda code in TeX environments
           - agda-markdown:    Agda code in Markdown fences
           - idris-markdown:   Idris code in Markdown or Djot
+          - agda-typst:       Agda code in Typst fences
 
       --keep-kind <KIND>
           Comma-separated comment kinds to protect on top of the policy
@@ -2372,6 +2381,7 @@ Policy:
           - literate-agda:    Agda code in TeX environments
           - agda-markdown:    Agda code in Markdown fences
           - idris-markdown:   Idris code in Markdown or Djot
+          - agda-typst:       Agda code in Typst fences
 
       --keep-kind <KIND>
           Comma-separated comment kinds to protect on top of the policy
@@ -2602,6 +2612,7 @@ Policy:
           - literate-agda:    Agda code in TeX environments
           - agda-markdown:    Agda code in Markdown fences
           - idris-markdown:   Idris code in Markdown or Djot
+          - agda-typst:       Agda code in Typst fences
 
       --keep-kind <KIND>
           Comma-separated comment kinds to protect on top of the policy
@@ -2841,6 +2852,7 @@ Policy:
           - literate-agda:    Agda code in TeX environments
           - agda-markdown:    Agda code in Markdown fences
           - idris-markdown:   Idris code in Markdown or Djot
+          - agda-typst:       Agda code in Typst fences
 
       --keep-kind <KIND>
           Comma-separated comment kinds to protect on top of the policy
@@ -3084,6 +3096,7 @@ Policy:
           - literate-agda:    Agda code in TeX environments
           - agda-markdown:    Agda code in Markdown fences
           - idris-markdown:   Idris code in Markdown or Djot
+          - agda-typst:       Agda code in Typst fences
 
       --keep-kind <KIND>
           Comma-separated comment kinds to protect on top of the policy
@@ -3318,6 +3331,7 @@ Policy:
           - literate-agda:    Agda code in TeX environments
           - agda-markdown:    Agda code in Markdown fences
           - idris-markdown:   Idris code in Markdown or Djot
+          - agda-typst:       Agda code in Typst fences
 
       --keep-kind <KIND>
           Comma-separated comment kinds to protect on top of the policy
@@ -3548,6 +3562,7 @@ Policy:
           - literate-agda:    Agda code in TeX environments
           - agda-markdown:    Agda code in Markdown fences
           - idris-markdown:   Idris code in Markdown or Djot
+          - agda-typst:       Agda code in Typst fences
 
       --keep-kind <KIND>
           Comma-separated comment kinds to protect on top of the policy
@@ -3782,6 +3797,7 @@ Policy:
           - literate-agda:    Agda code in TeX environments
           - agda-markdown:    Agda code in Markdown fences
           - idris-markdown:   Idris code in Markdown or Djot
+          - agda-typst:       Agda code in Typst fences
 
       --keep-kind <KIND>
           Comma-separated comment kinds to protect on top of the policy
@@ -4016,6 +4032,7 @@ Policy:
           - literate-agda:    Agda code in TeX environments
           - agda-markdown:    Agda code in Markdown fences
           - idris-markdown:   Idris code in Markdown or Djot
+          - agda-typst:       Agda code in Typst fences
 
       --keep-kind <KIND>
           Comma-separated comment kinds to protect on top of the policy
@@ -4250,6 +4267,7 @@ Policy:
           - literate-agda:    Agda code in TeX environments
           - agda-markdown:    Agda code in Markdown fences
           - idris-markdown:   Idris code in Markdown or Djot
+          - agda-typst:       Agda code in Typst fences
 
       --keep-kind <KIND>
           Comma-separated comment kinds to protect on top of the policy
@@ -4486,6 +4504,7 @@ Policy:
           - literate-agda:    Agda code in TeX environments
           - agda-markdown:    Agda code in Markdown fences
           - idris-markdown:   Idris code in Markdown or Djot
+          - agda-typst:       Agda code in Typst fences
 
       --keep-kind <KIND>
           Comma-separated comment kinds to protect on top of the policy
@@ -4729,6 +4748,7 @@ Policy:
           - literate-agda:    Agda code in TeX environments
           - agda-markdown:    Agda code in Markdown fences
           - idris-markdown:   Idris code in Markdown or Djot
+          - agda-typst:       Agda code in Typst fences
 
       --keep-kind <KIND>
           Comma-separated comment kinds to protect on top of the policy
@@ -4972,6 +4992,7 @@ Policy:
           - literate-agda:    Agda code in TeX environments
           - agda-markdown:    Agda code in Markdown fences
           - idris-markdown:   Idris code in Markdown or Djot
+          - agda-typst:       Agda code in Typst fences
 
       --keep-kind <KIND>
           Comma-separated comment kinds to protect on top of the policy
@@ -5218,6 +5239,7 @@ Policy:
           - literate-agda:    Agda code in TeX environments
           - agda-markdown:    Agda code in Markdown fences
           - idris-markdown:   Idris code in Markdown or Djot
+          - agda-typst:       Agda code in Typst fences
 
       --keep-kind <KIND>
           Comma-separated comment kinds to protect on top of the policy
@@ -5455,6 +5477,7 @@ Policy:
           - literate-agda:    Agda code in TeX environments
           - agda-markdown:    Agda code in Markdown fences
           - idris-markdown:   Idris code in Markdown or Djot
+          - agda-typst:       Agda code in Typst fences
 
       --keep-kind <KIND>
           Comma-separated comment kinds to protect on top of the policy
@@ -5685,6 +5708,7 @@ Policy:
           - literate-agda:    Agda code in TeX environments
           - agda-markdown:    Agda code in Markdown fences
           - idris-markdown:   Idris code in Markdown or Djot
+          - agda-typst:       Agda code in Typst fences
 
       --keep-kind <KIND>
           Comma-separated comment kinds to protect on top of the policy
@@ -5915,6 +5939,7 @@ Policy:
           - literate-agda:    Agda code in TeX environments
           - agda-markdown:    Agda code in Markdown fences
           - idris-markdown:   Idris code in Markdown or Djot
+          - agda-typst:       Agda code in Typst fences
 
       --keep-kind <KIND>
           Comma-separated comment kinds to protect on top of the policy
@@ -6145,6 +6170,7 @@ Policy:
           - literate-agda:    Agda code in TeX environments
           - agda-markdown:    Agda code in Markdown fences
           - idris-markdown:   Idris code in Markdown or Djot
+          - agda-typst:       Agda code in Typst fences
 
       --keep-kind <KIND>
           Comma-separated comment kinds to protect on top of the policy
