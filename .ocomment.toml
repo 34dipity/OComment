@@ -1,7 +1,3 @@
-# NOTE: OComment checks its own repository.
-# NOTE: `ocomment` from the root is the gate the `dogfood` CI job runs, and Lefthook runs `ocomment fix --tidy --staged` before every commit -- which reflows what the style axis below decides and leaves every removal to whoever is committing.
-# NOTE: See CONTRIBUTING.md for the tag convention this configuration enforces.
-# NOTE: TOML is a built-in language, so this file is now one of the files that convention applies to.
 version = 1
 
 [profiles.ci-dependencies]
@@ -11,66 +7,64 @@ line_comments = [{ start = "#", requires_line_start = true, kind = "line" }]
 [files]
 hidden = true
 exclude = [
-  # NOTE: Upstream-derived runtime modules, fixture bytes, and packaging or benchmark scratch are not ours to rewrite: fixture comments are the test input itself.
-  "rust/ocomment/src/runtime/**",
+  "rust/ocomment/src/runtime/wasm*_layer/**",
   "spec/fixtures/**",
   "editors/vscode/test-fixtures/**",
   "release-extras/**",
-  "benchmarks/**",
-  # NOTE: This generated page contains deliberate before/after source bytes;
-  # NOTE: removing their example comments would change the documented policy output rather than clean up generator prose.
   "docs/policies.md",
-  # NOTE: The starter file `ocomment init` writes.
-  # NOTE: Its comments are addressed to whoever runs that command, not to a reader of this repository, so the tag convention below does not apply to them.
   "spec/default-config.toml",
   "rust/ocomment/assets/default-config.toml",
-  # NOTE: Licence texts and the rendered manual page carry no comments to find and are not ours to reformat, so they are excluded rather than left to be reported as an unknown language every run.
   "LICENSE*",
   "editors/vscode/LICENSE",
   "docs/ocomment.1",
 ]
 
 [policy]
-mode = "conservative"
-layout = "lines"
+mode = "all"
+layout = "compact"
+keep_regex = [
+  '^(?://|/\*+|\(\*+|--|#)\s*(?:SPDX-(?:FileCopyrightText|License-Identifier):|Copyright (?:\(c\) )?[0-9]{4})',
+]
 
-# NOTE: The tag convention, as a tag rule rather than as a pattern.
-# NOTE: It was written against the raw comment token, which meant naming four comment openers and protecting only the languages that use them: the identical rule written in a Lua or SQL file was not protected at all.
-# NOTE: A tag is read from the comment's text, so one line holds in every language.
-[policy.allow]
-tags = ["NOTE", "SAFETY", "INVARIANT", "PERF"]
-# NOTE: A comment is at most a paragraph.
-# NOTE: Reasoning that needs more than that is documentation, and documentation is exempt from this rule because it is documentation: a `///`, a `(**`, a module docstring, a page under docs/.
-# NOTE: The rule is not "explain less", it is "explain where a reader will find it".
-# NOTE: This repository holds zero comments above the line.
-max_lines = 8
-# NOTE: Beside the code is the obvious way around a rule about comments above it.
-trailing = false
-
-# NOTE: The tags that are promises rather than remarks, and what each one has.
-# NOTE: Counted from the commit that adds the line, so writing one costs nothing and the clock starts when the repository takes it on.
-[policy.allow.expiry]
-TODO = "30d"
-FIXME = "14d"
-HACK = "14d"
-
-# NOTE: A comment in a documentation sample is the sample.
-# NOTE: These files quote shell sessions and configuration files, and the annotations in them belong to the quoted material rather than to this repository, so the rules about where this project puts its own comments do not reach them.
-# NOTE: The tag rule still does: a sample is still read by somebody.
-# NOTE: The changelog is release-plz's file.
-# NOTE: Its comments and its prose come back on the next release, so the style rules have nothing to offer it: a paragraph rewritten here is a paragraph rewritten again by something else.
 [[overrides]]
-paths = ["CHANGELOG.md"]
+paths = [
+  "rust/ocomment-core/src/**",
+  "rust/ocomment-plugin-sdk/src/lib.rs",
+  "rust/ocomment/src/cli.rs",
+  "rust/ocomment/src/hook.rs",
+  "rust/ocomment/src/output.rs",
+]
+keep_regex = ['^///(?:[^/]|$)']
+
+[[overrides]]
+paths = [
+  "rust/*/src/lib.rs",
+  "rust/*/src/main.rs",
+  "rust/*/tests/*.rs",
+  "rust/*/examples/*.rs",
+  "rust/ocomment/src/runtime/mod.rs",
+]
+keep_regex = ['^//!']
+
+[[overrides]]
+paths = ["ocaml/lib/ocomment_ref.mli"]
+keep_kind = ["doc-block"]
+
+[[overrides]]
+paths = [".github/workflows/*.yml", "action.yml"]
+keep_kind = ["directive"]
+
+[[overrides]]
+paths = ["Dockerfile"]
+keep_regex = ['^# hadolint ignore=DL3018$']
+
+[[overrides]]
+paths = [
+  "CHANGELOG.md",
+  "benchmarks/README.md",
+  "rust/ocomment/src/runtime/NOTICE.md",
+]
 [overrides.style]
 
-[[overrides]]
-paths = ["**/*.md"]
-[overrides.allow]
-tags = ["NOTE", "SAFETY", "INVARIANT", "PERF"]
-max_lines = 8
-
-# NOTE: The other axis.
-# NOTE: A comment is prose, and prose breaks at the end of a sentence rather than at a column: a diff then reviews one sentence at a time, and a line break means something.
-# NOTE: A break after a clause is left where its writer put it.
 [style]
 wrap = "sentence"
