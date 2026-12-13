@@ -183,7 +183,14 @@ fn public_docs_do_not_exempt_private_docs_on_the_same_line() {
 
 fn unexpected_docs(rust: &Path) -> Vec<String> {
     let mut unexpected = Vec::new();
-    for member in ["ocomment", "ocomment-core", "ocomment-plugin-sdk", "xtask"] {
+    let manifest = fs::read_to_string(rust.join("Cargo.toml")).unwrap();
+    let manifest: toml::Value = toml::from_str(&manifest).unwrap();
+    for member in manifest["workspace"]["members"].as_array().unwrap() {
+        let member = member.as_str().unwrap();
+        assert!(
+            rust.join(member).is_dir(),
+            "Expected a member path: {member}"
+        );
         for directory in ["src", "tests", "examples"] {
             let folder = rust.join(member).join(directory);
             if !folder.exists() {
@@ -233,4 +240,21 @@ fn documentation_serves_the_api_the_compiler_or_clap() {
         "Optional documentation:\n{}",
         unexpected.join("\n")
     );
+}
+
+#[test]
+fn every_workspace_member_gets_checked() {
+    let dir = tempfile::tempdir().unwrap();
+    let root = dir.path();
+    fs::write(
+        root.join("Cargo.toml"),
+        "[workspace]\nmembers = ['extra']\n",
+    )
+    .unwrap();
+    let source = root.join("extra/src");
+    fs::create_dir_all(&source).unwrap();
+    fs::write(source.join("main.rs"), "/// optional\nfn main() {}").unwrap();
+    let failures = unexpected_docs(root);
+    assert_eq!(failures.len(), 1);
+    assert!(failures[0].contains("main.rs [1]"));
 }
