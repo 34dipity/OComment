@@ -5307,12 +5307,24 @@ let scan_haskell source language options accumulator =
       else if has i "-}" then
         if depth = 1 then Some (i + 2) else nested (i + 2) (depth - 1)
       else nested (i + 1) depth in
+    let template_quotes = ref false in
+    let read_extensions start finish =
+      let words = Bytes.sub_string code (start + 3) (finish - start - 6)
+        |> String.map (fun c -> if c = ',' || ascii_whitespace c then ' ' else c)
+        |> String.split_on_char ' ' |> List.filter ((<>) "") in
+      match words with
+      | "LANGUAGE" :: names -> List.iter (function
+          | "TemplateHaskell" | "TemplateHaskellQuotes" -> template_quotes := true
+          | "NoTemplateHaskell" | "NoTemplateHaskellQuotes" -> template_quotes := false
+          | _ -> ()) names
+      | _ -> () in
     let quasiquote i =
       let lead = function 'A'..'Z' | 'a'..'z' | '_' | '\128'..'\255' -> true | _ -> false in
       if i >= size || not (lead (at i)) then None
       else
         let bar = skip (fun c -> identifier c || c = '.' || lead c) i in
-        if has bar "|" then Some (bar + 1) else None in
+        if !template_quotes && bar = i + 1 && String.contains "edpt" (at i) then None
+        else if has bar "|" then Some (bar + 1) else None in
     let rec operator i dashes =
       if i >= size then i, dashes
       else match haskell_symbol_width code i with
@@ -5336,6 +5348,7 @@ let scan_haskell source language options accumulator =
         (match if has pos "{-#" then pragma (pos + 3) else nested (pos + 2) 1 with
          | None -> error "unterminated-comment" "unterminated Haskell block comment" pos
          | Some finish ->
+           if header && has pos "{-#" then read_extensions pos finish;
            add (kind true header false pos (pos + 2) finish) pos finish;
            scan header false finish)
       else if ascii_whitespace (at pos) then scan header false (pos + 1)

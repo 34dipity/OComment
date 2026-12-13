@@ -26,6 +26,7 @@ impl Scanner<'_> {
         let bytes = projection.as_ref().map_or(source, |p| p.bytes.as_slice());
         let mut pos = byte_order_mark_width(source);
         let mut header = true;
+        let mut quotes = false;
         let mut continuation = None;
         if starts(bytes, pos, b"#!") {
             let end = line_end(bytes, pos);
@@ -54,6 +55,9 @@ impl Scanner<'_> {
                     break;
                 }
                 let raw = &bytes[pos..end];
+                if header && pragma {
+                    quotes = template_quotes(raw, quotes);
+                }
                 let kind = if pragma || (header && directive(raw).is_some()) {
                     CommentKind::LoadBearing
                 } else if haddock(&raw[2..]) {
@@ -112,6 +116,7 @@ impl Scanner<'_> {
                 pos = character_end(bytes, pos).unwrap_or(pos + 1);
             } else if bytes[pos] == b'['
                 && let Some(body) = quasiquote_body(bytes, pos)
+                && !(quotes && matches!(&bytes[pos + 1..body - 1], b"e" | b"d" | b"p" | b"t"))
             {
                 let Some(length) = find_subslice(&bytes[body..], b"|]") else {
                     self.error(
@@ -182,6 +187,22 @@ pub(super) fn directive(raw: &[u8]) -> Option<&'static str> {
     args.first()
         .is_some_and(u8::is_ascii_whitespace)
         .then_some("stack")
+}
+
+fn template_quotes(raw: &[u8], mut enabled: bool) -> bool {
+    let mut words = raw[3..raw.len() - 3]
+        .split(|b| b.is_ascii_whitespace() || *b == b',')
+        .filter(|word| !word.is_empty());
+    if words.next() == Some(b"LANGUAGE") {
+        for word in words {
+            match word {
+                b"TemplateHaskell" | b"TemplateHaskellQuotes" => enabled = true,
+                b"NoTemplateHaskell" | b"NoTemplateHaskellQuotes" => enabled = false,
+                _ => {}
+            }
+        }
+    }
+    enabled
 }
 
 fn pragma_end(bytes: &[u8], start: usize) -> (usize, bool) {

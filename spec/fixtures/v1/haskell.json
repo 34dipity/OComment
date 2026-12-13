@@ -615,6 +615,90 @@
         ],
         "output_utf8": "Text\n\\begin{code}\nx = 1 -- keep\n"
       }
+    },
+    {
+      "id": "haskell-template-expression",
+      "language": "haskell",
+      "operation": "transform",
+      "source_utf8": "{-# LANGUAGE TemplateHaskell #-}\nmodule Exp where\nimport Language.Haskell.TH\npayload :: Q Exp\npayload = [e| \"|]\" ++ \"-- text\" |] -- discard\n",
+      "note": "The expression contains a string with a closing bracket and another with dashes.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 32,
+            "kind": "load-bearing",
+            "action": "keep"
+          },
+          {
+            "start": 129,
+            "end": 139,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "{-# LANGUAGE TemplateHaskell #-}\nmodule Exp where\nimport Language.Haskell.TH\npayload :: Q Exp\npayload = [e| \"|]\" ++ \"-- text\" |] \n"
+      }
+    },
+    {
+      "id": "haskell-template-forms",
+      "language": "haskell",
+      "operation": "transform",
+      "source_utf8": "{-# LANGUAGE QuasiQuotes, TemplateHaskellQuotes #-}\npat = [p| (\"|]\", \"-- pattern\") |] -- drop\ndecls = [d| example = \"|]\" ++ \"{- literal -}\" |]\nty = [t| Maybe {- drop -} String |]\nraw = [QQ.e|-- kept|] -- drop\n",
+      "note": "Template brackets contain Haskell tokens while a qualified quoter consumes raw text.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 51,
+            "kind": "load-bearing",
+            "action": "keep"
+          },
+          {
+            "start": 86,
+            "end": 93,
+            "kind": "line",
+            "action": "remove"
+          },
+          {
+            "start": 158,
+            "end": 168,
+            "kind": "block",
+            "action": "remove"
+          },
+          {
+            "start": 201,
+            "end": 208,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "{-# LANGUAGE QuasiQuotes, TemplateHaskellQuotes #-}\npat = [p| (\"|]\", \"-- pattern\") |] \ndecls = [d| example = \"|]\" ++ \"{- literal -}\" |]\nty = [t| Maybe            String |]\nraw = [QQ.e|-- kept|] \n"
+      }
+    },
+    {
+      "id": "haskell-raw-e",
+      "language": "haskell",
+      "operation": "transform",
+      "source_utf8": "{-# LANGUAGE QuasiQuotes #-}\nvalue = [e|-- text|]\n",
+      "note": "A raw quoter can use the name e when Template Haskell quotes are off.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 28,
+            "kind": "load-bearing",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "{-# LANGUAGE QuasiQuotes #-}\nvalue = [e|-- text|]\n"
+      }
     }
   ]
 }

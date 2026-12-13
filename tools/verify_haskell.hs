@@ -9,7 +9,7 @@ import GHC.Data.FastString (fsLit)
 import GHC.Data.StringBuffer (hGetStringBuffer)
 import GHC.Driver.Config.Parser (initParserOpts)
 import GHC.Driver.Session (xopt_set)
-import GHC.LanguageExtensions.Type (Extension (LambdaCase, MultilineStrings, QuasiQuotes))
+import GHC.LanguageExtensions.Type (Extension (LambdaCase, MultilineStrings, QuasiQuotes, TemplateHaskellQuotes))
 import GHC.Parser.Lexer (P, ParseResult (PFailed, POk), ParserOpts, Token (ITeof, ITqQuasiQuote, ITquasiQuote), initParserState, lexer, unP)
 import GHC.Types.SrcLoc (GenLocated (L), mkRealSrcLoc, psRealSpan)
 import System.Directory (createDirectory, makeAbsolute, removeDirectoryRecursive, withCurrentDirectory)
@@ -87,6 +87,19 @@ samples =
       , "{- kept -}|] -- remove"
       , "simple = [raw|-- unqualified|]"
       ], ["-- text", "{- literal -}", "-- literal", "{- kept -}", "-- unqualified"])
+  , ("Brackets.hs", unlines
+      [ "{-# LANGUAGE QuasiQuotes, TemplateHaskellQuotes #-}"
+      , "module Brackets where"
+      , "import Language.Haskell.TH"
+      , "expr :: Q Exp"
+      , "expr = [e| \"|]\" ++ \"-- text\" |] -- remove"
+      , "decls :: Q [Dec]"
+      , "decls = [d| example = \"|]\" ++ \"{- literal -}\" |] -- remove"
+      , "pat :: Q Pat"
+      , "pat = [p| (\"|]\", \"-- pattern\") |] -- remove"
+      , "ty :: Q Type"
+      , "ty = [t| Maybe {- remove -} String |]"
+      ], ["-- text", "{- literal -}", "-- pattern"])
   , ("Bindings.hs", unlines
       [ "module Bindings where"
       , "f n = case n of {- x -} 0 -> 1"
@@ -128,7 +141,7 @@ check opts binary (name, source, protected) = do
   forM_ ["lines", "columns", "compact"] $ \mode -> do
     result <- readProcess binary ["strip", "--config", "check.toml", "--policy", "conservative", "--language", "haskell", "--dialect", dialect, "--layout", mode] source
     let label = name ++ " (" ++ mode ++ ")"
-    when ("-- remove" `isInfixOf` result || any (\part -> not (part `isInfixOf` result)) protected)
+    when ("-- remove" `isInfixOf` result || "{- remove -}" `isInfixOf` result || any (\part -> not (part `isInfixOf` result)) protected)
          (fail (label ++ " changed protected text or left an ordinary comment"))
     writeFile name result
     after <- lexFile opts name
@@ -157,7 +170,7 @@ main = do
   [lib] <- lines <$> readProcess "ghc" ["--print-libdir"] ""
   runGhc (Just lib) $ do
     flags <- getSessionDynFlags
-    let opts = initParserOpts (foldl xopt_set flags [LambdaCase, MultilineStrings, QuasiQuotes])
+    let opts = initParserOpts (foldl xopt_set flags [LambdaCase, MultilineStrings, QuasiQuotes, TemplateHaskellQuotes])
     let scratch = "ghc-layout-check"
     liftIO $ bracket_ (createDirectory scratch) (removeDirectoryRecursive scratch) $
       withCurrentDirectory scratch $ do
