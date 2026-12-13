@@ -241,7 +241,8 @@
         "idris",
         "isabelle",
         "sml",
-        "fstar"
+        "fstar",
+        "whyml"
       ]
     },
     "kind": {

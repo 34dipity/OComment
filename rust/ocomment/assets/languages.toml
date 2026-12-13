@@ -340,3 +340,9 @@ name = "fstar"
 editor_ids = ["fstar"]
 extensions = ["fst", "fsti"]
 dialects = ["standard"]
+
+[[languages]]
+name = "whyml"
+editor_ids = ["whyml", "why3"]
+extensions = ["why", "mlw"]
+dialects = ["standard"]

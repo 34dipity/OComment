@@ -36,7 +36,7 @@ let block_kind source lang first last =
   | Isabelle when raw = "(*<*)" || raw = "(*>*)" -> LoadBearing
   | Rocq when List.mem raw
       ["(* begin hide *)"; "(* end hide *)"; "(* begin show *)"; "(* end show *)"] -> LoadBearing
-  | Rocq | Fstar when starts_raw "(**" && not (starts_raw "(***") -> DocBlock
+  | Rocq | Fstar | Whyml when starts_raw "(**" && not (starts_raw "(***") -> DocBlock
   | _ -> Block
 
 let agda_name_end source first =
@@ -111,10 +111,11 @@ let scan source lang emit =
   let region = match lang with
     | Lean -> Some ("/-", "-/", true)
     | Agda | Idris -> Some ("{-", "-}", true)
-    | Rocq | Isabelle | Sml | Fstar -> Some ("(*", "*)", true)
+    | Rocq | Isabelle | Sml | Fstar | Whyml -> Some ("(*", "*)", true)
     | _ -> None in
   let token i =
     match lang, at i with
+    | Whyml, _ when has i "(*)" -> i + 3
     | Fstar, _ when has i "#lang-" -> size
     | Fstar, _ when has i "```" -> through source i (i + 3) "```"
     | Lean, 'r' -> Option.value (lean_raw source i) ~default:(i + 1)
@@ -127,7 +128,7 @@ let scan source lang emit =
     | Sml, _ when has i "`" -> through source i (i + String.length "`") "`"
     | Isabelle, _ when has i "{*" -> through source i (i + 2) "*}"
     | Isabelle, _ when has i "‹" || has i "\\<open>" -> cartouche source i
-    | Isabelle, ('"' | '`') | (Agda | Sml | Fstar), '"' -> escaped_quote source i
+    | Isabelle, ('"' | '`') | (Agda | Sml | Fstar | Whyml), '"' -> escaped_quote source i
     | (Lean | Agda | Idris | Fstar), '\'' -> Option.value (character source i) ~default:(i + 1)
     | Rocq, '"' -> repeated_quote source i
     | _ when begins_line i ->

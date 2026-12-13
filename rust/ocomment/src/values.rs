@@ -23,6 +23,7 @@ fn possible_value(
         "lean" => &["lean-4"],
         "idris" => &["idris-2"],
         "sml" => &["standard-ml"],
+        "whyml" => &["why-ml"],
         _ => &[],
     };
     let spellings = aliases.iter().chain(extra);
@@ -158,6 +159,7 @@ value_enum_wrapper!(LanguageArg, Language, |value| match value {
     Language::Isabelle => "Isabelle theories with nested cartouches",
     Language::Sml => "Standard ML and HOL4 sources",
     Language::Fstar => "F* modules and interfaces",
+    Language::Whyml => "Why3 theories and WhyML programs",
     Language::Unknown => "An undetected language",
 });
 
@@ -249,6 +251,7 @@ mod tests {
             "lean-4",
             "idris-2",
             "standard-ml",
+            "why-ml",
             "liquid-haskell",
         ] {
             let expected = spelling.parse::<Language>().unwrap();

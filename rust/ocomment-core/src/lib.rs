@@ -141,6 +141,7 @@ macro_rules! proof_languages {
             | $crate::Language::Isabelle
             | $crate::Language::Sml
             | $crate::Language::Fstar
+            | $crate::Language::Whyml
     };
 }
 

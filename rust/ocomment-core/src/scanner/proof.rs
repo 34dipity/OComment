@@ -87,7 +87,7 @@ fn delimiters(lang: Language) -> Option<(&'static [u8], &'static [u8], bool)> {
         Some((b"/-", b"-/", true))
     } else if matches!(lang, Agda | Idris) {
         Some((b"{-", b"-}", true))
-    } else if matches!(lang, Rocq | Isabelle | Sml | Fstar) {
+    } else if matches!(lang, Rocq | Isabelle | Sml | Fstar | Whyml) {
         Some((b"(*", b"*)", true))
     } else {
         None
@@ -190,7 +190,9 @@ fn block_kind(lang: Language, raw: &[u8], after: &[u8]) -> CommentKind {
         CommentKind::LoadBearing
     } else if (lang == Lean && (raw.starts_with(b"/--") || raw.starts_with(b"/-!")))
         || (lang == Agda && raw.starts_with(b"{- |"))
-        || (matches!(lang, Rocq | Fstar) && raw.starts_with(b"(**") && !raw.starts_with(b"(***"))
+        || (matches!(lang, Rocq | Fstar | Whyml)
+            && raw.starts_with(b"(**")
+            && !raw.starts_with(b"(***"))
     {
         CommentKind::DocBlock
     } else {
@@ -202,6 +204,7 @@ fn opaque(bytes: &[u8], i: usize, lang: Language) -> Option<End> {
     use Language::*;
     let s = &bytes[i..];
     match (lang, s[0]) {
+        (Whyml, _) if s.starts_with(b"(*)") => Some(Ok(i + 3)),
         (Fstar, _) if s.starts_with(b"#lang-") => Some(Ok(bytes.len())),
         (Fstar, _) if s.starts_with(b"```") => Some(super::regions::raw(bytes, i, i + 3, b"```")),
         (Lean, b'r') => hash_string(bytes, i, 1, b'"'),
@@ -212,7 +215,9 @@ fn opaque(bytes: &[u8], i: usize, lang: Language) -> Option<End> {
         (Isabelle, _) if s.starts_with("‹".as_bytes()) || s.starts_with(b"\\<open>") => {
             Some(cartouche(bytes, i))
         }
-        (Isabelle, b'"' | b'`') | (Agda | Sml | Fstar, b'"') => Some(escaped_quote(bytes, i)),
+        (Isabelle, b'"' | b'`') | (Agda | Sml | Fstar | Whyml, b'"') => {
+            Some(escaped_quote(bytes, i))
+        }
         (Lean | Agda | Idris | Fstar, b'\'') => super::haskell::character_end(bytes, i).map(Ok),
         (Sml, _) => [("``", "``"), ("`", "`"), ("‘", "’"), ("“", "”")]
             .into_iter()

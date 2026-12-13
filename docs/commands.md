@@ -153,6 +153,7 @@ Policy:
           - isabelle:   Isabelle theories with nested cartouches
           - sml:        Standard ML and HOL4 sources
           - fstar:      F* modules and interfaces
+          - whyml:      Why3 theories and WhyML programs
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -432,6 +433,7 @@ Policy:
           - isabelle:   Isabelle theories with nested cartouches
           - sml:        Standard ML and HOL4 sources
           - fstar:      F* modules and interfaces
+          - whyml:      Why3 theories and WhyML programs
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -698,6 +700,7 @@ Policy:
           - isabelle:   Isabelle theories with nested cartouches
           - sml:        Standard ML and HOL4 sources
           - fstar:      F* modules and interfaces
+          - whyml:      Why3 theories and WhyML programs
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -951,6 +954,7 @@ Policy:
           - isabelle:   Isabelle theories with nested cartouches
           - sml:        Standard ML and HOL4 sources
           - fstar:      F* modules and interfaces
+          - whyml:      Why3 theories and WhyML programs
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -1204,6 +1208,7 @@ Policy:
           - isabelle:   Isabelle theories with nested cartouches
           - sml:        Standard ML and HOL4 sources
           - fstar:      F* modules and interfaces
+          - whyml:      Why3 theories and WhyML programs
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -1444,6 +1449,7 @@ Policy:
           - isabelle:   Isabelle theories with nested cartouches
           - sml:        Standard ML and HOL4 sources
           - fstar:      F* modules and interfaces
+          - whyml:      Why3 theories and WhyML programs
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -1684,6 +1690,7 @@ Policy:
           - isabelle:   Isabelle theories with nested cartouches
           - sml:        Standard ML and HOL4 sources
           - fstar:      F* modules and interfaces
+          - whyml:      Why3 theories and WhyML programs
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -1947,6 +1954,7 @@ Policy:
           - isabelle:   Isabelle theories with nested cartouches
           - sml:        Standard ML and HOL4 sources
           - fstar:      F* modules and interfaces
+          - whyml:      Why3 theories and WhyML programs
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -2194,6 +2202,7 @@ Policy:
           - isabelle:   Isabelle theories with nested cartouches
           - sml:        Standard ML and HOL4 sources
           - fstar:      F* modules and interfaces
+          - whyml:      Why3 theories and WhyML programs
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -2434,6 +2443,7 @@ Policy:
           - isabelle:   Isabelle theories with nested cartouches
           - sml:        Standard ML and HOL4 sources
           - fstar:      F* modules and interfaces
+          - whyml:      Why3 theories and WhyML programs
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -2674,6 +2684,7 @@ Policy:
           - isabelle:   Isabelle theories with nested cartouches
           - sml:        Standard ML and HOL4 sources
           - fstar:      F* modules and interfaces
+          - whyml:      Why3 theories and WhyML programs
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -2923,6 +2934,7 @@ Policy:
           - isabelle:   Isabelle theories with nested cartouches
           - sml:        Standard ML and HOL4 sources
           - fstar:      F* modules and interfaces
+          - whyml:      Why3 theories and WhyML programs
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -3176,6 +3188,7 @@ Policy:
           - isabelle:   Isabelle theories with nested cartouches
           - sml:        Standard ML and HOL4 sources
           - fstar:      F* modules and interfaces
+          - whyml:      Why3 theories and WhyML programs
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -3420,6 +3433,7 @@ Policy:
           - isabelle:   Isabelle theories with nested cartouches
           - sml:        Standard ML and HOL4 sources
           - fstar:      F* modules and interfaces
+          - whyml:      Why3 theories and WhyML programs
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -3660,6 +3674,7 @@ Policy:
           - isabelle:   Isabelle theories with nested cartouches
           - sml:        Standard ML and HOL4 sources
           - fstar:      F* modules and interfaces
+          - whyml:      Why3 theories and WhyML programs
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -3904,6 +3919,7 @@ Policy:
           - isabelle:   Isabelle theories with nested cartouches
           - sml:        Standard ML and HOL4 sources
           - fstar:      F* modules and interfaces
+          - whyml:      Why3 theories and WhyML programs
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -4148,6 +4164,7 @@ Policy:
           - isabelle:   Isabelle theories with nested cartouches
           - sml:        Standard ML and HOL4 sources
           - fstar:      F* modules and interfaces
+          - whyml:      Why3 theories and WhyML programs
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -4392,6 +4409,7 @@ Policy:
           - isabelle:   Isabelle theories with nested cartouches
           - sml:        Standard ML and HOL4 sources
           - fstar:      F* modules and interfaces
+          - whyml:      Why3 theories and WhyML programs
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -4638,6 +4656,7 @@ Policy:
           - isabelle:   Isabelle theories with nested cartouches
           - sml:        Standard ML and HOL4 sources
           - fstar:      F* modules and interfaces
+          - whyml:      Why3 theories and WhyML programs
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -4891,6 +4910,7 @@ Policy:
           - isabelle:   Isabelle theories with nested cartouches
           - sml:        Standard ML and HOL4 sources
           - fstar:      F* modules and interfaces
+          - whyml:      Why3 theories and WhyML programs
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -5144,6 +5164,7 @@ Policy:
           - isabelle:   Isabelle theories with nested cartouches
           - sml:        Standard ML and HOL4 sources
           - fstar:      F* modules and interfaces
+          - whyml:      Why3 theories and WhyML programs
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -5400,6 +5421,7 @@ Policy:
           - isabelle:   Isabelle theories with nested cartouches
           - sml:        Standard ML and HOL4 sources
           - fstar:      F* modules and interfaces
+          - whyml:      Why3 theories and WhyML programs
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -5647,6 +5669,7 @@ Policy:
           - isabelle:   Isabelle theories with nested cartouches
           - sml:        Standard ML and HOL4 sources
           - fstar:      F* modules and interfaces
+          - whyml:      Why3 theories and WhyML programs
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -5887,6 +5910,7 @@ Policy:
           - isabelle:   Isabelle theories with nested cartouches
           - sml:        Standard ML and HOL4 sources
           - fstar:      F* modules and interfaces
+          - whyml:      Why3 theories and WhyML programs
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -6127,6 +6151,7 @@ Policy:
           - isabelle:   Isabelle theories with nested cartouches
           - sml:        Standard ML and HOL4 sources
           - fstar:      F* modules and interfaces
+          - whyml:      Why3 theories and WhyML programs
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -6367,6 +6392,7 @@ Policy:
           - isabelle:   Isabelle theories with nested cartouches
           - sml:        Standard ML and HOL4 sources
           - fstar:      F* modules and interfaces
+          - whyml:      Why3 theories and WhyML programs
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan

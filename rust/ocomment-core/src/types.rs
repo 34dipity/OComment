@@ -126,6 +126,8 @@ pub enum Language {
     Sml,
     /// F* modules and interfaces.
     Fstar,
+    /// Why3 theories and WhyML programs.
+    Whyml,
     /// No built-in scanner, and the default.
     ///
     /// Scanning it yields no comments and one `unknown-language` error diagnostic.
@@ -215,12 +217,13 @@ impl Language {
             | Self::Isabelle
             | Self::Sml
             | Self::Fstar
+            | Self::Whyml
             | Self::Unknown => &[Dialect::Standard],
         }
     }
 
     /// Every CLI-visible language; `Unknown` is deliberately excluded.
-    pub const ALL: [Self; 38] = [
+    pub const ALL: [Self; 39] = [
         Self::Rust,
         Self::Ocaml,
         Self::C,
@@ -259,6 +262,7 @@ impl Language {
         Self::Isabelle,
         Self::Sml,
         Self::Fstar,
+        Self::Whyml,
     ];
 
     /// The canonical name, identical to the serde representation.
@@ -302,6 +306,7 @@ impl Language {
             Self::Isabelle => "isabelle",
             Self::Sml => "sml",
             Self::Fstar => "fstar",
+            Self::Whyml => "whyml",
             Self::Unknown => "unknown",
         }
     }
@@ -335,6 +340,7 @@ impl Language {
             Self::Isabelle => &["isar"],
             Self::Sml => &["standardml", "hol4"],
             Self::Fstar => &["f*"],
+            Self::Whyml => &["why3"],
             Self::Cpp => &["c++", "cxx"],
             Self::Go => &["golang"],
             Self::JavaScript => &["js", "jsx", "ecmascript"],

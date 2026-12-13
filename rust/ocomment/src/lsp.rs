@@ -1336,6 +1336,7 @@ fn language_from_lsp(id: &str, uri: &Url, source: &[u8]) -> (Language, Dialect) 
         "coq" => (Language::Rocq, Dialect::Standard),
         "isabelle-theory" => (Language::Isabelle, Dialect::Standard),
         "isabelle-ml" => (Language::Sml, Dialect::Standard),
+        "why3" => (Language::Whyml, Dialect::Standard),
         id => id
             .parse()
             .map(|language| (language, Dialect::Standard))
