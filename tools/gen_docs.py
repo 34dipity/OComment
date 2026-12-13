@@ -26,6 +26,7 @@ DEFAULT_BINARIES = (
 )
 
 PROTECTED_SAMPLES: dict[str, tuple[str, str | None, bytes]] = {
+    "nix-shell": ("nix", None, b"let x = 1;\n#! nix-shell -i bash -p git\n"),
     "tfsec:ignore": ("hcl", None, b"# tfsec:ignore:example\n"),
     "terrascan:skip": ("hcl", None, b"# terrascan:skip=example\n"),
     "tflint-ignore": ("hcl", None, b"# tflint-ignore: terraform_unused_declarations\n"),

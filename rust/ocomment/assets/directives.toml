@@ -30,6 +30,7 @@ protected = [
 ]
 
 load_bearing = [
+  "nix-shell",
   "Rego metadata",
   "keep",
   "gazelle:",
@@ -91,7 +92,7 @@ zig = []
 php = []
 perl = []
 haskell = ["{-@", "{-#", "GHC line marker", "cabal:", "project:", "stack"]
-nix = []
+nix = ["nix-shell"]
 hcl = []
 rego = ["Rego metadata"]
 protobuf = []

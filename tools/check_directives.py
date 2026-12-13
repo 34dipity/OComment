@@ -48,6 +48,14 @@ class Sample:
 
 
 SAMPLES: dict[str, Sample] = {
+    "nix-shell": Sample(
+        "nix",
+        None,
+        f"let x = 1;\n{SLOT}\n# control\n",
+        "#! nix-shell -i bash -p git",
+        "# note about nix-shell",
+        KEPT_AS_LOAD_BEARING,
+    ),
     "tfsec:ignore": Sample(
         "hcl",
         None,

@@ -820,6 +820,51 @@
         ],
         "diagnostics": []
       }
+    },
+    {
+      "id": "nix-shell-instructions",
+      "language": "nix",
+      "operation": "scan",
+      "note": "Additional interpreter arguments affect execution.",
+      "options": {
+        "policy": "all",
+        "layout": "lines"
+      },
+      "source_utf8": "let a = 1;\n#! nix-shell -i bash -p git\nin a\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 11,
+            "end": 38,
+            "kind": "load-bearing",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "nix-not-shell",
+      "language": "nix",
+      "operation": "scan",
+      "note": "A longer name is not an interpreter argument.",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "let a = 1;\n#! nix-shell-info\nin a\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 11,
+            "end": 28,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
     }
   ]
 }
