@@ -180,6 +180,7 @@ Policy:
           - literate-idris:   Idris code in visible and hidden Bird tracks
           - literate-agda:    Agda code in TeX environments
           - agda-markdown:    Agda code in Markdown fences
+          - idris-markdown:   Idris code in Markdown or Djot
 
       --keep-kind <KIND>
           Comma-separated comment kinds to protect on top of the policy
@@ -448,6 +449,7 @@ Policy:
           - literate-idris:   Idris code in visible and hidden Bird tracks
           - literate-agda:    Agda code in TeX environments
           - agda-markdown:    Agda code in Markdown fences
+          - idris-markdown:   Idris code in Markdown or Djot
 
       --keep-kind <KIND>
           Comma-separated comment kinds to protect on top of the policy
@@ -703,6 +705,7 @@ Policy:
           - literate-idris:   Idris code in visible and hidden Bird tracks
           - literate-agda:    Agda code in TeX environments
           - agda-markdown:    Agda code in Markdown fences
+          - idris-markdown:   Idris code in Markdown or Djot
 
       --keep-kind <KIND>
           Comma-separated comment kinds to protect on top of the policy
@@ -945,6 +948,7 @@ Policy:
           - literate-idris:   Idris code in visible and hidden Bird tracks
           - literate-agda:    Agda code in TeX environments
           - agda-markdown:    Agda code in Markdown fences
+          - idris-markdown:   Idris code in Markdown or Djot
 
       --keep-kind <KIND>
           Comma-separated comment kinds to protect on top of the policy
@@ -1187,6 +1191,7 @@ Policy:
           - literate-idris:   Idris code in visible and hidden Bird tracks
           - literate-agda:    Agda code in TeX environments
           - agda-markdown:    Agda code in Markdown fences
+          - idris-markdown:   Idris code in Markdown or Djot
 
       --keep-kind <KIND>
           Comma-separated comment kinds to protect on top of the policy
@@ -1416,6 +1421,7 @@ Policy:
           - literate-idris:   Idris code in visible and hidden Bird tracks
           - literate-agda:    Agda code in TeX environments
           - agda-markdown:    Agda code in Markdown fences
+          - idris-markdown:   Idris code in Markdown or Djot
 
       --keep-kind <KIND>
           Comma-separated comment kinds to protect on top of the policy
@@ -1645,6 +1651,7 @@ Policy:
           - literate-idris:   Idris code in visible and hidden Bird tracks
           - literate-agda:    Agda code in TeX environments
           - agda-markdown:    Agda code in Markdown fences
+          - idris-markdown:   Idris code in Markdown or Djot
 
       --keep-kind <KIND>
           Comma-separated comment kinds to protect on top of the policy
@@ -1897,6 +1904,7 @@ Policy:
           - literate-idris:   Idris code in visible and hidden Bird tracks
           - literate-agda:    Agda code in TeX environments
           - agda-markdown:    Agda code in Markdown fences
+          - idris-markdown:   Idris code in Markdown or Djot
 
       --keep-kind <KIND>
           Comma-separated comment kinds to protect on top of the policy
@@ -2133,6 +2141,7 @@ Policy:
           - literate-idris:   Idris code in visible and hidden Bird tracks
           - literate-agda:    Agda code in TeX environments
           - agda-markdown:    Agda code in Markdown fences
+          - idris-markdown:   Idris code in Markdown or Djot
 
       --keep-kind <KIND>
           Comma-separated comment kinds to protect on top of the policy
@@ -2362,6 +2371,7 @@ Policy:
           - literate-idris:   Idris code in visible and hidden Bird tracks
           - literate-agda:    Agda code in TeX environments
           - agda-markdown:    Agda code in Markdown fences
+          - idris-markdown:   Idris code in Markdown or Djot
 
       --keep-kind <KIND>
           Comma-separated comment kinds to protect on top of the policy
@@ -2591,6 +2601,7 @@ Policy:
           - literate-idris:   Idris code in visible and hidden Bird tracks
           - literate-agda:    Agda code in TeX environments
           - agda-markdown:    Agda code in Markdown fences
+          - idris-markdown:   Idris code in Markdown or Djot
 
       --keep-kind <KIND>
           Comma-separated comment kinds to protect on top of the policy
@@ -2829,6 +2840,7 @@ Policy:
           - literate-idris:   Idris code in visible and hidden Bird tracks
           - literate-agda:    Agda code in TeX environments
           - agda-markdown:    Agda code in Markdown fences
+          - idris-markdown:   Idris code in Markdown or Djot
 
       --keep-kind <KIND>
           Comma-separated comment kinds to protect on top of the policy
@@ -3071,6 +3083,7 @@ Policy:
           - literate-idris:   Idris code in visible and hidden Bird tracks
           - literate-agda:    Agda code in TeX environments
           - agda-markdown:    Agda code in Markdown fences
+          - idris-markdown:   Idris code in Markdown or Djot
 
       --keep-kind <KIND>
           Comma-separated comment kinds to protect on top of the policy
@@ -3304,6 +3317,7 @@ Policy:
           - literate-idris:   Idris code in visible and hidden Bird tracks
           - literate-agda:    Agda code in TeX environments
           - agda-markdown:    Agda code in Markdown fences
+          - idris-markdown:   Idris code in Markdown or Djot
 
       --keep-kind <KIND>
           Comma-separated comment kinds to protect on top of the policy
@@ -3533,6 +3547,7 @@ Policy:
           - literate-idris:   Idris code in visible and hidden Bird tracks
           - literate-agda:    Agda code in TeX environments
           - agda-markdown:    Agda code in Markdown fences
+          - idris-markdown:   Idris code in Markdown or Djot
 
       --keep-kind <KIND>
           Comma-separated comment kinds to protect on top of the policy
@@ -3766,6 +3781,7 @@ Policy:
           - literate-idris:   Idris code in visible and hidden Bird tracks
           - literate-agda:    Agda code in TeX environments
           - agda-markdown:    Agda code in Markdown fences
+          - idris-markdown:   Idris code in Markdown or Djot
 
       --keep-kind <KIND>
           Comma-separated comment kinds to protect on top of the policy
@@ -3999,6 +4015,7 @@ Policy:
           - literate-idris:   Idris code in visible and hidden Bird tracks
           - literate-agda:    Agda code in TeX environments
           - agda-markdown:    Agda code in Markdown fences
+          - idris-markdown:   Idris code in Markdown or Djot
 
       --keep-kind <KIND>
           Comma-separated comment kinds to protect on top of the policy
@@ -4232,6 +4249,7 @@ Policy:
           - literate-idris:   Idris code in visible and hidden Bird tracks
           - literate-agda:    Agda code in TeX environments
           - agda-markdown:    Agda code in Markdown fences
+          - idris-markdown:   Idris code in Markdown or Djot
 
       --keep-kind <KIND>
           Comma-separated comment kinds to protect on top of the policy
@@ -4467,6 +4485,7 @@ Policy:
           - literate-idris:   Idris code in visible and hidden Bird tracks
           - literate-agda:    Agda code in TeX environments
           - agda-markdown:    Agda code in Markdown fences
+          - idris-markdown:   Idris code in Markdown or Djot
 
       --keep-kind <KIND>
           Comma-separated comment kinds to protect on top of the policy
@@ -4709,6 +4728,7 @@ Policy:
           - literate-idris:   Idris code in visible and hidden Bird tracks
           - literate-agda:    Agda code in TeX environments
           - agda-markdown:    Agda code in Markdown fences
+          - idris-markdown:   Idris code in Markdown or Djot
 
       --keep-kind <KIND>
           Comma-separated comment kinds to protect on top of the policy
@@ -4951,6 +4971,7 @@ Policy:
           - literate-idris:   Idris code in visible and hidden Bird tracks
           - literate-agda:    Agda code in TeX environments
           - agda-markdown:    Agda code in Markdown fences
+          - idris-markdown:   Idris code in Markdown or Djot
 
       --keep-kind <KIND>
           Comma-separated comment kinds to protect on top of the policy
@@ -5196,6 +5217,7 @@ Policy:
           - literate-idris:   Idris code in visible and hidden Bird tracks
           - literate-agda:    Agda code in TeX environments
           - agda-markdown:    Agda code in Markdown fences
+          - idris-markdown:   Idris code in Markdown or Djot
 
       --keep-kind <KIND>
           Comma-separated comment kinds to protect on top of the policy
@@ -5432,6 +5454,7 @@ Policy:
           - literate-idris:   Idris code in visible and hidden Bird tracks
           - literate-agda:    Agda code in TeX environments
           - agda-markdown:    Agda code in Markdown fences
+          - idris-markdown:   Idris code in Markdown or Djot
 
       --keep-kind <KIND>
           Comma-separated comment kinds to protect on top of the policy
@@ -5661,6 +5684,7 @@ Policy:
           - literate-idris:   Idris code in visible and hidden Bird tracks
           - literate-agda:    Agda code in TeX environments
           - agda-markdown:    Agda code in Markdown fences
+          - idris-markdown:   Idris code in Markdown or Djot
 
       --keep-kind <KIND>
           Comma-separated comment kinds to protect on top of the policy
@@ -5890,6 +5914,7 @@ Policy:
           - literate-idris:   Idris code in visible and hidden Bird tracks
           - literate-agda:    Agda code in TeX environments
           - agda-markdown:    Agda code in Markdown fences
+          - idris-markdown:   Idris code in Markdown or Djot
 
       --keep-kind <KIND>
           Comma-separated comment kinds to protect on top of the policy
@@ -6119,6 +6144,7 @@ Policy:
           - literate-idris:   Idris code in visible and hidden Bird tracks
           - literate-agda:    Agda code in TeX environments
           - agda-markdown:    Agda code in Markdown fences
+          - idris-markdown:   Idris code in Markdown or Djot
 
       --keep-kind <KIND>
           Comma-separated comment kinds to protect on top of the policy

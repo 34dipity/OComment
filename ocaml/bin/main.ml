@@ -78,6 +78,7 @@ let dialect_of_string = function
   | "literate-idris" -> LiterateIdris
   | "literate-agda" -> LiterateAgda
   | "agda-markdown" -> AgdaMarkdown
+  | "idris-markdown" -> IdrisMarkdown
   | value -> failwith ("unknown dialect `" ^ value ^ "`")
 
 let strings name json =

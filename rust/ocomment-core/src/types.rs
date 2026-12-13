@@ -147,7 +147,11 @@ impl Language {
             ],
             Self::Css => &[Dialect::Standard, Dialect::Scss, Dialect::Sass],
             Self::Haskell => &[Dialect::Standard, Dialect::LiterateHaskell],
-            Self::Idris => &[Dialect::Standard, Dialect::LiterateIdris],
+            Self::Idris => &[
+                Dialect::Standard,
+                Dialect::LiterateIdris,
+                Dialect::IdrisMarkdown,
+            ],
             Self::Agda => &[
                 Dialect::Standard,
                 Dialect::LiterateAgda,
@@ -419,11 +423,13 @@ pub enum Dialect {
     LiterateAgda,
     /// Agda code in Markdown fences.
     AgdaMarkdown,
+    /// Idris code in Markdown or Djot.
+    IdrisMarkdown,
 }
 
 impl Dialect {
     /// Every CLI-visible dialect.
-    pub const ALL: [Self; 22] = [
+    pub const ALL: [Self; 23] = [
         Self::Standard,
         Self::Jsx,
         Self::Tsx,
@@ -446,6 +452,7 @@ impl Dialect {
         Self::LiterateIdris,
         Self::LiterateAgda,
         Self::AgdaMarkdown,
+        Self::IdrisMarkdown,
     ];
 
     /// The canonical name, identical to the serde representation.
@@ -473,6 +480,7 @@ impl Dialect {
             Self::LiterateIdris => "literate-idris",
             Self::LiterateAgda => "literate-agda",
             Self::AgdaMarkdown => "agda-markdown",
+            Self::IdrisMarkdown => "idris-markdown",
         }
     }
 
@@ -492,7 +500,8 @@ impl Dialect {
             | Self::LiterateHaskell
             | Self::LiterateIdris
             | Self::LiterateAgda
-            | Self::AgdaMarkdown => &[],
+            | Self::AgdaMarkdown
+            | Self::IdrisMarkdown => &[],
             Self::ObjectiveC => &["objc"],
             Self::ObjectiveCpp => &["objective-c++", "objcpp"],
             Self::GnuC => &["gnuc"],

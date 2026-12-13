@@ -1149,6 +1149,78 @@
         "diagnostics": [],
         "output_utf8": "Title -- keep\n```\nx = 1 \n```\n"
       }
+    },
+    {
+      "id": "idris-markdown-fences",
+      "language": "idris",
+      "operation": "transform",
+      "note": "Idris only reads marked code.",
+      "options": {
+        "layout": "lines",
+        "dialect": "idris-markdown"
+      },
+      "source_utf8": "Title -- keep\n```idris\nx = 1 -- discard\n```\n```text\n-- keep\n```\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 29,
+            "end": 39,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "Title -- keep\n```idris\nx = 1 \n```\n```text\n-- keep\n```\n"
+      }
+    },
+    {
+      "id": "idris-markdown-hidden",
+      "language": "idris",
+      "operation": "transform",
+      "note": "An HTML comment can delimit a hidden block of Idris.",
+      "options": {
+        "layout": "lines",
+        "dialect": "idris-markdown"
+      },
+      "source_utf8": "<!-- idris\nx = 1 -- discard\n-->\n-- keep\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 17,
+            "end": 27,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "<!-- idris\nx = 1 \n-->\n-- keep\n"
+      }
+    },
+    {
+      "id": "idris-markdown-tildes",
+      "language": "idris",
+      "operation": "transform",
+      "note": "Idris accepts a tilde fence for visible code.",
+      "options": {
+        "layout": "lines",
+        "dialect": "idris-markdown"
+      },
+      "source_utf8": "~~~idris\nx = 1 -- discard\n~~~\n-- keep\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 15,
+            "end": 25,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "~~~idris\nx = 1 \n~~~\n-- keep\n"
+      }
     }
   ]
 }

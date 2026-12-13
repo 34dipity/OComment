@@ -5,7 +5,7 @@ let applies language dialect =
   match language, dialect with
   | Haskell, LiterateHaskell
   | Agda, (LiterateAgda | AgdaMarkdown)
-  | Idris, LiterateIdris -> true
+  | Idris, (LiterateIdris | IdrisMarkdown) -> true
   | _ -> false
 
 let agda_tex_opens line =
@@ -24,7 +24,8 @@ let ghc_line_end code start =
   | None -> Bytes.length code
 
 let project source dialect =
-  if not (List.mem dialect [LiterateHaskell; LiterateAgda; LiterateIdris; AgdaMarkdown]) then Ok (source, Bytes.empty)
+  if not (applies Haskell dialect || applies Agda dialect || applies Idris dialect)
+  then Ok (source, Bytes.empty)
   else
     let code = Bytes.copy source and mask = Bytes.make (Bytes.length source) '\000' in
     let hide start finish =
@@ -32,31 +33,37 @@ let project source dialect =
       Bytes.fill mask start (finish - start) '\001' in
     let fence = ref None in
     let markup pos finish =
-      let line = String.trim (slice source pos finish) in
-      let rec ticks i =
-        if i < String.length line && line.[i] = '`' then ticks (i + 1) else i in
-      let width = ticks 0 in
+      let text = String.trim (slice source pos finish) in
+      let n = String.length text in
+      let idris = dialect = IdrisMarkdown in
+      let rec count i = if i < n && text.[i] = text.[0] then count (i + 1) else i in
+      let width = count 0 in
+      let ticks = width >= 3 && (text.[0] = '`' || (idris && text.[0] = '~')) in
       match !fence with
-      | Some _ when width >= 3 && width = String.length line ->
+      | Some (_, _, ends) when ends text ->
         fence := None; hide pos finish
-      | Some (_, keep) -> if not keep then hide pos finish
+      | Some (_, keep, _) -> if not keep then hide pos finish
       | None ->
-        if width >= 3 then begin
-          let label = first_word (String.sub line width (String.length line - width)) in
-          fence := Some (pos, label = "" || label = "agda")
+        if idris && text = "<!-- idris" then fence := Some (pos, true, (=) "-->")
+        else if ticks then begin
+          let label = first_word (String.sub text width (n - width)) in
+          let keep = if idris then label = "idris" || label = "idris2"
+            else label = "" || label = "agda" in
+          let ends line = String.length line >= 3 && String.for_all ((=) text.[0]) line in
+          fence := Some (pos, keep, ends)
         end;
         hide pos finish in
     let rec lines pos latex =
       if pos >= Bytes.length source then
         match latex, !fence with
         | None, None -> Ok (code,mask)
-        | Some start, _ | _, Some (start,_) -> Error start
+        | Some start, _ | _, Some (start,_,_) -> Error start
       else
         let finish =
           if dialect = LiterateHaskell then ghc_line_end source pos
           else line_end source pos in
         let next = consume_newline source finish in
-        if dialect = AgdaMarkdown then (markup pos finish; lines next None)
+        if dialect = AgdaMarkdown || dialect = IdrisMarkdown then (markup pos finish; lines next None)
         else if dialect = LiterateAgda then begin
           let first = advance source (function ' ' | '\t' -> true | _ -> false) pos in
           match latex with

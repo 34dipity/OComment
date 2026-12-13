@@ -1312,7 +1312,12 @@ fn language_from_lsp(id: &str, uri: &Url, source: &[u8]) -> (Language, Dialect) 
         "markdown" => {
             let path = uri.to_file_path().ok();
             detect_language(path.as_deref(), source)
-                .filter(|found| found.dialect == Dialect::AgdaMarkdown)
+                .filter(|found| {
+                    matches!(
+                        found.dialect,
+                        Dialect::AgdaMarkdown | Dialect::IdrisMarkdown
+                    )
+                })
                 .map(|found| (found.language, found.dialect))
                 .unwrap_or((Language::Markdown, Dialect::Standard))
         }
@@ -1575,6 +1580,8 @@ mod tests {
     fn compound_literate_names_resolve_markdown_documents() {
         for (file, lang, dialect) in [
             ("Proof.lagda.md", Language::Agda, "agda-markdown"),
+            ("Proof.idr.md", Language::Idris, "idris-markdown"),
+            ("Proof.lidr.markdown", Language::Idris, "idris-markdown"),
             ("Proof.md", Language::Markdown, "standard"),
         ] {
             let uri = Url::parse(&format!("file:///tmp/{file}")).unwrap();

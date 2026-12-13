@@ -28,7 +28,10 @@ pub(crate) fn applies(language: Language, dialect: Dialect) -> bool {
     matches!(
         (language, dialect),
         (Language::Haskell, Dialect::LiterateHaskell)
-            | (Language::Idris, Dialect::LiterateIdris)
+            | (
+                Language::Idris,
+                Dialect::LiterateIdris | Dialect::IdrisMarkdown
+            )
             | (
                 Language::Agda,
                 Dialect::LiterateAgda | Dialect::AgdaMarkdown
@@ -60,13 +63,27 @@ fn agda_tex_opens(line: &[u8]) -> bool {
     false
 }
 
-fn opening(line: &[u8]) -> Option<(&'static [u8], bool)> {
-    let width = line.iter().take_while(|&&b| b == b'`').count();
+fn opening(line: &[u8], dialect: Dialect) -> Option<(&'static [u8], bool)> {
+    if dialect == Dialect::IdrisMarkdown && line == b"<!-- idris" {
+        return Some((b"-->", true));
+    }
+    let mark = *line.first()?;
+    let close: &[u8] = match mark {
+        b'`' => b"```",
+        b'~' if dialect == Dialect::IdrisMarkdown => b"~~~",
+        _ => return None,
+    };
+    let width = line.iter().take_while(|&&b| b == mark).count();
     if width < 3 {
         return None;
     }
     let tag = super::regions::first_word(&line[width..]);
-    Some((b"```", tag.is_empty() || tag == b"agda"))
+    let code = if dialect == Dialect::IdrisMarkdown {
+        matches!(tag, b"idris" | b"idris2")
+    } else {
+        tag.is_empty() || tag == b"agda"
+    };
+    Some((close, code))
 }
 
 pub(super) fn unlit(source: &[u8], dialect: Dialect) -> Result<Literate, usize> {
@@ -82,10 +99,14 @@ pub(super) fn unlit(source: &[u8], dialect: Dialect) -> Result<Literate, usize> 
             line_end(source, pos)
         };
         let line = &source[pos..end];
-        let until = if dialect == Dialect::AgdaMarkdown {
+        let until = if matches!(dialect, Dialect::AgdaMarkdown | Dialect::IdrisMarkdown) {
             let text = line.trim_ascii();
             if let Some((close, code, _)) = fence {
-                if text.starts_with(close) && text[close.len()..].iter().all(|b| *b == b'`') {
+                if text == close
+                    || (matches!(close, b"```" | b"~~~")
+                        && text.len() >= close.len()
+                        && text.iter().all(|&b| b == close[0]))
+                {
                     fence = None;
                     end
                 } else if code {
@@ -94,7 +115,7 @@ pub(super) fn unlit(source: &[u8], dialect: Dialect) -> Result<Literate, usize> 
                     end
                 }
             } else {
-                fence = opening(text).map(|(close, code)| (close, code, pos));
+                fence = opening(text, dialect).map(|(close, code)| (close, code, pos));
                 end
             }
         } else if dialect == Dialect::LiterateAgda {

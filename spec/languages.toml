@@ -317,7 +317,7 @@ extension_dialects = { "lagda" = "literate-agda", "lagda.tex" = "literate-agda",
 [[languages]]
 name = "idris"
 editor_ids = ["idris", "idris2", "literate idris"]
-extensions = ["idr", "ipkg", "lidr"]
-dialects = ["standard", "literate-idris"]
-extension_dialects = { "lidr" = "literate-idris" }
+extensions = ["idr", "ipkg", "lidr", "idr.md", "lidr.md", "idr.markdown", "lidr.markdown", "idr.dj", "lidr.dj"]
+dialects = ["standard", "literate-idris", "idris-markdown"]
+extension_dialects = { "lidr" = "literate-idris", "idr.md" = "idris-markdown", "lidr.md" = "idris-markdown", "idr.markdown" = "idris-markdown", "lidr.markdown" = "idris-markdown", "idr.dj" = "idris-markdown", "lidr.dj" = "idris-markdown" }
 shebangs = ["idris2", "idris"]

@@ -177,6 +177,7 @@ value_enum_wrapper!(DialectArg, Dialect, |value| match value {
     Dialect::Scss => "SCSS",
     Dialect::Sass => "The indentation-based Sass syntax",
     Dialect::LiterateHaskell => "Haskell code in Bird tracks or LaTeX code blocks",
+    Dialect::IdrisMarkdown => "Idris code in Markdown or Djot",
     Dialect::AgdaMarkdown => "Agda code in Markdown fences",
     Dialect::LiterateAgda => "Agda code in TeX environments",
     Dialect::LiterateIdris => "Idris code in visible and hidden Bird tracks",
