@@ -391,9 +391,8 @@ pub fn detect_language(path: Option<&Path>, source: &[u8]) -> Option<Detection> 
             "cargo.lock" | "pipfile" | "poetry.lock" | "uv.lock" | "pdm.lock" => {
                 Some((Language::Toml, Dialect::Standard))
             }
-            ".clang-format" | ".clang-tidy" | ".yamllint" => {
-                Some((Language::Yaml, Dialect::Standard))
-            }
+            ".clang-format" | ".clang-tidy" | ".yamllint" | ".ansible-lint" | ".clangd"
+            | ".yamlfmt" => Some((Language::Yaml, Dialect::Standard)),
             "gemfile" | "rakefile" | "guardfile" | "capfile" | "vagrantfile" | "brewfile"
             | "podfile" | "fastfile" | "appfile" | "berksfile" | "thorfile" | "dangerfile"
             | ".irbrc" | ".pryrc" => Some((Language::Ruby, Dialect::Standard)),

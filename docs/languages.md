@@ -78,7 +78,7 @@ an interpreter-looking name.
 | `shell` | `Dockerfile`, `Containerfile`, `Makefile`, `GNUmakefile`, `.profile`, `.bashrc`, `.zshrc` | `sh`, `bash`, `zsh` |
 | `toml` | `Cargo.lock`, `Pipfile`, `poetry.lock`, `uv.lock`, `pdm.lock` | — |
 | `lua` | — | `lua`, `luajit` |
-| `yaml` | `.clang-format`, `.clang-tidy`, `.yamllint` | — |
+| `yaml` | `.clang-format`, `.clang-tidy`, `.yamllint`, `.ansible-lint`, `.clangd`, `.yamlfmt` | — |
 | `php` | — | `php` |
 | `ruby` | `Gemfile`, `Rakefile`, `Guardfile`, `Capfile`, `Vagrantfile`, `Brewfile`, `Podfile`, `Fastfile`, `Appfile`, `Berksfile`, `Thorfile`, `Dangerfile`, `.irbrc`, `.pryrc` | `truffleruby`, `jruby`, `ruby` |
 | `r` | `.Rprofile` | `rscript`, `r` |

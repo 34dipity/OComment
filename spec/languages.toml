@@ -143,6 +143,9 @@ reserved_names = [
     ".clang-format",
     ".clang-tidy",
     ".yamllint",
+  ".ansible-lint",
+  ".clangd",
+  ".yamlfmt",
 ]
 notes = "YAML 1.2.2 lexical forms"
 
