@@ -5,7 +5,7 @@ let applies language dialect =
   match language, dialect with
   | Haskell, LiterateHaskell
   | Agda, (LiterateAgda | AgdaMarkdown | AgdaTypst | AgdaOrg)
-  | Idris, (LiterateIdris | IdrisMarkdown | IdrisTypst | IdrisOrg) -> true
+  | Idris, (LiterateIdris | IdrisMarkdown | IdrisTypst | IdrisOrg | IdrisTex) -> true
   | _ -> false
 
 let agda_tex_opens line =
@@ -44,7 +44,12 @@ let project source dialect =
         fence := None; hide pos finish
       | Some (_, keep, _) -> if not keep then hide pos finish
       | None ->
-        if dialect = AgdaOrg || dialect = IdrisOrg then begin
+        if dialect = IdrisTex then begin
+          match text with
+          | "\\begin{code}" -> fence := Some (pos, true, (=) "\\end{code}")
+          | "\\begin{hidden}" -> fence := Some (pos, true, (=) "\\end{hidden}")
+          | _ -> ()
+        end else if dialect = AgdaOrg || dialect = IdrisOrg then begin
           let header = String.lowercase_ascii text in
           let command = first_word header in
           if command = "#+begin_src" || (dialect = IdrisOrg && command = "#+begin_comment")
@@ -76,7 +81,7 @@ let project source dialect =
           if dialect = LiterateHaskell then ghc_line_end source pos
           else line_end source pos in
         let next = consume_newline source finish in
-        if List.mem dialect [AgdaMarkdown; IdrisMarkdown; AgdaTypst; IdrisTypst; AgdaOrg; IdrisOrg] then (markup pos finish; lines next None)
+        if List.mem dialect [AgdaMarkdown; IdrisMarkdown; AgdaTypst; IdrisTypst; AgdaOrg; IdrisOrg; IdrisTex] then (markup pos finish; lines next None)
         else if dialect = LiterateAgda then begin
           let first = advance source (function ' ' | '\t' -> true | _ -> false) pos in
           match latex with

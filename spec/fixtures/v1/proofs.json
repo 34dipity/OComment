@@ -1389,6 +1389,115 @@
         "diagnostics": [],
         "output_utf8": "#+BEGIN_COMMENT idris\nx = 1 \n#+END_COMMENT\n-- keep\n"
       }
+    },
+    {
+      "id": "idris-tex-source",
+      "language": "idris",
+      "operation": "transform",
+      "note": "Idris reads a visible code environment in TeX.",
+      "options": {
+        "layout": "lines",
+        "dialect": "idris-tex"
+      },
+      "source_utf8": "Title -- keep\n\\begin{code}\nx = 1 -- discard\n\\end{code}\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 33,
+            "end": 43,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "Title -- keep\n\\begin{code}\nx = 1 \n\\end{code}\n"
+      }
+    },
+    {
+      "id": "idris-tex-hidden",
+      "language": "idris",
+      "operation": "transform",
+      "note": "An Idris TeX file can hide a checked definition.",
+      "options": {
+        "layout": "lines",
+        "dialect": "idris-tex"
+      },
+      "source_utf8": "\\begin{hidden}\nx = 1 -- discard\n\\end{hidden}\nText -- keep\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 21,
+            "end": 31,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "\\begin{hidden}\nx = 1 \n\\end{hidden}\nText -- keep\n"
+      }
+    },
+    {
+      "id": "idris-external-literate-latex",
+      "language": "idris",
+      "operation": "transform-spans",
+      "options": {
+        "dialect": "idris-tex",
+        "layout": "columns"
+      },
+      "spans": [
+        {
+          "start": 17,
+          "end": 68,
+          "kind": "block"
+        }
+      ],
+      "source_utf8": "\\begin{code}\nf = {- a\n\\end{code}\nKeep these words\n\\begin{code}\n b -} 1\n\\end{code}\n",
+      "note": "External spans crossing TeX environments preserve all intervening text.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 17,
+            "end": 68,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "\\begin{code}\nf =     \n\\end{code}\nKeep these words\n\\begin{code}\n      1\n\\end{code}\n"
+      }
+    },
+    {
+      "id": "idris-external-unmatched-code",
+      "language": "idris",
+      "operation": "transform-spans",
+      "options": {
+        "dialect": "idris-tex"
+      },
+      "spans": [
+        {
+          "start": 17,
+          "end": 27,
+          "kind": "block"
+        }
+      ],
+      "source_utf8": "\\begin{code}\nx = {- keep -} 1\n",
+      "note": "An unmatched delimiter leaves the regions of literate code uncertain.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 17,
+            "end": 27,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "\\begin{code}\nx = {- keep -} 1\n"
+      }
     }
   ]
 }

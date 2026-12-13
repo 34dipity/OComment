@@ -34,6 +34,7 @@ pub(crate) fn applies(language: Language, dialect: Dialect) -> bool {
                     | Dialect::IdrisMarkdown
                     | Dialect::IdrisTypst
                     | Dialect::IdrisOrg
+                    | Dialect::IdrisTex
             )
             | (
                 Language::Agda,
@@ -70,6 +71,13 @@ fn agda_tex_opens(line: &[u8]) -> bool {
 }
 
 fn opening(line: &[u8], dialect: Dialect) -> Option<(&'static [u8], bool)> {
+    if dialect == Dialect::IdrisTex {
+        return match line {
+            b"\\begin{code}" => Some((b"\\end{code}", true)),
+            b"\\begin{hidden}" => Some((b"\\end{hidden}", true)),
+            _ => None,
+        };
+    }
     if dialect == Dialect::IdrisOrg {
         let command = super::regions::first_word(line);
         let close: &[u8] = if command.eq_ignore_ascii_case(b"#+begin_src") {
@@ -139,10 +147,13 @@ pub(super) fn unlit(source: &[u8], dialect: Dialect) -> Result<Literate, usize> 
                 | Dialect::IdrisTypst
                 | Dialect::AgdaOrg
                 | Dialect::IdrisOrg
+                | Dialect::IdrisTex
         ) {
             let text = line.trim_ascii();
             if let Some((close, code, _)) = fence {
-                if text.eq_ignore_ascii_case(close)
+                if text == close
+                    || (matches!(dialect, Dialect::IdrisOrg | Dialect::AgdaOrg)
+                        && text.eq_ignore_ascii_case(close))
                     || (matches!(close, b"```" | b"~~~")
                         && text.len() >= close.len()
                         && text.iter().all(|&b| b == close[0]))

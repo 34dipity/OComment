@@ -372,7 +372,8 @@
         "agda-typst",
         "idris-typst",
         "agda-org",
-        "idris-org"
+        "idris-org",
+        "idris-tex"
       ]
     },
     "nonEmptyStrings": {
