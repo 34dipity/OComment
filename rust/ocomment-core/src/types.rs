@@ -211,6 +211,7 @@ impl Language {
                 Dialect::AgdaRst,
                 Dialect::AgdaForester,
             ],
+            Self::Cryptol => &[Dialect::Standard, Dialect::CryptolTex],
             Self::Shell => &[
                 Dialect::Standard,
                 Dialect::PosixSh,
@@ -271,7 +272,6 @@ impl Language {
             | Self::Promela
             | Self::Ada
             | Self::Systemverilog
-            | Self::Cryptol
             | Self::Unknown => &[Dialect::Standard],
         }
     }
@@ -581,11 +581,13 @@ pub enum Dialect {
     AgdaRst,
     /// Agda code in Forester documents.
     AgdaForester,
+    /// Cryptol code in TeX environments.
+    CryptolTex,
 }
 
 impl Dialect {
     /// Every CLI-visible dialect.
-    pub const ALL: [Self; 30] = [
+    pub const ALL: [Self; 31] = [
         Self::Standard,
         Self::Jsx,
         Self::Tsx,
@@ -616,6 +618,7 @@ impl Dialect {
         Self::IdrisTex,
         Self::AgdaRst,
         Self::AgdaForester,
+        Self::CryptolTex,
     ];
 
     /// The canonical name, identical to the serde representation.
@@ -651,6 +654,7 @@ impl Dialect {
             Self::IdrisTex => "idris-tex",
             Self::AgdaRst => "agda-rst",
             Self::AgdaForester => "agda-forester",
+            Self::CryptolTex => "cryptol-tex",
         }
     }
 
@@ -678,7 +682,8 @@ impl Dialect {
             | Self::IdrisOrg
             | Self::IdrisTex
             | Self::AgdaRst
-            | Self::AgdaForester => &[],
+            | Self::AgdaForester
+            | Self::CryptolTex => &[],
             Self::ObjectiveC => &["objc"],
             Self::ObjectiveCpp => &["objective-c++", "objcpp"],
             Self::GnuC => &["gnuc"],

@@ -4,6 +4,7 @@ open Lexeme
 let applies language dialect =
   match language, dialect with
   | Haskell, LiterateHaskell
+  | Cryptol, CryptolTex
   | Agda, (LiterateAgda | AgdaMarkdown | AgdaTypst | AgdaOrg | AgdaRst | AgdaForester)
   | Idris, (LiterateIdris | IdrisMarkdown | IdrisTypst | IdrisOrg | IdrisTex) -> true
   | _ -> false
@@ -24,7 +25,8 @@ let ghc_line_end code start =
   | None -> Bytes.length code
 
 let project source dialect =
-  if not (applies Haskell dialect || applies Agda dialect || applies Idris dialect)
+  if not (applies Haskell dialect || applies Agda dialect || applies Idris dialect
+          || applies Cryptol dialect)
   then Ok (source, Bytes.empty)
   else
     let code = Bytes.copy source and mask = Bytes.make (Bytes.length source) '\000' in
@@ -118,7 +120,7 @@ let project source dialect =
           else (hide pos finish; lines next None)
         else begin
           if Option.is_none latex then
-            hide pos (if Bytes.get source pos = '>' then pos + 1 else finish);
+            hide pos (if dialect = LiterateHaskell && Bytes.get source pos = '>' then pos + 1 else finish);
           lines next latex
         end
     in lines (byte_order_mark_width source) None

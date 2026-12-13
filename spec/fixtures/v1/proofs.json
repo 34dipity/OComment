@@ -4505,6 +4505,53 @@
         ],
         "diagnostics": []
       }
+    },
+    {
+      "id": "cryptol-tex-code",
+      "language": "cryptol",
+      "operation": "transform",
+      "note": "Only a TeX code environment at the left margin starts code.",
+      "options": {
+        "layout": "compact",
+        "dialect": "cryptol-tex"
+      },
+      "source_utf8": "> // prose\n \\begin{code}\n// explanation\n\\begin{code}% header\nx = 1 // trim\n\\end{code}\n// prose\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 67,
+            "end": 74,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "> // prose\n \\begin{code}\n// explanation\n\\begin{code}% header\nx = 1 \n\\end{code}\n// prose\n"
+      }
+    },
+    {
+      "id": "cryptol-open-tex",
+      "language": "cryptol",
+      "operation": "transform",
+      "options": {
+        "layout": "compact",
+        "dialect": "cryptol-tex"
+      },
+      "source_utf8": "Header\n\\begin{code}\nx = 1 // keep\n",
+      "note": "An unclosed region prevents speculative edits.",
+      "expect": {
+        "valid": false,
+        "comments": [],
+        "diagnostics": [
+          {
+            "code": "lexical-ambiguity",
+            "start": 7,
+            "end": 34
+          }
+        ],
+        "output_utf8": "Header\n\\begin{code}\nx = 1 // keep\n"
+      }
     }
   ]
 }

@@ -210,6 +210,7 @@ Policy:
           - idris-tex:        Idris code in TeX environments
           - agda-rst:         Agda code in reStructuredText literal blocks
           - agda-forester:    Agda code in Forester documents
+          - cryptol-tex:      Cryptol code in TeX environments
 
       --keep-kind <KIND>
           Comma-separated comment kinds to protect on top of the policy
@@ -508,6 +509,7 @@ Policy:
           - idris-tex:        Idris code in TeX environments
           - agda-rst:         Agda code in reStructuredText literal blocks
           - agda-forester:    Agda code in Forester documents
+          - cryptol-tex:      Cryptol code in TeX environments
 
       --keep-kind <KIND>
           Comma-separated comment kinds to protect on top of the policy
@@ -793,6 +795,7 @@ Policy:
           - idris-tex:        Idris code in TeX environments
           - agda-rst:         Agda code in reStructuredText literal blocks
           - agda-forester:    Agda code in Forester documents
+          - cryptol-tex:      Cryptol code in TeX environments
 
       --keep-kind <KIND>
           Comma-separated comment kinds to protect on top of the policy
@@ -1065,6 +1068,7 @@ Policy:
           - idris-tex:        Idris code in TeX environments
           - agda-rst:         Agda code in reStructuredText literal blocks
           - agda-forester:    Agda code in Forester documents
+          - cryptol-tex:      Cryptol code in TeX environments
 
       --keep-kind <KIND>
           Comma-separated comment kinds to protect on top of the policy
@@ -1337,6 +1341,7 @@ Policy:
           - idris-tex:        Idris code in TeX environments
           - agda-rst:         Agda code in reStructuredText literal blocks
           - agda-forester:    Agda code in Forester documents
+          - cryptol-tex:      Cryptol code in TeX environments
 
       --keep-kind <KIND>
           Comma-separated comment kinds to protect on top of the policy
@@ -1596,6 +1601,7 @@ Policy:
           - idris-tex:        Idris code in TeX environments
           - agda-rst:         Agda code in reStructuredText literal blocks
           - agda-forester:    Agda code in Forester documents
+          - cryptol-tex:      Cryptol code in TeX environments
 
       --keep-kind <KIND>
           Comma-separated comment kinds to protect on top of the policy
@@ -1855,6 +1861,7 @@ Policy:
           - idris-tex:        Idris code in TeX environments
           - agda-rst:         Agda code in reStructuredText literal blocks
           - agda-forester:    Agda code in Forester documents
+          - cryptol-tex:      Cryptol code in TeX environments
 
       --keep-kind <KIND>
           Comma-separated comment kinds to protect on top of the policy
@@ -2137,6 +2144,7 @@ Policy:
           - idris-tex:        Idris code in TeX environments
           - agda-rst:         Agda code in reStructuredText literal blocks
           - agda-forester:    Agda code in Forester documents
+          - cryptol-tex:      Cryptol code in TeX environments
 
       --keep-kind <KIND>
           Comma-separated comment kinds to protect on top of the policy
@@ -2403,6 +2411,7 @@ Policy:
           - idris-tex:        Idris code in TeX environments
           - agda-rst:         Agda code in reStructuredText literal blocks
           - agda-forester:    Agda code in Forester documents
+          - cryptol-tex:      Cryptol code in TeX environments
 
       --keep-kind <KIND>
           Comma-separated comment kinds to protect on top of the policy
@@ -2662,6 +2671,7 @@ Policy:
           - idris-tex:        Idris code in TeX environments
           - agda-rst:         Agda code in reStructuredText literal blocks
           - agda-forester:    Agda code in Forester documents
+          - cryptol-tex:      Cryptol code in TeX environments
 
       --keep-kind <KIND>
           Comma-separated comment kinds to protect on top of the policy
@@ -2921,6 +2931,7 @@ Policy:
           - idris-tex:        Idris code in TeX environments
           - agda-rst:         Agda code in reStructuredText literal blocks
           - agda-forester:    Agda code in Forester documents
+          - cryptol-tex:      Cryptol code in TeX environments
 
       --keep-kind <KIND>
           Comma-separated comment kinds to protect on top of the policy
@@ -3189,6 +3200,7 @@ Policy:
           - idris-tex:        Idris code in TeX environments
           - agda-rst:         Agda code in reStructuredText literal blocks
           - agda-forester:    Agda code in Forester documents
+          - cryptol-tex:      Cryptol code in TeX environments
 
       --keep-kind <KIND>
           Comma-separated comment kinds to protect on top of the policy
@@ -3461,6 +3473,7 @@ Policy:
           - idris-tex:        Idris code in TeX environments
           - agda-rst:         Agda code in reStructuredText literal blocks
           - agda-forester:    Agda code in Forester documents
+          - cryptol-tex:      Cryptol code in TeX environments
 
       --keep-kind <KIND>
           Comma-separated comment kinds to protect on top of the policy
@@ -3724,6 +3737,7 @@ Policy:
           - idris-tex:        Idris code in TeX environments
           - agda-rst:         Agda code in reStructuredText literal blocks
           - agda-forester:    Agda code in Forester documents
+          - cryptol-tex:      Cryptol code in TeX environments
 
       --keep-kind <KIND>
           Comma-separated comment kinds to protect on top of the policy
@@ -3983,6 +3997,7 @@ Policy:
           - idris-tex:        Idris code in TeX environments
           - agda-rst:         Agda code in reStructuredText literal blocks
           - agda-forester:    Agda code in Forester documents
+          - cryptol-tex:      Cryptol code in TeX environments
 
       --keep-kind <KIND>
           Comma-separated comment kinds to protect on top of the policy
@@ -4246,6 +4261,7 @@ Policy:
           - idris-tex:        Idris code in TeX environments
           - agda-rst:         Agda code in reStructuredText literal blocks
           - agda-forester:    Agda code in Forester documents
+          - cryptol-tex:      Cryptol code in TeX environments
 
       --keep-kind <KIND>
           Comma-separated comment kinds to protect on top of the policy
@@ -4509,6 +4525,7 @@ Policy:
           - idris-tex:        Idris code in TeX environments
           - agda-rst:         Agda code in reStructuredText literal blocks
           - agda-forester:    Agda code in Forester documents
+          - cryptol-tex:      Cryptol code in TeX environments
 
       --keep-kind <KIND>
           Comma-separated comment kinds to protect on top of the policy
@@ -4772,6 +4789,7 @@ Policy:
           - idris-tex:        Idris code in TeX environments
           - agda-rst:         Agda code in reStructuredText literal blocks
           - agda-forester:    Agda code in Forester documents
+          - cryptol-tex:      Cryptol code in TeX environments
 
       --keep-kind <KIND>
           Comma-separated comment kinds to protect on top of the policy
@@ -5037,6 +5055,7 @@ Policy:
           - idris-tex:        Idris code in TeX environments
           - agda-rst:         Agda code in reStructuredText literal blocks
           - agda-forester:    Agda code in Forester documents
+          - cryptol-tex:      Cryptol code in TeX environments
 
       --keep-kind <KIND>
           Comma-separated comment kinds to protect on top of the policy
@@ -5309,6 +5328,7 @@ Policy:
           - idris-tex:        Idris code in TeX environments
           - agda-rst:         Agda code in reStructuredText literal blocks
           - agda-forester:    Agda code in Forester documents
+          - cryptol-tex:      Cryptol code in TeX environments
 
       --keep-kind <KIND>
           Comma-separated comment kinds to protect on top of the policy
@@ -5581,6 +5601,7 @@ Policy:
           - idris-tex:        Idris code in TeX environments
           - agda-rst:         Agda code in reStructuredText literal blocks
           - agda-forester:    Agda code in Forester documents
+          - cryptol-tex:      Cryptol code in TeX environments
 
       --keep-kind <KIND>
           Comma-separated comment kinds to protect on top of the policy
@@ -5856,6 +5877,7 @@ Policy:
           - idris-tex:        Idris code in TeX environments
           - agda-rst:         Agda code in reStructuredText literal blocks
           - agda-forester:    Agda code in Forester documents
+          - cryptol-tex:      Cryptol code in TeX environments
 
       --keep-kind <KIND>
           Comma-separated comment kinds to protect on top of the policy
@@ -6122,6 +6144,7 @@ Policy:
           - idris-tex:        Idris code in TeX environments
           - agda-rst:         Agda code in reStructuredText literal blocks
           - agda-forester:    Agda code in Forester documents
+          - cryptol-tex:      Cryptol code in TeX environments
 
       --keep-kind <KIND>
           Comma-separated comment kinds to protect on top of the policy
@@ -6381,6 +6404,7 @@ Policy:
           - idris-tex:        Idris code in TeX environments
           - agda-rst:         Agda code in reStructuredText literal blocks
           - agda-forester:    Agda code in Forester documents
+          - cryptol-tex:      Cryptol code in TeX environments
 
       --keep-kind <KIND>
           Comma-separated comment kinds to protect on top of the policy
@@ -6640,6 +6664,7 @@ Policy:
           - idris-tex:        Idris code in TeX environments
           - agda-rst:         Agda code in reStructuredText literal blocks
           - agda-forester:    Agda code in Forester documents
+          - cryptol-tex:      Cryptol code in TeX environments
 
       --keep-kind <KIND>
           Comma-separated comment kinds to protect on top of the policy
@@ -6899,6 +6924,7 @@ Policy:
           - idris-tex:        Idris code in TeX environments
           - agda-rst:         Agda code in reStructuredText literal blocks
           - agda-forester:    Agda code in Forester documents
+          - cryptol-tex:      Cryptol code in TeX environments
 
       --keep-kind <KIND>
           Comma-separated comment kinds to protect on top of the policy

@@ -28,6 +28,7 @@ pub(crate) fn applies(language: Language, dialect: Dialect) -> bool {
     matches!(
         (language, dialect),
         (Language::Haskell, Dialect::LiterateHaskell)
+            | (Language::Cryptol, Dialect::CryptolTex)
             | (
                 Language::Idris,
                 Dialect::LiterateIdris
@@ -230,7 +231,7 @@ pub(super) fn unlit(source: &[u8], dialect: Dialect) -> Result<Literate, usize> 
             end
         } else if begin.is_some() {
             pos
-        } else if line.starts_with(b">") {
+        } else if dialect == Dialect::LiterateHaskell && line.starts_with(b">") {
             pos + 1
         } else {
             end

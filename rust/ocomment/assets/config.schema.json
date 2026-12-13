@@ -397,7 +397,8 @@
         "idris-org",
         "idris-tex",
         "agda-rst",
-        "agda-forester"
+        "agda-forester",
+        "cryptol-tex"
       ]
     },
     "nonEmptyStrings": {
