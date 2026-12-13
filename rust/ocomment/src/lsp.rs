@@ -1321,6 +1321,7 @@ fn language_from_lsp(id: &str, uri: &Url, source: &[u8]) -> (Language, Dialect) 
                 .map(|found| (found.language, found.dialect))
                 .unwrap_or((Language::Markdown, Dialect::Standard))
         }
+        "cryptol" => with_dialect(Language::Cryptol),
         "agda" => with_dialect(Language::Agda),
         "literate agda" => (
             Language::Agda,
@@ -1608,6 +1609,25 @@ mod tests {
                     language, expected,
                     "the language for editor identifier `{id}`"
                 );
+            }
+        }
+    }
+
+    #[test]
+    fn compound_extensions_select_the_dialect_for_the_matching_language_id() {
+        let table: EditorLanguageTable =
+            toml::from_str(include_str!("../assets/languages.toml")).unwrap();
+        for entry in table.languages {
+            for (suffix, dialect) in entry.extension_dialects {
+                if !suffix.contains('.') {
+                    continue;
+                }
+                let uri = Url::parse(&format!("file:///tmp/Proof.{suffix}")).unwrap();
+                for id in &entry.editor_ids {
+                    let (language, mode) = language_from_lsp(id, &uri, b"");
+                    assert_eq!(language.as_str(), entry.name, "{id} on {suffix}");
+                    assert_eq!(mode.as_str(), dialect, "{id} on {suffix}");
+                }
             }
         }
     }
