@@ -4889,6 +4889,50 @@
         ],
         "output_utf8": "(; incomplete\n"
       }
+    },
+    {
+      "id": "dedukti-custom-pragma",
+      "language": "dedukti",
+      "operation": "scan",
+      "note": "A custom pragma reads text up to its terminator.",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "#META a.b (; syntax ;) data.\n#CHECK (; trim ;) id : T.\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 36,
+            "end": 46,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "dedukti-open-pragma",
+      "language": "dedukti",
+      "operation": "transform",
+      "options": {
+        "layout": "compact"
+      },
+      "source_utf8": "#META (; command ;)\n",
+      "note": "An unclosed region prevents speculative edits.",
+      "expect": {
+        "valid": false,
+        "comments": [],
+        "diagnostics": [
+          {
+            "code": "lexical-ambiguity",
+            "start": 0,
+            "end": 20
+          }
+        ],
+        "output_utf8": "#META (; command ;)\n"
+      }
     }
   ]
 }

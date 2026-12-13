@@ -133,6 +133,17 @@ let metamath source emit first =
       | _ -> tokens inside last
   in tokens None first
 
+let dedukti_pragma source first =
+  let builtin = List.exists (starts source (first + 1))
+      ["NAME"; "CHECK"; "ASSERT"; "REQUIRE"; "GDT"; "EVAL"; "INFER"; "PRINT"] in
+  let rec finish i =
+    if i = Bytes.length source then fail Uncertain first
+    else if Bytes.get source i = '.' &&
+            (i + 1 = Bytes.length source || String.contains " \t\r\n" (Bytes.get source (i + 1)))
+    then i + 1
+    else finish (i + 1) in
+  if builtin then first + 1 else finish (first + 1)
+
 let scan source lang emit =
   let size = Bytes.length source and at = Bytes.get source and has = starts source in
   let first = byte_order_mark_width source in
@@ -166,6 +177,7 @@ let scan source lang emit =
     match lang, at i with
     | Tptp, ('\'' | '"') -> escaped_quote source i
     | Systemverilog, '\\' -> advance source (fun ch -> not (ascii_whitespace ch)) i
+    | Dedukti, '#' -> dedukti_pragma source i
     | Dedukti, _ when has i "{|" -> through source i (i + 2) "|}"
     | Twelf, _ when has i "%." -> size
     | (Viper | Quint), '"' -> through source i (i + 1) "\""

@@ -307,12 +307,37 @@ fn block_kind(lang: Language, raw: &[u8], after: &[u8]) -> CommentKind {
     }
 }
 
+fn dedukti_pragma(bytes: &[u8], at: usize) -> Option<End> {
+    let body = &bytes[at + 1..];
+    if [
+        b"NAME".as_slice(),
+        b"REQUIRE",
+        b"EVAL",
+        b"INFER",
+        b"CHECK",
+        b"ASSERT",
+        b"PRINT",
+        b"GDT",
+    ]
+    .iter()
+    .any(|keyword| body.starts_with(keyword))
+    {
+        return None;
+    }
+    let end = body.iter().enumerate().find_map(|(i, &byte)| {
+        (byte == b'.' && matches!(body.get(i + 1), None | Some(b' ' | b'\t' | b'\n' | b'\r')))
+            .then_some(at + 2 + i)
+    });
+    Some(end.ok_or(Unclosed::Region(at)))
+}
+
 fn opaque(bytes: &[u8], i: usize, lang: Language) -> Option<End> {
     use Language::*;
     let s = &bytes[i..];
     match (lang, s[0]) {
         (Tptp, b'\'' | b'"') => Some(escaped_quote(bytes, i)),
         (Systemverilog, b'\\') => Some(Ok(super::regions::token_end(bytes, i))),
+        (Dedukti, b'#') => dedukti_pragma(bytes, i),
         (Dedukti, _) if s.starts_with(b"{|") => Some(super::regions::raw(bytes, i, i + 2, b"|}")),
         (Twelf, _) if s.starts_with(b"%.") => Some(Ok(bytes.len())),
         (Viper | Quint, b'"') => Some(super::regions::raw(bytes, i, i + 1, b"\"")),
