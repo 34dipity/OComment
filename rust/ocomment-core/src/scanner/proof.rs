@@ -274,6 +274,7 @@ fn opaque(bytes: &[u8], i: usize, lang: Language) -> Option<End> {
     use Language::*;
     let s = &bytes[i..];
     match (lang, s[0]) {
+        (Twelf, _) if s.starts_with(b"%.") => Some(Ok(bytes.len())),
         (Viper | Quint, b'"') => Some(super::regions::raw(bytes, i, i + 1, b"\"")),
         (Dafny, _) if s.starts_with(b"@\"") => Some(repeated_quote(bytes, i + 1)),
         (Whyml, _) if s.starts_with(b"(*)") => Some(Ok(i + 3)),

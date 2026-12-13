@@ -152,6 +152,7 @@ let scan source lang emit =
     | _ -> None in
   let token i =
     match lang, at i with
+    | Twelf, _ when has i "%." -> size
     | (Viper | Quint), '"' -> through source i (i + 1) "\""
     | Dafny, _ when has i "@\"" -> repeated_quote source (i + 1)
     | Whyml, _ when has i "(*)" -> i + 3

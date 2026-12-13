@@ -3665,6 +3665,23 @@
         ],
         "diagnostics": []
       }
+    },
+    {
+      "language": "twelf",
+      "id": "twelf-end-of-input",
+      "source_utf8": "nat : type.\n%.\n% data\n%{ not LF\n",
+      "options": {
+        "layout": "compact",
+        "policy": "all"
+      },
+      "operation": "transform",
+      "note": "The end marker stops the reader before the trailing text.",
+      "expect": {
+        "valid": true,
+        "comments": [],
+        "diagnostics": [],
+        "output_utf8": "nat : type.\n%.\n% data\n%{ not LF\n"
+      }
     }
   ]
 }
