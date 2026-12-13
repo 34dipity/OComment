@@ -224,6 +224,9 @@ def run(executable, requests):
         if not isinstance(reply, dict) or reply.get("id") != item["id"]:
             message = f"{executable}: expected reply for {item['id']!r}, got {reply!r}"
             raise SystemExit(message)
+        if ("ok" in reply) == ("error" in reply):
+            message = f"{executable}: expected one outcome for {item['id']!r}"
+            raise SystemExit(message)
     return replies
 
 

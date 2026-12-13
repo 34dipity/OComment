@@ -6,6 +6,13 @@ from tools import differential
 
 
 class Protocol(unittest.TestCase):
+    def test_exactly_one_outcome_per_reply(self) -> None:
+        with patch.object(differential.subprocess, "run") as driver:
+            for reply in [{"id": "a"}, {"id": "a", "ok": {}, "error": "failure"}]:
+                driver.return_value.stdout = json.dumps(reply)
+                with self.assertRaisesRegex(SystemExit, "one outcome"):
+                    differential.run("driver", [{"id": "a"}])
+
     def test_default_policy_is_canonical(self) -> None:
         case = {"id": "a", "language": "rust", "source_utf8": ""}
         options = differential.request(case)["options"]
