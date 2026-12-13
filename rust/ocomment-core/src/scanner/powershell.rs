@@ -18,8 +18,10 @@ impl Scanner<'_> {
             let first = i;
             if b == b'#' && boundary(bytes, i) {
                 i = line_end(bytes, i);
-                let kind = if help == Some(first) || help_keyword(first_word(&bytes[first + 1..i]))
-                {
+                let kind = if bytes[first..i].trim_ascii() == b"# SIG # Begin signature block" {
+                    i = powershell_signature(bytes, first, i)?;
+                    CommentKind::LoadBearing
+                } else if help == Some(first) || help_keyword(first_word(&bytes[first + 1..i])) {
                     let mut next = consume_newline(bytes, i);
                     while matches!(bytes.get(next), Some(b' ' | b'\t')) {
                         next += 1;
@@ -117,4 +119,19 @@ fn help_keyword(word: &[u8]) -> bool {
     ]
     .iter()
     .any(|key| word.eq_ignore_ascii_case(key))
+}
+
+fn powershell_signature(bytes: &[u8], first: usize, mut end: usize) -> End {
+    while end < bytes.len() {
+        let start = consume_newline(bytes, end);
+        end = line_end(bytes, start);
+        let line = bytes[start..end].trim_ascii();
+        if line == b"# SIG # End signature block" {
+            return Ok(end);
+        }
+        if !line.starts_with(b"#") {
+            break;
+        }
+    }
+    Err(Unclosed::Region(first))
 }

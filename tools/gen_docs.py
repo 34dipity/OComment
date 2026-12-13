@@ -26,6 +26,11 @@ DEFAULT_BINARIES = (
 )
 
 PROTECTED_SAMPLES: dict[str, tuple[str, str | None, bytes]] = {
+    "PowerShell signature": (
+        "powershell",
+        None,
+        b"# SIG # Begin signature block\n# ZGF0YQ==\n# SIG # End signature block\n",
+    ),
     "#Requires": ("powershell", None, b"#Requires -Version 7.0\n"),
     "groovylint": ("groovy", None, b"// groovylint-disable-next-line LineLength\n"),
     "#restore-diagnostics": ("bicep", None, b"#restore-diagnostics no-unused-vars\n"),

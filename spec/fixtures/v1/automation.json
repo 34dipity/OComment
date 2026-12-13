@@ -4444,6 +4444,74 @@
         ],
         "diagnostics": []
       }
+    },
+    {
+      "id": "powershell-signature-content",
+      "language": "powershell",
+      "operation": "transform",
+      "options": {
+        "layout": "compact",
+        "policy": "all"
+      },
+      "source_utf8": "Write-Output 1\n# SIG # Begin signature block\n# ZGF0YQ==\n# SIG # End signature block\n",
+      "note": "The signature payload belongs to the same protected region as its delimiters.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 15,
+            "end": 83,
+            "kind": "load-bearing",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "Write-Output 1\n# SIG # Begin signature block\n# ZGF0YQ==\n# SIG # End signature block\n"
+      }
+    },
+    {
+      "id": "powershell-unfinished-signature",
+      "language": "powershell",
+      "operation": "transform",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "# SIG # Begin signature block\n# ZGF0YQ==\n",
+      "note": "An incomplete signature has no safe end.",
+      "expect": {
+        "valid": false,
+        "comments": [],
+        "diagnostics": [
+          {
+            "code": "lexical-ambiguity",
+            "start": 0,
+            "end": 41
+          }
+        ],
+        "output_utf8": "# SIG # Begin signature block\n# ZGF0YQ==\n"
+      }
+    },
+    {
+      "id": "powershell-signature-note",
+      "language": "powershell",
+      "operation": "scan",
+      "note": "Only the signature header opens a signed region.",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "# SIG # note\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 12,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
     }
   ]
 }

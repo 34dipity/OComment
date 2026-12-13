@@ -116,6 +116,7 @@ is the only way to give one up.
 
 | Marker | Language | Written as | Kind | Kept because |
 | --- | --- | --- | --- | --- |
+| `PowerShell signature` | `powershell` | `# SIG # Begin signature block\n# ZGF0YQ==\n# SIG # End signature block` | `load-bearing` | required by the language or its build |
 | `#Requires` | `powershell` | `#Requires -Version 7.0` | `load-bearing` | required by the language or its build |
 | `#restore-diagnostics` | `bicep` | `#restore-diagnostics no-unused-vars` | `load-bearing` | required by the language or its build |
 | `#disable-diagnostics` | `bicep` | `#disable-diagnostics no-unused-vars` | `load-bearing` | required by the language or its build |

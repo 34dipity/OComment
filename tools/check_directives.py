@@ -48,6 +48,14 @@ class Sample:
 
 
 SAMPLES: dict[str, Sample] = {
+    "PowerShell signature": Sample(
+        "powershell",
+        None,
+        f"{SLOT}\n# control\n",
+        "# SIG # Begin signature block\n# ZGF0YQ==\n# SIG # End signature block",
+        "# note about SIG",
+        KEPT_AS_LOAD_BEARING,
+    ),
     "#Requires": Sample(
         "powershell",
         None,

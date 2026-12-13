@@ -272,6 +272,12 @@ pub(super) fn instruction(lang: Language, raw: &[u8]) -> Option<(&'static str, C
         (Powershell, _) if first_word(raw).eq_ignore_ascii_case(b"#requires") => {
             Some(("#Requires", LoadBearing))
         }
+        (Powershell, _)
+            if raw.starts_with(b"# SIG # Begin signature block")
+                && raw.ends_with(b"# SIG # End signature block") =>
+        {
+            Some(("PowerShell signature", LoadBearing))
+        }
         (Cmake, b"cmake-format:" | b"cmf:") => Some(("cmake-format:", Directive)),
         _ => None,
     }

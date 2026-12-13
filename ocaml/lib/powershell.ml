@@ -37,6 +37,17 @@ let help_keyword line =
   List.mem (String.uppercase_ascii (first_word line))
     [".SYNOPSIS"; ".DESCRIPTION"; ".PARAMETER"; ".EXAMPLE"; ".NOTES"; ".LINK"; ".INPUTS"; ".OUTPUTS"; ".COMPONENT"; ".ROLE"; ".FUNCTIONALITY"; ".FORWARDHELPTARGETNAME"; ".FORWARDHELPCATEGORY"; ".REMOTEHELPRUNSPACE"; ".EXTERNALHELP"]
 
+let signature_end source begin_at =
+  let rec next stop =
+    if stop >= Bytes.length source then fail Uncertain begin_at;
+    let first = consume_newline source stop in
+    let last = line_end source first in
+    let line = String.trim (slice source first last) in
+    if line = "# SIG # End signature block" then last
+    else if String.starts_with ~prefix:"#" line then next last
+    else fail Uncertain begin_at
+  in next
+
 let scan source emit =
   let start = byte_order_mark_width source in
   let continuation = ref None in
@@ -44,10 +55,12 @@ let scan source emit =
     if i < Bytes.length source then begin
       if starts source i "#" && boundary source i then begin
         let last = line_end source i in
-        let kind = if !continuation = Some i || help_keyword (slice source (i+1) last) then begin
+        let last, kind = if String.trim (slice source i last) = "# SIG # Begin signature block" then
+          signature_end source i last, LoadBearing
+        else if !continuation = Some i || help_keyword (slice source (i+1) last) then begin
           continuation := Some (advance source (function ' ' | '\t' -> true | _ -> false) (consume_newline source last));
-          DocLine
-        end else Line in
+          last, DocLine
+        end else last, Line in
         emit kind i last;
         walk last
       end else if starts source i "<#" && boundary source i then begin
