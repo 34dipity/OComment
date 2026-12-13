@@ -180,6 +180,46 @@ fn parent_directory(path: &Path) -> &Path {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn rollback_restores_the_batch_and_allows_a_retry() {
+        let directory = tempfile::tempdir().unwrap();
+        let first = directory.path().join("Math.hs");
+        let second = directory.path().join("Main.hs");
+        fs::write(&first, b"x = 1 -- one").unwrap();
+        fs::write(&second, b"y = 2 -- two").unwrap();
+        let plans = || {
+            vec![
+                WritePlan {
+                    path: first.clone(),
+                    original: Cow::Borrowed(b"x = 1 -- one"),
+                    replacement: Cow::Borrowed(b"x = 1 "),
+                },
+                WritePlan {
+                    path: second.clone(),
+                    original: Cow::Borrowed(b"y = 2 -- two"),
+                    replacement: Cow::Borrowed(b"y = 2 "),
+                },
+            ]
+        };
+        let mut stale = plans();
+        stale.push(plans().remove(0));
+        let error = apply_transaction(stale).unwrap_err().to_string();
+        assert!(
+            error.contains("changed after transaction preparation"),
+            "{error}"
+        );
+        assert!(error.contains("was rolled back"), "{error}");
+        assert_eq!(fs::read(&first).unwrap(), b"x = 1 -- one");
+        assert_eq!(fs::read(&second).unwrap(), b"y = 2 -- two");
+        assert_eq!(fs::read_dir(directory.path()).unwrap().count(), 2);
+
+        apply_transaction(plans()).unwrap();
+        assert_eq!(fs::read(first).unwrap(), b"x = 1 ");
+        assert_eq!(fs::read(second).unwrap(), b"y = 2 ");
+        assert_eq!(fs::read_dir(directory.path()).unwrap().count(), 2);
+    }
+
     #[test]
     fn writes_and_preserves_permissions() {
         let directory = tempfile::tempdir().unwrap();
