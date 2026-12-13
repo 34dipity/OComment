@@ -507,6 +507,20 @@ pub fn detect_language(path: Option<&Path>, source: &[u8]) -> Option<Detection> 
             ".rprofile" => Some((Language::R, Dialect::Standard)),
             _ => None,
         };
+        let reserved = reserved.or_else(|| {
+            let (prefix, suffix) = lower
+                .split_once('.')
+                .filter(|(_, suffix)| !suffix.is_empty())?;
+            let syntax = match prefix {
+                "dockerfile" | "containerfile"
+                    if suffix != "dockerignore" && !suffix.ends_with(".dockerignore") =>
+                {
+                    Language::Dockerfile
+                }
+                _ => return None,
+            };
+            Some((syntax, Dialect::Standard))
+        });
         if let Some((language, dialect)) = reserved {
             return Some(Detection::new(language, dialect, "reserved-filename"));
         }
@@ -642,6 +656,21 @@ mod tests {
         ] {
             assert_eq!(detect("my.cnf", text), None);
         }
+    }
+
+    #[test]
+    fn dockerfile_suffix_keeps_recognized_extensions() {
+        let guess =
+            |path: &str| detect_language(Some(Path::new(path)), b"").map(|value| value.language);
+        assert_eq!(guess("Dockerfile.dev"), Some(Language::Dockerfile));
+        assert_eq!(
+            guess("path/CONTAINERFILE.release"),
+            Some(Language::Dockerfile)
+        );
+        assert_eq!(guess("Dockerfile.backend.rs"), Some(Language::Rust));
+        assert_eq!(guess("Dockerfile.dockerignore"), None);
+        assert_eq!(guess("Containerfile.prod.dockerignore"), None);
+        assert_eq!(guess("Dockerfile."), None);
     }
 
     #[test]

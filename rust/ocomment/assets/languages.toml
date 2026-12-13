@@ -577,3 +577,4 @@ editor_ids = ["dockerfile"]
 extensions = ["dockerfile", "containerfile"]
 dialects = ["standard"]
 reserved_names = ["Dockerfile", "Containerfile"]
+notes = "Also recognizes Dockerfile and Containerfile with an unclaimed suffix other than dockerignore."
