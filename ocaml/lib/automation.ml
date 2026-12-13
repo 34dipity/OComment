@@ -441,6 +441,7 @@ let instruction lang raw =
   | Powershell when String.lowercase_ascii (first_word raw) = "#requires" -> Some LoadBearing
   | Powershell when String.starts_with ~prefix:"# SIG # Begin signature block" raw && String.ends_with ~suffix:"# SIG # End signature block" raw -> Some LoadBearing
   | Powershell when List.mem (String.lowercase_ascii (first_word raw)) ["#region"; "#endregion"] -> Some Directive
+  | Puppet when String.starts_with ~prefix:"#" raw && (String.starts_with ~prefix:"lint:ignore:" (header raw) || first_word (header raw) = "lint:endignore") -> Some Directive
   | Cmake ->
     let body = header raw in
     let word = if String.starts_with ~prefix:"#[[" raw then

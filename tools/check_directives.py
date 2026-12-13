@@ -48,6 +48,14 @@ class Sample:
 
 
 SAMPLES: dict[str, Sample] = {
+    "lint:ignore": Sample(
+        "puppet",
+        None,
+        f"{SLOT}\n# control\n",
+        "# lint:ignore:140chars",
+        "# note about lint:ignore",
+        KEPT_AS_DIRECTIVE,
+    ),
     "#region": Sample(
         "powershell",
         None,

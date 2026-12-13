@@ -1146,6 +1146,74 @@
         ],
         "diagnostics": []
       }
+    },
+    {
+      "id": "puppet-lint-ignore",
+      "language": "puppet",
+      "operation": "scan",
+      "note": "Puppet lint controls may cover one line or a range.",
+      "options": {
+        "policy": "conservative",
+        "layout": "lines"
+      },
+      "source_utf8": "# lint:ignore:double_quoted_strings\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 35,
+            "kind": "directive",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "puppet-lint-end",
+      "language": "puppet",
+      "operation": "scan",
+      "note": "Puppet lint controls may cover one line or a range.",
+      "options": {
+        "policy": "conservative",
+        "layout": "lines"
+      },
+      "source_utf8": "#lint:endignore\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 15,
+            "kind": "directive",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "puppet-lint-ordinary",
+      "language": "puppet",
+      "operation": "scan",
+      "note": "A near match does not suppress lint.",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "# lint:ignored text\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 19,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
     }
   ]
 }

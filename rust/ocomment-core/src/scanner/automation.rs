@@ -307,6 +307,12 @@ pub(super) fn instruction(lang: Language, raw: &[u8]) -> Option<(&'static str, C
         {
             Some(("#region", Directive))
         }
+        (Puppet, w)
+            if raw.starts_with(b"#")
+                && (w.starts_with(b"lint:ignore:") || w == b"lint:endignore") =>
+        {
+            Some(("lint:ignore", Directive))
+        }
         (Cmake, b"cmake-format:" | b"cmf:") => Some(("cmake-format:", Directive)),
         _ => None,
     }
