@@ -43,6 +43,7 @@ impl Scanner<'_> {
         }
         let mut earth_group = (0, false);
         let mut rego_annotation = None;
+        let mut heredocs = Vec::new();
         while i < bytes.len() {
             let start = i;
             let b = bytes[i];
@@ -91,6 +92,19 @@ impl Scanner<'_> {
                 self.add_comment(start, i, CommentKind::LoadBearing);
                 continue;
             }
+            if lang == Language::Puppet && starts(bytes, i, b"@(") {
+                let (end, label) = puppet_tag(bytes, i)?;
+                heredocs.push((i, label));
+                i = end;
+                continue;
+            }
+            if !heredocs.is_empty() && matches!(b, b'\r' | b'\n') {
+                i = super::consume_newline(bytes, i);
+                for (at, label) in heredocs.drain(..) {
+                    i = puppet_body(bytes, i, at, label)?;
+                }
+                continue;
+            }
             if lang == Language::Cmake
                 && b == b'#'
                 && let Some(end) = bracket(bytes, i + 1)
@@ -122,6 +136,9 @@ impl Scanner<'_> {
             } else {
                 i += 1;
             }
+        }
+        if let Some(&(first, _)) = heredocs.first() {
+            return Err(Unclosed::Heredoc(first));
         }
         Ok(())
     }
@@ -870,4 +887,45 @@ fn groovy_slash(bytes: &[u8], start: usize, depth: usize) -> End {
         }
     }
     Err(Unclosed::Literal(start))
+}
+
+fn puppet_tag(bytes: &[u8], start: usize) -> Result<(usize, &[u8]), Unclosed> {
+    let tail = &bytes[start + 2..];
+    let end = tail
+        .iter()
+        .position(|b| matches!(b, b')' | b'\n' | b'\r'))
+        .filter(|&i| tail[i] == b')')
+        .ok_or(Unclosed::Heredoc(start))?;
+    let label = tail[..end]
+        .split(|b| matches!(b, b'/' | b':'))
+        .next()
+        .unwrap_or_default()
+        .trim_ascii();
+    let label = match label {
+        [b'"', text @ .., b'"'] => text,
+        [b'"', ..] | [] => return Err(Unclosed::Heredoc(start)),
+        _ => label,
+    };
+    if label.is_empty() {
+        return Err(Unclosed::Heredoc(start));
+    }
+    Ok((start + end + 3, label))
+}
+
+fn puppet_body(bytes: &[u8], mut i: usize, start: usize, label: &[u8]) -> End {
+    while i < bytes.len() {
+        let end = line_end(bytes, i);
+        let line = bytes[i..end].trim_ascii();
+        let margin = line.strip_prefix(b"|").unwrap_or(line).trim_ascii_start();
+        i = super::consume_newline(bytes, end);
+        if line == label
+            || margin == label
+            || margin
+                .strip_prefix(b"-")
+                .is_some_and(|s| s.trim_ascii_start() == label)
+        {
+            return Ok(i);
+        }
+    }
+    Err(Unclosed::Heredoc(start))
 }

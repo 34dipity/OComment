@@ -265,6 +265,33 @@ let rec bicep_codes source last =
   let after = advance source (fun c -> alnum c || c = '_' || c = '-') first in
   if after = first then last else bicep_codes source after
 
+let puppet_tag source first =
+  let stop = advance source (fun c -> not (String.contains ")\r\n" c)) (first + 2) in
+  if not (starts source stop ")") then fail Here first;
+  let name = advance source (fun c -> not (String.contains "):/" c)) (first + 2) in
+  let text = String.trim (slice source (first + 2) name) in
+  let len = String.length text in
+  let label =
+    if len = 0 then fail Here first
+    else if text.[0] <> '"' then text
+    else if len <= 2 || text.[len - 1] <> '"' then fail Here first
+    else String.sub text 1 (len - 2) in
+  (first, label), stop + 1
+
+let puppet_body source i (first, label) =
+  let skip c line =
+    if String.length line > 0 && line.[0] = c then
+      String.trim (String.sub line 1 (String.length line - 1))
+    else line in
+  let rec body pos =
+    if pos >= Bytes.length source then fail Here first;
+    let last = line_end source pos in
+    let line = String.trim (slice source pos last) in
+    let margin = skip '|' line in
+    let after = consume_newline source last in
+    if line = label || margin = label || skip '-' margin = label then after else body after
+  in body i
+
 let literal source lang i =
   match lang, Bytes.get source i with
   | Meson, '\'' when starts source i "'''" -> through source i (i + 3) "'''"
@@ -334,6 +361,7 @@ let script source lang emit =
       then DocLine else Line in
     emit kind i last;
     last in
+  let documents = ref [] in
   let step i = match lang, at i with
     | (Nix | Puppet | Jsonnet | Meson | Gn | Starlark | Just), '#' -> line i
     | Just, (' ' | '\t') when line_start source i -> line_end source i
@@ -365,13 +393,22 @@ let script source lang emit =
           let last = bicep_codes source (i + String.length word) in
           emit LoadBearing i last;
           last)
+    | Puppet, '@' when has i "@(" ->
+        let tag, after = puppet_tag source i in
+        documents := tag :: !documents;
+        after
+    | Puppet, ('\n' | '\r') when !documents <> [] ->
+        let pending = List.rev !documents in
+        documents := [];
+        List.fold_left (puppet_body source) (consume_newline source i) pending
     | Cmake, '#' ->
       (match (try bracket source (i + 1) with Unclosed _ -> fail Comment i) with
        | Some finish -> emit Block i finish; finish
        | None -> line i)
     | _ -> literal source lang i in
   let rec visit i =
-    if i < Bytes.length source then visit (step i) in
+    if i < Bytes.length source then visit (step i)
+    else match List.rev !documents with [] -> () | (first,_)::_ -> fail Here first in
   let start = byte_order_mark_width source in
   if has start "#!" then begin
     let last = line_end source start in
