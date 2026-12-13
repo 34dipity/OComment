@@ -888,6 +888,7 @@ def check_language_survey(binary: pathlib.Path, failures: list[str]) -> None:
         capture_output=True,
         check=True,
         text=True,
+        cwd=ISOLATED["HOME"],
         env=ISOLATED,
     ).stdout.splitlines()
     languages = {line.split("\t", 1)[0] for line in listing[1:] if line.strip()}
@@ -947,6 +948,7 @@ def scan(
         input=sample.source(comment),
         check=True,
         capture_output=True,
+        cwd=ISOLATED["HOME"],
         env=ISOLATED,
     )
     document = json.loads(completed.stdout)
