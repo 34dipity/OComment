@@ -13,6 +13,7 @@ impl Scanner<'_> {
             self.add_comment(i, end, CommentKind::Shebang);
             i = end;
         }
+        let signed = signed_script(&bytes[byte_order_mark_width(bytes)..]);
         let mut help = None;
         while let Some(&b) = bytes.get(i) {
             let first = i;
@@ -31,7 +32,15 @@ impl Scanner<'_> {
                 } else {
                     CommentKind::Line
                 };
-                self.add_comment(first, i, kind);
+                self.add_comment(
+                    first,
+                    i,
+                    if signed {
+                        CommentKind::LoadBearing
+                    } else {
+                        kind
+                    },
+                );
             } else if starts(bytes, i, b"<#") && boundary(bytes, i) {
                 i = block(bytes, i, b"<#", b"#>", false)?;
                 let doc = bytes[first + 2..i - 2]
@@ -40,7 +49,9 @@ impl Scanner<'_> {
                 self.add_comment(
                     first,
                     i,
-                    if doc {
+                    if signed {
+                        CommentKind::LoadBearing
+                    } else if doc {
                         CommentKind::DocBlock
                     } else {
                         CommentKind::Block
@@ -162,4 +173,16 @@ fn expression(bytes: &[u8], start: usize, depth: usize) -> End {
         }
     }
     Err(Unclosed::Region(start))
+}
+
+fn signed_script(bytes: &[u8]) -> bool {
+    let mut lines = bytes
+        .trim_ascii_end()
+        .rsplit(|b| matches!(b, b'\r' | b'\n'))
+        .map(<[u8]>::trim_ascii)
+        .filter(|line| !line.is_empty());
+    lines.next() == Some(b"# SIG # End signature block".as_slice())
+        && lines
+            .take_while(|line| line.starts_with(b"#"))
+            .any(|line| line == b"# SIG # Begin signature block")
 }

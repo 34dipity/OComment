@@ -62,8 +62,26 @@ let signature_end source begin_at =
     else fail Uncertain begin_at
   in next
 
+let signed_script source start =
+  let rec previous i =
+    if i = start then start
+    else match Bytes.get source (i-1) with
+      | '\n' | '\r' -> i
+      | _ -> previous (i-1) in
+  let rec read finish ending =
+    if finish <= start then false else
+    let pos = previous finish in
+    let line = String.trim (slice source pos finish) in
+    if line = "" then read (pos-1) ending
+    else if ending then line = "# SIG # End signature block" && read (pos-1) false
+    else line = "# SIG # Begin signature block" ||
+      String.starts_with ~prefix:"#" line && read (pos-1) false
+  in read (Bytes.length source) true
+
 let scan source emit =
   let start = byte_order_mark_width source in
+  let signed = signed_script source start in
+  let emit kind first last = emit (if signed && kind <> Shebang then LoadBearing else kind) first last in
   let continuation = ref None in
   let rec walk i =
     if i < Bytes.length source then begin

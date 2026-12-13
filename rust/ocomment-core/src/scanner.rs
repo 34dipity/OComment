@@ -5970,7 +5970,11 @@ fn explain_kept_or_removed(
                     Some("Rego metadata")
                 } else {
                     directive_name_of(raw, language).or_else(|| {
-                        (language == Language::Vhdl && raw.starts_with(b"--")).then_some("PSL")
+                        if language == Language::Powershell {
+                            Some("PowerShell signature")
+                        } else {
+                            (language == Language::Vhdl && raw.starts_with(b"--")).then_some("PSL")
+                        }
                     })
                 },
             },

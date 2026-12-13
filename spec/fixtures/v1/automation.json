@@ -4600,6 +4600,58 @@
         ],
         "output_utf8": "$s = \"a $(1 # )\n"
       }
+    },
+    {
+      "id": "powershell-signed-bytes",
+      "language": "powershell",
+      "operation": "transform",
+      "note": "Editing any byte of a signed script invalidates the signature.",
+      "options": {
+        "policy": "all",
+        "layout": "lines"
+      },
+      "source_utf8": "# text\nWrite-Output 1\n# SIG # Begin signature block\n# ZGF0YQ==\n# SIG # End signature block\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 6,
+            "kind": "load-bearing",
+            "action": "keep"
+          },
+          {
+            "start": 22,
+            "end": 90,
+            "kind": "load-bearing",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "# text\nWrite-Output 1\n# SIG # Begin signature block\n# ZGF0YQ==\n# SIG # End signature block\n"
+      }
+    },
+    {
+      "id": "powershell-sig-text",
+      "language": "powershell",
+      "operation": "scan",
+      "note": "A string containing a marker does not sign a script.",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "# trim\nWrite-Output '# SIG # End signature block'\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 6,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
     }
   ]
 }

@@ -711,10 +711,15 @@ fn proof_protection_names_the_reason_in_context() {
             "# METADATA\n# title: Hello\npackage test",
             "Rego metadata",
         ),
+        (
+            Language::Powershell,
+            "# text\nWrite-Output 1\n# SIG # Begin signature block\n# ZGF0YQ==\n# SIG # End signature block\n",
+            "PowerShell signature",
+        ),
     ] {
         let input = source.as_bytes();
         let report = scan(input, lang, options.clone());
-        let count = if matches!(name, "PSL" | "Rego metadata") {
+        let count = if matches!(name, "PSL" | "Rego metadata" | "PowerShell signature") {
             2
         } else {
             1
