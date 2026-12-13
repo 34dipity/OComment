@@ -239,6 +239,45 @@ The C and C++ scanners recognize ACSL annotations.
 The Java scanner protects JML annotations and the Haskell scanner protects Liquid Haskell annotations.
 Rust verification tools use the Rust scanner.
 
+### Pipelines, manifests, and templates
+
+[GitHub Actions](https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax) and [GitLab CI/CD](https://docs.gitlab.com/ci/yaml/) workflows use the YAML scanner.
+A block scalar can contain a script whose hashes are part of the YAML value.
+OComment leaves the script intact.
+Scan a standalone script in its own language.
+
+The [Dockerfile](https://docs.docker.com/reference/dockerfile/) scanner recognizes parser directives in the header and preserves hashes in instruction arguments and heredoc bodies.
+Earthfile has its own rules for inline comments and quoted arguments.
+Make and Just recipes contain command text.
+The [CMake](https://cmake.org/cmake/help/latest/manual/cmake-language.7.html) scanner preserves bracket arguments.
+Starlark handles Bazel build definitions, while the [Bazel configuration](https://bazel.build/run/bazelrc) scanner joins continued lines before recognizing comments.
+
+Jenkins pipelines and Groovy build scripts use the Groovy scanner.
+Gradle files ending in `.gradle.kts` use Kotlin.
+Terraform and OpenTofu use the HCL scanner for [string templates and heredocs](https://developer.hashicorp.com/terraform/language/expressions/strings).
+
+In [Git configuration](https://git-scm.com/docs/git-config) and `.gitmodules`, both `#` and `;` can start comments outside double quotes.
+The [opam](https://opam.ocaml.org/doc/Manual.html) scanner handles ordinary and triple-quoted strings, line comments, and nested block comments.
+It preserves URL fragments and Markdown headings inside quoted fields.
+Jinja and Go templates keep comments that control whitespace.
+
+The default policy keeps [PowerShell help](https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_comment_based_help) and `#Requires` directives.
+OComment recognizes a trailing [signature block](https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_signing) and preserves the script by default.
+OComment does not validate signatures.
+
+### Layout and migration
+
+All layouts preserve significant indentation and line boundaries in layout-sensitive proof sources.
+Makefile removals avoid padding that would change a variable value.
+XML and template comments can span lines.
+Removing their complete spans can change line numbers even with `lines` or `columns`.
+
+Dockerfile and Makefile now use dedicated scanners in place of the shell scanner.
+The `gitconfig` and `opam` scanners replace the bundled `hash-anywhere` profile for `.gitmodules` and `.opam` files.
+Update report filters and exhaustive matches on the public Rust enums `Language` and `Dialect`.
+Use `Language::dialects()` to list the accepted dialects for a language.
+See [protected comments](why-kept.md) for the effects of policy and explicit overrides.
+
 ## Anything else
 
 HTML is scanned recursively: the contents of a `<script>` element are
