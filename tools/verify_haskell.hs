@@ -1,0 +1,158 @@
+module Main (main) where
+
+import Control.Exception (bracket_)
+import Control.Monad (forM_, unless, when)
+import Control.Monad.IO.Class (liftIO)
+import Data.List (isInfixOf)
+import GHC (getSessionDynFlags, runGhc)
+import GHC.Data.FastString (fsLit)
+import GHC.Data.StringBuffer (hGetStringBuffer)
+import GHC.Driver.Config.Parser (initParserOpts)
+import GHC.Driver.Session (xopt_set)
+import GHC.LanguageExtensions.Type (Extension (LambdaCase, MultilineStrings, QuasiQuotes))
+import GHC.Parser.Lexer (P, ParseResult (PFailed, POk), ParserOpts, Token (ITeof), initParserState, lexer, unP)
+import GHC.Types.SrcLoc (GenLocated (L), mkRealSrcLoc)
+import System.Directory (createDirectory, makeAbsolute, removeDirectoryRecursive, withCurrentDirectory)
+import System.Environment (getArgs)
+import System.Exit (ExitCode (..))
+import System.Process (callProcess, readProcess, readProcessWithExitCode)
+
+tokens :: P [String]
+tokens = lexer False $ \(L _ token) -> case token of
+  ITeof -> pure []
+  _ -> (show token :) <$> tokens
+
+lexFile :: ParserOpts -> FilePath -> IO [String]
+lexFile opts name = do
+  callProcess "ghc" ["-v0", "-E", "-o", "Code.hs", name]
+  input <- hGetStringBuffer "Code.hs"
+  let start = mkRealSrcLoc (fsLit name) 1 1
+  case unP tokens (initParserState opts input start) of
+    PFailed _ -> fail ("GHC could not lex " ++ name)
+    POk _ found -> pure found
+
+layout :: String -> String
+layout gap = unlines
+  [ "module Layout where"
+  , "value n = let " ++ gap ++ "x = n + 1 -- remove"
+  , "                      y = 2 * x"
+  , "          in x + y"
+  ]
+
+samples :: [(FilePath, String, [String])]
+samples =
+  [ ("Layout.hs", layout "{- 中 -} ", [])
+  , ("Symbols.hs", unlines
+      [ "{-# LANGUAGE LambdaCase #-}"
+      , "module Symbols where"
+      , "{-# INLINE f #-}"
+      , "f = \\case { True -> 1; False -> 0 }"
+      , "x <-- y = x + y -- remove"
+      , "x --> y = x - y"
+      , "x --⊕ y = x * y"
+      , "x ⊕-- y = x * y"
+      , "g = let {- a {- b -} -} n = 2 in n"
+      , "f' '\"' = \"-- string\""
+      , "f' _ = \"\\\\\""
+      ], ["{-# LANGUAGE LambdaCase #-}", "{-# INLINE f #-}"])
+  , ("Strings.hs", unlines
+      [ "{-# LANGUAGE MultilineStrings #-}"
+      , "module Strings where"
+      , "text = \"\"\""
+      , "  -- inside"
+      , "  \" {- inside -}"
+      , "  \"\"\" -- remove"
+      , "gap = \"one\\"
+      , "  \\-- two\""
+      ], ["-- inside", "{- inside -}"])
+  , ("Quotation.hs", unlines
+      [ "{-# LANGUAGE QuasiQuotes #-}"
+      , "module Quotation where"
+      , "import qualified QQ"
+      , "value = [QQ.raw|\" -- text"
+      , "{- literal -}|] -- remove"
+      ], ["-- text", "{- literal -}"])
+  , ("Bindings.hs", unlines
+      [ "module Bindings where"
+      , "f n = case n of {- x -} 0 -> 1"
+      , "                        _ -> 2"
+      , "g = do {- tab -}\tx <- Just 1"
+      , "                        pure (x + 1) -- remove"
+      , "h = n + m"
+      , "  where {- n -} n = 3"
+      , "                m = 4"
+      ], [])
+  , ("Bird.lhs", unlines
+      [ "Prose -- intact"
+      , ""
+      , "> module Bird where"
+      , "> f = let {- first"
+      , ">         second -} x = 1 -- remove"
+      , ">                   y = 2"
+      , ">     in x + y"
+      , ""
+      , "More {- prose -}"
+      ], ["Prose -- intact", "More {- prose -}"])
+  , ("Latex.lhs", unlines
+      [ "Prose -- intact"
+      , "\\begin{code}"
+      , "module Latex where"
+      , "value = 1 -- remove"
+      , "\\end{code}"
+      , "More -- prose"
+      ], ["Prose -- intact", "\\begin{code}", "\\end{code}", "More -- prose"])
+  ]
+
+check :: ParserOpts -> FilePath -> (FilePath, String, [String]) -> IO ()
+check opts binary (name, source, protected) = do
+  let typecheck = callProcess "ghc" ["-v0", "-fforce-recomp", "-fno-code", name]
+  writeFile name source
+  typecheck
+  before <- lexFile opts name
+  let dialect = if ".lhs" `isInfixOf` name then "literate-haskell" else "standard"
+  forM_ ["lines", "columns", "compact"] $ \mode -> do
+    result <- readProcess binary ["strip", "--config", "check.toml", "--policy", "conservative", "--language", "haskell", "--dialect", dialect, "--layout", mode] source
+    let label = name ++ " (" ++ mode ++ ")"
+    when ("-- remove" `isInfixOf` result || any (\part -> not (part `isInfixOf` result)) protected)
+         (fail (label ++ " changed protected text or left an ordinary comment"))
+    writeFile name result
+    after <- lexFile opts name
+    unless (before == after) (fail (label ++ " changed tokens or layout\n" ++ show (before, after)))
+    typecheck
+    putStrLn ("Checked " ++ label)
+
+negativeControl :: ParserOpts -> IO ()
+negativeControl opts = do
+  let name = "Layout.hs"
+  writeFile name (layout "{- 中 -} ")
+  valid <- lexFile opts name
+  writeFile name (layout " ")
+  broken <- lexFile opts name
+  let implicit = filter (`elem` ["ITvocurly", "ITvccurly", "ITsemi"])
+  when (implicit valid == implicit broken) (fail "GHC missed a shifted layout binding")
+  (status, _, _) <- readProcessWithExitCode "ghc" ["-v0", "-fforce-recomp", "-fno-code", name] ""
+  when (status == ExitSuccess) (fail "GHC accepted the shifted layout binding")
+
+main :: IO ()
+main = do
+  [path] <- getArgs
+  binary <- makeAbsolute path
+  version <- words <$> readProcess "ghc" ["--numeric-version"] ""
+  unless (version == ["9.14.1"]) (fail "Expected GHC 9.14.1")
+  [lib] <- lines <$> readProcess "ghc" ["--print-libdir"] ""
+  runGhc (Just lib) $ do
+    flags <- getSessionDynFlags
+    let opts = initParserOpts (foldl xopt_set flags [LambdaCase, MultilineStrings, QuasiQuotes])
+    let scratch = "ghc-layout-check"
+    liftIO $ bracket_ (createDirectory scratch) (removeDirectoryRecursive scratch) $
+      withCurrentDirectory scratch $ do
+        writeFile "check.toml" "version = 1\n"
+        writeFile "QQ.hs" $ unlines
+          [ "module QQ where"
+          , "import Language.Haskell.TH.Quote (QuasiQuoter(..))"
+          , "import Language.Haskell.TH.Lib (stringE)"
+          , "raw = QuasiQuoter stringE reject reject reject"
+          , "  where reject = const (fail \"expression only\")"
+          ]
+        negativeControl opts
+        forM_ samples (check opts binary)
