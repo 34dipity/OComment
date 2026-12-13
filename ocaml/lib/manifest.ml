@@ -130,15 +130,34 @@ let make_hash source first last =
       | _ -> locate closers rule (i + 1)
   in locate [] false first
 
+let rec make_statement text =
+  let word = first_word text in
+  if List.mem word ["export"; "override"; "private"; "unexport"] then
+    make_statement (String.trim (String.sub text (String.length word) (String.length text - String.length word)))
+  else text
+
 let make source emit =
-  let rec read i =
-    if i < Bytes.length source then begin
+  let rec read definitions i =
+    if i >= Bytes.length source then
+      match List.rev definitions with [] -> () | first :: _ -> fail Uncertain first
+    else
       let last = line_end source i in
       let finish = logical_end source '\\' i last in
-      if Bytes.get source i <> '\t' then
+      let next = consume_newline source finish in
+      if Bytes.get source i = '\t' then read definitions next else
+      let text = make_statement (slice source i last |> String.trim) in
+      let word = first_word text in
+      let assignment () =
+        let rhs = String.sub text 6 (String.length text - 6) |> String.trim in
+        List.exists (fun prefix -> String.starts_with ~prefix rhs)
+          ["="; ":="; "::="; ":::="; "?="; "+="; "!="] in
+      if word = "define" && not (assignment ()) then read (i :: definitions) next
+      else match definitions with
+      | _ :: tail when word = "endef" -> read tail next
+      | _ :: _ -> read definitions next
+      | [] ->
         Option.iter (fun hash ->
           emit (if starts source hash "##" then DocLine else Line) hash finish)
           (make_hash source i last);
-      read (consume_newline source finish)
-    end
-  in read (byte_order_mark_width source)
+        read [] next
+  in read [] (byte_order_mark_width source)

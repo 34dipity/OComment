@@ -767,6 +767,96 @@
         ],
         "diagnostics": []
       }
+    },
+    {
+      "id": "makefile-literal-and-comment",
+      "language": "makefile",
+      "operation": "transform",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "x = a\\#b # trim\nall: ## Show help\n\techo \"$#\" # recipe\ndefine script\n# data\nendef\n",
+      "note": "An escaped hash, a recipe, and a multiline value are data.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 9,
+            "end": 15,
+            "kind": "line",
+            "action": "remove"
+          },
+          {
+            "start": 21,
+            "end": 33,
+            "kind": "doc-line",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "x = a\\#b \nall: ## Show help\n\techo \"$#\" # recipe\ndefine script\n# data\nendef\n"
+      }
+    },
+    {
+      "language": "makefile",
+      "id": "makefile-nested-definitions",
+      "source_utf8": "override private define outer\n\tendef\n  define inner\n# data\n  endef\n# more\nendef\n",
+      "options": {
+        "layout": "compact",
+        "policy": "all"
+      },
+      "operation": "transform",
+      "note": "A nested definition does not close its containing variable.",
+      "expect": {
+        "valid": true,
+        "comments": [],
+        "diagnostics": [],
+        "output_utf8": "override private define outer\n\tendef\n  define inner\n# data\n  endef\n# more\nendef\n"
+      }
+    },
+    {
+      "id": "makefile-unterminated",
+      "language": "makefile",
+      "operation": "transform",
+      "options": {
+        "layout": "compact"
+      },
+      "source_utf8": "define text\n# value\n",
+      "note": "An unclosed region prevents speculative edits.",
+      "expect": {
+        "valid": false,
+        "comments": [],
+        "diagnostics": [
+          {
+            "code": "lexical-ambiguity",
+            "start": 0,
+            "end": 20
+          }
+        ],
+        "output_utf8": "define text\n# value\n"
+      }
+    },
+    {
+      "id": "makefile-define-name",
+      "language": "makefile",
+      "operation": "scan",
+      "note": "The word define can also name a variable.",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "define := x # trim\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 12,
+            "end": 18,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
     }
   ]
 }

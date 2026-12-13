@@ -137,6 +137,7 @@ impl Scanner<'_> {
     fn scan_makefile(&mut self) {
         let bytes = self.source;
         let mut i = byte_order_mark_width(bytes);
+        let mut definitions = Vec::new();
         while i < bytes.len() {
             let first = line_end(bytes, i);
             let line = &bytes[i..first];
@@ -145,18 +146,28 @@ impl Scanner<'_> {
             } else {
                 first
             };
-            if !line.starts_with(b"\t")
-                && let Some(hash) = make_comment(line)
-            {
-                let start = i + hash;
-                let kind = if starts(bytes, start, b"##") {
-                    CommentKind::DocLine
-                } else {
-                    CommentKind::Line
-                };
-                self.add_comment(start, end, kind);
+            if !line.starts_with(b"\t") {
+                let text = make_statement(line);
+                if defines(text) {
+                    definitions.push(i);
+                } else if first_word(text) == b"endef" && !definitions.is_empty() {
+                    definitions.pop();
+                } else if definitions.is_empty()
+                    && let Some(hash) = make_comment(line)
+                {
+                    let start = i + hash;
+                    let kind = if starts(bytes, start, b"##") {
+                        CommentKind::DocLine
+                    } else {
+                        CommentKind::Line
+                    };
+                    self.add_comment(start, end, kind);
+                }
             }
             i = consume_newline(bytes, end);
+        }
+        if let Some(&start) = definitions.first() {
+            self.report_unclosed(Unclosed::Region(start));
         }
     }
 
@@ -255,4 +266,25 @@ fn make_comment(line: &[u8]) -> Option<usize> {
         i += 1;
     }
     None
+}
+
+fn make_statement(mut line: &[u8]) -> &[u8] {
+    line = line.trim_ascii_start();
+    while matches!(
+        first_word(line),
+        b"override" | b"export" | b"private" | b"unexport"
+    ) {
+        line = line[first_word(line).len()..].trim_ascii_start();
+    }
+    line
+}
+
+fn defines(text: &[u8]) -> bool {
+    if first_word(text) != b"define" {
+        return false;
+    }
+    let name = text[6..].trim_ascii_start();
+    ![b"=".as_slice(), b":=", b"::=", b":::=", b"?=", b"+=", b"!="]
+        .iter()
+        .any(|op| name.starts_with(op))
 }
