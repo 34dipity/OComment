@@ -64,6 +64,41 @@
         ],
         "diagnostics": []
       }
+    },
+    {
+      "id": "java-specification",
+      "language": "java",
+      "operation": "scan",
+      "options": {
+        "policy": "all",
+        "layout": "compact"
+      },
+      "source_utf8": "//@ requires n > 0;\n/*@ ensures true; @*/\n// note\n",
+      "note": "The JML verifier reads both line and block specifications.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 19,
+            "kind": "load-bearing",
+            "action": "keep"
+          },
+          {
+            "start": 20,
+            "end": 41,
+            "kind": "load-bearing",
+            "action": "keep"
+          },
+          {
+            "start": 42,
+            "end": 49,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
     }
   ]
 }

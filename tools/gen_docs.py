@@ -26,6 +26,7 @@ DEFAULT_BINARIES = (
 )
 
 PROTECTED_SAMPLES: dict[str, tuple[str, str | None, bytes]] = {
+    "JML": ("java", None, b"/*@ ensures true; @*/\n"),
     "ACSL": ("c", None, b"//@ requires n > 0;\n"),
     "shebang": ("shell", None, b"#!/bin/sh\n"),
     "encoding": ("python", None, b"# -*- coding: utf-8 -*-\n"),

@@ -824,7 +824,7 @@ let classify source language lexical start finish =
   else if language = Haskell && haskell_guards_splice source start finish raw then LoadBearing
   else if language = Sql && String.starts_with ~prefix:"/*+" raw then OptimizerHint
   else if language = Sql && String.starts_with ~prefix:"/*!" raw then VersionComment
-  else if (language = C || language = Cpp) &&
+  else if (language = C || language = Cpp || language = Java) &&
     (String.starts_with ~prefix:"//@" raw || String.starts_with ~prefix:"/*@" raw)
   then LoadBearing
   else if language = Haskell && lexical = LoadBearing then LoadBearing

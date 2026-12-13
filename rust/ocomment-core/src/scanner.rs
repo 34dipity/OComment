@@ -5811,7 +5811,13 @@ fn specification_name(raw: &[u8], language: Language) -> Option<&'static str> {
     if !raw.starts_with(b"//@") && !raw.starts_with(b"/*@") {
         return None;
     }
-    matches!(language, Language::C | Language::Cpp).then_some("ACSL")
+    if matches!(language, Language::C | Language::Cpp) {
+        Some("ACSL")
+    } else if language == Language::Java {
+        Some("JML")
+    } else {
+        None
+    }
 }
 
 fn directive_name_of(raw: &[u8], language: Language) -> Option<&'static str> {

@@ -20,6 +20,7 @@ protected = [
 ]
 
 load_bearing = [
+  "JML",
   "ACSL",
   "go:", "+build", "triple-slash-reference", "syntax=",
   "frozen_string_literal:", "warn_indent:", "shareable_constant_value:",
@@ -46,7 +47,7 @@ rust = []
 ocaml = []
 c = ["ACSL"]
 cpp = ["ACSL"]
-java = []
+java = ["JML"]
 kotlin = []
 csharp = []
 zig = []

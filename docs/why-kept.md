@@ -116,6 +116,7 @@ is the only way to give one up.
 
 | Marker | Language | Written as | Kind | Kept because |
 | --- | --- | --- | --- | --- |
+| `JML` | `java` | `/*@ ensures true; @*/` | `load-bearing` | required by the language or its build |
 | `ACSL` | `c` | `//@ requires n > 0;` | `load-bearing` | required by the language or its build |
 | `go:` | `go` | `//go:build linux` | `load-bearing` | required by the language or its build |
 | `+build` | `go` | `// +build linux` | `load-bearing` | required by the language or its build |

@@ -48,6 +48,14 @@ class Sample:
 
 
 SAMPLES: dict[str, Sample] = {
+    "JML": Sample(
+        "java",
+        None,
+        f"{SLOT}\n// control\n",
+        "/*@ ensures true; @*/",
+        "/* note about ensures */",
+        KEPT_AS_LOAD_BEARING,
+    ),
     "ACSL": Sample(
         "c",
         None,
