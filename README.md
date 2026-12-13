@@ -19,6 +19,7 @@ ocomment strip --stdin-filename Proof.lean < Proof.lean
 ## Documentation
 
 [Read the documentation](docs/README.md).
+See [proof and build files](docs/languages.md#checking-proofs-and-build-files) for Lean, Rocq, Agda, GitHub Actions, Dockerfile, and Makefile examples.
 
 ## License
 
