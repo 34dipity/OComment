@@ -38,35 +38,22 @@ import urllib.request
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 
-from check_ci_contracts import PINS  # noqa: E402
+from check_ci_contracts import PINS
 
 API = "https://api.github.com"
 
 
 class Refused(Exception):
-    """The API answered, and the answer was not the one asked for."""
+    pass
 
-# NOTE: `vN.N` and `vN.N.N` both count.
-# NOTE: What does not count is a moving major like `v3`, which names whatever its publisher last pointed it at rather than the commit under review -- so a table entry carrying one cannot be checked and must not be allowed to look as though it was.
 EXACT_VERSION = re.compile(r"^v\d+(?:\.\d+)+$")
 
-# NOTE: Actions that publish no version tags, with what is true of them instead.
-# NOTE: `dtolnay/rust-toolchain` force-updates a `stable` branch as Rust releases, so the commit under review is reachable from nothing today -- which is the argument for pinning it by digest rather than against it, and the reason the only thing worth asserting is that the digest names a commit of that repository.
 UNTAGGED = {
     "dtolnay/rust-toolchain": "publishes no version tags; `stable` is a branch it force-updates",
 }
 
 
 def github_token() -> str | None:
-    """A token to read with, from the environment or from a signed-in `gh`.
-
-    Unauthenticated reads are sixty an hour for the whole machine, which twenty
-    pins exhaust in three runs; a developer would then watch `preflight` fail
-    for a reason that has nothing to do with their change. CI already sets
-    `GITHUB_TOKEN`, and a laptop with this repository checked out almost always
-    has `gh` signed in. Neither grants anything this does not already have --
-    the repositories being read are public.
-    """
     for name in ("GITHUB_TOKEN", "GH_TOKEN"):
         if os.environ.get(name):
             return os.environ[name]
@@ -79,7 +66,6 @@ def github_token() -> str | None:
 
 
 def fetch(path: str) -> dict | None:
-    """One GitHub API read, or `None` when the object is not there."""
     request = urllib.request.Request(f"{API}{path}")
     request.add_header("Accept", "application/vnd.github+json")
     token = github_token()
@@ -91,13 +77,10 @@ def fetch(path: str) -> dict | None:
     except urllib.error.HTTPError as error:
         if error.code == 404:
             return None
-        # NOTE: A refusal is not an absence.
-        # NOTE: Being rate-limited or told no means the answer exists and was not read, which `--skip-when-offline` must not be allowed to turn into a pass -- that flag is for a laptop with no network, and a gate that treats "would not say" as "nothing to say" is the failure this whole file is about.
         raise Refused(f"{error.code} {error.reason}") from error
 
 
 def commit_for_tag(repo: str, tag: str) -> str | None:
-    """The commit `tag` names in `repo`, following an annotated tag object."""
     reference = fetch(f"/repos/{repo}/git/ref/tags/{tag}")
     if reference is None:
         return None
@@ -109,7 +92,6 @@ def commit_for_tag(repo: str, tag: str) -> str | None:
 
 
 def repository_of(action: str) -> str:
-    """`github/codeql-action/init` is published by `github/codeql-action`."""
     return "/".join(action.split("/")[:2])
 
 
@@ -131,8 +113,6 @@ def check(name: str, digest: str, label: str) -> list[str]:
     if tagged is None:
         return [f"{name}: {repo} publishes no tag {label}"]
     if tagged != digest:
-        # NOTE: Whole digests.
-        # NOTE: Abbreviating them printed the same twelve characters twice under the word "but", because the character that differed was past the cut -- a mismatch reported as two identical strings, which reads as a bug in the checker rather than a finding about the pin.
         return [
             f"{name}: the table says {label} is\n"
             f"  {digest}\n"
@@ -143,12 +123,6 @@ def check(name: str, digest: str, label: str) -> list[str]:
 
 
 def self_test() -> int:
-    """A label that cannot be checked has to be refused, offline and always.
-
-    The rest of this file needs the network and a negative control that only
-    runs when the network is there is one that stops running on the day it is
-    needed most.
-    """
     cases = [
         ("someone/action", "v3", ["is not a version"]),
         ("someone/action", "latest", ["is not a version"]),
@@ -188,8 +162,6 @@ def main() -> int:
             failures.extend(check(name, digest, label))
         except (Refused, urllib.error.URLError, TimeoutError) as error:
             if arguments.best_effort:
-                # NOTE: Said on the way past rather than folded into the final line, because the run passed and did not check anything,
-                # NOTE: and a reader who sees only the count would not know.
                 print(f"not checked: {name} could not be read ({error})")
                 return 0
             print(

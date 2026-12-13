@@ -39,7 +39,6 @@ import urllib.request
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 OSV = "https://api.osv.dev/v1/querybatch"
 
-# NOTE: Keyed by advisory, with the package it is about, so a ledger entry cannot quietly come to excuse a different dependency that happens to draw the same advisory.
 ACCEPTED: dict[str, tuple[str, str]] = {
     "RUSTSEC-2025-0141": (
         "bincode",
@@ -65,13 +64,11 @@ ACCEPTED: dict[str, tuple[str, str]] = {
 
 
 class Unreadable(Exception):
-    """OSV could not be asked, which is not the same as having nothing to say."""
+    pass
 
 
 def crates() -> list[tuple[str, str, str]]:
-    """Every crate the Rust lockfile pins, as `(ecosystem, name, version)`."""
     lock = tomllib.loads((ROOT / "rust/Cargo.lock").read_text(encoding="utf-8"))
-    # NOTE: `source` is absent for the workspace's own members, which have no registry to have an advisory in.
     return [
         ("crates.io", package["name"], package["version"])
         for package in lock["package"]
@@ -80,7 +77,6 @@ def crates() -> list[tuple[str, str, str]]:
 
 
 def npm_packages() -> list[tuple[str, str, str]]:
-    """Every package the extension's lockfile pins."""
     lock = json.loads(
         (ROOT / "editors/vscode/package-lock.json").read_text(encoding="utf-8")
     )
@@ -93,7 +89,6 @@ def npm_packages() -> list[tuple[str, str, str]]:
 
 
 def advisories(packages: list[tuple[str, str, str]]) -> dict[str, set[str]]:
-    """Advisory id to the package names it was reported against."""
     queries = [
         {"package": {"name": name, "ecosystem": ecosystem}, "version": version}
         for ecosystem, name, version in packages
@@ -141,11 +136,6 @@ def judge(found: dict[str, set[str]]) -> list[str]:
 
 
 def self_test() -> int:
-    """Both directions, on every run, with no network.
-
-    A ledger that only fails in the direction somebody happened to test is the
-    half-gate this file exists to avoid being.
-    """
     unknown = judge({"GHSA-nobody-wrote-this": {"somewhere"}})
     if not any("not in the ledger" in failure for failure in unknown):
         print("self-test: an unrecorded advisory was accepted", file=sys.stderr)
