@@ -240,7 +240,8 @@
         "agda",
         "idris",
         "isabelle",
-        "sml"
+        "sml",
+        "fstar"
       ]
     },
     "kind": {

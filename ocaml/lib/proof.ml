@@ -1,9 +1,11 @@
 open Syntax
 open Lexeme
 
-let line_kind raw =
+let line_kind lang raw =
+  let begins prefix = String.starts_with ~prefix raw in
   let text = String.sub raw 2 (String.length raw - 2) in
-  if List.mem (first_word text) ["RUN:"; "CHECK:"; "CHECK-NEXT:"; "CHECK-NOT:"]
+  if (lang = Idris && begins "|||") || (lang = Fstar && begins "///") then DocLine
+  else if List.mem (first_word text) ["RUN:"; "CHECK:"; "CHECK-NEXT:"; "CHECK-NOT:"]
   then LoadBearing
   else Line
 
@@ -34,7 +36,7 @@ let block_kind source lang first last =
   | Isabelle when raw = "(*<*)" || raw = "(*>*)" -> LoadBearing
   | Rocq when List.mem raw
       ["(* begin hide *)"; "(* end hide *)"; "(* begin show *)"; "(* end show *)"] -> LoadBearing
-  | Rocq when starts_raw "(**" && not (starts_raw "(***") -> DocBlock
+  | Rocq | Fstar when starts_raw "(**" && not (starts_raw "(***") -> DocBlock
   | _ -> Block
 
 let agda_name_end source first =
@@ -101,10 +103,15 @@ let scan source lang emit =
     emit Shebang first last;
     last
   end else first in
+  let begins_line i = match lang, at i with
+    | (Lean | Agda | Idris), '-' -> has i "--"
+    | Idris, '|' -> has i "|||"
+    | Fstar, '/' -> has i "//"
+    | _ -> false in
   let region = match lang with
     | Lean -> Some ("/-", "-/", true)
     | Agda | Idris -> Some ("{-", "-}", true)
-    | Rocq | Isabelle | Sml -> Some ("(*", "*)", true)
+    | Rocq | Isabelle | Sml | Fstar -> Some ("(*", "*)", true)
     | _ -> None in
   let token i =
     match lang, at i with
@@ -118,16 +125,12 @@ let scan source lang emit =
     | Sml, _ when has i "`" -> through source i (i + String.length "`") "`"
     | Isabelle, _ when has i "{*" -> through source i (i + 2) "*}"
     | Isabelle, _ when has i "‹" || has i "\\<open>" -> cartouche source i
-    | Isabelle, ('"' | '`') | (Agda | Sml), '"' -> escaped_quote source i
-    | (Lean | Agda | Idris), '\'' -> Option.value (character source i) ~default:(i + 1)
+    | Isabelle, ('"' | '`') | (Agda | Sml | Fstar), '"' -> escaped_quote source i
+    | (Lean | Agda | Idris | Fstar), '\'' -> Option.value (character source i) ~default:(i + 1)
     | Rocq, '"' -> repeated_quote source i
-    | Idris, '|' when has i "|||" ->
+    | _ when begins_line i ->
       let last = line_end source i in
-      emit DocLine i last;
-      last
-    | (Lean | Agda | Idris), _ when has i "--" ->
-      let last = line_end source i in
-      emit (line_kind (slice source i last)) i last;
+      emit (line_kind lang (slice source i last)) i last;
       last
     | _ ->
       match region with

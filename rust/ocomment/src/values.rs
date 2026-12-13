@@ -157,6 +157,7 @@ value_enum_wrapper!(LanguageArg, Language, |value| match value {
     Language::Idris => "Idris modules, packages, and Bird-style literate sources",
     Language::Isabelle => "Isabelle theories with nested cartouches",
     Language::Sml => "Standard ML and HOL4 sources",
+    Language::Fstar => "F* modules and interfaces",
     Language::Unknown => "An undetected language",
 });
 

@@ -38,16 +38,14 @@ impl Scanner<'_> {
                 i = end?;
                 continue;
             }
-            if lang == Language::Idris && rest.starts_with(b"|||") {
+            if line_body(lang, rest).is_some() {
                 i = line_end(bytes, i);
-                self.add_comment(start, i, CommentKind::DocLine);
-                continue;
-            }
-            if matches!(lang, Language::Lean | Language::Agda | Language::Idris)
-                && rest.starts_with(b"--")
-            {
-                i = line_end(bytes, i);
-                let kind = if line_instruction(&bytes[start + 2..i]).is_some() {
+                let raw = &bytes[start..i];
+                let kind = if (lang == Language::Idris && raw.starts_with(b"|||"))
+                    || (lang == Language::Fstar && raw.starts_with(b"///"))
+                {
+                    CommentKind::DocLine
+                } else if protected_name(lang, raw).is_some() {
                     CommentKind::LoadBearing
                 } else {
                     CommentKind::Line
@@ -89,7 +87,7 @@ fn delimiters(lang: Language) -> Option<(&'static [u8], &'static [u8], bool)> {
         Some((b"/-", b"-/", true))
     } else if matches!(lang, Agda | Idris) {
         Some((b"{-", b"-}", true))
-    } else if matches!(lang, Rocq | Isabelle | Sml) {
+    } else if matches!(lang, Rocq | Isabelle | Sml | Fstar) {
         Some((b"(*", b"*)", true))
     } else {
         None
@@ -138,6 +136,16 @@ fn lean_guard_follows(mut after: &[u8]) -> bool {
     }
 }
 
+fn line_body(lang: Language, raw: &[u8]) -> Option<&[u8]> {
+    use Language::*;
+    match (lang, raw.first()?) {
+        (Lean | Agda | Idris, b'-') => raw.strip_prefix(b"--"),
+        (Idris, b'|') => raw.strip_prefix(b"|||"),
+        (Fstar, b'/') => raw.strip_prefix(b"//"),
+        _ => None,
+    }
+}
+
 fn line_instruction(tail: &[u8]) -> Option<&'static str> {
     matches!(
         first_word(tail),
@@ -169,7 +177,7 @@ fn block_instruction(lang: Language, raw: &[u8]) -> Option<&'static str> {
 }
 
 pub(super) fn protected_name(lang: Language, raw: &[u8]) -> Option<&'static str> {
-    if let Some(tail) = raw.strip_prefix(b"--") {
+    if let Some(tail) = line_body(lang, raw) {
         line_instruction(tail)
     } else {
         block_instruction(lang, raw)
@@ -182,7 +190,7 @@ fn block_kind(lang: Language, raw: &[u8], after: &[u8]) -> CommentKind {
         CommentKind::LoadBearing
     } else if (lang == Lean && (raw.starts_with(b"/--") || raw.starts_with(b"/-!")))
         || (lang == Agda && raw.starts_with(b"{- |"))
-        || (lang == Rocq && raw.starts_with(b"(**") && !raw.starts_with(b"(***"))
+        || (matches!(lang, Rocq | Fstar) && raw.starts_with(b"(**") && !raw.starts_with(b"(***"))
     {
         CommentKind::DocBlock
     } else {
@@ -202,8 +210,8 @@ fn opaque(bytes: &[u8], i: usize, lang: Language) -> Option<End> {
         (Isabelle, _) if s.starts_with("‹".as_bytes()) || s.starts_with(b"\\<open>") => {
             Some(cartouche(bytes, i))
         }
-        (Isabelle, b'"' | b'`') | (Agda | Sml, b'"') => Some(escaped_quote(bytes, i)),
-        (Lean | Agda | Idris, b'\'') => super::haskell::character_end(bytes, i).map(Ok),
+        (Isabelle, b'"' | b'`') | (Agda | Sml | Fstar, b'"') => Some(escaped_quote(bytes, i)),
+        (Lean | Agda | Idris | Fstar, b'\'') => super::haskell::character_end(bytes, i).map(Ok),
         (Sml, _) => [("``", "``"), ("`", "`"), ("‘", "’"), ("“", "”")]
             .into_iter()
             .find(|(left, _)| s.starts_with(left.as_bytes()))

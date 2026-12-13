@@ -25,7 +25,7 @@ $ ocomment strip --language rust --dialect mysql
 ocomment: invalid effective language/dialect selection: unsupported dialect `mysql` for rust; supported: standard
 ```
 
-OComment has 37 built-in languages covering 118 file extensions and 30 named dialects.
+OComment has 38 built-in languages covering 120 file extensions and 30 named dialects.
 
 | Language | Extensions | Dialects |
 | --- | --- | --- |
@@ -66,6 +66,7 @@ OComment has 37 built-in languages covering 118 file extensions and 30 named dia
 | `idris` | `.idr`, `.ipkg`, `.lidr` (`literate-idris`), `.idr.md` (`idris-markdown`), `.lidr.md` (`idris-markdown`), `.idr.markdown` (`idris-markdown`), `.lidr.markdown` (`idris-markdown`), `.idr.dj` (`idris-markdown`), `.lidr.dj` (`idris-markdown`), `.idr.typ` (`idris-typst`), `.lidr.typ` (`idris-typst`), `.idr.org` (`idris-org`), `.lidr.org` (`idris-org`), `.idr.tex` (`idris-tex`), `.lidr.tex` (`idris-tex`), `.idr.ltx` (`idris-tex`), `.lidr.ltx` (`idris-tex`) | `standard`, `literate-idris`, `idris-markdown`, `idris-typst`, `idris-org`, `idris-tex` |
 | `isabelle` | `.thy` | `standard` |
 | `sml` | `.sml`, `.sig`, `.fun` | `standard` |
+| `fstar` | `.fst`, `.fsti` | `standard` |
 
 ## Detected without an extension
 

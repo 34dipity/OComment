@@ -140,6 +140,7 @@ macro_rules! proof_languages {
             | $crate::Language::Idris
             | $crate::Language::Isabelle
             | $crate::Language::Sml
+            | $crate::Language::Fstar
     };
 }
 

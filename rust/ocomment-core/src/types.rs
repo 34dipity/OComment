@@ -124,6 +124,8 @@ pub enum Language {
     Isabelle,
     /// Standard ML and HOL4 sources.
     Sml,
+    /// F* modules and interfaces.
+    Fstar,
     /// No built-in scanner, and the default.
     ///
     /// Scanning it yields no comments and one `unknown-language` error diagnostic.
@@ -134,7 +136,10 @@ pub enum Language {
 
 impl Language {
     pub(crate) const fn preserves_layout(self) -> bool {
-        matches!(self, Self::Haskell | Self::Lean | Self::Agda | Self::Idris)
+        matches!(
+            self,
+            Self::Haskell | Self::Lean | Self::Agda | Self::Idris | Self::Fstar
+        )
     }
 
     /// The dialects supported by this scanner, including the default.
@@ -209,12 +214,13 @@ impl Language {
             | Self::Rocq
             | Self::Isabelle
             | Self::Sml
+            | Self::Fstar
             | Self::Unknown => &[Dialect::Standard],
         }
     }
 
     /// Every CLI-visible language; `Unknown` is deliberately excluded.
-    pub const ALL: [Self; 37] = [
+    pub const ALL: [Self; 38] = [
         Self::Rust,
         Self::Ocaml,
         Self::C,
@@ -252,6 +258,7 @@ impl Language {
         Self::Idris,
         Self::Isabelle,
         Self::Sml,
+        Self::Fstar,
     ];
 
     /// The canonical name, identical to the serde representation.
@@ -294,6 +301,7 @@ impl Language {
             Self::Idris => "idris",
             Self::Isabelle => "isabelle",
             Self::Sml => "sml",
+            Self::Fstar => "fstar",
             Self::Unknown => "unknown",
         }
     }
@@ -326,6 +334,7 @@ impl Language {
             Self::Idris => &["idris2"],
             Self::Isabelle => &["isar"],
             Self::Sml => &["standardml", "hol4"],
+            Self::Fstar => &["f*"],
             Self::Cpp => &["c++", "cxx"],
             Self::Go => &["golang"],
             Self::JavaScript => &["js", "jsx", "ecmascript"],

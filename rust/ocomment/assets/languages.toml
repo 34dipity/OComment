@@ -334,3 +334,9 @@ name = "sml"
 editor_ids = ["sml", "isabelle-ml"]
 extensions = ["sml", "sig", "fun"]
 dialects = ["standard"]
+
+[[languages]]
+name = "fstar"
+editor_ids = ["fstar"]
+extensions = ["fst", "fsti"]
+dialects = ["standard"]

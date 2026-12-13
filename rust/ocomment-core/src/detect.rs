@@ -404,6 +404,7 @@ pub fn detect_language(path: Option<&Path>, source: &[u8]) -> Option<Detection> 
             "lagda.tree" => Some((Language::Agda, Dialect::AgdaForester)),
             "thy" => Some((Language::Isabelle, Dialect::Standard)),
             "sml" | "sig" | "fun" => Some((Language::Sml, Dialect::Standard)),
+            "fst" | "fsti" => Some((Language::Fstar, Dialect::Standard)),
             "scss" => Some((Language::Css, Dialect::Scss)),
             "sass" => Some((Language::Css, Dialect::Sass)),
             _ => None,

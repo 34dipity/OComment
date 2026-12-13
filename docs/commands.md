@@ -152,6 +152,7 @@ Policy:
           - idris:      Idris modules, packages, and Bird-style literate sources
           - isabelle:   Isabelle theories with nested cartouches
           - sml:        Standard ML and HOL4 sources
+          - fstar:      F* modules and interfaces
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -430,6 +431,7 @@ Policy:
           - idris:      Idris modules, packages, and Bird-style literate sources
           - isabelle:   Isabelle theories with nested cartouches
           - sml:        Standard ML and HOL4 sources
+          - fstar:      F* modules and interfaces
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -695,6 +697,7 @@ Policy:
           - idris:      Idris modules, packages, and Bird-style literate sources
           - isabelle:   Isabelle theories with nested cartouches
           - sml:        Standard ML and HOL4 sources
+          - fstar:      F* modules and interfaces
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -947,6 +950,7 @@ Policy:
           - idris:      Idris modules, packages, and Bird-style literate sources
           - isabelle:   Isabelle theories with nested cartouches
           - sml:        Standard ML and HOL4 sources
+          - fstar:      F* modules and interfaces
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -1199,6 +1203,7 @@ Policy:
           - idris:      Idris modules, packages, and Bird-style literate sources
           - isabelle:   Isabelle theories with nested cartouches
           - sml:        Standard ML and HOL4 sources
+          - fstar:      F* modules and interfaces
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -1438,6 +1443,7 @@ Policy:
           - idris:      Idris modules, packages, and Bird-style literate sources
           - isabelle:   Isabelle theories with nested cartouches
           - sml:        Standard ML and HOL4 sources
+          - fstar:      F* modules and interfaces
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -1677,6 +1683,7 @@ Policy:
           - idris:      Idris modules, packages, and Bird-style literate sources
           - isabelle:   Isabelle theories with nested cartouches
           - sml:        Standard ML and HOL4 sources
+          - fstar:      F* modules and interfaces
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -1939,6 +1946,7 @@ Policy:
           - idris:      Idris modules, packages, and Bird-style literate sources
           - isabelle:   Isabelle theories with nested cartouches
           - sml:        Standard ML and HOL4 sources
+          - fstar:      F* modules and interfaces
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -2185,6 +2193,7 @@ Policy:
           - idris:      Idris modules, packages, and Bird-style literate sources
           - isabelle:   Isabelle theories with nested cartouches
           - sml:        Standard ML and HOL4 sources
+          - fstar:      F* modules and interfaces
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -2424,6 +2433,7 @@ Policy:
           - idris:      Idris modules, packages, and Bird-style literate sources
           - isabelle:   Isabelle theories with nested cartouches
           - sml:        Standard ML and HOL4 sources
+          - fstar:      F* modules and interfaces
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -2663,6 +2673,7 @@ Policy:
           - idris:      Idris modules, packages, and Bird-style literate sources
           - isabelle:   Isabelle theories with nested cartouches
           - sml:        Standard ML and HOL4 sources
+          - fstar:      F* modules and interfaces
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -2911,6 +2922,7 @@ Policy:
           - idris:      Idris modules, packages, and Bird-style literate sources
           - isabelle:   Isabelle theories with nested cartouches
           - sml:        Standard ML and HOL4 sources
+          - fstar:      F* modules and interfaces
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -3163,6 +3175,7 @@ Policy:
           - idris:      Idris modules, packages, and Bird-style literate sources
           - isabelle:   Isabelle theories with nested cartouches
           - sml:        Standard ML and HOL4 sources
+          - fstar:      F* modules and interfaces
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -3406,6 +3419,7 @@ Policy:
           - idris:      Idris modules, packages, and Bird-style literate sources
           - isabelle:   Isabelle theories with nested cartouches
           - sml:        Standard ML and HOL4 sources
+          - fstar:      F* modules and interfaces
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -3645,6 +3659,7 @@ Policy:
           - idris:      Idris modules, packages, and Bird-style literate sources
           - isabelle:   Isabelle theories with nested cartouches
           - sml:        Standard ML and HOL4 sources
+          - fstar:      F* modules and interfaces
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -3888,6 +3903,7 @@ Policy:
           - idris:      Idris modules, packages, and Bird-style literate sources
           - isabelle:   Isabelle theories with nested cartouches
           - sml:        Standard ML and HOL4 sources
+          - fstar:      F* modules and interfaces
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -4131,6 +4147,7 @@ Policy:
           - idris:      Idris modules, packages, and Bird-style literate sources
           - isabelle:   Isabelle theories with nested cartouches
           - sml:        Standard ML and HOL4 sources
+          - fstar:      F* modules and interfaces
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -4374,6 +4391,7 @@ Policy:
           - idris:      Idris modules, packages, and Bird-style literate sources
           - isabelle:   Isabelle theories with nested cartouches
           - sml:        Standard ML and HOL4 sources
+          - fstar:      F* modules and interfaces
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -4619,6 +4637,7 @@ Policy:
           - idris:      Idris modules, packages, and Bird-style literate sources
           - isabelle:   Isabelle theories with nested cartouches
           - sml:        Standard ML and HOL4 sources
+          - fstar:      F* modules and interfaces
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -4871,6 +4890,7 @@ Policy:
           - idris:      Idris modules, packages, and Bird-style literate sources
           - isabelle:   Isabelle theories with nested cartouches
           - sml:        Standard ML and HOL4 sources
+          - fstar:      F* modules and interfaces
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -5123,6 +5143,7 @@ Policy:
           - idris:      Idris modules, packages, and Bird-style literate sources
           - isabelle:   Isabelle theories with nested cartouches
           - sml:        Standard ML and HOL4 sources
+          - fstar:      F* modules and interfaces
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -5378,6 +5399,7 @@ Policy:
           - idris:      Idris modules, packages, and Bird-style literate sources
           - isabelle:   Isabelle theories with nested cartouches
           - sml:        Standard ML and HOL4 sources
+          - fstar:      F* modules and interfaces
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -5624,6 +5646,7 @@ Policy:
           - idris:      Idris modules, packages, and Bird-style literate sources
           - isabelle:   Isabelle theories with nested cartouches
           - sml:        Standard ML and HOL4 sources
+          - fstar:      F* modules and interfaces
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -5863,6 +5886,7 @@ Policy:
           - idris:      Idris modules, packages, and Bird-style literate sources
           - isabelle:   Isabelle theories with nested cartouches
           - sml:        Standard ML and HOL4 sources
+          - fstar:      F* modules and interfaces
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -6102,6 +6126,7 @@ Policy:
           - idris:      Idris modules, packages, and Bird-style literate sources
           - isabelle:   Isabelle theories with nested cartouches
           - sml:        Standard ML and HOL4 sources
+          - fstar:      F* modules and interfaces
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -6341,6 +6366,7 @@ Policy:
           - idris:      Idris modules, packages, and Bird-style literate sources
           - isabelle:   Isabelle theories with nested cartouches
           - sml:        Standard ML and HOL4 sources
+          - fstar:      F* modules and interfaces
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
