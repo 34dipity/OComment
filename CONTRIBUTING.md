@@ -199,18 +199,20 @@ All user-facing text is English.
   It reads six files, and the whole set is worth having in front of you rather than discovering one failure at a time: the coverage row of `docs/comparison.md`, the `description` of `editors/vscode/package.json`, `editors/vscode/README.md` and `editors/vscode/CHANGELOG.md` — the extension carries its own two counts besides the ones in `docs/` — `docs/editors.md`, and `CHANGELOG.md`, which is counted twice, once for the languages and once for the editor identifiers.
   Update the counts under `Unreleased` in both changelogs.
   Preserve the coverage recorded in published releases.
-  The *names* beside those counts are still yours to extend: `docs/editors.md`,
-  the language lists in `README.md` and `editors/vscode/README.md`, and the `Added` entry in `CHANGELOG.md`.
+  Update the language lists in `docs/editors.md` and `editors/vscode/README.md`.
+  Document the change under `Unreleased` in `CHANGELOG.md`.
+  Keep `Language::dialects()` in the order declared in `spec/languages.toml`.
+  Add a file name, editor identifier, source, and removable marker to `rust/ocomment/tests/common/language_inputs.rs`.
+  The CLI and language server use the examples to check detection and edits.
   Two more places name the language rather than counting it: `Language::ALL.len()` is asserted outright by `language_names_are_stable` in `rust/ocomment-core/tests/names.rs`, and every language carries one line of per-value help in `rust/ocomment/src/values.rs`.
   Every spelling the language answers to goes in that same test: `language_aliases_are_pinned` holds a row for the canonical name and for each entry of `Language::aliases`, and it checks that table *against* `Language::aliases` in both directions, so an alias added to the one and not the other fails there rather than shipping unpinned.
   That help is `--help` text,
   so adding it makes the checked-in manual page and the shell completions stale: regenerate them with `python3 tools/release_extras.py --binary rust/target/debug/ocomment`, copy `release-extras/ocomment.1` to `docs/`, and run `python3 tools/gen_docs.py --binary rust/target/debug/ocomment` for the generated pages.
-- An interpreter name a `#!` line is read for is searched for as a *substring* of that line, because an interpreter arrives written a dozen ways: as a path,
-  with a version, or behind `env` with options.
-  The order of `SHEBANGS` in `rust/ocomment-core/src/detect.rs` is therefore part of the rule and not an accident of listing — a name another name *contains* has to be met first, or every Bash script on disk would be read as POSIX `sh`.
-  A name too short to be looked for that way is what the table carries a `Spelling` for: `r`, the front end littler installs, is one letter, and `/usr/` alone carries one, so it is compared against the whole words of the line and is listed last.
-  Publish every name in `spec/languages.toml` in the same change:
-  `the_detector_knows_no_unrecorded_shebang` compares that list against `ocomment_core::shebang_interpreters` in both directions, and `every_listed_shebang_detects_its_language` runs the detector over `#!/usr/bin/env <name>` for each one.
+- Register each shebang interpreter in `SHEBANGS` in `rust/ocomment-core/src/detect.rs` and in `spec/languages.toml`.
+  Match the executable basename after processing any `env` options and assignments.
+  Choose `Spelling::Exact` for an exact name or `Spelling::NumericVersion` for a name that accepts a version suffix.
+  Test both a valid command and a match in a directory or argument that the detector must ignore.
+  The tests compare `ocomment_core::shebang_interpreters` with the published list in both directions.
 - A language whose lexical mode is document state rather than line state — PHP,
   where the same line means one thing under an unclosed `<?php` and another without it — must offer a safe checkpoint only in its outermost state.
   Emit none inside the state, and the incremental engine is sound without a rule of its own: it only ever restarts at an offset the previous full scan emitted and whose preceding bytes an edit has not touched.
@@ -221,13 +223,13 @@ All user-facing text is English.
   A `#!` line is a preamble only at the first byte, and a source-encoding declaration only inside the first two lines, so a language that declares one —
   Python and Ruby are the two — belongs in `the_preamble_permits_a_restart`,
   which is what refuses a restart at a line a full scan would have classified differently.
-  The property `arbitrary_incremental_edits_match_full_scans_for_every_builtin` covers every language using the fragments in `ocomment_core::lexical_pool`.
+  The property `arbitrary_incremental_edits_match_full_scans_for_every_builtin` covers every built-in language and dialect using the fragments in `ocomment_core::lexical_pool`.
   Add the opening tokens to `BYTES` for single bytes or `TOKENS` for longer sequences.
   Run the incremental properties five times with `PROPTEST_CASES=5000` and check that all five runs pass.
 
   ```sh
   for i in 1 2 3 4 5; do
-    PROPTEST_CASES=5000 cargo test -p ocomment-core --locked -- \
+    PROPTEST_CASES=5000 cargo test --manifest-path rust/Cargo.toml -p ocomment-core --locked --lib --test properties -- \
       incremental arbitrary_incremental safe_checkpoints arbitrary_edits
   done
   ```

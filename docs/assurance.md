@@ -171,7 +171,9 @@ The argument can appear in the same pragma or the following one.
 The `git` suite tests partial staging, conflicting edits, index locks, rollback, and retries in temporary repositories and directories.
 
 The `properties` suite runs the incremental scanning properties five times with `PROPTEST_CASES=5000`.
-The `fuzz` suite checks 4,096 inputs with cargo-fuzz and AddressSanitizer across all built-in languages and literate Haskell.
+The `fuzz` suite checks 4,096 inputs with cargo-fuzz and AddressSanitizer.
+Both suites compare incremental and full scans for every built-in language and every declared dialect.
+The workspace tests compare `lexical_pool::language_dialects()` with `spec/languages.toml` and reject missing or duplicate pairs.
 
 The `mutants` suite uses cargo-mutants 27.1.0 to change selected functions for edits, protection, incremental scanning, and writeback.
 The mutation check requires a successful baseline for each group and a test failure for every planned mutation.
