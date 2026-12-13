@@ -246,7 +246,7 @@ impl IncrementalDocument {
                 (change.span, &change.replacement)
             })
             .map_err(|_| IncrementalError::InvalidSpan)?;
-        let can_reuse = self.report.valid;
+        let can_reuse = self.report.diagnostics.is_empty();
         let safe_start = if !can_reuse {
             0
         } else {
@@ -308,7 +308,7 @@ impl IncrementalDocument {
         let mut comments: Vec<_> = self
             .scanned
             .iter()
-            .take_while(|comment| comment.span.start < safe_start && comment.span.end <= safe_start)
+            .take_while(|comment| comment.span.end <= safe_start)
             .cloned()
             .collect();
         comments.append(&mut suffix.comments);
@@ -325,30 +325,6 @@ impl IncrementalDocument {
                     }),
             );
         }
-        let mut diagnostics: Vec<_> = self
-            .report
-            .diagnostics
-            .iter()
-            .take_while(|diagnostic| {
-                diagnostic.span.start < safe_start && diagnostic.span.end <= safe_start
-            })
-            .cloned()
-            .collect();
-        diagnostics.append(&mut suffix.diagnostics);
-        if let Some((old_convergence, new_convergence)) = reused_tail {
-            diagnostics.extend(
-                self.report
-                    .diagnostics
-                    .iter()
-                    .filter(|diagnostic| diagnostic.span.start >= old_convergence)
-                    .cloned()
-                    .map(|mut diagnostic| {
-                        diagnostic.span =
-                            shift_tail_span(diagnostic.span, old_convergence, new_convergence);
-                        diagnostic
-                    }),
-            );
-        }
         /* NOTE: Recompute contextual rules from lexical comments over the whole document.
          * A removed match must release previously protected continuation lines on both sides of the rescan. */
         let scanned = comments.clone();
@@ -361,13 +337,9 @@ impl IncrementalDocument {
         let runs =
             crate::scanner::apply_style_rules(&next, self.language, &mut comments, &self.options);
         let report = ScanReport {
-            language: self.language,
-            valid: !diagnostics
-                .iter()
-                .any(|diagnostic| diagnostic.severity.is_failure()),
             comments,
             runs,
-            diagnostics,
+            ..suffix
         };
         let mut safe_checkpoints: Vec<_> = self
             .safe_checkpoints
@@ -389,7 +361,7 @@ impl IncrementalDocument {
                     .filter(|point| rules.permit_restart_at(&next, *point)),
             );
         }
-        safe_checkpoints.dedup();
+        debug_assert!(safe_checkpoints.is_sorted_by(|a, b| a < b));
         let checkpoints = line_checkpoints(&next);
         self.last_rescan = ByteSpan::new(safe_start, rescan_end);
         self.source = next;
