@@ -8,6 +8,7 @@ use std::cmp::Ordering;
 use std::sync::LazyLock;
 
 pub(crate) mod haskell;
+mod proof;
 
 /// Scan options with their policy regular expressions compiled once.
 ///
@@ -531,6 +532,7 @@ const fn reads_a_preamble(language: Language) -> bool {
         | Language::Markdown
         | Language::Perl
         | Language::Haskell
+        | proof_languages!()
         | Language::Unknown => false,
     }
 }
@@ -797,6 +799,7 @@ impl<'a> Scanner<'a> {
             Language::Markdown => self.scan_markdown(),
             Language::Perl => self.scan_perl(),
             Language::Haskell => self.scan_haskell(),
+            proof_languages!() => self.scan_proof(),
             Language::Unknown => self.error(
                 "unknown-language",
                 "a language is required",
@@ -1298,6 +1301,7 @@ impl<'a> Scanner<'a> {
             | Language::Markdown
             | Language::Perl
             | Language::Haskell
+            | proof_languages!()
             | Language::Unknown => {}
         }
         None
@@ -5426,6 +5430,7 @@ impl<'a> Scanner<'a> {
                 | Language::Markdown
                 | Language::Perl
                 | Language::Haskell
+                | proof_languages!()
                 | Language::Unknown => {}
             }
             self.merge_child(child);
@@ -5703,6 +5708,7 @@ fn is_load_bearing(name: &str, language: Language) -> bool {
         | Language::Markdown
         | Language::Perl
         | Language::Haskell
+        | proof_languages!()
         | Language::Unknown => false,
     }
 }
@@ -6619,6 +6625,7 @@ fn directive_name(text: &str, language: Language, raw: &[u8]) -> Option<&'static
         | Language::Svelte
         | Language::Markdown
         | Language::Haskell
+        | proof_languages!()
         | Language::Unknown => None,
     }
 }
@@ -9876,6 +9883,7 @@ fn next_c_family_trigger(
         | Language::Markdown
         | Language::Perl
         | Language::Haskell
+        | proof_languages!()
         | Language::Unknown => memchr3(b'/', b'"', b'\'', remaining),
     }?;
     Some(start + primary)

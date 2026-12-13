@@ -457,6 +457,7 @@
         "markdown",
         "perl",
         "haskell",
+        "lean",
         "unknown"
       ]
     },

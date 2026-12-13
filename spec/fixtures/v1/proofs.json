@@ -1,0 +1,50 @@
+{
+  "version": 1,
+  "cases": [
+    {
+      "id": "lean-line-comment",
+      "note": "Lean line comments start outside quoted strings.",
+      "language": "lean",
+      "operation": "scan",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "def title := \"-- value\" -- remove\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 24,
+            "end": 33,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "lean-runner",
+      "note": "A Lean script keeps its interpreter line under every policy.",
+      "language": "lean",
+      "operation": "scan",
+      "options": {
+        "layout": "lines",
+        "policy": "all"
+      },
+      "source_utf8": "#!/usr/bin/env lean\n#eval 42\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 19,
+            "kind": "shebang",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": []
+      }
+    }
+  ]
+}

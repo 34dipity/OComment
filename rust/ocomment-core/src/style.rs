@@ -438,6 +438,7 @@ const fn is_a_document(language: crate::Language) -> bool {
         | crate::Language::Svelte
         | crate::Language::Perl
         | crate::Language::Haskell
+        | proof_languages!()
         | crate::Language::Unknown => false,
     }
 }

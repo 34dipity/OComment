@@ -13,6 +13,7 @@ cargo install ocomment --locked
 ```sh
 ocomment check .
 ocomment strip --language haskell < Sample.hs
+ocomment strip --stdin-filename Proof.lean < Proof.lean
 ```
 
 ## Documentation

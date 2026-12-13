@@ -130,6 +130,8 @@ PERL_STRUCTURE = [
     "$x", "@y", "%h", "# not", "#c", "\\", "(" , ")", "{", "}", "[", "]",
 ]
 
+PROOF_STRUCTURE = ["#eval ", "def name := "]
+
 AWKWARD_BYTES = [
     "\x00", "\x7f", "﻿", " ", " ", " ", "é", "中",
 ]
@@ -157,6 +159,7 @@ TOKENS = (
     + SCSS_STRUCTURE
     + PERL_STRUCTURE
     + HASKELL_STRUCTURE
+    + PROOF_STRUCTURE
     + AWKWARD_BYTES
 )
 

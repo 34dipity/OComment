@@ -293,3 +293,10 @@ dialects = ["standard", "literate-haskell"]
 extension_dialects = { lhs = "literate-haskell", lhs-boot = "literate-haskell" }
 shebangs = ["runghc", "runhaskell"]
 notes = "Haskell with nested comments, Haddock, GHC pragmas and layout-sensitive bindings. Literate files retain prose and code delimiters."
+
+[[languages]]
+name = "lean"
+editor_ids = ["lean4", "lean"]
+extensions = ["lean"]
+dialects = ["standard"]
+shebangs = ["lean"]

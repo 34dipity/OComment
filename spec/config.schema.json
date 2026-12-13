@@ -234,7 +234,8 @@
         "svelte",
         "markdown",
         "perl",
-        "haskell"
+        "haskell",
+        "lean"
       ]
     },
     "kind": {

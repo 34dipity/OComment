@@ -132,6 +132,12 @@
 //! assert_eq!(document.report().comments.len(), 1);
 //! ```
 
+macro_rules! proof_languages {
+    () => {
+        $crate::Language::Lean
+    };
+}
+
 mod action_pins;
 mod biome_rules;
 mod detect;

@@ -20,6 +20,7 @@ fn possible_value(
             "bitbucket-pipelines",
         ],
         "haskell" => &["liquid-haskell"],
+        "lean" => &["lean-4"],
         _ => &[],
     };
     let spellings = aliases.iter().chain(extra);
@@ -148,6 +149,7 @@ value_enum_wrapper!(LanguageArg, Language, |value| match value {
         "Markdown documents, whose fenced code blocks are scanned as their named languages",
     Language::Perl => "Perl scripts and modules, whose quote words and regexes hide a `#`",
     Language::Haskell => "Haskell source, boot modules and signatures with protected GHC pragmas",
+    Language::Lean => "Lean proofs, programs, and Lake build definitions",
     Language::Unknown => "An undetected language",
 });
 
@@ -225,6 +227,7 @@ mod tests {
             "circle-ci",
             "travis-ci",
             "bitbucket-pipelines",
+            "lean-4",
             "liquid-haskell",
         ] {
             let expected = spelling.parse::<Language>().unwrap();

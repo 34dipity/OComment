@@ -183,6 +183,7 @@ let language_of_string value =
   | "verus" | "kani" | "creusot" -> Ok Rust
   | "jml" -> Ok Java
   | "acsl" -> Ok C
+  | "lean" | "lean4" -> Ok Lean
   | _ -> Error ("unsupported language `" ^ key ^ "`")
 
 let string_of_language = function
@@ -199,6 +200,7 @@ let string_of_language = function
   | Markdown -> "markdown"
   | Perl -> "perl"
   | Haskell -> "haskell"
+  | Lean -> "lean"
   | Unknown -> "unknown"
 
 let string_of_comment_kind = function
@@ -5156,7 +5158,22 @@ let scan_perl source language options accumulator =
     else loop (index + 1) regex_allowed in
   loop 0 (Some true)
 
-let preserves_layout language = language = Haskell
+let scan_proof source language options accumulator =
+  let first = byte_order_mark_width source in
+  let rec loop index =
+    if index >= Bytes.length source then ()
+    else if starts source index "--" || (index = first && starts source first "#!") then begin
+      let finish = line_end source index in
+      add_comment accumulator source language options Line index finish;
+      loop finish
+    end else if Bytes.get source index = '"' then
+      loop (quoted_or_error source accumulator index true "quoted literal")
+    else loop (index + 1)
+  in loop first
+
+let preserves_layout = function
+  | Haskell | Lean -> true
+  | _ -> false
 
 let scan_markdown source language options accumulator =
   let length = Bytes.length source in
@@ -5264,6 +5281,7 @@ let scan_markdown source language options accumulator =
         | R -> scan_r child_source embedded options child
         | Perl -> scan_perl child_source embedded options child
         | Haskell -> scan_haskell child_source embedded options child
+        | Lean -> scan_proof child_source embedded options child
         | Html | Markdown | Vue | Svelte | Unknown -> ());
        let place span =
          let span = mapped_span mapping span in
@@ -6822,7 +6840,7 @@ let reads_a_preamble = function
   | Python | Ruby -> true
   | Rust | Ocaml | C | Cpp | Go | Java | JavaScript | TypeScript | Shell | Html
   | Css | Jsonc | Sql | Kotlin | Toml | Lua | Yaml | Php | Zig | R | Dart
-  | Swift | CSharp | Scala | Vue | Svelte | Markdown | Perl | Haskell | Unknown -> false
+  | Swift | CSharp | Scala | Vue | Svelte | Markdown | Perl | Haskell | Lean | Unknown -> false
 
 let safe_to_reflow source language (run : comment list) =
   match run with
@@ -7038,6 +7056,7 @@ and scan source language options =
   | Markdown -> scan_markdown source language options accumulator
   | Perl -> scan_perl source language options accumulator
   | Haskell -> scan_haskell source language options accumulator
+  | Lean -> scan_proof source language options accumulator
   | R -> scan_r source language options accumulator
   | Html -> scan_html source language options accumulator
   | Unknown -> add_error accumulator "unknown-language" "a language is required" 0 0);

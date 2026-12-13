@@ -33,7 +33,8 @@ enum Spelling {
     NumericVersion,
 }
 
-const SHEBANGS: [(&str, Language, Dialect, Spelling); 22] = [
+const SHEBANGS: [(&str, Language, Dialect, Spelling); 23] = [
+    ("lean", Language::Lean, Dialect::Standard, Spelling::Exact),
     (
         "python",
         Language::Python,
@@ -375,6 +376,7 @@ pub fn detect_language(path: Option<&Path>, source: &[u8]) -> Option<Detection> 
             "lhs" | "lhs-boot" => Some((Language::Haskell, Dialect::LiterateHaskell)),
             "vue" => Some((Language::Vue, Dialect::Standard)),
             "svelte" => Some((Language::Svelte, Dialect::Standard)),
+            "lean" => Some((Language::Lean, Dialect::Standard)),
             "scss" => Some((Language::Css, Dialect::Scss)),
             "sass" => Some((Language::Css, Dialect::Sass)),
             _ => None,
