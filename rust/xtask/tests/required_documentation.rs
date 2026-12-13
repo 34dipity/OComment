@@ -89,8 +89,8 @@ fn check_examples(attributes: &[Attribute], docs: &mut Docs) {
         let start = attr.pound_token.spans[0].start();
         for (offset, line) in value.value().lines().enumerate() {
             let trimmed = line.trim();
-            if let Some((marker, rust)) = fence {
-                if trimmed == marker {
+            if let Some((marker, width, rust)) = fence {
+                if trimmed.len() >= width && trimmed.trim_start_matches(marker).is_empty() {
                     if rust {
                         let options = ScanOptions {
                             policy: Policy::Conservative,
@@ -119,20 +119,25 @@ fn check_examples(attributes: &[Attribute], docs: &mut Docs) {
                     code.push_str(line);
                     code.push('\n');
                 }
-            } else if let Some(marker) = ["```", "~~~"].into_iter().find(|m| trimmed.starts_with(m))
-            {
-                let info = trimmed[marker.len()..]
-                    .trim()
-                    .split(',')
-                    .next()
-                    .unwrap_or_default();
-                fence = Some((
-                    marker,
-                    matches!(
+            } else if let Some(marker) = trimmed.chars().next().filter(|c| matches!(c, '`' | '~')) {
+                let suffix = trimmed.trim_start_matches(marker);
+                let width = trimmed.len() - suffix.len();
+                if width >= 3 {
+                    let info = suffix.trim().split(',').next().unwrap_or_default();
+                    let rust = matches!(
                         info,
-                        "" | "rust" | "no_run" | "ignore" | "compile_fail" | "should_panic"
-                    ),
-                ));
+                        "" | "rust"
+                            | "no_run"
+                            | "ignore"
+                            | "compile_fail"
+                            | "should_panic"
+                            | "edition2015"
+                            | "edition2018"
+                            | "edition2021"
+                            | "edition2024"
+                    );
+                    fence = Some((marker, width, rust));
+                }
             }
         }
     }
@@ -220,6 +225,19 @@ fn optional_lines(source: &str, library: bool, root: bool) -> Vec<usize> {
         }
     }
     docs.0.into_iter().map(|start| start.line).collect()
+}
+
+#[test]
+fn longer_rust_fences_and_edition_attributes_preserve_source_locations() {
+    let example = r##"/// ````rust,edition2024
+/// # // optional
+/// let text = "```";
+/// `````
+/// ~~~edition2021
+/// /* optional */
+/// ~~~
+pub fn example() {}"##;
+    assert_eq!(optional_lines(example, true, false), [2, 6]);
 }
 
 #[test]
