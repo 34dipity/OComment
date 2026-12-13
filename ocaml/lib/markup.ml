@@ -64,22 +64,27 @@ let raw_block source first pos =
   in read None pos
 
 let line_controls source boundary start last =
-  let rec spaces i =
-    if i = start then true else
+  let has = starts source in
+  let rec skip i =
+    if i >= Bytes.length source then i else
     let u = Bytes.get_utf_8_uchar source i in
     let ch = Uchar.utf_decode_uchar u in
     let n = Uchar.to_int ch in
-    (Uucp.White.is_white_space ch || (n >= 28 && n <= 31)) &&
-    spaces (i + Uchar.utf_decode_length u) in
+    if Uucp.White.is_white_space ch || (n >= 28 && n <= 31) then
+      skip (i + Uchar.utf_decode_length u)
+    else i in
   let rec line i =
     if i = boundary then (if i = 0 then Some 0 else None)
     else match Bytes.get source (i - 1) with
       | '\r' | '\n' -> Some i
       | _ -> line (i - 1) in
-  starts source last "\n" || starts source last "\r" ||
+  let next = skip last in
+  has last "\n" || has last "\r" ||
+  List.exists (has next) ["{{-"; "{%-"; "{#-"] ||
+  (List.exists (has (boundary - 3)) ["-}}"; "-%}"; "-#}"] && skip boundary = start) ||
   match line start with
-  | Some i when i < start -> spaces i
-  | Some _ -> last = Bytes.length source && start > 0
+  | Some i when i < start -> skip i = start
+  | Some _ -> (last = Bytes.length source && start > 0) || has next "{%" || has next "{#"
   | None -> false
 
 let jinja source emit =

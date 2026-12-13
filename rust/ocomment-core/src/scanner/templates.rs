@@ -106,23 +106,49 @@ impl Scanner<'_> {
     }
 }
 
+fn jinja_space(ch: char) -> bool {
+    ch.is_whitespace() || ('\u{1c}'..='\u{1f}').contains(&ch)
+}
+
 fn line_controls(source: &[u8], previous: usize, start: usize, end: usize) -> bool {
     if matches!(source.get(end), Some(b'\n' | b'\r')) {
         return true;
     }
+    let mut next = end;
+    while let Some(&b) = source.get(next) {
+        let (ch, width) = if b.is_ascii() {
+            (char::from(b), 1)
+        } else if let Some(item) = crate::transform::utf8_character(source, next, source.len()) {
+            item
+        } else {
+            break;
+        };
+        if !jinja_space(ch) {
+            break;
+        }
+        next += width;
+    }
+    if matches!(source.get(next..next + 3), Some(b"{{-" | b"{%-" | b"{#-")) {
+        return true;
+    }
     let prefix = &source[previous..start];
+    if matches!(
+        source.get(previous.saturating_sub(3)..previous),
+        Some(b"-}}" | b"-%}" | b"-#}")
+    ) && std::str::from_utf8(prefix).is_ok_and(|text| text.chars().all(jinja_space))
+    {
+        return true;
+    }
     let indent = match prefix.iter().rposition(|b| matches!(b, b'\n' | b'\r')) {
         Some(pos) => &prefix[pos + 1..],
         None if previous == 0 => prefix,
         None => return false,
     };
     if indent.is_empty() {
-        return end == source.len() && start > 0;
+        return (end == source.len() && start > 0)
+            || matches!(source.get(next..next + 2), Some(b"{%" | b"{#"));
     }
-    std::str::from_utf8(indent).is_ok_and(|s| {
-        s.chars()
-            .all(|c| c.is_whitespace() || ('\u{1c}'..='\u{1f}').contains(&c))
-    })
+    std::str::from_utf8(indent).is_ok_and(|s| s.chars().all(jinja_space))
 }
 
 fn jinja_word(mut word: &[u8]) -> &[u8] {

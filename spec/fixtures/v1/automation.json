@@ -5378,6 +5378,75 @@
         ],
         "output_utf8": "{{ template ."
       }
+    },
+    {
+      "id": "jinja-after-action",
+      "language": "jinja",
+      "operation": "scan",
+      "note": "The comment stops the expression from stripping text on the right.",
+      "options": {
+        "policy": "all",
+        "layout": "lines"
+      },
+      "source_utf8": "a{{ 'X' -}} {# b #}  y",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 12,
+            "end": 19,
+            "kind": "load-bearing",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "jinja-before-action",
+      "language": "jinja",
+      "operation": "scan",
+      "note": "The comment limits the reach of a left trim marker.",
+      "options": {
+        "policy": "all",
+        "layout": "lines"
+      },
+      "source_utf8": "x  {# b #}  {{- 'X' }}y",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 3,
+            "end": 10,
+            "kind": "load-bearing",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "jinja-start-block",
+      "language": "jinja",
+      "operation": "scan",
+      "note": "Indent stripping must stop at a comment at the start of a line.",
+      "options": {
+        "policy": "all",
+        "layout": "lines"
+      },
+      "source_utf8": "{# b #}  {% if true %}y{% endif %}",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 7,
+            "kind": "load-bearing",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": []
+      }
     }
   ]
 }
