@@ -293,9 +293,11 @@ def shrink(item, tokens, language, budget):
 
 def sweep(seed, cases, languages):
     rng = random.Random(seed)
-    requests = []
+    total = 0
+    divergences = []
     sources = {}
     for language, dialects in languages:
+        requests = []
         for index in range(cases):
             tokens = random_tokens(rng)
             identifier = f"{language}-{seed}-{index}"
@@ -309,7 +311,14 @@ def sweep(seed, cases, languages):
                     rng.choice(OPERATIONS),
                 )
             )
-    return requests, sources, compare(requests)
+        total += len(requests)
+        differences = compare(requests)
+        divergences.extend(differences)
+        keep = {item["id"] for item, _, _ in differences}
+        for item in requests:
+            if item["id"] not in keep:
+                del sources[item["id"]]
+    return total, sources, divergences
 
 
 def main(argv):
@@ -340,8 +349,8 @@ def main(argv):
     total = 0
     diverged = 0
     for seed in seeds:
-        requests, sources, divergences = sweep(seed, arguments.cases, languages)
-        total += len(requests)
+        count, sources, divergences = sweep(seed, arguments.cases, languages)
+        total += count
         diverged += len(divergences)
         for item, left, right in divergences:
             key = signature(item["language"], left.get("ok", left), right.get("ok", right))

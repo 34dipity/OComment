@@ -44,3 +44,26 @@ class Protocol(unittest.TestCase):
         self.assertCountEqual(
             fuzz_differential.POLICIES, ("conservative", "standard", "all")
         )
+
+    def test_fuzz_bounds_batches_and_keeps_only_replay_inputs(self) -> None:
+        languages = [("lean", ["standard"]), ("rocq", ["standard"])]
+        batches = []
+
+        def disagree_once(requests):
+            batches.append([item["language"] for item in requests])
+            return [(requests[1], {"ok": 1}, {"ok": 2})]
+
+        with patch.object(fuzz_differential, "compare", disagree_once):
+            count, sources, differences = fuzz_differential.sweep(7, 3, languages)
+        self.assertEqual(batches, [["lean"] * 3, ["rocq"] * 3])
+        self.assertEqual(count, 6)
+        self.assertEqual(set(sources), {"lean-7-1", "rocq-7-1"})
+        for item, _, _ in differences:
+            replay = fuzz_differential.request(
+                item["id"],
+                item["language"],
+                fuzz_differential.assemble(sources[item["id"]]),
+                item["options"],
+                item["operation"],
+            )
+            self.assertEqual(item, replay)
