@@ -80,6 +80,7 @@ let shell_string source lang first =
     contents 1 (start + 1)
   in quoted 0 first
 
+let dhall_name source = advance source (fun c -> alnum c || String.contains "_/-" c)
 let nix_name source = advance source (fun c -> alnum c || String.contains "_'-" c)
 
 let template source lang first width =
@@ -107,6 +108,7 @@ let template source lang first width =
     let rec loop level i =
       if i >= size then fail Uncertain begin_at;
       match at i, lang with
+      | ('a'..'z' | 'A'..'Z' | '_' | '/'), Dhall -> loop level (dhall_name source i)
       | '{', Dhall when has i "{-" -> loop level (block source i "{-" "-}")
       | '-', Dhall when has i "--" -> loop level (line_end source i)
       | '`', Dhall -> loop level (through source i (i+1) "`")
@@ -164,6 +166,7 @@ let literal source lang i =
   | (Nix | Dhall), '\'' when starts source i "''" -> template source lang i 2
   | Nix, ('a'..'z' | 'A'..'Z' | '_') -> nix_name source i
   | Dhall, '`' -> through source i (i+1) "`"
+  | Dhall, ('a'..'z' | 'A'..'Z' | '_' | '/') -> dhall_name source i
   | Cmake, '\\' -> i + 2
   | Cmake, '[' -> Option.value (bracket source i) ~default:(i + 1)
   | (Cmake | Gn | Gitconfig | Rego), '"' -> escaped_quote source i

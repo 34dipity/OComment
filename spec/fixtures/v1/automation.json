@@ -3123,6 +3123,116 @@
         ],
         "output_utf8": "1 {- trim {- inside -}\n"
       }
+    },
+    {
+      "id": "dhall-label",
+      "language": "dhall",
+      "operation": "scan",
+      "note": "A double hyphen is permitted inside a label or import path.",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "let x--v = 1 in x--v -- trim\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 21,
+            "end": 28,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "dhall-path",
+      "language": "dhall",
+      "operation": "scan",
+      "note": "A double hyphen is permitted inside a label or import path.",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "./--input.dhall -- trim\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 16,
+            "end": 23,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "dhall-url",
+      "language": "dhall",
+      "operation": "scan",
+      "note": "A double hyphen is permitted inside a label or import path.",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "https://example.org/--input.dhall -- trim\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 34,
+            "end": 41,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "dhall-quoted-label-expression",
+      "language": "dhall",
+      "operation": "scan",
+      "note": "A double hyphen is permitted inside a label or import path.",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "\"${x--v}\" -- trim\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 10,
+            "end": 17,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "dhall-after-number",
+      "language": "dhall",
+      "operation": "scan",
+      "note": "Number tokens stop before the marker.",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "1-- trim\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 1,
+            "end": 8,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
     }
   ]
 }

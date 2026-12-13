@@ -160,6 +160,7 @@ fn string_end(lang: Language, bytes: &[u8], i: usize) -> Option<End> {
         (Nix | Dhall, b'\'') if starts(bytes, i, b"''") => Some(template(lang, bytes, i, 2, 0)),
         (Nix, b'a'..=b'z' | b'A'..=b'Z' | b'_') => Some(Ok(nix_name(bytes, i))),
         (Dhall, b'`') => Some(raw(bytes, i, i + 1, b"`")),
+        (Dhall, b'a'..=b'z' | b'A'..=b'Z' | b'_' | b'/') => Some(Ok(dhall_name(bytes, i))),
         (Cmake, b'\\') => Some(Ok(i + 2)),
         (Cmake, b'[') => bracket(bytes, i),
         (Cmake | Gn | Gitconfig | Nushell | Rego, b'"') => Some(escaped_quote(bytes, i)),
@@ -395,6 +396,10 @@ fn expression(lang: Language, bytes: &[u8], at: usize, depth: usize) -> End {
     let mut i = at + 1;
     while let Some(&b) = bytes.get(i) {
         match (lang, b) {
+            (Language::Dhall, b'a'..=b'z' | b'A'..=b'Z' | b'_' | b'/') => {
+                i = dhall_name(bytes, i);
+                continue;
+            }
             (Language::Dhall, b'{') if starts(bytes, i, b"{-") => {
                 i = block(bytes, i, b"{-", b"-}", true)?;
                 continue;
@@ -494,6 +499,16 @@ fn nix_name(bytes: &[u8], mut i: usize) -> usize {
     while bytes
         .get(i)
         .is_some_and(|b| b.is_ascii_alphanumeric() || matches!(b, b'_' | b'-' | b'\''))
+    {
+        i += 1;
+    }
+    i
+}
+
+fn dhall_name(bytes: &[u8], mut i: usize) -> usize {
+    while bytes
+        .get(i)
+        .is_some_and(|b| b.is_ascii_alphanumeric() || matches!(b, b'_' | b'-' | b'/'))
     {
         i += 1;
     }
