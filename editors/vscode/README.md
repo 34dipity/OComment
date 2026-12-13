@@ -2,6 +2,9 @@
 
 Check and remove comments in the [supported languages](https://github.com/P4suta/OComment/blob/main/docs/languages.md), including Rust, OCaml, and Haskell.
 The extension recognizes `haskell` for plain Haskell and `literate haskell` for literate source.
+It also recognizes proof and workflow identifiers such as `lean4`, `coq`, `github-actions-workflow`, and `gitlab-ci`.
+The language server uses the file name to select a dialect when a client reports a general language identifier.
+It also recognizes `.lagda.md`, `.idr.md`, and `.cry.md` as literate Agda, Idris, and Cryptol when the client reports Markdown.
 
 Removable comments appear as hints.
 Removing them is a code action, never a formatting pass, so nothing happens to a file until you ask for it.

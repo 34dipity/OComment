@@ -9,6 +9,8 @@ No packaged extension release is currently distributed.
 ### Added
 
 - The VS Code extension recognizes 150 language identifiers.
+  The list includes `lean4`, `coq`, `github-actions-workflow`, and `gitlab-ci`.
+  The server detects literate Agda, Idris, and Cryptol in Markdown documents from the file name.
 
 ## 0.1.0
 

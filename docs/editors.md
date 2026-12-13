@@ -81,6 +81,10 @@ This local build is a client only: it launches the `ocomment` binary, which has 
 The extension's version and any future publication are independent of CLI tags.
 
 It attaches to 150 language identifiers by default.
+The language server uses the file name to select a dialect when a client reports a general language identifier.
+It also recognizes `.lagda.md`, `.idr.md`, and `.cry.md` as literate Agda, Idris, and Cryptol when the client reports Markdown.
+See [checking proofs and build files](languages.md#checking-proofs-and-build-files) for selection rules and overrides.
+
 To limit the extension to a subset, remove identifiers from the following list in your workspace settings.
 
 ```json
