@@ -19,8 +19,8 @@ include = []
 exclude = ["vendor/**"]
 
 [policy]
-mode = "conservative"         # NOTE: conservative, standard, all
-layout = "lines"              # NOTE: lines, columns, compact
+mode = "conservative"
+layout = "lines"
 keep_kind = ["directive"]
 remove_kind = []
 keep_regex = ["(?i)generated"]
@@ -342,7 +342,7 @@ A generated file declares itself at the top, where the reader it is warning will
 
 ```toml
 [files]
-include_generated = true      # NOTE: scan them anyway
+include_generated = true
 ```
 
 `--include-generated` does the same for one run.

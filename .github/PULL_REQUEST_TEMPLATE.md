@@ -1,14 +1,8 @@
 ## Summary
 
-<!-- What changed, and why is this the smallest useful change? -->
-
 ## Compatibility and safety
 
-<!-- Describe byte-layout, language, CLI/API, Git, LSP, or plugin implications. -->
-
 ## Verification
-
-<!-- List the exact checks and fixtures run. -->
 
 ## Checklist
 
