@@ -26,6 +26,7 @@ DEFAULT_BINARIES = (
 )
 
 PROTECTED_SAMPLES: dict[str, tuple[str, str | None, bytes]] = {
+    "SMT-LIB test": ("smtlib", None, b"; EXPECT: sat\n"),
     "TLA+ annotation": ("tla", None, b"\\* @type: Int;\n"),
     "PlusCal": ("tla", None, b"(* --algorithm Example begin skip; end algorithm; *)\n"),
     "TLA+ translation": ("tla", None, b"\\* BEGIN TRANSLATION\n"),

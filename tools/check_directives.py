@@ -48,6 +48,14 @@ class Sample:
 
 
 SAMPLES: dict[str, Sample] = {
+    "SMT-LIB test": Sample(
+        "smtlib",
+        None,
+        f"{SLOT}\n; control\n",
+        "; EXPECT: sat",
+        "; a note about EXPECT",
+        KEPT_AS_LOAD_BEARING,
+    ),
     "TLA+ annotation": Sample(
         "tla",
         None,

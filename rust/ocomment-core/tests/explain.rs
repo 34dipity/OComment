@@ -673,6 +673,7 @@ fn proof_protection_names_the_reason_in_context() {
         (Language::Agda, "{-# OPTIONS --safe #-}", "{-#"),
         (Language::Tla, "(* --algorithm Example *)", "PlusCal"),
         (Language::Tla, "\\* BEGIN TRANSLATION", "TLA+ translation"),
+        (Language::Smtlib, "; EXPECT: sat", "SMT-LIB test"),
     ] {
         let input = source.as_bytes();
         let report = scan(input, lang, options.clone());

@@ -6,6 +6,9 @@ let line_kind lang raw =
   let width = if lang = Smtlib then 1 else 2 in
   let text = String.sub raw width (String.length raw - width) in
   if (lang = Idris && begins "|||") || (List.mem lang [Fstar; Dafny; Quint] && begins "///") then DocLine
+  else if lang = Smtlib && List.exists (fun prefix -> String.starts_with ~prefix (String.trim text))
+      ["COMMAND-LINE:"; "DISABLE-TESTER:"; "ERROR-SCRUBBER:"; "EXIT:";
+       "EXPECT-ERROR:"; "EXPECT:"; "REQUIRES:"; "SCRUBBER:"] then LoadBearing
   else if lang = Tla && List.exists (fun prefix -> String.starts_with ~prefix (String.trim text))
       ["BEGIN TRANSLATION"; "END TRANSLATION"; "@"] then LoadBearing
   else if List.mem (first_word text) ["RUN:"; "CHECK:"; "CHECK-NEXT:"; "CHECK-NOT:"]

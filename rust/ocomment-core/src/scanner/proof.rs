@@ -155,6 +155,22 @@ fn line_body(lang: Language, raw: &[u8]) -> Option<&[u8]> {
 
 fn line_instruction(lang: Language, tail: &[u8]) -> Option<&'static str> {
     let body = tail.trim_ascii_start();
+    if lang == Language::Smtlib
+        && let Some(delimiter) = body.iter().position(|&b| b == b':')
+        && matches!(
+            &body[..delimiter],
+            b"EXPECT"
+                | b"EXPECT-ERROR"
+                | b"SCRUBBER"
+                | b"ERROR-SCRUBBER"
+                | b"EXIT"
+                | b"REQUIRES"
+                | b"DISABLE-TESTER"
+                | b"COMMAND-LINE"
+        )
+    {
+        return Some("SMT-LIB test");
+    }
     if lang == Language::Tla && body.starts_with(b"@") {
         return Some("TLA+ annotation");
     }

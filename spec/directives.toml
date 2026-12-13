@@ -21,6 +21,7 @@ protected = [
 ]
 
 load_bearing = [
+  "SMT-LIB test",
   "TLA+ annotation",
   "PlusCal",
   "TLA+ translation",
@@ -64,7 +65,7 @@ zig = []
 php = []
 perl = []
 haskell = ["{-@", "{-#", "GHC line marker", "cabal:", "project:", "stack"]
-smtlib = ["proof test"]
+smtlib = ["SMT-LIB test", "proof test"]
 alloy = ["proof test"]
 quint = ["proof test"]
 tla = ["TLA+ annotation", "PlusCal", "TLA+ translation", "proof test"]

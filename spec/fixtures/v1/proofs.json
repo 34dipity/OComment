@@ -2973,6 +2973,190 @@
         ],
         "diagnostics": []
       }
+    },
+    {
+      "id": "smtlib-expect",
+      "language": "smtlib",
+      "operation": "scan",
+      "note": "The cvc5 test runner reads the benchmark metadata.",
+      "options": {
+        "policy": "all",
+        "layout": "lines"
+      },
+      "source_utf8": "; EXPECT:sat\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 12,
+            "kind": "load-bearing",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "smtlib-expect-error",
+      "language": "smtlib",
+      "operation": "scan",
+      "note": "The cvc5 test runner reads the benchmark metadata.",
+      "options": {
+        "policy": "all",
+        "layout": "lines"
+      },
+      "source_utf8": "; EXPECT-ERROR: unknown\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 23,
+            "kind": "load-bearing",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "smtlib-scrubber",
+      "language": "smtlib",
+      "operation": "scan",
+      "note": "The cvc5 test runner reads the benchmark metadata.",
+      "options": {
+        "policy": "all",
+        "layout": "lines"
+      },
+      "source_utf8": "; SCRUBBER: normalize\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 21,
+            "kind": "load-bearing",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "smtlib-error-scrubber",
+      "language": "smtlib",
+      "operation": "scan",
+      "note": "The cvc5 test runner reads the benchmark metadata.",
+      "options": {
+        "policy": "all",
+        "layout": "lines"
+      },
+      "source_utf8": "; ERROR-SCRUBBER: normalize\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 27,
+            "kind": "load-bearing",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "smtlib-exit",
+      "language": "smtlib",
+      "operation": "scan",
+      "note": "The cvc5 test runner reads the benchmark metadata.",
+      "options": {
+        "policy": "all",
+        "layout": "lines"
+      },
+      "source_utf8": "; EXIT: 1\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 9,
+            "kind": "load-bearing",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "smtlib-requires",
+      "language": "smtlib",
+      "operation": "scan",
+      "note": "The cvc5 test runner reads the benchmark metadata.",
+      "options": {
+        "policy": "all",
+        "layout": "lines"
+      },
+      "source_utf8": "; REQUIRES: proof\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 17,
+            "kind": "load-bearing",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "smtlib-disable-tester",
+      "language": "smtlib",
+      "operation": "scan",
+      "note": "The cvc5 test runner reads the benchmark metadata.",
+      "options": {
+        "policy": "all",
+        "layout": "lines"
+      },
+      "source_utf8": "; DISABLE-TESTER: model\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 23,
+            "kind": "load-bearing",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "smtlib-command-line",
+      "language": "smtlib",
+      "operation": "scan",
+      "note": "The cvc5 test runner reads the benchmark metadata.",
+      "options": {
+        "policy": "all",
+        "layout": "lines"
+      },
+      "source_utf8": "; COMMAND-LINE: --incremental\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 29,
+            "kind": "load-bearing",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": []
+      }
     }
   ]
 }
