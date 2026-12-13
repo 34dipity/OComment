@@ -80,7 +80,24 @@ code --install-extension ocomment.vsix
 This local build is a client only: it launches the `ocomment` binary, which has to be installed separately and on `PATH`, or named by `ocomment.path`.
 The extension's version and any future publication are independent of CLI tags.
 
-It attaches to thirty-seven language identifiers including `rust`, `ocaml`, `c`, `cpp`, `objective-c`, `objective-cpp`, `cuda-cpp`, `go`, `java`, `javascript`, `javascriptreact`, `typescript`, `typescriptreact`, `python`, `shellscript`, `html`, `css`, `jsonc`, `sql`, `kotlin`, `toml`, `lua`, `yaml`, `php`, `ruby`, `zig`, `r`, `dart`, `swift`, `csharp`, `scala`, `vue`, `svelte`, `markdown`, `perl`, `haskell`, and `literate haskell`.
+It attaches to thirty-seven language identifiers by default.
+To limit the extension to a subset, remove identifiers from the following list in your workspace settings.
+
+```json
+{
+  "ocomment.languages": [
+    "rust", "ocaml", "c", "cpp", "objective-c",
+    "objective-cpp", "cuda-cpp", "go", "java", "javascript",
+    "javascriptreact", "typescript", "typescriptreact", "python", "shellscript",
+    "html", "css", "jsonc", "sql", "kotlin",
+    "toml", "lua", "yaml", "php", "ruby",
+    "zig", "r", "dart", "swift", "csharp",
+    "scala", "vue", "svelte", "markdown", "perl",
+    "haskell", "literate haskell"
+  ]
+}
+```
+
 The extension provides `OComment: Remove comments in file`, `OComment: Remove comments in workspace`, `OComment: Restart server`, and `OComment: Show output`.
 The status bar shows the number of removable comments in open files.
 

@@ -655,15 +655,22 @@ fn the_vscode_activation_events_are_the_languages_it_attaches_to() {
 
 #[test]
 fn documented_editor_identifiers_match_the_extension_defaults() {
-    let identifiers = EDITORS
-        .lines()
-        .find(|line| line.starts_with("It attaches to "))
-        .expect("VS Code language identifiers")
-        .split('`')
-        .skip(1)
-        .step_by(2)
-        .collect::<Vec<_>>();
-    assert_eq!(identifiers, vscode_language_identifiers());
+    let section = EDITORS
+        .split_once("## VS Code\n")
+        .expect("VS Code section")
+        .1;
+    let example = section
+        .split_once("```json\n")
+        .expect("workspace settings")
+        .1
+        .split_once("\n```")
+        .expect("closed JSON sample")
+        .0;
+    let settings: Value = serde_json::from_str(example).expect("valid workspace settings");
+    assert_eq!(
+        settings["ocomment.languages"],
+        json!(vscode_language_identifiers())
+    );
 }
 
 #[test]
