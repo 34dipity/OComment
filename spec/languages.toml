@@ -370,3 +370,9 @@ name = "tla"
 editor_ids = ["tlaplus", "tla"]
 extensions = ["tla"]
 dialects = ["standard"]
+
+[[languages]]
+name = "quint"
+editor_ids = ["quint"]
+extensions = ["qnt"]
+dialects = ["standard"]

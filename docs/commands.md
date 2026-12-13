@@ -158,6 +158,7 @@ Policy:
           - boogie:     Boogie verification programs
           - viper:      Viper verification programs
           - tla:        TLA+ specifications with embedded PlusCal algorithms
+          - quint:      Quint specifications
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -442,6 +443,7 @@ Policy:
           - boogie:     Boogie verification programs
           - viper:      Viper verification programs
           - tla:        TLA+ specifications with embedded PlusCal algorithms
+          - quint:      Quint specifications
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -713,6 +715,7 @@ Policy:
           - boogie:     Boogie verification programs
           - viper:      Viper verification programs
           - tla:        TLA+ specifications with embedded PlusCal algorithms
+          - quint:      Quint specifications
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -971,6 +974,7 @@ Policy:
           - boogie:     Boogie verification programs
           - viper:      Viper verification programs
           - tla:        TLA+ specifications with embedded PlusCal algorithms
+          - quint:      Quint specifications
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -1229,6 +1233,7 @@ Policy:
           - boogie:     Boogie verification programs
           - viper:      Viper verification programs
           - tla:        TLA+ specifications with embedded PlusCal algorithms
+          - quint:      Quint specifications
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -1474,6 +1479,7 @@ Policy:
           - boogie:     Boogie verification programs
           - viper:      Viper verification programs
           - tla:        TLA+ specifications with embedded PlusCal algorithms
+          - quint:      Quint specifications
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -1719,6 +1725,7 @@ Policy:
           - boogie:     Boogie verification programs
           - viper:      Viper verification programs
           - tla:        TLA+ specifications with embedded PlusCal algorithms
+          - quint:      Quint specifications
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -1987,6 +1994,7 @@ Policy:
           - boogie:     Boogie verification programs
           - viper:      Viper verification programs
           - tla:        TLA+ specifications with embedded PlusCal algorithms
+          - quint:      Quint specifications
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -2239,6 +2247,7 @@ Policy:
           - boogie:     Boogie verification programs
           - viper:      Viper verification programs
           - tla:        TLA+ specifications with embedded PlusCal algorithms
+          - quint:      Quint specifications
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -2484,6 +2493,7 @@ Policy:
           - boogie:     Boogie verification programs
           - viper:      Viper verification programs
           - tla:        TLA+ specifications with embedded PlusCal algorithms
+          - quint:      Quint specifications
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -2729,6 +2739,7 @@ Policy:
           - boogie:     Boogie verification programs
           - viper:      Viper verification programs
           - tla:        TLA+ specifications with embedded PlusCal algorithms
+          - quint:      Quint specifications
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -2983,6 +2994,7 @@ Policy:
           - boogie:     Boogie verification programs
           - viper:      Viper verification programs
           - tla:        TLA+ specifications with embedded PlusCal algorithms
+          - quint:      Quint specifications
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -3241,6 +3253,7 @@ Policy:
           - boogie:     Boogie verification programs
           - viper:      Viper verification programs
           - tla:        TLA+ specifications with embedded PlusCal algorithms
+          - quint:      Quint specifications
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -3490,6 +3503,7 @@ Policy:
           - boogie:     Boogie verification programs
           - viper:      Viper verification programs
           - tla:        TLA+ specifications with embedded PlusCal algorithms
+          - quint:      Quint specifications
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -3735,6 +3749,7 @@ Policy:
           - boogie:     Boogie verification programs
           - viper:      Viper verification programs
           - tla:        TLA+ specifications with embedded PlusCal algorithms
+          - quint:      Quint specifications
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -3984,6 +3999,7 @@ Policy:
           - boogie:     Boogie verification programs
           - viper:      Viper verification programs
           - tla:        TLA+ specifications with embedded PlusCal algorithms
+          - quint:      Quint specifications
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -4233,6 +4249,7 @@ Policy:
           - boogie:     Boogie verification programs
           - viper:      Viper verification programs
           - tla:        TLA+ specifications with embedded PlusCal algorithms
+          - quint:      Quint specifications
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -4482,6 +4499,7 @@ Policy:
           - boogie:     Boogie verification programs
           - viper:      Viper verification programs
           - tla:        TLA+ specifications with embedded PlusCal algorithms
+          - quint:      Quint specifications
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -4733,6 +4751,7 @@ Policy:
           - boogie:     Boogie verification programs
           - viper:      Viper verification programs
           - tla:        TLA+ specifications with embedded PlusCal algorithms
+          - quint:      Quint specifications
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -4991,6 +5010,7 @@ Policy:
           - boogie:     Boogie verification programs
           - viper:      Viper verification programs
           - tla:        TLA+ specifications with embedded PlusCal algorithms
+          - quint:      Quint specifications
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -5249,6 +5269,7 @@ Policy:
           - boogie:     Boogie verification programs
           - viper:      Viper verification programs
           - tla:        TLA+ specifications with embedded PlusCal algorithms
+          - quint:      Quint specifications
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -5510,6 +5531,7 @@ Policy:
           - boogie:     Boogie verification programs
           - viper:      Viper verification programs
           - tla:        TLA+ specifications with embedded PlusCal algorithms
+          - quint:      Quint specifications
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -5762,6 +5784,7 @@ Policy:
           - boogie:     Boogie verification programs
           - viper:      Viper verification programs
           - tla:        TLA+ specifications with embedded PlusCal algorithms
+          - quint:      Quint specifications
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -6007,6 +6030,7 @@ Policy:
           - boogie:     Boogie verification programs
           - viper:      Viper verification programs
           - tla:        TLA+ specifications with embedded PlusCal algorithms
+          - quint:      Quint specifications
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -6252,6 +6276,7 @@ Policy:
           - boogie:     Boogie verification programs
           - viper:      Viper verification programs
           - tla:        TLA+ specifications with embedded PlusCal algorithms
+          - quint:      Quint specifications
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -6497,6 +6522,7 @@ Policy:
           - boogie:     Boogie verification programs
           - viper:      Viper verification programs
           - tla:        TLA+ specifications with embedded PlusCal algorithms
+          - quint:      Quint specifications
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan

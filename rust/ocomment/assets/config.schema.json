@@ -246,7 +246,8 @@
         "dafny",
         "boogie",
         "viper",
-        "tla"
+        "tla",
+        "quint"
       ]
     },
     "kind": {

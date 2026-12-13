@@ -469,6 +469,7 @@
         "boogie",
         "viper",
         "tla",
+        "quint",
         "unknown"
       ]
     },

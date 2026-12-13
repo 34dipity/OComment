@@ -42,7 +42,7 @@ impl Scanner<'_> {
                 i = line_end(bytes, i);
                 let raw = &bytes[start..i];
                 let kind = if (lang == Language::Idris && raw.starts_with(b"|||"))
-                    || (matches!(lang, Language::Fstar | Language::Dafny)
+                    || (matches!(lang, Language::Fstar | Language::Dafny | Language::Quint)
                         && raw.starts_with(b"///"))
                 {
                     CommentKind::DocLine
@@ -92,7 +92,7 @@ fn delimiters(lang: Language) -> Option<(&'static [u8], &'static [u8], bool)> {
         Some((b"(*", b"*)", true))
     } else if matches!(lang, Dafny | Boogie) {
         Some((b"/*", b"*/", true))
-    } else if lang == Viper {
+    } else if matches!(lang, Viper | Quint) {
         Some((b"/*", b"*/", false))
     } else {
         None
@@ -147,7 +147,7 @@ fn line_body(lang: Language, raw: &[u8]) -> Option<&[u8]> {
         (Lean | Agda | Idris, b'-') => raw.strip_prefix(b"--"),
         (Tla, b'\\') => raw.strip_prefix(b"\\*"),
         (Idris, b'|') => raw.strip_prefix(b"|||"),
-        (Fstar | Dafny | Boogie | Viper, b'/') => raw.strip_prefix(b"//"),
+        (Fstar | Dafny | Boogie | Viper | Quint, b'/') => raw.strip_prefix(b"//"),
         _ => None,
     }
 }
@@ -228,7 +228,7 @@ fn opaque(bytes: &[u8], i: usize, lang: Language) -> Option<End> {
     use Language::*;
     let s = &bytes[i..];
     match (lang, s[0]) {
-        (Viper, b'"') => Some(super::regions::raw(bytes, i, i + 1, b"\"")),
+        (Viper | Quint, b'"') => Some(super::regions::raw(bytes, i, i + 1, b"\"")),
         (Dafny, _) if s.starts_with(b"@\"") => Some(repeated_quote(bytes, i + 1)),
         (Whyml, _) if s.starts_with(b"(*)") => Some(Ok(i + 3)),
         (Fstar, _) if s.starts_with(b"#lang-") => Some(Ok(bytes.len())),

@@ -165,6 +165,7 @@ value_enum_wrapper!(LanguageArg, Language, |value| match value {
     Language::Boogie => "Boogie verification programs",
     Language::Viper => "Viper verification programs",
     Language::Tla => "TLA+ specifications with embedded PlusCal algorithms",
+    Language::Quint => "Quint specifications",
     Language::Unknown => "An undetected language",
 });
 

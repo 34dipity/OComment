@@ -410,6 +410,7 @@ pub fn detect_language(path: Option<&Path>, source: &[u8]) -> Option<Detection> 
             "bpl" => Some((Language::Boogie, Dialect::Standard)),
             "vpr" => Some((Language::Viper, Dialect::Standard)),
             "tla" => Some((Language::Tla, Dialect::Standard)),
+            "qnt" => Some((Language::Quint, Dialect::Standard)),
             "scss" => Some((Language::Css, Dialect::Scss)),
             "sass" => Some((Language::Css, Dialect::Sass)),
             _ => None,

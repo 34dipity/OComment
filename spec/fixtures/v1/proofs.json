@@ -2652,6 +2652,141 @@
         ],
         "diagnostics": []
       }
+    },
+    {
+      "id": "quint-literal-and-comment",
+      "language": "quint",
+      "operation": "transform",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "pure val s = \"// data\" // trim\n",
+      "note": "A Quint string can contain double slashes.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 23,
+            "end": 30,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "pure val s = \"// data\" \n"
+      }
+    },
+    {
+      "id": "quint-block-comment",
+      "language": "quint",
+      "operation": "scan",
+      "note": "The first closing delimiter ends the block.",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "/* a /* b */\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 12,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "quint-test-driver",
+      "language": "quint",
+      "operation": "scan",
+      "note": "The test driver consumes a command in the comment.",
+      "options": {
+        "policy": "all",
+        "layout": "lines"
+      },
+      "source_utf8": "// RUN: check %s\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 16,
+            "kind": "load-bearing",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "quint-line-doc",
+      "language": "quint",
+      "operation": "scan",
+      "note": "The default policy retains documentation.",
+      "options": {
+        "policy": "conservative",
+        "layout": "lines"
+      },
+      "source_utf8": "/// Module\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 10,
+            "kind": "doc-line",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "quint-raw-string",
+      "language": "quint",
+      "operation": "scan",
+      "note": "The first double quote ends a Quint string.",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "val s = \"path\\\" // discard\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 16,
+            "end": 26,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "quint-ordinary-block",
+      "language": "quint",
+      "operation": "scan",
+      "note": "Quint uses triple slashes for documentation.",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "/** no declaration */\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 21,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
     }
   ]
 }

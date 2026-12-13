@@ -4,7 +4,7 @@ open Lexeme
 let line_kind lang raw =
   let begins prefix = String.starts_with ~prefix raw in
   let text = String.sub raw 2 (String.length raw - 2) in
-  if (lang = Idris && begins "|||") || (List.mem lang [Fstar; Dafny] && begins "///") then DocLine
+  if (lang = Idris && begins "|||") || (List.mem lang [Fstar; Dafny; Quint] && begins "///") then DocLine
   else if lang = Tla && List.exists (fun prefix -> String.starts_with ~prefix (String.trim text))
       ["BEGIN TRANSLATION"; "END TRANSLATION"; "@"] then LoadBearing
   else if List.mem (first_word text) ["RUN:"; "CHECK:"; "CHECK-NEXT:"; "CHECK-NOT:"]
@@ -113,7 +113,7 @@ let scan source lang emit =
   let begins_line i = match lang, at i with
     | (Lean | Agda | Idris), '-' -> has i "--"
     | Idris, '|' -> has i "|||"
-    | (Fstar | Dafny | Boogie | Viper), '/' -> has i "//"
+    | (Fstar | Dafny | Boogie | Viper | Quint), '/' -> has i "//"
     | Tla, '\\' -> has i "\\*"
     | _ -> false in
   let region = match lang with
@@ -121,11 +121,11 @@ let scan source lang emit =
     | Agda | Idris -> Some ("{-", "-}", true)
     | Rocq | Isabelle | Sml | Fstar | Whyml | Tla -> Some ("(*", "*)", true)
     | Dafny | Boogie -> Some ("/*", "*/", true)
-    | Viper -> Some ("/*", "*/", false)
+    | Viper | Quint -> Some ("/*", "*/", false)
     | _ -> None in
   let token i =
     match lang, at i with
-    | Viper, '"' -> through source i (i + 1) "\""
+    | (Viper | Quint), '"' -> through source i (i + 1) "\""
     | Dafny, _ when has i "@\"" -> repeated_quote source (i + 1)
     | Whyml, _ when has i "(*)" -> i + 3
     | Fstar, _ when has i "#lang-" -> size

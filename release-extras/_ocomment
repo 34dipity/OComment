@@ -65,7 +65,8 @@ whyml\:"Why3 theories and WhyML programs"
 dafny\:"Dafny programs and specifications"
 boogie\:"Boogie verification programs"
 viper\:"Viper verification programs"
-tla\:"TLA+ specifications with embedded PlusCal algorithms"))' \
+tla\:"TLA+ specifications with embedded PlusCal algorithms"
+quint\:"Quint specifications"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -222,7 +223,8 @@ whyml\:"Why3 theories and WhyML programs"
 dafny\:"Dafny programs and specifications"
 boogie\:"Boogie verification programs"
 viper\:"Viper verification programs"
-tla\:"TLA+ specifications with embedded PlusCal algorithms"))' \
+tla\:"TLA+ specifications with embedded PlusCal algorithms"
+quint\:"Quint specifications"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -372,7 +374,8 @@ whyml\:"Why3 theories and WhyML programs"
 dafny\:"Dafny programs and specifications"
 boogie\:"Boogie verification programs"
 viper\:"Viper verification programs"
-tla\:"TLA+ specifications with embedded PlusCal algorithms"))' \
+tla\:"TLA+ specifications with embedded PlusCal algorithms"
+quint\:"Quint specifications"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -526,7 +529,8 @@ whyml\:"Why3 theories and WhyML programs"
 dafny\:"Dafny programs and specifications"
 boogie\:"Boogie verification programs"
 viper\:"Viper verification programs"
-tla\:"TLA+ specifications with embedded PlusCal algorithms"))' \
+tla\:"TLA+ specifications with embedded PlusCal algorithms"
+quint\:"Quint specifications"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -676,7 +680,8 @@ whyml\:"Why3 theories and WhyML programs"
 dafny\:"Dafny programs and specifications"
 boogie\:"Boogie verification programs"
 viper\:"Viper verification programs"
-tla\:"TLA+ specifications with embedded PlusCal algorithms"))' \
+tla\:"TLA+ specifications with embedded PlusCal algorithms"
+quint\:"Quint specifications"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -825,7 +830,8 @@ whyml\:"Why3 theories and WhyML programs"
 dafny\:"Dafny programs and specifications"
 boogie\:"Boogie verification programs"
 viper\:"Viper verification programs"
-tla\:"TLA+ specifications with embedded PlusCal algorithms"))' \
+tla\:"TLA+ specifications with embedded PlusCal algorithms"
+quint\:"Quint specifications"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -971,7 +977,8 @@ whyml\:"Why3 theories and WhyML programs"
 dafny\:"Dafny programs and specifications"
 boogie\:"Boogie verification programs"
 viper\:"Viper verification programs"
-tla\:"TLA+ specifications with embedded PlusCal algorithms"))' \
+tla\:"TLA+ specifications with embedded PlusCal algorithms"
+quint\:"Quint specifications"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -1117,7 +1124,8 @@ whyml\:"Why3 theories and WhyML programs"
 dafny\:"Dafny programs and specifications"
 boogie\:"Boogie verification programs"
 viper\:"Viper verification programs"
-tla\:"TLA+ specifications with embedded PlusCal algorithms"))' \
+tla\:"TLA+ specifications with embedded PlusCal algorithms"
+quint\:"Quint specifications"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -1268,7 +1276,8 @@ whyml\:"Why3 theories and WhyML programs"
 dafny\:"Dafny programs and specifications"
 boogie\:"Boogie verification programs"
 viper\:"Viper verification programs"
-tla\:"TLA+ specifications with embedded PlusCal algorithms"))' \
+tla\:"TLA+ specifications with embedded PlusCal algorithms"
+quint\:"Quint specifications"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -1415,7 +1424,8 @@ whyml\:"Why3 theories and WhyML programs"
 dafny\:"Dafny programs and specifications"
 boogie\:"Boogie verification programs"
 viper\:"Viper verification programs"
-tla\:"TLA+ specifications with embedded PlusCal algorithms"))' \
+tla\:"TLA+ specifications with embedded PlusCal algorithms"
+quint\:"Quint specifications"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -1561,7 +1571,8 @@ whyml\:"Why3 theories and WhyML programs"
 dafny\:"Dafny programs and specifications"
 boogie\:"Boogie verification programs"
 viper\:"Viper verification programs"
-tla\:"TLA+ specifications with embedded PlusCal algorithms"))' \
+tla\:"TLA+ specifications with embedded PlusCal algorithms"
+quint\:"Quint specifications"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -1707,7 +1718,8 @@ whyml\:"Why3 theories and WhyML programs"
 dafny\:"Dafny programs and specifications"
 boogie\:"Boogie verification programs"
 viper\:"Viper verification programs"
-tla\:"TLA+ specifications with embedded PlusCal algorithms"))' \
+tla\:"TLA+ specifications with embedded PlusCal algorithms"
+quint\:"Quint specifications"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -1864,7 +1876,8 @@ whyml\:"Why3 theories and WhyML programs"
 dafny\:"Dafny programs and specifications"
 boogie\:"Boogie verification programs"
 viper\:"Viper verification programs"
-tla\:"TLA+ specifications with embedded PlusCal algorithms"))' \
+tla\:"TLA+ specifications with embedded PlusCal algorithms"
+quint\:"Quint specifications"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -2011,7 +2024,8 @@ whyml\:"Why3 theories and WhyML programs"
 dafny\:"Dafny programs and specifications"
 boogie\:"Boogie verification programs"
 viper\:"Viper verification programs"
-tla\:"TLA+ specifications with embedded PlusCal algorithms"))' \
+tla\:"TLA+ specifications with embedded PlusCal algorithms"
+quint\:"Quint specifications"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -2158,7 +2172,8 @@ whyml\:"Why3 theories and WhyML programs"
 dafny\:"Dafny programs and specifications"
 boogie\:"Boogie verification programs"
 viper\:"Viper verification programs"
-tla\:"TLA+ specifications with embedded PlusCal algorithms"))' \
+tla\:"TLA+ specifications with embedded PlusCal algorithms"
+quint\:"Quint specifications"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -2304,7 +2319,8 @@ whyml\:"Why3 theories and WhyML programs"
 dafny\:"Dafny programs and specifications"
 boogie\:"Boogie verification programs"
 viper\:"Viper verification programs"
-tla\:"TLA+ specifications with embedded PlusCal algorithms"))' \
+tla\:"TLA+ specifications with embedded PlusCal algorithms"
+quint\:"Quint specifications"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -2451,7 +2467,8 @@ whyml\:"Why3 theories and WhyML programs"
 dafny\:"Dafny programs and specifications"
 boogie\:"Boogie verification programs"
 viper\:"Viper verification programs"
-tla\:"TLA+ specifications with embedded PlusCal algorithms"))' \
+tla\:"TLA+ specifications with embedded PlusCal algorithms"
+quint\:"Quint specifications"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -2598,7 +2615,8 @@ whyml\:"Why3 theories and WhyML programs"
 dafny\:"Dafny programs and specifications"
 boogie\:"Boogie verification programs"
 viper\:"Viper verification programs"
-tla\:"TLA+ specifications with embedded PlusCal algorithms"))' \
+tla\:"TLA+ specifications with embedded PlusCal algorithms"
+quint\:"Quint specifications"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -2793,7 +2811,8 @@ whyml\:"Why3 theories and WhyML programs"
 dafny\:"Dafny programs and specifications"
 boogie\:"Boogie verification programs"
 viper\:"Viper verification programs"
-tla\:"TLA+ specifications with embedded PlusCal algorithms"))' \
+tla\:"TLA+ specifications with embedded PlusCal algorithms"
+quint\:"Quint specifications"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -2941,7 +2960,8 @@ whyml\:"Why3 theories and WhyML programs"
 dafny\:"Dafny programs and specifications"
 boogie\:"Boogie verification programs"
 viper\:"Viper verification programs"
-tla\:"TLA+ specifications with embedded PlusCal algorithms"))' \
+tla\:"TLA+ specifications with embedded PlusCal algorithms"
+quint\:"Quint specifications"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -3091,7 +3111,8 @@ whyml\:"Why3 theories and WhyML programs"
 dafny\:"Dafny programs and specifications"
 boogie\:"Boogie verification programs"
 viper\:"Viper verification programs"
-tla\:"TLA+ specifications with embedded PlusCal algorithms"))' \
+tla\:"TLA+ specifications with embedded PlusCal algorithms"
+quint\:"Quint specifications"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -3241,7 +3262,8 @@ whyml\:"Why3 theories and WhyML programs"
 dafny\:"Dafny programs and specifications"
 boogie\:"Boogie verification programs"
 viper\:"Viper verification programs"
-tla\:"TLA+ specifications with embedded PlusCal algorithms"))' \
+tla\:"TLA+ specifications with embedded PlusCal algorithms"
+quint\:"Quint specifications"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -3391,7 +3413,8 @@ whyml\:"Why3 theories and WhyML programs"
 dafny\:"Dafny programs and specifications"
 boogie\:"Boogie verification programs"
 viper\:"Viper verification programs"
-tla\:"TLA+ specifications with embedded PlusCal algorithms"))' \
+tla\:"TLA+ specifications with embedded PlusCal algorithms"
+quint\:"Quint specifications"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -3538,7 +3561,8 @@ whyml\:"Why3 theories and WhyML programs"
 dafny\:"Dafny programs and specifications"
 boogie\:"Boogie verification programs"
 viper\:"Viper verification programs"
-tla\:"TLA+ specifications with embedded PlusCal algorithms"))' \
+tla\:"TLA+ specifications with embedded PlusCal algorithms"
+quint\:"Quint specifications"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -3684,7 +3708,8 @@ whyml\:"Why3 theories and WhyML programs"
 dafny\:"Dafny programs and specifications"
 boogie\:"Boogie verification programs"
 viper\:"Viper verification programs"
-tla\:"TLA+ specifications with embedded PlusCal algorithms"))' \
+tla\:"TLA+ specifications with embedded PlusCal algorithms"
+quint\:"Quint specifications"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -3830,7 +3855,8 @@ whyml\:"Why3 theories and WhyML programs"
 dafny\:"Dafny programs and specifications"
 boogie\:"Boogie verification programs"
 viper\:"Viper verification programs"
-tla\:"TLA+ specifications with embedded PlusCal algorithms"))' \
+tla\:"TLA+ specifications with embedded PlusCal algorithms"
+quint\:"Quint specifications"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
