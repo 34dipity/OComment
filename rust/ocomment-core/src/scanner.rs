@@ -9,6 +9,7 @@ use std::sync::LazyLock;
 
 pub(crate) mod haskell;
 mod proof;
+mod regions;
 
 /// Scan options with their policy regular expressions compiled once.
 ///

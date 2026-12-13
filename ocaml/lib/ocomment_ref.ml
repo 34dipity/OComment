@@ -5176,10 +5176,16 @@ let scan_proof source language options accumulator =
       (match nested 1 (index + 2) with
        | None -> add_error accumulator "unterminated-comment" "unterminated block comment" index (Bytes.length source)
        | Some last -> add_comment accumulator source language options Block index last; loop last)
+    else if starts source index "«" then loop (Lexeme.lean_identifier source index)
+    else if Bytes.get source index = 'r' then
+      loop (Option.value (Lexeme.lean_raw source index) ~default:(index + 1))
     else if Bytes.get source index = '"' then
       loop (quoted_or_error source accumulator index true "quoted literal")
     else loop (index + 1)
-  in loop first
+  in
+  try loop first with Lexeme.Unclosed (why, start) ->
+    let code, message = Lexeme.reason why in
+    add_error accumulator code message start (Bytes.length source)
 
 let preserves_layout = function
   | Haskell | Lean -> true

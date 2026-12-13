@@ -104,6 +104,10 @@ pub const TOKENS: &[&[u8]] = &[
     b"tr///",
     b"/-",
     b"-/",
+    "«".as_bytes(),
+    "»".as_bytes(),
+    b"r##\"",
+    b"\"##",
     b"#eval ",
     b"def name := ",
 ];

@@ -1,7 +1,17 @@
-use super::{ByteSpan, CommentKind, Scanner, block_end, byte_order_mark_width, line_end, starts};
+use super::{
+    CommentKind, Scanner, byte_order_mark_width, line_end,
+    regions::{Unclosed, block, hash_string, lean_identifier},
+    starts,
+};
 
 impl Scanner<'_> {
     pub(super) fn scan_proof(&mut self) {
+        if let Err(error) = self.proof_tokens() {
+            self.report_unclosed(error);
+        }
+    }
+
+    fn proof_tokens(&mut self) -> Result<(), Unclosed> {
         let bytes = self.source;
         let mut i = byte_order_mark_width(bytes);
         if starts(bytes, i, b"#!") {
@@ -10,18 +20,16 @@ impl Scanner<'_> {
             i = end;
         }
         while i < bytes.len() {
-            if bytes[i] == b'"' {
+            if bytes[i] == b'r'
+                && let Some(end) = hash_string(bytes, i, 1, b'"')
+            {
+                i = end?;
+            } else if starts(bytes, i, "«".as_bytes()) {
+                i = lean_identifier(bytes, i)?;
+            } else if bytes[i] == b'"' {
                 i = self.quoted_or_error(i, true, "quoted literal");
             } else if starts(bytes, i, b"/-") {
-                let (end, closed) = block_end(bytes, i, b"/-", b"-/", true);
-                if !closed {
-                    self.error(
-                        "unterminated-comment",
-                        "unterminated block comment",
-                        ByteSpan::new(i, end),
-                    );
-                    break;
-                }
+                let end = block(bytes, i, b"/-", b"-/", true)?;
                 self.add_comment(i, end, CommentKind::Block);
                 i = end;
             } else if starts(bytes, i, b"--") {
@@ -32,5 +40,6 @@ impl Scanner<'_> {
                 i += 1;
             }
         }
+        Ok(())
     }
 }

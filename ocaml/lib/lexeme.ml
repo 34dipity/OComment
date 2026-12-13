@@ -20,6 +20,35 @@ let byte_order_mark_width source = if starts source 0 "\xef\xbb\xbf" then 3 else
 let consume_newline source index =
   if starts source index "\r\n" then index + 2 else index + 1
 
+type failure = Literal
+exception Unclosed of failure * int
+
+let reason = function
+  | Literal -> "unterminated-string", "unterminated quoted literal"
+
+let fail kind start = raise (Unclosed (kind, start))
+
+let rec advance source test i =
+  if i < Bytes.length source && test (Bytes.get source i) then advance source test (i + 1)
+  else i
+
+let rec seek source token pos =
+  if pos + String.length token > Bytes.length source then None
+  else if starts source pos token then Some pos
+  else seek source token (pos + 1)
+
+let through ?(error=Literal) source first pos token =
+  match seek source token pos with
+  | None -> fail error first
+  | Some final -> final + String.length token
+
+let lean_identifier source i = through source i (i + String.length "«") "»"
+
+let lean_raw source first =
+  let q = advance source ((=) '#') (first + 1) in
+  if not (starts source q "\"") then None
+  else Some (through source first (q + 1) ("\"" ^ String.make (q - first - 1) '#'))
+
 type heredoc = { operator : int; delimiter : bytes; strip_tabs : bool }
 
 let parse_heredoc source index =

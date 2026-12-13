@@ -135,6 +135,73 @@
         "diagnostics": [],
         "output_utf8": "```lean\ndef answer : Nat :=\n  let         a := 1\n  let b := 2\n  a + b\n```\n"
       }
+    },
+    {
+      "id": "lean-quoted-name",
+      "language": "lean",
+      "operation": "scan",
+      "note": "An escaped Lean identifier can contain the line comment marker.",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "def «x--y» := 0 -- remove\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 18,
+            "end": 27,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "lean-literal-and-comment",
+      "language": "lean",
+      "operation": "transform",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "def message := r##\"/- input -/ \"--body\" \"## -- trim\n",
+      "note": "A raw Lean string closes at a quote and the matching number of hashes.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 44,
+            "end": 51,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "def message := r##\"/- input -/ \"--body\" \"## \n"
+      }
+    },
+    {
+      "id": "lean-incomplete-literal",
+      "language": "lean",
+      "operation": "transform",
+      "options": {
+        "layout": "compact"
+      },
+      "source_utf8": "def x := r#\" -- input\n/- not code -/",
+      "note": "An unclosed region prevents speculative edits.",
+      "expect": {
+        "valid": false,
+        "comments": [],
+        "diagnostics": [
+          {
+            "code": "unterminated-string",
+            "start": 9,
+            "end": 36
+          }
+        ],
+        "output_utf8": "def x := r#\" -- input\n/- not code -/"
+      }
     }
   ]
 }

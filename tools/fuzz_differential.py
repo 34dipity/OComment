@@ -130,7 +130,7 @@ PERL_STRUCTURE = [
     "$x", "@y", "%h", "# not", "#c", "\\", "(" , ")", "{", "}", "[", "]",
 ]
 
-PROOF_STRUCTURE = ["/-", "-/", "#eval ", "def name := "]
+PROOF_STRUCTURE = ["«", "»", 'r##"', '"##', "/-", "-/", "#eval ", "def name := "]
 
 AWKWARD_BYTES = [
     "\x00", "\x7f", "﻿", " ", " ", " ", "é", "中",
