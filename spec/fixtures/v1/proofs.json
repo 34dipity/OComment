@@ -3395,6 +3395,74 @@
         ],
         "diagnostics": []
       }
+    },
+    {
+      "id": "metamath-typesetting",
+      "language": "metamath",
+      "operation": "scan",
+      "note": "A command comment supplies database instructions.",
+      "options": {
+        "policy": "all",
+        "layout": "lines"
+      },
+      "source_utf8": "$( $t htmldef \"x\" as \"x\"; $)\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 28,
+            "kind": "load-bearing",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "metamath-additional",
+      "language": "metamath",
+      "operation": "scan",
+      "note": "A command comment supplies database instructions.",
+      "options": {
+        "policy": "all",
+        "layout": "lines"
+      },
+      "source_utf8": "$( $j syntax 'wff'; $)\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 22,
+            "kind": "load-bearing",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "metamath-command-boundary",
+      "language": "metamath",
+      "operation": "scan",
+      "note": "A longer token does not name a command.",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "$( $text $)\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 11,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
     }
   ]
 }

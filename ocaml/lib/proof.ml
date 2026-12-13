@@ -43,6 +43,8 @@ let block_kind source lang first last =
       ["--algorithm"; "--fair"] -> LoadBearing
   | Tla when String.starts_with ~prefix:"@" (String.trim (String.sub raw 2 (String.length raw - 2))) ->
     LoadBearing
+  | Metamath when List.mem (first_word (String.sub raw 2 (String.length raw - 2))) ["$t"; "$j"] ->
+    LoadBearing
   | Sml when first_word (String.sub raw 2 (String.length raw - 2)) = "#line" -> LoadBearing
   | Isabelle when raw = "(*<*)" || raw = "(*>*)" -> LoadBearing
   | Rocq when List.mem raw

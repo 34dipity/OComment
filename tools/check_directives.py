@@ -48,6 +48,14 @@ class Sample:
 
 
 SAMPLES: dict[str, Sample] = {
+    "Metamath command": Sample(
+        "metamath",
+        None,
+        f"{SLOT}\n$( control $)\n",
+        "$( $t htmldef \"x\" as \"x\"; $)",
+        "$( note about $t $)",
+        KEPT_AS_LOAD_BEARING,
+    ),
     "PVS proof": Sample(
         "pvs",
         None,

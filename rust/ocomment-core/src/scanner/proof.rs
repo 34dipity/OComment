@@ -217,6 +217,8 @@ fn block_instruction(lang: Language, raw: &[u8]) -> Option<&'static str> {
         Some("PlusCal")
     } else if lang == Tla && raw.get(2..)?.trim_ascii_start().starts_with(b"@") {
         Some("TLA+ annotation")
+    } else if lang == Metamath && matches!(first_word(raw.get(2..)?), b"$t" | b"$j") {
+        Some("Metamath command")
     } else if lang == Sml && first_word(raw.get(2..)?) == b"#line" {
         Some("#line")
     } else if lang == Isabelle && matches!(raw, b"(*<*)" | b"(*>*)") {

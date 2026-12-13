@@ -21,6 +21,7 @@ protected = [
 ]
 
 load_bearing = [
+  "Metamath command",
   "PVS proof",
   "SMT-LIB test",
   "TLA+ annotation",
@@ -66,7 +67,7 @@ zig = []
 php = []
 perl = []
 haskell = ["{-@", "{-#", "GHC line marker", "cabal:", "project:", "stack"]
-metamath = []
+metamath = ["Metamath command"]
 acl2 = ["proof test"]
 pvs = ["PVS proof", "proof test"]
 smtlib = ["SMT-LIB test", "proof test"]

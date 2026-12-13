@@ -26,6 +26,7 @@ DEFAULT_BINARIES = (
 )
 
 PROTECTED_SAMPLES: dict[str, tuple[str, str | None, bytes]] = {
+    "Metamath command": ("metamath", None, b"$( $t htmldef \"x\" as \"x\"; $)\n"),
     "PVS proof": ("pvs", None, b"%|- example: PROOF (grind) QED\n"),
     "SMT-LIB test": ("smtlib", None, b"; EXPECT: sat\n"),
     "TLA+ annotation": ("tla", None, b"\\* @type: Int;\n"),
