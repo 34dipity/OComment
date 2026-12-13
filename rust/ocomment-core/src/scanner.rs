@@ -9630,7 +9630,7 @@ fn perl_pod_directive(bytes: &[u8], index: usize, name: &[u8]) -> bool {
         && starts(bytes, index + 1, name)
         && bytes
             .get(index + 1 + name.len())
-            .is_none_or(|byte| byte.is_ascii_whitespace())
+            .is_none_or(|byte| byte.is_ascii_whitespace() || *byte == 0x0b)
 }
 
 /// Past a Perl scalar, array or hash variable, including the punctuation that names special variables and the `#` in `$#array`.
