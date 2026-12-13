@@ -134,7 +134,7 @@
 
 macro_rules! proof_languages {
     () => {
-        $crate::Language::Lean
+        $crate::Language::Lean | $crate::Language::Rocq
     };
 }
 

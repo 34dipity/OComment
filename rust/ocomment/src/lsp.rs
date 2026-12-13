@@ -1310,6 +1310,7 @@ fn language_from_lsp(id: &str, uri: &Url, source: &[u8]) -> (Language, Dialect) 
         "azure-pipelines" => (Language::Yaml, Dialect::Standard),
         "ansible" => (Language::Yaml, Dialect::Standard),
         "lean4" => (Language::Lean, Dialect::Standard),
+        "coq" => (Language::Rocq, Dialect::Standard),
         id => id
             .parse()
             .map(|language| (language, Dialect::Standard))

@@ -235,7 +235,8 @@
         "markdown",
         "perl",
         "haskell",
-        "lean"
+        "lean",
+        "rocq"
       ]
     },
     "kind": {

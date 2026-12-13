@@ -31,6 +31,21 @@ pub(super) fn raw(bytes: &[u8], at: usize, content: usize, close: &[u8]) -> End 
         .ok_or(Unclosed::Literal(at))
 }
 
+pub(super) fn repeated_quote(bytes: &[u8], at: usize) -> End {
+    let delimiter = bytes[at];
+    let mut i = at + 1;
+    while let Some(&b) = bytes.get(i) {
+        i += 1;
+        if b == delimiter {
+            if bytes.get(i) != Some(&delimiter) {
+                return Ok(i);
+            }
+            i += 1;
+        }
+    }
+    Err(Unclosed::Literal(at))
+}
+
 pub(super) fn lean_identifier(bytes: &[u8], at: usize) -> End {
     raw(bytes, at, at + '«'.len_utf8(), "»".as_bytes())
 }

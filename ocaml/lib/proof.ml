@@ -22,12 +22,16 @@ let lean_guard_follows source last =
   in
   try command last with Unclosed _ -> false
 
-let block_kind source first last =
-  if starts source first "/--" && lean_guard_follows source last then LoadBearing
-  else if starts source first "/--" || starts source first "/-!" then DocBlock
-  else Block
+let block_kind source lang first last =
+  let raw = slice source first last in
+  let starts_raw prefix = String.starts_with ~prefix raw in
+  match lang with
+  | Lean when starts_raw "/--" && lean_guard_follows source last -> LoadBearing
+  | Lean when starts_raw "/--" || starts_raw "/-!" -> DocBlock
+  | Rocq when starts_raw "(**" && not (starts_raw "(***") -> DocBlock
+  | _ -> Block
 
-let scan source emit =
+let scan source lang emit =
   let size = Bytes.length source and at = Bytes.get source and has = starts source in
   let first = byte_order_mark_width source in
   let first = if has first "#!" then begin
@@ -35,20 +39,27 @@ let scan source emit =
     emit Shebang first last;
     last
   end else first in
+  let region = match lang with
+    | Lean -> Some ("/-", "-/", true)
+    | Rocq -> Some ("(*", "*)", true)
+    | _ -> None in
   let token i =
-    match at i with
-    | 'r' -> Option.value (lean_raw source i) ~default:(i + 1)
-    | _ when has i "«" -> lean_identifier source i
-    | '"' -> lean_string source i
-    | '\'' -> Option.value (character source i) ~default:(i + 1)
-    | _ when has i "--" ->
+    match lang, at i with
+    | Lean, 'r' -> Option.value (lean_raw source i) ~default:(i + 1)
+    | Lean, _ when has i "«" -> lean_identifier source i
+    | Lean, '"' -> lean_string source i
+    | Lean, '\'' -> Option.value (character source i) ~default:(i + 1)
+    | Rocq, '"' -> repeated_quote source i
+    | Lean, _ when has i "--" ->
       let last = line_end source i in
       emit (line_kind (slice source i last)) i last;
       last
-    | _ when has i "/-" ->
-      let last = block source i "/-" "-/" in
-      emit (block_kind source i last) i last;
-      last
-    | _ -> i + 1 in
+    | _ ->
+      match region with
+      | Some (left, right, nested) when has i left ->
+        let last = block source i left right ~nested ~quoted:(lang = Rocq) in
+        emit (block_kind source lang i last) i last;
+        last
+      | _ -> i + 1 in
   let rec walk i = if i < size then walk (token i) in
   walk first

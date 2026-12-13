@@ -460,6 +460,57 @@
         ],
         "diagnostics": []
       }
+    },
+    {
+      "id": "rocq-literal-and-comment",
+      "language": "rocq",
+      "operation": "transform",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "Check \"a\"\" (* data *)\". (* out (* nested *) end *)\n",
+      "note": "Doubled quotes stay inside a Rocq string.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 24,
+            "end": 50,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "Check \"a\"\" (* data *)\". \n"
+      }
+    },
+    {
+      "id": "rocq-quoted-closer",
+      "language": "rocq",
+      "operation": "scan",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "(** API *)\n(* \"*)\" remains inside *)\nDefinition x := 1.\n",
+      "note": "A quoted closer inside a nested comment has no effect.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 10,
+            "kind": "doc-block",
+            "action": "keep"
+          },
+          {
+            "start": 11,
+            "end": 36,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
     }
   ]
 }

@@ -1,6 +1,8 @@
 use super::{
-    CommentKind, Scanner, byte_order_mark_width, line_end,
-    regions::{Unclosed, block, first_word, hash_string, lean_identifier, lean_string},
+    CommentKind, Language, Scanner, byte_order_mark_width, line_end,
+    regions::{
+        End, Unclosed, block, first_word, hash_string, lean_identifier, lean_string, repeated_quote,
+    },
     starts,
 };
 
@@ -12,6 +14,7 @@ impl Scanner<'_> {
     }
 
     fn proof_tokens(&mut self) -> Result<(), Unclosed> {
+        let lang = self.language;
         let bytes = self.source;
         let mut i = byte_order_mark_width(bytes);
         if starts(bytes, i, b"#!") {
@@ -20,37 +23,34 @@ impl Scanner<'_> {
             i = end;
         }
         while i < bytes.len() {
-            if bytes[i] == b'r'
-                && let Some(end) = hash_string(bytes, i, 1, b'"')
-            {
+            let start = i;
+            let rest = &bytes[i..];
+            if let Some(end) = opaque(bytes, i, lang) {
                 i = end?;
-            } else if starts(bytes, i, "«".as_bytes()) {
-                i = lean_identifier(bytes, i)?;
-            } else if bytes[i] == b'\'' {
-                i = super::haskell::character_end(bytes, i).unwrap_or(i + 1);
-            } else if bytes[i] == b'"' {
-                i = lean_string(bytes, i, 0)?;
-            } else if starts(bytes, i, b"/-") {
-                let end = block(bytes, i, b"/-", b"-/", true)?;
-                let kind = match bytes.get(i + 2) {
-                    Some(b'-') if lean_guard_follows(&bytes[end..]) => CommentKind::LoadBearing,
-                    Some(b'-' | b'!') => CommentKind::DocBlock,
-                    _ => CommentKind::Block,
-                };
-                self.add_comment(i, end, kind);
-                i = end;
-            } else if starts(bytes, i, b"--") {
-                let end = line_end(bytes, i);
-                let kind = if line_instruction(&bytes[i + 2..end]).is_some() {
+                continue;
+            }
+            if lang == Language::Lean && rest.starts_with(b"--") {
+                i = line_end(bytes, i);
+                let kind = if line_instruction(&bytes[start + 2..i]).is_some() {
                     CommentKind::LoadBearing
                 } else {
                     CommentKind::Line
                 };
-                self.add_comment(i, end, kind);
-                i = end;
-            } else {
-                i += 1;
+                self.add_comment(start, i, kind);
+                continue;
             }
+            i = match lang {
+                Language::Lean if rest.starts_with(b"/-") => {
+                    block(bytes, start, b"/-", b"-/", true)?
+                }
+                Language::Rocq if rest.starts_with(b"(*") => rocq_comment(bytes, start)?,
+                _ => {
+                    i += 1;
+                    continue;
+                }
+            };
+            let kind = block_kind(lang, &bytes[start..i], &bytes[i..]);
+            self.add_comment(start, i, kind);
         }
         Ok(())
     }
@@ -87,10 +87,61 @@ fn line_instruction(tail: &[u8]) -> Option<&'static str> {
     .then_some("proof test")
 }
 
-pub(super) fn protected_name(raw: &[u8]) -> Option<&'static str> {
+pub(super) fn protected_name(lang: Language, raw: &[u8]) -> Option<&'static str> {
+    if lang != Language::Lean {
+        return None;
+    }
     if raw.starts_with(b"/--") {
         Some("#guard_msgs")
     } else {
         line_instruction(raw.strip_prefix(b"--")?)
     }
+}
+
+fn block_kind(lang: Language, raw: &[u8], after: &[u8]) -> CommentKind {
+    use Language::*;
+    if lang == Lean && raw.starts_with(b"/--") && lean_guard_follows(after) {
+        CommentKind::LoadBearing
+    } else if (lang == Lean && (raw.starts_with(b"/--") || raw.starts_with(b"/-!")))
+        || (lang == Rocq && raw.starts_with(b"(**") && !raw.starts_with(b"(***"))
+    {
+        CommentKind::DocBlock
+    } else {
+        CommentKind::Block
+    }
+}
+
+fn opaque(bytes: &[u8], i: usize, lang: Language) -> Option<End> {
+    use Language::*;
+    let s = &bytes[i..];
+    match (lang, s[0]) {
+        (Lean, b'r') => hash_string(bytes, i, 1, b'"'),
+        (Lean, _) if s.starts_with("«".as_bytes()) => Some(lean_identifier(bytes, i)),
+        (Lean, b'"') => Some(lean_string(bytes, i, 0)),
+        (Lean, b'\'') => super::haskell::character_end(bytes, i).map(Ok),
+        (Rocq, b'"') => Some(repeated_quote(bytes, i)),
+        _ => None,
+    }
+}
+
+fn rocq_comment(bytes: &[u8], start: usize) -> End {
+    let mut depth = 1;
+    let mut i = start + 2;
+    while i < bytes.len() {
+        if starts(bytes, i, b"(*") {
+            depth += 1;
+            i += 2;
+        } else if starts(bytes, i, b"*)") {
+            i += 2;
+            depth -= 1;
+            if depth == 0 {
+                return Ok(i);
+            }
+        } else if bytes[i] == b'"' {
+            i = repeated_quote(bytes, i).map_err(|_| Unclosed::Block(start))?;
+        } else {
+            i += 1;
+        }
+    }
+    Err(Unclosed::Block(start))
 }

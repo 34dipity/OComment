@@ -5832,7 +5832,7 @@ fn directive_name_of(raw: &[u8], language: Language) -> Option<&'static str> {
         return Some(name);
     }
     if matches!(language, proof_languages!())
-        && let Some(name) = proof::protected_name(raw)
+        && let Some(name) = proof::protected_name(language, raw)
     {
         return Some(name);
     }

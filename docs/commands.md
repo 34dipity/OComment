@@ -147,6 +147,7 @@ Policy:
           - perl:       Perl scripts and modules, whose quote words and regexes hide a `#`
           - haskell:    Haskell source, boot modules and signatures with protected GHC pragmas
           - lean:       Lean proofs, programs, and Lake build definitions
+          - rocq:       Rocq and Coq vernacular files
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -409,6 +410,7 @@ Policy:
           - perl:       Perl scripts and modules, whose quote words and regexes hide a `#`
           - haskell:    Haskell source, boot modules and signatures with protected GHC pragmas
           - lean:       Lean proofs, programs, and Lake build definitions
+          - rocq:       Rocq and Coq vernacular files
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -658,6 +660,7 @@ Policy:
           - perl:       Perl scripts and modules, whose quote words and regexes hide a `#`
           - haskell:    Haskell source, boot modules and signatures with protected GHC pragmas
           - lean:       Lean proofs, programs, and Lake build definitions
+          - rocq:       Rocq and Coq vernacular files
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -894,6 +897,7 @@ Policy:
           - perl:       Perl scripts and modules, whose quote words and regexes hide a `#`
           - haskell:    Haskell source, boot modules and signatures with protected GHC pragmas
           - lean:       Lean proofs, programs, and Lake build definitions
+          - rocq:       Rocq and Coq vernacular files
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -1130,6 +1134,7 @@ Policy:
           - perl:       Perl scripts and modules, whose quote words and regexes hide a `#`
           - haskell:    Haskell source, boot modules and signatures with protected GHC pragmas
           - lean:       Lean proofs, programs, and Lake build definitions
+          - rocq:       Rocq and Coq vernacular files
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -1353,6 +1358,7 @@ Policy:
           - perl:       Perl scripts and modules, whose quote words and regexes hide a `#`
           - haskell:    Haskell source, boot modules and signatures with protected GHC pragmas
           - lean:       Lean proofs, programs, and Lake build definitions
+          - rocq:       Rocq and Coq vernacular files
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -1576,6 +1582,7 @@ Policy:
           - perl:       Perl scripts and modules, whose quote words and regexes hide a `#`
           - haskell:    Haskell source, boot modules and signatures with protected GHC pragmas
           - lean:       Lean proofs, programs, and Lake build definitions
+          - rocq:       Rocq and Coq vernacular files
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -1822,6 +1829,7 @@ Policy:
           - perl:       Perl scripts and modules, whose quote words and regexes hide a `#`
           - haskell:    Haskell source, boot modules and signatures with protected GHC pragmas
           - lean:       Lean proofs, programs, and Lake build definitions
+          - rocq:       Rocq and Coq vernacular files
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -2052,6 +2060,7 @@ Policy:
           - perl:       Perl scripts and modules, whose quote words and regexes hide a `#`
           - haskell:    Haskell source, boot modules and signatures with protected GHC pragmas
           - lean:       Lean proofs, programs, and Lake build definitions
+          - rocq:       Rocq and Coq vernacular files
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -2275,6 +2284,7 @@ Policy:
           - perl:       Perl scripts and modules, whose quote words and regexes hide a `#`
           - haskell:    Haskell source, boot modules and signatures with protected GHC pragmas
           - lean:       Lean proofs, programs, and Lake build definitions
+          - rocq:       Rocq and Coq vernacular files
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -2498,6 +2508,7 @@ Policy:
           - perl:       Perl scripts and modules, whose quote words and regexes hide a `#`
           - haskell:    Haskell source, boot modules and signatures with protected GHC pragmas
           - lean:       Lean proofs, programs, and Lake build definitions
+          - rocq:       Rocq and Coq vernacular files
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -2730,6 +2741,7 @@ Policy:
           - perl:       Perl scripts and modules, whose quote words and regexes hide a `#`
           - haskell:    Haskell source, boot modules and signatures with protected GHC pragmas
           - lean:       Lean proofs, programs, and Lake build definitions
+          - rocq:       Rocq and Coq vernacular files
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -2966,6 +2978,7 @@ Policy:
           - perl:       Perl scripts and modules, whose quote words and regexes hide a `#`
           - haskell:    Haskell source, boot modules and signatures with protected GHC pragmas
           - lean:       Lean proofs, programs, and Lake build definitions
+          - rocq:       Rocq and Coq vernacular files
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -3193,6 +3206,7 @@ Policy:
           - perl:       Perl scripts and modules, whose quote words and regexes hide a `#`
           - haskell:    Haskell source, boot modules and signatures with protected GHC pragmas
           - lean:       Lean proofs, programs, and Lake build definitions
+          - rocq:       Rocq and Coq vernacular files
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -3416,6 +3430,7 @@ Policy:
           - perl:       Perl scripts and modules, whose quote words and regexes hide a `#`
           - haskell:    Haskell source, boot modules and signatures with protected GHC pragmas
           - lean:       Lean proofs, programs, and Lake build definitions
+          - rocq:       Rocq and Coq vernacular files
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -3643,6 +3658,7 @@ Policy:
           - perl:       Perl scripts and modules, whose quote words and regexes hide a `#`
           - haskell:    Haskell source, boot modules and signatures with protected GHC pragmas
           - lean:       Lean proofs, programs, and Lake build definitions
+          - rocq:       Rocq and Coq vernacular files
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -3870,6 +3886,7 @@ Policy:
           - perl:       Perl scripts and modules, whose quote words and regexes hide a `#`
           - haskell:    Haskell source, boot modules and signatures with protected GHC pragmas
           - lean:       Lean proofs, programs, and Lake build definitions
+          - rocq:       Rocq and Coq vernacular files
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -4097,6 +4114,7 @@ Policy:
           - perl:       Perl scripts and modules, whose quote words and regexes hide a `#`
           - haskell:    Haskell source, boot modules and signatures with protected GHC pragmas
           - lean:       Lean proofs, programs, and Lake build definitions
+          - rocq:       Rocq and Coq vernacular files
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -4326,6 +4344,7 @@ Policy:
           - perl:       Perl scripts and modules, whose quote words and regexes hide a `#`
           - haskell:    Haskell source, boot modules and signatures with protected GHC pragmas
           - lean:       Lean proofs, programs, and Lake build definitions
+          - rocq:       Rocq and Coq vernacular files
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -4562,6 +4581,7 @@ Policy:
           - perl:       Perl scripts and modules, whose quote words and regexes hide a `#`
           - haskell:    Haskell source, boot modules and signatures with protected GHC pragmas
           - lean:       Lean proofs, programs, and Lake build definitions
+          - rocq:       Rocq and Coq vernacular files
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -4798,6 +4818,7 @@ Policy:
           - perl:       Perl scripts and modules, whose quote words and regexes hide a `#`
           - haskell:    Haskell source, boot modules and signatures with protected GHC pragmas
           - lean:       Lean proofs, programs, and Lake build definitions
+          - rocq:       Rocq and Coq vernacular files
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -5037,6 +5058,7 @@ Policy:
           - perl:       Perl scripts and modules, whose quote words and regexes hide a `#`
           - haskell:    Haskell source, boot modules and signatures with protected GHC pragmas
           - lean:       Lean proofs, programs, and Lake build definitions
+          - rocq:       Rocq and Coq vernacular files
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -5267,6 +5289,7 @@ Policy:
           - perl:       Perl scripts and modules, whose quote words and regexes hide a `#`
           - haskell:    Haskell source, boot modules and signatures with protected GHC pragmas
           - lean:       Lean proofs, programs, and Lake build definitions
+          - rocq:       Rocq and Coq vernacular files
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -5490,6 +5513,7 @@ Policy:
           - perl:       Perl scripts and modules, whose quote words and regexes hide a `#`
           - haskell:    Haskell source, boot modules and signatures with protected GHC pragmas
           - lean:       Lean proofs, programs, and Lake build definitions
+          - rocq:       Rocq and Coq vernacular files
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -5713,6 +5737,7 @@ Policy:
           - perl:       Perl scripts and modules, whose quote words and regexes hide a `#`
           - haskell:    Haskell source, boot modules and signatures with protected GHC pragmas
           - lean:       Lean proofs, programs, and Lake build definitions
+          - rocq:       Rocq and Coq vernacular files
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -5936,6 +5961,7 @@ Policy:
           - perl:       Perl scripts and modules, whose quote words and regexes hide a `#`
           - haskell:    Haskell source, boot modules and signatures with protected GHC pragmas
           - lean:       Lean proofs, programs, and Lake build definitions
+          - rocq:       Rocq and Coq vernacular files
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan

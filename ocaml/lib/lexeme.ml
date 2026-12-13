@@ -79,13 +79,25 @@ let lean_raw source first =
   if not (starts source q "\"") then None
   else Some (through source first (q + 1) ("\"" ^ String.make (q - first - 1) '#'))
 
-let block source first left right =
+let repeated_quote source first =
+  let rec step i =
+    if i >= Bytes.length source then fail Literal first
+    else if Bytes.get source i <> Bytes.get source first then step (i + 1)
+    else if i + 1 < Bytes.length source && Bytes.get source (i + 1) = Bytes.get source first
+    then step (i + 2)
+    else i + 1
+  in step (first + 1)
+
+let block ?(nested=true) ?(quoted=false) source first left right =
   let rec skip level i =
     if i >= Bytes.length source then fail Comment first
     else if starts source i right then
       let after = i + String.length right in
       if level = 1 then after else skip (level - 1) after
-    else if starts source i left then skip (level + 1) (i + String.length left)
+    else if nested && starts source i left then skip (level + 1) (i + String.length left)
+    else if quoted && Bytes.get source i = '"' then
+      let after = try repeated_quote source i with Unclosed _ -> fail Comment first in
+      skip level after
     else skip level (i + 1)
   in skip 1 (first + String.length left)
 

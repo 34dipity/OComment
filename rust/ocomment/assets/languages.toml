@@ -300,3 +300,9 @@ editor_ids = ["lean4", "lean"]
 extensions = ["lean"]
 dialects = ["standard"]
 shebangs = ["lean"]
+
+[[languages]]
+name = "rocq"
+editor_ids = ["coq", "rocq"]
+extensions = ["v", "coq", "rocq"]
+dialects = ["standard"]

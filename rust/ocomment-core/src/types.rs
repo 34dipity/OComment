@@ -114,6 +114,8 @@ pub enum Language {
     Haskell,
     /// Lean proofs, programs, and Lake build definitions.
     Lean,
+    /// Rocq and Coq vernacular files.
+    Rocq,
     /// No built-in scanner, and the default.
     ///
     /// Scanning it yields no comments and one `unknown-language` error diagnostic.
@@ -179,12 +181,13 @@ impl Language {
             | Self::Markdown
             | Self::Perl
             | Self::Lean
+            | Self::Rocq
             | Self::Unknown => &[Dialect::Standard],
         }
     }
 
     /// Every CLI-visible language; `Unknown` is deliberately excluded.
-    pub const ALL: [Self; 32] = [
+    pub const ALL: [Self; 33] = [
         Self::Rust,
         Self::Ocaml,
         Self::C,
@@ -217,6 +220,7 @@ impl Language {
         Self::Perl,
         Self::Haskell,
         Self::Lean,
+        Self::Rocq,
     ];
 
     /// The canonical name, identical to the serde representation.
@@ -254,6 +258,7 @@ impl Language {
             Self::Perl => "perl",
             Self::Haskell => "haskell",
             Self::Lean => "lean",
+            Self::Rocq => "rocq",
             Self::Unknown => "unknown",
         }
     }
@@ -281,6 +286,7 @@ impl Language {
             | Self::Perl
             | Self::Unknown => &[],
             Self::Lean => &["lean4"],
+            Self::Rocq => &["coq"],
             Self::Cpp => &["c++", "cxx"],
             Self::Go => &["golang"],
             Self::JavaScript => &["js", "jsx", "ecmascript"],

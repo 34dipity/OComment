@@ -184,6 +184,7 @@ let language_of_string value =
   | "jml" -> Ok Java
   | "acsl" -> Ok C
   | "lean" | "lean4" -> Ok Lean
+  | "rocq" | "coq" -> Ok Rocq
   | _ -> Error ("unsupported language `" ^ key ^ "`")
 
 let string_of_language = function
@@ -201,6 +202,7 @@ let string_of_language = function
   | Perl -> "perl"
   | Haskell -> "haskell"
   | Lean -> "lean"
+  | Rocq -> "rocq"
   | Unknown -> "unknown"
 
 let string_of_comment_kind = function
@@ -801,6 +803,12 @@ let haskell_guards_splice source start finish raw =
     (newline || tail = size || starts source tail "--" || starts source tail "{-" ||
      stop < finish))
 
+let intrinsic_kind language lexical =
+  match language with
+  | Haskell | Lean | Rocq ->
+    lexical = LoadBearing || lexical = DocLine || lexical = DocBlock
+  | _ -> false
+
 let classify source language lexical start finish =
   let raw = Bytes.sub_string source start (finish - start) in
   let text = trim_markers raw in
@@ -813,9 +821,8 @@ let classify source language lexical start finish =
   else if (language = C || language = Cpp || language = Java) &&
     (String.starts_with ~prefix:"//@" raw || String.starts_with ~prefix:"/*@" raw)
   then LoadBearing
-  else if language = Lean && (lexical = LoadBearing || lexical = DocLine || lexical = DocBlock)
+  else if intrinsic_kind language lexical && (language <> Haskell || lexical = LoadBearing)
   then lexical
-  else if language = Haskell && lexical = LoadBearing then LoadBearing
   else if is_legal text then License
   else if language = Haskell && (lexical = DocLine || lexical = DocBlock) then lexical
   else if language = Yaml && action_pin_line source start raw then Directive
@@ -5161,7 +5168,7 @@ let scan_perl source language options accumulator =
   loop 0 (Some true)
 
 let scan_proof source language options accumulator =
-  try Proof.scan source (add_comment accumulator source language options)
+  try Proof.scan source language (add_comment accumulator source language options)
   with Lexeme.Unclosed (why, start) ->
     let code, message = Lexeme.reason why in
     add_error accumulator code message start (Bytes.length source)
@@ -5276,7 +5283,7 @@ let scan_markdown source language options accumulator =
         | R -> scan_r child_source embedded options child
         | Perl -> scan_perl child_source embedded options child
         | Haskell -> scan_haskell child_source embedded options child
-        | Lean -> scan_proof child_source embedded options child
+        | Lean | Rocq -> scan_proof child_source embedded options child
         | Html | Markdown | Vue | Svelte | Unknown -> ());
        let place span =
          let span = mapped_span mapping span in
@@ -6835,7 +6842,8 @@ let reads_a_preamble = function
   | Python | Ruby -> true
   | Rust | Ocaml | C | Cpp | Go | Java | JavaScript | TypeScript | Shell | Html
   | Css | Jsonc | Sql | Kotlin | Toml | Lua | Yaml | Php | Zig | R | Dart
-  | Swift | CSharp | Scala | Vue | Svelte | Markdown | Perl | Haskell | Lean | Unknown -> false
+  | Swift | CSharp | Scala | Vue | Svelte | Markdown | Perl | Haskell | Lean | Rocq
+  | Unknown -> false
 
 let safe_to_reflow source language (run : comment list) =
   match run with
@@ -7051,7 +7059,7 @@ and scan source language options =
   | Markdown -> scan_markdown source language options accumulator
   | Perl -> scan_perl source language options accumulator
   | Haskell -> scan_haskell source language options accumulator
-  | Lean -> scan_proof source language options accumulator
+  | Lean | Rocq -> scan_proof source language options accumulator
   | R -> scan_r source language options accumulator
   | Html -> scan_html source language options accumulator
   | Unknown -> add_error accumulator "unknown-language" "a language is required" 0 0);

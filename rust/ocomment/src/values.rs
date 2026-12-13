@@ -150,6 +150,7 @@ value_enum_wrapper!(LanguageArg, Language, |value| match value {
     Language::Perl => "Perl scripts and modules, whose quote words and regexes hide a `#`",
     Language::Haskell => "Haskell source, boot modules and signatures with protected GHC pragmas",
     Language::Lean => "Lean proofs, programs, and Lake build definitions",
+    Language::Rocq => "Rocq and Coq vernacular files",
     Language::Unknown => "An undetected language",
 });
 
