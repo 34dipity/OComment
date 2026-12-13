@@ -116,6 +116,7 @@ is the only way to give one up.
 
 | Marker | Language | Written as | Kind | Kept because |
 | --- | --- | --- | --- | --- |
+| `Rego metadata` | `rego` | `# METADATA` | `load-bearing` | required by the language or its build |
 | `keep` | `starlark` | `# keep` | `load-bearing` | required by the language or its build |
 | `gazelle:` | `starlark` | `# gazelle:prefix example.test/app` | `load-bearing` | required by the language or its build |
 | `check=` | `dockerfile` | `# check=error=true` | `load-bearing` | required by the language or its build |

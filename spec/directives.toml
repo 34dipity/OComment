@@ -26,6 +26,7 @@ protected = [
 ]
 
 load_bearing = [
+  "Rego metadata",
   "keep",
   "gazelle:",
   "check=",
@@ -86,6 +87,7 @@ zig = []
 php = []
 perl = []
 haskell = ["{-@", "{-#", "GHC line marker", "cabal:", "project:", "stack"]
+rego = ["Rego metadata"]
 protobuf = []
 nushell = []
 fish = []
@@ -165,6 +167,7 @@ java = ["$non-nls", "checkstyle:"]
 lua = ["---@diagnostic", "luacheck:", "selene:", "stylua:", "luacov:"]
 perl = ["no critic", "use critic"]
 haskell = []
+rego = []
 protobuf = ["buf:lint:ignore"]
 nushell = []
 fish = []

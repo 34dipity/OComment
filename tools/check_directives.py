@@ -48,6 +48,14 @@ class Sample:
 
 
 SAMPLES: dict[str, Sample] = {
+    "Rego metadata": Sample(
+        "rego",
+        None,
+        f"{SLOT}\npackage example\n# control\n",
+        "# METADATA",
+        "# note about METADATA",
+        KEPT_AS_LOAD_BEARING,
+    ),
     "buf:lint:ignore": Sample(
         "protobuf",
         None,

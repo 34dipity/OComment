@@ -2464,6 +2464,131 @@
         ],
         "output_utf8": "syntax = \"proto3\n// x\n"
       }
+    },
+    {
+      "id": "rego-literal-and-comment",
+      "language": "rego",
+      "operation": "transform",
+      "options": {
+        "layout": "lines",
+        "policy": "all"
+      },
+      "source_utf8": "# METADATA\n# title: Tests\npackage a\ns := `# data` # trim\n",
+      "note": "A Rego metadata block controls policy annotations.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 10,
+            "kind": "load-bearing",
+            "action": "keep"
+          },
+          {
+            "start": 11,
+            "end": 25,
+            "kind": "load-bearing",
+            "action": "keep"
+          },
+          {
+            "start": 50,
+            "end": 56,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "# METADATA\n# title: Tests\npackage a\ns := `# data` \n"
+      }
+    },
+    {
+      "id": "rego-mid-line",
+      "language": "rego",
+      "operation": "scan",
+      "note": "An annotation header starts in the first column.",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "package x # METADATA\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 10,
+            "end": 20,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "rego-indented",
+      "language": "rego",
+      "operation": "scan",
+      "note": "OPA ignores an indented header.",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "  # METADATA\npackage rules\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 2,
+            "end": 12,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "rego-compact-header",
+      "language": "rego",
+      "operation": "scan",
+      "note": "The parser accepts a header without a space.",
+      "options": {
+        "policy": "all",
+        "layout": "lines"
+      },
+      "source_utf8": "#METADATA\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 9,
+            "kind": "load-bearing",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "rego-unclosed",
+      "language": "rego",
+      "operation": "transform",
+      "options": {
+        "layout": "compact"
+      },
+      "source_utf8": "package test\nx := `# literal",
+      "note": "An unclosed region prevents speculative edits.",
+      "expect": {
+        "valid": false,
+        "comments": [],
+        "diagnostics": [
+          {
+            "code": "unterminated-string",
+            "start": 18,
+            "end": 28
+          }
+        ],
+        "output_utf8": "package test\nx := `# literal"
+      }
     }
   ]
 }

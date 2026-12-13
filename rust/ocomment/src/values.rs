@@ -215,6 +215,7 @@ value_enum_wrapper!(LanguageArg, Language, |value| match value {
     Language::Fish => "fish shell scripts",
     Language::Nushell => "Nushell pipelines and scripts",
     Language::Protobuf => "Protocol Buffers definitions",
+    Language::Rego => "Rego policies and metadata",
     Language::Unknown => "An undetected language",
 });
 

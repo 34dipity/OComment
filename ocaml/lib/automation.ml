@@ -96,9 +96,10 @@ let literal source lang i =
   | (Earthly | Protobuf), ('\'' | '"') | Fish, '\'' -> escaped_quote source i
   | Nushell, '$' when starts source i "$\"" || starts source i "$'" -> shell_string source lang (i + 1)
   | Nushell, _ -> nu_literal source i
+  | Rego, '`' -> through source i (i + 1) "`"
   | Cmake, '\\' -> i + 2
   | Cmake, '[' -> Option.value (bracket source i) ~default:(i + 1)
-  | (Cmake | Gn | Gitconfig), '"' -> escaped_quote source i
+  | (Cmake | Gn | Gitconfig | Rego), '"' -> escaped_quote source i
   | _ -> i + 1
 
 let rec recipe_after source last =
@@ -117,11 +118,16 @@ let rec recipe_after source last =
 
 let script source lang emit =
   let at = Bytes.get source and has = starts source in
+  let annotation = ref None in
   let earth_group = ref (0, false) in
   let line i =
     let last = line_end source i in
     if lang = Earthly && i >= fst !earth_group then earth_group := earth_doc_block source i last;
-    let kind = if snd !earth_group || (lang = Just && line_start source i && recipe_after source last)
+    let kind = if lang = Rego && line_start source i &&
+         (!annotation = Some i || String.trim (slice source (i + 1) last) = "METADATA") then begin
+        annotation := Some (consume_newline source last);
+        LoadBearing
+      end else if snd !earth_group || (lang = Just && line_start source i && recipe_after source last)
       then DocLine else Line in
     emit kind i last;
     last in
@@ -142,6 +148,7 @@ let script source lang emit =
         emit Block i last;
         last
     | Protobuf, '/' when has i "//" -> line i
+    | Rego, '#' -> line i
     | Cmake, '#' ->
       (match (try bracket source (i + 1) with Unclosed _ -> fail Comment i) with
        | Some finish -> emit Block i finish; finish

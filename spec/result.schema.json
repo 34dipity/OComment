@@ -514,6 +514,7 @@
         "fish",
         "nushell",
         "protobuf",
+        "rego",
         "unknown"
       ]
     },

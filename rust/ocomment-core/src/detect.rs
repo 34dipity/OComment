@@ -461,6 +461,7 @@ pub fn detect_language(path: Option<&Path>, source: &[u8]) -> Option<Detection> 
             "fish" => Some((Language::Fish, Dialect::Standard)),
             "nu" => Some((Language::Nushell, Dialect::Standard)),
             "proto" | "proto3" => Some((Language::Protobuf, Dialect::Standard)),
+            "rego" => Some((Language::Rego, Dialect::Standard)),
             "scss" => Some((Language::Css, Dialect::Scss)),
             "sass" => Some((Language::Css, Dialect::Sass)),
             _ => None,

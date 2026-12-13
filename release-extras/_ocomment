@@ -110,7 +110,8 @@ dotenv\:"Environment files with quoted values"
 earthly\:"Earthly build recipes"
 fish\:"fish shell scripts"
 nushell\:"Nushell pipelines and scripts"
-protobuf\:"Protocol Buffers definitions"))' \
+protobuf\:"Protocol Buffers definitions"
+rego\:"Rego policies and metadata"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -315,7 +316,8 @@ dotenv\:"Environment files with quoted values"
 earthly\:"Earthly build recipes"
 fish\:"fish shell scripts"
 nushell\:"Nushell pipelines and scripts"
-protobuf\:"Protocol Buffers definitions"))' \
+protobuf\:"Protocol Buffers definitions"
+rego\:"Rego policies and metadata"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -513,7 +515,8 @@ dotenv\:"Environment files with quoted values"
 earthly\:"Earthly build recipes"
 fish\:"fish shell scripts"
 nushell\:"Nushell pipelines and scripts"
-protobuf\:"Protocol Buffers definitions"))' \
+protobuf\:"Protocol Buffers definitions"
+rego\:"Rego policies and metadata"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -715,7 +718,8 @@ dotenv\:"Environment files with quoted values"
 earthly\:"Earthly build recipes"
 fish\:"fish shell scripts"
 nushell\:"Nushell pipelines and scripts"
-protobuf\:"Protocol Buffers definitions"))' \
+protobuf\:"Protocol Buffers definitions"
+rego\:"Rego policies and metadata"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -913,7 +917,8 @@ dotenv\:"Environment files with quoted values"
 earthly\:"Earthly build recipes"
 fish\:"fish shell scripts"
 nushell\:"Nushell pipelines and scripts"
-protobuf\:"Protocol Buffers definitions"))' \
+protobuf\:"Protocol Buffers definitions"
+rego\:"Rego policies and metadata"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -1110,7 +1115,8 @@ dotenv\:"Environment files with quoted values"
 earthly\:"Earthly build recipes"
 fish\:"fish shell scripts"
 nushell\:"Nushell pipelines and scripts"
-protobuf\:"Protocol Buffers definitions"))' \
+protobuf\:"Protocol Buffers definitions"
+rego\:"Rego policies and metadata"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -1304,7 +1310,8 @@ dotenv\:"Environment files with quoted values"
 earthly\:"Earthly build recipes"
 fish\:"fish shell scripts"
 nushell\:"Nushell pipelines and scripts"
-protobuf\:"Protocol Buffers definitions"))' \
+protobuf\:"Protocol Buffers definitions"
+rego\:"Rego policies and metadata"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -1498,7 +1505,8 @@ dotenv\:"Environment files with quoted values"
 earthly\:"Earthly build recipes"
 fish\:"fish shell scripts"
 nushell\:"Nushell pipelines and scripts"
-protobuf\:"Protocol Buffers definitions"))' \
+protobuf\:"Protocol Buffers definitions"
+rego\:"Rego policies and metadata"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -1697,7 +1705,8 @@ dotenv\:"Environment files with quoted values"
 earthly\:"Earthly build recipes"
 fish\:"fish shell scripts"
 nushell\:"Nushell pipelines and scripts"
-protobuf\:"Protocol Buffers definitions"))' \
+protobuf\:"Protocol Buffers definitions"
+rego\:"Rego policies and metadata"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -1892,7 +1901,8 @@ dotenv\:"Environment files with quoted values"
 earthly\:"Earthly build recipes"
 fish\:"fish shell scripts"
 nushell\:"Nushell pipelines and scripts"
-protobuf\:"Protocol Buffers definitions"))' \
+protobuf\:"Protocol Buffers definitions"
+rego\:"Rego policies and metadata"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -2086,7 +2096,8 @@ dotenv\:"Environment files with quoted values"
 earthly\:"Earthly build recipes"
 fish\:"fish shell scripts"
 nushell\:"Nushell pipelines and scripts"
-protobuf\:"Protocol Buffers definitions"))' \
+protobuf\:"Protocol Buffers definitions"
+rego\:"Rego policies and metadata"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -2280,7 +2291,8 @@ dotenv\:"Environment files with quoted values"
 earthly\:"Earthly build recipes"
 fish\:"fish shell scripts"
 nushell\:"Nushell pipelines and scripts"
-protobuf\:"Protocol Buffers definitions"))' \
+protobuf\:"Protocol Buffers definitions"
+rego\:"Rego policies and metadata"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -2485,7 +2497,8 @@ dotenv\:"Environment files with quoted values"
 earthly\:"Earthly build recipes"
 fish\:"fish shell scripts"
 nushell\:"Nushell pipelines and scripts"
-protobuf\:"Protocol Buffers definitions"))' \
+protobuf\:"Protocol Buffers definitions"
+rego\:"Rego policies and metadata"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -2680,7 +2693,8 @@ dotenv\:"Environment files with quoted values"
 earthly\:"Earthly build recipes"
 fish\:"fish shell scripts"
 nushell\:"Nushell pipelines and scripts"
-protobuf\:"Protocol Buffers definitions"))' \
+protobuf\:"Protocol Buffers definitions"
+rego\:"Rego policies and metadata"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -2875,7 +2889,8 @@ dotenv\:"Environment files with quoted values"
 earthly\:"Earthly build recipes"
 fish\:"fish shell scripts"
 nushell\:"Nushell pipelines and scripts"
-protobuf\:"Protocol Buffers definitions"))' \
+protobuf\:"Protocol Buffers definitions"
+rego\:"Rego policies and metadata"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -3069,7 +3084,8 @@ dotenv\:"Environment files with quoted values"
 earthly\:"Earthly build recipes"
 fish\:"fish shell scripts"
 nushell\:"Nushell pipelines and scripts"
-protobuf\:"Protocol Buffers definitions"))' \
+protobuf\:"Protocol Buffers definitions"
+rego\:"Rego policies and metadata"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -3264,7 +3280,8 @@ dotenv\:"Environment files with quoted values"
 earthly\:"Earthly build recipes"
 fish\:"fish shell scripts"
 nushell\:"Nushell pipelines and scripts"
-protobuf\:"Protocol Buffers definitions"))' \
+protobuf\:"Protocol Buffers definitions"
+rego\:"Rego policies and metadata"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -3459,7 +3476,8 @@ dotenv\:"Environment files with quoted values"
 earthly\:"Earthly build recipes"
 fish\:"fish shell scripts"
 nushell\:"Nushell pipelines and scripts"
-protobuf\:"Protocol Buffers definitions"))' \
+protobuf\:"Protocol Buffers definitions"
+rego\:"Rego policies and metadata"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -3702,7 +3720,8 @@ dotenv\:"Environment files with quoted values"
 earthly\:"Earthly build recipes"
 fish\:"fish shell scripts"
 nushell\:"Nushell pipelines and scripts"
-protobuf\:"Protocol Buffers definitions"))' \
+protobuf\:"Protocol Buffers definitions"
+rego\:"Rego policies and metadata"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -3898,7 +3917,8 @@ dotenv\:"Environment files with quoted values"
 earthly\:"Earthly build recipes"
 fish\:"fish shell scripts"
 nushell\:"Nushell pipelines and scripts"
-protobuf\:"Protocol Buffers definitions"))' \
+protobuf\:"Protocol Buffers definitions"
+rego\:"Rego policies and metadata"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -4096,7 +4116,8 @@ dotenv\:"Environment files with quoted values"
 earthly\:"Earthly build recipes"
 fish\:"fish shell scripts"
 nushell\:"Nushell pipelines and scripts"
-protobuf\:"Protocol Buffers definitions"))' \
+protobuf\:"Protocol Buffers definitions"
+rego\:"Rego policies and metadata"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -4294,7 +4315,8 @@ dotenv\:"Environment files with quoted values"
 earthly\:"Earthly build recipes"
 fish\:"fish shell scripts"
 nushell\:"Nushell pipelines and scripts"
-protobuf\:"Protocol Buffers definitions"))' \
+protobuf\:"Protocol Buffers definitions"
+rego\:"Rego policies and metadata"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -4492,7 +4514,8 @@ dotenv\:"Environment files with quoted values"
 earthly\:"Earthly build recipes"
 fish\:"fish shell scripts"
 nushell\:"Nushell pipelines and scripts"
-protobuf\:"Protocol Buffers definitions"))' \
+protobuf\:"Protocol Buffers definitions"
+rego\:"Rego policies and metadata"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -4687,7 +4710,8 @@ dotenv\:"Environment files with quoted values"
 earthly\:"Earthly build recipes"
 fish\:"fish shell scripts"
 nushell\:"Nushell pipelines and scripts"
-protobuf\:"Protocol Buffers definitions"))' \
+protobuf\:"Protocol Buffers definitions"
+rego\:"Rego policies and metadata"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -4881,7 +4905,8 @@ dotenv\:"Environment files with quoted values"
 earthly\:"Earthly build recipes"
 fish\:"fish shell scripts"
 nushell\:"Nushell pipelines and scripts"
-protobuf\:"Protocol Buffers definitions"))' \
+protobuf\:"Protocol Buffers definitions"
+rego\:"Rego policies and metadata"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -5075,7 +5100,8 @@ dotenv\:"Environment files with quoted values"
 earthly\:"Earthly build recipes"
 fish\:"fish shell scripts"
 nushell\:"Nushell pipelines and scripts"
-protobuf\:"Protocol Buffers definitions"))' \
+protobuf\:"Protocol Buffers definitions"
+rego\:"Rego policies and metadata"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"

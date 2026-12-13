@@ -37,6 +37,7 @@ impl Scanner<'_> {
             i = end;
         }
         let mut earth_group = (0, false);
+        let mut rego_annotation = None;
         while i < bytes.len() {
             let start = i;
             let b = bytes[i];
@@ -65,7 +66,14 @@ impl Scanner<'_> {
                 if lang == Language::Earthly && start >= earth_group.0 {
                     earth_group = earth_doc_block(bytes, start, i);
                 }
-                let kind = if earth_group.1
+                let kind = if lang == Language::Rego
+                    && line_start(bytes, start)
+                    && (rego_annotation == Some(start)
+                        || bytes[start + 1..i].trim_ascii() == b"METADATA")
+                {
+                    rego_annotation = Some(super::consume_newline(bytes, i));
+                    CommentKind::LoadBearing
+                } else if earth_group.1
                     || (lang == Language::Just && line_start(bytes, start) && just_doc(bytes, i))
                 {
                     CommentKind::DocLine
@@ -97,7 +105,7 @@ fn starts_line(bytes: &[u8], i: usize, lang: Language) -> bool {
         || (bytes[i] == b'#'
             && matches!(
                 lang,
-                Cmake | Meson | Gn | Starlark | Just | Gitconfig | Opam
+                Cmake | Meson | Gn | Starlark | Just | Gitconfig | Opam | Rego
             ))
 }
 
@@ -126,9 +134,10 @@ fn string_end(lang: Language, bytes: &[u8], i: usize) -> Option<End> {
         (Earthly | Protobuf, b'\'' | b'"') | (Fish, b'\'') => Some(escaped_quote(bytes, i)),
         (Nushell, b'r') if starts(bytes, i, b"r#") => hash_string(bytes, i, 1, b'\''),
         (Nushell, q @ (b'\'' | b'`')) => Some(raw(bytes, i, i + 1, &[q])),
+        (Rego, b'`') => Some(raw(bytes, i, i + 1, b"`")),
         (Cmake, b'\\') => Some(Ok(i + 2)),
         (Cmake, b'[') => bracket(bytes, i),
-        (Cmake | Gn | Gitconfig | Nushell, b'"') => Some(escaped_quote(bytes, i)),
+        (Cmake | Gn | Gitconfig | Nushell | Rego, b'"') => Some(escaped_quote(bytes, i)),
         _ => None,
     }
 }

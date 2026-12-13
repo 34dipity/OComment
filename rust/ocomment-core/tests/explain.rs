@@ -706,10 +706,19 @@ fn proof_protection_names_the_reason_in_context() {
             "# gazelle:prefix example.test/repo",
             "gazelle:",
         ),
+        (
+            Language::Rego,
+            "# METADATA\n# title: Hello\npackage test",
+            "Rego metadata",
+        ),
     ] {
         let input = source.as_bytes();
         let report = scan(input, lang, options.clone());
-        let count = if name == "PSL" { 2 } else { 1 };
+        let count = if matches!(name, "PSL" | "Rego metadata") {
+            2
+        } else {
+            1
+        };
         assert_eq!(report.comments.len(), count, "{source}");
         for comment in &report.comments {
             let raw = &input[comment.span.start..comment.span.end];

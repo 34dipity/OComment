@@ -291,7 +291,8 @@
         "earthly",
         "fish",
         "nushell",
-        "protobuf"
+        "protobuf",
+        "rego"
       ]
     },
     "kind": {

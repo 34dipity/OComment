@@ -678,3 +678,9 @@ name = "protobuf"
 editor_ids = ["proto3", "proto", "protobuf"]
 extensions = ["proto", "proto3"]
 dialects = ["standard"]
+
+[[languages]]
+name = "rego"
+editor_ids = ["rego"]
+extensions = ["rego"]
+dialects = ["standard"]

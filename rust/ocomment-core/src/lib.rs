@@ -196,6 +196,7 @@ macro_rules! automation_languages {
             | $crate::Language::Fish
             | $crate::Language::Nushell
             | $crate::Language::Protobuf
+            | $crate::Language::Rego
     };
 }
 

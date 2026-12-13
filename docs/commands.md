@@ -203,6 +203,7 @@ Policy:
           - fish:          fish shell scripts
           - nushell:       Nushell pipelines and scripts
           - protobuf:      Protocol Buffers definitions
+          - rego:          Rego policies and metadata
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -535,6 +536,7 @@ Policy:
           - fish:          fish shell scripts
           - nushell:       Nushell pipelines and scripts
           - protobuf:      Protocol Buffers definitions
+          - rego:          Rego policies and metadata
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -854,6 +856,7 @@ Policy:
           - fish:          fish shell scripts
           - nushell:       Nushell pipelines and scripts
           - protobuf:      Protocol Buffers definitions
+          - rego:          Rego policies and metadata
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -1160,6 +1163,7 @@ Policy:
           - fish:          fish shell scripts
           - nushell:       Nushell pipelines and scripts
           - protobuf:      Protocol Buffers definitions
+          - rego:          Rego policies and metadata
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -1466,6 +1470,7 @@ Policy:
           - fish:          fish shell scripts
           - nushell:       Nushell pipelines and scripts
           - protobuf:      Protocol Buffers definitions
+          - rego:          Rego policies and metadata
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -1759,6 +1764,7 @@ Policy:
           - fish:          fish shell scripts
           - nushell:       Nushell pipelines and scripts
           - protobuf:      Protocol Buffers definitions
+          - rego:          Rego policies and metadata
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -2052,6 +2058,7 @@ Policy:
           - fish:          fish shell scripts
           - nushell:       Nushell pipelines and scripts
           - protobuf:      Protocol Buffers definitions
+          - rego:          Rego policies and metadata
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -2368,6 +2375,7 @@ Policy:
           - fish:          fish shell scripts
           - nushell:       Nushell pipelines and scripts
           - protobuf:      Protocol Buffers definitions
+          - rego:          Rego policies and metadata
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -2668,6 +2676,7 @@ Policy:
           - fish:          fish shell scripts
           - nushell:       Nushell pipelines and scripts
           - protobuf:      Protocol Buffers definitions
+          - rego:          Rego policies and metadata
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -2961,6 +2970,7 @@ Policy:
           - fish:          fish shell scripts
           - nushell:       Nushell pipelines and scripts
           - protobuf:      Protocol Buffers definitions
+          - rego:          Rego policies and metadata
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -3254,6 +3264,7 @@ Policy:
           - fish:          fish shell scripts
           - nushell:       Nushell pipelines and scripts
           - protobuf:      Protocol Buffers definitions
+          - rego:          Rego policies and metadata
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -3556,6 +3567,7 @@ Policy:
           - fish:          fish shell scripts
           - nushell:       Nushell pipelines and scripts
           - protobuf:      Protocol Buffers definitions
+          - rego:          Rego policies and metadata
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -3862,6 +3874,7 @@ Policy:
           - fish:          fish shell scripts
           - nushell:       Nushell pipelines and scripts
           - protobuf:      Protocol Buffers definitions
+          - rego:          Rego policies and metadata
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -4159,6 +4172,7 @@ Policy:
           - fish:          fish shell scripts
           - nushell:       Nushell pipelines and scripts
           - protobuf:      Protocol Buffers definitions
+          - rego:          Rego policies and metadata
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -4452,6 +4466,7 @@ Policy:
           - fish:          fish shell scripts
           - nushell:       Nushell pipelines and scripts
           - protobuf:      Protocol Buffers definitions
+          - rego:          Rego policies and metadata
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -4749,6 +4764,7 @@ Policy:
           - fish:          fish shell scripts
           - nushell:       Nushell pipelines and scripts
           - protobuf:      Protocol Buffers definitions
+          - rego:          Rego policies and metadata
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -5046,6 +5062,7 @@ Policy:
           - fish:          fish shell scripts
           - nushell:       Nushell pipelines and scripts
           - protobuf:      Protocol Buffers definitions
+          - rego:          Rego policies and metadata
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -5343,6 +5360,7 @@ Policy:
           - fish:          fish shell scripts
           - nushell:       Nushell pipelines and scripts
           - protobuf:      Protocol Buffers definitions
+          - rego:          Rego policies and metadata
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -5642,6 +5660,7 @@ Policy:
           - fish:          fish shell scripts
           - nushell:       Nushell pipelines and scripts
           - protobuf:      Protocol Buffers definitions
+          - rego:          Rego policies and metadata
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -5948,6 +5967,7 @@ Policy:
           - fish:          fish shell scripts
           - nushell:       Nushell pipelines and scripts
           - protobuf:      Protocol Buffers definitions
+          - rego:          Rego policies and metadata
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -6254,6 +6274,7 @@ Policy:
           - fish:          fish shell scripts
           - nushell:       Nushell pipelines and scripts
           - protobuf:      Protocol Buffers definitions
+          - rego:          Rego policies and metadata
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -6563,6 +6584,7 @@ Policy:
           - fish:          fish shell scripts
           - nushell:       Nushell pipelines and scripts
           - protobuf:      Protocol Buffers definitions
+          - rego:          Rego policies and metadata
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -6863,6 +6885,7 @@ Policy:
           - fish:          fish shell scripts
           - nushell:       Nushell pipelines and scripts
           - protobuf:      Protocol Buffers definitions
+          - rego:          Rego policies and metadata
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -7156,6 +7179,7 @@ Policy:
           - fish:          fish shell scripts
           - nushell:       Nushell pipelines and scripts
           - protobuf:      Protocol Buffers definitions
+          - rego:          Rego policies and metadata
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -7449,6 +7473,7 @@ Policy:
           - fish:          fish shell scripts
           - nushell:       Nushell pipelines and scripts
           - protobuf:      Protocol Buffers definitions
+          - rego:          Rego policies and metadata
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -7742,6 +7767,7 @@ Policy:
           - fish:          fish shell scripts
           - nushell:       Nushell pipelines and scripts
           - protobuf:      Protocol Buffers definitions
+          - rego:          Rego policies and metadata
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
