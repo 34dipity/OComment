@@ -50,7 +50,7 @@ impl Scanner<'_> {
                 self.add_comment(start, i, CommentKind::Block);
                 continue;
             }
-            if matches!(lang, Language::Protobuf) && starts(bytes, i, b"/*") {
+            if matches!(lang, Language::Protobuf | Language::Hcl) && starts(bytes, i, b"/*") {
                 i = block(bytes, i, b"/*", b"*/", false)?;
                 self.add_comment(start, i, CommentKind::Block);
                 continue;
@@ -93,7 +93,7 @@ impl Scanner<'_> {
 
 fn starts_line(bytes: &[u8], i: usize, lang: Language) -> bool {
     use Language::*;
-    (matches!(lang, Protobuf) && starts(bytes, i, b"//"))
+    (matches!(lang, Protobuf | Hcl) && starts(bytes, i, b"//"))
         || (lang == Nushell && bytes[i] == b'#' && argument_start(bytes, i, b";|({[", None))
         || (lang == Fish && bytes[i] == b'#' && argument_start(bytes, i, b";|(&", Some(b'\\')))
         || (lang == Earthly
@@ -105,7 +105,7 @@ fn starts_line(bytes: &[u8], i: usize, lang: Language) -> bool {
         || (bytes[i] == b'#'
             && matches!(
                 lang,
-                Cmake | Meson | Gn | Starlark | Just | Gitconfig | Opam | Rego
+                Cmake | Hcl | Meson | Gn | Starlark | Just | Gitconfig | Opam | Rego
             ))
 }
 
@@ -138,6 +138,8 @@ fn string_end(lang: Language, bytes: &[u8], i: usize) -> Option<End> {
         (Rego, b'$') if matches!(bytes.get(i + 1), Some(b'"' | b'`')) => {
             Some(template(lang, bytes, i + 1, 1, 0))
         }
+        (Hcl, b'"') => Some(template(lang, bytes, i, 1, 0)),
+        (Hcl, b'<') if starts(bytes, i, b"<<") => Some(hcl_body(bytes, i)),
         (Cmake, b'\\') => Some(Ok(i + 2)),
         (Cmake, b'[') => bracket(bytes, i),
         (Cmake | Gn | Gitconfig | Nushell | Rego, b'"') => Some(escaped_quote(bytes, i)),
@@ -179,6 +181,7 @@ pub(super) fn instruction(lang: Language, raw: &[u8]) -> Option<(&'static str, C
         (Starlark, w) if w.starts_with(b"gazelle:") => Some(("gazelle:", LoadBearing)),
         (Protobuf, b"buf:lint:ignore") => Some(("buf:lint:ignore", Directive)),
         (Rego, _) if body.starts_with(b"regal ignore:") => Some(("regal", Directive)),
+        (Hcl, b"tflint-ignore:" | b"tflint-ignore-file:") => Some(("tflint-ignore", Directive)),
         (Cmake, b"cmake-format:" | b"cmf:") => Some(("cmake-format:", Directive)),
         _ => None,
     }
@@ -316,6 +319,13 @@ fn template(lang: Language, bytes: &[u8], start: usize, width: usize, depth: usi
         }
         if b == b'\\' && (close != b"`" || bytes.get(i + 1) == Some(&b'{')) {
             i += 2;
+        } else if lang == Language::Hcl && (starts(bytes, i, b"$${") || starts(bytes, i, b"%%{")) {
+            i += 3;
+        } else if lang == Language::Hcl
+            && matches!(b, b'$' | b'%')
+            && bytes.get(i + 1) == Some(&b'{')
+        {
+            i = expression(lang, bytes, i + 1, depth)?;
         } else if lang == Language::Rego && b == b'{' {
             i = expression(lang, bytes, i, depth)?;
         } else {
@@ -349,7 +359,19 @@ fn expression(lang: Language, bytes: &[u8], at: usize, depth: usize) -> End {
                 i = raw(bytes, i, i + 1, b"`")?;
                 continue;
             }
-            (Language::Rego, b'#') => {
+            (Language::Hcl, b'"') => {
+                i = template(lang, bytes, i, 1, depth + 1)?;
+                continue;
+            }
+            (Language::Hcl, b'/') if starts(bytes, i, b"/*") => {
+                i = block(bytes, i, b"/*", b"*/", false)?;
+                continue;
+            }
+            (Language::Hcl, b'/') if starts(bytes, i, b"//") => {
+                i = line_end(bytes, i);
+                continue;
+            }
+            (Language::Hcl | Language::Rego, b'#') => {
                 i = line_end(bytes, i);
                 continue;
             }
@@ -358,4 +380,22 @@ fn expression(lang: Language, bytes: &[u8], at: usize, depth: usize) -> End {
         i += 1;
     }
     Err(Unclosed::Region(at))
+}
+
+fn hcl_body(bytes: &[u8], start: usize) -> End {
+    let end = line_end(bytes, start + 2);
+    let value = &bytes[start + 2..end];
+    let tag = value.strip_prefix(b"-").unwrap_or(value);
+    if tag.is_empty() || tag.iter().any(u8::is_ascii_whitespace) {
+        return Err(Unclosed::Heredoc(start));
+    }
+    let mut i = super::consume_newline(bytes, end);
+    while i < bytes.len() {
+        let end = line_end(bytes, i);
+        if bytes[i..end].trim_ascii() == tag {
+            return Ok(end);
+        }
+        i = super::consume_newline(bytes, end);
+    }
+    Err(Unclosed::Heredoc(start))
 }

@@ -684,3 +684,9 @@ name = "rego"
 editor_ids = ["rego"]
 extensions = ["rego"]
 dialects = ["standard"]
+
+[[languages]]
+name = "hcl"
+editor_ids = ["hcl", "terraform", "terraform-vars", "opentofu"]
+extensions = ["hcl", "tf", "tfvars", "tofu"]
+dialects = ["standard"]

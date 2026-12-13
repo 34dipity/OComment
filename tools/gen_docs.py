@@ -26,6 +26,7 @@ DEFAULT_BINARIES = (
 )
 
 PROTECTED_SAMPLES: dict[str, tuple[str, str | None, bytes]] = {
+    "tflint-ignore": ("hcl", None, b"# tflint-ignore: terraform_unused_declarations\n"),
     "regal": ("rego", None, b"# regal ignore:prefer-some-in-iteration\n"),
     "Rego metadata": ("rego", None, b"# METADATA\npackage example\n"),
     "buf:lint:ignore": ("protobuf", None, b"// buf:lint:ignore PACKAGE_VERSION_SUFFIX\n"),

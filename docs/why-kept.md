@@ -169,6 +169,7 @@ is the only way to give one up.
 | `#__NO_SIDE_EFFECTS__` | `javascript` | `/*#__NO_SIDE_EFFECTS__*/` | `load-bearing` | required by the language or its build |
 | `MISE` | `shell` | `#MISE description="Audit the signing posture"` | `load-bearing` | required by the language or its build |
 | `USAGE` | `shell` | `#USAGE flag "--fix" help="Repair what the audit finds"` | `load-bearing` | required by the language or its build |
+| `tflint-ignore` | `hcl` | `# tflint-ignore: terraform_unused_declarations` | `directive` | tool or language directive |
 | `regal` | `rego` | `# regal ignore:prefer-some-in-iteration` | `directive` | tool or language directive |
 | `buf:lint:ignore` | `protobuf` | `// buf:lint:ignore PACKAGE_VERSION_SUFFIX` | `directive` | tool or language directive |
 | `buildifier:` | `starlark` | `# buildifier: disable=unused-variable` | `directive` | tool or language directive |

@@ -65,7 +65,7 @@ macro_rules! check_stable_names {
 #[test]
 fn language_names_are_stable() {
     let seen = check_stable_names!(Language);
-    assert_eq!(Language::ALL.len(), 89);
+    assert_eq!(Language::ALL.len(), 90);
     assert!(
         !seen.contains("unknown"),
         "Unknown must stay out of the parseable set"
@@ -271,6 +271,13 @@ fn language_aliases_are_pinned() {
         ("proto3", Language::Protobuf),
         ("rego", Language::Rego),
         ("opa", Language::Rego),
+        ("hcl", Language::Hcl),
+        ("terraform", Language::Hcl),
+        ("tf", Language::Hcl),
+        ("opentofu", Language::Hcl),
+        ("terragrunt", Language::Hcl),
+        ("tfvars", Language::Hcl),
+        ("terraformvars", Language::Hcl),
         ("githubactionsworkflow", Language::Yaml),
         ("githubactions", Language::Yaml),
         ("gitlabci", Language::Yaml),

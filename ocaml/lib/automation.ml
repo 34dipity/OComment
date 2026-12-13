@@ -90,6 +90,8 @@ let template source lang first width =
       else if has i close then i + width
       else match at i, lang with
         | '\\', _ when close <> "`" || has i "\\{" -> read (i + 2)
+        | _, Hcl when has i "$${" || has i "%%{" -> read (i + 3)
+        | _, Hcl when has i "${" || has i "%{" -> read (term depth (i + 1))
         | '{', Rego -> read (term depth i)
         | _ -> read (i + 1)
     in read (start + width)
@@ -102,10 +104,25 @@ let template source lang first width =
       | '$', Rego when has i "$\"" || has i "$`" -> loop level (quoted (depth + 1) (i + 1) 1)
       | '"', Rego -> loop level (escaped_quote source i)
       | '`', Rego -> loop level (through source i (i + 1) "`")
-      | '#', Rego -> loop level (line_end source i)
+      | '"', Hcl -> loop level (quoted (depth + 1) i 1)
+      | '/', Hcl when has i "/*" -> loop level (block ~nested:false source i "/*" "*/")
+      | '/', Hcl when has i "//" -> loop level (line_end source i)
+      | '#', (Hcl | Rego) -> loop level (line_end source i)
       | _ -> loop level (i + 1)
     in loop 1 (begin_at + 1)
   in quoted 0 first width
+
+let hcl_body source first =
+  let offset = first + (if starts source first "<<-" then 3 else 2) in
+  let eol = line_end source offset in
+  let tag = slice source offset eol in
+  if tag = "" || String.exists ascii_whitespace tag then fail Here first;
+  let rec next i =
+    if i >= Bytes.length source then fail Here first;
+    let last = line_end source i in
+    if String.trim (slice source i last) = tag then last
+    else next (consume_newline source last)
+  in next (consume_newline source eol)
 
 let literal source lang i =
   match lang, Bytes.get source i with
@@ -125,6 +142,8 @@ let literal source lang i =
   | Nushell, _ -> nu_literal source i
   | Rego, '`' -> through source i (i + 1) "`"
   | Rego, '$' when starts source i "$\"" || starts source i "$`" -> template source lang (i + 1) 1
+  | Hcl, '"' -> template source lang i 1
+  | Hcl, '<' when starts source i "<<" -> hcl_body source i
   | Cmake, '\\' -> i + 2
   | Cmake, '[' -> Option.value (bracket source i) ~default:(i + 1)
   | (Cmake | Gn | Gitconfig | Rego), '"' -> escaped_quote source i
@@ -171,12 +190,12 @@ let script source lang emit =
     | Earthly, '#' when line_start source i || (i > 0 && ascii_whitespace (at (i - 1))) -> line i
     | Fish, '#' when argument_start ~escape:'\\' source i ";|(&" -> line i
     | Nushell, '#' when argument_start source i ";|({[" -> line i
-    | Protobuf, '/' when has i "/*" ->
+    | (Protobuf | Hcl), '/' when has i "/*" ->
         let last = block ~nested:false source i "/*" "*/" in
         emit Block i last;
         last
-    | Protobuf, '/' when has i "//" -> line i
-    | Rego, '#' -> line i
+    | (Protobuf | Hcl), '/' when has i "//" -> line i
+    | (Hcl | Rego), '#' -> line i
     | Cmake, '#' ->
       (match (try bracket source (i + 1) with Unclosed _ -> fail Comment i) with
        | Some finish -> emit Block i finish; finish
@@ -204,6 +223,7 @@ let instruction lang raw =
   | Starlark when String.starts_with ~prefix:"gazelle:" (header raw) -> Some LoadBearing
   | Protobuf when first_word (header raw) = "buf:lint:ignore" -> Some Directive
   | Rego when String.starts_with ~prefix:"regal ignore:" (header raw) -> Some Directive
+  | Hcl when List.mem (first_word (header raw)) ["tflint-ignore:"; "tflint-ignore-file:"] -> Some Directive
   | Cmake ->
     let body = header raw in
     let word = if String.starts_with ~prefix:"#[[" raw then

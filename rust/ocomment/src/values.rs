@@ -30,6 +30,7 @@ fn possible_value(
         "systemverilog" => &["system-verilog"],
         "properties" => &["java-properties"],
         "makefile" => &["gnu-make"],
+        "hcl" => &["open-tofu", "terraform-vars"],
         _ => &[],
     };
     let spellings = aliases.iter().chain(extra);
@@ -216,6 +217,7 @@ value_enum_wrapper!(LanguageArg, Language, |value| match value {
     Language::Nushell => "Nushell pipelines and scripts",
     Language::Protobuf => "Protocol Buffers definitions",
     Language::Rego => "Rego policies and metadata",
+    Language::Hcl => "Terraform, OpenTofu, Terragrunt, and HCL configuration",
     Language::Unknown => "An undetected language",
 });
 
@@ -318,6 +320,8 @@ mod tests {
             "system-verilog",
             "java-properties",
             "gnu-make",
+            "open-tofu",
+            "terraform-vars",
             "liquid-haskell",
         ] {
             let expected = spelling.parse::<Language>().unwrap();

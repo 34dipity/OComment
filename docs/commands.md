@@ -204,6 +204,7 @@ Policy:
           - nushell:       Nushell pipelines and scripts
           - protobuf:      Protocol Buffers definitions
           - rego:          Rego policies and metadata
+          - hcl:           Terraform, OpenTofu, Terragrunt, and HCL configuration
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -537,6 +538,7 @@ Policy:
           - nushell:       Nushell pipelines and scripts
           - protobuf:      Protocol Buffers definitions
           - rego:          Rego policies and metadata
+          - hcl:           Terraform, OpenTofu, Terragrunt, and HCL configuration
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -857,6 +859,7 @@ Policy:
           - nushell:       Nushell pipelines and scripts
           - protobuf:      Protocol Buffers definitions
           - rego:          Rego policies and metadata
+          - hcl:           Terraform, OpenTofu, Terragrunt, and HCL configuration
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -1164,6 +1167,7 @@ Policy:
           - nushell:       Nushell pipelines and scripts
           - protobuf:      Protocol Buffers definitions
           - rego:          Rego policies and metadata
+          - hcl:           Terraform, OpenTofu, Terragrunt, and HCL configuration
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -1471,6 +1475,7 @@ Policy:
           - nushell:       Nushell pipelines and scripts
           - protobuf:      Protocol Buffers definitions
           - rego:          Rego policies and metadata
+          - hcl:           Terraform, OpenTofu, Terragrunt, and HCL configuration
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -1765,6 +1770,7 @@ Policy:
           - nushell:       Nushell pipelines and scripts
           - protobuf:      Protocol Buffers definitions
           - rego:          Rego policies and metadata
+          - hcl:           Terraform, OpenTofu, Terragrunt, and HCL configuration
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -2059,6 +2065,7 @@ Policy:
           - nushell:       Nushell pipelines and scripts
           - protobuf:      Protocol Buffers definitions
           - rego:          Rego policies and metadata
+          - hcl:           Terraform, OpenTofu, Terragrunt, and HCL configuration
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -2376,6 +2383,7 @@ Policy:
           - nushell:       Nushell pipelines and scripts
           - protobuf:      Protocol Buffers definitions
           - rego:          Rego policies and metadata
+          - hcl:           Terraform, OpenTofu, Terragrunt, and HCL configuration
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -2677,6 +2685,7 @@ Policy:
           - nushell:       Nushell pipelines and scripts
           - protobuf:      Protocol Buffers definitions
           - rego:          Rego policies and metadata
+          - hcl:           Terraform, OpenTofu, Terragrunt, and HCL configuration
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -2971,6 +2980,7 @@ Policy:
           - nushell:       Nushell pipelines and scripts
           - protobuf:      Protocol Buffers definitions
           - rego:          Rego policies and metadata
+          - hcl:           Terraform, OpenTofu, Terragrunt, and HCL configuration
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -3265,6 +3275,7 @@ Policy:
           - nushell:       Nushell pipelines and scripts
           - protobuf:      Protocol Buffers definitions
           - rego:          Rego policies and metadata
+          - hcl:           Terraform, OpenTofu, Terragrunt, and HCL configuration
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -3568,6 +3579,7 @@ Policy:
           - nushell:       Nushell pipelines and scripts
           - protobuf:      Protocol Buffers definitions
           - rego:          Rego policies and metadata
+          - hcl:           Terraform, OpenTofu, Terragrunt, and HCL configuration
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -3875,6 +3887,7 @@ Policy:
           - nushell:       Nushell pipelines and scripts
           - protobuf:      Protocol Buffers definitions
           - rego:          Rego policies and metadata
+          - hcl:           Terraform, OpenTofu, Terragrunt, and HCL configuration
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -4173,6 +4186,7 @@ Policy:
           - nushell:       Nushell pipelines and scripts
           - protobuf:      Protocol Buffers definitions
           - rego:          Rego policies and metadata
+          - hcl:           Terraform, OpenTofu, Terragrunt, and HCL configuration
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -4467,6 +4481,7 @@ Policy:
           - nushell:       Nushell pipelines and scripts
           - protobuf:      Protocol Buffers definitions
           - rego:          Rego policies and metadata
+          - hcl:           Terraform, OpenTofu, Terragrunt, and HCL configuration
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -4765,6 +4780,7 @@ Policy:
           - nushell:       Nushell pipelines and scripts
           - protobuf:      Protocol Buffers definitions
           - rego:          Rego policies and metadata
+          - hcl:           Terraform, OpenTofu, Terragrunt, and HCL configuration
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -5063,6 +5079,7 @@ Policy:
           - nushell:       Nushell pipelines and scripts
           - protobuf:      Protocol Buffers definitions
           - rego:          Rego policies and metadata
+          - hcl:           Terraform, OpenTofu, Terragrunt, and HCL configuration
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -5361,6 +5378,7 @@ Policy:
           - nushell:       Nushell pipelines and scripts
           - protobuf:      Protocol Buffers definitions
           - rego:          Rego policies and metadata
+          - hcl:           Terraform, OpenTofu, Terragrunt, and HCL configuration
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -5661,6 +5679,7 @@ Policy:
           - nushell:       Nushell pipelines and scripts
           - protobuf:      Protocol Buffers definitions
           - rego:          Rego policies and metadata
+          - hcl:           Terraform, OpenTofu, Terragrunt, and HCL configuration
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -5968,6 +5987,7 @@ Policy:
           - nushell:       Nushell pipelines and scripts
           - protobuf:      Protocol Buffers definitions
           - rego:          Rego policies and metadata
+          - hcl:           Terraform, OpenTofu, Terragrunt, and HCL configuration
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -6275,6 +6295,7 @@ Policy:
           - nushell:       Nushell pipelines and scripts
           - protobuf:      Protocol Buffers definitions
           - rego:          Rego policies and metadata
+          - hcl:           Terraform, OpenTofu, Terragrunt, and HCL configuration
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -6585,6 +6606,7 @@ Policy:
           - nushell:       Nushell pipelines and scripts
           - protobuf:      Protocol Buffers definitions
           - rego:          Rego policies and metadata
+          - hcl:           Terraform, OpenTofu, Terragrunt, and HCL configuration
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -6886,6 +6908,7 @@ Policy:
           - nushell:       Nushell pipelines and scripts
           - protobuf:      Protocol Buffers definitions
           - rego:          Rego policies and metadata
+          - hcl:           Terraform, OpenTofu, Terragrunt, and HCL configuration
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -7180,6 +7203,7 @@ Policy:
           - nushell:       Nushell pipelines and scripts
           - protobuf:      Protocol Buffers definitions
           - rego:          Rego policies and metadata
+          - hcl:           Terraform, OpenTofu, Terragrunt, and HCL configuration
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -7474,6 +7498,7 @@ Policy:
           - nushell:       Nushell pipelines and scripts
           - protobuf:      Protocol Buffers definitions
           - rego:          Rego policies and metadata
+          - hcl:           Terraform, OpenTofu, Terragrunt, and HCL configuration
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -7768,6 +7793,7 @@ Policy:
           - nushell:       Nushell pipelines and scripts
           - protobuf:      Protocol Buffers definitions
           - rego:          Rego policies and metadata
+          - hcl:           Terraform, OpenTofu, Terragrunt, and HCL configuration
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan

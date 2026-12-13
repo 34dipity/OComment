@@ -48,6 +48,14 @@ class Sample:
 
 
 SAMPLES: dict[str, Sample] = {
+    "tflint-ignore": Sample(
+        "hcl",
+        None,
+        f"{SLOT}\n# control\n",
+        "# tflint-ignore: terraform_unused_declarations",
+        "# note about tflint-ignore",
+        KEPT_AS_DIRECTIVE,
+    ),
     "regal": Sample(
         "rego",
         None,

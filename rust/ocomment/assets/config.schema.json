@@ -292,7 +292,8 @@
         "fish",
         "nushell",
         "protobuf",
-        "rego"
+        "rego",
+        "hcl"
       ]
     },
     "kind": {

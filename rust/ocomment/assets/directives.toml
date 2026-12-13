@@ -1,6 +1,7 @@
 version = 1
 
 protected = [
+  "tflint-ignore",
   "regal",
   "buf:lint:ignore",
   "buildifier:",
@@ -88,6 +89,7 @@ zig = []
 php = []
 perl = []
 haskell = ["{-@", "{-#", "GHC line marker", "cabal:", "project:", "stack"]
+hcl = []
 rego = ["Rego metadata"]
 protobuf = []
 nushell = []
@@ -168,6 +170,7 @@ java = ["$non-nls", "checkstyle:"]
 lua = ["---@diagnostic", "luacheck:", "selene:", "stylua:", "luacov:"]
 perl = ["no critic", "use critic"]
 haskell = []
+hcl = ["tflint-ignore"]
 rego = ["regal"]
 protobuf = ["buf:lint:ignore"]
 nushell = []

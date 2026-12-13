@@ -2655,6 +2655,146 @@
         ],
         "output_utf8": "x := $\"value {1 + 2 # stranded\n"
       }
+    },
+    {
+      "id": "hcl-literal-and-comment",
+      "language": "hcl",
+      "operation": "transform",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "# tflint-ignore: terraform_unused_declarations\ntext = <<-EOF\n# data\n// data\nEOF\nvalue = \"${join(\"//\", [a, b])}\" # trim\n",
+      "note": "Terraform templates may contain quoted function arguments and indented here-documents.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 46,
+            "kind": "directive",
+            "action": "keep"
+          },
+          {
+            "start": 112,
+            "end": 118,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "# tflint-ignore: terraform_unused_declarations\ntext = <<-EOF\n# data\n// data\nEOF\nvalue = \"${join(\"//\", [a, b])}\" \n"
+      }
+    },
+    {
+      "id": "hcl-incomplete-body",
+      "language": "hcl",
+      "operation": "transform",
+      "options": {
+        "layout": "compact"
+      },
+      "source_utf8": "x = <<EOF\n# text\n",
+      "note": "An unclosed region prevents speculative edits.",
+      "expect": {
+        "valid": false,
+        "comments": [],
+        "diagnostics": [
+          {
+            "code": "unterminated-heredoc",
+            "start": 4,
+            "end": 17
+          }
+        ],
+        "output_utf8": "x = <<EOF\n# text\n"
+      }
+    },
+    {
+      "id": "hcl-template",
+      "language": "hcl",
+      "operation": "scan",
+      "note": "Escaped markers and control expressions can contain comment delimiters.",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "x = \"%{ if \"/*\" != \"\" }${join(\"#\", [a, b])}%{ endif } $${literal} %%{\" // trim\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 71,
+            "end": 78,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "hcl-inline-block",
+      "language": "hcl",
+      "operation": "scan",
+      "note": "An inline block separates elements.",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "x = [0, /* trim */ 1]\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 8,
+            "end": 18,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "hcl-open-expression",
+      "language": "hcl",
+      "operation": "transform",
+      "options": {
+        "layout": "compact"
+      },
+      "source_utf8": "x = \"${a /* } */ + 1\n",
+      "note": "An unclosed region prevents speculative edits.",
+      "expect": {
+        "valid": false,
+        "comments": [],
+        "diagnostics": [
+          {
+            "code": "lexical-ambiguity",
+            "start": 6,
+            "end": 21
+          }
+        ],
+        "output_utf8": "x = \"${a /* } */ + 1\n"
+      }
+    },
+    {
+      "id": "hcl-file-linter",
+      "language": "hcl",
+      "operation": "scan",
+      "note": "TFLint accepts file annotations as well as line annotations.",
+      "options": {
+        "policy": "conservative",
+        "layout": "lines"
+      },
+      "source_utf8": "// tflint-ignore-file: all\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 26,
+            "kind": "directive",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": []
+      }
     }
   ]
 }
