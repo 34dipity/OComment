@@ -272,7 +272,7 @@ fn plan_edits(
         };
         let mut edits = match plan {
             Edits::All(layout) if report.language.preserves_layout() => {
-                layout_edits(source, &considered, layout)
+                layout_edits(source, report.language, &considered, layout)
             }
             Edits::All(layout)
                 if report.language == Language::Markdown
@@ -282,7 +282,7 @@ fn plan_edits(
                     .iter()
                     .cloned()
                     .partition(|c| c.embedded_layout.is_some());
-                let mut edits = layout_edits(source, &code, layout);
+                let mut edits = layout_edits(source, report.language, &code, layout);
                 edits.extend(ordinary_edits(source, report.language, &other, layout));
                 edits
             }
@@ -356,7 +356,12 @@ fn ordinary_edits(
     }
 }
 
-fn layout_edits(source: &[u8], comments: &[Comment], layout: Layout) -> Vec<Edit> {
+fn layout_edits(
+    source: &[u8],
+    language: Language,
+    comments: &[Comment],
+    layout: Layout,
+) -> Vec<Edit> {
     let mut edits = Vec::new();
     for comment in comments {
         match comment.action() {
@@ -369,7 +374,8 @@ fn layout_edits(source: &[u8], comments: &[Comment], layout: Layout) -> Vec<Edit
         }
         let span = comment.span;
         let raw = &source[span.start..span.end];
-        let pad = layout == Layout::Columns
+        let selected = comment.embedded_layout.unwrap_or(language);
+        let pad = (layout == Layout::Columns && selected != Language::Makefile)
             || [b"{-", b"/-", b"(*", b"/*"]
                 .iter()
                 .any(|opener| raw.starts_with(*opener));

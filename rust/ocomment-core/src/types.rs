@@ -54,7 +54,7 @@ pub enum Language {
     TypeScript,
     /// Python, detected from `.py`, `.pyw` and `.pyi`.
     Python,
-    /// Shell, detected from `.sh`, `.bash` and `.zsh`, and from a `Makefile` name.
+    /// Shell, detected from `.sh`, `.bash` and `.zsh`.
     Shell,
     /// HTML, detected from `.html` and its siblings.
     /// `<script>` and `<style>` bodies are scanned as JavaScript and CSS.
@@ -200,6 +200,8 @@ pub enum Language {
     Batch,
     /// Dockerfiles and Containerfiles with parser directives.
     Dockerfile,
+    /// Makefiles with continued lines and recipe bodies.
+    Makefile,
     /// No built-in scanner, and the default.
     ///
     /// Scanning it yields no comments and one `unknown-language` error diagnostic.
@@ -225,6 +227,7 @@ impl Language {
                 | Self::Ini
                 | Self::Batch
                 | Self::Dockerfile
+                | Self::Makefile
         )
     }
 
@@ -343,12 +346,13 @@ impl Language {
             | Self::Ini
             | Self::Batch
             | Self::Dockerfile
+            | Self::Makefile
             | Self::Unknown => &[Dialect::Standard],
         }
     }
 
     /// Every CLI-visible language; `Unknown` is deliberately excluded.
-    pub const ALL: [Self; 75] = [
+    pub const ALL: [Self; 76] = [
         Self::Rust,
         Self::Ocaml,
         Self::C,
@@ -424,6 +428,7 @@ impl Language {
         Self::Ini,
         Self::Batch,
         Self::Dockerfile,
+        Self::Makefile,
     ];
 
     /// The canonical name, identical to the serde representation.
@@ -504,6 +509,7 @@ impl Language {
             Self::Ini => "ini",
             Self::Batch => "batch",
             Self::Dockerfile => "dockerfile",
+            Self::Makefile => "makefile",
             Self::Unknown => "unknown",
         }
     }
@@ -574,6 +580,7 @@ impl Language {
             Self::Properties => &["javaproperties"],
             Self::Batch => &["bat", "cmd"],
             Self::Dockerfile => &["docker", "containerfile"],
+            Self::Makefile => &["make", "gnumake"],
             Self::Cpp => &["c++", "cxx"],
             Self::Go => &["golang"],
             Self::JavaScript => &["js", "jsx", "ecmascript"],

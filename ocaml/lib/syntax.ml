@@ -6,7 +6,7 @@ type language =
   | Quint | Alloy | Smtlib | Pvs | Acl2 | Metamath | Mizar | Twelf | Tptp | Nusmv | Promela
   | Ada | Systemverilog | Cryptol | Saw | Dedukti | Lambdapi | Abella | Beluga | Easycrypt
   | Proverif | Tamarin | Prism | Bmethod | Vhdl | Dimacs | Cabal | Ninja | Properties | Ini
-  | Batch | Dockerfile | Unknown
+  | Batch | Dockerfile | Makefile | Unknown
 
 type policy = RemoveNothing | Conservative | Standard | All
 

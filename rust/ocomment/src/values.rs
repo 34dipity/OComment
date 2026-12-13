@@ -29,6 +29,7 @@ fn possible_value(
         "acl2" => &["common-lisp"],
         "systemverilog" => &["system-verilog"],
         "properties" => &["java-properties"],
+        "makefile" => &["gnu-make"],
         _ => &[],
     };
     let spellings = aliases.iter().chain(extra);
@@ -201,6 +202,7 @@ value_enum_wrapper!(LanguageArg, Language, |value| match value {
     Language::Ini => "INI configuration and section files",
     Language::Batch => "Windows batch scripts",
     Language::Dockerfile => "Dockerfiles and Containerfiles with parser directives",
+    Language::Makefile => "Makefiles with continued lines and recipe bodies",
     Language::Unknown => "An undetected language",
 });
 
@@ -302,6 +304,7 @@ mod tests {
             "common-lisp",
             "system-verilog",
             "java-properties",
+            "gnu-make",
             "liquid-haskell",
         ] {
             let expected = spelling.parse::<Language>().unwrap();

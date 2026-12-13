@@ -70,8 +70,6 @@ extensions = ["sh", "bash", "zsh"]
 dialects = ["standard", "posix-sh", "bash53", "zsh"]
 extension_dialects = { sh = "posix-sh", bash = "bash53", zsh = "zsh" }
 reserved_names = [
-    "Makefile",
-    "GNUmakefile",
     ".profile",
     ".bashrc",
     ".zshrc",
@@ -578,3 +576,16 @@ extensions = ["dockerfile", "containerfile"]
 dialects = ["standard"]
 reserved_names = ["Dockerfile", "Containerfile"]
 notes = "Also recognizes Dockerfile and Containerfile with an unclaimed suffix other than dockerignore."
+
+[[languages]]
+name = "makefile"
+editor_ids = ["makefile"]
+extensions = ["mk", "mak", "make"]
+dialects = ["standard"]
+reserved_names = [
+  "Makefile",
+  "GNUmakefile",
+  "BSDmakefile",
+  "Makefile.am",
+  "Makefile.in",
+]

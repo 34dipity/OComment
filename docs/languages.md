@@ -25,7 +25,7 @@ $ ocomment strip --language rust --dialect mysql
 ocomment: invalid effective language/dialect selection: unsupported dialect `mysql` for rust; supported: standard
 ```
 
-OComment has 75 built-in languages covering 189 file extensions and 33 named dialects.
+OComment has 76 built-in languages covering 192 file extensions and 33 named dialects.
 
 | Language | Extensions | Dialects |
 | --- | --- | --- |
@@ -104,6 +104,7 @@ OComment has 75 built-in languages covering 189 file extensions and 33 named dia
 | `ini` | `.ini` | `standard` |
 | `batch` | `.bat`, `.cmd` | `standard` |
 | `dockerfile` | `.dockerfile`, `.containerfile` | `standard` |
+| `makefile` | `.mk`, `.mak`, `.make` | `standard` |
 
 ## Detected without an extension
 
@@ -119,7 +120,7 @@ an interpreter-looking name.
 | --- | --- | --- |
 | `javascript` | — | `node`, `deno` |
 | `python` | `SConstruct`, `SConscript`, `wscript` | `python` |
-| `shell` | `Makefile`, `GNUmakefile`, `.profile`, `.bashrc`, `.zshrc`, `.envrc`, `.xprofile`, `.bash_profile`, `.bash_login`, `.bash_logout`, `.zprofile`, `.zshenv`, `.zlogin`, `.zlogout`, `PKGBUILD` | `sh`, `bash`, `zsh` |
+| `shell` | `.profile`, `.bashrc`, `.zshrc`, `.envrc`, `.xprofile`, `.bash_profile`, `.bash_login`, `.bash_logout`, `.zprofile`, `.zshenv`, `.zlogin`, `.zlogout`, `PKGBUILD` | `sh`, `bash`, `zsh` |
 | `toml` | `Cargo.lock`, `Pipfile`, `poetry.lock`, `uv.lock`, `pdm.lock` | — |
 | `lua` | — | `lua`, `luajit` |
 | `yaml` | `.clang-format`, `.clang-tidy`, `.yamllint`, `.ansible-lint`, `.clangd`, `.yamlfmt` | — |
@@ -138,6 +139,7 @@ an interpreter-looking name.
 | `cabal` | `cabal.project`, `cabal.project.local`, `cabal.project.freeze` | — |
 | `ini` | `.npmrc`, `.pylintrc`, `.coveragerc`, `setup.cfg`, `ansible.cfg` | — |
 | `dockerfile` | `Dockerfile`, `Containerfile` | — |
+| `makefile` | `Makefile`, `GNUmakefile`, `BSDmakefile`, `Makefile.am`, `Makefile.in` | — |
 
 ## Anything else
 

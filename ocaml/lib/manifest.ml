@@ -108,3 +108,36 @@ let container source emit =
         if more then read offsets next else read [] (bodies offsets next)
       end
   in read [] (byte_order_mark_width source)
+
+let make_hash source first last =
+  let at = Bytes.get source in
+  let rec locate closers rule i =
+    if i >= last then None
+    else match at i, closers with
+      | '\\', _ -> locate closers rule (i + 2)
+      | '$', _ when i + 1 < last ->
+        let stack = match at (i + 1) with
+          | '(' -> ')' :: closers
+          | '{' -> '}' :: closers
+          | _ -> closers in
+        locate stack rule (i + 2)
+      | c, ender :: rest when c = ender -> locate rest rule (i + 1)
+      | '(', (')' :: _) -> locate (')' :: closers) rule (i + 1)
+      | '{', ('}' :: _) -> locate ('}' :: closers) rule (i + 1)
+      | ':', [] -> locate [] (not (starts source (i + 1) "=")) (i + 1)
+      | ';', [] when rule -> None
+      | '#', [] -> Some i
+      | _ -> locate closers rule (i + 1)
+  in locate [] false first
+
+let make source emit =
+  let rec read i =
+    if i < Bytes.length source then begin
+      let finish = line_end source i in
+      if Bytes.get source i <> '\t' then
+        Option.iter (fun hash ->
+          emit (if starts source hash "##" then DocLine else Line) hash finish)
+          (make_hash source i finish);
+      read (consume_newline source finish)
+    end
+  in read (byte_order_mark_width source)

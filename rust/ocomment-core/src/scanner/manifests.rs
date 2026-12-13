@@ -27,6 +27,9 @@ fn logical_end(bytes: &[u8], mut end: usize, escape: u8) -> usize {
 
 impl Scanner<'_> {
     pub(super) fn scan_manifest(&mut self) {
+        if self.language == Language::Makefile {
+            return self.scan_makefile();
+        }
         if self.language == Language::Dockerfile {
             return self.container_lines();
         }
@@ -131,6 +134,27 @@ fn container_bodies(bytes: &[u8], mut pos: usize, line: &[u8]) -> Result<usize, 
 }
 
 impl Scanner<'_> {
+    fn scan_makefile(&mut self) {
+        let bytes = self.source;
+        let mut i = byte_order_mark_width(bytes);
+        while i < bytes.len() {
+            let end = line_end(bytes, i);
+            let line = &bytes[i..end];
+            if !line.starts_with(b"\t")
+                && let Some(hash) = make_comment(line)
+            {
+                let start = i + hash;
+                let kind = if starts(bytes, start, b"##") {
+                    CommentKind::DocLine
+                } else {
+                    CommentKind::Line
+                };
+                self.add_comment(start, end, kind);
+            }
+            i = consume_newline(bytes, end);
+        }
+    }
+
     fn container_lines(&mut self) {
         let bytes = self.source;
         let mut i = byte_order_mark_width(bytes);
@@ -188,4 +212,42 @@ impl Scanner<'_> {
             command.clear();
         }
     }
+}
+
+fn make_comment(line: &[u8]) -> Option<usize> {
+    let mut i = 0;
+    let mut closers = Vec::new();
+    let mut rule = false;
+    while let Some(&b) = line.get(i) {
+        if b == b'\\' {
+            i += 2;
+            continue;
+        }
+        if b == b'$'
+            && let Some(next) = line.get(i + 1)
+        {
+            match next {
+                b'(' => closers.push(b')'),
+                b'{' => closers.push(b'}'),
+                _ => {}
+            }
+            i += 2;
+            continue;
+        }
+        if closers.last() == Some(&b) {
+            closers.pop();
+        } else if !closers.is_empty() {
+            if matches!((b, closers.last()), (b'(', Some(b')')) | (b'{', Some(b'}'))) {
+                closers.push(if b == b'(' { b')' } else { b'}' });
+            }
+        } else if b == b':' {
+            rule = line.get(i + 1) != Some(&b'=');
+        } else if rule && b == b';' {
+            return None;
+        } else if b == b'#' {
+            return Some(i);
+        }
+        i += 1;
+    }
+    None
 }

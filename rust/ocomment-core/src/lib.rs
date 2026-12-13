@@ -183,6 +183,7 @@ macro_rules! automation_languages {
             | $crate::Language::Ini
             | $crate::Language::Batch
             | $crate::Language::Dockerfile
+            | $crate::Language::Makefile
     };
 }
 

@@ -620,6 +620,91 @@
         ],
         "output_utf8": "RUN echo \\\n  <<E\n# literal"
       }
+    },
+    {
+      "id": "makefile-assignment-padding",
+      "language": "makefile",
+      "operation": "transform",
+      "options": {
+        "layout": "columns"
+      },
+      "source_utf8": "x = value # note\nall:\n\t@echo \"$(x)\"\n",
+      "note": "GNU Make includes trailing spaces in the assigned value.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 10,
+            "end": 16,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "x = value \nall:\n\t@echo \"$(x)\"\n"
+      }
+    },
+    {
+      "id": "makefile-refs",
+      "language": "makefile",
+      "operation": "scan",
+      "note": "An escaped hash or a hash within a reference remains data.",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "msg := a\\#b $(subst #,x,$(name)) # trim\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 33,
+            "end": 39,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "language": "makefile",
+      "id": "makefile-recipe",
+      "source_utf8": "all: ; echo ok # recipe\n\techo $# # recipe\n",
+      "options": {
+        "layout": "compact",
+        "policy": "all"
+      },
+      "operation": "transform",
+      "note": "Recipe text belongs to the command interpreter.",
+      "expect": {
+        "valid": true,
+        "comments": [],
+        "diagnostics": [],
+        "output_utf8": "all: ; echo ok # recipe\n\techo $# # recipe\n"
+      }
+    },
+    {
+      "id": "makefile-help",
+      "language": "makefile",
+      "operation": "scan",
+      "note": "Tools extract documentation from double hashes.",
+      "options": {
+        "policy": "conservative",
+        "layout": "lines"
+      },
+      "source_utf8": "build: ## Show help\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 7,
+            "end": 19,
+            "kind": "doc-line",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": []
+      }
     }
   ]
 }

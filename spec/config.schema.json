@@ -278,7 +278,8 @@
         "properties",
         "ini",
         "batch",
-        "dockerfile"
+        "dockerfile",
+        "makefile"
       ]
     },
     "kind": {

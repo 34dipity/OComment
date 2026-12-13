@@ -227,6 +227,7 @@ let language_of_string value =
   | "ini" -> Ok Ini
   | "batch" | "bat" | "cmd" -> Ok Batch
   | "dockerfile" | "docker" | "containerfile" -> Ok Dockerfile
+  | "makefile" | "make" | "gnumake" -> Ok Makefile
   | _ -> Error ("unsupported language `" ^ key ^ "`")
 
 let string_of_language = function
@@ -287,6 +288,7 @@ let string_of_language = function
   | Ini -> "ini"
   | Batch -> "batch"
   | Dockerfile -> "dockerfile"
+  | Makefile -> "makefile"
   | Unknown -> "unknown"
 
 let string_of_comment_kind = function
@@ -894,7 +896,7 @@ let intrinsic_kind language lexical =
   | Boogie | Viper | Tla | Quint | Alloy | Smtlib | Pvs | Acl2 | Metamath | Mizar
   | Twelf | Tptp | Nusmv | Promela | Ada | Systemverilog | Cryptol | Saw | Dedukti
   | Lambdapi | Abella | Beluga | Easycrypt | Proverif | Tamarin | Prism | Bmethod
-  | Vhdl | Dimacs | Cabal | Ninja | Properties | Ini | Batch | Dockerfile ->
+  | Vhdl | Dimacs | Cabal | Ninja | Properties | Ini | Batch | Dockerfile | Makefile ->
     lexical = LoadBearing || lexical = DocLine || lexical = DocBlock
   | _ -> false
 
@@ -5230,6 +5232,7 @@ let scan_proof source language options accumulator =
 let scan_automation source language options accumulator =
   let emit = add_comment accumulator source language options in
   try match language with
+    | Makefile -> Manifest.make source emit
     | Dockerfile -> Manifest.container source emit
     | _ -> Manifest.records source language emit
   with Lexeme.Unclosed (why, start) ->
@@ -5238,7 +5241,7 @@ let scan_automation source language options accumulator =
 
 let preserves_layout = function
   | Haskell | Lean | Agda | Idris | Fstar | Cryptol | Saw | Cabal | Ninja | Properties
-  | Ini | Batch | Dockerfile -> true
+  | Ini | Batch | Dockerfile | Makefile -> true
   | _ -> false
 
 let scan_markdown source language options accumulator =
@@ -5352,7 +5355,7 @@ let scan_markdown source language options accumulator =
         | Twelf | Tptp | Nusmv | Promela | Ada | Systemverilog | Cryptol | Saw
         | Dedukti | Lambdapi | Abella | Beluga | Easycrypt | Proverif | Tamarin
         | Prism | Bmethod | Vhdl | Dimacs -> scan_proof child_source embedded options child
-        | Cabal | Ninja | Properties | Ini | Batch | Dockerfile ->
+        | Cabal | Ninja | Properties | Ini | Batch | Dockerfile | Makefile ->
           scan_automation child_source embedded options child
         | Html | Markdown | Vue | Svelte | Unknown -> ());
        let place span =
@@ -6917,7 +6920,7 @@ let reads_a_preamble = function
   | Quint | Alloy | Smtlib | Pvs | Acl2 | Metamath | Mizar | Twelf | Tptp | Nusmv
   | Promela | Ada | Systemverilog | Cryptol | Saw | Dedukti | Lambdapi | Abella
   | Beluga | Easycrypt | Proverif | Tamarin | Prism | Bmethod | Vhdl | Dimacs | Cabal
-  | Ninja | Properties | Ini | Batch | Dockerfile | Unknown -> false
+  | Ninja | Properties | Ini | Batch | Dockerfile | Makefile | Unknown -> false
 
 let safe_to_reflow source language (run : comment list) =
   match run with
@@ -7137,7 +7140,7 @@ and scan source language options =
   | Tla | Quint | Alloy | Smtlib | Pvs | Acl2 | Metamath | Mizar | Twelf | Tptp
   | Nusmv | Promela | Ada | Systemverilog | Cryptol | Saw | Dedukti | Lambdapi
   | Abella | Beluga | Easycrypt | Proverif | Tamarin | Prism | Bmethod | Vhdl | Dimacs -> scan_proof source language options accumulator
-  | Cabal | Ninja | Properties | Ini | Batch | Dockerfile ->
+  | Cabal | Ninja | Properties | Ini | Batch | Dockerfile | Makefile ->
     scan_automation source language options accumulator
   | R -> scan_r source language options accumulator
   | Html -> scan_html source language options accumulator
@@ -7766,7 +7769,7 @@ let established_everything report =
   List.for_all (fun (diagnostic : diagnostic) -> diagnostic.severity <> Error)
     report.diagnostics
 
-let layout_edits source options comments =
+let layout_edits source language options comments =
   let blank pad start finish =
     let result = Buffer.create (finish - start) in
     let rec write i =
@@ -7786,7 +7789,8 @@ let layout_edits source options comments =
     | Keep _ -> edits
     | Rewrite (_, replacement) -> { span = comment.span; replacement } :: edits
     | Remove ->
-      let pad = options.layout = Columns ||
+      let selected = Option.value comment.embedded_layout ~default:language in
+      let pad = (options.layout = Columns && selected <> Makefile) ||
         List.exists (starts source comment.span.start) ["{-"; "/-"; "(*"; "/*"] in
       let segment edits start finish =
         if start >= finish then edits
@@ -7807,7 +7811,7 @@ let transform_report source report options =
   in
   let edits =
     if not report.valid && not options.scan.force_invalid then []
-    else if preserves_layout report.language then layout_edits source options planned
+    else if preserves_layout report.language then layout_edits source report.language options planned
     else
     let embedded, planned =
       if report.language = Markdown then List.partition (fun c -> Option.is_some c.embedded_layout) planned
@@ -7851,7 +7855,7 @@ let transform_report source report options =
             loop (index + 1) edit.span.finish (edit :: edits) tail)
       in loop 0 0 [] planned
     | Compact -> compact_edits source planned swallowed in
-    layout_edits source options embedded @ ordinary
+    layout_edits source report.language options embedded @ ordinary
   in
   let edits =
     if not report.valid && not options.scan.force_invalid then edits

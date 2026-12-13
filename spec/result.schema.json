@@ -501,6 +501,7 @@
         "ini",
         "batch",
         "dockerfile",
+        "makefile",
         "unknown"
       ]
     },
