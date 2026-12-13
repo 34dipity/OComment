@@ -1480,18 +1480,13 @@ pub enum Policy {
     ///
     /// It takes less than [`Self::Conservative`], so it sits at the weak end of the scale the other three already form.
     None,
-    /// The default.
-    /// Removes ordinary and documentation comments; keeps license notices, directives, HTML comments, SQL hints and version comments, and the shebang or encoding preamble.
-    /// A [`CommentKind::LoadBearing`] directive is kept under every policy.
-    ///
-    /// Was spelled `legal`, which named the one kind it adds rather than where it sits, and which left the weaker-sounding `safe` as the default that removed licence notices.
+    /// Removes ordinary line and block comments by default.
+    /// Keeps documentation and license notices, directives, and HTML comments.
     #[default]
     #[serde(alias = "legal")]
     Conservative,
-    /// As [`Self::Conservative`], and license and copyright notices go too.
-    ///
-    /// Was spelled `safe` and was the default.
-    /// It is neither the safest policy nor a safe default for a repository that states its licence in its sources: REUSE compliance does not survive it.
+    /// Also removes documentation and license notices, including copyright notices.
+    /// Keeps directives and HTML comments like [`Self::Conservative`].
     #[serde(alias = "safe")]
     Standard,
     /// Removes every comment, directives and HTML comments included.

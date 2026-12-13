@@ -54,6 +54,10 @@ All notable changes to OComment will be documented here. The project follows
 
 ### Fixed
 
+- The differential runner now uses `conservative` for fixtures that omit the policy.
+  The CLI and Rust API already kept documentation by default.
+  Use `--policy standard` to remove documentation and license notices.
+
 Compact layout now retains the longer whitespace run around an inline block comment.
 Removing `1 + /* note */ 2` produces `1 + 2` while preserving indentation, token boundaries, and the other layouts.
 HTML comments keep their existing whitespace behavior.
