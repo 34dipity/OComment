@@ -1450,6 +1450,60 @@ fn staged_fix_does_not_stage_unrelated_working_tree_changes() {
     assert!(!cached.contains("// unstaged"));
 }
 
+#[test]
+fn staged_haskell_retry_preserves_changes_outside_the_edit_context() {
+    let directory = repository();
+    let root = directory.path();
+    let source = root.join("Math.hs");
+    let other = root.join("Main.hs");
+    let prefix = "{-# LANGUAGE LambdaCase #-}\nmodule Math where\nx = 1 ";
+    let suffix = "\ny = x + 1\nz = x + 2\nw = x + 3\n";
+    let staged = format!("{prefix}-- remove{suffix}lastValue = 4\n");
+    let partial = format!("\n{prefix}-- remove{suffix}lastValue = 5\n");
+    let second = b"module Main where\nmain = pure () -- remove\n";
+    fs::write(&source, &staged).unwrap();
+    fs::write(&other, second).unwrap();
+    git(root, &["add", "Math.hs", "Main.hs"]);
+
+    let conflict = partial.replace("-- remove", "-- local edit");
+    fs::write(&source, &conflict).unwrap();
+    let lock = root.join(".git/index.lock");
+    fs::write(&lock, b"busy").unwrap();
+    for reason in ["Git index is locked", "make the staged fix ambiguous"] {
+        let result = run(root, &["fix", "--staged"]);
+        assert_eq!(result.status.code(), Some(2));
+        assert!(
+            String::from_utf8_lossy(&result.stderr).contains(reason),
+            "{result:?}"
+        );
+        assert_eq!(fs::read_to_string(&source).unwrap(), conflict);
+        assert_eq!(fs::read(&other).unwrap(), second);
+        assert_eq!(git(root, &["show", ":Math.hs"]), staged.as_bytes());
+        assert_eq!(git(root, &["show", ":Main.hs"]), second);
+        if lock.exists() {
+            assert_eq!(fs::read(&lock).unwrap(), b"busy");
+            fs::remove_file(&lock).unwrap();
+        }
+    }
+
+    fs::write(&source, &partial).unwrap();
+    let result = run(root, &["fix", "--staged"]);
+    assert_eq!(result.status.code(), Some(1), "{result:?}");
+    assert_eq!(
+        fs::read_to_string(&source).unwrap(),
+        partial.replace("-- remove", "")
+    );
+    assert_eq!(
+        git(root, &["show", ":Math.hs"]),
+        staged.replace("-- remove", "").as_bytes()
+    );
+    assert_eq!(
+        fs::read(&other).unwrap(),
+        b"module Main where\nmain = pure () \n"
+    );
+    assert_eq!(git(root, &["show", ":Main.hs"]), fs::read(other).unwrap());
+}
+
 /// `--staged` reads its paths from the index rather than from a walk, but `[files]` says which of the project's files OComment is allowed to touch either way.
 /// A path the configuration excludes is not the commit hook's business: it is not reported, and `fix --staged` leaves its blob alone.
 #[test]
