@@ -5202,6 +5202,8 @@ let scan_proof source language options accumulator =
              else Block in
            add_comment accumulator source language options kind index last;
            loop last)
+    else if Bytes.get source index = '\'' then
+      loop (Option.value (Lexeme.character source index) ~default:(index + 1))
     else if starts source index "«" then loop (Lexeme.lean_identifier source index)
     else if Bytes.get source index = 'r' then
       loop (Option.value (Lexeme.lean_raw source index) ~default:(index + 1))

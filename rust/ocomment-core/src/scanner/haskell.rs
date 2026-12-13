@@ -709,7 +709,7 @@ fn string_end(bytes: &[u8], start: usize, multiline: bool) -> Option<usize> {
     None
 }
 
-fn character_end(bytes: &[u8], start: usize) -> Option<usize> {
+pub(super) fn character_end(bytes: &[u8], start: usize) -> Option<usize> {
     let mut pos = start + 1;
     if *bytes.get(pos)? == b'\\' {
         pos += 1;

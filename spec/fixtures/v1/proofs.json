@@ -326,6 +326,28 @@
         "diagnostics": [],
         "output_utf8": "/-- info: 2 -/\n                \n                        \n#guard_msgs(info) in\n#eval 1 + 1\n"
       }
+    },
+    {
+      "id": "lean-quoted-character",
+      "language": "lean",
+      "operation": "scan",
+      "note": "A quote in a character literal cannot start a string after a primed name.",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "def value' := '\"' -- trim\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 18,
+            "end": 25,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
     }
   ]
 }

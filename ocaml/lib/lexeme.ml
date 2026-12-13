@@ -50,6 +50,25 @@ let through ?(error=Literal) source first pos token =
   | None -> fail error first
   | Some final -> final + String.length token
 
+let alnum = function
+  | '0'..'9' | 'A'..'Z' | 'a'..'z' -> true
+  | _ -> false
+
+let character source first =
+  let n = Bytes.length source in
+  let start = first + 1 in
+  if start >= n then None
+  else
+    let stop = match Bytes.get source start with
+      | '\\' when start + 1 < n ->
+        let c = Bytes.get source (start + 1) in
+        if alnum c then advance source alnum (start + 1)
+        else start + (if c = '^' then 3 else 2)
+      | _ ->
+        let u = Bytes.get_utf_8_uchar source start in
+        start + (if Uchar.utf_decode_is_valid u then Uchar.utf_decode_length u else 1) in
+    if starts source stop "'" then Some (stop + 1) else None
+
 let lean_identifier source i = through source i (i + String.length "«") "»"
 
 let lean_raw source first =

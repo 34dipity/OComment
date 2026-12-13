@@ -26,6 +26,8 @@ impl Scanner<'_> {
                 i = end?;
             } else if starts(bytes, i, "«".as_bytes()) {
                 i = lean_identifier(bytes, i)?;
+            } else if bytes[i] == b'\'' {
+                i = super::haskell::character_end(bytes, i).unwrap_or(i + 1);
             } else if bytes[i] == b'"' {
                 i = self.quoted_or_error(i, true, "quoted literal");
             } else if starts(bytes, i, b"/-") {
