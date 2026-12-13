@@ -1148,6 +1148,64 @@ z: 1
     }
 
     #[test]
+    fn moving_the_third_line_into_the_preamble_delays_convergence() {
+        let input = b"first\nsecond\nthird\nfourth\nfifth\n";
+        let mut document =
+            IncrementalDocument::new(input.to_vec(), Language::Rust, ScanOptions::default(), 1);
+        document
+            .apply_changes(
+                &[DocumentChange {
+                    span: ByteSpan::new(0, b"first\n".len()),
+                    replacement: Vec::new(),
+                }],
+                2,
+            )
+            .unwrap();
+        let after_preamble = b"second\nthird\n".len();
+        assert_eq!(
+            document.last_rescan_span(),
+            ByteSpan::new(0, after_preamble)
+        );
+        assert_eq!(document.safe_checkpoints(), document.checkpoints());
+    }
+
+    #[test]
+    fn a_repaired_diagnostic_does_not_survive_an_edit_or_a_retry() {
+        let broken = b"line\nline\n/* unclosed\n";
+        let mut document =
+            IncrementalDocument::new(broken.to_vec(), Language::Rust, ScanOptions::default(), 4);
+        assert!(!document.report().valid);
+        let change = DocumentChange {
+            span: ByteSpan::new(broken.len(), broken.len()),
+            replacement: b"*/\n".to_vec(),
+        };
+        let previous = document.report().clone();
+        let points = document.safe_checkpoints().to_vec();
+        for revision in [3, 4] {
+            assert_eq!(
+                document.apply_changes(std::slice::from_ref(&change), revision),
+                Err(IncrementalError::StaleVersion {
+                    current: 4,
+                    received: revision
+                })
+            );
+            assert_eq!(document.report(), &previous);
+            assert_eq!(document.safe_checkpoints(), points);
+            assert_eq!(document.source(), broken);
+        }
+        document.apply_changes(&[change], 5).unwrap();
+        assert!(document.report().diagnostics.is_empty());
+        assert_eq!(
+            document.last_rescan_span(),
+            ByteSpan::new(0, document.source().len())
+        );
+        assert_eq!(
+            document.report(),
+            &crate::scan(document.source(), Language::Rust, ScanOptions::default())
+        );
+    }
+
+    #[test]
     fn incremental_matches_full_scan() {
         let mut document = IncrementalDocument::new(
             b"let x = 1; // old\n".to_vec(),
