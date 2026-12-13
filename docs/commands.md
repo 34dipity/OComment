@@ -192,6 +192,7 @@ Policy:
           - dockerfile:    Dockerfiles and Containerfiles with parser directives
           - makefile:      Makefiles with continued lines and recipe bodies
           - cmake:         CMake lists, scripts, and bracket arguments
+          - meson:         Meson builds and option declarations
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -513,6 +514,7 @@ Policy:
           - dockerfile:    Dockerfiles and Containerfiles with parser directives
           - makefile:      Makefiles with continued lines and recipe bodies
           - cmake:         CMake lists, scripts, and bracket arguments
+          - meson:         Meson builds and option declarations
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -821,6 +823,7 @@ Policy:
           - dockerfile:    Dockerfiles and Containerfiles with parser directives
           - makefile:      Makefiles with continued lines and recipe bodies
           - cmake:         CMake lists, scripts, and bracket arguments
+          - meson:         Meson builds and option declarations
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -1116,6 +1119,7 @@ Policy:
           - dockerfile:    Dockerfiles and Containerfiles with parser directives
           - makefile:      Makefiles with continued lines and recipe bodies
           - cmake:         CMake lists, scripts, and bracket arguments
+          - meson:         Meson builds and option declarations
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -1411,6 +1415,7 @@ Policy:
           - dockerfile:    Dockerfiles and Containerfiles with parser directives
           - makefile:      Makefiles with continued lines and recipe bodies
           - cmake:         CMake lists, scripts, and bracket arguments
+          - meson:         Meson builds and option declarations
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -1693,6 +1698,7 @@ Policy:
           - dockerfile:    Dockerfiles and Containerfiles with parser directives
           - makefile:      Makefiles with continued lines and recipe bodies
           - cmake:         CMake lists, scripts, and bracket arguments
+          - meson:         Meson builds and option declarations
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -1975,6 +1981,7 @@ Policy:
           - dockerfile:    Dockerfiles and Containerfiles with parser directives
           - makefile:      Makefiles with continued lines and recipe bodies
           - cmake:         CMake lists, scripts, and bracket arguments
+          - meson:         Meson builds and option declarations
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -2280,6 +2287,7 @@ Policy:
           - dockerfile:    Dockerfiles and Containerfiles with parser directives
           - makefile:      Makefiles with continued lines and recipe bodies
           - cmake:         CMake lists, scripts, and bracket arguments
+          - meson:         Meson builds and option declarations
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -2569,6 +2577,7 @@ Policy:
           - dockerfile:    Dockerfiles and Containerfiles with parser directives
           - makefile:      Makefiles with continued lines and recipe bodies
           - cmake:         CMake lists, scripts, and bracket arguments
+          - meson:         Meson builds and option declarations
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -2851,6 +2860,7 @@ Policy:
           - dockerfile:    Dockerfiles and Containerfiles with parser directives
           - makefile:      Makefiles with continued lines and recipe bodies
           - cmake:         CMake lists, scripts, and bracket arguments
+          - meson:         Meson builds and option declarations
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -3133,6 +3143,7 @@ Policy:
           - dockerfile:    Dockerfiles and Containerfiles with parser directives
           - makefile:      Makefiles with continued lines and recipe bodies
           - cmake:         CMake lists, scripts, and bracket arguments
+          - meson:         Meson builds and option declarations
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -3424,6 +3435,7 @@ Policy:
           - dockerfile:    Dockerfiles and Containerfiles with parser directives
           - makefile:      Makefiles with continued lines and recipe bodies
           - cmake:         CMake lists, scripts, and bracket arguments
+          - meson:         Meson builds and option declarations
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -3719,6 +3731,7 @@ Policy:
           - dockerfile:    Dockerfiles and Containerfiles with parser directives
           - makefile:      Makefiles with continued lines and recipe bodies
           - cmake:         CMake lists, scripts, and bracket arguments
+          - meson:         Meson builds and option declarations
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -4005,6 +4018,7 @@ Policy:
           - dockerfile:    Dockerfiles and Containerfiles with parser directives
           - makefile:      Makefiles with continued lines and recipe bodies
           - cmake:         CMake lists, scripts, and bracket arguments
+          - meson:         Meson builds and option declarations
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -4287,6 +4301,7 @@ Policy:
           - dockerfile:    Dockerfiles and Containerfiles with parser directives
           - makefile:      Makefiles with continued lines and recipe bodies
           - cmake:         CMake lists, scripts, and bracket arguments
+          - meson:         Meson builds and option declarations
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -4573,6 +4588,7 @@ Policy:
           - dockerfile:    Dockerfiles and Containerfiles with parser directives
           - makefile:      Makefiles with continued lines and recipe bodies
           - cmake:         CMake lists, scripts, and bracket arguments
+          - meson:         Meson builds and option declarations
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -4859,6 +4875,7 @@ Policy:
           - dockerfile:    Dockerfiles and Containerfiles with parser directives
           - makefile:      Makefiles with continued lines and recipe bodies
           - cmake:         CMake lists, scripts, and bracket arguments
+          - meson:         Meson builds and option declarations
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -5145,6 +5162,7 @@ Policy:
           - dockerfile:    Dockerfiles and Containerfiles with parser directives
           - makefile:      Makefiles with continued lines and recipe bodies
           - cmake:         CMake lists, scripts, and bracket arguments
+          - meson:         Meson builds and option declarations
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -5433,6 +5451,7 @@ Policy:
           - dockerfile:    Dockerfiles and Containerfiles with parser directives
           - makefile:      Makefiles with continued lines and recipe bodies
           - cmake:         CMake lists, scripts, and bracket arguments
+          - meson:         Meson builds and option declarations
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -5728,6 +5747,7 @@ Policy:
           - dockerfile:    Dockerfiles and Containerfiles with parser directives
           - makefile:      Makefiles with continued lines and recipe bodies
           - cmake:         CMake lists, scripts, and bracket arguments
+          - meson:         Meson builds and option declarations
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -6023,6 +6043,7 @@ Policy:
           - dockerfile:    Dockerfiles and Containerfiles with parser directives
           - makefile:      Makefiles with continued lines and recipe bodies
           - cmake:         CMake lists, scripts, and bracket arguments
+          - meson:         Meson builds and option declarations
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -6321,6 +6342,7 @@ Policy:
           - dockerfile:    Dockerfiles and Containerfiles with parser directives
           - makefile:      Makefiles with continued lines and recipe bodies
           - cmake:         CMake lists, scripts, and bracket arguments
+          - meson:         Meson builds and option declarations
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -6610,6 +6632,7 @@ Policy:
           - dockerfile:    Dockerfiles and Containerfiles with parser directives
           - makefile:      Makefiles with continued lines and recipe bodies
           - cmake:         CMake lists, scripts, and bracket arguments
+          - meson:         Meson builds and option declarations
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -6892,6 +6915,7 @@ Policy:
           - dockerfile:    Dockerfiles and Containerfiles with parser directives
           - makefile:      Makefiles with continued lines and recipe bodies
           - cmake:         CMake lists, scripts, and bracket arguments
+          - meson:         Meson builds and option declarations
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -7174,6 +7198,7 @@ Policy:
           - dockerfile:    Dockerfiles and Containerfiles with parser directives
           - makefile:      Makefiles with continued lines and recipe bodies
           - cmake:         CMake lists, scripts, and bracket arguments
+          - meson:         Meson builds and option declarations
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -7456,6 +7481,7 @@ Policy:
           - dockerfile:    Dockerfiles and Containerfiles with parser directives
           - makefile:      Makefiles with continued lines and recipe bodies
           - cmake:         CMake lists, scripts, and bracket arguments
+          - meson:         Meson builds and option declarations
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan

@@ -1052,6 +1052,95 @@
         ],
         "diagnostics": []
       }
+    },
+    {
+      "id": "meson-literal-and-comment",
+      "language": "meson",
+      "operation": "transform",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "s = '''\n# data\n''' # trim\n",
+      "note": "Triple-quoted Meson text may contain whole hash lines.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 19,
+            "end": 25,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "s = '''\n# data\n''' \n"
+      }
+    },
+    {
+      "id": "meson-raw-triples",
+      "language": "meson",
+      "operation": "scan",
+      "note": "Backslashes in multiline strings do not escape a quote.",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "msg = '''a # b\\''' # trim\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 19,
+            "end": 25,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "meson-escape",
+      "language": "meson",
+      "operation": "scan",
+      "note": "An escaped quote keeps the hash inside its string.",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "msg = 'a\\' # b' # trim\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 16,
+            "end": 22,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "meson-incomplete",
+      "language": "meson",
+      "operation": "transform",
+      "options": {
+        "layout": "compact"
+      },
+      "source_utf8": "msg = '''\n# data\n",
+      "note": "An unclosed region prevents speculative edits.",
+      "expect": {
+        "valid": false,
+        "comments": [],
+        "diagnostics": [
+          {
+            "code": "unterminated-string",
+            "start": 6,
+            "end": 17
+          }
+        ],
+        "output_utf8": "msg = '''\n# data\n"
+      }
     }
   ]
 }

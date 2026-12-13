@@ -503,6 +503,7 @@
         "dockerfile",
         "makefile",
         "cmake",
+        "meson",
         "unknown"
       ]
     },

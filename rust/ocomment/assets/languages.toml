@@ -597,3 +597,10 @@ editor_ids = ["cmake"]
 extensions = ["cmake"]
 dialects = ["standard"]
 reserved_names = ["CMakeLists.txt"]
+
+[[languages]]
+name = "meson"
+editor_ids = ["meson"]
+extensions = ["meson"]
+dialects = ["standard"]
+reserved_names = ["meson.build", "meson.options", "meson_options.txt"]

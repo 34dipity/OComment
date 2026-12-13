@@ -204,6 +204,8 @@ pub enum Language {
     Makefile,
     /// CMake lists, scripts, and bracket arguments.
     Cmake,
+    /// Meson builds and option declarations.
+    Meson,
     /// No built-in scanner, and the default.
     ///
     /// Scanning it yields no comments and one `unknown-language` error diagnostic.
@@ -350,12 +352,13 @@ impl Language {
             | Self::Dockerfile
             | Self::Makefile
             | Self::Cmake
+            | Self::Meson
             | Self::Unknown => &[Dialect::Standard],
         }
     }
 
     /// Every CLI-visible language; `Unknown` is deliberately excluded.
-    pub const ALL: [Self; 77] = [
+    pub const ALL: [Self; 78] = [
         Self::Rust,
         Self::Ocaml,
         Self::C,
@@ -433,6 +436,7 @@ impl Language {
         Self::Dockerfile,
         Self::Makefile,
         Self::Cmake,
+        Self::Meson,
     ];
 
     /// The canonical name, identical to the serde representation.
@@ -515,6 +519,7 @@ impl Language {
             Self::Dockerfile => "dockerfile",
             Self::Makefile => "makefile",
             Self::Cmake => "cmake",
+            Self::Meson => "meson",
             Self::Unknown => "unknown",
         }
     }
@@ -560,6 +565,7 @@ impl Language {
             | Self::Ninja
             | Self::Ini
             | Self::Cmake
+            | Self::Meson
             | Self::Unknown => &[],
             Self::Lean => &["lean4"],
             Self::Rocq => &["coq"],

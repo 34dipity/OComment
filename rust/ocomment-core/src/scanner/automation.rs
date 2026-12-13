@@ -6,7 +6,16 @@ use super::{
 
 impl Scanner<'_> {
     pub(super) fn scan_automation(&mut self) {
-        if self.language != Language::Cmake {
+        if matches!(
+            self.language,
+            Language::Batch
+                | Language::Cabal
+                | Language::Ini
+                | Language::Ninja
+                | Language::Properties
+                | Language::Dockerfile
+                | Language::Makefile
+        ) {
             return self.scan_manifest();
         }
         if let Err(error) = self.script_tokens() {
@@ -47,12 +56,14 @@ impl Scanner<'_> {
 
 fn starts_line(bytes: &[u8], i: usize, lang: Language) -> bool {
     use Language::*;
-    bytes[i] == b'#' && matches!(lang, Cmake)
+    bytes[i] == b'#' && matches!(lang, Cmake | Meson)
 }
 
 fn string_end(lang: Language, bytes: &[u8], i: usize) -> Option<End> {
     use Language::*;
     match (lang, bytes[i]) {
+        (Meson, b'\'') if starts(bytes, i, b"'''") => Some(raw(bytes, i, i + 3, b"'''")),
+        (Meson, b'\'') => Some(escaped_quote(bytes, i)),
         (Cmake, b'\\') => Some(Ok(i + 2)),
         (Cmake, b'[') => bracket(bytes, i),
         (Cmake, b'"') => Some(escaped_quote(bytes, i)),

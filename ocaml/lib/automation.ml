@@ -11,6 +11,8 @@ let bracket source at =
 
 let literal source lang i =
   match lang, Bytes.get source i with
+  | Meson, '\'' when starts source i "'''" -> through source i (i + 3) "'''"
+  | Meson, '\'' -> escaped_quote source i
   | Cmake, '\\' -> i + 2
   | Cmake, '[' -> Option.value (bracket source i) ~default:(i + 1)
   | Cmake, '"' -> escaped_quote source i
@@ -23,6 +25,7 @@ let script source lang emit =
     emit Line i last;
     last in
   let step i = match lang, at i with
+    | Meson, '#' -> line i
     | Cmake, '#' ->
       (match (try bracket source (i + 1) with Unclosed _ -> fail Comment i) with
        | Some finish -> emit Block i finish; finish

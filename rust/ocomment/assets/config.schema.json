@@ -280,7 +280,8 @@
         "batch",
         "dockerfile",
         "makefile",
-        "cmake"
+        "cmake",
+        "meson"
       ]
     },
     "kind": {
