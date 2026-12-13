@@ -421,6 +421,7 @@ pub fn detect_language(path: Option<&Path>, source: &[u8]) -> Option<Detection> 
             "p" | "ax" | "tptp" => Some((Language::Tptp, Dialect::Standard)),
             "smv" => Some((Language::Nusmv, Dialect::Standard)),
             "pml" | "prom" => Some((Language::Promela, Dialect::Standard)),
+            "adb" | "ads" | "ada" | "gpr" => Some((Language::Ada, Dialect::Standard)),
             "scss" => Some((Language::Css, Dialect::Scss)),
             "sass" => Some((Language::Css, Dialect::Sass)),
             _ => None,

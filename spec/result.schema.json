@@ -480,6 +480,7 @@
         "tptp",
         "nusmv",
         "promela",
+        "ada",
         "unknown"
       ]
     },

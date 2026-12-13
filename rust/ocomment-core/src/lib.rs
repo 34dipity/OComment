@@ -157,6 +157,7 @@ macro_rules! proof_languages {
             | $crate::Language::Tptp
             | $crate::Language::Nusmv
             | $crate::Language::Promela
+            | $crate::Language::Ada
     };
 }
 

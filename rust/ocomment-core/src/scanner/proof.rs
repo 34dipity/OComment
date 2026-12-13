@@ -160,7 +160,7 @@ fn lean_guard_follows(mut after: &[u8]) -> bool {
 fn line_body(lang: Language, raw: &[u8]) -> Option<&[u8]> {
     use Language::*;
     match (lang, raw.first()?) {
-        (Lean | Agda | Idris | Alloy | Nusmv, b'-') => raw.strip_prefix(b"--"),
+        (Lean | Agda | Idris | Alloy | Nusmv | Ada, b'-') => raw.strip_prefix(b"--"),
         (Tla, b'\\') => raw.strip_prefix(b"\\*"),
         (Pvs | Tptp, b'%') | (Smtlib | Acl2, b';') => Some(&raw[1..]),
         (Mizar, b':') => raw.strip_prefix(b"::"),
@@ -197,6 +197,9 @@ fn line_instruction(lang: Language, tail: &[u8]) -> Option<&'static str> {
     }
     if lang == Language::Tptp && tail.starts_with(b"$") {
         return Some("TPTP command");
+    }
+    if lang == Language::Ada && tail.starts_with(b"#") {
+        return Some("SPARK");
     }
     if lang == Language::Pvs && tail.starts_with(b"|-") {
         return Some("PVS proof");
@@ -299,7 +302,7 @@ fn opaque(bytes: &[u8], i: usize, lang: Language) -> Option<End> {
             Agda | Sml | Fstar | Whyml | Dafny | Boogie | Tla | Alloy | Pvs | Nusmv | Promela,
             b'"',
         ) => Some(escaped_quote(bytes, i)),
-        (Lean | Agda | Idris | Fstar | Dafny | Promela, b'\'') => {
+        (Lean | Agda | Idris | Fstar | Dafny | Promela | Ada, b'\'') => {
             super::haskell::character_end(bytes, i).map(Ok)
         }
         (Sml, _) => [("``", "``"), ("`", "`"), ("‘", "’"), ("“", "”")]
@@ -310,7 +313,7 @@ fn opaque(bytes: &[u8], i: usize, lang: Language) -> Option<End> {
         (Acl2, b'\\') => Some(Ok((i + 2).min(bytes.len()))),
         (Acl2, b'|' | b'"') => Some(escaped_quote(bytes, i)),
         (Smtlib, b'|') => Some(super::regions::raw(bytes, i, i + 1, b"|")),
-        (Rocq | Smtlib, b'"') => Some(repeated_quote(bytes, i)),
+        (Rocq | Smtlib | Ada, b'"') => Some(repeated_quote(bytes, i)),
         _ => None,
     }
 }

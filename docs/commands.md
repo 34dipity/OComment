@@ -169,6 +169,7 @@ Policy:
           - tptp:       TPTP problems and axioms
           - nusmv:      NuSMV and nuXmv models
           - promela:    Promela models for SPIN
+          - ada:        Ada programs, SPARK contracts, and GPR projects
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -464,6 +465,7 @@ Policy:
           - tptp:       TPTP problems and axioms
           - nusmv:      NuSMV and nuXmv models
           - promela:    Promela models for SPIN
+          - ada:        Ada programs, SPARK contracts, and GPR projects
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -746,6 +748,7 @@ Policy:
           - tptp:       TPTP problems and axioms
           - nusmv:      NuSMV and nuXmv models
           - promela:    Promela models for SPIN
+          - ada:        Ada programs, SPARK contracts, and GPR projects
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -1015,6 +1018,7 @@ Policy:
           - tptp:       TPTP problems and axioms
           - nusmv:      NuSMV and nuXmv models
           - promela:    Promela models for SPIN
+          - ada:        Ada programs, SPARK contracts, and GPR projects
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -1284,6 +1288,7 @@ Policy:
           - tptp:       TPTP problems and axioms
           - nusmv:      NuSMV and nuXmv models
           - promela:    Promela models for SPIN
+          - ada:        Ada programs, SPARK contracts, and GPR projects
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -1540,6 +1545,7 @@ Policy:
           - tptp:       TPTP problems and axioms
           - nusmv:      NuSMV and nuXmv models
           - promela:    Promela models for SPIN
+          - ada:        Ada programs, SPARK contracts, and GPR projects
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -1796,6 +1802,7 @@ Policy:
           - tptp:       TPTP problems and axioms
           - nusmv:      NuSMV and nuXmv models
           - promela:    Promela models for SPIN
+          - ada:        Ada programs, SPARK contracts, and GPR projects
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -2075,6 +2082,7 @@ Policy:
           - tptp:       TPTP problems and axioms
           - nusmv:      NuSMV and nuXmv models
           - promela:    Promela models for SPIN
+          - ada:        Ada programs, SPARK contracts, and GPR projects
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -2338,6 +2346,7 @@ Policy:
           - tptp:       TPTP problems and axioms
           - nusmv:      NuSMV and nuXmv models
           - promela:    Promela models for SPIN
+          - ada:        Ada programs, SPARK contracts, and GPR projects
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -2594,6 +2603,7 @@ Policy:
           - tptp:       TPTP problems and axioms
           - nusmv:      NuSMV and nuXmv models
           - promela:    Promela models for SPIN
+          - ada:        Ada programs, SPARK contracts, and GPR projects
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -2850,6 +2860,7 @@ Policy:
           - tptp:       TPTP problems and axioms
           - nusmv:      NuSMV and nuXmv models
           - promela:    Promela models for SPIN
+          - ada:        Ada programs, SPARK contracts, and GPR projects
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -3115,6 +3126,7 @@ Policy:
           - tptp:       TPTP problems and axioms
           - nusmv:      NuSMV and nuXmv models
           - promela:    Promela models for SPIN
+          - ada:        Ada programs, SPARK contracts, and GPR projects
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -3384,6 +3396,7 @@ Policy:
           - tptp:       TPTP problems and axioms
           - nusmv:      NuSMV and nuXmv models
           - promela:    Promela models for SPIN
+          - ada:        Ada programs, SPARK contracts, and GPR projects
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -3644,6 +3657,7 @@ Policy:
           - tptp:       TPTP problems and axioms
           - nusmv:      NuSMV and nuXmv models
           - promela:    Promela models for SPIN
+          - ada:        Ada programs, SPARK contracts, and GPR projects
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -3900,6 +3914,7 @@ Policy:
           - tptp:       TPTP problems and axioms
           - nusmv:      NuSMV and nuXmv models
           - promela:    Promela models for SPIN
+          - ada:        Ada programs, SPARK contracts, and GPR projects
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -4160,6 +4175,7 @@ Policy:
           - tptp:       TPTP problems and axioms
           - nusmv:      NuSMV and nuXmv models
           - promela:    Promela models for SPIN
+          - ada:        Ada programs, SPARK contracts, and GPR projects
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -4420,6 +4436,7 @@ Policy:
           - tptp:       TPTP problems and axioms
           - nusmv:      NuSMV and nuXmv models
           - promela:    Promela models for SPIN
+          - ada:        Ada programs, SPARK contracts, and GPR projects
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -4680,6 +4697,7 @@ Policy:
           - tptp:       TPTP problems and axioms
           - nusmv:      NuSMV and nuXmv models
           - promela:    Promela models for SPIN
+          - ada:        Ada programs, SPARK contracts, and GPR projects
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -4942,6 +4960,7 @@ Policy:
           - tptp:       TPTP problems and axioms
           - nusmv:      NuSMV and nuXmv models
           - promela:    Promela models for SPIN
+          - ada:        Ada programs, SPARK contracts, and GPR projects
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -5211,6 +5230,7 @@ Policy:
           - tptp:       TPTP problems and axioms
           - nusmv:      NuSMV and nuXmv models
           - promela:    Promela models for SPIN
+          - ada:        Ada programs, SPARK contracts, and GPR projects
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -5480,6 +5500,7 @@ Policy:
           - tptp:       TPTP problems and axioms
           - nusmv:      NuSMV and nuXmv models
           - promela:    Promela models for SPIN
+          - ada:        Ada programs, SPARK contracts, and GPR projects
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -5752,6 +5773,7 @@ Policy:
           - tptp:       TPTP problems and axioms
           - nusmv:      NuSMV and nuXmv models
           - promela:    Promela models for SPIN
+          - ada:        Ada programs, SPARK contracts, and GPR projects
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -6015,6 +6037,7 @@ Policy:
           - tptp:       TPTP problems and axioms
           - nusmv:      NuSMV and nuXmv models
           - promela:    Promela models for SPIN
+          - ada:        Ada programs, SPARK contracts, and GPR projects
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -6271,6 +6294,7 @@ Policy:
           - tptp:       TPTP problems and axioms
           - nusmv:      NuSMV and nuXmv models
           - promela:    Promela models for SPIN
+          - ada:        Ada programs, SPARK contracts, and GPR projects
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -6527,6 +6551,7 @@ Policy:
           - tptp:       TPTP problems and axioms
           - nusmv:      NuSMV and nuXmv models
           - promela:    Promela models for SPIN
+          - ada:        Ada programs, SPARK contracts, and GPR projects
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -6783,6 +6808,7 @@ Policy:
           - tptp:       TPTP problems and axioms
           - nusmv:      NuSMV and nuXmv models
           - promela:    Promela models for SPIN
+          - ada:        Ada programs, SPARK contracts, and GPR projects
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan

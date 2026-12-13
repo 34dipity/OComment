@@ -7,6 +7,7 @@ let line_kind lang raw =
   let text = String.sub raw width (String.length raw - width) in
   if (lang = Idris && begins "|||") || (List.mem lang [Fstar; Dafny; Quint] && begins "///") then DocLine
   else if lang = Tptp && begins "%$" then LoadBearing
+  else if lang = Ada && begins "--#" then LoadBearing
   else if lang = Pvs && begins "%|-" then LoadBearing
   else if lang = Smtlib && List.exists (fun prefix -> String.starts_with ~prefix (String.trim text))
       ["COMMAND-LINE:"; "DISABLE-TESTER:"; "ERROR-SCRUBBER:"; "EXIT:";
@@ -134,7 +135,7 @@ let scan source lang emit =
     last
   end else first in
   let begins_line i = match lang, at i with
-    | (Lean | Agda | Idris | Alloy | Nusmv), '-' -> has i "--"
+    | (Lean | Agda | Idris | Alloy | Nusmv | Ada), '-' -> has i "--"
     | (Pvs | Tptp), '%' | (Smtlib | Acl2), ';' -> true
     | Mizar, ':' -> has i "::"
     | Twelf, '%' -> i + 1 = size || ascii_whitespace (at (i + 1))
@@ -174,12 +175,13 @@ let scan source lang emit =
     | Isabelle, ('"' | '`')
     | (Agda | Sml | Fstar | Whyml | Dafny | Boogie | Tla | Alloy | Pvs | Nusmv | Promela), '"' ->
       escaped_quote source i
-    | (Lean | Agda | Idris | Fstar | Dafny | Promela), '\'' -> Option.value (character source i) ~default:(i + 1)
+    | (Lean | Agda | Idris | Fstar | Dafny | Promela | Ada), '\'' ->
+      Option.value (character source i) ~default:(i + 1)
     | Acl2, '#' when has i "#\\" -> min size (i + 3)
     | Acl2, '\\' -> min size (i + 2)
     | Acl2, ('|' | '"') -> escaped_quote source i
     | Smtlib, '|' -> through source i (i + 1) "|"
-    | (Rocq | Smtlib), '"' -> repeated_quote source i
+    | (Rocq | Smtlib | Ada), '"' -> repeated_quote source i
     | _ when begins_line i ->
       let last = line_end source i in
       emit (line_kind lang (slice source i last)) i last;

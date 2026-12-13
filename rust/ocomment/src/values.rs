@@ -178,6 +178,7 @@ value_enum_wrapper!(LanguageArg, Language, |value| match value {
     Language::Tptp => "TPTP problems and axioms",
     Language::Nusmv => "NuSMV and nuXmv models",
     Language::Promela => "Promela models for SPIN",
+    Language::Ada => "Ada programs, SPARK contracts, and GPR projects",
     Language::Unknown => "An undetected language",
 });
 

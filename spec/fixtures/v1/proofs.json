@@ -4022,6 +4022,81 @@
         ],
         "diagnostics": []
       }
+    },
+    {
+      "id": "ada-literal-and-comment",
+      "language": "ada",
+      "operation": "transform",
+      "options": {
+        "layout": "lines",
+        "policy": "all"
+      },
+      "source_utf8": "--# global in A;\nS := \"say \"\"--\"\"\"; -- trim\n",
+      "note": "SPARK annotations survive an aggressive policy.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 16,
+            "kind": "load-bearing",
+            "action": "keep"
+          },
+          {
+            "start": 36,
+            "end": 43,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "--# global in A;\nS := \"say \"\"--\"\"\"; \n"
+      }
+    },
+    {
+      "id": "ada-test-driver",
+      "language": "ada",
+      "operation": "scan",
+      "note": "The test driver consumes a command in the comment.",
+      "options": {
+        "policy": "all",
+        "layout": "lines"
+      },
+      "source_utf8": "-- RUN: check %s\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 16,
+            "kind": "load-bearing",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "ada-quote-character",
+      "language": "ada",
+      "operation": "scan",
+      "note": "A double quote may be a character literal.",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "c : Character := '\"'; -- discard\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 22,
+            "end": 32,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
     }
   ]
 }

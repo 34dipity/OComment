@@ -437,3 +437,9 @@ name = "promela"
 editor_ids = ["promela"]
 extensions = ["pml", "prom"]
 dialects = ["standard"]
+
+[[languages]]
+name = "ada"
+editor_ids = ["ada", "gpr"]
+extensions = ["adb", "ads", "ada", "gpr"]
+dialects = ["standard"]

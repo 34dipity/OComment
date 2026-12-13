@@ -257,7 +257,8 @@
         "twelf",
         "tptp",
         "nusmv",
-        "promela"
+        "promela",
+        "ada"
       ]
     },
     "kind": {

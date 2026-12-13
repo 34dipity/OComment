@@ -116,6 +116,7 @@ is the only way to give one up.
 
 | Marker | Language | Written as | Kind | Kept because |
 | --- | --- | --- | --- | --- |
+| `SPARK` | `ada` | `--# global in A;` | `load-bearing` | required by the language or its build |
 | `TPTP command` | `tptp` | `%$ set options` | `load-bearing` | required by the language or its build |
 | `Metamath command` | `metamath` | `$( $t htmldef "x" as "x"; $)` | `load-bearing` | required by the language or its build |
 | `PVS proof` | `pvs` | `%\|- example: PROOF (grind) QED` | `load-bearing` | required by the language or its build |

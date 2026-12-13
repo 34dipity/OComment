@@ -48,6 +48,14 @@ class Sample:
 
 
 SAMPLES: dict[str, Sample] = {
+    "SPARK": Sample(
+        "ada",
+        None,
+        f"{SLOT}\n-- control\n",
+        "--# global in A;",
+        "-- note about global",
+        KEPT_AS_LOAD_BEARING,
+    ),
     "TPTP command": Sample(
         "tptp",
         None,
