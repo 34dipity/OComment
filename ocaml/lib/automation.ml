@@ -52,6 +52,7 @@ let instruction lang raw =
   match lang with
   | Gn when List.mem (first_word (header raw)) ["NOSORT"; "KEEPDUPS"] -> Some Directive
   | Starlark when header raw = "keep" || first_word (header raw) = "keep:" -> Some LoadBearing
+  | Starlark when first_word (header raw) = "buildifier:" -> Some Directive
   | Starlark when String.starts_with ~prefix:"gazelle:" (header raw) -> Some LoadBearing
   | Cmake ->
     let body = header raw in

@@ -26,6 +26,7 @@ DEFAULT_BINARIES = (
 )
 
 PROTECTED_SAMPLES: dict[str, tuple[str, str | None, bytes]] = {
+    "buildifier:": ("starlark", None, b"# buildifier: disable=unused-variable\n"),
     "keep": ("starlark", None, b"# keep\n"),
     "gazelle:": ("starlark", None, b"# gazelle:prefix example.test/app\n"),
     "KEEPDUPS": ("gn", None, b"# KEEPDUPS\n"),

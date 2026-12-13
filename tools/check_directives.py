@@ -48,6 +48,14 @@ class Sample:
 
 
 SAMPLES: dict[str, Sample] = {
+    "buildifier:": Sample(
+        "starlark",
+        None,
+        f"{SLOT}\n# control\n",
+        "# buildifier: disable=unused-variable",
+        "# note about buildifier: disable",
+        KEPT_AS_DIRECTIVE,
+    ),
     "keep": Sample(
         "starlark",
         None,

@@ -1,6 +1,7 @@
 version = 1
 
 protected = [
+  "buildifier:",
   "KEEPDUPS",
   "NOSORT",
   "cmake-format:",
@@ -155,7 +156,7 @@ java = ["$non-nls", "checkstyle:"]
 lua = ["---@diagnostic", "luacheck:", "selene:", "stylua:", "luacov:"]
 perl = ["no critic", "use critic"]
 haskell = []
-starlark = []
+starlark = ["buildifier:"]
 gn = ["KEEPDUPS", "NOSORT"]
 meson = []
 cmake = ["cmake-format:"]
