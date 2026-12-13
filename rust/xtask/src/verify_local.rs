@@ -454,24 +454,31 @@ impl Sandbox {
     }
 }
 
+const GHC_MODULES: &[&str] = &[
+    "Layout.hs",
+    "Symbols.hs",
+    "Strings.hs",
+    "Quotation.hs",
+    "Brackets.hs",
+    "Bindings.hs",
+    "Bird.lhs",
+    "Latex.lhs",
+];
+
 fn ghc_results(text: &str) -> Result<()> {
-    for module in [
-        "Layout.hs",
-        "Symbols.hs",
-        "Strings.hs",
-        "Quotation.hs",
-        "Bindings.hs",
-        "Bird.lhs",
-        "Latex.lhs",
-    ] {
+    let mut remaining = std::collections::BTreeSet::new();
+    for module in GHC_MODULES {
         for layout in ["lines", "columns", "compact"] {
-            let expected = format!("Checked {module} ({layout})");
-            ensure!(
-                text.lines().filter(|line| *line == expected).count() == 1,
-                "missing or duplicate GHC result for {module} ({layout})"
-            );
+            remaining.insert(format!("Checked {module} ({layout})"));
         }
     }
+    for line in text.lines().filter(|line| line.starts_with("Checked ")) {
+        ensure!(
+            remaining.remove(line),
+            "unexpected or duplicate GHC result: {line}"
+        );
+    }
+    ensure!(remaining.is_empty(), "missing GHC results: {remaining:?}");
     Ok(())
 }
 
@@ -574,6 +581,29 @@ mod tests {
         }
         assert!(selection(&["unused".to_owned()]).is_err());
         assert!(selection(&["ghc".to_owned(), "other".to_owned()]).is_err());
+    }
+
+    #[test]
+    fn ghc_checks_each_sample_in_every_layout_once() {
+        let mut output = String::new();
+        assert!(GHC_MODULES.contains(&"Brackets.hs"));
+        for sample in GHC_MODULES {
+            for layout in ["lines", "columns", "compact"] {
+                output.push_str(&format!("Checked {sample} ({layout})\n"));
+            }
+        }
+        assert!(ghc_results(&output).is_ok());
+        for record in output.lines() {
+            assert!(
+                ghc_results(&output.replace(record, "")).is_err(),
+                "missing {record}"
+            );
+            assert!(
+                ghc_results(&format!("{output}{record}\n")).is_err(),
+                "duplicate {record}"
+            );
+        }
+        assert!(ghc_results(&format!("{output}Checked Extra.hs (lines)\n")).is_err());
     }
 
     #[test]
