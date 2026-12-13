@@ -160,7 +160,7 @@ fn lean_guard_follows(mut after: &[u8]) -> bool {
 fn line_body(lang: Language, raw: &[u8]) -> Option<&[u8]> {
     use Language::*;
     match (lang, raw.first()?) {
-        (Lean | Agda | Idris | Alloy, b'-') => raw.strip_prefix(b"--"),
+        (Lean | Agda | Idris | Alloy | Nusmv, b'-') => raw.strip_prefix(b"--"),
         (Tla, b'\\') => raw.strip_prefix(b"\\*"),
         (Pvs | Tptp, b'%') | (Smtlib | Acl2, b';') => Some(&raw[1..]),
         (Mizar, b':') => raw.strip_prefix(b"::"),
@@ -295,7 +295,7 @@ fn opaque(bytes: &[u8], i: usize, lang: Language) -> Option<End> {
             Some(cartouche(bytes, i))
         }
         (Isabelle, b'"' | b'`')
-        | (Agda | Sml | Fstar | Whyml | Dafny | Boogie | Tla | Alloy | Pvs, b'"') => {
+        | (Agda | Sml | Fstar | Whyml | Dafny | Boogie | Tla | Alloy | Pvs | Nusmv, b'"') => {
             Some(escaped_quote(bytes, i))
         }
         (Lean | Agda | Idris | Fstar | Dafny, b'\'') => {

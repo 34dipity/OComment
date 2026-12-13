@@ -425,3 +425,9 @@ name = "tptp"
 editor_ids = ["tptp"]
 extensions = ["p", "ax", "tptp"]
 dialects = ["standard"]
+
+[[languages]]
+name = "nusmv"
+editor_ids = ["nusmv", "smv"]
+extensions = ["smv"]
+dialects = ["standard"]

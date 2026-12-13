@@ -255,7 +255,8 @@
         "metamath",
         "mizar",
         "twelf",
-        "tptp"
+        "tptp",
+        "nusmv"
       ]
     },
     "kind": {

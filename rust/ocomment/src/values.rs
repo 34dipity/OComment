@@ -176,6 +176,7 @@ value_enum_wrapper!(LanguageArg, Language, |value| match value {
     Language::Mizar => "Mizar articles",
     Language::Twelf => "Twelf signatures and logic programs",
     Language::Tptp => "TPTP problems and axioms",
+    Language::Nusmv => "NuSMV and nuXmv models",
     Language::Unknown => "An undetected language",
 });
 

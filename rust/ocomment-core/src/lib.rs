@@ -155,6 +155,7 @@ macro_rules! proof_languages {
             | $crate::Language::Mizar
             | $crate::Language::Twelf
             | $crate::Language::Tptp
+            | $crate::Language::Nusmv
     };
 }
 

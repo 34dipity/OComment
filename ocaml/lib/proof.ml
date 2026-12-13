@@ -134,7 +134,7 @@ let scan source lang emit =
     last
   end else first in
   let begins_line i = match lang, at i with
-    | (Lean | Agda | Idris | Alloy), '-' -> has i "--"
+    | (Lean | Agda | Idris | Alloy | Nusmv), '-' -> has i "--"
     | (Pvs | Tptp), '%' | (Smtlib | Acl2), ';' -> true
     | Mizar, ':' -> has i "::"
     | Twelf, '%' -> i + 1 = size || ascii_whitespace (at (i + 1))
@@ -172,7 +172,7 @@ let scan source lang emit =
     | Isabelle, _ when has i "{*" -> through source i (i + 2) "*}"
     | Isabelle, _ when has i "‹" || has i "\\<open>" -> cartouche source i
     | Isabelle, ('"' | '`')
-    | (Agda | Sml | Fstar | Whyml | Dafny | Boogie | Tla | Alloy | Pvs), '"' ->
+    | (Agda | Sml | Fstar | Whyml | Dafny | Boogie | Tla | Alloy | Pvs | Nusmv), '"' ->
       escaped_quote source i
     | (Lean | Agda | Idris | Fstar | Dafny), '\'' -> Option.value (character source i) ~default:(i + 1)
     | Acl2, '#' when has i "#\\" -> min size (i + 3)

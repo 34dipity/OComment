@@ -154,6 +154,8 @@ pub enum Language {
     Twelf,
     /// TPTP problems and axioms.
     Tptp,
+    /// NuSMV and nuXmv models.
+    Nusmv,
     /// No built-in scanner, and the default.
     ///
     /// Scanning it yields no comments and one `unknown-language` error diagnostic.
@@ -257,12 +259,13 @@ impl Language {
             | Self::Mizar
             | Self::Twelf
             | Self::Tptp
+            | Self::Nusmv
             | Self::Unknown => &[Dialect::Standard],
         }
     }
 
     /// Every CLI-visible language; `Unknown` is deliberately excluded.
-    pub const ALL: [Self; 52] = [
+    pub const ALL: [Self; 53] = [
         Self::Rust,
         Self::Ocaml,
         Self::C,
@@ -315,6 +318,7 @@ impl Language {
         Self::Mizar,
         Self::Twelf,
         Self::Tptp,
+        Self::Nusmv,
     ];
 
     /// The canonical name, identical to the serde representation.
@@ -372,6 +376,7 @@ impl Language {
             Self::Mizar => "mizar",
             Self::Twelf => "twelf",
             Self::Tptp => "tptp",
+            Self::Nusmv => "nusmv",
             Self::Unknown => "unknown",
         }
     }
@@ -419,6 +424,7 @@ impl Language {
             Self::Smtlib => &["smt2", "smtlib2", "smt", "sygus", "z3"],
             Self::Acl2 => &["lisp", "commonlisp"],
             Self::Twelf => &["lf"],
+            Self::Nusmv => &["smv", "nuxmv"],
             Self::Cpp => &["c++", "cxx"],
             Self::Go => &["golang"],
             Self::JavaScript => &["js", "jsx", "ecmascript"],

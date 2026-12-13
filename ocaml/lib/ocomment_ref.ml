@@ -204,6 +204,7 @@ let language_of_string value =
   | "mizar" -> Ok Mizar
   | "twelf" | "lf" -> Ok Twelf
   | "tptp" -> Ok Tptp
+  | "nusmv" | "smv" | "nuxmv" -> Ok Nusmv
   | _ -> Error ("unsupported language `" ^ key ^ "`")
 
 let string_of_language = function
@@ -241,6 +242,7 @@ let string_of_language = function
   | Mizar -> "mizar"
   | Twelf -> "twelf"
   | Tptp -> "tptp"
+  | Nusmv -> "nusmv"
   | Unknown -> "unknown"
 
 let string_of_comment_kind = function
@@ -845,7 +847,7 @@ let intrinsic_kind language lexical =
   match language with
   | Haskell | Lean | Rocq | Agda | Idris | Isabelle | Sml | Fstar | Whyml | Dafny
   | Boogie | Viper | Tla | Quint | Alloy | Smtlib | Pvs | Acl2 | Metamath | Mizar
-  | Twelf | Tptp ->
+  | Twelf | Tptp | Nusmv ->
     lexical = LoadBearing || lexical = DocLine || lexical = DocBlock
   | _ -> false
 
@@ -5290,7 +5292,7 @@ let scan_markdown source language options accumulator =
         | Haskell -> scan_haskell child_source embedded options child
         | Lean | Rocq | Agda | Idris | Isabelle | Sml | Fstar | Whyml | Dafny | Boogie
         | Viper | Tla | Quint | Alloy | Smtlib | Pvs | Acl2 | Metamath | Mizar
-        | Twelf | Tptp -> scan_proof child_source embedded options child
+        | Twelf | Tptp | Nusmv -> scan_proof child_source embedded options child
         | Html | Markdown | Vue | Svelte | Unknown -> ());
        let place span =
          let span = mapped_span mapping span in
@@ -6851,7 +6853,8 @@ let reads_a_preamble = function
   | Css | Jsonc | Sql | Kotlin | Toml | Lua | Yaml | Php | Zig | R | Dart
   | Swift | CSharp | Scala | Vue | Svelte | Markdown | Perl | Haskell | Lean | Rocq
   | Agda | Idris | Isabelle | Sml | Fstar | Whyml | Dafny | Boogie | Viper | Tla
-  | Quint | Alloy | Smtlib | Pvs | Acl2 | Metamath | Mizar | Twelf | Tptp | Unknown -> false
+  | Quint | Alloy | Smtlib | Pvs | Acl2 | Metamath | Mizar | Twelf | Tptp | Nusmv
+  | Unknown -> false
 
 let safe_to_reflow source language (run : comment list) =
   match run with
@@ -7068,7 +7071,8 @@ and scan source language options =
   | Perl -> scan_perl source language options accumulator
   | Haskell -> scan_haskell source language options accumulator
   | Lean | Rocq | Agda | Idris | Isabelle | Sml | Fstar | Whyml | Dafny | Boogie | Viper
-  | Tla | Quint | Alloy | Smtlib | Pvs | Acl2 | Metamath | Mizar | Twelf | Tptp -> scan_proof source language options accumulator
+  | Tla | Quint | Alloy | Smtlib | Pvs | Acl2 | Metamath | Mizar | Twelf | Tptp
+  | Nusmv -> scan_proof source language options accumulator
   | R -> scan_r source language options accumulator
   | Html -> scan_html source language options accumulator
   | Unknown -> add_error accumulator "unknown-language" "a language is required" 0 0);

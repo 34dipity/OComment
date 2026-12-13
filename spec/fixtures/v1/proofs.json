@@ -3864,6 +3864,74 @@
         ],
         "diagnostics": []
       }
+    },
+    {
+      "id": "nusmv-literal-and-comment",
+      "language": "nusmv",
+      "operation": "transform",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "ASSIGN init(done) := FALSE; -- trim\n",
+      "note": "SMV line comments start with two dashes.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 28,
+            "end": 35,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "ASSIGN init(done) := FALSE; \n"
+      }
+    },
+    {
+      "id": "nusmv-test-driver",
+      "language": "nusmv",
+      "operation": "scan",
+      "note": "The test driver consumes a command in the comment.",
+      "options": {
+        "policy": "all",
+        "layout": "lines"
+      },
+      "source_utf8": "-- RUN: check %s\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 16,
+            "kind": "load-bearing",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "nusmv-quoted-name",
+      "language": "nusmv",
+      "operation": "scan",
+      "note": "A quoted identifier can contain dashes.",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "MODULE main\nVAR \"a--b\" : boolean; -- discard\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 34,
+            "end": 44,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
     }
   ]
 }

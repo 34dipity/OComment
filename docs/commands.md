@@ -167,6 +167,7 @@ Policy:
           - mizar:      Mizar articles
           - twelf:      Twelf signatures and logic programs
           - tptp:       TPTP problems and axioms
+          - nusmv:      NuSMV and nuXmv models
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -460,6 +461,7 @@ Policy:
           - mizar:      Mizar articles
           - twelf:      Twelf signatures and logic programs
           - tptp:       TPTP problems and axioms
+          - nusmv:      NuSMV and nuXmv models
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -740,6 +742,7 @@ Policy:
           - mizar:      Mizar articles
           - twelf:      Twelf signatures and logic programs
           - tptp:       TPTP problems and axioms
+          - nusmv:      NuSMV and nuXmv models
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -1007,6 +1010,7 @@ Policy:
           - mizar:      Mizar articles
           - twelf:      Twelf signatures and logic programs
           - tptp:       TPTP problems and axioms
+          - nusmv:      NuSMV and nuXmv models
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -1274,6 +1278,7 @@ Policy:
           - mizar:      Mizar articles
           - twelf:      Twelf signatures and logic programs
           - tptp:       TPTP problems and axioms
+          - nusmv:      NuSMV and nuXmv models
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -1528,6 +1533,7 @@ Policy:
           - mizar:      Mizar articles
           - twelf:      Twelf signatures and logic programs
           - tptp:       TPTP problems and axioms
+          - nusmv:      NuSMV and nuXmv models
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -1782,6 +1788,7 @@ Policy:
           - mizar:      Mizar articles
           - twelf:      Twelf signatures and logic programs
           - tptp:       TPTP problems and axioms
+          - nusmv:      NuSMV and nuXmv models
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -2059,6 +2066,7 @@ Policy:
           - mizar:      Mizar articles
           - twelf:      Twelf signatures and logic programs
           - tptp:       TPTP problems and axioms
+          - nusmv:      NuSMV and nuXmv models
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -2320,6 +2328,7 @@ Policy:
           - mizar:      Mizar articles
           - twelf:      Twelf signatures and logic programs
           - tptp:       TPTP problems and axioms
+          - nusmv:      NuSMV and nuXmv models
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -2574,6 +2583,7 @@ Policy:
           - mizar:      Mizar articles
           - twelf:      Twelf signatures and logic programs
           - tptp:       TPTP problems and axioms
+          - nusmv:      NuSMV and nuXmv models
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -2828,6 +2838,7 @@ Policy:
           - mizar:      Mizar articles
           - twelf:      Twelf signatures and logic programs
           - tptp:       TPTP problems and axioms
+          - nusmv:      NuSMV and nuXmv models
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -3091,6 +3102,7 @@ Policy:
           - mizar:      Mizar articles
           - twelf:      Twelf signatures and logic programs
           - tptp:       TPTP problems and axioms
+          - nusmv:      NuSMV and nuXmv models
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -3358,6 +3370,7 @@ Policy:
           - mizar:      Mizar articles
           - twelf:      Twelf signatures and logic programs
           - tptp:       TPTP problems and axioms
+          - nusmv:      NuSMV and nuXmv models
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -3616,6 +3629,7 @@ Policy:
           - mizar:      Mizar articles
           - twelf:      Twelf signatures and logic programs
           - tptp:       TPTP problems and axioms
+          - nusmv:      NuSMV and nuXmv models
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -3870,6 +3884,7 @@ Policy:
           - mizar:      Mizar articles
           - twelf:      Twelf signatures and logic programs
           - tptp:       TPTP problems and axioms
+          - nusmv:      NuSMV and nuXmv models
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -4128,6 +4143,7 @@ Policy:
           - mizar:      Mizar articles
           - twelf:      Twelf signatures and logic programs
           - tptp:       TPTP problems and axioms
+          - nusmv:      NuSMV and nuXmv models
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -4386,6 +4402,7 @@ Policy:
           - mizar:      Mizar articles
           - twelf:      Twelf signatures and logic programs
           - tptp:       TPTP problems and axioms
+          - nusmv:      NuSMV and nuXmv models
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -4644,6 +4661,7 @@ Policy:
           - mizar:      Mizar articles
           - twelf:      Twelf signatures and logic programs
           - tptp:       TPTP problems and axioms
+          - nusmv:      NuSMV and nuXmv models
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -4904,6 +4922,7 @@ Policy:
           - mizar:      Mizar articles
           - twelf:      Twelf signatures and logic programs
           - tptp:       TPTP problems and axioms
+          - nusmv:      NuSMV and nuXmv models
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -5171,6 +5190,7 @@ Policy:
           - mizar:      Mizar articles
           - twelf:      Twelf signatures and logic programs
           - tptp:       TPTP problems and axioms
+          - nusmv:      NuSMV and nuXmv models
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -5438,6 +5458,7 @@ Policy:
           - mizar:      Mizar articles
           - twelf:      Twelf signatures and logic programs
           - tptp:       TPTP problems and axioms
+          - nusmv:      NuSMV and nuXmv models
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -5708,6 +5729,7 @@ Policy:
           - mizar:      Mizar articles
           - twelf:      Twelf signatures and logic programs
           - tptp:       TPTP problems and axioms
+          - nusmv:      NuSMV and nuXmv models
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -5969,6 +5991,7 @@ Policy:
           - mizar:      Mizar articles
           - twelf:      Twelf signatures and logic programs
           - tptp:       TPTP problems and axioms
+          - nusmv:      NuSMV and nuXmv models
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -6223,6 +6246,7 @@ Policy:
           - mizar:      Mizar articles
           - twelf:      Twelf signatures and logic programs
           - tptp:       TPTP problems and axioms
+          - nusmv:      NuSMV and nuXmv models
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -6477,6 +6501,7 @@ Policy:
           - mizar:      Mizar articles
           - twelf:      Twelf signatures and logic programs
           - tptp:       TPTP problems and axioms
+          - nusmv:      NuSMV and nuXmv models
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -6731,6 +6756,7 @@ Policy:
           - mizar:      Mizar articles
           - twelf:      Twelf signatures and logic programs
           - tptp:       TPTP problems and axioms
+          - nusmv:      NuSMV and nuXmv models
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
