@@ -219,13 +219,12 @@ pub(crate) fn apply_allow_rules(
     patterns: &DispositionPatterns,
 ) {
     let rules = &options.allow;
-    let projected = if options.dialect == Dialect::LiterateHaskell
-        && (patterns.keep_active || rules.trailing == Some(false) || rules.max_lines.is_some())
-    {
-        haskell::projected_code(source)
-    } else {
-        None
-    };
+    let projected =
+        if patterns.keep_active || rules.trailing == Some(false) || rules.max_lines.is_some() {
+            literate::projected_code(source, options.dialect)
+        } else {
+            None
+        };
     let code = projected.as_deref().unwrap_or(source);
     apply_keep_blocks(source, code, comments, options, patterns);
     if options.policy == Policy::None {

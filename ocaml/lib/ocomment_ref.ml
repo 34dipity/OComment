@@ -6698,12 +6698,11 @@ let apply_allow_rules source options (comments : comment list) : comment list =
   let code =
     if options.keep_regex = [] && rules.trailing <> Some false && rules.max_lines = None then source
     else match Literate.project source options.dialect with
+      | Ok (_, mask) when Bytes.length mask = 0 -> source
       | Ok (visible, _) ->
-        if options.dialect = LiterateHaskell then begin
-          Bytes.fill visible 0 (byte_order_mark_width source) ' ';
-          Bytes.iteri (fun i c ->
-            if c = '\r' && not (starts source i "\r\n") then Bytes.set visible i '\n') visible
-        end;
+        Bytes.fill visible 0 (byte_order_mark_width source) ' ';
+        Bytes.iteri (fun i c ->
+          if c = '\r' && not (starts source i "\r\n") then Bytes.set visible i '\n') visible;
         visible
       | Error _ -> source in
   let comments = apply_keep_blocks source code options comments in

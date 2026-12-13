@@ -1,2 +1,2 @@
-cases 1728
-expectations 1728
+cases 1732
+expectations 1732

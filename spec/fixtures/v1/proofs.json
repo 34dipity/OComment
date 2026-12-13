@@ -5109,6 +5109,132 @@
         "diagnostics": [],
         "output_utf8": "module First where\nopen import Agda.Builtin.Char\nc'--flag : Char\nc'--flag = '-'\n"
       }
+    },
+    {
+      "id": "idris-visible-standalone",
+      "language": "idris",
+      "operation": "transform",
+      "options": {
+        "dialect": "literate-idris",
+        "layout": "compact",
+        "allow": {
+          "tags": [
+            "NOTE"
+          ],
+          "trailing": false
+        }
+      },
+      "source_utf8": "> -- NOTE: visible\n> x = 1 -- NOTE: trailing\n",
+      "note": "The visible Bird prefix is markup before a tagged comment.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 2,
+            "end": 18,
+            "kind": "line",
+            "action": "keep"
+          },
+          {
+            "start": 27,
+            "end": 44,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "> -- NOTE: visible\n> x = 1 \n"
+      }
+    },
+    {
+      "id": "idris-hidden-standalone",
+      "language": "idris",
+      "operation": "transform",
+      "options": {
+        "dialect": "literate-idris",
+        "layout": "compact",
+        "allow": {
+          "tags": [
+            "NOTE"
+          ],
+          "trailing": false
+        }
+      },
+      "source_utf8": "< -- NOTE: hidden\n< x = 1\n",
+      "note": "The hidden Bird prefix is also markup before a tagged comment.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 2,
+            "end": 17,
+            "kind": "line",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "< -- NOTE: hidden\n< x = 1\n"
+      }
+    },
+    {
+      "id": "agda-tag-in-cr-document",
+      "language": "agda",
+      "operation": "transform",
+      "options": {
+        "dialect": "agda-markdown",
+        "layout": "compact",
+        "allow": {
+          "tags": [
+            "NOTE"
+          ],
+          "trailing": false
+        }
+      },
+      "source_utf8": "```agda\rx = 1\r-- NOTE: separate\r```\r",
+      "note": "A carriage return separates a binding from the next tagged line inside an Agda fence.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 14,
+            "end": 31,
+            "kind": "line",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "```agda\rx = 1\r-- NOTE: separate\r```\r"
+      }
+    },
+    {
+      "id": "cryptol-tag-in-cr-document",
+      "language": "cryptol",
+      "operation": "transform",
+      "options": {
+        "dialect": "cryptol-markdown",
+        "layout": "compact",
+        "allow": {
+          "tags": [
+            "NOTE"
+          ],
+          "trailing": false
+        }
+      },
+      "source_utf8": "```cryptol\rx = 1\r// NOTE: separate\r```\r",
+      "note": "A lone carriage return separates a Cryptol binding from the following comment.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 17,
+            "end": 34,
+            "kind": "line",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "```cryptol\rx = 1\r// NOTE: separate\r```\r"
+      }
     }
   ]
 }

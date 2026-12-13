@@ -745,14 +745,3 @@ fn quasiquote_body(bytes: &[u8], start: usize) -> Option<usize> {
     }
     (bytes.get(pos) == Some(&b'|')).then_some(pos + 1)
 }
-
-pub(super) fn projected_code(source: &[u8]) -> Option<Vec<u8>> {
-    let mut code = unlit(source, Dialect::LiterateHaskell).ok()?.bytes;
-    code[..byte_order_mark_width(source)].fill(b' ');
-    for (i, byte) in code.iter_mut().enumerate() {
-        if *byte == b'\r' && source.get(i + 1) != Some(&b'\n') {
-            *byte = b'\n';
-        }
-    }
-    Some(code)
-}

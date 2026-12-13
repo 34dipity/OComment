@@ -24,32 +24,41 @@ impl Literate {
     }
 }
 
+fn host_language(dialect: Dialect) -> Option<Language> {
+    match dialect {
+        Dialect::LiterateHaskell => Some(Language::Haskell),
+        Dialect::CryptolTex | Dialect::CryptolRst | Dialect::CryptolMarkdown => {
+            Some(Language::Cryptol)
+        }
+        Dialect::LiterateIdris
+        | Dialect::IdrisMarkdown
+        | Dialect::IdrisTypst
+        | Dialect::IdrisOrg
+        | Dialect::IdrisTex => Some(Language::Idris),
+        Dialect::LiterateAgda
+        | Dialect::AgdaMarkdown
+        | Dialect::AgdaTypst
+        | Dialect::AgdaOrg
+        | Dialect::AgdaRst
+        | Dialect::AgdaForester => Some(Language::Agda),
+        _ => None,
+    }
+}
+
 pub(crate) fn applies(language: Language, dialect: Dialect) -> bool {
-    matches!(
-        (language, dialect),
-        (Language::Haskell, Dialect::LiterateHaskell)
-            | (
-                Language::Cryptol,
-                Dialect::CryptolTex | Dialect::CryptolRst | Dialect::CryptolMarkdown
-            )
-            | (
-                Language::Idris,
-                Dialect::LiterateIdris
-                    | Dialect::IdrisMarkdown
-                    | Dialect::IdrisTypst
-                    | Dialect::IdrisOrg
-                    | Dialect::IdrisTex
-            )
-            | (
-                Language::Agda,
-                Dialect::LiterateAgda
-                    | Dialect::AgdaMarkdown
-                    | Dialect::AgdaTypst
-                    | Dialect::AgdaOrg
-                    | Dialect::AgdaRst
-                    | Dialect::AgdaForester
-            )
-    )
+    host_language(dialect) == Some(language)
+}
+
+pub(super) fn projected_code(source: &[u8], dialect: Dialect) -> Option<Vec<u8>> {
+    host_language(dialect)?;
+    let mut code = unlit(source, dialect).ok()?.bytes;
+    code[..byte_order_mark_width(source)].fill(b' ');
+    for (i, byte) in code.iter_mut().enumerate() {
+        if *byte == b'\r' && source.get(i + 1) != Some(&b'\n') {
+            *byte = b'\n';
+        }
+    }
+    Some(code)
 }
 
 pub(crate) fn project_literate_spans(source: &[u8], comments: &mut [Comment], dialect: Dialect) {
