@@ -30,6 +30,8 @@ protected = [
 ]
 
 load_bearing = [
+  "#restore-diagnostics",
+  "#disable-diagnostics",
   "#disable-next-line",
   "nix-shell",
   "Rego metadata",
@@ -93,7 +95,7 @@ zig = []
 php = []
 perl = []
 haskell = ["{-@", "{-#", "GHC line marker", "cabal:", "project:", "stack"]
-bicep = ["#disable-next-line"]
+bicep = ["#restore-diagnostics", "#disable-diagnostics", "#disable-next-line"]
 cue = []
 jsonnet = []
 dhall = []

@@ -48,6 +48,22 @@ class Sample:
 
 
 SAMPLES: dict[str, Sample] = {
+    "#restore-diagnostics": Sample(
+        "bicep",
+        None,
+        f"{SLOT}\n// control\n",
+        "#restore-diagnostics no-unused-vars",
+        "// note about #restore-diagnostics",
+        KEPT_AS_LOAD_BEARING,
+    ),
+    "#disable-diagnostics": Sample(
+        "bicep",
+        None,
+        f"{SLOT}\n// control\n",
+        "#disable-diagnostics no-unused-vars",
+        "// note about #disable-diagnostics",
+        KEPT_AS_LOAD_BEARING,
+    ),
     "#disable-next-line": Sample(
         "bicep",
         None,

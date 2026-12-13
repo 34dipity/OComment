@@ -26,6 +26,8 @@ DEFAULT_BINARIES = (
 )
 
 PROTECTED_SAMPLES: dict[str, tuple[str, str | None, bytes]] = {
+    "#restore-diagnostics": ("bicep", None, b"#restore-diagnostics no-unused-vars\n"),
+    "#disable-diagnostics": ("bicep", None, b"#disable-diagnostics no-unused-vars\n"),
     "#disable-next-line": ("bicep", None, b"#disable-next-line no-unused-vars\n"),
     "nix-shell": ("nix", None, b"let x = 1;\n#! nix-shell -i bash -p git\n"),
     "tfsec:ignore": ("hcl", None, b"# tfsec:ignore:example\n"),

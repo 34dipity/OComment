@@ -199,6 +199,17 @@ let cue source start =
     in skip 1 (first+1)
   in quoted 0 start
 
+let bicep_pragma source i =
+  let test word =
+    let after = i + String.length word in
+    starts source i word && (after = Bytes.length source || ascii_whitespace (Bytes.get source after)) in
+  List.find_opt test ["#disable-next-line"; "#disable-diagnostics"; "#restore-diagnostics"]
+
+let rec bicep_codes source last =
+  let first = advance source (function ' ' | '\t' -> true | _ -> false) last in
+  let after = advance source (fun c -> alnum c || c = '_' || c = '-') first in
+  if after = first then last else bicep_codes source after
+
 let literal source lang i =
   match lang, Bytes.get source i with
   | Meson, '\'' when starts source i "'''" -> through source i (i + 3) "'''"
@@ -287,7 +298,13 @@ let script source lang emit =
         let last = block source i "{-" "-}" in
         emit Block i last;
         last
-    | Bicep, '#' when has i "#disable-next-line" && (i + 18 = Bytes.length source || ascii_whitespace (at (i + 18))) -> line i
+    | Bicep, '#' ->
+        (match bicep_pragma source i with
+        | None -> i + 1
+        | Some word ->
+          let last = bicep_codes source (i + String.length word) in
+          emit LoadBearing i last;
+          last)
     | Cmake, '#' ->
       (match (try bracket source (i + 1) with Unclosed _ -> fail Comment i) with
        | Some finish -> emit Block i finish; finish
@@ -319,7 +336,7 @@ let instruction lang raw =
   | Hcl when List.exists (fun prefix -> String.starts_with ~prefix (header raw))
       ["tfsec:ignore:"; "terrascan:skip="; "checkov:skip="; "trivy:ignore:"] -> Some Directive
   | Nix when String.starts_with ~prefix:"#!" raw && first_word (String.trim (String.sub raw 2 (String.length raw-2))) = "nix-shell" -> Some LoadBearing
-  | Bicep when first_word raw = "#disable-next-line" -> Some LoadBearing
+  | Bicep -> Option.map (fun _ -> LoadBearing) (bicep_pragma (Bytes.of_string raw) 0)
   | Cmake ->
     let body = header raw in
     let word = if String.starts_with ~prefix:"#[[" raw then

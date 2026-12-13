@@ -865,6 +865,81 @@
         ],
         "diagnostics": []
       }
+    },
+    {
+      "id": "bicep-pragma-end",
+      "language": "bicep",
+      "operation": "scan",
+      "note": "A diagnostic pragma ends after the last code.",
+      "options": {
+        "policy": "all",
+        "layout": "lines"
+      },
+      "source_utf8": "#disable-next-line no-unused-vars BCP226 // trim\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 40,
+            "kind": "load-bearing",
+            "action": "keep"
+          },
+          {
+            "start": 41,
+            "end": 48,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "bicep-disable-diagnostics",
+      "language": "bicep",
+      "operation": "scan",
+      "note": "A diagnostic pragma changes the scope of a suppression.",
+      "options": {
+        "policy": "all",
+        "layout": "lines"
+      },
+      "source_utf8": "#disable-diagnostics no-unused-vars\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 35,
+            "kind": "load-bearing",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "bicep-restore-diagnostics",
+      "language": "bicep",
+      "operation": "scan",
+      "note": "A diagnostic pragma changes the scope of a suppression.",
+      "options": {
+        "policy": "all",
+        "layout": "lines"
+      },
+      "source_utf8": "#restore-diagnostics no-unused-vars\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 35,
+            "kind": "load-bearing",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": []
+      }
     }
   ]
 }

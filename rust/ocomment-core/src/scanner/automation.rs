@@ -76,6 +76,14 @@ impl Scanner<'_> {
                 self.add_comment(start, i, CommentKind::Block);
                 continue;
             }
+            if lang == Language::Bicep
+                && b == b'#'
+                && let Some(name) = bicep_pragma(&bytes[i..])
+            {
+                i = bicep_codes(bytes, i + name.len());
+                self.add_comment(start, i, CommentKind::LoadBearing);
+                continue;
+            }
             if lang == Language::Cmake
                 && b == b'#'
                 && let Some(end) = bracket(bytes, i + 1)
@@ -115,7 +123,6 @@ impl Scanner<'_> {
 fn starts_line(bytes: &[u8], i: usize, lang: Language) -> bool {
     use Language::*;
     (matches!(lang, Protobuf | Bicep | Cue | Jsonnet | Hcl) && starts(bytes, i, b"//"))
-        || (lang == Bicep && bytes[i] == b'#' && first_word(&bytes[i..]) == b"#disable-next-line")
         || (lang == Dhall && starts(bytes, i, b"--"))
         || (lang == Nushell && bytes[i] == b'#' && argument_start(bytes, i, b";|({[", None))
         || (lang == Fish && bytes[i] == b'#' && argument_start(bytes, i, b";|(&", Some(b'\\')))
@@ -240,9 +247,7 @@ pub(super) fn instruction(lang: Language, raw: &[u8]) -> Option<(&'static str, C
         {
             Some(("nix-shell", LoadBearing))
         }
-        (Bicep, b"disable-next-line") if raw.starts_with(b"#") => {
-            Some(("#disable-next-line", LoadBearing))
-        }
+        (Bicep, _) => bicep_pragma(raw).map(|name| (name, LoadBearing)),
         (Cmake, b"cmake-format:" | b"cmf:") => Some(("cmake-format:", Directive)),
         _ => None,
     }
@@ -652,4 +657,39 @@ fn cue_term(bytes: &[u8], start: usize, depth: usize) -> End {
         i += 1;
     }
     Err(Unclosed::Region(start))
+}
+
+fn bicep_pragma(bytes: &[u8]) -> Option<&'static str> {
+    [
+        "#disable-next-line",
+        "#disable-diagnostics",
+        "#restore-diagnostics",
+    ]
+    .into_iter()
+    .find(|name| {
+        bytes.starts_with(name.as_bytes())
+            && bytes.get(name.len()).is_none_or(u8::is_ascii_whitespace)
+    })
+}
+
+fn bicep_codes(bytes: &[u8], mut end: usize) -> usize {
+    loop {
+        let mut i = end;
+        while matches!(bytes.get(i), Some(b' ' | b'\t')) {
+            i += 1;
+        }
+        if !bytes
+            .get(i)
+            .is_some_and(|b| b.is_ascii_alphanumeric() || matches!(b, b'_' | b'-'))
+        {
+            return end;
+        }
+        while bytes
+            .get(i)
+            .is_some_and(|b| b.is_ascii_alphanumeric() || matches!(b, b'_' | b'-'))
+        {
+            i += 1;
+        }
+        end = i;
+    }
 }
