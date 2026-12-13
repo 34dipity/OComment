@@ -2331,6 +2331,7 @@ dependencies = [
  "cap-fs-ext",
  "cap-std",
  "ocomment-core",
+ "proc-macro2",
  "serde",
  "serde_json",
  "sha2",

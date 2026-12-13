@@ -23,4 +23,5 @@ toml.workspace = true
 
 [dev-dependencies]
 ocomment-core = { path = "../ocomment-core" }
-syn = { version = "3.0.3", features = ["full"] }
+proc-macro2 = { version = "1.0.107", features = ["span-locations"] }
+syn = { version = "3.0.3", features = ["full", "visit"] }
