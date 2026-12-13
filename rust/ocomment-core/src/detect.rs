@@ -449,6 +449,7 @@ pub fn detect_language(path: Option<&Path>, source: &[u8]) -> Option<Detection> 
             "cmake" => Some((Language::Cmake, Dialect::Standard)),
             "meson" => Some((Language::Meson, Dialect::Standard)),
             "gn" | "gni" => Some((Language::Gn, Dialect::Standard)),
+            "bzl" | "star" | "bazel" | "buck" => Some((Language::Starlark, Dialect::Standard)),
             "scss" => Some((Language::Css, Dialect::Scss)),
             "sass" => Some((Language::Css, Dialect::Sass)),
             _ => None,
@@ -506,6 +507,9 @@ pub fn detect_language(path: Option<&Path>, source: &[u8]) -> Option<Detection> 
                 Some((Language::Meson, Dialect::Standard))
             }
             ".gn" => Some((Language::Gn, Dialect::Standard)),
+            "build" | "workspace" | "buck" | "targets" | "tiltfile" => {
+                Some((Language::Starlark, Dialect::Standard))
+            }
             "sconstruct" | "sconscript" | "wscript" => Some((Language::Python, Dialect::Standard)),
             "cargo.lock" | "pipfile" | "poetry.lock" | "uv.lock" | "pdm.lock" => {
                 Some((Language::Toml, Dialect::Standard))

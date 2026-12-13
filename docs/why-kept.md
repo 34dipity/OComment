@@ -116,6 +116,7 @@ is the only way to give one up.
 
 | Marker | Language | Written as | Kind | Kept because |
 | --- | --- | --- | --- | --- |
+| `gazelle:` | `starlark` | `# gazelle:prefix example.test/app` | `load-bearing` | required by the language or its build |
 | `check=` | `dockerfile` | `# check=error=true` | `load-bearing` | required by the language or its build |
 | `escape=` | `dockerfile` | `# escape=`` | `load-bearing` | required by the language or its build |
 | `model counting` | `dimacs` | `c p show 1 0` | `load-bearing` | required by the language or its build |

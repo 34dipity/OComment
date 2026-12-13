@@ -208,6 +208,8 @@ pub enum Language {
     Meson,
     /// GN build descriptions.
     Gn,
+    /// Bazel, Buck, and Tilt build definitions.
+    Starlark,
     /// No built-in scanner, and the default.
     ///
     /// Scanning it yields no comments and one `unknown-language` error diagnostic.
@@ -356,12 +358,13 @@ impl Language {
             | Self::Cmake
             | Self::Meson
             | Self::Gn
+            | Self::Starlark
             | Self::Unknown => &[Dialect::Standard],
         }
     }
 
     /// Every CLI-visible language; `Unknown` is deliberately excluded.
-    pub const ALL: [Self; 79] = [
+    pub const ALL: [Self; 80] = [
         Self::Rust,
         Self::Ocaml,
         Self::C,
@@ -441,6 +444,7 @@ impl Language {
         Self::Cmake,
         Self::Meson,
         Self::Gn,
+        Self::Starlark,
     ];
 
     /// The canonical name, identical to the serde representation.
@@ -525,6 +529,7 @@ impl Language {
             Self::Cmake => "cmake",
             Self::Meson => "meson",
             Self::Gn => "gn",
+            Self::Starlark => "starlark",
             Self::Unknown => "unknown",
         }
     }
@@ -599,6 +604,7 @@ impl Language {
             Self::Batch => &["bat", "cmd"],
             Self::Dockerfile => &["docker", "containerfile"],
             Self::Makefile => &["make", "gnumake"],
+            Self::Starlark => &["bazel", "buck", "tilt"],
             Self::Cpp => &["c++", "cxx"],
             Self::Go => &["golang"],
             Self::JavaScript => &["js", "jsx", "ecmascript"],

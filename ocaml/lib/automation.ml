@@ -13,6 +13,9 @@ let literal source lang i =
   match lang, Bytes.get source i with
   | Meson, '\'' when starts source i "'''" -> through source i (i + 3) "'''"
   | Meson, '\'' -> escaped_quote source i
+  | Starlark, (('\'' | '"') as q) ->
+      let triple = String.make 3 q in
+      if starts source i triple then escaped_region source i triple else escaped_quote source i
   | Cmake, '\\' -> i + 2
   | Cmake, '[' -> Option.value (bracket source i) ~default:(i + 1)
   | (Cmake | Gn), '"' -> escaped_quote source i
@@ -25,7 +28,7 @@ let script source lang emit =
     emit Line i last;
     last in
   let step i = match lang, at i with
-    | (Meson | Gn), '#' -> line i
+    | (Meson | Gn | Starlark), '#' -> line i
     | Cmake, '#' ->
       (match (try bracket source (i + 1) with Unclosed _ -> fail Comment i) with
        | Some finish -> emit Block i finish; finish
@@ -48,6 +51,7 @@ let header text =
 let instruction lang raw =
   match lang with
   | Gn when List.mem (first_word (header raw)) ["NOSORT"; "KEEPDUPS"] -> Some Directive
+  | Starlark when String.starts_with ~prefix:"gazelle:" (header raw) -> Some LoadBearing
   | Cmake ->
     let body = header raw in
     let word = if String.starts_with ~prefix:"#[[" raw then

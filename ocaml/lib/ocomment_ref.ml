@@ -231,6 +231,7 @@ let language_of_string value =
   | "cmake" -> Ok Cmake
   | "meson" -> Ok Meson
   | "gn" -> Ok Gn
+  | "starlark" | "bazel" | "buck" | "tilt" -> Ok Starlark
   | _ -> Error ("unsupported language `" ^ key ^ "`")
 
 let string_of_language = function
@@ -295,6 +296,7 @@ let string_of_language = function
   | Cmake -> "cmake"
   | Meson -> "meson"
   | Gn -> "gn"
+  | Starlark -> "starlark"
   | Unknown -> "unknown"
 
 let string_of_comment_kind = function
@@ -903,7 +905,7 @@ let intrinsic_kind language lexical =
   | Twelf | Tptp | Nusmv | Promela | Ada | Systemverilog | Cryptol | Saw | Dedukti
   | Lambdapi | Abella | Beluga | Easycrypt | Proverif | Tamarin | Prism | Bmethod
   | Vhdl | Dimacs | Cabal | Ninja | Properties | Ini | Batch | Dockerfile | Makefile
-  | Cmake | Meson | Gn ->
+  | Cmake | Meson | Gn | Starlark ->
     lexical = LoadBearing || lexical = DocLine || lexical = DocBlock
   | _ -> false
 
@@ -5365,7 +5367,7 @@ let scan_markdown source language options accumulator =
         | Dedukti | Lambdapi | Abella | Beluga | Easycrypt | Proverif | Tamarin
         | Prism | Bmethod | Vhdl | Dimacs -> scan_proof child_source embedded options child
         | Cabal | Ninja | Properties | Ini | Batch | Dockerfile | Makefile | Cmake
-        | Meson | Gn ->
+        | Meson | Gn | Starlark ->
           scan_automation child_source embedded options child
         | Html | Markdown | Vue | Svelte | Unknown -> ());
        let place span =
@@ -6931,7 +6933,7 @@ let reads_a_preamble = function
   | Promela | Ada | Systemverilog | Cryptol | Saw | Dedukti | Lambdapi | Abella
   | Beluga | Easycrypt | Proverif | Tamarin | Prism | Bmethod | Vhdl | Dimacs | Cabal
   | Ninja | Properties | Ini | Batch | Dockerfile | Makefile | Cmake | Meson | Gn
-  | Unknown -> false
+  | Starlark | Unknown -> false
 
 let safe_to_reflow source language (run : comment list) =
   match run with
@@ -7152,7 +7154,7 @@ and scan source language options =
   | Nusmv | Promela | Ada | Systemverilog | Cryptol | Saw | Dedukti | Lambdapi
   | Abella | Beluga | Easycrypt | Proverif | Tamarin | Prism | Bmethod | Vhdl | Dimacs -> scan_proof source language options accumulator
   | Cabal | Ninja | Properties | Ini | Batch | Dockerfile | Makefile | Cmake | Meson
-  | Gn ->
+  | Gn | Starlark ->
     scan_automation source language options accumulator
   | R -> scan_r source language options accumulator
   | Html -> scan_html source language options accumulator

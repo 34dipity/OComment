@@ -26,6 +26,7 @@ DEFAULT_BINARIES = (
 )
 
 PROTECTED_SAMPLES: dict[str, tuple[str, str | None, bytes]] = {
+    "gazelle:": ("starlark", None, b"# gazelle:prefix example.test/app\n"),
     "KEEPDUPS": ("gn", None, b"# KEEPDUPS\n"),
     "NOSORT": ("gn", None, b"# NOSORT\n"),
     "cmake-format:": ("cmake", None, b"# cmake-format: off\n"),

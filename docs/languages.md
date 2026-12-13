@@ -25,7 +25,7 @@ $ ocomment strip --language rust --dialect mysql
 ocomment: invalid effective language/dialect selection: unsupported dialect `mysql` for rust; supported: standard
 ```
 
-OComment has 79 built-in languages covering 196 file extensions and 33 named dialects.
+OComment has 80 built-in languages covering 200 file extensions and 33 named dialects.
 
 | Language | Extensions | Dialects |
 | --- | --- | --- |
@@ -108,6 +108,7 @@ OComment has 79 built-in languages covering 196 file extensions and 33 named dia
 | `cmake` | `.cmake` | `standard` |
 | `meson` | `.meson` | `standard` |
 | `gn` | `.gn`, `.gni` | `standard` |
+| `starlark` | `.bzl`, `.star`, `.bazel`, `.buck` | `standard` |
 
 ## Detected without an extension
 
@@ -146,6 +147,7 @@ an interpreter-looking name.
 | `cmake` | `CMakeLists.txt` | — |
 | `meson` | `meson.build`, `meson.options`, `meson_options.txt` | — |
 | `gn` | `.gn` | — |
+| `starlark` | `BUILD`, `WORKSPACE`, `BUCK`, `TARGETS`, `Tiltfile` | — |
 
 ## Anything else
 

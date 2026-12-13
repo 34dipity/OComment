@@ -206,6 +206,7 @@ value_enum_wrapper!(LanguageArg, Language, |value| match value {
     Language::Cmake => "CMake lists, scripts, and bracket arguments",
     Language::Meson => "Meson builds and option declarations",
     Language::Gn => "GN build descriptions",
+    Language::Starlark => "Bazel, Buck, and Tilt build definitions",
     Language::Unknown => "An undetected language",
 });
 

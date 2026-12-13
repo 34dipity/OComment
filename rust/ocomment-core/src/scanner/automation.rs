@@ -1,3 +1,4 @@
+use super::regions::escaped_region;
 use super::{
     CommentKind, Language, Scanner, byte_order_mark_width, line_end,
     regions::{End, Unclosed, escaped_quote, first_word, raw},
@@ -56,7 +57,7 @@ impl Scanner<'_> {
 
 fn starts_line(bytes: &[u8], i: usize, lang: Language) -> bool {
     use Language::*;
-    bytes[i] == b'#' && matches!(lang, Cmake | Meson | Gn)
+    bytes[i] == b'#' && matches!(lang, Cmake | Meson | Gn | Starlark)
 }
 
 fn string_end(lang: Language, bytes: &[u8], i: usize) -> Option<End> {
@@ -64,6 +65,14 @@ fn string_end(lang: Language, bytes: &[u8], i: usize) -> Option<End> {
     match (lang, bytes[i]) {
         (Meson, b'\'') if starts(bytes, i, b"'''") => Some(raw(bytes, i, i + 3, b"'''")),
         (Meson, b'\'') => Some(escaped_quote(bytes, i)),
+        (Starlark, b'\'' | b'"') => {
+            let triple = [bytes[i]; 3];
+            Some(if starts(bytes, i, &triple) {
+                escaped_region(bytes, i, &triple)
+            } else {
+                escaped_quote(bytes, i)
+            })
+        }
         (Cmake, b'\\') => Some(Ok(i + 2)),
         (Cmake, b'[') => bracket(bytes, i),
         (Cmake | Gn, b'"') => Some(escaped_quote(bytes, i)),
@@ -84,7 +93,7 @@ fn bracket(bytes: &[u8], start: usize) -> Option<End> {
 }
 
 pub(super) fn instruction(lang: Language, raw: &[u8]) -> Option<(&'static str, CommentKind)> {
-    use CommentKind::Directive;
+    use CommentKind::{Directive, LoadBearing};
     use Language::*;
     let body = raw
         .strip_prefix(b"//")
@@ -100,6 +109,7 @@ pub(super) fn instruction(lang: Language, raw: &[u8]) -> Option<(&'static str, C
     match (lang, word) {
         (Gn, b"NOSORT") => Some(("NOSORT", Directive)),
         (Gn, b"KEEPDUPS") => Some(("KEEPDUPS", Directive)),
+        (Starlark, w) if w.starts_with(b"gazelle:") => Some(("gazelle:", LoadBearing)),
         (Cmake, b"cmake-format:" | b"cmf:") => Some(("cmake-format:", Directive)),
         _ => None,
     }

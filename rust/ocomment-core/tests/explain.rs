@@ -701,6 +701,11 @@ fn proof_protection_names_the_reason_in_context() {
         ),
         (Language::Dockerfile, "# ESCAPE = \\", "escape="),
         (Language::Dockerfile, "# check=skip=all", "check="),
+        (
+            Language::Starlark,
+            "# gazelle:prefix example.test/repo",
+            "gazelle:",
+        ),
     ] {
         let input = source.as_bytes();
         let report = scan(input, lang, options.clone());

@@ -1208,6 +1208,124 @@
         ],
         "diagnostics": []
       }
+    },
+    {
+      "id": "starlark-literal-and-comment",
+      "language": "starlark",
+      "operation": "transform",
+      "options": {
+        "layout": "lines",
+        "policy": "all"
+      },
+      "source_utf8": "# gazelle:prefix example.test/r\nx = r\"\"\"a # data\"\"\" # trim\n",
+      "note": "Bazel tooling consumes Gazelle directives.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 31,
+            "kind": "load-bearing",
+            "action": "keep"
+          },
+          {
+            "start": 52,
+            "end": 58,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "# gazelle:prefix example.test/r\nx = r\"\"\"a # data\"\"\" \n"
+      }
+    },
+    {
+      "id": "starlark-raw",
+      "language": "starlark",
+      "operation": "scan",
+      "note": "An escaped quote is part of a raw string.",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "target = r'a \\' # data' # trim\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 24,
+            "end": 30,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "starlark-multiline",
+      "language": "starlark",
+      "operation": "scan",
+      "note": "Triple-quoted bytes include ordinary quotes and physical lines.",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "target = b'''data '' # literal\n# data''' # trim\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 41,
+            "end": 47,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "starlark-unclosed",
+      "language": "starlark",
+      "operation": "transform",
+      "options": {
+        "layout": "compact"
+      },
+      "source_utf8": "target = \"\"\"x\n# value\n",
+      "note": "An unclosed region prevents speculative edits.",
+      "expect": {
+        "valid": false,
+        "comments": [],
+        "diagnostics": [
+          {
+            "code": "unterminated-string",
+            "start": 9,
+            "end": 22
+          }
+        ],
+        "output_utf8": "target = \"\"\"x\n# value\n"
+      }
+    },
+    {
+      "id": "starlark-embedded-mention",
+      "language": "starlark",
+      "operation": "scan",
+      "note": "The directive starts at a keyword.",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "# about gazelle:prefix here\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 27,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
     }
   ]
 }

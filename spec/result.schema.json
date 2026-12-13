@@ -505,6 +505,7 @@
         "cmake",
         "meson",
         "gn",
+        "starlark",
         "unknown"
       ]
     },

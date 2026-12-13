@@ -611,3 +611,10 @@ editor_ids = ["gn"]
 extensions = ["gn", "gni"]
 dialects = ["standard"]
 reserved_names = [".gn"]
+
+[[languages]]
+name = "starlark"
+editor_ids = ["starlark", "bazel"]
+extensions = ["bzl", "star", "bazel", "buck"]
+dialects = ["standard"]
+reserved_names = ["BUILD", "WORKSPACE", "BUCK", "TARGETS", "Tiltfile"]

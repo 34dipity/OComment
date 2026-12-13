@@ -24,6 +24,7 @@ protected = [
 ]
 
 load_bearing = [
+  "gazelle:",
   "check=",
   "escape=",
   "model counting",
@@ -82,6 +83,7 @@ zig = []
 php = []
 perl = []
 haskell = ["{-@", "{-#", "GHC line marker", "cabal:", "project:", "stack"]
+starlark = ["gazelle:"]
 gn = []
 meson = []
 cmake = []
@@ -152,6 +154,7 @@ java = ["$non-nls", "checkstyle:"]
 lua = ["---@diagnostic", "luacheck:", "selene:", "stylua:", "luacov:"]
 perl = ["no critic", "use critic"]
 haskell = []
+starlark = []
 gn = ["KEEPDUPS", "NOSORT"]
 meson = []
 cmake = ["cmake-format:"]
