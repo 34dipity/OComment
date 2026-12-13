@@ -1,5 +1,3 @@
-# NOTE: The image reads only the Rust workspace and the two licences, so deny everything and re-admit exactly those.
-# NOTE: A narrow context also keeps `rust/target` — gigabytes on a developer machine — out of the build.
 *
 
 !rust
