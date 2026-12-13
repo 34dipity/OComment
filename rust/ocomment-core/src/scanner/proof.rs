@@ -55,14 +55,14 @@ impl Scanner<'_> {
                 self.add_comment(start, i, kind);
                 continue;
             }
-            i = if lang == Language::Lean && rest.starts_with(b"/-") {
-                block(bytes, start, b"/-", b"-/", true)?
-            } else if (lang == Language::Rocq && rest.starts_with(b"(*"))
+            i = if (lang == Language::Rocq && rest.starts_with(b"(*"))
                 || (lang == Language::Idris && rest.starts_with(b"{-"))
             {
                 quoted_comment(bytes, start, lang)?
-            } else if lang == Language::Agda && rest.starts_with(b"{-") {
-                block(bytes, start, b"{-", b"-}", true)?
+            } else if let Some((left, right, nested)) = delimiters(lang)
+                && rest.starts_with(left)
+            {
+                block(bytes, start, left, right, nested)?
             } else {
                 i = if lang == Language::Agda {
                     agda_name_end(bytes, i)
@@ -80,6 +80,19 @@ impl Scanner<'_> {
             }
         }
         Ok(())
+    }
+}
+
+fn delimiters(lang: Language) -> Option<(&'static [u8], &'static [u8], bool)> {
+    use Language::*;
+    if lang == Lean {
+        Some((b"/-", b"-/", true))
+    } else if matches!(lang, Agda | Idris) {
+        Some((b"{-", b"-}", true))
+    } else if matches!(lang, Rocq | Isabelle) {
+        Some((b"(*", b"*)", true))
+    } else {
+        None
     }
 }
 
@@ -181,7 +194,10 @@ fn opaque(bytes: &[u8], i: usize, lang: Language) -> Option<End> {
         (Lean, _) if s.starts_with("«".as_bytes()) => Some(lean_identifier(bytes, i)),
         (Lean, b'"') => Some(lean_string(bytes, i, 0)),
         (Idris, b'"' | b'#') => Some(idris_string(bytes, i, 0)),
-        (Agda, b'"') => Some(escaped_quote(bytes, i)),
+        (Isabelle, _) if s.starts_with("‹".as_bytes()) || s.starts_with(b"\\<open>") => {
+            Some(cartouche(bytes, i))
+        }
+        (Isabelle, b'"' | b'`') | (Agda, b'"') => Some(escaped_quote(bytes, i)),
         (Lean | Agda | Idris, b'\'') => super::haskell::character_end(bytes, i).map(Ok),
         (Rocq, b'"') => Some(repeated_quote(bytes, i)),
         _ => None,
@@ -294,4 +310,30 @@ fn quoted_comment(bytes: &[u8], start: usize, lang: Language) -> End {
         }
     }
     Err(Unclosed::Block(start))
+}
+
+fn cartouche(bytes: &[u8], start: usize) -> End {
+    let mut depth = 0;
+    let mut i = start;
+    while i < bytes.len() {
+        let width = |a: &str, b: &str| {
+            [a, b]
+                .into_iter()
+                .find(|m| starts(bytes, i, m.as_bytes()))
+                .map(str::len)
+        };
+        if let Some(n) = width("‹", "\\<open>") {
+            depth += 1;
+            i += n;
+        } else if let Some(n) = width("›", "\\<close>") {
+            depth -= 1;
+            i += n;
+            if depth == 0 {
+                return Ok(i);
+            }
+        } else {
+            i += 1;
+        }
+    }
+    Err(Unclosed::Literal(start))
 }

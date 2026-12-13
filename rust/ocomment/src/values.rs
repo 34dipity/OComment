@@ -154,6 +154,7 @@ value_enum_wrapper!(LanguageArg, Language, |value| match value {
     Language::Rocq => "Rocq and Coq vernacular files",
     Language::Agda => "Agda modules, pragmas, and literate proofs",
     Language::Idris => "Idris modules, packages, and Bird-style literate sources",
+    Language::Isabelle => "Isabelle theories with nested cartouches",
     Language::Unknown => "An undetected language",
 });
 

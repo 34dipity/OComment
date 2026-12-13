@@ -150,6 +150,7 @@ Policy:
           - rocq:       Rocq and Coq vernacular files
           - agda:       Agda modules, pragmas, and literate proofs
           - idris:      Idris modules, packages, and Bird-style literate sources
+          - isabelle:   Isabelle theories with nested cartouches
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -426,6 +427,7 @@ Policy:
           - rocq:       Rocq and Coq vernacular files
           - agda:       Agda modules, pragmas, and literate proofs
           - idris:      Idris modules, packages, and Bird-style literate sources
+          - isabelle:   Isabelle theories with nested cartouches
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -689,6 +691,7 @@ Policy:
           - rocq:       Rocq and Coq vernacular files
           - agda:       Agda modules, pragmas, and literate proofs
           - idris:      Idris modules, packages, and Bird-style literate sources
+          - isabelle:   Isabelle theories with nested cartouches
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -939,6 +942,7 @@ Policy:
           - rocq:       Rocq and Coq vernacular files
           - agda:       Agda modules, pragmas, and literate proofs
           - idris:      Idris modules, packages, and Bird-style literate sources
+          - isabelle:   Isabelle theories with nested cartouches
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -1189,6 +1193,7 @@ Policy:
           - rocq:       Rocq and Coq vernacular files
           - agda:       Agda modules, pragmas, and literate proofs
           - idris:      Idris modules, packages, and Bird-style literate sources
+          - isabelle:   Isabelle theories with nested cartouches
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -1426,6 +1431,7 @@ Policy:
           - rocq:       Rocq and Coq vernacular files
           - agda:       Agda modules, pragmas, and literate proofs
           - idris:      Idris modules, packages, and Bird-style literate sources
+          - isabelle:   Isabelle theories with nested cartouches
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -1663,6 +1669,7 @@ Policy:
           - rocq:       Rocq and Coq vernacular files
           - agda:       Agda modules, pragmas, and literate proofs
           - idris:      Idris modules, packages, and Bird-style literate sources
+          - isabelle:   Isabelle theories with nested cartouches
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -1923,6 +1930,7 @@ Policy:
           - rocq:       Rocq and Coq vernacular files
           - agda:       Agda modules, pragmas, and literate proofs
           - idris:      Idris modules, packages, and Bird-style literate sources
+          - isabelle:   Isabelle theories with nested cartouches
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -2167,6 +2175,7 @@ Policy:
           - rocq:       Rocq and Coq vernacular files
           - agda:       Agda modules, pragmas, and literate proofs
           - idris:      Idris modules, packages, and Bird-style literate sources
+          - isabelle:   Isabelle theories with nested cartouches
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -2404,6 +2413,7 @@ Policy:
           - rocq:       Rocq and Coq vernacular files
           - agda:       Agda modules, pragmas, and literate proofs
           - idris:      Idris modules, packages, and Bird-style literate sources
+          - isabelle:   Isabelle theories with nested cartouches
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -2641,6 +2651,7 @@ Policy:
           - rocq:       Rocq and Coq vernacular files
           - agda:       Agda modules, pragmas, and literate proofs
           - idris:      Idris modules, packages, and Bird-style literate sources
+          - isabelle:   Isabelle theories with nested cartouches
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -2887,6 +2898,7 @@ Policy:
           - rocq:       Rocq and Coq vernacular files
           - agda:       Agda modules, pragmas, and literate proofs
           - idris:      Idris modules, packages, and Bird-style literate sources
+          - isabelle:   Isabelle theories with nested cartouches
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -3137,6 +3149,7 @@ Policy:
           - rocq:       Rocq and Coq vernacular files
           - agda:       Agda modules, pragmas, and literate proofs
           - idris:      Idris modules, packages, and Bird-style literate sources
+          - isabelle:   Isabelle theories with nested cartouches
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -3378,6 +3391,7 @@ Policy:
           - rocq:       Rocq and Coq vernacular files
           - agda:       Agda modules, pragmas, and literate proofs
           - idris:      Idris modules, packages, and Bird-style literate sources
+          - isabelle:   Isabelle theories with nested cartouches
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -3615,6 +3629,7 @@ Policy:
           - rocq:       Rocq and Coq vernacular files
           - agda:       Agda modules, pragmas, and literate proofs
           - idris:      Idris modules, packages, and Bird-style literate sources
+          - isabelle:   Isabelle theories with nested cartouches
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -3856,6 +3871,7 @@ Policy:
           - rocq:       Rocq and Coq vernacular files
           - agda:       Agda modules, pragmas, and literate proofs
           - idris:      Idris modules, packages, and Bird-style literate sources
+          - isabelle:   Isabelle theories with nested cartouches
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -4097,6 +4113,7 @@ Policy:
           - rocq:       Rocq and Coq vernacular files
           - agda:       Agda modules, pragmas, and literate proofs
           - idris:      Idris modules, packages, and Bird-style literate sources
+          - isabelle:   Isabelle theories with nested cartouches
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -4338,6 +4355,7 @@ Policy:
           - rocq:       Rocq and Coq vernacular files
           - agda:       Agda modules, pragmas, and literate proofs
           - idris:      Idris modules, packages, and Bird-style literate sources
+          - isabelle:   Isabelle theories with nested cartouches
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -4581,6 +4599,7 @@ Policy:
           - rocq:       Rocq and Coq vernacular files
           - agda:       Agda modules, pragmas, and literate proofs
           - idris:      Idris modules, packages, and Bird-style literate sources
+          - isabelle:   Isabelle theories with nested cartouches
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -4831,6 +4850,7 @@ Policy:
           - rocq:       Rocq and Coq vernacular files
           - agda:       Agda modules, pragmas, and literate proofs
           - idris:      Idris modules, packages, and Bird-style literate sources
+          - isabelle:   Isabelle theories with nested cartouches
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -5081,6 +5101,7 @@ Policy:
           - rocq:       Rocq and Coq vernacular files
           - agda:       Agda modules, pragmas, and literate proofs
           - idris:      Idris modules, packages, and Bird-style literate sources
+          - isabelle:   Isabelle theories with nested cartouches
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -5334,6 +5355,7 @@ Policy:
           - rocq:       Rocq and Coq vernacular files
           - agda:       Agda modules, pragmas, and literate proofs
           - idris:      Idris modules, packages, and Bird-style literate sources
+          - isabelle:   Isabelle theories with nested cartouches
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -5578,6 +5600,7 @@ Policy:
           - rocq:       Rocq and Coq vernacular files
           - agda:       Agda modules, pragmas, and literate proofs
           - idris:      Idris modules, packages, and Bird-style literate sources
+          - isabelle:   Isabelle theories with nested cartouches
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -5815,6 +5838,7 @@ Policy:
           - rocq:       Rocq and Coq vernacular files
           - agda:       Agda modules, pragmas, and literate proofs
           - idris:      Idris modules, packages, and Bird-style literate sources
+          - isabelle:   Isabelle theories with nested cartouches
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -6052,6 +6076,7 @@ Policy:
           - rocq:       Rocq and Coq vernacular files
           - agda:       Agda modules, pragmas, and literate proofs
           - idris:      Idris modules, packages, and Bird-style literate sources
+          - isabelle:   Isabelle theories with nested cartouches
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -6289,6 +6314,7 @@ Policy:
           - rocq:       Rocq and Coq vernacular files
           - agda:       Agda modules, pragmas, and literate proofs
           - idris:      Idris modules, packages, and Bird-style literate sources
+          - isabelle:   Isabelle theories with nested cartouches
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan

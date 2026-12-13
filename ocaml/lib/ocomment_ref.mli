@@ -2,7 +2,7 @@ type language =
   | Rust | Ocaml | C | Cpp | Go | Java | JavaScript | TypeScript | Python
   | Shell | Html | Css | Jsonc | Sql | Kotlin | Toml | Lua | Yaml | Php | Ruby
   | Zig | R | Dart | Swift | CSharp | Scala | Vue | Svelte | Markdown | Perl | Haskell | Lean
-  | Rocq | Agda | Idris | Unknown
+  | Rocq | Agda | Idris | Isabelle | Unknown
 
 type policy = RemoveNothing | Conservative | Standard | All
 

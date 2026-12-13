@@ -238,7 +238,8 @@
         "lean",
         "rocq",
         "agda",
-        "idris"
+        "idris",
+        "isabelle"
       ]
     },
     "kind": {

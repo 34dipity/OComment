@@ -80,6 +80,17 @@ and idris_expression source depth first =
       | _ -> step (i + 1) level
   in step (first + 1) 1
 
+let cartouche source first =
+  let rec read depth i =
+    if i >= Bytes.length source then fail Literal first
+    else if starts source i "‹" then read (depth + 1) (i + String.length "‹")
+    else if starts source i "\\<open>" then read (depth + 1) (i + 7)
+    else if starts source i "›" then close depth (i + String.length "›")
+    else if starts source i "\\<close>" then close depth (i + 8)
+    else read depth (i + 1)
+  and close depth i = if depth = 1 then i else read (depth - 1) i in
+  read 0 first
+
 let scan source lang emit =
   let size = Bytes.length source and at = Bytes.get source and has = starts source in
   let first = byte_order_mark_width source in
@@ -91,7 +102,7 @@ let scan source lang emit =
   let region = match lang with
     | Lean -> Some ("/-", "-/", true)
     | Agda | Idris -> Some ("{-", "-}", true)
-    | Rocq -> Some ("(*", "*)", true)
+    | Rocq | Isabelle -> Some ("(*", "*)", true)
     | _ -> None in
   let token i =
     match lang, at i with
@@ -99,7 +110,8 @@ let scan source lang emit =
     | Lean, _ when has i "«" -> lean_identifier source i
     | Lean, '"' -> lean_string source i
     | Idris, ('"' | '#') -> idris_string source 0 i
-    | Agda, '"' -> escaped_quote source i
+    | Isabelle, _ when has i "‹" || has i "\\<open>" -> cartouche source i
+    | Isabelle, ('"' | '`') | Agda, '"' -> escaped_quote source i
     | (Lean | Agda | Idris), '\'' -> Option.value (character source i) ~default:(i + 1)
     | Rocq, '"' -> repeated_quote source i
     | Idris, '|' when has i "|||" ->

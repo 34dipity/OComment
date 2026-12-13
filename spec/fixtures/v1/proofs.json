@@ -1594,6 +1594,73 @@
         "diagnostics": [],
         "output_utf8": "\\p{Introduction -- keep}\n\\agda{\nmodule Example where\nx = 1 \n}\n\\p{End -- keep}\n"
       }
+    },
+    {
+      "id": "isabelle-literal-and-comment",
+      "language": "isabelle",
+      "operation": "transform",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "text ‹a ‹(* data *)› b›\ntext \\<open>(* data *)\\<close> (* trim (* nested *) *)\n",
+      "note": "Both cartouche spellings enclose literal delimiters.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 63,
+            "end": 86,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "text ‹a ‹(* data *)› b›\ntext \\<open>(* data *)\\<close> \n"
+      }
+    },
+    {
+      "id": "isabelle-incomplete-cartouche",
+      "language": "isabelle",
+      "operation": "transform",
+      "options": {
+        "layout": "compact"
+      },
+      "source_utf8": "text ‹\\<open>(* data *)›\n",
+      "note": "An unclosed region prevents speculative edits.",
+      "expect": {
+        "valid": false,
+        "comments": [],
+        "diagnostics": [
+          {
+            "code": "unterminated-string",
+            "start": 5,
+            "end": 29
+          }
+        ],
+        "output_utf8": "text ‹\\<open>(* data *)›\n"
+      }
+    },
+    {
+      "id": "isabelle-quoted-name",
+      "language": "isabelle",
+      "operation": "scan",
+      "note": "Quoted names can contain comment delimiters.",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "`(* literal *)` \"(* name *)\" (* trim *)\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 29,
+            "end": 39,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
     }
   ]
 }

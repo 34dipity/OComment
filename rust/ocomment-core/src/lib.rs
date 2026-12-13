@@ -138,6 +138,7 @@ macro_rules! proof_languages {
             | $crate::Language::Rocq
             | $crate::Language::Agda
             | $crate::Language::Idris
+            | $crate::Language::Isabelle
     };
 }
 

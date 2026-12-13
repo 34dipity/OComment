@@ -120,6 +120,8 @@ pub enum Language {
     Agda,
     /// Idris modules, packages, and Bird-style literate sources.
     Idris,
+    /// Isabelle theories with nested cartouches.
+    Isabelle,
     /// No built-in scanner, and the default.
     ///
     /// Scanning it yields no comments and one `unknown-language` error diagnostic.
@@ -203,12 +205,13 @@ impl Language {
             | Self::Perl
             | Self::Lean
             | Self::Rocq
+            | Self::Isabelle
             | Self::Unknown => &[Dialect::Standard],
         }
     }
 
     /// Every CLI-visible language; `Unknown` is deliberately excluded.
-    pub const ALL: [Self; 35] = [
+    pub const ALL: [Self; 36] = [
         Self::Rust,
         Self::Ocaml,
         Self::C,
@@ -244,6 +247,7 @@ impl Language {
         Self::Rocq,
         Self::Agda,
         Self::Idris,
+        Self::Isabelle,
     ];
 
     /// The canonical name, identical to the serde representation.
@@ -284,6 +288,7 @@ impl Language {
             Self::Rocq => "rocq",
             Self::Agda => "agda",
             Self::Idris => "idris",
+            Self::Isabelle => "isabelle",
             Self::Unknown => "unknown",
         }
     }
@@ -314,6 +319,7 @@ impl Language {
             Self::Lean => &["lean4"],
             Self::Rocq => &["coq"],
             Self::Idris => &["idris2"],
+            Self::Isabelle => &["isar"],
             Self::Cpp => &["c++", "cxx"],
             Self::Go => &["golang"],
             Self::JavaScript => &["js", "jsx", "ecmascript"],
