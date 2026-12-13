@@ -303,7 +303,8 @@
         "powershell",
         "puppet",
         "xml",
-        "jinja"
+        "jinja",
+        "gotemplate"
       ]
     },
     "kind": {

@@ -775,3 +775,9 @@ name = "jinja"
 editor_ids = ["jinja", "jinja2"]
 extensions = ["j2", "jinja", "jinja2"]
 dialects = ["standard"]
+
+[[languages]]
+name = "gotemplate"
+editor_ids = ["gotmpl", "go-template", "helm"]
+extensions = ["gotmpl", "gohtml", "tpl"]
+dialects = ["standard"]

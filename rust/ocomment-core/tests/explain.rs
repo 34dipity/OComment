@@ -723,6 +723,11 @@ fn proof_protection_names_the_reason_in_context() {
             "XML text boundary",
         ),
         (Language::Jinja, "{#- trim -#}", "Jinja whitespace control"),
+        (
+            Language::Gotemplate,
+            "{{- /* trim */ -}}",
+            "Go template whitespace control",
+        ),
     ] {
         let input = source.as_bytes();
         let report = scan(input, lang, options.clone());

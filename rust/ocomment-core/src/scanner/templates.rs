@@ -180,3 +180,41 @@ fn expression(source: &[u8], start: usize, close: &[u8]) -> End {
     }
     Err(Unclosed::Region(start))
 }
+
+fn go_space(byte: Option<&u8>) -> bool {
+    matches!(byte, Some(b' ' | b'\r' | b'\n' | b'\t'))
+}
+
+impl Scanner<'_> {
+    pub(super) fn scan_gotemplate(&mut self) -> Result<(), Unclosed> {
+        let source = self.source;
+        let mut i = byte_order_mark_width(source);
+        while i < source.len() {
+            if !starts(source, i, b"{{") {
+                i += 1;
+                continue;
+            }
+            let start = i;
+            let left = starts(source, i + 2, b"-") && go_space(source.get(i + 3));
+            let body = if left { i + 4 } else { i + 2 };
+            if !starts(source, body, b"/*") {
+                i = expression(source, start, b"}}")?;
+                continue;
+            }
+            let end = block(source, body, b"/*", b"*/", false)?;
+            let right = go_space(source.get(end)) && starts(source, end + 1, b"-");
+            let close = if right { end + 2 } else { end };
+            if !starts(source, close, b"}}") {
+                return Err(Unclosed::Region(start));
+            }
+            i = close + 2;
+            let kind = if left || right {
+                CommentKind::LoadBearing
+            } else {
+                CommentKind::Block
+            };
+            self.add_comment(start, i, kind);
+        }
+        Ok(())
+    }
+}

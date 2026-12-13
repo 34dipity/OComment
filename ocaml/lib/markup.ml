@@ -101,3 +101,22 @@ let jinja source emit =
       resume (expression source i "}}")
     | Some i -> read boundary (i+1)
   in read 0 0
+
+let gotemplate source emit =
+  let has = starts source in
+  let space i = i < Bytes.length source &&
+    match Bytes.get source i with '\n' | '\r' | '\t' | ' ' -> true | _ -> false in
+  let rec read pos =
+    match seek source "{{" pos with
+    | None -> ()
+    | Some i ->
+      let left = if has (i + 2) "-" && space (i + 3) then i + 4 else i + 2 in
+      if has left "/*" then begin
+        let right = through ~error:Comment source left (left + 2) "*/" in
+        let close = if space right && has (right + 1) "-" then right + 2 else right in
+        if not (has close "}}") then fail Uncertain i;
+        let kind = if left = i + 2 && close = right then Block else LoadBearing in
+        emit kind i (close + 2);
+        read (close + 2)
+      end else read (expression source i "}}")
+  in read 0

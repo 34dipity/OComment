@@ -33,6 +33,7 @@ protected = [
 ]
 
 load_bearing = [
+  "Go template whitespace control",
   "Jinja whitespace control",
   "XML conditional",
   "PowerShell signature",
@@ -102,6 +103,7 @@ zig = []
 php = []
 perl = []
 haskell = ["{-@", "{-#", "GHC line marker", "cabal:", "project:", "stack"]
+gotemplate = ["Go template whitespace control"]
 jinja = ["Jinja whitespace control"]
 xml = ["XML conditional"]
 puppet = []
@@ -193,6 +195,7 @@ java = ["$non-nls", "checkstyle:"]
 lua = ["---@diagnostic", "luacheck:", "selene:", "stylua:", "luacov:"]
 perl = ["no critic", "use critic"]
 haskell = []
+gotemplate = []
 jinja = []
 xml = []
 puppet = ["lint:ignore"]

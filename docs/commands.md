@@ -215,6 +215,7 @@ Policy:
           - puppet:        Puppet manifests with regular expressions and heredocs
           - xml:           XML files including Maven, Ant, MSBuild, and NuGet projects
           - jinja:         Jinja templates with raw blocks
+          - gotemplate:    Go templates and Helm helper definitions
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -559,6 +560,7 @@ Policy:
           - puppet:        Puppet manifests with regular expressions and heredocs
           - xml:           XML files including Maven, Ant, MSBuild, and NuGet projects
           - jinja:         Jinja templates with raw blocks
+          - gotemplate:    Go templates and Helm helper definitions
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -890,6 +892,7 @@ Policy:
           - puppet:        Puppet manifests with regular expressions and heredocs
           - xml:           XML files including Maven, Ant, MSBuild, and NuGet projects
           - jinja:         Jinja templates with raw blocks
+          - gotemplate:    Go templates and Helm helper definitions
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -1208,6 +1211,7 @@ Policy:
           - puppet:        Puppet manifests with regular expressions and heredocs
           - xml:           XML files including Maven, Ant, MSBuild, and NuGet projects
           - jinja:         Jinja templates with raw blocks
+          - gotemplate:    Go templates and Helm helper definitions
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -1526,6 +1530,7 @@ Policy:
           - puppet:        Puppet manifests with regular expressions and heredocs
           - xml:           XML files including Maven, Ant, MSBuild, and NuGet projects
           - jinja:         Jinja templates with raw blocks
+          - gotemplate:    Go templates and Helm helper definitions
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -1831,6 +1836,7 @@ Policy:
           - puppet:        Puppet manifests with regular expressions and heredocs
           - xml:           XML files including Maven, Ant, MSBuild, and NuGet projects
           - jinja:         Jinja templates with raw blocks
+          - gotemplate:    Go templates and Helm helper definitions
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -2136,6 +2142,7 @@ Policy:
           - puppet:        Puppet manifests with regular expressions and heredocs
           - xml:           XML files including Maven, Ant, MSBuild, and NuGet projects
           - jinja:         Jinja templates with raw blocks
+          - gotemplate:    Go templates and Helm helper definitions
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -2464,6 +2471,7 @@ Policy:
           - puppet:        Puppet manifests with regular expressions and heredocs
           - xml:           XML files including Maven, Ant, MSBuild, and NuGet projects
           - jinja:         Jinja templates with raw blocks
+          - gotemplate:    Go templates and Helm helper definitions
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -2776,6 +2784,7 @@ Policy:
           - puppet:        Puppet manifests with regular expressions and heredocs
           - xml:           XML files including Maven, Ant, MSBuild, and NuGet projects
           - jinja:         Jinja templates with raw blocks
+          - gotemplate:    Go templates and Helm helper definitions
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -3081,6 +3090,7 @@ Policy:
           - puppet:        Puppet manifests with regular expressions and heredocs
           - xml:           XML files including Maven, Ant, MSBuild, and NuGet projects
           - jinja:         Jinja templates with raw blocks
+          - gotemplate:    Go templates and Helm helper definitions
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -3386,6 +3396,7 @@ Policy:
           - puppet:        Puppet manifests with regular expressions and heredocs
           - xml:           XML files including Maven, Ant, MSBuild, and NuGet projects
           - jinja:         Jinja templates with raw blocks
+          - gotemplate:    Go templates and Helm helper definitions
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -3700,6 +3711,7 @@ Policy:
           - puppet:        Puppet manifests with regular expressions and heredocs
           - xml:           XML files including Maven, Ant, MSBuild, and NuGet projects
           - jinja:         Jinja templates with raw blocks
+          - gotemplate:    Go templates and Helm helper definitions
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -4018,6 +4030,7 @@ Policy:
           - puppet:        Puppet manifests with regular expressions and heredocs
           - xml:           XML files including Maven, Ant, MSBuild, and NuGet projects
           - jinja:         Jinja templates with raw blocks
+          - gotemplate:    Go templates and Helm helper definitions
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -4327,6 +4340,7 @@ Policy:
           - puppet:        Puppet manifests with regular expressions and heredocs
           - xml:           XML files including Maven, Ant, MSBuild, and NuGet projects
           - jinja:         Jinja templates with raw blocks
+          - gotemplate:    Go templates and Helm helper definitions
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -4632,6 +4646,7 @@ Policy:
           - puppet:        Puppet manifests with regular expressions and heredocs
           - xml:           XML files including Maven, Ant, MSBuild, and NuGet projects
           - jinja:         Jinja templates with raw blocks
+          - gotemplate:    Go templates and Helm helper definitions
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -4941,6 +4956,7 @@ Policy:
           - puppet:        Puppet manifests with regular expressions and heredocs
           - xml:           XML files including Maven, Ant, MSBuild, and NuGet projects
           - jinja:         Jinja templates with raw blocks
+          - gotemplate:    Go templates and Helm helper definitions
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -5250,6 +5266,7 @@ Policy:
           - puppet:        Puppet manifests with regular expressions and heredocs
           - xml:           XML files including Maven, Ant, MSBuild, and NuGet projects
           - jinja:         Jinja templates with raw blocks
+          - gotemplate:    Go templates and Helm helper definitions
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -5559,6 +5576,7 @@ Policy:
           - puppet:        Puppet manifests with regular expressions and heredocs
           - xml:           XML files including Maven, Ant, MSBuild, and NuGet projects
           - jinja:         Jinja templates with raw blocks
+          - gotemplate:    Go templates and Helm helper definitions
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -5870,6 +5888,7 @@ Policy:
           - puppet:        Puppet manifests with regular expressions and heredocs
           - xml:           XML files including Maven, Ant, MSBuild, and NuGet projects
           - jinja:         Jinja templates with raw blocks
+          - gotemplate:    Go templates and Helm helper definitions
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -6188,6 +6207,7 @@ Policy:
           - puppet:        Puppet manifests with regular expressions and heredocs
           - xml:           XML files including Maven, Ant, MSBuild, and NuGet projects
           - jinja:         Jinja templates with raw blocks
+          - gotemplate:    Go templates and Helm helper definitions
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -6506,6 +6526,7 @@ Policy:
           - puppet:        Puppet manifests with regular expressions and heredocs
           - xml:           XML files including Maven, Ant, MSBuild, and NuGet projects
           - jinja:         Jinja templates with raw blocks
+          - gotemplate:    Go templates and Helm helper definitions
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -6827,6 +6848,7 @@ Policy:
           - puppet:        Puppet manifests with regular expressions and heredocs
           - xml:           XML files including Maven, Ant, MSBuild, and NuGet projects
           - jinja:         Jinja templates with raw blocks
+          - gotemplate:    Go templates and Helm helper definitions
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -7139,6 +7161,7 @@ Policy:
           - puppet:        Puppet manifests with regular expressions and heredocs
           - xml:           XML files including Maven, Ant, MSBuild, and NuGet projects
           - jinja:         Jinja templates with raw blocks
+          - gotemplate:    Go templates and Helm helper definitions
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -7444,6 +7467,7 @@ Policy:
           - puppet:        Puppet manifests with regular expressions and heredocs
           - xml:           XML files including Maven, Ant, MSBuild, and NuGet projects
           - jinja:         Jinja templates with raw blocks
+          - gotemplate:    Go templates and Helm helper definitions
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -7749,6 +7773,7 @@ Policy:
           - puppet:        Puppet manifests with regular expressions and heredocs
           - xml:           XML files including Maven, Ant, MSBuild, and NuGet projects
           - jinja:         Jinja templates with raw blocks
+          - gotemplate:    Go templates and Helm helper definitions
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -8054,6 +8079,7 @@ Policy:
           - puppet:        Puppet manifests with regular expressions and heredocs
           - xml:           XML files including Maven, Ant, MSBuild, and NuGet projects
           - jinja:         Jinja templates with raw blocks
+          - gotemplate:    Go templates and Helm helper definitions
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan

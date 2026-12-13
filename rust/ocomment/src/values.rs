@@ -32,6 +32,7 @@ fn possible_value(
         "makefile" => &["gnu-make"],
         "hcl" => &["open-tofu", "terraform-vars"],
         "powershell" => &["power-shell"],
+        "gotemplate" => &["go-template"],
         _ => &[],
     };
     let spellings = aliases.iter().chain(extra);
@@ -229,6 +230,7 @@ value_enum_wrapper!(LanguageArg, Language, |value| match value {
     Language::Puppet => "Puppet manifests with regular expressions and heredocs",
     Language::Xml => "XML files including Maven, Ant, MSBuild, and NuGet projects",
     Language::Jinja => "Jinja templates with raw blocks",
+    Language::Gotemplate => "Go templates and Helm helper definitions",
     Language::Unknown => "An undetected language",
 });
 
@@ -334,6 +336,7 @@ mod tests {
             "open-tofu",
             "terraform-vars",
             "power-shell",
+            "go-template",
             "liquid-haskell",
         ] {
             let expected = spelling.parse::<Language>().unwrap();

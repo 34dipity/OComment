@@ -250,6 +250,8 @@ pub enum Language {
     Xml,
     /// Jinja templates with raw blocks.
     Jinja,
+    /// Go templates and Helm helper definitions.
+    Gotemplate,
     /// No built-in scanner, and the default.
     ///
     /// Scanning it yields no comments and one `unknown-language` error diagnostic.
@@ -284,6 +286,7 @@ impl Language {
                 | Self::Puppet
                 | Self::Xml
                 | Self::Jinja
+                | Self::Gotemplate
         )
     }
 
@@ -427,12 +430,13 @@ impl Language {
             | Self::Puppet
             | Self::Xml
             | Self::Jinja
+            | Self::Gotemplate
             | Self::Unknown => &[Dialect::Standard],
         }
     }
 
     /// Every CLI-visible language; `Unknown` is deliberately excluded.
-    pub const ALL: [Self; 100] = [
+    pub const ALL: [Self; 101] = [
         Self::Rust,
         Self::Ocaml,
         Self::C,
@@ -533,6 +537,7 @@ impl Language {
         Self::Puppet,
         Self::Xml,
         Self::Jinja,
+        Self::Gotemplate,
     ];
 
     /// The canonical name, identical to the serde representation.
@@ -638,6 +643,7 @@ impl Language {
             Self::Puppet => "puppet",
             Self::Xml => "xml",
             Self::Jinja => "jinja",
+            Self::Gotemplate => "gotemplate",
             Self::Unknown => "unknown",
         }
     }
@@ -740,6 +746,7 @@ impl Language {
             Self::Powershell => &["pwsh", "ps1"],
             Self::Xml => &["maven", "msbuild", "ant"],
             Self::Jinja => &["jinja2"],
+            Self::Gotemplate => &["gotmpl", "helm"],
             Self::Cpp => &["c++", "cxx"],
             Self::Go => &["golang"],
             Self::JavaScript => &["js", "jsx", "ecmascript"],

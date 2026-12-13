@@ -375,7 +375,10 @@ fn layout_edits(
         let span = comment.span;
         let raw = &source[span.start..span.end];
         let selected = comment.embedded_layout.unwrap_or(language);
-        if matches!(selected, Language::Xml | Language::Jinja) {
+        if matches!(
+            selected,
+            Language::Xml | Language::Jinja | Language::Gotemplate
+        ) {
             edits.push(Edit {
                 span,
                 replacement: Vec::new(),

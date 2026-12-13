@@ -2046,6 +2046,75 @@
         "diagnostics": [],
         "output_utf8": "<x>ab</x>\n"
       }
+    },
+    {
+      "id": "gotemplate-text-boundary-lines",
+      "language": "gotemplate",
+      "operation": "transform",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "<x>a{{/* note\nmore */}}b</x>\n",
+      "note": "Removing a comment must preserve the adjacent text without padding it.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 4,
+            "end": 23,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "<x>ab</x>\n"
+      }
+    },
+    {
+      "id": "gotemplate-text-boundary-compact",
+      "language": "gotemplate",
+      "operation": "transform",
+      "options": {
+        "layout": "compact"
+      },
+      "source_utf8": "<x>a{{/* note\nmore */}}b</x>\n",
+      "note": "Removing a comment must preserve the adjacent text without padding it.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 4,
+            "end": 23,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "<x>ab</x>\n"
+      }
+    },
+    {
+      "id": "gotemplate-text-boundary-columns",
+      "language": "gotemplate",
+      "operation": "transform",
+      "options": {
+        "layout": "columns"
+      },
+      "source_utf8": "<x>a{{/* note\nmore */}}b</x>\n",
+      "note": "Removing a comment must preserve the adjacent text without padding it.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 4,
+            "end": 23,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "<x>ab</x>\n"
+      }
     }
   ]
 }

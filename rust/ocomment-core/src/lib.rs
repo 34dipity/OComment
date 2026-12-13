@@ -208,6 +208,7 @@ macro_rules! automation_languages {
             | $crate::Language::Puppet
             | $crate::Language::Xml
             | $crate::Language::Jinja
+            | $crate::Language::Gotemplate
     };
 }
 

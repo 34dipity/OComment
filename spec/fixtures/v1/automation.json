@@ -5202,6 +5202,182 @@
         "diagnostics": [],
         "output_utf8": "A\n {# note #}Z"
       }
+    },
+    {
+      "id": "gotemplate-literal-and-comment",
+      "language": "gotemplate",
+      "operation": "transform",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "{{ printf \"{{/* data */}}\" }} {{/* trim */}}\n",
+      "note": "A Go template action may quote a comment.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 30,
+            "end": 44,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "{{ printf \"{{/* data */}}\" }} \n"
+      }
+    },
+    {
+      "id": "gotemplate-trim-markers",
+      "language": "gotemplate",
+      "operation": "transform",
+      "options": {
+        "policy": "all",
+        "layout": "compact"
+      },
+      "source_utf8": "x {{- /* hide */ -}} y\n",
+      "note": "Whitespace trim markers change rendered bytes.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 2,
+            "end": 20,
+            "kind": "load-bearing",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "x {{- /* hide */ -}} y\n"
+      }
+    },
+    {
+      "id": "gotemplate-left-trim",
+      "language": "gotemplate",
+      "operation": "scan",
+      "note": "A tab satisfies the left trim marker.",
+      "options": {
+        "policy": "all",
+        "layout": "lines"
+      },
+      "source_utf8": "{{-\t/* trim */}}\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 16,
+            "kind": "load-bearing",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "gotemplate-right-trim",
+      "language": "gotemplate",
+      "operation": "scan",
+      "note": "A newline satisfies the right trim marker.",
+      "options": {
+        "policy": "all",
+        "layout": "lines"
+      },
+      "source_utf8": "{{/* trim */\n-}}\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 16,
+            "kind": "load-bearing",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "language": "gotemplate",
+      "id": "gotemplate-raw-text",
+      "source_utf8": "{{ printf `{{/* data */}}` }}\n",
+      "options": {
+        "layout": "compact",
+        "policy": "all"
+      },
+      "operation": "transform",
+      "note": "A raw string can contain an entire action.",
+      "expect": {
+        "valid": true,
+        "comments": [],
+        "diagnostics": [],
+        "output_utf8": "{{ printf `{{/* data */}}` }}\n"
+      }
+    },
+    {
+      "id": "gotemplate-unclosed-comment",
+      "language": "gotemplate",
+      "operation": "transform",
+      "options": {
+        "layout": "compact"
+      },
+      "source_utf8": "{{/* remove }}",
+      "note": "An unclosed region prevents speculative edits.",
+      "expect": {
+        "valid": false,
+        "comments": [],
+        "diagnostics": [
+          {
+            "code": "unterminated-comment",
+            "start": 2,
+            "end": 14
+          }
+        ],
+        "output_utf8": "{{/* remove }}"
+      }
+    },
+    {
+      "id": "gotemplate-broken-close",
+      "language": "gotemplate",
+      "operation": "transform",
+      "options": {
+        "layout": "compact"
+      },
+      "source_utf8": "{{/* stop */ }}",
+      "note": "An unclosed region prevents speculative edits.",
+      "expect": {
+        "valid": false,
+        "comments": [],
+        "diagnostics": [
+          {
+            "code": "lexical-ambiguity",
+            "start": 0,
+            "end": 15
+          }
+        ],
+        "output_utf8": "{{/* stop */ }}"
+      }
+    },
+    {
+      "id": "gotemplate-unclosed-action",
+      "language": "gotemplate",
+      "operation": "transform",
+      "options": {
+        "layout": "compact"
+      },
+      "source_utf8": "{{ template .",
+      "note": "An unclosed region prevents speculative edits.",
+      "expect": {
+        "valid": false,
+        "comments": [],
+        "diagnostics": [
+          {
+            "code": "lexical-ambiguity",
+            "start": 0,
+            "end": 13
+          }
+        ],
+        "output_utf8": "{{ template ."
+      }
     }
   ]
 }

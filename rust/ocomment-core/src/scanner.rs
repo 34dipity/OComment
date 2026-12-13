@@ -5969,6 +5969,8 @@ fn explain_kept_or_removed(
             | CommentKind::LoadBearing => DispositionExplanation::KeptLoadBearing {
                 name: if language == Language::Rego {
                     Some("Rego metadata")
+                } else if language == Language::Gotemplate {
+                    Some("Go template whitespace control")
                 } else if language == Language::Jinja {
                     Some("Jinja whitespace control")
                 } else if language == Language::Xml {

@@ -15,8 +15,8 @@ def main() -> int:
         languages = tomllib.load(stream)["languages"]
     identifiers = [identifier for row in languages for identifier in row["editor_ids"]]
     failures = []
-    if len(identifiers) != 146:
-        failures.append(f"the v0.1 editor ID set has {len(identifiers)} entries, expected 146")
+    if len(identifiers) != 149:
+        failures.append(f"the v0.1 editor ID set has {len(identifiers)} entries, expected 149")
     duplicates = sorted({identifier for identifier in identifiers if identifiers.count(identifier) > 1})
     if duplicates:
         failures.append(f"editor IDs belong to multiple languages: {', '.join(duplicates)}")

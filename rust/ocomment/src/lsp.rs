@@ -1365,6 +1365,9 @@ fn language_from_lsp(id: &str, uri: &Url, source: &[u8]) -> (Language, Dialect) 
         "gradle" => (Language::Groovy, Dialect::Standard),
         "xsl" => (Language::Xml, Dialect::Standard),
         "jinja2" => (Language::Jinja, Dialect::Standard),
+        "gotmpl" => (Language::Gotemplate, Dialect::Standard),
+        "go-template" => (Language::Gotemplate, Dialect::Standard),
+        "helm" => (Language::Gotemplate, Dialect::Standard),
         id => id
             .parse()
             .map(|language| (language, Dialect::Standard))
