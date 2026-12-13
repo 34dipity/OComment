@@ -1009,6 +1009,162 @@
         "diagnostics": [],
         "output_utf8": "{- NOTE: keep -}\n-- NOTE: keep\n{- region -}\nf = 1\n"
       }
+    },
+    {
+      "id": "haskell-external-terminators-lines",
+      "language": "haskell",
+      "operation": "transform-spans",
+      "options": {
+        "layout": "lines"
+      },
+      "spans": [
+        {
+          "start": 6,
+          "end": 12,
+          "kind": "line"
+        },
+        {
+          "start": 18,
+          "end": 23,
+          "kind": "line"
+        },
+        {
+          "start": 29,
+          "end": 34,
+          "kind": "line"
+        }
+      ],
+      "source_utf8": "a = 1 -- x\r\nb = 2 -- y\nc = 3 -- z\rd = 4\n",
+      "note": "Line terminators in external spans keep successive bindings on distinct lines.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 6,
+            "end": 12,
+            "kind": "line",
+            "action": "remove"
+          },
+          {
+            "start": 18,
+            "end": 23,
+            "kind": "line",
+            "action": "remove"
+          },
+          {
+            "start": 29,
+            "end": 34,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "a = 1 \r\nb = 2 \nc = 3 \rd = 4\n"
+      }
+    },
+    {
+      "id": "haskell-external-terminators-compact",
+      "language": "haskell",
+      "operation": "transform-spans",
+      "options": {
+        "layout": "compact"
+      },
+      "spans": [
+        {
+          "start": 6,
+          "end": 12,
+          "kind": "line"
+        },
+        {
+          "start": 18,
+          "end": 23,
+          "kind": "line"
+        },
+        {
+          "start": 29,
+          "end": 34,
+          "kind": "line"
+        }
+      ],
+      "source_utf8": "a = 1 -- x\r\nb = 2 -- y\nc = 3 -- z\rd = 4\n",
+      "note": "Line terminators in external spans keep successive bindings on distinct lines.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 6,
+            "end": 12,
+            "kind": "line",
+            "action": "remove"
+          },
+          {
+            "start": 18,
+            "end": 23,
+            "kind": "line",
+            "action": "remove"
+          },
+          {
+            "start": 29,
+            "end": 34,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "a = 1 \r\nb = 2 \nc = 3 \rd = 4\n"
+      }
+    },
+    {
+      "id": "haskell-external-terminators-columns",
+      "language": "haskell",
+      "operation": "transform-spans",
+      "options": {
+        "layout": "columns"
+      },
+      "spans": [
+        {
+          "start": 6,
+          "end": 12,
+          "kind": "line"
+        },
+        {
+          "start": 18,
+          "end": 23,
+          "kind": "line"
+        },
+        {
+          "start": 29,
+          "end": 34,
+          "kind": "line"
+        }
+      ],
+      "source_utf8": "a = 1 -- x\r\nb = 2 -- y\nc = 3 -- z\rd = 4\n",
+      "note": "Line terminators in external spans keep successive bindings on distinct lines.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 6,
+            "end": 12,
+            "kind": "line",
+            "action": "remove"
+          },
+          {
+            "start": 18,
+            "end": 23,
+            "kind": "line",
+            "action": "remove"
+          },
+          {
+            "start": 29,
+            "end": 34,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "a = 1     \r\nb = 2     \nc = 3     \rd = 4\n"
+      }
     }
   ]
 }

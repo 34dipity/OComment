@@ -409,6 +409,13 @@ fn push_haskell_edit(source: &[u8], start: usize, end: usize, pad: bool, edits: 
             });
             pos += utf8_character(source, pos, end).map_or(1, |(_, width)| width);
         }
+    } else {
+        replacement.extend(
+            source[start..end]
+                .iter()
+                .copied()
+                .filter(|b| matches!(b, b'\r' | b'\n')),
+        );
     }
     edits.push(Edit {
         span: ByteSpan::new(start, end),

@@ -8226,13 +8226,15 @@ let established_everything report =
     report.diagnostics
 
 let haskell_edits source options comments =
-  let blank start finish =
+  let blank pad start finish =
     let result = Buffer.create (finish - start) in
     let rec write i =
       if i < finish then begin
-        Buffer.add_char result (match Bytes.get source i with
-          | ('\t' | '\r' | '\n' | '\012') as c -> c
-          | _ -> ' ');
+        (match Bytes.get source i with
+         | ('\r' | '\n') as c -> Buffer.add_char result c
+         | ('\t' | '\012') as c when pad -> Buffer.add_char result c
+         | _ when pad -> Buffer.add_char result ' '
+         | _ -> ());
         let width = match utf8_character source i finish with
           | Some (_, width) -> width | None -> 1 in
         write (i + width)
@@ -8247,7 +8249,7 @@ let haskell_edits source options comments =
       let segment edits start finish =
         if start >= finish then edits
         else
-          let replacement = if pad then blank start finish else Bytes.empty in
+          let replacement = blank pad start finish in
           { span = { start; finish }; replacement } :: edits in
       let base = comment.span.start in
       let edits, last = List.fold_left (fun (edits, first) (gap : byte_span) ->
