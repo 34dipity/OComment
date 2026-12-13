@@ -244,6 +244,7 @@ let language_of_string value =
   | "hcl" | "terraform" | "tf" | "opentofu" | "terragrunt" | "tfvars" | "terraformvars" -> Ok Hcl
   | "nix" -> Ok Nix
   | "dhall" -> Ok Dhall
+  | "jsonnet" -> Ok Jsonnet
   | _ -> Error ("unsupported language `" ^ key ^ "`")
 
 let string_of_language = function
@@ -321,6 +322,7 @@ let string_of_language = function
   | Hcl -> "hcl"
   | Nix -> "nix"
   | Dhall -> "dhall"
+  | Jsonnet -> "jsonnet"
   | Unknown -> "unknown"
 
 let string_of_comment_kind = function
@@ -930,7 +932,7 @@ let intrinsic_kind language lexical =
   | Lambdapi | Abella | Beluga | Easycrypt | Proverif | Tamarin | Prism | Bmethod
   | Vhdl | Dimacs | Cabal | Ninja | Properties | Ini | Batch | Dockerfile | Makefile
   | Cmake | Meson | Gn | Starlark | Just | Gitconfig | Opam | Dotenv | Earthly | Fish
-  | Nushell | Protobuf | Rego | Hcl | Nix | Dhall ->
+  | Nushell | Protobuf | Rego | Hcl | Nix | Dhall | Jsonnet ->
     lexical = LoadBearing || lexical = DocLine || lexical = DocBlock
   | _ -> false
 
@@ -5394,7 +5396,7 @@ let scan_markdown source language options accumulator =
         | Prism | Bmethod | Vhdl | Dimacs -> scan_proof child_source embedded options child
         | Cabal | Ninja | Properties | Ini | Batch | Dockerfile | Makefile | Cmake
         | Meson | Gn | Starlark | Just | Gitconfig | Opam | Dotenv | Earthly | Fish
-        | Nushell | Protobuf | Rego | Hcl | Nix | Dhall ->
+        | Nushell | Protobuf | Rego | Hcl | Nix | Dhall | Jsonnet ->
           scan_automation child_source embedded options child
         | Html | Markdown | Vue | Svelte | Unknown -> ());
        let place span =
@@ -6961,7 +6963,7 @@ let reads_a_preamble = function
   | Beluga | Easycrypt | Proverif | Tamarin | Prism | Bmethod | Vhdl | Dimacs | Cabal
   | Ninja | Properties | Ini | Batch | Dockerfile | Makefile | Cmake | Meson | Gn
   | Starlark | Just | Gitconfig | Opam | Dotenv | Earthly | Fish | Nushell | Protobuf
-  | Rego | Hcl | Nix | Dhall | Unknown -> false
+  | Rego | Hcl | Nix | Dhall | Jsonnet | Unknown -> false
 
 let safe_to_reflow source language (run : comment list) =
   match run with
@@ -7183,7 +7185,7 @@ and scan source language options =
   | Abella | Beluga | Easycrypt | Proverif | Tamarin | Prism | Bmethod | Vhdl | Dimacs -> scan_proof source language options accumulator
   | Cabal | Ninja | Properties | Ini | Batch | Dockerfile | Makefile | Cmake | Meson
   | Gn | Starlark | Just | Gitconfig | Opam | Dotenv | Earthly | Fish | Nushell
-  | Protobuf | Rego | Hcl | Nix | Dhall ->
+  | Protobuf | Rego | Hcl | Nix | Dhall | Jsonnet ->
     scan_automation source language options accumulator
   | R -> scan_r source language options accumulator
   | Html -> scan_html source language options accumulator

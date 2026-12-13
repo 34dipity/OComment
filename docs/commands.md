@@ -207,6 +207,7 @@ Policy:
           - hcl:           Terraform, OpenTofu, Terragrunt, and HCL configuration
           - nix:           Nix expressions and derivations
           - dhall:         Dhall configuration expressions
+          - jsonnet:       Jsonnet templates and libraries
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -543,6 +544,7 @@ Policy:
           - hcl:           Terraform, OpenTofu, Terragrunt, and HCL configuration
           - nix:           Nix expressions and derivations
           - dhall:         Dhall configuration expressions
+          - jsonnet:       Jsonnet templates and libraries
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -866,6 +868,7 @@ Policy:
           - hcl:           Terraform, OpenTofu, Terragrunt, and HCL configuration
           - nix:           Nix expressions and derivations
           - dhall:         Dhall configuration expressions
+          - jsonnet:       Jsonnet templates and libraries
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -1176,6 +1179,7 @@ Policy:
           - hcl:           Terraform, OpenTofu, Terragrunt, and HCL configuration
           - nix:           Nix expressions and derivations
           - dhall:         Dhall configuration expressions
+          - jsonnet:       Jsonnet templates and libraries
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -1486,6 +1490,7 @@ Policy:
           - hcl:           Terraform, OpenTofu, Terragrunt, and HCL configuration
           - nix:           Nix expressions and derivations
           - dhall:         Dhall configuration expressions
+          - jsonnet:       Jsonnet templates and libraries
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -1783,6 +1788,7 @@ Policy:
           - hcl:           Terraform, OpenTofu, Terragrunt, and HCL configuration
           - nix:           Nix expressions and derivations
           - dhall:         Dhall configuration expressions
+          - jsonnet:       Jsonnet templates and libraries
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -2080,6 +2086,7 @@ Policy:
           - hcl:           Terraform, OpenTofu, Terragrunt, and HCL configuration
           - nix:           Nix expressions and derivations
           - dhall:         Dhall configuration expressions
+          - jsonnet:       Jsonnet templates and libraries
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -2400,6 +2407,7 @@ Policy:
           - hcl:           Terraform, OpenTofu, Terragrunt, and HCL configuration
           - nix:           Nix expressions and derivations
           - dhall:         Dhall configuration expressions
+          - jsonnet:       Jsonnet templates and libraries
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -2704,6 +2712,7 @@ Policy:
           - hcl:           Terraform, OpenTofu, Terragrunt, and HCL configuration
           - nix:           Nix expressions and derivations
           - dhall:         Dhall configuration expressions
+          - jsonnet:       Jsonnet templates and libraries
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -3001,6 +3010,7 @@ Policy:
           - hcl:           Terraform, OpenTofu, Terragrunt, and HCL configuration
           - nix:           Nix expressions and derivations
           - dhall:         Dhall configuration expressions
+          - jsonnet:       Jsonnet templates and libraries
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -3298,6 +3308,7 @@ Policy:
           - hcl:           Terraform, OpenTofu, Terragrunt, and HCL configuration
           - nix:           Nix expressions and derivations
           - dhall:         Dhall configuration expressions
+          - jsonnet:       Jsonnet templates and libraries
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -3604,6 +3615,7 @@ Policy:
           - hcl:           Terraform, OpenTofu, Terragrunt, and HCL configuration
           - nix:           Nix expressions and derivations
           - dhall:         Dhall configuration expressions
+          - jsonnet:       Jsonnet templates and libraries
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -3914,6 +3926,7 @@ Policy:
           - hcl:           Terraform, OpenTofu, Terragrunt, and HCL configuration
           - nix:           Nix expressions and derivations
           - dhall:         Dhall configuration expressions
+          - jsonnet:       Jsonnet templates and libraries
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -4215,6 +4228,7 @@ Policy:
           - hcl:           Terraform, OpenTofu, Terragrunt, and HCL configuration
           - nix:           Nix expressions and derivations
           - dhall:         Dhall configuration expressions
+          - jsonnet:       Jsonnet templates and libraries
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -4512,6 +4526,7 @@ Policy:
           - hcl:           Terraform, OpenTofu, Terragrunt, and HCL configuration
           - nix:           Nix expressions and derivations
           - dhall:         Dhall configuration expressions
+          - jsonnet:       Jsonnet templates and libraries
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -4813,6 +4828,7 @@ Policy:
           - hcl:           Terraform, OpenTofu, Terragrunt, and HCL configuration
           - nix:           Nix expressions and derivations
           - dhall:         Dhall configuration expressions
+          - jsonnet:       Jsonnet templates and libraries
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -5114,6 +5130,7 @@ Policy:
           - hcl:           Terraform, OpenTofu, Terragrunt, and HCL configuration
           - nix:           Nix expressions and derivations
           - dhall:         Dhall configuration expressions
+          - jsonnet:       Jsonnet templates and libraries
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -5415,6 +5432,7 @@ Policy:
           - hcl:           Terraform, OpenTofu, Terragrunt, and HCL configuration
           - nix:           Nix expressions and derivations
           - dhall:         Dhall configuration expressions
+          - jsonnet:       Jsonnet templates and libraries
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -5718,6 +5736,7 @@ Policy:
           - hcl:           Terraform, OpenTofu, Terragrunt, and HCL configuration
           - nix:           Nix expressions and derivations
           - dhall:         Dhall configuration expressions
+          - jsonnet:       Jsonnet templates and libraries
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -6028,6 +6047,7 @@ Policy:
           - hcl:           Terraform, OpenTofu, Terragrunt, and HCL configuration
           - nix:           Nix expressions and derivations
           - dhall:         Dhall configuration expressions
+          - jsonnet:       Jsonnet templates and libraries
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -6338,6 +6358,7 @@ Policy:
           - hcl:           Terraform, OpenTofu, Terragrunt, and HCL configuration
           - nix:           Nix expressions and derivations
           - dhall:         Dhall configuration expressions
+          - jsonnet:       Jsonnet templates and libraries
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -6651,6 +6672,7 @@ Policy:
           - hcl:           Terraform, OpenTofu, Terragrunt, and HCL configuration
           - nix:           Nix expressions and derivations
           - dhall:         Dhall configuration expressions
+          - jsonnet:       Jsonnet templates and libraries
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -6955,6 +6977,7 @@ Policy:
           - hcl:           Terraform, OpenTofu, Terragrunt, and HCL configuration
           - nix:           Nix expressions and derivations
           - dhall:         Dhall configuration expressions
+          - jsonnet:       Jsonnet templates and libraries
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -7252,6 +7275,7 @@ Policy:
           - hcl:           Terraform, OpenTofu, Terragrunt, and HCL configuration
           - nix:           Nix expressions and derivations
           - dhall:         Dhall configuration expressions
+          - jsonnet:       Jsonnet templates and libraries
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -7549,6 +7573,7 @@ Policy:
           - hcl:           Terraform, OpenTofu, Terragrunt, and HCL configuration
           - nix:           Nix expressions and derivations
           - dhall:         Dhall configuration expressions
+          - jsonnet:       Jsonnet templates and libraries
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -7846,6 +7871,7 @@ Policy:
           - hcl:           Terraform, OpenTofu, Terragrunt, and HCL configuration
           - nix:           Nix expressions and derivations
           - dhall:         Dhall configuration expressions
+          - jsonnet:       Jsonnet templates and libraries
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan

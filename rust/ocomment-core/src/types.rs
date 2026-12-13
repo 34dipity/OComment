@@ -234,6 +234,8 @@ pub enum Language {
     Nix,
     /// Dhall configuration expressions.
     Dhall,
+    /// Jsonnet templates and libraries.
+    Jsonnet,
     /// No built-in scanner, and the default.
     ///
     /// Scanning it yields no comments and one `unknown-language` error diagnostic.
@@ -399,12 +401,13 @@ impl Language {
             | Self::Hcl
             | Self::Nix
             | Self::Dhall
+            | Self::Jsonnet
             | Self::Unknown => &[Dialect::Standard],
         }
     }
 
     /// Every CLI-visible language; `Unknown` is deliberately excluded.
-    pub const ALL: [Self; 92] = [
+    pub const ALL: [Self; 93] = [
         Self::Rust,
         Self::Ocaml,
         Self::C,
@@ -497,6 +500,7 @@ impl Language {
         Self::Hcl,
         Self::Nix,
         Self::Dhall,
+        Self::Jsonnet,
     ];
 
     /// The canonical name, identical to the serde representation.
@@ -594,6 +598,7 @@ impl Language {
             Self::Hcl => "hcl",
             Self::Nix => "nix",
             Self::Dhall => "dhall",
+            Self::Jsonnet => "jsonnet",
             Self::Unknown => "unknown",
         }
     }
@@ -645,6 +650,7 @@ impl Language {
             | Self::Fish
             | Self::Nix
             | Self::Dhall
+            | Self::Jsonnet
             | Self::Unknown => &[],
             Self::Lean => &["lean4"],
             Self::Rocq => &["coq"],

@@ -50,8 +50,10 @@ impl Scanner<'_> {
                 self.add_comment(start, i, CommentKind::Block);
                 continue;
             }
-            if matches!(lang, Language::Protobuf | Language::Nix | Language::Hcl)
-                && starts(bytes, i, b"/*")
+            if matches!(
+                lang,
+                Language::Protobuf | Language::Jsonnet | Language::Nix | Language::Hcl
+            ) && starts(bytes, i, b"/*")
             {
                 i = block(bytes, i, b"/*", b"*/", false)?;
                 let kind = if lang == Language::Nix
@@ -108,7 +110,7 @@ impl Scanner<'_> {
 
 fn starts_line(bytes: &[u8], i: usize, lang: Language) -> bool {
     use Language::*;
-    (matches!(lang, Protobuf | Hcl) && starts(bytes, i, b"//"))
+    (matches!(lang, Protobuf | Jsonnet | Hcl) && starts(bytes, i, b"//"))
         || (lang == Dhall && starts(bytes, i, b"--"))
         || (lang == Nushell && bytes[i] == b'#' && argument_start(bytes, i, b";|({[", None))
         || (lang == Fish && bytes[i] == b'#' && argument_start(bytes, i, b";|(&", Some(b'\\')))
@@ -121,7 +123,17 @@ fn starts_line(bytes: &[u8], i: usize, lang: Language) -> bool {
         || (bytes[i] == b'#'
             && matches!(
                 lang,
-                Cmake | Hcl | Nix | Meson | Gn | Starlark | Just | Gitconfig | Opam | Rego
+                Cmake
+                    | Jsonnet
+                    | Hcl
+                    | Nix
+                    | Meson
+                    | Gn
+                    | Starlark
+                    | Just
+                    | Gitconfig
+                    | Opam
+                    | Rego
             ))
 }
 
@@ -147,7 +159,9 @@ fn string_end(lang: Language, bytes: &[u8], i: usize) -> Option<End> {
         (Nushell, b'$') if matches!(bytes.get(i + 1), Some(b'\'' | b'"')) => {
             Some(shell_string(lang, bytes, i + 1, 0))
         }
-        (Earthly | Protobuf, b'\'' | b'"') | (Fish, b'\'') => Some(escaped_quote(bytes, i)),
+        (Earthly | Jsonnet | Protobuf, b'\'' | b'"') | (Fish, b'\'') => {
+            Some(escaped_quote(bytes, i))
+        }
         (Nushell, b'r') if starts(bytes, i, b"r#") => hash_string(bytes, i, 1, b'\''),
         (Nushell, q @ (b'\'' | b'`')) => Some(raw(bytes, i, i + 1, &[q])),
         (Rego, b'`') => Some(raw(bytes, i, i + 1, b"`")),
@@ -161,6 +175,10 @@ fn string_end(lang: Language, bytes: &[u8], i: usize) -> Option<End> {
         (Nix, b'a'..=b'z' | b'A'..=b'Z' | b'_') => Some(Ok(nix_name(bytes, i))),
         (Dhall, b'`') => Some(raw(bytes, i, i + 1, b"`")),
         (Dhall, b'a'..=b'z' | b'A'..=b'Z' | b'_' | b'/') => Some(Ok(dhall_name(bytes, i))),
+        (Jsonnet, b'@') if matches!(bytes.get(i + 1), Some(b'\'' | b'"')) => {
+            Some(super::regions::repeated_quote(bytes, i + 1))
+        }
+        (Jsonnet, b'|') if starts(bytes, i, b"|||") => Some(jsonnet_block(bytes, i)),
         (Cmake, b'\\') => Some(Ok(i + 2)),
         (Cmake, b'[') => bracket(bytes, i),
         (Cmake | Gn | Gitconfig | Nushell | Rego, b'"') => Some(escaped_quote(bytes, i)),
@@ -513,4 +531,37 @@ fn dhall_name(bytes: &[u8], mut i: usize) -> usize {
         i += 1;
     }
     i
+}
+
+fn jsonnet_block(bytes: &[u8], start: usize) -> End {
+    let end = line_end(bytes, start);
+    let intro = bytes[start + 3..end]
+        .strip_prefix(b"-")
+        .unwrap_or(&bytes[start + 3..end]);
+    if !intro.trim_ascii().is_empty() {
+        return Err(Unclosed::Literal(start));
+    }
+    let mut prefix = None;
+    let mut i = super::consume_newline(bytes, end);
+    while i < bytes.len() {
+        let end = line_end(bytes, i);
+        let line = &bytes[i..end];
+        if !line.is_empty() {
+            let body = line.trim_ascii_start();
+            let indent = &line[..line.len() - body.len()];
+            match prefix {
+                None if indent.is_empty() => return Err(Unclosed::Literal(start)),
+                Some(p) if !line.starts_with(p) => {
+                    return body
+                        .starts_with(b"|||")
+                        .then_some(i + indent.len() + 3)
+                        .ok_or(Unclosed::Literal(start));
+                }
+                None => prefix = Some(indent),
+                _ => {}
+            }
+        }
+        i = super::consume_newline(bytes, end);
+    }
+    Err(Unclosed::Literal(start))
 }

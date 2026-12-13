@@ -142,6 +142,25 @@ let template source lang first width =
     in next (consume_newline source eol)
   in if lang = Hcl && has first "<<" then heredoc 0 first else quoted 0 first width
 
+let jsonnet_block source first =
+  let end_line = line_end source first in
+  let from = if starts source first "|||-" then first + 4 else first + 3 in
+  if String.trim (slice source from end_line) <> "" then fail Literal first;
+  let rec read prefix i =
+    if i >= Bytes.length source then fail Literal first;
+    let last = line_end source i in
+    let next = consume_newline source last in
+    if last = i then read prefix next else
+    let rec space j =
+      if j < last && ascii_whitespace (Bytes.get source j) then space (j + 1) else j in
+    let content = space i in
+    match prefix with
+    | None -> if content = i then fail Literal first else read (Some (slice source i content)) next
+    | Some margin when starts source i margin -> read prefix next
+    | Some _ when starts source content "|||" -> content + 3
+    | Some _ -> fail Literal first
+  in read None (consume_newline source end_line)
+
 let literal source lang i =
   match lang, Bytes.get source i with
   | Meson, '\'' when starts source i "'''" -> through source i (i + 3) "'''"
@@ -155,7 +174,7 @@ let literal source lang i =
       through source i (i + String.length close) close
   | (Gitconfig | Earthly | Fish), '\\' -> i + 2
   | Fish, '"' -> shell_string source lang i
-  | (Earthly | Protobuf), ('\'' | '"') | Fish, '\'' -> escaped_quote source i
+  | (Earthly | Jsonnet | Protobuf), ('\'' | '"') | Fish, '\'' -> escaped_quote source i
   | Nushell, '$' when starts source i "$\"" || starts source i "$'" -> shell_string source lang (i + 1)
   | Nushell, _ -> nu_literal source i
   | Rego, '`' -> through source i (i + 1) "`"
@@ -167,6 +186,8 @@ let literal source lang i =
   | Nix, ('a'..'z' | 'A'..'Z' | '_') -> nix_name source i
   | Dhall, '`' -> through source i (i+1) "`"
   | Dhall, ('a'..'z' | 'A'..'Z' | '_' | '/') -> dhall_name source i
+  | Jsonnet, '@' when starts source i "@'" || starts source i "@\"" -> repeated_quote source (i+1)
+  | Jsonnet, '|' when starts source i "|||" -> jsonnet_block source i
   | Cmake, '\\' -> i + 2
   | Cmake, '[' -> Option.value (bracket source i) ~default:(i + 1)
   | (Cmake | Gn | Gitconfig | Rego), '"' -> escaped_quote source i
@@ -202,7 +223,7 @@ let script source lang emit =
     emit kind i last;
     last in
   let step i = match lang, at i with
-    | (Nix | Meson | Gn | Starlark | Just), '#' -> line i
+    | (Nix | Jsonnet | Meson | Gn | Starlark | Just), '#' -> line i
     | Just, (' ' | '\t') when line_start source i -> line_end source i
     | Gitconfig, (';' | '#') -> line i
     | Opam, '(' when has i "(*" ->
@@ -213,12 +234,12 @@ let script source lang emit =
     | Earthly, '#' when line_start source i || (i > 0 && ascii_whitespace (at (i - 1))) -> line i
     | Fish, '#' when argument_start ~escape:'\\' source i ";|(&" -> line i
     | Nushell, '#' when argument_start source i ";|({[" -> line i
-    | (Protobuf | Hcl | Nix), '/' when has i "/*" ->
+    | (Protobuf | Hcl | Nix | Jsonnet), '/' when has i "/*" ->
         let last = block ~nested:false source i "/*" "*/" in
         let doc = lang = Nix && has i "/**" && not (String.contains "*/" (at (i + 3))) in
         emit (if doc then DocBlock else Block) i last;
         last
-    | (Protobuf | Hcl), '/' when has i "//" -> line i
+    | (Protobuf | Hcl | Jsonnet), '/' when has i "//" -> line i
     | (Hcl | Rego), '#' -> line i
     | Dhall, '-' when has i "--" -> line i
     | Dhall, '{' when has i "{-" ->

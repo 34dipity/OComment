@@ -295,7 +295,8 @@
         "rego",
         "hcl",
         "nix",
-        "dhall"
+        "dhall",
+        "jsonnet"
       ]
     },
     "kind": {

@@ -220,6 +220,7 @@ value_enum_wrapper!(LanguageArg, Language, |value| match value {
     Language::Hcl => "Terraform, OpenTofu, Terragrunt, and HCL configuration",
     Language::Nix => "Nix expressions and derivations",
     Language::Dhall => "Dhall configuration expressions",
+    Language::Jsonnet => "Jsonnet templates and libraries",
     Language::Unknown => "An undetected language",
 });
 

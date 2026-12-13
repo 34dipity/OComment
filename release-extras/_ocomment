@@ -114,7 +114,8 @@ protobuf\:"Protocol Buffers definitions"
 rego\:"Rego policies and metadata"
 hcl\:"Terraform, OpenTofu, Terragrunt, and HCL configuration"
 nix\:"Nix expressions and derivations"
-dhall\:"Dhall configuration expressions"))' \
+dhall\:"Dhall configuration expressions"
+jsonnet\:"Jsonnet templates and libraries"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -323,7 +324,8 @@ protobuf\:"Protocol Buffers definitions"
 rego\:"Rego policies and metadata"
 hcl\:"Terraform, OpenTofu, Terragrunt, and HCL configuration"
 nix\:"Nix expressions and derivations"
-dhall\:"Dhall configuration expressions"))' \
+dhall\:"Dhall configuration expressions"
+jsonnet\:"Jsonnet templates and libraries"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -525,7 +527,8 @@ protobuf\:"Protocol Buffers definitions"
 rego\:"Rego policies and metadata"
 hcl\:"Terraform, OpenTofu, Terragrunt, and HCL configuration"
 nix\:"Nix expressions and derivations"
-dhall\:"Dhall configuration expressions"))' \
+dhall\:"Dhall configuration expressions"
+jsonnet\:"Jsonnet templates and libraries"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -731,7 +734,8 @@ protobuf\:"Protocol Buffers definitions"
 rego\:"Rego policies and metadata"
 hcl\:"Terraform, OpenTofu, Terragrunt, and HCL configuration"
 nix\:"Nix expressions and derivations"
-dhall\:"Dhall configuration expressions"))' \
+dhall\:"Dhall configuration expressions"
+jsonnet\:"Jsonnet templates and libraries"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -933,7 +937,8 @@ protobuf\:"Protocol Buffers definitions"
 rego\:"Rego policies and metadata"
 hcl\:"Terraform, OpenTofu, Terragrunt, and HCL configuration"
 nix\:"Nix expressions and derivations"
-dhall\:"Dhall configuration expressions"))' \
+dhall\:"Dhall configuration expressions"
+jsonnet\:"Jsonnet templates and libraries"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -1134,7 +1139,8 @@ protobuf\:"Protocol Buffers definitions"
 rego\:"Rego policies and metadata"
 hcl\:"Terraform, OpenTofu, Terragrunt, and HCL configuration"
 nix\:"Nix expressions and derivations"
-dhall\:"Dhall configuration expressions"))' \
+dhall\:"Dhall configuration expressions"
+jsonnet\:"Jsonnet templates and libraries"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -1332,7 +1338,8 @@ protobuf\:"Protocol Buffers definitions"
 rego\:"Rego policies and metadata"
 hcl\:"Terraform, OpenTofu, Terragrunt, and HCL configuration"
 nix\:"Nix expressions and derivations"
-dhall\:"Dhall configuration expressions"))' \
+dhall\:"Dhall configuration expressions"
+jsonnet\:"Jsonnet templates and libraries"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -1530,7 +1537,8 @@ protobuf\:"Protocol Buffers definitions"
 rego\:"Rego policies and metadata"
 hcl\:"Terraform, OpenTofu, Terragrunt, and HCL configuration"
 nix\:"Nix expressions and derivations"
-dhall\:"Dhall configuration expressions"))' \
+dhall\:"Dhall configuration expressions"
+jsonnet\:"Jsonnet templates and libraries"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -1733,7 +1741,8 @@ protobuf\:"Protocol Buffers definitions"
 rego\:"Rego policies and metadata"
 hcl\:"Terraform, OpenTofu, Terragrunt, and HCL configuration"
 nix\:"Nix expressions and derivations"
-dhall\:"Dhall configuration expressions"))' \
+dhall\:"Dhall configuration expressions"
+jsonnet\:"Jsonnet templates and libraries"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -1932,7 +1941,8 @@ protobuf\:"Protocol Buffers definitions"
 rego\:"Rego policies and metadata"
 hcl\:"Terraform, OpenTofu, Terragrunt, and HCL configuration"
 nix\:"Nix expressions and derivations"
-dhall\:"Dhall configuration expressions"))' \
+dhall\:"Dhall configuration expressions"
+jsonnet\:"Jsonnet templates and libraries"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -2130,7 +2140,8 @@ protobuf\:"Protocol Buffers definitions"
 rego\:"Rego policies and metadata"
 hcl\:"Terraform, OpenTofu, Terragrunt, and HCL configuration"
 nix\:"Nix expressions and derivations"
-dhall\:"Dhall configuration expressions"))' \
+dhall\:"Dhall configuration expressions"
+jsonnet\:"Jsonnet templates and libraries"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -2328,7 +2339,8 @@ protobuf\:"Protocol Buffers definitions"
 rego\:"Rego policies and metadata"
 hcl\:"Terraform, OpenTofu, Terragrunt, and HCL configuration"
 nix\:"Nix expressions and derivations"
-dhall\:"Dhall configuration expressions"))' \
+dhall\:"Dhall configuration expressions"
+jsonnet\:"Jsonnet templates and libraries"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -2537,7 +2549,8 @@ protobuf\:"Protocol Buffers definitions"
 rego\:"Rego policies and metadata"
 hcl\:"Terraform, OpenTofu, Terragrunt, and HCL configuration"
 nix\:"Nix expressions and derivations"
-dhall\:"Dhall configuration expressions"))' \
+dhall\:"Dhall configuration expressions"
+jsonnet\:"Jsonnet templates and libraries"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -2736,7 +2749,8 @@ protobuf\:"Protocol Buffers definitions"
 rego\:"Rego policies and metadata"
 hcl\:"Terraform, OpenTofu, Terragrunt, and HCL configuration"
 nix\:"Nix expressions and derivations"
-dhall\:"Dhall configuration expressions"))' \
+dhall\:"Dhall configuration expressions"
+jsonnet\:"Jsonnet templates and libraries"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -2935,7 +2949,8 @@ protobuf\:"Protocol Buffers definitions"
 rego\:"Rego policies and metadata"
 hcl\:"Terraform, OpenTofu, Terragrunt, and HCL configuration"
 nix\:"Nix expressions and derivations"
-dhall\:"Dhall configuration expressions"))' \
+dhall\:"Dhall configuration expressions"
+jsonnet\:"Jsonnet templates and libraries"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -3133,7 +3148,8 @@ protobuf\:"Protocol Buffers definitions"
 rego\:"Rego policies and metadata"
 hcl\:"Terraform, OpenTofu, Terragrunt, and HCL configuration"
 nix\:"Nix expressions and derivations"
-dhall\:"Dhall configuration expressions"))' \
+dhall\:"Dhall configuration expressions"
+jsonnet\:"Jsonnet templates and libraries"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -3332,7 +3348,8 @@ protobuf\:"Protocol Buffers definitions"
 rego\:"Rego policies and metadata"
 hcl\:"Terraform, OpenTofu, Terragrunt, and HCL configuration"
 nix\:"Nix expressions and derivations"
-dhall\:"Dhall configuration expressions"))' \
+dhall\:"Dhall configuration expressions"
+jsonnet\:"Jsonnet templates and libraries"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -3531,7 +3548,8 @@ protobuf\:"Protocol Buffers definitions"
 rego\:"Rego policies and metadata"
 hcl\:"Terraform, OpenTofu, Terragrunt, and HCL configuration"
 nix\:"Nix expressions and derivations"
-dhall\:"Dhall configuration expressions"))' \
+dhall\:"Dhall configuration expressions"
+jsonnet\:"Jsonnet templates and libraries"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -3778,7 +3796,8 @@ protobuf\:"Protocol Buffers definitions"
 rego\:"Rego policies and metadata"
 hcl\:"Terraform, OpenTofu, Terragrunt, and HCL configuration"
 nix\:"Nix expressions and derivations"
-dhall\:"Dhall configuration expressions"))' \
+dhall\:"Dhall configuration expressions"
+jsonnet\:"Jsonnet templates and libraries"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -3978,7 +3997,8 @@ protobuf\:"Protocol Buffers definitions"
 rego\:"Rego policies and metadata"
 hcl\:"Terraform, OpenTofu, Terragrunt, and HCL configuration"
 nix\:"Nix expressions and derivations"
-dhall\:"Dhall configuration expressions"))' \
+dhall\:"Dhall configuration expressions"
+jsonnet\:"Jsonnet templates and libraries"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -4180,7 +4200,8 @@ protobuf\:"Protocol Buffers definitions"
 rego\:"Rego policies and metadata"
 hcl\:"Terraform, OpenTofu, Terragrunt, and HCL configuration"
 nix\:"Nix expressions and derivations"
-dhall\:"Dhall configuration expressions"))' \
+dhall\:"Dhall configuration expressions"
+jsonnet\:"Jsonnet templates and libraries"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -4382,7 +4403,8 @@ protobuf\:"Protocol Buffers definitions"
 rego\:"Rego policies and metadata"
 hcl\:"Terraform, OpenTofu, Terragrunt, and HCL configuration"
 nix\:"Nix expressions and derivations"
-dhall\:"Dhall configuration expressions"))' \
+dhall\:"Dhall configuration expressions"
+jsonnet\:"Jsonnet templates and libraries"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -4584,7 +4606,8 @@ protobuf\:"Protocol Buffers definitions"
 rego\:"Rego policies and metadata"
 hcl\:"Terraform, OpenTofu, Terragrunt, and HCL configuration"
 nix\:"Nix expressions and derivations"
-dhall\:"Dhall configuration expressions"))' \
+dhall\:"Dhall configuration expressions"
+jsonnet\:"Jsonnet templates and libraries"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -4783,7 +4806,8 @@ protobuf\:"Protocol Buffers definitions"
 rego\:"Rego policies and metadata"
 hcl\:"Terraform, OpenTofu, Terragrunt, and HCL configuration"
 nix\:"Nix expressions and derivations"
-dhall\:"Dhall configuration expressions"))' \
+dhall\:"Dhall configuration expressions"
+jsonnet\:"Jsonnet templates and libraries"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -4981,7 +5005,8 @@ protobuf\:"Protocol Buffers definitions"
 rego\:"Rego policies and metadata"
 hcl\:"Terraform, OpenTofu, Terragrunt, and HCL configuration"
 nix\:"Nix expressions and derivations"
-dhall\:"Dhall configuration expressions"))' \
+dhall\:"Dhall configuration expressions"
+jsonnet\:"Jsonnet templates and libraries"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -5179,7 +5204,8 @@ protobuf\:"Protocol Buffers definitions"
 rego\:"Rego policies and metadata"
 hcl\:"Terraform, OpenTofu, Terragrunt, and HCL configuration"
 nix\:"Nix expressions and derivations"
-dhall\:"Dhall configuration expressions"))' \
+dhall\:"Dhall configuration expressions"
+jsonnet\:"Jsonnet templates and libraries"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"

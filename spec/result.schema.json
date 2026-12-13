@@ -518,6 +518,7 @@
         "hcl",
         "nix",
         "dhall",
+        "jsonnet",
         "unknown"
       ]
     },

@@ -3233,6 +3233,139 @@
         ],
         "diagnostics": []
       }
+    },
+    {
+      "id": "jsonnet-literal-and-comment",
+      "language": "jsonnet",
+      "operation": "transform",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "local s = |||\n  # data\n  /* data */\n|||;\n{msg: @'a''// text'} // trim\n",
+      "note": "Jsonnet text blocks and verbatim strings hide comment bytes.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 62,
+            "end": 69,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "local s = |||\n  # data\n  /* data */\n|||;\n{msg: @'a''// text'} \n"
+      }
+    },
+    {
+      "id": "jsonnet-indented-markers",
+      "language": "jsonnet",
+      "operation": "scan",
+      "note": "Only a less indented delimiter ends a text block.",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "|||\n  text\n  ||| # value\n  // text\n||| # trim\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 39,
+            "end": 45,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "jsonnet-quoted",
+      "language": "jsonnet",
+      "operation": "scan",
+      "note": "Doubled quotes do not end verbatim strings.",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "@\"a\"\"# data\" + \"/* data */\" // trim\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 28,
+            "end": 35,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "jsonnet-inline-block",
+      "language": "jsonnet",
+      "operation": "scan",
+      "note": "Block comments can appear inside objects.",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "{ n: /* trim */ 1 }",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 5,
+            "end": 15,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "jsonnet-indentation",
+      "language": "jsonnet",
+      "operation": "transform",
+      "options": {
+        "layout": "compact"
+      },
+      "source_utf8": "|||\n    data\n  # bad\n|||\n",
+      "note": "An unclosed region prevents speculative edits.",
+      "expect": {
+        "valid": false,
+        "comments": [],
+        "diagnostics": [
+          {
+            "code": "unterminated-string",
+            "start": 0,
+            "end": 25
+          }
+        ],
+        "output_utf8": "|||\n    data\n  # bad\n|||\n"
+      }
+    },
+    {
+      "id": "jsonnet-unterminated",
+      "language": "jsonnet",
+      "operation": "transform",
+      "options": {
+        "layout": "compact"
+      },
+      "source_utf8": "|||-\n  data\n  |||\n",
+      "note": "An unclosed region prevents speculative edits.",
+      "expect": {
+        "valid": false,
+        "comments": [],
+        "diagnostics": [
+          {
+            "code": "unterminated-string",
+            "start": 0,
+            "end": 18
+          }
+        ],
+        "output_utf8": "|||-\n  data\n  |||\n"
+      }
     }
   ]
 }

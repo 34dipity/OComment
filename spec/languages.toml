@@ -704,3 +704,9 @@ name = "dhall"
 editor_ids = ["dhall"]
 extensions = ["dhall"]
 dialects = ["standard"]
+
+[[languages]]
+name = "jsonnet"
+editor_ids = ["jsonnet"]
+extensions = ["jsonnet", "libsonnet"]
+dialects = ["standard"]
