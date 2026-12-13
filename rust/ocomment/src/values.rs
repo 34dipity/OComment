@@ -9,10 +9,24 @@ fn possible_value(
     help: &'static str,
 ) -> PossibleValue {
     let mut value = PossibleValue::new(name).help(help);
-    for alias in aliases {
+    let extra: &[&str] = match name {
+        "yaml" => &[
+            "github-actions",
+            "github-actions-workflow",
+            "gitlab-ci",
+            "azure-pipelines",
+            "circle-ci",
+            "travis-ci",
+            "bitbucket-pipelines",
+        ],
+        "haskell" => &["liquid-haskell"],
+        _ => &[],
+    };
+    let spellings = aliases.iter().chain(extra);
+    for alias in spellings.clone() {
         value = value.alias(*alias);
     }
-    for spelling in std::iter::once(&name).chain(aliases) {
+    for spelling in std::iter::once(&name).chain(spellings) {
         if spelling.contains('-') {
             value = value.alias(spelling.replace('-', "_"));
         }
@@ -196,6 +210,29 @@ mod tests {
                 assert_eq!(
                     parsed, expected,
                     "`{candidate}` resolved to the wrong value"
+                );
+            }
+        }
+    }
+
+    #[test]
+    fn separated_language_names_match_the_engine() {
+        for spelling in [
+            "github-actions",
+            "github-actions-workflow",
+            "gitlab-ci",
+            "azure-pipelines",
+            "circle-ci",
+            "travis-ci",
+            "bitbucket-pipelines",
+            "liquid-haskell",
+        ] {
+            let expected = spelling.parse::<Language>().unwrap();
+            for form in [spelling.to_owned(), spelling.replace('-', "_")] {
+                assert_eq!(
+                    LanguageArg::from_str(&form, true),
+                    Ok(LanguageArg(expected)),
+                    "{form}"
                 );
             }
         }
