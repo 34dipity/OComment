@@ -27,7 +27,9 @@ impl Literate {
 pub(crate) fn applies(language: Language, dialect: Dialect) -> bool {
     matches!(
         (language, dialect),
-        (Language::Haskell, Dialect::LiterateHaskell) | (Language::Idris, Dialect::LiterateIdris)
+        (Language::Haskell, Dialect::LiterateHaskell)
+            | (Language::Idris, Dialect::LiterateIdris)
+            | (Language::Agda, Dialect::LiterateAgda)
     )
 }
 
@@ -42,6 +44,19 @@ pub(crate) fn project_literate_spans(source: &[u8], comments: &mut [Comment], di
     }
 }
 
+fn agda_tex_opens(line: &[u8]) -> bool {
+    let mut i = 0;
+    while i < line.len() {
+        match line[i] {
+            b'%' => return false,
+            b'\\' if line[i..].starts_with(b"\\begin{code}") => return true,
+            b'\\' => i += 2,
+            _ => i += 1,
+        }
+    }
+    false
+}
+
 pub(super) fn unlit(source: &[u8], dialect: Dialect) -> Result<Literate, usize> {
     let mut bytes = source.to_vec();
     let mut gaps = Vec::new();
@@ -54,7 +69,25 @@ pub(super) fn unlit(source: &[u8], dialect: Dialect) -> Result<Literate, usize> 
             line_end(source, pos)
         };
         let line = &source[pos..end];
-        let until = if dialect == Dialect::LiterateIdris {
+        let until = if dialect == Dialect::LiterateAgda {
+            if begin.is_some() {
+                let first = line
+                    .iter()
+                    .take_while(|b| matches!(b, b' ' | b'\t'))
+                    .count();
+                if line[first..].starts_with(b"\\end{code}") {
+                    begin = None;
+                    end
+                } else {
+                    pos
+                }
+            } else {
+                if agda_tex_opens(line) {
+                    begin = Some(pos);
+                }
+                end
+            }
+        } else if dialect == Dialect::LiterateIdris {
             if matches!(line.first(), Some(b'>' | b'<')) {
                 pos + 1
             } else {

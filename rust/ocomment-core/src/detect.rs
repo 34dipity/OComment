@@ -341,7 +341,7 @@ pub fn detect_language(path: Option<&Path>, source: &[u8]) -> Option<Detection> 
             .and_then(|value| value.to_str())
             .unwrap_or("")
             .to_ascii_lowercase();
-        let by_extension = match extension.as_str() {
+        let from_extension = |suffix: &str| match suffix {
             "rs" => Some((Language::Rust, Dialect::Standard)),
             "ml" | "mli" | "mlt" => Some((Language::Ocaml, Dialect::Standard)),
             "c" | "h" => Some((Language::C, Dialect::Standard)),
@@ -388,10 +388,16 @@ pub fn detect_language(path: Option<&Path>, source: &[u8]) -> Option<Detection> 
             "agda" => Some((Language::Agda, Dialect::Standard)),
             "idr" | "ipkg" => Some((Language::Idris, Dialect::Standard)),
             "lidr" => Some((Language::Idris, Dialect::LiterateIdris)),
+            "lagda" | "lagda.tex" => Some((Language::Agda, Dialect::LiterateAgda)),
             "scss" => Some((Language::Css, Dialect::Scss)),
             "sass" => Some((Language::Css, Dialect::Sass)),
             _ => None,
         };
+        let by_extension = lower
+            .rmatch_indices('.')
+            .nth(1)
+            .and_then(|(dot, _)| from_extension(&lower[dot + 1..]))
+            .or_else(|| from_extension(&extension));
         if let Some((language, dialect)) = by_extension {
             return Some(Detection::new(language, dialect, "extension"));
         }

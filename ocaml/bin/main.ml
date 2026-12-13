@@ -76,6 +76,7 @@ let dialect_of_string = function
   | "t-sql" -> TSql | "oracle" -> Oracle | "scss" -> Scss | "sass" -> Sass
   | "literate-haskell" -> LiterateHaskell
   | "literate-idris" -> LiterateIdris
+  | "literate-agda" -> LiterateAgda
   | value -> failwith ("unknown dialect `" ^ value ^ "`")
 
 let strings name json =

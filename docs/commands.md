@@ -148,7 +148,7 @@ Policy:
           - haskell:    Haskell source, boot modules and signatures with protected GHC pragmas
           - lean:       Lean proofs, programs, and Lake build definitions
           - rocq:       Rocq and Coq vernacular files
-          - agda:       Agda modules and pragmas
+          - agda:       Agda modules, pragmas, and literate proofs
           - idris:      Idris modules, packages, and Bird-style literate sources
 
       --stdin-filename <PATH>
@@ -178,6 +178,7 @@ Policy:
           - sass:             The indentation-based Sass syntax
           - literate-haskell: Haskell code in Bird tracks or LaTeX code blocks
           - literate-idris:   Idris code in visible and hidden Bird tracks
+          - literate-agda:    Agda code in TeX environments
 
       --keep-kind <KIND>
           Comma-separated comment kinds to protect on top of the policy
@@ -414,7 +415,7 @@ Policy:
           - haskell:    Haskell source, boot modules and signatures with protected GHC pragmas
           - lean:       Lean proofs, programs, and Lake build definitions
           - rocq:       Rocq and Coq vernacular files
-          - agda:       Agda modules and pragmas
+          - agda:       Agda modules, pragmas, and literate proofs
           - idris:      Idris modules, packages, and Bird-style literate sources
 
       --stdin-filename <PATH>
@@ -444,6 +445,7 @@ Policy:
           - sass:             The indentation-based Sass syntax
           - literate-haskell: Haskell code in Bird tracks or LaTeX code blocks
           - literate-idris:   Idris code in visible and hidden Bird tracks
+          - literate-agda:    Agda code in TeX environments
 
       --keep-kind <KIND>
           Comma-separated comment kinds to protect on top of the policy
@@ -667,7 +669,7 @@ Policy:
           - haskell:    Haskell source, boot modules and signatures with protected GHC pragmas
           - lean:       Lean proofs, programs, and Lake build definitions
           - rocq:       Rocq and Coq vernacular files
-          - agda:       Agda modules and pragmas
+          - agda:       Agda modules, pragmas, and literate proofs
           - idris:      Idris modules, packages, and Bird-style literate sources
 
       --stdin-filename <PATH>
@@ -697,6 +699,7 @@ Policy:
           - sass:             The indentation-based Sass syntax
           - literate-haskell: Haskell code in Bird tracks or LaTeX code blocks
           - literate-idris:   Idris code in visible and hidden Bird tracks
+          - literate-agda:    Agda code in TeX environments
 
       --keep-kind <KIND>
           Comma-separated comment kinds to protect on top of the policy
@@ -907,7 +910,7 @@ Policy:
           - haskell:    Haskell source, boot modules and signatures with protected GHC pragmas
           - lean:       Lean proofs, programs, and Lake build definitions
           - rocq:       Rocq and Coq vernacular files
-          - agda:       Agda modules and pragmas
+          - agda:       Agda modules, pragmas, and literate proofs
           - idris:      Idris modules, packages, and Bird-style literate sources
 
       --stdin-filename <PATH>
@@ -937,6 +940,7 @@ Policy:
           - sass:             The indentation-based Sass syntax
           - literate-haskell: Haskell code in Bird tracks or LaTeX code blocks
           - literate-idris:   Idris code in visible and hidden Bird tracks
+          - literate-agda:    Agda code in TeX environments
 
       --keep-kind <KIND>
           Comma-separated comment kinds to protect on top of the policy
@@ -1147,7 +1151,7 @@ Policy:
           - haskell:    Haskell source, boot modules and signatures with protected GHC pragmas
           - lean:       Lean proofs, programs, and Lake build definitions
           - rocq:       Rocq and Coq vernacular files
-          - agda:       Agda modules and pragmas
+          - agda:       Agda modules, pragmas, and literate proofs
           - idris:      Idris modules, packages, and Bird-style literate sources
 
       --stdin-filename <PATH>
@@ -1177,6 +1181,7 @@ Policy:
           - sass:             The indentation-based Sass syntax
           - literate-haskell: Haskell code in Bird tracks or LaTeX code blocks
           - literate-idris:   Idris code in visible and hidden Bird tracks
+          - literate-agda:    Agda code in TeX environments
 
       --keep-kind <KIND>
           Comma-separated comment kinds to protect on top of the policy
@@ -1374,7 +1379,7 @@ Policy:
           - haskell:    Haskell source, boot modules and signatures with protected GHC pragmas
           - lean:       Lean proofs, programs, and Lake build definitions
           - rocq:       Rocq and Coq vernacular files
-          - agda:       Agda modules and pragmas
+          - agda:       Agda modules, pragmas, and literate proofs
           - idris:      Idris modules, packages, and Bird-style literate sources
 
       --stdin-filename <PATH>
@@ -1404,6 +1409,7 @@ Policy:
           - sass:             The indentation-based Sass syntax
           - literate-haskell: Haskell code in Bird tracks or LaTeX code blocks
           - literate-idris:   Idris code in visible and hidden Bird tracks
+          - literate-agda:    Agda code in TeX environments
 
       --keep-kind <KIND>
           Comma-separated comment kinds to protect on top of the policy
@@ -1601,7 +1607,7 @@ Policy:
           - haskell:    Haskell source, boot modules and signatures with protected GHC pragmas
           - lean:       Lean proofs, programs, and Lake build definitions
           - rocq:       Rocq and Coq vernacular files
-          - agda:       Agda modules and pragmas
+          - agda:       Agda modules, pragmas, and literate proofs
           - idris:      Idris modules, packages, and Bird-style literate sources
 
       --stdin-filename <PATH>
@@ -1631,6 +1637,7 @@ Policy:
           - sass:             The indentation-based Sass syntax
           - literate-haskell: Haskell code in Bird tracks or LaTeX code blocks
           - literate-idris:   Idris code in visible and hidden Bird tracks
+          - literate-agda:    Agda code in TeX environments
 
       --keep-kind <KIND>
           Comma-separated comment kinds to protect on top of the policy
@@ -1851,7 +1858,7 @@ Policy:
           - haskell:    Haskell source, boot modules and signatures with protected GHC pragmas
           - lean:       Lean proofs, programs, and Lake build definitions
           - rocq:       Rocq and Coq vernacular files
-          - agda:       Agda modules and pragmas
+          - agda:       Agda modules, pragmas, and literate proofs
           - idris:      Idris modules, packages, and Bird-style literate sources
 
       --stdin-filename <PATH>
@@ -1881,6 +1888,7 @@ Policy:
           - sass:             The indentation-based Sass syntax
           - literate-haskell: Haskell code in Bird tracks or LaTeX code blocks
           - literate-idris:   Idris code in visible and hidden Bird tracks
+          - literate-agda:    Agda code in TeX environments
 
       --keep-kind <KIND>
           Comma-separated comment kinds to protect on top of the policy
@@ -2085,7 +2093,7 @@ Policy:
           - haskell:    Haskell source, boot modules and signatures with protected GHC pragmas
           - lean:       Lean proofs, programs, and Lake build definitions
           - rocq:       Rocq and Coq vernacular files
-          - agda:       Agda modules and pragmas
+          - agda:       Agda modules, pragmas, and literate proofs
           - idris:      Idris modules, packages, and Bird-style literate sources
 
       --stdin-filename <PATH>
@@ -2115,6 +2123,7 @@ Policy:
           - sass:             The indentation-based Sass syntax
           - literate-haskell: Haskell code in Bird tracks or LaTeX code blocks
           - literate-idris:   Idris code in visible and hidden Bird tracks
+          - literate-agda:    Agda code in TeX environments
 
       --keep-kind <KIND>
           Comma-separated comment kinds to protect on top of the policy
@@ -2312,7 +2321,7 @@ Policy:
           - haskell:    Haskell source, boot modules and signatures with protected GHC pragmas
           - lean:       Lean proofs, programs, and Lake build definitions
           - rocq:       Rocq and Coq vernacular files
-          - agda:       Agda modules and pragmas
+          - agda:       Agda modules, pragmas, and literate proofs
           - idris:      Idris modules, packages, and Bird-style literate sources
 
       --stdin-filename <PATH>
@@ -2342,6 +2351,7 @@ Policy:
           - sass:             The indentation-based Sass syntax
           - literate-haskell: Haskell code in Bird tracks or LaTeX code blocks
           - literate-idris:   Idris code in visible and hidden Bird tracks
+          - literate-agda:    Agda code in TeX environments
 
       --keep-kind <KIND>
           Comma-separated comment kinds to protect on top of the policy
@@ -2539,7 +2549,7 @@ Policy:
           - haskell:    Haskell source, boot modules and signatures with protected GHC pragmas
           - lean:       Lean proofs, programs, and Lake build definitions
           - rocq:       Rocq and Coq vernacular files
-          - agda:       Agda modules and pragmas
+          - agda:       Agda modules, pragmas, and literate proofs
           - idris:      Idris modules, packages, and Bird-style literate sources
 
       --stdin-filename <PATH>
@@ -2569,6 +2579,7 @@ Policy:
           - sass:             The indentation-based Sass syntax
           - literate-haskell: Haskell code in Bird tracks or LaTeX code blocks
           - literate-idris:   Idris code in visible and hidden Bird tracks
+          - literate-agda:    Agda code in TeX environments
 
       --keep-kind <KIND>
           Comma-separated comment kinds to protect on top of the policy
@@ -2775,7 +2786,7 @@ Policy:
           - haskell:    Haskell source, boot modules and signatures with protected GHC pragmas
           - lean:       Lean proofs, programs, and Lake build definitions
           - rocq:       Rocq and Coq vernacular files
-          - agda:       Agda modules and pragmas
+          - agda:       Agda modules, pragmas, and literate proofs
           - idris:      Idris modules, packages, and Bird-style literate sources
 
       --stdin-filename <PATH>
@@ -2805,6 +2816,7 @@ Policy:
           - sass:             The indentation-based Sass syntax
           - literate-haskell: Haskell code in Bird tracks or LaTeX code blocks
           - literate-idris:   Idris code in visible and hidden Bird tracks
+          - literate-agda:    Agda code in TeX environments
 
       --keep-kind <KIND>
           Comma-separated comment kinds to protect on top of the policy
@@ -3015,7 +3027,7 @@ Policy:
           - haskell:    Haskell source, boot modules and signatures with protected GHC pragmas
           - lean:       Lean proofs, programs, and Lake build definitions
           - rocq:       Rocq and Coq vernacular files
-          - agda:       Agda modules and pragmas
+          - agda:       Agda modules, pragmas, and literate proofs
           - idris:      Idris modules, packages, and Bird-style literate sources
 
       --stdin-filename <PATH>
@@ -3045,6 +3057,7 @@ Policy:
           - sass:             The indentation-based Sass syntax
           - literate-haskell: Haskell code in Bird tracks or LaTeX code blocks
           - literate-idris:   Idris code in visible and hidden Bird tracks
+          - literate-agda:    Agda code in TeX environments
 
       --keep-kind <KIND>
           Comma-separated comment kinds to protect on top of the policy
@@ -3246,7 +3259,7 @@ Policy:
           - haskell:    Haskell source, boot modules and signatures with protected GHC pragmas
           - lean:       Lean proofs, programs, and Lake build definitions
           - rocq:       Rocq and Coq vernacular files
-          - agda:       Agda modules and pragmas
+          - agda:       Agda modules, pragmas, and literate proofs
           - idris:      Idris modules, packages, and Bird-style literate sources
 
       --stdin-filename <PATH>
@@ -3276,6 +3289,7 @@ Policy:
           - sass:             The indentation-based Sass syntax
           - literate-haskell: Haskell code in Bird tracks or LaTeX code blocks
           - literate-idris:   Idris code in visible and hidden Bird tracks
+          - literate-agda:    Agda code in TeX environments
 
       --keep-kind <KIND>
           Comma-separated comment kinds to protect on top of the policy
@@ -3473,7 +3487,7 @@ Policy:
           - haskell:    Haskell source, boot modules and signatures with protected GHC pragmas
           - lean:       Lean proofs, programs, and Lake build definitions
           - rocq:       Rocq and Coq vernacular files
-          - agda:       Agda modules and pragmas
+          - agda:       Agda modules, pragmas, and literate proofs
           - idris:      Idris modules, packages, and Bird-style literate sources
 
       --stdin-filename <PATH>
@@ -3503,6 +3517,7 @@ Policy:
           - sass:             The indentation-based Sass syntax
           - literate-haskell: Haskell code in Bird tracks or LaTeX code blocks
           - literate-idris:   Idris code in visible and hidden Bird tracks
+          - literate-agda:    Agda code in TeX environments
 
       --keep-kind <KIND>
           Comma-separated comment kinds to protect on top of the policy
@@ -3704,7 +3719,7 @@ Policy:
           - haskell:    Haskell source, boot modules and signatures with protected GHC pragmas
           - lean:       Lean proofs, programs, and Lake build definitions
           - rocq:       Rocq and Coq vernacular files
-          - agda:       Agda modules and pragmas
+          - agda:       Agda modules, pragmas, and literate proofs
           - idris:      Idris modules, packages, and Bird-style literate sources
 
       --stdin-filename <PATH>
@@ -3734,6 +3749,7 @@ Policy:
           - sass:             The indentation-based Sass syntax
           - literate-haskell: Haskell code in Bird tracks or LaTeX code blocks
           - literate-idris:   Idris code in visible and hidden Bird tracks
+          - literate-agda:    Agda code in TeX environments
 
       --keep-kind <KIND>
           Comma-separated comment kinds to protect on top of the policy
@@ -3935,7 +3951,7 @@ Policy:
           - haskell:    Haskell source, boot modules and signatures with protected GHC pragmas
           - lean:       Lean proofs, programs, and Lake build definitions
           - rocq:       Rocq and Coq vernacular files
-          - agda:       Agda modules and pragmas
+          - agda:       Agda modules, pragmas, and literate proofs
           - idris:      Idris modules, packages, and Bird-style literate sources
 
       --stdin-filename <PATH>
@@ -3965,6 +3981,7 @@ Policy:
           - sass:             The indentation-based Sass syntax
           - literate-haskell: Haskell code in Bird tracks or LaTeX code blocks
           - literate-idris:   Idris code in visible and hidden Bird tracks
+          - literate-agda:    Agda code in TeX environments
 
       --keep-kind <KIND>
           Comma-separated comment kinds to protect on top of the policy
@@ -4166,7 +4183,7 @@ Policy:
           - haskell:    Haskell source, boot modules and signatures with protected GHC pragmas
           - lean:       Lean proofs, programs, and Lake build definitions
           - rocq:       Rocq and Coq vernacular files
-          - agda:       Agda modules and pragmas
+          - agda:       Agda modules, pragmas, and literate proofs
           - idris:      Idris modules, packages, and Bird-style literate sources
 
       --stdin-filename <PATH>
@@ -4196,6 +4213,7 @@ Policy:
           - sass:             The indentation-based Sass syntax
           - literate-haskell: Haskell code in Bird tracks or LaTeX code blocks
           - literate-idris:   Idris code in visible and hidden Bird tracks
+          - literate-agda:    Agda code in TeX environments
 
       --keep-kind <KIND>
           Comma-separated comment kinds to protect on top of the policy
@@ -4399,7 +4417,7 @@ Policy:
           - haskell:    Haskell source, boot modules and signatures with protected GHC pragmas
           - lean:       Lean proofs, programs, and Lake build definitions
           - rocq:       Rocq and Coq vernacular files
-          - agda:       Agda modules and pragmas
+          - agda:       Agda modules, pragmas, and literate proofs
           - idris:      Idris modules, packages, and Bird-style literate sources
 
       --stdin-filename <PATH>
@@ -4429,6 +4447,7 @@ Policy:
           - sass:             The indentation-based Sass syntax
           - literate-haskell: Haskell code in Bird tracks or LaTeX code blocks
           - literate-idris:   Idris code in visible and hidden Bird tracks
+          - literate-agda:    Agda code in TeX environments
 
       --keep-kind <KIND>
           Comma-separated comment kinds to protect on top of the policy
@@ -4639,7 +4658,7 @@ Policy:
           - haskell:    Haskell source, boot modules and signatures with protected GHC pragmas
           - lean:       Lean proofs, programs, and Lake build definitions
           - rocq:       Rocq and Coq vernacular files
-          - agda:       Agda modules and pragmas
+          - agda:       Agda modules, pragmas, and literate proofs
           - idris:      Idris modules, packages, and Bird-style literate sources
 
       --stdin-filename <PATH>
@@ -4669,6 +4688,7 @@ Policy:
           - sass:             The indentation-based Sass syntax
           - literate-haskell: Haskell code in Bird tracks or LaTeX code blocks
           - literate-idris:   Idris code in visible and hidden Bird tracks
+          - literate-agda:    Agda code in TeX environments
 
       --keep-kind <KIND>
           Comma-separated comment kinds to protect on top of the policy
@@ -4879,7 +4899,7 @@ Policy:
           - haskell:    Haskell source, boot modules and signatures with protected GHC pragmas
           - lean:       Lean proofs, programs, and Lake build definitions
           - rocq:       Rocq and Coq vernacular files
-          - agda:       Agda modules and pragmas
+          - agda:       Agda modules, pragmas, and literate proofs
           - idris:      Idris modules, packages, and Bird-style literate sources
 
       --stdin-filename <PATH>
@@ -4909,6 +4929,7 @@ Policy:
           - sass:             The indentation-based Sass syntax
           - literate-haskell: Haskell code in Bird tracks or LaTeX code blocks
           - literate-idris:   Idris code in visible and hidden Bird tracks
+          - literate-agda:    Agda code in TeX environments
 
       --keep-kind <KIND>
           Comma-separated comment kinds to protect on top of the policy
@@ -5122,7 +5143,7 @@ Policy:
           - haskell:    Haskell source, boot modules and signatures with protected GHC pragmas
           - lean:       Lean proofs, programs, and Lake build definitions
           - rocq:       Rocq and Coq vernacular files
-          - agda:       Agda modules and pragmas
+          - agda:       Agda modules, pragmas, and literate proofs
           - idris:      Idris modules, packages, and Bird-style literate sources
 
       --stdin-filename <PATH>
@@ -5152,6 +5173,7 @@ Policy:
           - sass:             The indentation-based Sass syntax
           - literate-haskell: Haskell code in Bird tracks or LaTeX code blocks
           - literate-idris:   Idris code in visible and hidden Bird tracks
+          - literate-agda:    Agda code in TeX environments
 
       --keep-kind <KIND>
           Comma-separated comment kinds to protect on top of the policy
@@ -5356,7 +5378,7 @@ Policy:
           - haskell:    Haskell source, boot modules and signatures with protected GHC pragmas
           - lean:       Lean proofs, programs, and Lake build definitions
           - rocq:       Rocq and Coq vernacular files
-          - agda:       Agda modules and pragmas
+          - agda:       Agda modules, pragmas, and literate proofs
           - idris:      Idris modules, packages, and Bird-style literate sources
 
       --stdin-filename <PATH>
@@ -5386,6 +5408,7 @@ Policy:
           - sass:             The indentation-based Sass syntax
           - literate-haskell: Haskell code in Bird tracks or LaTeX code blocks
           - literate-idris:   Idris code in visible and hidden Bird tracks
+          - literate-agda:    Agda code in TeX environments
 
       --keep-kind <KIND>
           Comma-separated comment kinds to protect on top of the policy
@@ -5583,7 +5606,7 @@ Policy:
           - haskell:    Haskell source, boot modules and signatures with protected GHC pragmas
           - lean:       Lean proofs, programs, and Lake build definitions
           - rocq:       Rocq and Coq vernacular files
-          - agda:       Agda modules and pragmas
+          - agda:       Agda modules, pragmas, and literate proofs
           - idris:      Idris modules, packages, and Bird-style literate sources
 
       --stdin-filename <PATH>
@@ -5613,6 +5636,7 @@ Policy:
           - sass:             The indentation-based Sass syntax
           - literate-haskell: Haskell code in Bird tracks or LaTeX code blocks
           - literate-idris:   Idris code in visible and hidden Bird tracks
+          - literate-agda:    Agda code in TeX environments
 
       --keep-kind <KIND>
           Comma-separated comment kinds to protect on top of the policy
@@ -5810,7 +5834,7 @@ Policy:
           - haskell:    Haskell source, boot modules and signatures with protected GHC pragmas
           - lean:       Lean proofs, programs, and Lake build definitions
           - rocq:       Rocq and Coq vernacular files
-          - agda:       Agda modules and pragmas
+          - agda:       Agda modules, pragmas, and literate proofs
           - idris:      Idris modules, packages, and Bird-style literate sources
 
       --stdin-filename <PATH>
@@ -5840,6 +5864,7 @@ Policy:
           - sass:             The indentation-based Sass syntax
           - literate-haskell: Haskell code in Bird tracks or LaTeX code blocks
           - literate-idris:   Idris code in visible and hidden Bird tracks
+          - literate-agda:    Agda code in TeX environments
 
       --keep-kind <KIND>
           Comma-separated comment kinds to protect on top of the policy
@@ -6037,7 +6062,7 @@ Policy:
           - haskell:    Haskell source, boot modules and signatures with protected GHC pragmas
           - lean:       Lean proofs, programs, and Lake build definitions
           - rocq:       Rocq and Coq vernacular files
-          - agda:       Agda modules and pragmas
+          - agda:       Agda modules, pragmas, and literate proofs
           - idris:      Idris modules, packages, and Bird-style literate sources
 
       --stdin-filename <PATH>
@@ -6067,6 +6092,7 @@ Policy:
           - sass:             The indentation-based Sass syntax
           - literate-haskell: Haskell code in Bird tracks or LaTeX code blocks
           - literate-idris:   Idris code in visible and hidden Bird tracks
+          - literate-agda:    Agda code in TeX environments
 
       --keep-kind <KIND>
           Comma-separated comment kinds to protect on top of the policy

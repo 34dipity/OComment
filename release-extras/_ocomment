@@ -56,7 +56,7 @@ perl\:"Perl scripts and modules, whose quote words and regexes hide a \`#\`"
 haskell\:"Haskell source, boot modules and signatures with protected GHC pragmas"
 lean\:"Lean proofs, programs, and Lake build definitions"
 rocq\:"Rocq and Coq vernacular files"
-agda\:"Agda modules and pragmas"
+agda\:"Agda modules, pragmas, and literate proofs"
 idris\:"Idris modules, packages, and Bird-style literate sources"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
@@ -78,7 +78,8 @@ oracle\:"Oracle SQL and PL/SQL"
 scss\:"SCSS"
 sass\:"The indentation-based Sass syntax"
 literate-haskell\:"Haskell code in Bird tracks or LaTeX code blocks"
-literate-idris\:"Idris code in visible and hidden Bird tracks"))' \
+literate-idris\:"Idris code in visible and hidden Bird tracks"
+literate-agda\:"Agda code in TeX environments"))' \
 '*--keep-kind=[Comma-separated comment kinds to protect on top of the policy]:KIND:((line\:"An ordinary comment running to the end of the line"
 block\:"An ordinary delimited comment"
 doc-line\:"A documentation comment running to the end of the line"
@@ -195,7 +196,7 @@ perl\:"Perl scripts and modules, whose quote words and regexes hide a \`#\`"
 haskell\:"Haskell source, boot modules and signatures with protected GHC pragmas"
 lean\:"Lean proofs, programs, and Lake build definitions"
 rocq\:"Rocq and Coq vernacular files"
-agda\:"Agda modules and pragmas"
+agda\:"Agda modules, pragmas, and literate proofs"
 idris\:"Idris modules, packages, and Bird-style literate sources"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
@@ -217,7 +218,8 @@ oracle\:"Oracle SQL and PL/SQL"
 scss\:"SCSS"
 sass\:"The indentation-based Sass syntax"
 literate-haskell\:"Haskell code in Bird tracks or LaTeX code blocks"
-literate-idris\:"Idris code in visible and hidden Bird tracks"))' \
+literate-idris\:"Idris code in visible and hidden Bird tracks"
+literate-agda\:"Agda code in TeX environments"))' \
 '*--keep-kind=[Comma-separated comment kinds to protect on top of the policy]:KIND:((line\:"An ordinary comment running to the end of the line"
 block\:"An ordinary delimited comment"
 doc-line\:"A documentation comment running to the end of the line"
@@ -327,7 +329,7 @@ perl\:"Perl scripts and modules, whose quote words and regexes hide a \`#\`"
 haskell\:"Haskell source, boot modules and signatures with protected GHC pragmas"
 lean\:"Lean proofs, programs, and Lake build definitions"
 rocq\:"Rocq and Coq vernacular files"
-agda\:"Agda modules and pragmas"
+agda\:"Agda modules, pragmas, and literate proofs"
 idris\:"Idris modules, packages, and Bird-style literate sources"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
@@ -349,7 +351,8 @@ oracle\:"Oracle SQL and PL/SQL"
 scss\:"SCSS"
 sass\:"The indentation-based Sass syntax"
 literate-haskell\:"Haskell code in Bird tracks or LaTeX code blocks"
-literate-idris\:"Idris code in visible and hidden Bird tracks"))' \
+literate-idris\:"Idris code in visible and hidden Bird tracks"
+literate-agda\:"Agda code in TeX environments"))' \
 '*--keep-kind=[Comma-separated comment kinds to protect on top of the policy]:KIND:((line\:"An ordinary comment running to the end of the line"
 block\:"An ordinary delimited comment"
 doc-line\:"A documentation comment running to the end of the line"
@@ -463,7 +466,7 @@ perl\:"Perl scripts and modules, whose quote words and regexes hide a \`#\`"
 haskell\:"Haskell source, boot modules and signatures with protected GHC pragmas"
 lean\:"Lean proofs, programs, and Lake build definitions"
 rocq\:"Rocq and Coq vernacular files"
-agda\:"Agda modules and pragmas"
+agda\:"Agda modules, pragmas, and literate proofs"
 idris\:"Idris modules, packages, and Bird-style literate sources"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
@@ -485,7 +488,8 @@ oracle\:"Oracle SQL and PL/SQL"
 scss\:"SCSS"
 sass\:"The indentation-based Sass syntax"
 literate-haskell\:"Haskell code in Bird tracks or LaTeX code blocks"
-literate-idris\:"Idris code in visible and hidden Bird tracks"))' \
+literate-idris\:"Idris code in visible and hidden Bird tracks"
+literate-agda\:"Agda code in TeX environments"))' \
 '*--keep-kind=[Comma-separated comment kinds to protect on top of the policy]:KIND:((line\:"An ordinary comment running to the end of the line"
 block\:"An ordinary delimited comment"
 doc-line\:"A documentation comment running to the end of the line"
@@ -595,7 +599,7 @@ perl\:"Perl scripts and modules, whose quote words and regexes hide a \`#\`"
 haskell\:"Haskell source, boot modules and signatures with protected GHC pragmas"
 lean\:"Lean proofs, programs, and Lake build definitions"
 rocq\:"Rocq and Coq vernacular files"
-agda\:"Agda modules and pragmas"
+agda\:"Agda modules, pragmas, and literate proofs"
 idris\:"Idris modules, packages, and Bird-style literate sources"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
@@ -617,7 +621,8 @@ oracle\:"Oracle SQL and PL/SQL"
 scss\:"SCSS"
 sass\:"The indentation-based Sass syntax"
 literate-haskell\:"Haskell code in Bird tracks or LaTeX code blocks"
-literate-idris\:"Idris code in visible and hidden Bird tracks"))' \
+literate-idris\:"Idris code in visible and hidden Bird tracks"
+literate-agda\:"Agda code in TeX environments"))' \
 '*--keep-kind=[Comma-separated comment kinds to protect on top of the policy]:KIND:((line\:"An ordinary comment running to the end of the line"
 block\:"An ordinary delimited comment"
 doc-line\:"A documentation comment running to the end of the line"
@@ -726,7 +731,7 @@ perl\:"Perl scripts and modules, whose quote words and regexes hide a \`#\`"
 haskell\:"Haskell source, boot modules and signatures with protected GHC pragmas"
 lean\:"Lean proofs, programs, and Lake build definitions"
 rocq\:"Rocq and Coq vernacular files"
-agda\:"Agda modules and pragmas"
+agda\:"Agda modules, pragmas, and literate proofs"
 idris\:"Idris modules, packages, and Bird-style literate sources"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
@@ -748,7 +753,8 @@ oracle\:"Oracle SQL and PL/SQL"
 scss\:"SCSS"
 sass\:"The indentation-based Sass syntax"
 literate-haskell\:"Haskell code in Bird tracks or LaTeX code blocks"
-literate-idris\:"Idris code in visible and hidden Bird tracks"))' \
+literate-idris\:"Idris code in visible and hidden Bird tracks"
+literate-agda\:"Agda code in TeX environments"))' \
 '*--keep-kind=[Comma-separated comment kinds to protect on top of the policy]:KIND:((line\:"An ordinary comment running to the end of the line"
 block\:"An ordinary delimited comment"
 doc-line\:"A documentation comment running to the end of the line"
@@ -854,7 +860,7 @@ perl\:"Perl scripts and modules, whose quote words and regexes hide a \`#\`"
 haskell\:"Haskell source, boot modules and signatures with protected GHC pragmas"
 lean\:"Lean proofs, programs, and Lake build definitions"
 rocq\:"Rocq and Coq vernacular files"
-agda\:"Agda modules and pragmas"
+agda\:"Agda modules, pragmas, and literate proofs"
 idris\:"Idris modules, packages, and Bird-style literate sources"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
@@ -876,7 +882,8 @@ oracle\:"Oracle SQL and PL/SQL"
 scss\:"SCSS"
 sass\:"The indentation-based Sass syntax"
 literate-haskell\:"Haskell code in Bird tracks or LaTeX code blocks"
-literate-idris\:"Idris code in visible and hidden Bird tracks"))' \
+literate-idris\:"Idris code in visible and hidden Bird tracks"
+literate-agda\:"Agda code in TeX environments"))' \
 '*--keep-kind=[Comma-separated comment kinds to protect on top of the policy]:KIND:((line\:"An ordinary comment running to the end of the line"
 block\:"An ordinary delimited comment"
 doc-line\:"A documentation comment running to the end of the line"
@@ -982,7 +989,7 @@ perl\:"Perl scripts and modules, whose quote words and regexes hide a \`#\`"
 haskell\:"Haskell source, boot modules and signatures with protected GHC pragmas"
 lean\:"Lean proofs, programs, and Lake build definitions"
 rocq\:"Rocq and Coq vernacular files"
-agda\:"Agda modules and pragmas"
+agda\:"Agda modules, pragmas, and literate proofs"
 idris\:"Idris modules, packages, and Bird-style literate sources"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
@@ -1004,7 +1011,8 @@ oracle\:"Oracle SQL and PL/SQL"
 scss\:"SCSS"
 sass\:"The indentation-based Sass syntax"
 literate-haskell\:"Haskell code in Bird tracks or LaTeX code blocks"
-literate-idris\:"Idris code in visible and hidden Bird tracks"))' \
+literate-idris\:"Idris code in visible and hidden Bird tracks"
+literate-agda\:"Agda code in TeX environments"))' \
 '*--keep-kind=[Comma-separated comment kinds to protect on top of the policy]:KIND:((line\:"An ordinary comment running to the end of the line"
 block\:"An ordinary delimited comment"
 doc-line\:"A documentation comment running to the end of the line"
@@ -1115,7 +1123,7 @@ perl\:"Perl scripts and modules, whose quote words and regexes hide a \`#\`"
 haskell\:"Haskell source, boot modules and signatures with protected GHC pragmas"
 lean\:"Lean proofs, programs, and Lake build definitions"
 rocq\:"Rocq and Coq vernacular files"
-agda\:"Agda modules and pragmas"
+agda\:"Agda modules, pragmas, and literate proofs"
 idris\:"Idris modules, packages, and Bird-style literate sources"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
@@ -1137,7 +1145,8 @@ oracle\:"Oracle SQL and PL/SQL"
 scss\:"SCSS"
 sass\:"The indentation-based Sass syntax"
 literate-haskell\:"Haskell code in Bird tracks or LaTeX code blocks"
-literate-idris\:"Idris code in visible and hidden Bird tracks"))' \
+literate-idris\:"Idris code in visible and hidden Bird tracks"
+literate-agda\:"Agda code in TeX environments"))' \
 '*--keep-kind=[Comma-separated comment kinds to protect on top of the policy]:KIND:((line\:"An ordinary comment running to the end of the line"
 block\:"An ordinary delimited comment"
 doc-line\:"A documentation comment running to the end of the line"
@@ -1244,7 +1253,7 @@ perl\:"Perl scripts and modules, whose quote words and regexes hide a \`#\`"
 haskell\:"Haskell source, boot modules and signatures with protected GHC pragmas"
 lean\:"Lean proofs, programs, and Lake build definitions"
 rocq\:"Rocq and Coq vernacular files"
-agda\:"Agda modules and pragmas"
+agda\:"Agda modules, pragmas, and literate proofs"
 idris\:"Idris modules, packages, and Bird-style literate sources"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
@@ -1266,7 +1275,8 @@ oracle\:"Oracle SQL and PL/SQL"
 scss\:"SCSS"
 sass\:"The indentation-based Sass syntax"
 literate-haskell\:"Haskell code in Bird tracks or LaTeX code blocks"
-literate-idris\:"Idris code in visible and hidden Bird tracks"))' \
+literate-idris\:"Idris code in visible and hidden Bird tracks"
+literate-agda\:"Agda code in TeX environments"))' \
 '*--keep-kind=[Comma-separated comment kinds to protect on top of the policy]:KIND:((line\:"An ordinary comment running to the end of the line"
 block\:"An ordinary delimited comment"
 doc-line\:"A documentation comment running to the end of the line"
@@ -1372,7 +1382,7 @@ perl\:"Perl scripts and modules, whose quote words and regexes hide a \`#\`"
 haskell\:"Haskell source, boot modules and signatures with protected GHC pragmas"
 lean\:"Lean proofs, programs, and Lake build definitions"
 rocq\:"Rocq and Coq vernacular files"
-agda\:"Agda modules and pragmas"
+agda\:"Agda modules, pragmas, and literate proofs"
 idris\:"Idris modules, packages, and Bird-style literate sources"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
@@ -1394,7 +1404,8 @@ oracle\:"Oracle SQL and PL/SQL"
 scss\:"SCSS"
 sass\:"The indentation-based Sass syntax"
 literate-haskell\:"Haskell code in Bird tracks or LaTeX code blocks"
-literate-idris\:"Idris code in visible and hidden Bird tracks"))' \
+literate-idris\:"Idris code in visible and hidden Bird tracks"
+literate-agda\:"Agda code in TeX environments"))' \
 '*--keep-kind=[Comma-separated comment kinds to protect on top of the policy]:KIND:((line\:"An ordinary comment running to the end of the line"
 block\:"An ordinary delimited comment"
 doc-line\:"A documentation comment running to the end of the line"
@@ -1500,7 +1511,7 @@ perl\:"Perl scripts and modules, whose quote words and regexes hide a \`#\`"
 haskell\:"Haskell source, boot modules and signatures with protected GHC pragmas"
 lean\:"Lean proofs, programs, and Lake build definitions"
 rocq\:"Rocq and Coq vernacular files"
-agda\:"Agda modules and pragmas"
+agda\:"Agda modules, pragmas, and literate proofs"
 idris\:"Idris modules, packages, and Bird-style literate sources"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
@@ -1522,7 +1533,8 @@ oracle\:"Oracle SQL and PL/SQL"
 scss\:"SCSS"
 sass\:"The indentation-based Sass syntax"
 literate-haskell\:"Haskell code in Bird tracks or LaTeX code blocks"
-literate-idris\:"Idris code in visible and hidden Bird tracks"))' \
+literate-idris\:"Idris code in visible and hidden Bird tracks"
+literate-agda\:"Agda code in TeX environments"))' \
 '*--keep-kind=[Comma-separated comment kinds to protect on top of the policy]:KIND:((line\:"An ordinary comment running to the end of the line"
 block\:"An ordinary delimited comment"
 doc-line\:"A documentation comment running to the end of the line"
@@ -1639,7 +1651,7 @@ perl\:"Perl scripts and modules, whose quote words and regexes hide a \`#\`"
 haskell\:"Haskell source, boot modules and signatures with protected GHC pragmas"
 lean\:"Lean proofs, programs, and Lake build definitions"
 rocq\:"Rocq and Coq vernacular files"
-agda\:"Agda modules and pragmas"
+agda\:"Agda modules, pragmas, and literate proofs"
 idris\:"Idris modules, packages, and Bird-style literate sources"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
@@ -1661,7 +1673,8 @@ oracle\:"Oracle SQL and PL/SQL"
 scss\:"SCSS"
 sass\:"The indentation-based Sass syntax"
 literate-haskell\:"Haskell code in Bird tracks or LaTeX code blocks"
-literate-idris\:"Idris code in visible and hidden Bird tracks"))' \
+literate-idris\:"Idris code in visible and hidden Bird tracks"
+literate-agda\:"Agda code in TeX environments"))' \
 '*--keep-kind=[Comma-separated comment kinds to protect on top of the policy]:KIND:((line\:"An ordinary comment running to the end of the line"
 block\:"An ordinary delimited comment"
 doc-line\:"A documentation comment running to the end of the line"
@@ -1768,7 +1781,7 @@ perl\:"Perl scripts and modules, whose quote words and regexes hide a \`#\`"
 haskell\:"Haskell source, boot modules and signatures with protected GHC pragmas"
 lean\:"Lean proofs, programs, and Lake build definitions"
 rocq\:"Rocq and Coq vernacular files"
-agda\:"Agda modules and pragmas"
+agda\:"Agda modules, pragmas, and literate proofs"
 idris\:"Idris modules, packages, and Bird-style literate sources"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
@@ -1790,7 +1803,8 @@ oracle\:"Oracle SQL and PL/SQL"
 scss\:"SCSS"
 sass\:"The indentation-based Sass syntax"
 literate-haskell\:"Haskell code in Bird tracks or LaTeX code blocks"
-literate-idris\:"Idris code in visible and hidden Bird tracks"))' \
+literate-idris\:"Idris code in visible and hidden Bird tracks"
+literate-agda\:"Agda code in TeX environments"))' \
 '*--keep-kind=[Comma-separated comment kinds to protect on top of the policy]:KIND:((line\:"An ordinary comment running to the end of the line"
 block\:"An ordinary delimited comment"
 doc-line\:"A documentation comment running to the end of the line"
@@ -1897,7 +1911,7 @@ perl\:"Perl scripts and modules, whose quote words and regexes hide a \`#\`"
 haskell\:"Haskell source, boot modules and signatures with protected GHC pragmas"
 lean\:"Lean proofs, programs, and Lake build definitions"
 rocq\:"Rocq and Coq vernacular files"
-agda\:"Agda modules and pragmas"
+agda\:"Agda modules, pragmas, and literate proofs"
 idris\:"Idris modules, packages, and Bird-style literate sources"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
@@ -1919,7 +1933,8 @@ oracle\:"Oracle SQL and PL/SQL"
 scss\:"SCSS"
 sass\:"The indentation-based Sass syntax"
 literate-haskell\:"Haskell code in Bird tracks or LaTeX code blocks"
-literate-idris\:"Idris code in visible and hidden Bird tracks"))' \
+literate-idris\:"Idris code in visible and hidden Bird tracks"
+literate-agda\:"Agda code in TeX environments"))' \
 '*--keep-kind=[Comma-separated comment kinds to protect on top of the policy]:KIND:((line\:"An ordinary comment running to the end of the line"
 block\:"An ordinary delimited comment"
 doc-line\:"A documentation comment running to the end of the line"
@@ -2025,7 +2040,7 @@ perl\:"Perl scripts and modules, whose quote words and regexes hide a \`#\`"
 haskell\:"Haskell source, boot modules and signatures with protected GHC pragmas"
 lean\:"Lean proofs, programs, and Lake build definitions"
 rocq\:"Rocq and Coq vernacular files"
-agda\:"Agda modules and pragmas"
+agda\:"Agda modules, pragmas, and literate proofs"
 idris\:"Idris modules, packages, and Bird-style literate sources"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
@@ -2047,7 +2062,8 @@ oracle\:"Oracle SQL and PL/SQL"
 scss\:"SCSS"
 sass\:"The indentation-based Sass syntax"
 literate-haskell\:"Haskell code in Bird tracks or LaTeX code blocks"
-literate-idris\:"Idris code in visible and hidden Bird tracks"))' \
+literate-idris\:"Idris code in visible and hidden Bird tracks"
+literate-agda\:"Agda code in TeX environments"))' \
 '*--keep-kind=[Comma-separated comment kinds to protect on top of the policy]:KIND:((line\:"An ordinary comment running to the end of the line"
 block\:"An ordinary delimited comment"
 doc-line\:"A documentation comment running to the end of the line"
@@ -2154,7 +2170,7 @@ perl\:"Perl scripts and modules, whose quote words and regexes hide a \`#\`"
 haskell\:"Haskell source, boot modules and signatures with protected GHC pragmas"
 lean\:"Lean proofs, programs, and Lake build definitions"
 rocq\:"Rocq and Coq vernacular files"
-agda\:"Agda modules and pragmas"
+agda\:"Agda modules, pragmas, and literate proofs"
 idris\:"Idris modules, packages, and Bird-style literate sources"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
@@ -2176,7 +2192,8 @@ oracle\:"Oracle SQL and PL/SQL"
 scss\:"SCSS"
 sass\:"The indentation-based Sass syntax"
 literate-haskell\:"Haskell code in Bird tracks or LaTeX code blocks"
-literate-idris\:"Idris code in visible and hidden Bird tracks"))' \
+literate-idris\:"Idris code in visible and hidden Bird tracks"
+literate-agda\:"Agda code in TeX environments"))' \
 '*--keep-kind=[Comma-separated comment kinds to protect on top of the policy]:KIND:((line\:"An ordinary comment running to the end of the line"
 block\:"An ordinary delimited comment"
 doc-line\:"A documentation comment running to the end of the line"
@@ -2283,7 +2300,7 @@ perl\:"Perl scripts and modules, whose quote words and regexes hide a \`#\`"
 haskell\:"Haskell source, boot modules and signatures with protected GHC pragmas"
 lean\:"Lean proofs, programs, and Lake build definitions"
 rocq\:"Rocq and Coq vernacular files"
-agda\:"Agda modules and pragmas"
+agda\:"Agda modules, pragmas, and literate proofs"
 idris\:"Idris modules, packages, and Bird-style literate sources"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
@@ -2305,7 +2322,8 @@ oracle\:"Oracle SQL and PL/SQL"
 scss\:"SCSS"
 sass\:"The indentation-based Sass syntax"
 literate-haskell\:"Haskell code in Bird tracks or LaTeX code blocks"
-literate-idris\:"Idris code in visible and hidden Bird tracks"))' \
+literate-idris\:"Idris code in visible and hidden Bird tracks"
+literate-agda\:"Agda code in TeX environments"))' \
 '*--keep-kind=[Comma-separated comment kinds to protect on top of the policy]:KIND:((line\:"An ordinary comment running to the end of the line"
 block\:"An ordinary delimited comment"
 doc-line\:"A documentation comment running to the end of the line"
@@ -2460,7 +2478,7 @@ perl\:"Perl scripts and modules, whose quote words and regexes hide a \`#\`"
 haskell\:"Haskell source, boot modules and signatures with protected GHC pragmas"
 lean\:"Lean proofs, programs, and Lake build definitions"
 rocq\:"Rocq and Coq vernacular files"
-agda\:"Agda modules and pragmas"
+agda\:"Agda modules, pragmas, and literate proofs"
 idris\:"Idris modules, packages, and Bird-style literate sources"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
@@ -2482,7 +2500,8 @@ oracle\:"Oracle SQL and PL/SQL"
 scss\:"SCSS"
 sass\:"The indentation-based Sass syntax"
 literate-haskell\:"Haskell code in Bird tracks or LaTeX code blocks"
-literate-idris\:"Idris code in visible and hidden Bird tracks"))' \
+literate-idris\:"Idris code in visible and hidden Bird tracks"
+literate-agda\:"Agda code in TeX environments"))' \
 '*--keep-kind=[Comma-separated comment kinds to protect on top of the policy]:KIND:((line\:"An ordinary comment running to the end of the line"
 block\:"An ordinary delimited comment"
 doc-line\:"A documentation comment running to the end of the line"
@@ -2590,7 +2609,7 @@ perl\:"Perl scripts and modules, whose quote words and regexes hide a \`#\`"
 haskell\:"Haskell source, boot modules and signatures with protected GHC pragmas"
 lean\:"Lean proofs, programs, and Lake build definitions"
 rocq\:"Rocq and Coq vernacular files"
-agda\:"Agda modules and pragmas"
+agda\:"Agda modules, pragmas, and literate proofs"
 idris\:"Idris modules, packages, and Bird-style literate sources"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
@@ -2612,7 +2631,8 @@ oracle\:"Oracle SQL and PL/SQL"
 scss\:"SCSS"
 sass\:"The indentation-based Sass syntax"
 literate-haskell\:"Haskell code in Bird tracks or LaTeX code blocks"
-literate-idris\:"Idris code in visible and hidden Bird tracks"))' \
+literate-idris\:"Idris code in visible and hidden Bird tracks"
+literate-agda\:"Agda code in TeX environments"))' \
 '*--keep-kind=[Comma-separated comment kinds to protect on top of the policy]:KIND:((line\:"An ordinary comment running to the end of the line"
 block\:"An ordinary delimited comment"
 doc-line\:"A documentation comment running to the end of the line"
@@ -2722,7 +2742,7 @@ perl\:"Perl scripts and modules, whose quote words and regexes hide a \`#\`"
 haskell\:"Haskell source, boot modules and signatures with protected GHC pragmas"
 lean\:"Lean proofs, programs, and Lake build definitions"
 rocq\:"Rocq and Coq vernacular files"
-agda\:"Agda modules and pragmas"
+agda\:"Agda modules, pragmas, and literate proofs"
 idris\:"Idris modules, packages, and Bird-style literate sources"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
@@ -2744,7 +2764,8 @@ oracle\:"Oracle SQL and PL/SQL"
 scss\:"SCSS"
 sass\:"The indentation-based Sass syntax"
 literate-haskell\:"Haskell code in Bird tracks or LaTeX code blocks"
-literate-idris\:"Idris code in visible and hidden Bird tracks"))' \
+literate-idris\:"Idris code in visible and hidden Bird tracks"
+literate-agda\:"Agda code in TeX environments"))' \
 '*--keep-kind=[Comma-separated comment kinds to protect on top of the policy]:KIND:((line\:"An ordinary comment running to the end of the line"
 block\:"An ordinary delimited comment"
 doc-line\:"A documentation comment running to the end of the line"
@@ -2854,7 +2875,7 @@ perl\:"Perl scripts and modules, whose quote words and regexes hide a \`#\`"
 haskell\:"Haskell source, boot modules and signatures with protected GHC pragmas"
 lean\:"Lean proofs, programs, and Lake build definitions"
 rocq\:"Rocq and Coq vernacular files"
-agda\:"Agda modules and pragmas"
+agda\:"Agda modules, pragmas, and literate proofs"
 idris\:"Idris modules, packages, and Bird-style literate sources"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
@@ -2876,7 +2897,8 @@ oracle\:"Oracle SQL and PL/SQL"
 scss\:"SCSS"
 sass\:"The indentation-based Sass syntax"
 literate-haskell\:"Haskell code in Bird tracks or LaTeX code blocks"
-literate-idris\:"Idris code in visible and hidden Bird tracks"))' \
+literate-idris\:"Idris code in visible and hidden Bird tracks"
+literate-agda\:"Agda code in TeX environments"))' \
 '*--keep-kind=[Comma-separated comment kinds to protect on top of the policy]:KIND:((line\:"An ordinary comment running to the end of the line"
 block\:"An ordinary delimited comment"
 doc-line\:"A documentation comment running to the end of the line"
@@ -2986,7 +3008,7 @@ perl\:"Perl scripts and modules, whose quote words and regexes hide a \`#\`"
 haskell\:"Haskell source, boot modules and signatures with protected GHC pragmas"
 lean\:"Lean proofs, programs, and Lake build definitions"
 rocq\:"Rocq and Coq vernacular files"
-agda\:"Agda modules and pragmas"
+agda\:"Agda modules, pragmas, and literate proofs"
 idris\:"Idris modules, packages, and Bird-style literate sources"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
@@ -3008,7 +3030,8 @@ oracle\:"Oracle SQL and PL/SQL"
 scss\:"SCSS"
 sass\:"The indentation-based Sass syntax"
 literate-haskell\:"Haskell code in Bird tracks or LaTeX code blocks"
-literate-idris\:"Idris code in visible and hidden Bird tracks"))' \
+literate-idris\:"Idris code in visible and hidden Bird tracks"
+literate-agda\:"Agda code in TeX environments"))' \
 '*--keep-kind=[Comma-separated comment kinds to protect on top of the policy]:KIND:((line\:"An ordinary comment running to the end of the line"
 block\:"An ordinary delimited comment"
 doc-line\:"A documentation comment running to the end of the line"
@@ -3115,7 +3138,7 @@ perl\:"Perl scripts and modules, whose quote words and regexes hide a \`#\`"
 haskell\:"Haskell source, boot modules and signatures with protected GHC pragmas"
 lean\:"Lean proofs, programs, and Lake build definitions"
 rocq\:"Rocq and Coq vernacular files"
-agda\:"Agda modules and pragmas"
+agda\:"Agda modules, pragmas, and literate proofs"
 idris\:"Idris modules, packages, and Bird-style literate sources"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
@@ -3137,7 +3160,8 @@ oracle\:"Oracle SQL and PL/SQL"
 scss\:"SCSS"
 sass\:"The indentation-based Sass syntax"
 literate-haskell\:"Haskell code in Bird tracks or LaTeX code blocks"
-literate-idris\:"Idris code in visible and hidden Bird tracks"))' \
+literate-idris\:"Idris code in visible and hidden Bird tracks"
+literate-agda\:"Agda code in TeX environments"))' \
 '*--keep-kind=[Comma-separated comment kinds to protect on top of the policy]:KIND:((line\:"An ordinary comment running to the end of the line"
 block\:"An ordinary delimited comment"
 doc-line\:"A documentation comment running to the end of the line"
@@ -3243,7 +3267,7 @@ perl\:"Perl scripts and modules, whose quote words and regexes hide a \`#\`"
 haskell\:"Haskell source, boot modules and signatures with protected GHC pragmas"
 lean\:"Lean proofs, programs, and Lake build definitions"
 rocq\:"Rocq and Coq vernacular files"
-agda\:"Agda modules and pragmas"
+agda\:"Agda modules, pragmas, and literate proofs"
 idris\:"Idris modules, packages, and Bird-style literate sources"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
@@ -3265,7 +3289,8 @@ oracle\:"Oracle SQL and PL/SQL"
 scss\:"SCSS"
 sass\:"The indentation-based Sass syntax"
 literate-haskell\:"Haskell code in Bird tracks or LaTeX code blocks"
-literate-idris\:"Idris code in visible and hidden Bird tracks"))' \
+literate-idris\:"Idris code in visible and hidden Bird tracks"
+literate-agda\:"Agda code in TeX environments"))' \
 '*--keep-kind=[Comma-separated comment kinds to protect on top of the policy]:KIND:((line\:"An ordinary comment running to the end of the line"
 block\:"An ordinary delimited comment"
 doc-line\:"A documentation comment running to the end of the line"
@@ -3371,7 +3396,7 @@ perl\:"Perl scripts and modules, whose quote words and regexes hide a \`#\`"
 haskell\:"Haskell source, boot modules and signatures with protected GHC pragmas"
 lean\:"Lean proofs, programs, and Lake build definitions"
 rocq\:"Rocq and Coq vernacular files"
-agda\:"Agda modules and pragmas"
+agda\:"Agda modules, pragmas, and literate proofs"
 idris\:"Idris modules, packages, and Bird-style literate sources"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
@@ -3393,7 +3418,8 @@ oracle\:"Oracle SQL and PL/SQL"
 scss\:"SCSS"
 sass\:"The indentation-based Sass syntax"
 literate-haskell\:"Haskell code in Bird tracks or LaTeX code blocks"
-literate-idris\:"Idris code in visible and hidden Bird tracks"))' \
+literate-idris\:"Idris code in visible and hidden Bird tracks"
+literate-agda\:"Agda code in TeX environments"))' \
 '*--keep-kind=[Comma-separated comment kinds to protect on top of the policy]:KIND:((line\:"An ordinary comment running to the end of the line"
 block\:"An ordinary delimited comment"
 doc-line\:"A documentation comment running to the end of the line"

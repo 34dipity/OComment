@@ -309,9 +309,10 @@ dialects = ["standard"]
 
 [[languages]]
 name = "agda"
-editor_ids = ["agda"]
-extensions = ["agda"]
-dialects = ["standard"]
+editor_ids = ["agda", "literate agda"]
+extensions = ["agda", "lagda", "lagda.tex"]
+dialects = ["standard", "literate-agda"]
+extension_dialects = { "lagda" = "literate-agda", "lagda.tex" = "literate-agda" }
 
 [[languages]]
 name = "idris"

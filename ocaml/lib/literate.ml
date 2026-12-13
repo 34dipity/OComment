@@ -4,8 +4,18 @@ open Lexeme
 let applies language dialect =
   match language, dialect with
   | Haskell, LiterateHaskell
+  | Agda, LiterateAgda
   | Idris, LiterateIdris -> true
   | _ -> false
+
+let agda_tex_opens line =
+  let rec seek i =
+    if i >= Bytes.length line then false
+    else match Bytes.get line i with
+      | '%' -> false
+      | '\\' -> starts line i "\\begin{code}" || seek (i + 2)
+      | _ -> seek (i + 1) in
+  seek 0
 
 let ghc_line_end code start =
   match Bytes.index_from_opt code start '\n' with
@@ -14,7 +24,7 @@ let ghc_line_end code start =
   | None -> Bytes.length code
 
 let project source dialect =
-  if dialect <> LiterateHaskell && dialect <> LiterateIdris then Ok (source, Bytes.empty)
+  if not (List.mem dialect [LiterateHaskell; LiterateAgda; LiterateIdris]) then Ok (source, Bytes.empty)
   else
     let code = Bytes.copy source and mask = Bytes.make (Bytes.length source) '\000' in
     let hide start finish =
@@ -28,7 +38,16 @@ let project source dialect =
           if dialect = LiterateHaskell then ghc_line_end source pos
           else line_end source pos in
         let next = consume_newline source finish in
-        if dialect = LiterateIdris then begin
+        if dialect = LiterateAgda then begin
+          let first = advance source (function ' ' | '\t' -> true | _ -> false) pos in
+          match latex with
+          | None ->
+            hide pos finish;
+            let opens = agda_tex_opens (Bytes.sub source pos (finish - pos)) in
+            lines next (if opens then Some pos else None)
+          | Some _ when starts source first "\\end{code}" -> hide pos finish; lines next None
+          | Some _ -> lines next latex
+        end else if dialect = LiterateIdris then begin
           hide pos (if starts source pos ">" || starts source pos "<" then pos + 1 else finish);
           lines next None
         end else if starts source pos "\\begin{code}" then

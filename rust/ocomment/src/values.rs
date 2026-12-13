@@ -152,7 +152,7 @@ value_enum_wrapper!(LanguageArg, Language, |value| match value {
     Language::Haskell => "Haskell source, boot modules and signatures with protected GHC pragmas",
     Language::Lean => "Lean proofs, programs, and Lake build definitions",
     Language::Rocq => "Rocq and Coq vernacular files",
-    Language::Agda => "Agda modules and pragmas",
+    Language::Agda => "Agda modules, pragmas, and literate proofs",
     Language::Idris => "Idris modules, packages, and Bird-style literate sources",
     Language::Unknown => "An undetected language",
 });
@@ -177,6 +177,7 @@ value_enum_wrapper!(DialectArg, Dialect, |value| match value {
     Dialect::Scss => "SCSS",
     Dialect::Sass => "The indentation-based Sass syntax",
     Dialect::LiterateHaskell => "Haskell code in Bird tracks or LaTeX code blocks",
+    Dialect::LiterateAgda => "Agda code in TeX environments",
     Dialect::LiterateIdris => "Idris code in visible and hidden Bird tracks",
 });
 

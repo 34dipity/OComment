@@ -116,7 +116,7 @@ pub enum Language {
     Lean,
     /// Rocq and Coq vernacular files.
     Rocq,
-    /// Agda modules and pragmas.
+    /// Agda modules, pragmas, and literate proofs.
     Agda,
     /// Idris modules, packages, and Bird-style literate sources.
     Idris,
@@ -148,6 +148,7 @@ impl Language {
             Self::Css => &[Dialect::Standard, Dialect::Scss, Dialect::Sass],
             Self::Haskell => &[Dialect::Standard, Dialect::LiterateHaskell],
             Self::Idris => &[Dialect::Standard, Dialect::LiterateIdris],
+            Self::Agda => &[Dialect::Standard, Dialect::LiterateAgda],
             Self::Shell => &[
                 Dialect::Standard,
                 Dialect::PosixSh,
@@ -187,7 +188,6 @@ impl Language {
             | Self::Perl
             | Self::Lean
             | Self::Rocq
-            | Self::Agda
             | Self::Unknown => &[Dialect::Standard],
         }
     }
@@ -411,11 +411,13 @@ pub enum Dialect {
     LiterateHaskell,
     /// Idris code in visible and hidden Bird tracks.
     LiterateIdris,
+    /// Agda code in TeX environments.
+    LiterateAgda,
 }
 
 impl Dialect {
     /// Every CLI-visible dialect.
-    pub const ALL: [Self; 20] = [
+    pub const ALL: [Self; 21] = [
         Self::Standard,
         Self::Jsx,
         Self::Tsx,
@@ -436,6 +438,7 @@ impl Dialect {
         Self::Sass,
         Self::LiterateHaskell,
         Self::LiterateIdris,
+        Self::LiterateAgda,
     ];
 
     /// The canonical name, identical to the serde representation.
@@ -461,6 +464,7 @@ impl Dialect {
             Self::Sass => "sass",
             Self::LiterateHaskell => "literate-haskell",
             Self::LiterateIdris => "literate-idris",
+            Self::LiterateAgda => "literate-agda",
         }
     }
 
@@ -478,7 +482,8 @@ impl Dialect {
             | Self::Scss
             | Self::Sass
             | Self::LiterateHaskell
-            | Self::LiterateIdris => &[],
+            | Self::LiterateIdris
+            | Self::LiterateAgda => &[],
             Self::ObjectiveC => &["objc"],
             Self::ObjectiveCpp => &["objective-c++", "objcpp"],
             Self::GnuC => &["gnuc"],

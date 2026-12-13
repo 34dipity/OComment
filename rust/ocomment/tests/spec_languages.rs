@@ -388,7 +388,7 @@ fn editor_language_identifiers_match_the_vscode_manifest() {
         .iter()
         .flat_map(|entry| entry.editor_ids.iter().cloned())
         .collect();
-    assert_eq!(identifiers.len(), 50, "the v0.1 editor ID set changed");
+    assert_eq!(identifiers.len(), 51, "the v0.1 editor ID set changed");
     assert_eq!(
         identifiers.iter().collect::<BTreeSet<_>>().len(),
         identifiers.len(),
@@ -558,7 +558,7 @@ fn the_detector_knows_no_unrecorded_extension() {
         .iter()
         .flat_map(|entry| entry.extensions.iter().cloned())
         .collect();
-    let known = match_keys("let by_extension = match extension.as_str() {");
+    let known = match_keys("let from_extension = |suffix: &str| match suffix {");
     let missing: BTreeSet<&str> = known
         .iter()
         .map(String::as_str)

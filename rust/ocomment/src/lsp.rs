@@ -1309,6 +1309,11 @@ fn language_from_lsp(id: &str, uri: &Url, source: &[u8]) -> (Language, Dialect) 
         "gitlab-ci" => (Language::Yaml, Dialect::Standard),
         "azure-pipelines" => (Language::Yaml, Dialect::Standard),
         "ansible" => (Language::Yaml, Dialect::Standard),
+        "agda" => with_dialect(Language::Agda),
+        "literate agda" => (
+            Language::Agda,
+            detected_dialect(uri, source, Language::Agda).unwrap_or(Dialect::LiterateAgda),
+        ),
         "idris" => with_dialect(Language::Idris),
         "idris2" => with_dialect(Language::Idris),
         "literate idris" => (
