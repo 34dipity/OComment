@@ -23,22 +23,29 @@ impl Scanner<'_> {
         } else {
             None
         };
-        if self.scan_haskell_code(projection.as_ref(), Reading::Raw) {
+        let view = projection.as_ref();
+        self.scan_haskell_strings(view, true);
+        if find_subslice(source, b"\"\"\"").is_some() {
+            let primary = std::mem::take(&mut self.comments);
+            let errors = std::mem::take(&mut self.diagnostics);
+            self.scan_haskell_strings(view, false);
+            if !self.diagnostics.is_empty() {
+                self.comments = primary;
+                self.diagnostics = errors;
+            } else if errors.is_empty() {
+                retain_shared(&mut self.comments, &primary);
+            }
+        }
+    }
+
+    fn scan_haskell_strings(&mut self, view: Option<&Literate>, multiline: bool) {
+        if self.scan_haskell_code(view, Reading::Raw, multiline) {
             for reading in [Reading::Template, Reading::List] {
                 let mut raw = std::mem::take(&mut self.comments);
                 let diagnostics = self.diagnostics.len();
-                self.scan_haskell_code(projection.as_ref(), reading);
+                self.scan_haskell_code(view, reading, multiline);
                 if self.diagnostics.len() == diagnostics {
-                    let mut other = self.comments.iter().peekable();
-                    raw.retain(|comment| {
-                        while other
-                            .peek()
-                            .is_some_and(|item| item.span.start < comment.span.start)
-                        {
-                            other.next();
-                        }
-                        other.peek() == Some(&comment)
-                    });
+                    retain_shared(&mut raw, &self.comments);
                 }
                 self.diagnostics.truncate(diagnostics);
                 self.comments = raw;
@@ -46,8 +53,12 @@ impl Scanner<'_> {
         }
     }
 
-    fn scan_haskell_code(&mut self, projection: Option<&Literate>, reading: Reading) -> bool {
-        let mut multiline = true;
+    fn scan_haskell_code(
+        &mut self,
+        projection: Option<&Literate>,
+        reading: Reading,
+        mut multiline: bool,
+    ) -> bool {
         let mut template = matches!(reading, Reading::Template);
         let mut quasi = matches!(reading, Reading::List).then_some(false);
         let source = self.source;
@@ -174,6 +185,19 @@ impl Scanner<'_> {
         }
         uncertain
     }
+}
+
+fn retain_shared(known: &mut Vec<Comment>, alternative: &[Comment]) {
+    let mut other = alternative.iter().peekable();
+    known.retain(|comment| {
+        while other
+            .peek()
+            .is_some_and(|item| item.span.start < comment.span.start)
+        {
+            other.next();
+        }
+        other.peek() == Some(&comment)
+    });
 }
 
 fn identifier_end(bytes: &[u8], start: usize) -> Option<usize> {

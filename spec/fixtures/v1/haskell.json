@@ -1475,6 +1475,87 @@
         "diagnostics": [],
         "output_utf8": "{-# OPTIONS_GHC -XMultilineStrings #-}\nmodule Options where\nvalue = const \"\"\"\"\nnext = const \"\"\"\nafter = \"ok\" \n"
       }
+    },
+    {
+      "id": "haskell-strings-uncertain",
+      "language": "haskell",
+      "operation": "transform",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "module Unknown where\nvalue = const \"\"\"\"\nnext = const \"\"\"-- literal\"\nafter = \"ok\" -- remove\n",
+      "note": "Both string modes accept the module and agree only on the last comment.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 81,
+            "end": 90,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "module Unknown where\nvalue = const \"\"\"\"\nnext = const \"\"\"-- literal\"\nafter = \"ok\" \n"
+      }
+    },
+    {
+      "id": "haskell-strings-only-ordinary",
+      "language": "haskell",
+      "operation": "transform",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "module Pair where\nvalue = const \"\"\"\" -- remove\n",
+      "note": "With no header, adjacent complete ordinary literals can end at a token that starts an incomplete multiline literal.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 37,
+            "end": 46,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "module Pair where\nvalue = const \"\"\"\" \n"
+      }
+    },
+    {
+      "id": "haskell-strings-forced-on",
+      "language": "haskell",
+      "operation": "transform",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "{-# LANGUAGE MultilineStrings #-}\nmodule Unknown where\nvalue = const \"\"\"\"\nnext = const \"\"\"-- literal\"\nafter = \"ok\" -- remove\n",
+      "note": "An explicit pragma makes the second line part of a multiline literal.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 33,
+            "kind": "load-bearing",
+            "action": "keep"
+          },
+          {
+            "start": 90,
+            "end": 101,
+            "kind": "line",
+            "action": "remove"
+          },
+          {
+            "start": 115,
+            "end": 124,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "{-# LANGUAGE MultilineStrings #-}\nmodule Unknown where\nvalue = const \"\"\"\"\nnext = const \"\"\"\nafter = \"ok\" \n"
+      }
     }
   ]
 }

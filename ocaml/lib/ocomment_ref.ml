@@ -5251,7 +5251,7 @@ let haskell_gaps mask start finish =
       gaps ({ start = i - start; finish = j - start } :: acc) j in
   if Bytes.length mask = 0 then [] else gaps [] start
 
-let scan_haskell_mode source language options ambiguous mode accumulator =
+let scan_haskell_mode source language options ambiguous multiline_strings mode accumulator =
   let size = Bytes.length source in
   let error code message start = add_error accumulator code message start size in
   match haskell_code source options.dialect with
@@ -5283,7 +5283,7 @@ let scan_haskell_mode source language options ambiguous mode accumulator =
         if unicode_whitespace (Uchar.to_int (Uchar.utf_decode_uchar decoded)) then
           gap_end (i + Uchar.utf_decode_length decoded)
         else i in
-    let multiline = ref true in
+    let multiline = ref multiline_strings in
     let quoted start =
       let delimiter = if !multiline && has start "\"\"\"" then "\"\"\"" else "\"" in
       let width = String.length delimiter in
@@ -5414,20 +5414,33 @@ let scan_haskell_mode source language options ambiguous mode accumulator =
     end else scan true false first
 
 let scan_haskell source language options accumulator =
-  let ambiguous = ref false in
-  let scan = scan_haskell_mode source language options ambiguous in
-  scan `Raw accumulator;
-  if !ambiguous then
-    List.iter (fun mode ->
-      let alternative = { comments_rev = []; diagnostics_rev = []; yaml_blocks_rev = [] } in
-      scan mode alternative;
-      if alternative.diagnostics_rev = [] then begin
-        let recognized = Hashtbl.create 32 in
-        List.iter (fun (c : comment) -> Hashtbl.replace recognized c.span.start c) alternative.comments_rev;
-        accumulator.comments_rev <- List.filter (fun (c : comment) ->
-          Hashtbl.find_opt recognized c.span.start = Some c) accumulator.comments_rev
-      end)
-      [`Template; `List]
+  let empty () = { comments_rev = []; diagnostics_rev = []; yaml_blocks_rev = [] } in
+  let intersect primary alternative =
+    let recognized = Hashtbl.create 32 in
+    List.iter (fun (c : comment) -> Hashtbl.replace recognized c.span.start c) alternative.comments_rev;
+    primary.comments_rev <- List.filter (fun (c : comment) ->
+      Hashtbl.find_opt recognized c.span.start = Some c) primary.comments_rev in
+  let read multiline result =
+    let ambiguous = ref false in
+    let scan = scan_haskell_mode source language options ambiguous multiline in
+    scan `Raw result;
+    if !ambiguous then
+      List.iter (fun mode ->
+        let alternative = empty () in
+        scan mode alternative;
+        if alternative.diagnostics_rev = [] then intersect result alternative)
+        [`Template; `List] in
+  read true accumulator;
+  if Option.is_some (find_from source 0 "\"\"\"") then begin
+    let ordinary = empty () in
+    read false ordinary;
+    if ordinary.diagnostics_rev = [] then
+      if accumulator.diagnostics_rev = [] then intersect accumulator ordinary
+      else begin
+        accumulator.comments_rev <- ordinary.comments_rev;
+        accumulator.diagnostics_rev <- []
+      end
+  end
 
 (** One Perl document.
    Quote words -- the quotes and backticks, "q", "qq",
