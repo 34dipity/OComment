@@ -23,26 +23,32 @@ impl Scanner<'_> {
         } else {
             None
         };
-        if self.scan_haskell_code(projection.as_ref(), false) {
-            let mut raw = std::mem::take(&mut self.comments);
-            let diagnostics = self.diagnostics.len();
-            self.scan_haskell_code(projection.as_ref(), true);
-            self.diagnostics.truncate(diagnostics);
-            let mut quoted = self.comments.iter().peekable();
-            raw.retain(|comment| {
-                while quoted
-                    .peek()
-                    .is_some_and(|other| other.span.start < comment.span.start)
-                {
-                    quoted.next();
+        if self.scan_haskell_code(projection.as_ref(), Reading::Raw) {
+            for reading in [Reading::Template, Reading::List] {
+                let mut raw = std::mem::take(&mut self.comments);
+                let diagnostics = self.diagnostics.len();
+                self.scan_haskell_code(projection.as_ref(), reading);
+                if self.diagnostics.len() == diagnostics {
+                    let mut other = self.comments.iter().peekable();
+                    raw.retain(|comment| {
+                        while other
+                            .peek()
+                            .is_some_and(|item| item.span.start < comment.span.start)
+                        {
+                            other.next();
+                        }
+                        other.peek() == Some(&comment)
+                    });
                 }
-                quoted.peek() == Some(&comment)
-            });
-            self.comments = raw;
+                self.diagnostics.truncate(diagnostics);
+                self.comments = raw;
+            }
         }
     }
 
-    fn scan_haskell_code(&mut self, projection: Option<&Literate>, mut quotes: bool) -> bool {
+    fn scan_haskell_code(&mut self, projection: Option<&Literate>, reading: Reading) -> bool {
+        let mut template = matches!(reading, Reading::Template);
+        let mut quasi = !matches!(reading, Reading::List);
         let source = self.source;
         let bytes = projection.map_or(source, |p| p.bytes.as_slice());
         let mut uncertain = false;
@@ -77,7 +83,7 @@ impl Scanner<'_> {
                 }
                 let raw = &bytes[pos..end];
                 if header && pragma {
-                    quotes = template_quotes(raw, quotes);
+                    read_extensions(raw, &mut template, &mut quasi);
                 }
                 let kind = if pragma || (header && directive(raw).is_some()) {
                     CommentKind::LoadBearing
@@ -138,13 +144,15 @@ impl Scanner<'_> {
             } else if bytes[pos] == b'['
                 && let Some(body) = quasiquote_body(bytes, pos)
             {
-                if matches!(&bytes[pos + 1..body - 1], b"e" | b"d" | b"p" | b"t") {
-                    if quotes {
-                        pos = body;
-                        continue;
-                    }
-                    uncertain = true;
+                if template && matches!(&bytes[pos + 1..body - 1], b"e" | b"d" | b"p" | b"t") {
+                    pos = body;
+                    continue;
                 }
+                if !quasi {
+                    pos += 1;
+                    continue;
+                }
+                uncertain = true;
                 let Some(length) = find_subslice(&bytes[body..], b"|]") else {
                     self.error(
                         "lexical-ambiguity",
@@ -217,20 +225,27 @@ pub(super) fn directive(raw: &[u8]) -> Option<&'static str> {
         .then_some("stack")
 }
 
-fn template_quotes(raw: &[u8], mut enabled: bool) -> bool {
+enum Reading {
+    Raw,
+    Template,
+    List,
+}
+
+fn read_extensions(raw: &[u8], template: &mut bool, quasi: &mut bool) {
     let mut words = raw[3..raw.len() - 3]
         .split(|b| b.is_ascii_whitespace() || *b == b',')
         .filter(|word| !word.is_empty());
     if words.next() == Some(b"LANGUAGE") {
         for word in words {
             match word {
-                b"TemplateHaskell" | b"TemplateHaskellQuotes" => enabled = true,
-                b"NoTemplateHaskell" | b"NoTemplateHaskellQuotes" => enabled = false,
+                b"TemplateHaskell" | b"TemplateHaskellQuotes" => *template = true,
+                b"NoTemplateHaskell" | b"NoTemplateHaskellQuotes" => *template = false,
+                b"QuasiQuotes" => *quasi = true,
+                b"NoQuasiQuotes" => *quasi = false,
                 _ => {}
             }
         }
     }
-    enabled
 }
 
 fn pragma_end(bytes: &[u8], start: usize) -> (usize, bool) {

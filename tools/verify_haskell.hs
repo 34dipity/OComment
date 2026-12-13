@@ -52,6 +52,7 @@ samples =
   , ("Symbols.hs", unlines
       [ "{-# LANGUAGE LambdaCase #-}"
       , "module Symbols where"
+      , "xs = [x|x <- [\"|] -- data\"]]"
       , "{-# INLINE f #-}"
       , "f = \\case { True -> 1; False -> 0 }"
       , "x <-- y = x + y -- remove"
@@ -64,7 +65,7 @@ samples =
       , "g = let {- a {- b -} -} n = 2 in n"
       , "f' '\"' = \"-- string\""
       , "f' _ = \"\\\\\""
-      ], ["{-# LANGUAGE LambdaCase #-}", "{-# INLINE f #-}"])
+      ], ["{-# LANGUAGE LambdaCase #-}", "{-# INLINE f #-}", "-- data"])
   , ("Strings.hs", unlines
       [ "{-# LANGUAGE MultilineStrings #-}"
       , "module Strings where"
@@ -172,7 +173,9 @@ main = do
   [lib] <- lines <$> readProcess "ghc" ["--print-libdir"] ""
   runGhc (Just lib) $ do
     flags <- getSessionDynFlags
-    let opts = initParserOpts (foldl xopt_set flags [LambdaCase, MultilineStrings, QuasiQuotes, TemplateHaskellQuotes])
+    let base = foldl xopt_set flags [LambdaCase, MultilineStrings]
+    let opts = initParserOpts base
+    let quoted = initParserOpts (foldl xopt_set base [QuasiQuotes, TemplateHaskellQuotes])
     let scratch = "ghc-layout-check"
     liftIO $ bracket_ (createDirectory scratch) (removeDirectoryRecursive scratch) $
       withCurrentDirectory scratch $ do
@@ -185,4 +188,5 @@ main = do
           , "  where reject = const (fail \"expression only\")"
           ]
         negativeControl opts
-        forM_ samples (check opts binary)
+        forM_ samples $ \sample@(_, source, _) ->
+          check (if "QuasiQuotes" `isInfixOf` source then quoted else opts) binary sample

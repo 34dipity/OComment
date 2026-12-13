@@ -779,6 +779,26 @@
         "diagnostics": [],
         "output_utf8": "spaceGap = \"\\ \\\\\" -- literal text\" \n"
       }
+    },
+    {
+      "id": "haskell-list-comprehension-with-quote-closer",
+      "language": "haskell",
+      "operation": "transform",
+      "source_utf8": "xs = [x|x <- [\"|] -- data\"]]\n-- remove\n",
+      "note": "Without QuasiQuotes, a list comprehension can contain a closing quotation marker inside a string.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 29,
+            "end": 38,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "xs = [x|x <- [\"|] -- data\"]]\n\n"
+      }
     }
   ]
 }

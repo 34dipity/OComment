@@ -5240,7 +5240,7 @@ let haskell_symbol_width code index =
       Uchar.utf_decode_length decoded
     | _ -> 0
 
-let scan_haskell_mode source language options ambiguous quotes accumulator =
+let scan_haskell_mode source language options ambiguous mode accumulator =
   let size = Bytes.length source in
   let error code message start = add_error accumulator code message start size in
   match haskell_code source options.dialect with
@@ -5316,7 +5316,8 @@ let scan_haskell_mode source language options ambiguous quotes accumulator =
       else if has i "-}" then
         if depth = 1 then Some (i + 2) else nested (i + 2) (depth - 1)
       else nested (i + 1) depth in
-    let template_quotes = ref quotes in
+    let template_quotes = ref (mode = `Template) in
+    let quasi_quotes = ref (mode <> `List) in
     let read_extensions start finish =
       let words = Bytes.sub_string code (start + 3) (finish - start - 6)
         |> String.map (fun c -> if c = ',' || ascii_whitespace c then ' ' else c)
@@ -5325,6 +5326,8 @@ let scan_haskell_mode source language options ambiguous quotes accumulator =
       | "LANGUAGE" :: names -> List.iter (function
           | "TemplateHaskell" | "TemplateHaskellQuotes" -> template_quotes := true
           | "NoTemplateHaskell" | "NoTemplateHaskellQuotes" -> template_quotes := false
+          | "QuasiQuotes" -> quasi_quotes := true
+          | "NoQuasiQuotes" -> quasi_quotes := false
           | _ -> ()) names
       | _ -> () in
     let quasiquote i =
@@ -5372,8 +5375,9 @@ let scan_haskell_mode source language options ambiguous quotes accumulator =
          | Some body ->
            let named = body = pos + 3 && String.contains "edpt" (at (pos + 1)) in
            if named && !template_quotes then scan false false body
+           else if not !quasi_quotes then scan false false (pos + 1)
            else begin
-             if named then ambiguous := true;
+             ambiguous := true;
              match find_from code body "|]" with
              | None -> error "lexical-ambiguity" "uncertain Haskell quotation boundary" pos
              | Some closing -> scan false false (closing + 2)
@@ -5400,15 +5404,18 @@ let scan_haskell_mode source language options ambiguous quotes accumulator =
 let scan_haskell source language options accumulator =
   let ambiguous = ref false in
   let scan = scan_haskell_mode source language options ambiguous in
-  scan false accumulator;
-  if !ambiguous then begin
-    let quoted = { comments_rev = []; diagnostics_rev = []; yaml_blocks_rev = [] } in
-    scan true quoted;
-    let recognized = Hashtbl.create 32 in
-    List.iter (fun (c : comment) -> Hashtbl.replace recognized c.span.start c) quoted.comments_rev;
-    accumulator.comments_rev <- List.filter (fun (c : comment) ->
-      Hashtbl.find_opt recognized c.span.start = Some c) accumulator.comments_rev
-  end
+  scan `Raw accumulator;
+  if !ambiguous then
+    List.iter (fun mode ->
+      let alternative = { comments_rev = []; diagnostics_rev = []; yaml_blocks_rev = [] } in
+      scan mode alternative;
+      if alternative.diagnostics_rev = [] then begin
+        let recognized = Hashtbl.create 32 in
+        List.iter (fun (c : comment) -> Hashtbl.replace recognized c.span.start c) alternative.comments_rev;
+        accumulator.comments_rev <- List.filter (fun (c : comment) ->
+          Hashtbl.find_opt recognized c.span.start = Some c) accumulator.comments_rev
+      end)
+      [`Template; `List]
 
 (** One Perl document.
    Quote words -- the quotes and backticks, "q", "qq",
