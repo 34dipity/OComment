@@ -383,7 +383,12 @@ pub fn detect_language(path: Option<&Path>, source: &[u8]) -> Option<Detection> 
             return Some(Detection::new(language, dialect, "extension"));
         }
         let reserved = match lower.as_str() {
-            "dockerfile" | "containerfile" | ".profile" | ".bashrc" | ".zshrc" => {
+            ".envrc" | ".bashrc" | ".bash_profile" | ".bash_login" | ".bash_logout"
+            | "pkgbuild" => Some((Language::Shell, Dialect::Bash53)),
+            ".zshrc" | ".zprofile" | ".zshenv" | ".zlogin" | ".zlogout" => {
+                Some((Language::Shell, Dialect::Zsh))
+            }
+            "dockerfile" | "containerfile" | ".profile" | ".xprofile" => {
                 Some((Language::Shell, Dialect::PosixSh))
             }
             "makefile" | "gnumakefile" => Some((Language::Shell, Dialect::PosixSh)),

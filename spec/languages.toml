@@ -77,6 +77,16 @@ reserved_names = [
     ".profile",
     ".bashrc",
     ".zshrc",
+    ".envrc",
+    ".xprofile",
+    ".bash_profile",
+    ".bash_login",
+    ".bash_logout",
+    ".zprofile",
+    ".zshenv",
+    ".zlogin",
+    ".zlogout",
+    "PKGBUILD",
 ]
 shebangs = ["sh", "bash", "zsh"]
 

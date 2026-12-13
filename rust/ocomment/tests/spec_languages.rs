@@ -183,6 +183,32 @@ fn every_listed_extension_detects_its_language() {
 }
 
 #[test]
+fn shell_startup_files_select_their_interpreter() {
+    for (name, dialect) in [
+        (".profile", Dialect::PosixSh),
+        (".xprofile", Dialect::PosixSh),
+        (".bashrc", Dialect::Bash53),
+        (".envrc", Dialect::Bash53),
+        (".bash_profile", Dialect::Bash53),
+        (".bash_login", Dialect::Bash53),
+        (".bash_logout", Dialect::Bash53),
+        ("PKGBUILD", Dialect::Bash53),
+        (".zshrc", Dialect::Zsh),
+        (".zshenv", Dialect::Zsh),
+        (".zprofile", Dialect::Zsh),
+        (".zlogin", Dialect::Zsh),
+        (".zlogout", Dialect::Zsh),
+    ] {
+        let detected = detect_language(Some(Path::new(name)), b"").expect(name);
+        assert_eq!(
+            (detected.language, detected.dialect),
+            (Language::Shell, dialect),
+            "{name}"
+        );
+    }
+}
+
+#[test]
 fn every_listed_reserved_name_detects_its_language() {
     let mut checked = 0;
     for entry in table().languages {
