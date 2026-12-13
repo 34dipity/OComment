@@ -137,8 +137,8 @@ remove = []
 keep = ["line", "block", "doc-line", "doc-block", "license", "directive", "load-bearing", "html-comment", "shebang", "encoding", "optimizer-hint", "version-comment"]
 
 [policy.conservative]
-remove = ["line", "block", "doc-line", "doc-block"]
-keep = ["license", "directive", "load-bearing", "html-comment", "shebang", "encoding", "optimizer-hint", "version-comment"]
+remove = ["line", "block"]
+keep = ["doc-line", "doc-block", "license", "directive", "load-bearing", "html-comment", "shebang", "encoding", "optimizer-hint", "version-comment"]
 
 [policy.standard]
 remove = ["line", "block", "doc-line", "doc-block", "license"]

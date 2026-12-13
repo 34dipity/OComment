@@ -6,7 +6,7 @@
 
 mod common;
 
-use ocomment_core::{Dialect, Language, detect_language};
+use ocomment_core::{CommentKind, Dialect, Language, Policy, detect_language};
 use serde::Deserialize;
 use serde_json::{Map, Value, json};
 use std::{
@@ -22,6 +22,39 @@ const SPEC: &str = include_str!("../../../spec/languages.toml");
 /// The copy the `ocomment` crate publishes and reads at run time.
 /// `tools/check_embedded_specs.py` guards the same equality outside `cargo`.
 const EMBEDDED: &str = include_str!("../assets/languages.toml");
+
+#[test]
+fn published_policies_match_scanner_decisions() {
+    let spec: toml::Table = toml::from_str(include_str!("../../../spec/directives.toml")).unwrap();
+    let rules = spec["policy"].as_table().unwrap();
+    assert_eq!(rules.len(), Policy::ALL.len());
+    for policy in Policy::ALL {
+        let row = &rules[policy.as_str()];
+        let keep = if policy == Policy::All {
+            "keep_without_force_protected"
+        } else {
+            "keep"
+        };
+        for (key, kept) in [(keep, true), ("remove", false)] {
+            let mut published: Vec<_> = row[key]
+                .as_array()
+                .unwrap()
+                .iter()
+                .map(|name| name.as_str().unwrap())
+                .collect();
+            let mut expected: Vec<_> = CommentKind::ALL
+                .into_iter()
+                .filter(|kind| {
+                    (policy.keeps(*kind) || kind.protection().reason().is_some()) == kept
+                })
+                .map(CommentKind::as_str)
+                .collect();
+            published.sort_unstable();
+            expected.sort_unstable();
+            assert_eq!(published, expected, "{policy} {key}");
+        }
+    }
+}
 
 /// The detector's own source, read as text so the table can be checked in the other direction as well: what the spec claims is checked by running the detector, and what the detector knows is read out of the file it is written in, since nothing enumerates it at run time.
 const DETECT: &str = include_str!("../../ocomment-core/src/detect.rs");
