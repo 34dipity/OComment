@@ -193,6 +193,7 @@ Policy:
           - makefile:      Makefiles with continued lines and recipe bodies
           - cmake:         CMake lists, scripts, and bracket arguments
           - meson:         Meson builds and option declarations
+          - gn:            GN build descriptions
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -515,6 +516,7 @@ Policy:
           - makefile:      Makefiles with continued lines and recipe bodies
           - cmake:         CMake lists, scripts, and bracket arguments
           - meson:         Meson builds and option declarations
+          - gn:            GN build descriptions
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -824,6 +826,7 @@ Policy:
           - makefile:      Makefiles with continued lines and recipe bodies
           - cmake:         CMake lists, scripts, and bracket arguments
           - meson:         Meson builds and option declarations
+          - gn:            GN build descriptions
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -1120,6 +1123,7 @@ Policy:
           - makefile:      Makefiles with continued lines and recipe bodies
           - cmake:         CMake lists, scripts, and bracket arguments
           - meson:         Meson builds and option declarations
+          - gn:            GN build descriptions
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -1416,6 +1420,7 @@ Policy:
           - makefile:      Makefiles with continued lines and recipe bodies
           - cmake:         CMake lists, scripts, and bracket arguments
           - meson:         Meson builds and option declarations
+          - gn:            GN build descriptions
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -1699,6 +1704,7 @@ Policy:
           - makefile:      Makefiles with continued lines and recipe bodies
           - cmake:         CMake lists, scripts, and bracket arguments
           - meson:         Meson builds and option declarations
+          - gn:            GN build descriptions
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -1982,6 +1988,7 @@ Policy:
           - makefile:      Makefiles with continued lines and recipe bodies
           - cmake:         CMake lists, scripts, and bracket arguments
           - meson:         Meson builds and option declarations
+          - gn:            GN build descriptions
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -2288,6 +2295,7 @@ Policy:
           - makefile:      Makefiles with continued lines and recipe bodies
           - cmake:         CMake lists, scripts, and bracket arguments
           - meson:         Meson builds and option declarations
+          - gn:            GN build descriptions
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -2578,6 +2586,7 @@ Policy:
           - makefile:      Makefiles with continued lines and recipe bodies
           - cmake:         CMake lists, scripts, and bracket arguments
           - meson:         Meson builds and option declarations
+          - gn:            GN build descriptions
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -2861,6 +2870,7 @@ Policy:
           - makefile:      Makefiles with continued lines and recipe bodies
           - cmake:         CMake lists, scripts, and bracket arguments
           - meson:         Meson builds and option declarations
+          - gn:            GN build descriptions
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -3144,6 +3154,7 @@ Policy:
           - makefile:      Makefiles with continued lines and recipe bodies
           - cmake:         CMake lists, scripts, and bracket arguments
           - meson:         Meson builds and option declarations
+          - gn:            GN build descriptions
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -3436,6 +3447,7 @@ Policy:
           - makefile:      Makefiles with continued lines and recipe bodies
           - cmake:         CMake lists, scripts, and bracket arguments
           - meson:         Meson builds and option declarations
+          - gn:            GN build descriptions
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -3732,6 +3744,7 @@ Policy:
           - makefile:      Makefiles with continued lines and recipe bodies
           - cmake:         CMake lists, scripts, and bracket arguments
           - meson:         Meson builds and option declarations
+          - gn:            GN build descriptions
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -4019,6 +4032,7 @@ Policy:
           - makefile:      Makefiles with continued lines and recipe bodies
           - cmake:         CMake lists, scripts, and bracket arguments
           - meson:         Meson builds and option declarations
+          - gn:            GN build descriptions
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -4302,6 +4316,7 @@ Policy:
           - makefile:      Makefiles with continued lines and recipe bodies
           - cmake:         CMake lists, scripts, and bracket arguments
           - meson:         Meson builds and option declarations
+          - gn:            GN build descriptions
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -4589,6 +4604,7 @@ Policy:
           - makefile:      Makefiles with continued lines and recipe bodies
           - cmake:         CMake lists, scripts, and bracket arguments
           - meson:         Meson builds and option declarations
+          - gn:            GN build descriptions
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -4876,6 +4892,7 @@ Policy:
           - makefile:      Makefiles with continued lines and recipe bodies
           - cmake:         CMake lists, scripts, and bracket arguments
           - meson:         Meson builds and option declarations
+          - gn:            GN build descriptions
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -5163,6 +5180,7 @@ Policy:
           - makefile:      Makefiles with continued lines and recipe bodies
           - cmake:         CMake lists, scripts, and bracket arguments
           - meson:         Meson builds and option declarations
+          - gn:            GN build descriptions
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -5452,6 +5470,7 @@ Policy:
           - makefile:      Makefiles with continued lines and recipe bodies
           - cmake:         CMake lists, scripts, and bracket arguments
           - meson:         Meson builds and option declarations
+          - gn:            GN build descriptions
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -5748,6 +5767,7 @@ Policy:
           - makefile:      Makefiles with continued lines and recipe bodies
           - cmake:         CMake lists, scripts, and bracket arguments
           - meson:         Meson builds and option declarations
+          - gn:            GN build descriptions
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -6044,6 +6064,7 @@ Policy:
           - makefile:      Makefiles with continued lines and recipe bodies
           - cmake:         CMake lists, scripts, and bracket arguments
           - meson:         Meson builds and option declarations
+          - gn:            GN build descriptions
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -6343,6 +6364,7 @@ Policy:
           - makefile:      Makefiles with continued lines and recipe bodies
           - cmake:         CMake lists, scripts, and bracket arguments
           - meson:         Meson builds and option declarations
+          - gn:            GN build descriptions
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -6633,6 +6655,7 @@ Policy:
           - makefile:      Makefiles with continued lines and recipe bodies
           - cmake:         CMake lists, scripts, and bracket arguments
           - meson:         Meson builds and option declarations
+          - gn:            GN build descriptions
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -6916,6 +6939,7 @@ Policy:
           - makefile:      Makefiles with continued lines and recipe bodies
           - cmake:         CMake lists, scripts, and bracket arguments
           - meson:         Meson builds and option declarations
+          - gn:            GN build descriptions
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -7199,6 +7223,7 @@ Policy:
           - makefile:      Makefiles with continued lines and recipe bodies
           - cmake:         CMake lists, scripts, and bracket arguments
           - meson:         Meson builds and option declarations
+          - gn:            GN build descriptions
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -7482,6 +7507,7 @@ Policy:
           - makefile:      Makefiles with continued lines and recipe bodies
           - cmake:         CMake lists, scripts, and bracket arguments
           - meson:         Meson builds and option declarations
+          - gn:            GN build descriptions
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan

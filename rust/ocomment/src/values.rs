@@ -205,6 +205,7 @@ value_enum_wrapper!(LanguageArg, Language, |value| match value {
     Language::Makefile => "Makefiles with continued lines and recipe bodies",
     Language::Cmake => "CMake lists, scripts, and bracket arguments",
     Language::Meson => "Meson builds and option declarations",
+    Language::Gn => "GN build descriptions",
     Language::Unknown => "An undetected language",
 });
 

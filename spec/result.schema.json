@@ -504,6 +504,7 @@
         "makefile",
         "cmake",
         "meson",
+        "gn",
         "unknown"
       ]
     },

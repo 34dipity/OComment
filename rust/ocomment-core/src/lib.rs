@@ -186,6 +186,7 @@ macro_rules! automation_languages {
             | $crate::Language::Makefile
             | $crate::Language::Cmake
             | $crate::Language::Meson
+            | $crate::Language::Gn
     };
 }
 

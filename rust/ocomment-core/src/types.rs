@@ -206,6 +206,8 @@ pub enum Language {
     Cmake,
     /// Meson builds and option declarations.
     Meson,
+    /// GN build descriptions.
+    Gn,
     /// No built-in scanner, and the default.
     ///
     /// Scanning it yields no comments and one `unknown-language` error diagnostic.
@@ -353,12 +355,13 @@ impl Language {
             | Self::Makefile
             | Self::Cmake
             | Self::Meson
+            | Self::Gn
             | Self::Unknown => &[Dialect::Standard],
         }
     }
 
     /// Every CLI-visible language; `Unknown` is deliberately excluded.
-    pub const ALL: [Self; 78] = [
+    pub const ALL: [Self; 79] = [
         Self::Rust,
         Self::Ocaml,
         Self::C,
@@ -437,6 +440,7 @@ impl Language {
         Self::Makefile,
         Self::Cmake,
         Self::Meson,
+        Self::Gn,
     ];
 
     /// The canonical name, identical to the serde representation.
@@ -520,6 +524,7 @@ impl Language {
             Self::Makefile => "makefile",
             Self::Cmake => "cmake",
             Self::Meson => "meson",
+            Self::Gn => "gn",
             Self::Unknown => "unknown",
         }
     }
@@ -566,6 +571,7 @@ impl Language {
             | Self::Ini
             | Self::Cmake
             | Self::Meson
+            | Self::Gn
             | Self::Unknown => &[],
             Self::Lean => &["lean4"],
             Self::Rocq => &["coq"],

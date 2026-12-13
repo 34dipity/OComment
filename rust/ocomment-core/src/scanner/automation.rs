@@ -56,7 +56,7 @@ impl Scanner<'_> {
 
 fn starts_line(bytes: &[u8], i: usize, lang: Language) -> bool {
     use Language::*;
-    bytes[i] == b'#' && matches!(lang, Cmake | Meson)
+    bytes[i] == b'#' && matches!(lang, Cmake | Meson | Gn)
 }
 
 fn string_end(lang: Language, bytes: &[u8], i: usize) -> Option<End> {
@@ -66,7 +66,7 @@ fn string_end(lang: Language, bytes: &[u8], i: usize) -> Option<End> {
         (Meson, b'\'') => Some(escaped_quote(bytes, i)),
         (Cmake, b'\\') => Some(Ok(i + 2)),
         (Cmake, b'[') => bracket(bytes, i),
-        (Cmake, b'"') => Some(escaped_quote(bytes, i)),
+        (Cmake | Gn, b'"') => Some(escaped_quote(bytes, i)),
         _ => None,
     }
 }

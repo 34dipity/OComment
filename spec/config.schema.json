@@ -281,7 +281,8 @@
         "dockerfile",
         "makefile",
         "cmake",
-        "meson"
+        "meson",
+        "gn"
       ]
     },
     "kind": {

@@ -1141,6 +1141,73 @@
         ],
         "output_utf8": "msg = '''\n# data\n"
       }
+    },
+    {
+      "id": "gn-literal-and-comment",
+      "language": "gn",
+      "operation": "transform",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "deps = [ \"//a:b\", \"x#y\" ] # trim\n",
+      "note": "GN quotes protect hash characters.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 26,
+            "end": 32,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "deps = [ \"//a:b\", \"x#y\" ] \n"
+      }
+    },
+    {
+      "id": "gn-incomplete",
+      "language": "gn",
+      "operation": "transform",
+      "options": {
+        "layout": "compact"
+      },
+      "source_utf8": "label = \"x # data\n",
+      "note": "An unclosed region prevents speculative edits.",
+      "expect": {
+        "valid": false,
+        "comments": [],
+        "diagnostics": [
+          {
+            "code": "unterminated-string",
+            "start": 8,
+            "end": 18
+          }
+        ],
+        "output_utf8": "label = \"x # data\n"
+      }
+    },
+    {
+      "id": "gn-escaped",
+      "language": "gn",
+      "operation": "scan",
+      "note": "An escaped quote does not end a GN string.",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "label = \"a\\\" # b\" # trim\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 18,
+            "end": 24,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
     }
   ]
 }

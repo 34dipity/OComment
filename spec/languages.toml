@@ -604,3 +604,10 @@ editor_ids = ["meson"]
 extensions = ["meson"]
 dialects = ["standard"]
 reserved_names = ["meson.build", "meson.options", "meson_options.txt"]
+
+[[languages]]
+name = "gn"
+editor_ids = ["gn"]
+extensions = ["gn", "gni"]
+dialects = ["standard"]
+reserved_names = [".gn"]
