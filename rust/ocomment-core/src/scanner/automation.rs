@@ -74,7 +74,12 @@ impl Scanner<'_> {
 
 fn starts_line(bytes: &[u8], i: usize, lang: Language) -> bool {
     use Language::*;
-    (lang == Gitconfig && bytes[i] == b';')
+    (lang == Earthly
+        && bytes[i] == b'#'
+        && (line_start(bytes, i)
+            || i.checked_sub(1)
+                .is_some_and(|j| bytes[j].is_ascii_whitespace())))
+        || (lang == Gitconfig && bytes[i] == b';')
         || (bytes[i] == b'#'
             && matches!(
                 lang,
@@ -99,7 +104,8 @@ fn string_end(lang: Language, bytes: &[u8], i: usize) -> Option<End> {
             let n = if starts(bytes, i, &[q; 3]) { 3 } else { 1 };
             Some(raw(bytes, i, i + n, &bytes[i..i + n]))
         }
-        (Gitconfig, b'\\') => Some(Ok(i + 2)),
+        (Gitconfig | Earthly, b'\\') => Some(Ok(i + 2)),
+        (Earthly, b'\'' | b'"') => Some(escaped_quote(bytes, i)),
         (Cmake, b'\\') => Some(Ok(i + 2)),
         (Cmake, b'[') => bracket(bytes, i),
         (Cmake | Gn | Gitconfig, b'"') => Some(escaped_quote(bytes, i)),

@@ -23,7 +23,8 @@ let literal source lang i =
       let triple = String.make 3 q in
       let close = if starts source i triple then triple else String.make 1 q in
       through source i (i + String.length close) close
-  | Gitconfig, '\\' -> i + 2
+  | (Gitconfig | Earthly), '\\' -> i + 2
+  | Earthly, ('\'' | '"') -> escaped_quote source i
   | Cmake, '\\' -> i + 2
   | Cmake, '[' -> Option.value (bracket source i) ~default:(i + 1)
   | (Cmake | Gn | Gitconfig), '"' -> escaped_quote source i
@@ -59,6 +60,7 @@ let script source lang emit =
         emit Block i finish;
         finish
     | Opam, '#' -> line i
+    | Earthly, '#' when line_start source i || (i > 0 && ascii_whitespace (at (i - 1))) -> line i
     | Cmake, '#' ->
       (match (try bracket source (i + 1) with Unclosed _ -> fail Comment i) with
        | Some finish -> emit Block i finish; finish

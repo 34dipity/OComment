@@ -236,6 +236,7 @@ let language_of_string value =
   | "gitconfig" | "gitmodules" -> Ok Gitconfig
   | "opam" -> Ok Opam
   | "dotenv" | "env" -> Ok Dotenv
+  | "earthly" | "earthfile" -> Ok Earthly
   | _ -> Error ("unsupported language `" ^ key ^ "`")
 
 let string_of_language = function
@@ -305,6 +306,7 @@ let string_of_language = function
   | Gitconfig -> "gitconfig"
   | Opam -> "opam"
   | Dotenv -> "dotenv"
+  | Earthly -> "earthly"
   | Unknown -> "unknown"
 
 let string_of_comment_kind = function
@@ -913,7 +915,7 @@ let intrinsic_kind language lexical =
   | Twelf | Tptp | Nusmv | Promela | Ada | Systemverilog | Cryptol | Saw | Dedukti
   | Lambdapi | Abella | Beluga | Easycrypt | Proverif | Tamarin | Prism | Bmethod
   | Vhdl | Dimacs | Cabal | Ninja | Properties | Ini | Batch | Dockerfile | Makefile
-  | Cmake | Meson | Gn | Starlark | Just | Gitconfig | Opam | Dotenv ->
+  | Cmake | Meson | Gn | Starlark | Just | Gitconfig | Opam | Dotenv | Earthly ->
     lexical = LoadBearing || lexical = DocLine || lexical = DocBlock
   | _ -> false
 
@@ -5261,7 +5263,7 @@ let scan_automation source language options accumulator =
 
 let preserves_layout = function
   | Haskell | Lean | Agda | Idris | Fstar | Cryptol | Saw | Cabal | Ninja | Properties
-  | Ini | Batch | Dockerfile | Makefile | Just | Gitconfig | Dotenv -> true
+  | Ini | Batch | Dockerfile | Makefile | Just | Gitconfig | Dotenv | Earthly -> true
   | _ -> false
 
 let scan_markdown source language options accumulator =
@@ -5376,7 +5378,7 @@ let scan_markdown source language options accumulator =
         | Dedukti | Lambdapi | Abella | Beluga | Easycrypt | Proverif | Tamarin
         | Prism | Bmethod | Vhdl | Dimacs -> scan_proof child_source embedded options child
         | Cabal | Ninja | Properties | Ini | Batch | Dockerfile | Makefile | Cmake
-        | Meson | Gn | Starlark | Just | Gitconfig | Opam | Dotenv ->
+        | Meson | Gn | Starlark | Just | Gitconfig | Opam | Dotenv | Earthly ->
           scan_automation child_source embedded options child
         | Html | Markdown | Vue | Svelte | Unknown -> ());
        let place span =
@@ -6942,7 +6944,7 @@ let reads_a_preamble = function
   | Promela | Ada | Systemverilog | Cryptol | Saw | Dedukti | Lambdapi | Abella
   | Beluga | Easycrypt | Proverif | Tamarin | Prism | Bmethod | Vhdl | Dimacs | Cabal
   | Ninja | Properties | Ini | Batch | Dockerfile | Makefile | Cmake | Meson | Gn
-  | Starlark | Just | Gitconfig | Opam | Dotenv | Unknown -> false
+  | Starlark | Just | Gitconfig | Opam | Dotenv | Earthly | Unknown -> false
 
 let safe_to_reflow source language (run : comment list) =
   match run with
@@ -7163,7 +7165,7 @@ and scan source language options =
   | Nusmv | Promela | Ada | Systemverilog | Cryptol | Saw | Dedukti | Lambdapi
   | Abella | Beluga | Easycrypt | Proverif | Tamarin | Prism | Bmethod | Vhdl | Dimacs -> scan_proof source language options accumulator
   | Cabal | Ninja | Properties | Ini | Batch | Dockerfile | Makefile | Cmake | Meson
-  | Gn | Starlark | Just | Gitconfig | Opam | Dotenv ->
+  | Gn | Starlark | Just | Gitconfig | Opam | Dotenv | Earthly ->
     scan_automation source language options accumulator
   | R -> scan_r source language options accumulator
   | Html -> scan_html source language options accumulator

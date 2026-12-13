@@ -510,6 +510,7 @@
         "gitconfig",
         "opam",
         "dotenv",
+        "earthly",
         "unknown"
       ]
     },

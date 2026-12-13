@@ -1790,6 +1790,89 @@
         ],
         "output_utf8": "KEY=\"first\n# last"
       }
+    },
+    {
+      "id": "earthly-literal-and-comment",
+      "language": "earthly",
+      "operation": "scan",
+      "note": "A standalone hash after a command starts a comment outside quoted arguments.",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "VERSION 0.8\nbuild:\n    RUN echo hello a#data '# literal' # trim\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 57,
+            "end": 63,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "earthly-isolated",
+      "language": "earthly",
+      "operation": "scan",
+      "note": "A blank line separates commentary from target documentation.",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "VERSION 0.8\n# discard\n\nbuild:\n    RUN true\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 12,
+            "end": 21,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "language": "earthly",
+      "id": "earthly-double-quoted",
+      "source_utf8": "VERSION 0.8\nbuild:\n    RUN echo \"a\\\" # data\"\n",
+      "options": {
+        "layout": "compact",
+        "policy": "all"
+      },
+      "operation": "transform",
+      "note": "Escaped double quotes do not terminate an argument.",
+      "expect": {
+        "valid": true,
+        "comments": [],
+        "diagnostics": [],
+        "output_utf8": "VERSION 0.8\nbuild:\n    RUN echo \"a\\\" # data\"\n"
+      }
+    },
+    {
+      "id": "earthly-incomplete",
+      "language": "earthly",
+      "operation": "transform",
+      "options": {
+        "layout": "compact"
+      },
+      "source_utf8": "build:\n    RUN echo 'foo\n# data",
+      "note": "An unclosed region prevents speculative edits.",
+      "expect": {
+        "valid": false,
+        "comments": [],
+        "diagnostics": [
+          {
+            "code": "unterminated-string",
+            "start": 20,
+            "end": 31
+          }
+        ],
+        "output_utf8": "build:\n    RUN echo 'foo\n# data"
+      }
     }
   ]
 }

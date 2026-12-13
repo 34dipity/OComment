@@ -651,3 +651,10 @@ extensions = ["env"]
 dialects = ["standard"]
 reserved_names = [".env"]
 notes = "Also recognizes .env files with an unclaimed suffix."
+
+[[languages]]
+name = "earthly"
+editor_ids = ["earthfile", "earthly"]
+extensions = ["earthfile"]
+dialects = ["standard"]
+reserved_names = ["Earthfile"]

@@ -218,6 +218,8 @@ pub enum Language {
     Opam,
     /// Environment files with quoted values.
     Dotenv,
+    /// Earthly build recipes.
+    Earthly,
     /// No built-in scanner, and the default.
     ///
     /// Scanning it yields no comments and one `unknown-language` error diagnostic.
@@ -247,6 +249,7 @@ impl Language {
                 | Self::Just
                 | Self::Gitconfig
                 | Self::Dotenv
+                | Self::Earthly
         )
     }
 
@@ -374,12 +377,13 @@ impl Language {
             | Self::Gitconfig
             | Self::Opam
             | Self::Dotenv
+            | Self::Earthly
             | Self::Unknown => &[Dialect::Standard],
         }
     }
 
     /// Every CLI-visible language; `Unknown` is deliberately excluded.
-    pub const ALL: [Self; 84] = [
+    pub const ALL: [Self; 85] = [
         Self::Rust,
         Self::Ocaml,
         Self::C,
@@ -464,6 +468,7 @@ impl Language {
         Self::Gitconfig,
         Self::Opam,
         Self::Dotenv,
+        Self::Earthly,
     ];
 
     /// The canonical name, identical to the serde representation.
@@ -553,6 +558,7 @@ impl Language {
             Self::Gitconfig => "gitconfig",
             Self::Opam => "opam",
             Self::Dotenv => "dotenv",
+            Self::Earthly => "earthly",
             Self::Unknown => "unknown",
         }
     }
@@ -632,6 +638,7 @@ impl Language {
             Self::Just => &["justfile"],
             Self::Gitconfig => &["gitmodules"],
             Self::Dotenv => &["env"],
+            Self::Earthly => &["earthfile"],
             Self::Cpp => &["c++", "cxx"],
             Self::Go => &["golang"],
             Self::JavaScript => &["js", "jsx", "ecmascript"],

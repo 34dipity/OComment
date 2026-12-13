@@ -455,6 +455,7 @@ pub fn detect_language(path: Option<&Path>, source: &[u8]) -> Option<Detection> 
             "gitconfig" => Some((Language::Gitconfig, Dialect::Standard)),
             "opam" | "opam.locked" => Some((Language::Opam, Dialect::Standard)),
             "env" => Some((Language::Dotenv, Dialect::Standard)),
+            "earthfile" => Some((Language::Earthly, Dialect::Standard)),
             "scss" => Some((Language::Css, Dialect::Scss)),
             "sass" => Some((Language::Css, Dialect::Sass)),
             _ => None,
@@ -519,6 +520,7 @@ pub fn detect_language(path: Option<&Path>, source: &[u8]) -> Option<Detection> 
             ".gitconfig" | ".gitmodules" => Some((Language::Gitconfig, Dialect::Standard)),
             "opam" | "opam.locked" => Some((Language::Opam, Dialect::Standard)),
             ".env" => Some((Language::Dotenv, Dialect::Standard)),
+            "earthfile" => Some((Language::Earthly, Dialect::Standard)),
             "sconstruct" | "sconscript" | "wscript" => Some((Language::Python, Dialect::Standard)),
             "cargo.lock" | "pipfile" | "poetry.lock" | "uv.lock" | "pdm.lock" => {
                 Some((Language::Toml, Dialect::Standard))

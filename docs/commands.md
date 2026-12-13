@@ -199,6 +199,7 @@ Policy:
           - gitconfig:     Git configuration and submodule files
           - opam:          opam packages with triple-quoted fields and nested comments
           - dotenv:        Environment files with quoted values
+          - earthly:       Earthly build recipes
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -527,6 +528,7 @@ Policy:
           - gitconfig:     Git configuration and submodule files
           - opam:          opam packages with triple-quoted fields and nested comments
           - dotenv:        Environment files with quoted values
+          - earthly:       Earthly build recipes
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -842,6 +844,7 @@ Policy:
           - gitconfig:     Git configuration and submodule files
           - opam:          opam packages with triple-quoted fields and nested comments
           - dotenv:        Environment files with quoted values
+          - earthly:       Earthly build recipes
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -1144,6 +1147,7 @@ Policy:
           - gitconfig:     Git configuration and submodule files
           - opam:          opam packages with triple-quoted fields and nested comments
           - dotenv:        Environment files with quoted values
+          - earthly:       Earthly build recipes
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -1446,6 +1450,7 @@ Policy:
           - gitconfig:     Git configuration and submodule files
           - opam:          opam packages with triple-quoted fields and nested comments
           - dotenv:        Environment files with quoted values
+          - earthly:       Earthly build recipes
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -1735,6 +1740,7 @@ Policy:
           - gitconfig:     Git configuration and submodule files
           - opam:          opam packages with triple-quoted fields and nested comments
           - dotenv:        Environment files with quoted values
+          - earthly:       Earthly build recipes
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -2024,6 +2030,7 @@ Policy:
           - gitconfig:     Git configuration and submodule files
           - opam:          opam packages with triple-quoted fields and nested comments
           - dotenv:        Environment files with quoted values
+          - earthly:       Earthly build recipes
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -2336,6 +2343,7 @@ Policy:
           - gitconfig:     Git configuration and submodule files
           - opam:          opam packages with triple-quoted fields and nested comments
           - dotenv:        Environment files with quoted values
+          - earthly:       Earthly build recipes
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -2632,6 +2640,7 @@ Policy:
           - gitconfig:     Git configuration and submodule files
           - opam:          opam packages with triple-quoted fields and nested comments
           - dotenv:        Environment files with quoted values
+          - earthly:       Earthly build recipes
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -2921,6 +2930,7 @@ Policy:
           - gitconfig:     Git configuration and submodule files
           - opam:          opam packages with triple-quoted fields and nested comments
           - dotenv:        Environment files with quoted values
+          - earthly:       Earthly build recipes
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -3210,6 +3220,7 @@ Policy:
           - gitconfig:     Git configuration and submodule files
           - opam:          opam packages with triple-quoted fields and nested comments
           - dotenv:        Environment files with quoted values
+          - earthly:       Earthly build recipes
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -3508,6 +3519,7 @@ Policy:
           - gitconfig:     Git configuration and submodule files
           - opam:          opam packages with triple-quoted fields and nested comments
           - dotenv:        Environment files with quoted values
+          - earthly:       Earthly build recipes
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -3810,6 +3822,7 @@ Policy:
           - gitconfig:     Git configuration and submodule files
           - opam:          opam packages with triple-quoted fields and nested comments
           - dotenv:        Environment files with quoted values
+          - earthly:       Earthly build recipes
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -4103,6 +4116,7 @@ Policy:
           - gitconfig:     Git configuration and submodule files
           - opam:          opam packages with triple-quoted fields and nested comments
           - dotenv:        Environment files with quoted values
+          - earthly:       Earthly build recipes
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -4392,6 +4406,7 @@ Policy:
           - gitconfig:     Git configuration and submodule files
           - opam:          opam packages with triple-quoted fields and nested comments
           - dotenv:        Environment files with quoted values
+          - earthly:       Earthly build recipes
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -4685,6 +4700,7 @@ Policy:
           - gitconfig:     Git configuration and submodule files
           - opam:          opam packages with triple-quoted fields and nested comments
           - dotenv:        Environment files with quoted values
+          - earthly:       Earthly build recipes
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -4978,6 +4994,7 @@ Policy:
           - gitconfig:     Git configuration and submodule files
           - opam:          opam packages with triple-quoted fields and nested comments
           - dotenv:        Environment files with quoted values
+          - earthly:       Earthly build recipes
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -5271,6 +5288,7 @@ Policy:
           - gitconfig:     Git configuration and submodule files
           - opam:          opam packages with triple-quoted fields and nested comments
           - dotenv:        Environment files with quoted values
+          - earthly:       Earthly build recipes
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -5566,6 +5584,7 @@ Policy:
           - gitconfig:     Git configuration and submodule files
           - opam:          opam packages with triple-quoted fields and nested comments
           - dotenv:        Environment files with quoted values
+          - earthly:       Earthly build recipes
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -5868,6 +5887,7 @@ Policy:
           - gitconfig:     Git configuration and submodule files
           - opam:          opam packages with triple-quoted fields and nested comments
           - dotenv:        Environment files with quoted values
+          - earthly:       Earthly build recipes
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -6170,6 +6190,7 @@ Policy:
           - gitconfig:     Git configuration and submodule files
           - opam:          opam packages with triple-quoted fields and nested comments
           - dotenv:        Environment files with quoted values
+          - earthly:       Earthly build recipes
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -6475,6 +6496,7 @@ Policy:
           - gitconfig:     Git configuration and submodule files
           - opam:          opam packages with triple-quoted fields and nested comments
           - dotenv:        Environment files with quoted values
+          - earthly:       Earthly build recipes
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -6771,6 +6793,7 @@ Policy:
           - gitconfig:     Git configuration and submodule files
           - opam:          opam packages with triple-quoted fields and nested comments
           - dotenv:        Environment files with quoted values
+          - earthly:       Earthly build recipes
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -7060,6 +7083,7 @@ Policy:
           - gitconfig:     Git configuration and submodule files
           - opam:          opam packages with triple-quoted fields and nested comments
           - dotenv:        Environment files with quoted values
+          - earthly:       Earthly build recipes
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -7349,6 +7373,7 @@ Policy:
           - gitconfig:     Git configuration and submodule files
           - opam:          opam packages with triple-quoted fields and nested comments
           - dotenv:        Environment files with quoted values
+          - earthly:       Earthly build recipes
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -7638,6 +7663,7 @@ Policy:
           - gitconfig:     Git configuration and submodule files
           - opam:          opam packages with triple-quoted fields and nested comments
           - dotenv:        Environment files with quoted values
+          - earthly:       Earthly build recipes
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan

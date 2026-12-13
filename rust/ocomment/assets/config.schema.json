@@ -287,7 +287,8 @@
         "just",
         "gitconfig",
         "opam",
-        "dotenv"
+        "dotenv",
+        "earthly"
       ]
     },
     "kind": {
