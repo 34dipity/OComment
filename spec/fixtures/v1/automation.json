@@ -5447,6 +5447,74 @@
         ],
         "diagnostics": []
       }
+    },
+    {
+      "id": "gotemplate-after-action",
+      "language": "gotemplate",
+      "operation": "scan",
+      "note": "The comment stops a right trim marker.",
+      "options": {
+        "policy": "all",
+        "layout": "lines"
+      },
+      "source_utf8": "a{{ \"X\" -}} {{/* b */}}  y",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 12,
+            "end": 23,
+            "kind": "load-bearing",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "gotemplate-before-action",
+      "language": "gotemplate",
+      "operation": "scan",
+      "note": "The comment stops a left trim marker.",
+      "options": {
+        "policy": "all",
+        "layout": "lines"
+      },
+      "source_utf8": "x  {{/* b */}} \t{{- \"X\" }}y",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 3,
+            "end": 14,
+            "kind": "load-bearing",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "gotemplate-negative",
+      "language": "gotemplate",
+      "operation": "scan",
+      "note": "The minus sign in a negative number has no effect on whitespace.",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "x {{/* b */}} {{-2}}\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 2,
+            "end": 13,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
     }
   ]
 }

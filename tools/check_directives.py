@@ -51,7 +51,7 @@ SAMPLES: dict[str, Sample] = {
     "Go template whitespace control": Sample(
         "gotemplate",
         None,
-        f"{SLOT}\n{{{{/* control */}}}}\n",
+        f"a{SLOT}b{{{{/* control */}}}}c\n",
         "{{- /* trim */ -}}",
         "{{/* trim */}}",
         KEPT_AS_LOAD_BEARING,

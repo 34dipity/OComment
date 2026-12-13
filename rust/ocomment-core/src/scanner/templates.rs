@@ -207,6 +207,21 @@ fn expression(source: &[u8], start: usize, close: &[u8]) -> End {
     Err(Unclosed::Region(start))
 }
 
+fn separates_actions(source: &[u8], start: usize, end: usize) -> bool {
+    let mut first = start;
+    while first > 0 && go_space(source.get(first - 1)) {
+        first -= 1;
+    }
+    if first >= 4 && &source[first - 3..first] == b"-}}" && go_space(source.get(first - 4)) {
+        return true;
+    }
+    let mut next = end;
+    while go_space(source.get(next)) {
+        next += 1;
+    }
+    starts(source, next, b"{{-") && go_space(source.get(next + 3))
+}
+
 fn go_space(byte: Option<&u8>) -> bool {
     matches!(byte, Some(b' ' | b'\r' | b'\n' | b'\t'))
 }
@@ -234,7 +249,7 @@ impl Scanner<'_> {
                 return Err(Unclosed::Region(start));
             }
             i = close + 2;
-            let kind = if left || right {
+            let kind = if left || right || separates_actions(source, start, i) {
                 CommentKind::LoadBearing
             } else {
                 CommentKind::Block

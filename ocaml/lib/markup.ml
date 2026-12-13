@@ -111,6 +111,11 @@ let gotemplate source emit =
   let has = starts source in
   let space i = i < Bytes.length source &&
     match Bytes.get source i with '\n' | '\r' | '\t' | ' ' -> true | _ -> false in
+  let separates first last =
+    let rec left i = if i > 0 && space (i-1) then left (i-1) else i in
+    let rec right i = if space i then right (i+1) else i in
+    let l = left first and r = right last in
+    (l >= 4 && has (l-3) "-}}" && space (l-4)) || (has r "{{-" && space (r+3)) in
   let rec read pos =
     match seek source "{{" pos with
     | None -> ()
@@ -120,7 +125,8 @@ let gotemplate source emit =
         let right = through ~error:Comment source left (left + 2) "*/" in
         let close = if space right && has (right + 1) "-" then right + 2 else right in
         if not (has close "}}") then fail Uncertain i;
-        let kind = if left = i + 2 && close = right then Block else LoadBearing in
+        let kind = if left <> i + 2 || close <> right || separates i (close + 2)
+          then LoadBearing else Block in
         emit kind i (close + 2);
         read (close + 2)
       end else read (expression source i "}}")
