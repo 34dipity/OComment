@@ -7201,6 +7201,63 @@ fn opam_descriptions_keep_embedded_hashes() {
 }
 
 #[test]
+fn build_manifests_preserve_the_index_and_working_tree_unless_requested() {
+    let directory = repository();
+    let root = directory.path();
+    for (name, language, source) in [
+        (
+            ".terraform.lock.hcl",
+            "hcl",
+            "# Manual edits may be lost in future updates.\n",
+        ),
+        ("MODULE.bazel.lock", "jsonc", "{\"lockFileVersion\": 18}\n"),
+        ("lake-manifest.json", "jsonc", "{\"packages\": []}\n"),
+    ] {
+        fs::write(root.join(name), source).unwrap();
+        git(root, &["add", "--", name]);
+        let changed = format!("{source}\n");
+        fs::write(root.join(name), &changed).unwrap();
+        for staged in [false, true] {
+            let mut args = vec!["fix", "--tidy", "--deny-skipped", "--format", "json", name];
+            if staged {
+                args.push("--staged");
+            }
+            let fixed = run(root, &args);
+            assert!(
+                fixed.status.success(),
+                "{name}: {}",
+                String::from_utf8_lossy(&fixed.stderr)
+            );
+            let report: serde_json::Value = serde_json::from_slice(&fixed.stdout).unwrap();
+            assert_eq!(report["files"], serde_json::json!([]), "{name}");
+            assert_eq!(fs::read(root.join(name)).unwrap(), changed.as_bytes());
+            assert_eq!(git(root, &["show", &format!(":{name}")]), source.as_bytes());
+            let mut args = vec!["scan", "--include-generated", "--format", "json", name];
+            if staged {
+                args.push("--staged");
+            }
+            let scanned = run(root, &args);
+            assert!(
+                scanned.status.success(),
+                "{name}: {}",
+                String::from_utf8_lossy(&scanned.stderr)
+            );
+            let report: serde_json::Value = serde_json::from_slice(&scanned.stdout).unwrap();
+            assert_eq!(report["files"][0]["report"]["language"], language, "{name}");
+        }
+    }
+    for name in ["main.tf", "custom.lock.hcl", "manifest.json"] {
+        fs::write(root.join(name), "// ordinary\n").unwrap();
+        let checked = run(root, &["check", name]);
+        assert_eq!(checked.status.code(), Some(1), "{name}");
+    }
+    fs::write(root.join("custom.lock"), "notes\n").unwrap();
+    let checked = run(root, &["check", "--deny-skipped", "custom.lock"]);
+    assert_eq!(checked.status.code(), Some(1));
+    assert!(String::from_utf8_lossy(&checked.stdout).contains(NO_LANGUAGE));
+}
+
+#[test]
 fn a_go_module_file_is_read_and_its_markers_are_kept_by_strength() {
     let directory = tempfile::tempdir().unwrap();
     let path = directory.path();
