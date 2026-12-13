@@ -1,6 +1,6 @@
 use super::{
-    ByteSpan, CommentKind, Dialect, Scanner, block_end, byte_order_mark_width, consume_newline,
-    find_subslice, line_end, starts,
+    ByteSpan, Comment, CommentKind, Dialect, Scanner, block_end, byte_order_mark_width,
+    consume_newline, find_subslice, line_end, starts,
 };
 use crate::{haskell_rules, transform::utf8_character};
 use std::sync::LazyLock;
@@ -354,9 +354,22 @@ impl Literate {
             .peekable();
         gaps.peek()?;
         Some(
-            gaps.map(|gap| ByteSpan::new(gap.start - start, gap.end - start))
-                .collect(),
+            gaps.map(|gap| {
+                ByteSpan::new(gap.start.saturating_sub(start), gap.end.min(end) - start)
+            })
+            .collect(),
         )
+    }
+}
+
+pub(crate) fn project_literate_spans(source: &[u8], comments: &mut [Comment]) {
+    let projection = unlit(source);
+    for comment in comments {
+        let span = comment.span;
+        comment.literate_gaps = match &projection {
+            Ok(code) => code.gaps_in(span.start, span.end),
+            Err(_) => Some(Box::new([ByteSpan::new(0, span.end - span.start)])),
+        };
     }
 }
 

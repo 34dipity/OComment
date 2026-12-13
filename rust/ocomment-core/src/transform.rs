@@ -191,6 +191,11 @@ fn external_report(
     }
     /* NOTE: The one verdict a comment's own bytes cannot reach, so it is applied to the hand-off as a built-in scan applies it: a YAML block scalar leaning on the comment that ends it keeps that comment, whoever found it.
      * Without this the report would promise a removal that `lines_a_removal_must_swallow` cannot make safe. */
+    if language == Language::Haskell
+        && prepared.options().dialect == crate::Dialect::LiterateHaskell
+    {
+        crate::scanner::haskell::project_literate_spans(source, &mut comments);
+    }
     keep_yaml_structural_trails(source, language, &mut comments);
     Ok(ScanReport {
         language,

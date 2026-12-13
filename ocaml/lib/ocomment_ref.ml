@@ -5240,6 +5240,17 @@ let haskell_symbol_width code index =
       Uchar.utf_decode_length decoded
     | _ -> 0
 
+let haskell_gaps mask start finish =
+  let hidden i = Bytes.get mask i = '\001' in
+  let rec gaps acc i =
+    if i >= finish then List.rev acc
+    else if not (hidden i) then gaps acc (i + 1)
+    else
+      let rec next j = if j < finish && hidden j then next (j + 1) else j in
+      let j = next (i + 1) in
+      gaps ({ start = i - start; finish = j - start } :: acc) j in
+  if Bytes.length mask = 0 then [] else gaps [] start
+
 let scan_haskell_mode source language options ambiguous mode accumulator =
   let size = Bytes.length source in
   let error code message start = add_error accumulator code message start size in
@@ -5249,15 +5260,7 @@ let scan_haskell_mode source language options ambiguous mode accumulator =
   | Ok (code, mask) ->
     let at = Bytes.get code and has = starts code in
     let add kind start finish =
-      let hidden i = Bytes.get mask i = '\001' in
-      let rec gaps acc i =
-        if i >= finish then List.rev acc
-        else if not (hidden i) then gaps acc (i + 1)
-        else
-          let rec next j = if j < finish && hidden j then next (j + 1) else j in
-          let j = next (i + 1) in
-          gaps ({ start = i - start; finish = j - start } :: acc) j in
-      let literate_gaps = if Bytes.length mask = 0 then [] else gaps [] start in
+      let literate_gaps = haskell_gaps mask start finish in
       add_comment ~literate_gaps accumulator source language options kind start finish in
     let rec skip predicate i =
       if i < size && predicate (at i) then skip predicate (i + 1) else i in
@@ -8335,6 +8338,11 @@ let transform_profile source profile options =
   | Result.Ok report -> Result.Ok (transform_report source report options)
 
 let transform_spans source language spans options =
+  let mask =
+    if language <> Haskell || options.scan.dialect <> LiterateHaskell then Bytes.empty
+    else match haskell_code source options.scan.dialect with
+      | Ok (_, mask) -> mask
+      | Error _ -> Bytes.make (Bytes.length source) '\001' in
   let rec validate cursor index comments = function
     | [] -> Result.Ok (List.rev comments)
     | (span, kind) :: tail ->
@@ -8346,7 +8354,8 @@ let transform_spans source language spans options =
       else if index > 0 && span.start < cursor then
         Result.Error (Printf.sprintf "external comment #%d is out of order or overlaps its predecessor" index)
       else let raw = Bytes.sub_string source span.start (span.finish - span.start) in
-        let comment = { span; kind; disposition = disposition options.scan kind raw; shape = None; kept_by_regex = None; literate_gaps = []; embedded_haskell = false } in
+        let literate_gaps = haskell_gaps mask span.start span.finish in
+        let comment = { span; kind; disposition = disposition options.scan kind raw; shape = None; kept_by_regex = None; literate_gaps; embedded_haskell = false } in
         validate span.finish (index + 1) (comment :: comments) tail
   in
   match validate 0 0 [] spans with

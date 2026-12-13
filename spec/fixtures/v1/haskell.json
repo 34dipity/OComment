@@ -848,6 +848,128 @@
         ],
         "output_utf8": "{-# LANGUAGE QuasiQuotes #-}\na = [xml|] -- inside\n"
       }
+    },
+    {
+      "id": "haskell-external-literate-bird",
+      "language": "haskell",
+      "operation": "transform-spans",
+      "options": {
+        "dialect": "literate-haskell",
+        "layout": "compact"
+      },
+      "spans": [
+        {
+          "start": 6,
+          "end": 33,
+          "kind": "block"
+        }
+      ],
+      "source_utf8": "> f = {- a\n\nProse -- keep\n\n> b -} 1\n",
+      "note": "External spans must preserve Bird markers and the prose inside a multiline comment.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 6,
+            "end": 33,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "> f =     \n\nProse -- keep\n\n>      1\n"
+      }
+    },
+    {
+      "id": "haskell-external-literate-latex",
+      "language": "haskell",
+      "operation": "transform-spans",
+      "options": {
+        "dialect": "literate-haskell",
+        "layout": "columns"
+      },
+      "spans": [
+        {
+          "start": 17,
+          "end": 68,
+          "kind": "block"
+        }
+      ],
+      "source_utf8": "\\begin{code}\nf = {- a\n\\end{code}\nKeep these words\n\\begin{code}\n b -} 1\n\\end{code}\n",
+      "note": "External spans must preserve TeX code delimiters and the prose inside a multiline comment.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 17,
+            "end": 68,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "\\begin{code}\nf =     \n\\end{code}\nKeep these words\n\\begin{code}\n      1\n\\end{code}\n"
+      }
+    },
+    {
+      "id": "haskell-external-partial-prose",
+      "language": "haskell",
+      "operation": "transform-spans",
+      "options": {
+        "dialect": "literate-haskell"
+      },
+      "spans": [
+        {
+          "start": 2,
+          "end": 10,
+          "kind": "block"
+        }
+      ],
+      "source_utf8": "Text -- stay intact\n> x = 1\n",
+      "note": "An external range can start and end inside prose.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 2,
+            "end": 10,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "Text -- stay intact\n> x = 1\n"
+      }
+    },
+    {
+      "id": "haskell-external-unmatched-code",
+      "language": "haskell",
+      "operation": "transform-spans",
+      "options": {
+        "dialect": "literate-haskell"
+      },
+      "spans": [
+        {
+          "start": 17,
+          "end": 27,
+          "kind": "block"
+        }
+      ],
+      "source_utf8": "\\begin{code}\nx = {- keep -} 1\n",
+      "note": "An unmatched delimiter leaves the regions of literate code uncertain.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 17,
+            "end": 27,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "\\begin{code}\nx = {- keep -} 1\n"
+      }
     }
   ]
 }

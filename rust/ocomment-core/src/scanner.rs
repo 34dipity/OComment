@@ -6,7 +6,7 @@ use memchr::{memchr, memchr2, memchr3, memmem};
 use regex::bytes::RegexSet;
 use std::cmp::Ordering;
 
-mod haskell;
+pub(crate) mod haskell;
 
 /// Scan options with their policy regular expressions compiled once.
 ///
