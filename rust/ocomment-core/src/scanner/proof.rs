@@ -185,7 +185,7 @@ fn line_body(lang: Language, raw: &[u8]) -> Option<&[u8]> {
         (Idris, b'|') => raw.strip_prefix(b"|||"),
         (
             Fstar | Dafny | Boogie | Viper | Quint | Alloy | Promela | Systemverilog | Cryptol
-            | Saw | Lambdapi | Tamarin,
+            | Saw | Lambdapi | Tamarin | Prism,
             b'/',
         ) => raw.strip_prefix(b"//"),
         _ => None,
@@ -376,7 +376,7 @@ fn opaque(bytes: &[u8], i: usize, lang: Language) -> Option<End> {
             Some(super::regions::raw(bytes, i, i + 2, b"|}"))
         }
         (Twelf, _) if s.starts_with(b"%.") => Some(Ok(bytes.len())),
-        (Viper | Quint | Lambdapi | Abella, b'"') => {
+        (Viper | Quint | Lambdapi | Abella | Prism, b'"') => {
             Some(super::regions::raw(bytes, i, i + 1, b"\""))
         }
         (Abella, _) => abella_name(s).map(|len| Ok(i + len)),

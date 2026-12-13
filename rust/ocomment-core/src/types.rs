@@ -180,6 +180,8 @@ pub enum Language {
     Proverif,
     /// Tamarin theory files.
     Tamarin,
+    /// PRISM probabilistic models and properties.
+    Prism,
     /// No built-in scanner, and the default.
     ///
     /// Scanning it yields no comments and one `unknown-language` error diagnostic.
@@ -307,12 +309,13 @@ impl Language {
             | Self::Easycrypt
             | Self::Proverif
             | Self::Tamarin
+            | Self::Prism
             | Self::Unknown => &[Dialect::Standard],
         }
     }
 
     /// Every CLI-visible language; `Unknown` is deliberately excluded.
-    pub const ALL: [Self; 65] = [
+    pub const ALL: [Self; 66] = [
         Self::Rust,
         Self::Ocaml,
         Self::C,
@@ -378,6 +381,7 @@ impl Language {
         Self::Easycrypt,
         Self::Proverif,
         Self::Tamarin,
+        Self::Prism,
     ];
 
     /// The canonical name, identical to the serde representation.
@@ -448,6 +452,7 @@ impl Language {
             Self::Easycrypt => "easycrypt",
             Self::Proverif => "proverif",
             Self::Tamarin => "tamarin",
+            Self::Prism => "prism",
             Self::Unknown => "unknown",
         }
     }
@@ -488,6 +493,7 @@ impl Language {
             | Self::Abella
             | Self::Easycrypt
             | Self::Proverif
+            | Self::Prism
             | Self::Unknown => &[],
             Self::Lean => &["lean4"],
             Self::Rocq => &["coq"],

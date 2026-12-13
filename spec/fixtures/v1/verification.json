@@ -556,6 +556,74 @@
         ],
         "diagnostics": []
       }
+    },
+    {
+      "id": "prism-literal-and-comment",
+      "language": "prism",
+      "operation": "transform",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "label \"http://node\" = x=0; // trim\n",
+      "note": "A property label can contain slash pairs.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 27,
+            "end": 34,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "label \"http://node\" = x=0; \n"
+      }
+    },
+    {
+      "id": "prism-test-driver",
+      "language": "prism",
+      "operation": "scan",
+      "note": "The test driver consumes a command in the comment.",
+      "options": {
+        "policy": "all",
+        "layout": "lines"
+      },
+      "source_utf8": "// RUN: check %s\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 16,
+            "kind": "load-bearing",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "prism-probability",
+      "language": "prism",
+      "operation": "scan",
+      "note": "A prime marks the updated variable and a slash denotes division.",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "[] value=1 -> 1/2 : (value'=2) + 1/2 : (value'=0); // trim\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 51,
+            "end": 58,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
     }
   ]
 }

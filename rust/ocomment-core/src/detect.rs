@@ -435,6 +435,7 @@ pub fn detect_language(path: Option<&Path>, source: &[u8]) -> Option<Detection> 
             "ec" | "eca" => Some((Language::Easycrypt, Dialect::Standard)),
             "pv" | "pvl" | "pcv" => Some((Language::Proverif, Dialect::Standard)),
             "spthy" => Some((Language::Tamarin, Dialect::Standard)),
+            "prism" | "pctl" | "csl" => Some((Language::Prism, Dialect::Standard)),
             "scss" => Some((Language::Css, Dialect::Scss)),
             "sass" => Some((Language::Css, Dialect::Sass)),
             _ => None,

@@ -175,7 +175,7 @@ let scan source lang emit =
         || at (i + 1) = '%' || at (i + 1) = '\011'
     | Idris, '|' -> has i "|||"
     | (Fstar | Dafny | Boogie | Viper | Quint | Alloy | Promela | Systemverilog
-      | Cryptol | Saw | Lambdapi | Tamarin), '/' -> has i "//"
+      | Cryptol | Saw | Lambdapi | Tamarin | Prism), '/' -> has i "//"
     | Tla, '\\' -> has i "\\*"
     | _ -> false in
   let region = match lang with
@@ -198,7 +198,7 @@ let scan source lang emit =
     | (Dedukti | Lambdapi), _ when has i "{|" -> through source i (i + 2) "|}"
     | Abella, c when abella_first c -> advance source abella_rest i
     | Twelf, _ when has i "%." -> size
-    | (Viper | Quint | Lambdapi | Abella), '"' -> through source i (i + 1) "\""
+    | (Viper | Quint | Lambdapi | Abella | Prism), '"' -> through source i (i + 1) "\""
     | Dafny, _ when has i "@\"" -> repeated_quote source (i + 1)
     | Whyml, _ when has i "(*)" -> i + 3
     | Fstar, _ when has i "#lang-" -> size

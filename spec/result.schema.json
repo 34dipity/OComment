@@ -491,6 +491,7 @@
         "easycrypt",
         "proverif",
         "tamarin",
+        "prism",
         "unknown"
       ]
     },

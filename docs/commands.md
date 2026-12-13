@@ -180,6 +180,7 @@ Policy:
           - easycrypt:     EasyCrypt theories
           - proverif:      ProVerif source and library files
           - tamarin:       Tamarin theory files
+          - prism:         PRISM probabilistic models and properties
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -489,6 +490,7 @@ Policy:
           - easycrypt:     EasyCrypt theories
           - proverif:      ProVerif source and library files
           - tamarin:       Tamarin theory files
+          - prism:         PRISM probabilistic models and properties
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -785,6 +787,7 @@ Policy:
           - easycrypt:     EasyCrypt theories
           - proverif:      ProVerif source and library files
           - tamarin:       Tamarin theory files
+          - prism:         PRISM probabilistic models and properties
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -1068,6 +1071,7 @@ Policy:
           - easycrypt:     EasyCrypt theories
           - proverif:      ProVerif source and library files
           - tamarin:       Tamarin theory files
+          - prism:         PRISM probabilistic models and properties
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -1351,6 +1355,7 @@ Policy:
           - easycrypt:     EasyCrypt theories
           - proverif:      ProVerif source and library files
           - tamarin:       Tamarin theory files
+          - prism:         PRISM probabilistic models and properties
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -1621,6 +1626,7 @@ Policy:
           - easycrypt:     EasyCrypt theories
           - proverif:      ProVerif source and library files
           - tamarin:       Tamarin theory files
+          - prism:         PRISM probabilistic models and properties
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -1891,6 +1897,7 @@ Policy:
           - easycrypt:     EasyCrypt theories
           - proverif:      ProVerif source and library files
           - tamarin:       Tamarin theory files
+          - prism:         PRISM probabilistic models and properties
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -2184,6 +2191,7 @@ Policy:
           - easycrypt:     EasyCrypt theories
           - proverif:      ProVerif source and library files
           - tamarin:       Tamarin theory files
+          - prism:         PRISM probabilistic models and properties
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -2461,6 +2469,7 @@ Policy:
           - easycrypt:     EasyCrypt theories
           - proverif:      ProVerif source and library files
           - tamarin:       Tamarin theory files
+          - prism:         PRISM probabilistic models and properties
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -2731,6 +2740,7 @@ Policy:
           - easycrypt:     EasyCrypt theories
           - proverif:      ProVerif source and library files
           - tamarin:       Tamarin theory files
+          - prism:         PRISM probabilistic models and properties
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -3001,6 +3011,7 @@ Policy:
           - easycrypt:     EasyCrypt theories
           - proverif:      ProVerif source and library files
           - tamarin:       Tamarin theory files
+          - prism:         PRISM probabilistic models and properties
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -3280,6 +3291,7 @@ Policy:
           - easycrypt:     EasyCrypt theories
           - proverif:      ProVerif source and library files
           - tamarin:       Tamarin theory files
+          - prism:         PRISM probabilistic models and properties
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -3563,6 +3575,7 @@ Policy:
           - easycrypt:     EasyCrypt theories
           - proverif:      ProVerif source and library files
           - tamarin:       Tamarin theory files
+          - prism:         PRISM probabilistic models and properties
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -3837,6 +3850,7 @@ Policy:
           - easycrypt:     EasyCrypt theories
           - proverif:      ProVerif source and library files
           - tamarin:       Tamarin theory files
+          - prism:         PRISM probabilistic models and properties
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -4107,6 +4121,7 @@ Policy:
           - easycrypt:     EasyCrypt theories
           - proverif:      ProVerif source and library files
           - tamarin:       Tamarin theory files
+          - prism:         PRISM probabilistic models and properties
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -4381,6 +4396,7 @@ Policy:
           - easycrypt:     EasyCrypt theories
           - proverif:      ProVerif source and library files
           - tamarin:       Tamarin theory files
+          - prism:         PRISM probabilistic models and properties
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -4655,6 +4671,7 @@ Policy:
           - easycrypt:     EasyCrypt theories
           - proverif:      ProVerif source and library files
           - tamarin:       Tamarin theory files
+          - prism:         PRISM probabilistic models and properties
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -4929,6 +4946,7 @@ Policy:
           - easycrypt:     EasyCrypt theories
           - proverif:      ProVerif source and library files
           - tamarin:       Tamarin theory files
+          - prism:         PRISM probabilistic models and properties
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -5205,6 +5223,7 @@ Policy:
           - easycrypt:     EasyCrypt theories
           - proverif:      ProVerif source and library files
           - tamarin:       Tamarin theory files
+          - prism:         PRISM probabilistic models and properties
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -5488,6 +5507,7 @@ Policy:
           - easycrypt:     EasyCrypt theories
           - proverif:      ProVerif source and library files
           - tamarin:       Tamarin theory files
+          - prism:         PRISM probabilistic models and properties
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -5771,6 +5791,7 @@ Policy:
           - easycrypt:     EasyCrypt theories
           - proverif:      ProVerif source and library files
           - tamarin:       Tamarin theory files
+          - prism:         PRISM probabilistic models and properties
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -6057,6 +6078,7 @@ Policy:
           - easycrypt:     EasyCrypt theories
           - proverif:      ProVerif source and library files
           - tamarin:       Tamarin theory files
+          - prism:         PRISM probabilistic models and properties
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -6334,6 +6356,7 @@ Policy:
           - easycrypt:     EasyCrypt theories
           - proverif:      ProVerif source and library files
           - tamarin:       Tamarin theory files
+          - prism:         PRISM probabilistic models and properties
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -6604,6 +6627,7 @@ Policy:
           - easycrypt:     EasyCrypt theories
           - proverif:      ProVerif source and library files
           - tamarin:       Tamarin theory files
+          - prism:         PRISM probabilistic models and properties
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -6874,6 +6898,7 @@ Policy:
           - easycrypt:     EasyCrypt theories
           - proverif:      ProVerif source and library files
           - tamarin:       Tamarin theory files
+          - prism:         PRISM probabilistic models and properties
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -7144,6 +7169,7 @@ Policy:
           - easycrypt:     EasyCrypt theories
           - proverif:      ProVerif source and library files
           - tamarin:       Tamarin theory files
+          - prism:         PRISM probabilistic models and properties
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan

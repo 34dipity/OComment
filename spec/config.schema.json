@@ -268,7 +268,8 @@
         "beluga",
         "easycrypt",
         "proverif",
-        "tamarin"
+        "tamarin",
+        "prism"
       ]
     },
     "kind": {

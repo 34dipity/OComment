@@ -505,3 +505,9 @@ name = "tamarin"
 editor_ids = ["tamarin", "spthy"]
 extensions = ["spthy"]
 dialects = ["standard"]
+
+[[languages]]
+name = "prism"
+editor_ids = ["prism"]
+extensions = ["prism", "pctl", "csl"]
+dialects = ["standard"]
