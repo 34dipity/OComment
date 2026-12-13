@@ -241,6 +241,32 @@ impl Psl {
     }
 }
 
+fn vunit(text: &[u8]) -> bool {
+    let name = |value: &[u8]| {
+        value
+            .first()
+            .is_some_and(|c| c.is_ascii_alphanumeric() || matches!(c, b'_' | b'-'))
+    };
+    text.iter().enumerate().any(|(i, &b)| {
+        if !matches!(b, b'v' | b'V') {
+            return false;
+        }
+        let rest = &text[i..];
+        if rest
+            .get(..6)
+            .is_some_and(|m| m.eq_ignore_ascii_case(b"vunit:"))
+        {
+            let attr = rest[6..].trim_ascii_start();
+            name(attr.strip_prefix(b".").unwrap_or(attr))
+        } else {
+            rest.get(..12)
+                .is_some_and(|m| m.eq_ignore_ascii_case(b"vunit_pragma"))
+                && rest.get(12).is_some_and(u8::is_ascii_whitespace)
+                && name(rest[12..].trim_ascii_start())
+        }
+    })
+}
+
 fn synthesis(body: &[u8]) -> bool {
     let word = first_word(body);
     [
@@ -272,6 +298,9 @@ fn abella_name(raw: &[u8]) -> Option<usize> {
 
 fn line_instruction(lang: Language, tail: &[u8]) -> Option<&'static str> {
     let body = tail.trim_ascii_start();
+    if matches!(lang, Language::Systemverilog | Language::Vhdl) && vunit(body) {
+        return Some("VUnit");
+    }
     if lang == Language::Abella
         && tail
             .strip_prefix(b":")
@@ -350,6 +379,8 @@ fn block_instruction(lang: Language, raw: &[u8]) -> Option<&'static str> {
         && synthesis(raw.get(2..raw.len().saturating_sub(2))?)
     {
         Some("synthesis")
+    } else if matches!(lang, Systemverilog | Vhdl) && vunit(raw) {
+        Some("VUnit")
     } else if lang == Sml && first_word(raw.get(2..)?) == b"#line" {
         Some("#line")
     } else if lang == Isabelle && matches!(raw, b"(*<*)" | b"(*>*)") {

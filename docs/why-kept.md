@@ -116,6 +116,7 @@ is the only way to give one up.
 
 | Marker | Language | Written as | Kind | Kept because |
 | --- | --- | --- | --- | --- |
+| `VUnit` | `vhdl` | `-- vunit: run_all_in_same_sim` | `load-bearing` | required by the language or its build |
 | `PSL` | `vhdl` | `-- psl assert always ready;` | `load-bearing` | required by the language or its build |
 | `ProB pragma` | `bmethod` | `/*@symbolic */` | `load-bearing` | required by the language or its build |
 | `Abella clause` | `abella` | `%:step:` | `load-bearing` | required by the language or its build |

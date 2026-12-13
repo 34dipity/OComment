@@ -48,6 +48,14 @@ class Sample:
 
 
 SAMPLES: dict[str, Sample] = {
+    "VUnit": Sample(
+        "vhdl",
+        None,
+        f"{SLOT}\n-- control\n",
+        "-- vunit: run_all_in_same_sim",
+        "-- note about vunit",
+        KEPT_AS_LOAD_BEARING,
+    ),
     "PSL": Sample(
         "vhdl",
         None,

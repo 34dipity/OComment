@@ -690,6 +690,7 @@ fn proof_protection_names_the_reason_in_context() {
         (Language::Bmethod, "/*@label x */", "ProB pragma"),
         (Language::Vhdl, "-- pragma translate on", "synthesis"),
         (Language::Vhdl, "-- psl assert always\n--   ready;", "PSL"),
+        (Language::Vhdl, "-- vunit: run_all_in_same_sim", "VUnit"),
     ] {
         let input = source.as_bytes();
         let report = scan(input, lang, options.clone());

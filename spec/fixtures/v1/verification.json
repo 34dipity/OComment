@@ -1095,6 +1095,120 @@
         "diagnostics": [],
         "output_utf8": "-- psl assert always ready report \"a;b\"\r\n  -- severity error;\r\n\r\n"
       }
+    },
+    {
+      "id": "vhdl-vunit",
+      "language": "vhdl",
+      "operation": "scan",
+      "note": "VUnit reads test attributes from the source.",
+      "options": {
+        "policy": "all",
+        "layout": "lines"
+      },
+      "source_utf8": "-- vunit: run_all_in_same_sim\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 29,
+            "kind": "load-bearing",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "vhdl-legacy-attribute",
+      "language": "vhdl",
+      "operation": "scan",
+      "note": "VUnit reads test attributes from the source.",
+      "options": {
+        "policy": "all",
+        "layout": "lines"
+      },
+      "source_utf8": "-- vunit_pragma fail_on_warning\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 31,
+            "kind": "load-bearing",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "systemverilog-vunit-embedded",
+      "language": "systemverilog",
+      "operation": "scan",
+      "note": "VUnit reads test attributes from the source.",
+      "options": {
+        "policy": "all",
+        "layout": "lines"
+      },
+      "source_utf8": "// -- VUnit: .fast\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 18,
+            "kind": "load-bearing",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "systemverilog-vunit-block",
+      "language": "systemverilog",
+      "operation": "scan",
+      "note": "VUnit reads test attributes from the source.",
+      "options": {
+        "policy": "all",
+        "layout": "lines"
+      },
+      "source_utf8": "/* vunit: .long */\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 18,
+            "kind": "load-bearing",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "vhdl-vunit-note",
+      "language": "vhdl",
+      "operation": "scan",
+      "note": "A tool name without a marker is ordinary text.",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "-- note about VUnit\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 19,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
     }
   ]
 }

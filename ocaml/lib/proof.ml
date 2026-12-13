@@ -17,6 +17,23 @@ let abella_clause text =
     String.for_all abella_rest (String.sub text 1 (i - 1))
   | Some _ | None -> false
 
+let vunit raw =
+  let text = Bytes.of_string (String.lowercase_ascii raw) in
+  let name i = i < Bytes.length text &&
+    (alnum (Bytes.get text i) || String.contains "_-" (Bytes.get text i)) in
+  let rec check i =
+    if i >= Bytes.length text then false else
+      let marker =
+        if starts text i "vunit:" then
+          let pos = advance text ascii_whitespace (i + 6) in
+          name (if starts text pos "." then pos + 1 else pos)
+        else if starts text i "vunit_pragma" then
+          let pos = advance text ascii_whitespace (i + 12) in
+          pos > i + 12 && name pos
+        else false in
+      marker || check (i + 1) in
+  check 0
+
 let line_kind lang raw =
   let begins prefix = String.starts_with ~prefix raw in
   let width = if List.mem lang [Smtlib; Pvs; Acl2; Twelf; Tptp; Abella; Beluga] then 1 else 2 in
@@ -24,6 +41,7 @@ let line_kind lang raw =
   if (lang = Idris && begins "|||") || (List.mem lang [Fstar; Dafny; Quint] && begins "///") then DocLine
   else if lang = Tptp && begins "%$" then LoadBearing
   else if lang = Ada && (begins "--#" || begins "--%") then LoadBearing
+  else if (lang = Systemverilog || lang = Vhdl) && vunit text then LoadBearing
   else if (lang = Systemverilog || lang = Vhdl) && synthesis text then LoadBearing
   else if lang = Abella && abella_clause text then LoadBearing
   else if lang = Pvs && begins "%|-" then LoadBearing
@@ -68,6 +86,7 @@ let block_kind source lang first last =
   | Bmethod when starts_raw "/*@" -> LoadBearing
   | Tptp when starts_raw "/*$" -> LoadBearing
   | Systemverilog | Vhdl when synthesis (String.sub raw 2 (String.length raw - 4)) -> LoadBearing
+  | Systemverilog | Vhdl when vunit raw -> LoadBearing
   | Sml when first_word (String.sub raw 2 (String.length raw - 2)) = "#line" -> LoadBearing
   | Isabelle when raw = "(*<*)" || raw = "(*>*)" -> LoadBearing
   | Rocq when List.mem raw

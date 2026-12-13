@@ -26,6 +26,7 @@ DEFAULT_BINARIES = (
 )
 
 PROTECTED_SAMPLES: dict[str, tuple[str, str | None, bytes]] = {
+    "VUnit": ("vhdl", None, b"-- vunit: run_all_in_same_sim\n"),
     "PSL": ("vhdl", None, b"-- psl assert always ready;\n"),
     "ProB pragma": ("bmethod", None, b"/*@symbolic */\n"),
     "Abella clause": ("abella", None, b"%:step:\n"),

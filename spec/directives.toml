@@ -21,6 +21,7 @@ protected = [
 ]
 
 load_bearing = [
+  "VUnit",
   "PSL",
   "ProB pragma",
   "Abella clause",
@@ -74,7 +75,7 @@ zig = []
 php = []
 perl = []
 haskell = ["{-@", "{-#", "GHC line marker", "cabal:", "project:", "stack"]
-vhdl = ["PSL", "synthesis", "proof test"]
+vhdl = ["VUnit", "PSL", "synthesis", "proof test"]
 bmethod = ["ProB pragma", "proof test"]
 prism = ["proof test"]
 tamarin = ["proof test"]
@@ -86,7 +87,7 @@ lambdapi = ["proof test"]
 dedukti = []
 saw = ["proof test"]
 cryptol = ["proof test"]
-systemverilog = ["synthesis", "proof test"]
+systemverilog = ["VUnit", "synthesis", "proof test"]
 ada = ["Libadalang test", "SPARK", "proof test"]
 promela = ["proof test"]
 nusmv = ["proof test"]
