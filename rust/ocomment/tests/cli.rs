@@ -5069,6 +5069,27 @@ fn standard_input_may_be_named_only_once() {
 }
 
 #[test]
+fn standard_input_conflicts_with_a_git_base() {
+    let directory = repository();
+    git(
+        directory.path(),
+        &["commit", "--allow-empty", "-qm", "base"],
+    );
+    for command in ["check", "scan", "diff"] {
+        let output = run_stdin(
+            directory.path(),
+            &[command, "--base", "HEAD", "--language", "rust", "-"],
+            b"let x = 1; // note\n",
+        );
+        assert_eq!(output.status.code(), Some(2), "{output:?}");
+        assert_eq!(
+            String::from_utf8(output.stderr).unwrap(),
+            "ocomment: cannot read standard input with --base\n"
+        );
+    }
+}
+
+#[test]
 fn standard_input_conflicts_with_staged() {
     let directory = repository();
     let output = run_stdin(

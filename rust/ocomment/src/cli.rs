@@ -696,6 +696,10 @@ fn run_target(
     }
     let rewrites = operation.writes() || flags.dry_run;
     let (paths, stdin) = target_paths(&args.paths, rewrites, staged)?;
+    ensure!(
+        !stdin || args.git.base.is_none(),
+        "cannot read standard input with --base"
+    );
     if staged {
         if common.output.explain {
             bail!(
