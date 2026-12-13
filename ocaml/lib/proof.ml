@@ -211,7 +211,8 @@ let scan source lang emit =
     | Sml, _ when has i "‘" -> through source i (i + String.length "‘") "’"
     | Sml, _ when has i "``" -> through source i (i + String.length "``") "``"
     | Sml, _ when has i "`" -> through source i (i + String.length "`") "`"
-    | (Isabelle | Tamarin), _ when has i "{*" -> through source i (i + 2) "*}"
+    | Tamarin, _ when has i "{*" -> escaped_region source i "*}"
+    | Isabelle, _ when has i "{*" -> through source i (i + 2) "*}"
     | Isabelle, _ when has i "‹" || has i "\\<open>" -> cartouche source i
     | Isabelle, ('"' | '`')
     | (Agda | Sml | Fstar | Whyml | Dafny | Boogie | Tla | Alloy

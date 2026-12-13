@@ -31,15 +31,19 @@ pub(super) fn raw(bytes: &[u8], at: usize, content: usize, close: &[u8]) -> End 
         .ok_or(Unclosed::Literal(at))
 }
 
-pub(super) fn escaped_quote(bytes: &[u8], at: usize) -> End {
-    let mut i = at + 1;
+pub(super) fn escaped_region(bytes: &[u8], at: usize, close: &[u8]) -> End {
+    let mut i = at + close.len();
     while let Some(&b) = bytes.get(i) {
-        if b == bytes[at] {
-            return Ok(i + 1);
+        if starts(bytes, i, close) {
+            return Ok(i + close.len());
         }
         i += if b == b'\\' { 2 } else { 1 };
     }
     Err(Unclosed::Literal(at))
+}
+
+pub(super) fn escaped_quote(bytes: &[u8], at: usize) -> End {
+    escaped_region(bytes, at, &bytes[at..=at])
 }
 
 pub(super) fn repeated_quote(bytes: &[u8], at: usize) -> End {

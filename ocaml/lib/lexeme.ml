@@ -79,13 +79,17 @@ let lean_raw source first =
   if not (starts source q "\"") then None
   else Some (through source first (q + 1) ("\"" ^ String.make (q - first - 1) '#'))
 
+let escaped_region source first close =
+  let width = String.length close in
+  let rec step pos =
+    if pos >= Bytes.length source then fail Literal first
+    else if starts source pos close then pos + width
+    else if Bytes.get source pos = '\\' then step (pos + 2)
+    else step (pos + 1)
+  in step (first + width)
+
 let escaped_quote source first =
-  let rec step i =
-    if i >= Bytes.length source then fail Literal first
-    else if Bytes.get source i = Bytes.get source first then i + 1
-    else if Bytes.get source i = '\\' then step (i + 2)
-    else step (i + 1)
-  in step (first + 1)
+  escaped_region source first (String.make 1 (Bytes.get source first))
 
 let repeated_quote source first =
   let rec step i =

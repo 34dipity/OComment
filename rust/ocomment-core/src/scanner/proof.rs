@@ -388,9 +388,10 @@ fn opaque(bytes: &[u8], i: usize, lang: Language) -> Option<End> {
         (Lean, _) if s.starts_with("«".as_bytes()) => Some(lean_identifier(bytes, i)),
         (Lean, b'"') => Some(lean_string(bytes, i, 0)),
         (Idris, b'"' | b'#') => Some(idris_string(bytes, i, 0)),
-        (Isabelle | Tamarin, _) if s.starts_with(b"{*") => {
-            Some(super::regions::raw(bytes, i, i + 2, b"*}"))
+        (Tamarin, _) if s.starts_with(b"{*") => {
+            Some(super::regions::escaped_region(bytes, i, b"*}"))
         }
+        (Isabelle, _) if s.starts_with(b"{*") => Some(super::regions::raw(bytes, i, i + 2, b"*}")),
         (Isabelle, _) if s.starts_with("‹".as_bytes()) || s.starts_with(b"\\<open>") => {
             Some(cartouche(bytes, i))
         }

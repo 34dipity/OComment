@@ -534,6 +534,28 @@
         "diagnostics": [],
         "output_utf8": "rule R: [ In('http://example') ] --> [ Out('yes') ]\n"
       }
+    },
+    {
+      "id": "tamarin-escape",
+      "language": "tamarin",
+      "operation": "scan",
+      "note": "An escaped asterisk cannot terminate formal text.",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "section{* \\*} // prose *}\n// trim\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 26,
+            "end": 33,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
     }
   ]
 }
