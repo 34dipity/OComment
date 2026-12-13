@@ -3916,6 +3916,161 @@
         ],
         "output_utf8": "def s = \"value ${1 + 2"
       }
+    },
+    {
+      "id": "groovy-literal-and-comment",
+      "language": "groovy",
+      "operation": "transform",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "def s = '''\n// text\n'''\ndef m = $/https://host/a/*b/$ // trim\n",
+      "note": "Groovy pipelines can store shell scripts and dollar slashy strings.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 54,
+            "end": 61,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "def s = '''\n// text\n'''\ndef m = $/https://host/a/*b/$ \n"
+      }
+    },
+    {
+      "id": "groovy-slashy",
+      "language": "groovy",
+      "operation": "scan",
+      "note": "The outer slash delimiters do not include the trailing comment.",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "def r = /ab[\\/*]cd/ // trim\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 20,
+            "end": 27,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "groovy-division",
+      "language": "groovy",
+      "operation": "scan",
+      "note": "The outer slash delimiters do not include the trailing comment.",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "def x = 42 / 2 // trim\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 15,
+            "end": 22,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "groovy-slash-expression",
+      "language": "groovy",
+      "operation": "scan",
+      "note": "The outer slash delimiters do not include the trailing comment.",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "def url = /path ${\"// data\"} end/ // trim\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 34,
+            "end": 41,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "groovy-dollar-expression",
+      "language": "groovy",
+      "operation": "scan",
+      "note": "The outer slash delimiters do not include the trailing comment.",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "def x = $/target ${'/$ // value'} done/$ // trim\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 41,
+            "end": 48,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "groovy-in-expression",
+      "language": "groovy",
+      "operation": "scan",
+      "note": "The outer slash delimiters do not include the trailing comment.",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "def x = \"${/}/}\" // trim\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 17,
+            "end": 24,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "groovy-dollar-open",
+      "language": "groovy",
+      "operation": "transform",
+      "options": {
+        "layout": "compact"
+      },
+      "source_utf8": "def x = $/text\n// value\n",
+      "note": "An unclosed region prevents speculative edits.",
+      "expect": {
+        "valid": false,
+        "comments": [],
+        "diagnostics": [
+          {
+            "code": "unterminated-string",
+            "start": 8,
+            "end": 24
+          }
+        ],
+        "output_utf8": "def x = $/text\n// value\n"
+      }
     }
   ]
 }

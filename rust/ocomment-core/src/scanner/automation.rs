@@ -195,6 +195,8 @@ fn string_end(lang: Language, bytes: &[u8], i: usize) -> Option<End> {
         (Cue, b'#' | b'\'' | b'"') => Some(cue_string(bytes, i, 0)),
         (Bicep, b'\'' | b'$') => Some(bicep_string(bytes, i, 0)),
         (Groovy, b'"' | b'\'') => Some(groovy_quote(bytes, i, 0)),
+        (Groovy, b'/') if slashy(bytes, i) => Some(groovy_slash(bytes, i, 0)),
+        (Groovy, b'$') if starts(bytes, i, b"$/") => Some(groovy_slash(bytes, i, 0)),
         (Cmake, b'\\') => Some(Ok(i + 2)),
         (Cmake, b'[') => bracket(bytes, i),
         (Cmake | Gn | Gitconfig | Nushell | Rego, b'"') => Some(escaped_quote(bytes, i)),
@@ -505,6 +507,14 @@ fn expression(lang: Language, bytes: &[u8], at: usize, depth: usize) -> End {
                 i = line_end(bytes, i);
                 continue;
             }
+            (Language::Groovy, b'/') if slashy(bytes, i) => {
+                i = groovy_slash(bytes, i, depth + 1)?;
+                continue;
+            }
+            (Language::Groovy, b'$') if starts(bytes, i, b"$/") => {
+                i = groovy_slash(bytes, i, depth + 1)?;
+                continue;
+            }
             (Language::Hcl | Language::Nix | Language::Rego, b'#') => {
                 i = line_end(bytes, i);
                 continue;
@@ -750,4 +760,58 @@ fn groovy_quote(bytes: &[u8], i: usize, depth: usize) -> End {
     } else {
         escaped_region(bytes, i, &bytes[i..i + width])
     }
+}
+
+fn slashy(bytes: &[u8], i: usize) -> bool {
+    let before = bytes[..i].trim_ascii_end();
+    if bytes[before.len()..i]
+        .iter()
+        .any(|b| matches!(b, b'\r' | b'\n'))
+    {
+        return true;
+    }
+    if before.ends_with(b"++") || before.ends_with(b"--") {
+        return false;
+    }
+    if before
+        .last()
+        .is_none_or(|b| b"=(:,~!&|[{?;+-*/%^<>".contains(b))
+    {
+        return true;
+    }
+    let n = before
+        .iter()
+        .rev()
+        .take_while(|b| b.is_ascii_alphanumeric() || matches!(b, b'_' | b'$' | b'.'))
+        .count();
+    matches!(
+        &before[before.len() - n..],
+        b"return" | b"case" | b"in" | b"throw" | b"assert" | b"yield"
+    )
+}
+
+fn groovy_slash(bytes: &[u8], start: usize, depth: usize) -> End {
+    if depth > 48 {
+        return Err(Unclosed::Region(start));
+    }
+    let dollar = bytes[start] == b'$';
+    let mut i = start + if dollar { 2 } else { 1 };
+    while i < bytes.len() {
+        if starts(bytes, i, b"${") {
+            i = expression(Language::Groovy, bytes, i + 1, depth)?;
+        } else if dollar && starts(bytes, i, b"/$") {
+            return Ok(i + 2);
+        } else if !dollar && bytes[i] == b'/' {
+            return Ok(i + 1);
+        } else if dollar && starts(bytes, i, b"$/$") {
+            i += 3;
+        } else if (dollar && (starts(bytes, i, b"$$") || starts(bytes, i, b"$/")))
+            || (!dollar && starts(bytes, i, b"\\/"))
+        {
+            i += 2;
+        } else {
+            i += 1;
+        }
+    }
+    Err(Unclosed::Literal(start))
 }

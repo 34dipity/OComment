@@ -83,6 +83,20 @@ let shell_string source lang first =
 let dhall_name source = advance source (fun c -> alnum c || String.contains "_/-" c)
 let nix_name source = advance source (fun c -> alnum c || String.contains "_'-" c)
 
+let slashy source i =
+  let at = Bytes.get source in
+  let rec word j =
+    if j>0 && (alnum (at (j-1)) || String.contains "_$." (at (j-1))) then word (j-1) else j in
+  let rec before j =
+    if j=0 then true else
+    let c = at (j-1) in
+    if c = '\r' || c = '\n' then true
+    else if ascii_whitespace c then before (j-1)
+    else if starts source (j-2) "++" || starts source (j-2) "--" then false
+    else String.contains "=(:,~!&|[{?;+-*/%^<>" c ||
+      List.mem (slice source (word j) j) ["return";"case";"in";"throw";"assert";"yield"]
+  in before i
+
 let template source lang first width =
   let at = Bytes.get source and has = starts source and size = Bytes.length source in
   let rec quoted depth start width =
@@ -125,10 +139,25 @@ let template source lang first width =
       | '"', (Hcl | Nix | Dhall) -> loop level (quoted (depth + 1) i 1)
       | '/', (Hcl | Nix | Bicep | Groovy) when has i "/*" -> loop level (block ~nested:false source i "/*" "*/")
       | '/', (Hcl | Bicep | Groovy) when has i "//" -> loop level (line_end source i)
+      | '/', Groovy when slashy source i -> loop level (slash (depth + 1) i)
+      | '$', Groovy when has i "$/" -> loop level (slash (depth + 1) i)
       | '#', (Hcl | Nix | Rego) -> loop level (line_end source i)
       | _ -> loop level (i + 1)
     in loop 1 (begin_at + 1)
+  and slash depth start =
+    if depth > 48 then fail Uncertain start;
+    let dollar = at start = '$' in
+    let rec next i =
+      if i >= size then fail Literal start
+      else if has i "${" then next (term depth (i+1))
+      else if dollar && has i "/$" then i+2
+      else if not dollar && at i = '/' then i+1
+      else if dollar && has i "$/$" then next (i+3)
+      else if (dollar && (has i "$$" || has i "$/")) || (not dollar && has i "\\/") then next (i+2)
+      else next (i+1)
+    in next (start + if dollar then 2 else 1)
   and groovy depth first =
+    if at first = '/' || at first = '$' then slash depth first else
     let c = at first in
     let width = if has first (String.make 3 c) then 3 else 1 in
     if c = '"' then quoted depth first width
@@ -264,6 +293,8 @@ let literal source lang i =
   | Cue, ('#'|'\''|'"') -> cue source i
   | Bicep, ('\'' | '$') -> template source lang i 1
   | Groovy, ('\'' | '"') -> template source lang i 1
+  | Groovy, '/' when slashy source i -> template source lang i 1
+  | Groovy, '$' when starts source i "$/" -> template source lang i 1
   | Cmake, '\\' -> i + 2
   | Cmake, '[' -> Option.value (bracket source i) ~default:(i + 1)
   | (Cmake | Gn | Gitconfig | Rego), '"' -> escaped_quote source i
