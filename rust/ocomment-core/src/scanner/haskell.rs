@@ -47,6 +47,7 @@ impl Scanner<'_> {
     }
 
     fn scan_haskell_code(&mut self, projection: Option<&Literate>, reading: Reading) -> bool {
+        let mut multiline = true;
         let mut template = matches!(reading, Reading::Template);
         let mut quasi = matches!(reading, Reading::List).then_some(false);
         let source = self.source;
@@ -69,7 +70,7 @@ impl Scanner<'_> {
             if starts(bytes, pos, b"{-") {
                 let pragma = starts(bytes, pos, b"{-#");
                 let (end, closed) = if pragma {
-                    pragma_end(bytes, pos)
+                    pragma_end(bytes, pos, multiline)
                 } else {
                     block_end(bytes, pos, b"{-", b"-}", true)
                 };
@@ -83,7 +84,7 @@ impl Scanner<'_> {
                 }
                 let raw = &bytes[pos..end];
                 if header && pragma {
-                    read_extensions(raw, &mut template, &mut quasi);
+                    read_extensions(raw, &mut template, &mut quasi, &mut multiline);
                 }
                 let kind = if pragma || (header && directive(raw).is_some()) {
                     CommentKind::LoadBearing
@@ -130,7 +131,7 @@ impl Scanner<'_> {
             if run > pos {
                 pos = run;
             } else if bytes[pos] == b'"' {
-                let Some(end) = string_end(bytes, pos) else {
+                let Some(end) = string_end(bytes, pos, multiline) else {
                     self.error(
                         "unterminated-string",
                         "unterminated Haskell string",
@@ -236,7 +237,12 @@ enum Reading {
     List,
 }
 
-fn read_extensions(raw: &[u8], template: &mut bool, quasi: &mut Option<bool>) {
+fn read_extensions(
+    raw: &[u8],
+    template: &mut bool,
+    quasi: &mut Option<bool>,
+    multiline: &mut bool,
+) {
     let mut words = raw[3..raw.len() - 3]
         .split(|b| b.is_ascii_whitespace() || *b == b',')
         .filter(|word| !word.is_empty());
@@ -247,20 +253,22 @@ fn read_extensions(raw: &[u8], template: &mut bool, quasi: &mut Option<bool>) {
                 b"NoTemplateHaskell" | b"NoTemplateHaskellQuotes" => *template = false,
                 b"QuasiQuotes" => *quasi = Some(true),
                 b"NoQuasiQuotes" => *quasi = Some(false),
+                b"MultilineStrings" => *multiline = true,
+                b"NoMultilineStrings" => *multiline = false,
                 _ => {}
             }
         }
     }
 }
 
-fn pragma_end(bytes: &[u8], start: usize) -> (usize, bool) {
+fn pragma_end(bytes: &[u8], start: usize, multiline: bool) -> (usize, bool) {
     let mut cursor = start + 3;
     while cursor < bytes.len() {
         if starts(bytes, cursor, b"#-}") {
             return (cursor + 3, true);
         }
         if bytes[cursor] == b'"' {
-            cursor = string_end(bytes, cursor).unwrap_or(bytes.len());
+            cursor = string_end(bytes, cursor, multiline).unwrap_or(bytes.len());
         } else {
             cursor += 1;
         }
@@ -277,8 +285,8 @@ fn gap_width(bytes: &[u8], pos: usize) -> Option<usize> {
     character.is_whitespace().then_some(width)
 }
 
-fn string_end(bytes: &[u8], start: usize) -> Option<usize> {
-    let quotes = if starts(bytes, start, b"\"\"\"") {
+fn string_end(bytes: &[u8], start: usize, multiline: bool) -> Option<usize> {
+    let quotes = if multiline && starts(bytes, start, b"\"\"\"") {
         3
     } else {
         1

@@ -5283,8 +5283,9 @@ let scan_haskell_mode source language options ambiguous mode accumulator =
         if unicode_whitespace (Uchar.to_int (Uchar.utf_decode_uchar decoded)) then
           gap_end (i + Uchar.utf_decode_length decoded)
         else i in
+    let multiline = ref true in
     let quoted start =
-      let delimiter = if has start "\"\"\"" then "\"\"\"" else "\"" in
+      let delimiter = if !multiline && has start "\"\"\"" then "\"\"\"" else "\"" in
       let width = String.length delimiter in
       let rec read i =
         if i >= size then None
@@ -5331,6 +5332,8 @@ let scan_haskell_mode source language options ambiguous mode accumulator =
           | "NoTemplateHaskell" | "NoTemplateHaskellQuotes" -> template_quotes := false
           | "QuasiQuotes" -> quasi_quotes := Some true
           | "NoQuasiQuotes" -> quasi_quotes := Some false
+          | "MultilineStrings" -> multiline := true
+          | "NoMultilineStrings" -> multiline := false
           | _ -> ()) names
       | _ -> () in
     let quasiquote i =

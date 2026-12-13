@@ -1324,6 +1324,93 @@
         "diagnostics": [],
         "output_utf8": "> -- before\n> -- special\n> -- after\n\n> \n"
       }
+    },
+    {
+      "id": "haskell-strings-no-multiline",
+      "language": "haskell",
+      "operation": "transform",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "{-# LANGUAGE NoMultilineStrings #-}\nmodule Adjacent where\nvalue = const \"\"\"\"\nnext = const \"\"\"-- literal\"\nafter = \"ok\" -- remove\n",
+      "note": "Without multiline strings two adjacent strings retain the dashes inside the second one.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 35,
+            "kind": "load-bearing",
+            "action": "keep"
+          },
+          {
+            "start": 118,
+            "end": 127,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "{-# LANGUAGE NoMultilineStrings #-}\nmodule Adjacent where\nvalue = const \"\"\"\"\nnext = const \"\"\"-- literal\"\nafter = \"ok\" \n"
+      }
+    },
+    {
+      "id": "haskell-strings-enabled",
+      "language": "haskell",
+      "operation": "transform",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "{-# LANGUAGE MultilineStrings #-}\nmodule Enabled where\ntext = \"\"\"\n  -- keep\n  {- keep -}\n  \"\"\" -- remove\n",
+      "note": "A multiline string protects both kinds of comment opener.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 33,
+            "kind": "load-bearing",
+            "action": "keep"
+          },
+          {
+            "start": 95,
+            "end": 104,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "{-# LANGUAGE MultilineStrings #-}\nmodule Enabled where\ntext = \"\"\"\n  -- keep\n  {- keep -}\n  \"\"\" \n"
+      }
+    },
+    {
+      "id": "haskell-strings-last-wins",
+      "language": "haskell",
+      "operation": "transform",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "{-# LANGUAGE MultilineStrings, NoMultilineStrings #-}\nmodule Adjacent where\nvalue = const \"\"\"\"\nnext = const \"\"\"-- literal\"\nafter = \"ok\" -- remove\n",
+      "note": "The final extension setting in a header takes precedence.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 53,
+            "kind": "load-bearing",
+            "action": "keep"
+          },
+          {
+            "start": 136,
+            "end": 145,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "{-# LANGUAGE MultilineStrings, NoMultilineStrings #-}\nmodule Adjacent where\nvalue = const \"\"\"\"\nnext = const \"\"\"-- literal\"\nafter = \"ok\" \n"
+      }
     }
   ]
 }
