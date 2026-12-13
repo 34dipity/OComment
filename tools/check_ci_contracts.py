@@ -383,13 +383,26 @@ def check_action_pins(text: str, where: str, seen: set[str]) -> list[str]:
             failures.append(
                 f"{where}:{line_number}: {action} is {revision}, expected {expected[0]}"
             )
-        above = lines[line_number - 2].strip() if line_number >= 2 else ""
-        annotation = comment or (above[1:].strip() if above.startswith("#") else "")
-        if expected[1] not in annotation:
+        if comment != expected[1]:
             failures.append(
-                f"{where}:{line_number}: {action} needs version comment {expected[1]!r}"
+                f"{where}:{line_number}: {action} needs inline pin annotation {expected[1]!r}"
             )
     return failures
+
+
+def self_test_pin_label() -> int:
+    for action in ("actions/checkout", "dtolnay/rust-toolchain"):
+        revision, label = PINS[action]
+        use = f"- uses: {action}@{revision}"
+        pinned = f"{use} # {label}"
+        if check_action_pins(pinned, "test.yml", set()):
+            print("the pin rule rejected the reviewed label", file=sys.stderr)
+            return 1
+        for changed in (pinned + " optional", f"# {label}\n{use}", use):
+            if not check_action_pins(changed, "test.yml", set()):
+                print(f"the pin rule accepted {changed!r}", file=sys.stderr)
+                return 1
+    return 0
 
 
 def main() -> int:
@@ -398,6 +411,7 @@ def main() -> int:
         self_test_lint_rule,
         self_test_pipefail_rule,
         self_test_run_comments,
+        self_test_pin_label,
         self_test_docstrings,
         self_test_shell_name_rule,
     )
