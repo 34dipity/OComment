@@ -1661,6 +1661,28 @@
         ],
         "diagnostics": []
       }
+    },
+    {
+      "id": "isabelle-verbatim",
+      "language": "isabelle",
+      "operation": "scan",
+      "note": "Verbatim theory text keeps its original spelling.",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "text {* (* example *) *} (* trim *)\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 25,
+            "end": 35,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
     }
   ]
 }
