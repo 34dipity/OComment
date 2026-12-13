@@ -21,6 +21,10 @@ path = "rust/ocomment-core/src/tsx_rules.rs"
 module = "pins"
 path = "rust/ocomment-core/src/action_pins.rs"
 
+[[sources]]
+module = "haskell"
+path = "rust/ocomment-core/src/haskell_rules.rs"
+
 [[harnesses]]
 name = "adjacency_up_to_16_bytes_matches_logical_line_endings"
 kind = "proof"
@@ -237,3 +241,17 @@ assertion = "probe: protecting a version without action context"
 name = "reject_an_action_pin_with_a_nonhex_digit"
 kind = "counterexample"
 assertion = "probe: protecting a nonhexadecimal action pin"
+
+[[harnesses]]
+name = "haskell_comments_require_a_run_of_only_dashes"
+kind = "proof"
+covers = 5
+assertions = [
+  "ASCII symbols match the Haskell operator alphabet",
+  "only isolated dash runs open Haskell comments",
+]
+
+[[harnesses]]
+name = "reject_removal_of_a_haskell_operator"
+kind = "counterexample"
+assertion = "probe: treating a Haskell operator as a line comment"

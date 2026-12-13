@@ -642,3 +642,51 @@ fn reject_an_action_pin_with_a_nonhex_digit() {
         "probe: protecting a nonhexadecimal action pin"
     );
 }
+
+#[kani::proof]
+#[kani::unwind(25)]
+fn haskell_comments_require_a_run_of_only_dashes() {
+    let byte: u8 = kani::any();
+    let symbolic = b"!#$%&*+./<=>?@\\^|-~:".contains(&byte);
+    assert_eq!(
+        haskell::ascii_symbol(byte),
+        symbolic,
+        "ASCII symbols match the Haskell operator alphabet"
+    );
+    let bytes: [u8; 24] = kani::any();
+    let length = bounded_index(bytes.len());
+    let run = &bytes[..length];
+    let mut dashes = 0;
+    for index in 0..length {
+        if bytes[index] == b'-' {
+            dashes += 1;
+        }
+    }
+    let actual = haskell::opens_comment(run);
+    assert_eq!(
+        actual,
+        dashes > 1 && dashes == length,
+        "only isolated dash runs open Haskell comments"
+    );
+    kani::cover!(actual && length == 2);
+    kani::cover!(actual && length > 2);
+    kani::cover!(!actual && run == b"<--");
+    kani::cover!(!actual && run == b"-->");
+    kani::cover!(!actual && run == "--⊕".as_bytes());
+}
+
+#[kani::proof]
+#[kani::should_panic]
+#[kani::unwind(4)]
+fn reject_removal_of_a_haskell_operator() {
+    assert!(
+        haskell::opens_comment(b"<--"),
+        "probe: treating a Haskell operator as a line comment"
+    );
+}
+
+fn bounded_index(maximum: usize) -> usize {
+    let index = usize::from(kani::any::<u8>());
+    kani::assume(index <= maximum);
+    index
+}
