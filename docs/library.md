@@ -198,6 +198,11 @@ assert_eq!(found.reason, "extension");
 
 let piped = detect_language(None, b"#!/usr/bin/env python3\n").unwrap();
 assert_eq!(piped.language, Language::Python);
+
+let proof = detect_language(Some(Path::new("Proof.lagda.md")), b"").unwrap();
+assert_eq!(proof.language, Language::Agda);
+assert_eq!(proof.dialect, Dialect::AgdaMarkdown);
+assert!(proof.language.dialects().contains(&proof.dialect));
 ```
 
 ## A scanner of your own
@@ -310,6 +315,14 @@ assert_eq!(document.report().comments.len(), 1);
 so the saving is measurable rather than assumed.
 
 ## Versioning
+
+When updating exhaustive matches, check the [language and dialect table](languages.md) against `Language::ALL` and `Dialect::ALL`.
+Use `Language::dialects()` to list the dialects available for a single language.
+
+When serializing `ScanReport` directly with Serde, a fenced comment can carry an `embedded_layout` language name.
+The reader also accepts the previous `embedded_haskell` flag so that `plan_report` can preserve binding columns when loading a stored report.
+Use the same source bytes that produced the report.
+The CLI publishes its own [result schema](../spec/result.schema.json).
 
 The workspace follows semantic versioning, and every crate in it is released at the same version by the same tag.
 The minimum supported Rust version is 1.88, and a dedicated CI job builds the workspace against exactly that toolchain on every pull request, so a dependency that quietly raises it fails the build rather than a user's install.
