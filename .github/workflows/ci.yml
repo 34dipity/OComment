@@ -89,7 +89,7 @@ jobs:
       # NOTE: Half a gate is a gate that would go on passing if the thing it tests stopped refusing anything; see the file for the run that did exactly that here.
       - run: python3 tools/check_gate_symmetry.py
       - run: python3 tools/gen_selftest_corpus.py --check
-      - run: python3 tools/check_hooks.py
+      - run: mise x -- uv run --with-requirements tools/requirements-ci.txt python tools/check_hooks.py
       - run: python3 tools/check_editor_ids.py
       - run: python3 tools/check_ci_contracts.py
       # NOTE: The only check here that asks somebody else.
@@ -104,13 +104,12 @@ jobs:
       - name: Both lockfiles answer to the advisory ledger
         run: python3 tools/check_advisories.py
       - run: python3 tools/sync_release_docs.py --check
-      - run: python3 -m unittest tools/test_differential.py tools/test_release_metadata.py tools/test_publish_crates.py tools/test_sync_release_docs.py
-      - run: python3 -m pip install --disable-pip-version-check jsonschema==4.26.0
       - run: cargo build --manifest-path rust/Cargo.toml --locked -p ocomment
+      - run: mise x -- uv run --with-requirements tools/requirements-ci.txt python -m unittest tools/test_differential.py tools/test_hooks.py tools/test_release_metadata.py tools/test_publish_crates.py tools/test_sync_release_docs.py
       - run: python3 tools/release_metadata.py --workspace --binary rust/target/debug/ocomment
       - run: python3 tools/check_directives.py
       - run: python3 tools/gen_docs.py --check
-      - run: python3 tools/validate_schemas.py
+      - run: mise x -- uv run --with-requirements tools/requirements-ci.txt python tools/validate_schemas.py
       - name: Check publishable file sets
         run: cargo xtask package-list
 

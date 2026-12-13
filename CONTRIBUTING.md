@@ -80,7 +80,8 @@ cargo test --manifest-path rust/Cargo.toml --workspace --all-targets --locked
 opam exec -- dune runtest --root ocaml
 opam exec -- cargo xtask differential
 python3 tools/check_embedded_specs.py
-python3 tools/check_hooks.py
+mise x -- uv run --with-requirements tools/requirements-ci.txt python tools/check_hooks.py
+mise x -- uv run --with-requirements tools/requirements-ci.txt python -m unittest tools/test_hooks.py
 python3 tools/check_editor_ids.py
 python3 tools/check_ci_contracts.py
 python3 -m unittest tools/test_release_metadata.py tools/test_publish_crates.py
