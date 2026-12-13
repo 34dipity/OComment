@@ -511,3 +511,9 @@ name = "prism"
 editor_ids = ["prism"]
 extensions = ["prism", "pctl", "csl"]
 dialects = ["standard"]
+
+[[languages]]
+name = "bmethod"
+editor_ids = ["bmethod"]
+extensions = ["mch", "ref", "imp"]
+dialects = ["standard"]

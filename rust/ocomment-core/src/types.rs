@@ -182,6 +182,8 @@ pub enum Language {
     Tamarin,
     /// PRISM probabilistic models and properties.
     Prism,
+    /// B machines, refinements, and implementations.
+    Bmethod,
     /// No built-in scanner, and the default.
     ///
     /// Scanning it yields no comments and one `unknown-language` error diagnostic.
@@ -310,12 +312,13 @@ impl Language {
             | Self::Proverif
             | Self::Tamarin
             | Self::Prism
+            | Self::Bmethod
             | Self::Unknown => &[Dialect::Standard],
         }
     }
 
     /// Every CLI-visible language; `Unknown` is deliberately excluded.
-    pub const ALL: [Self; 66] = [
+    pub const ALL: [Self; 67] = [
         Self::Rust,
         Self::Ocaml,
         Self::C,
@@ -382,6 +385,7 @@ impl Language {
         Self::Proverif,
         Self::Tamarin,
         Self::Prism,
+        Self::Bmethod,
     ];
 
     /// The canonical name, identical to the serde representation.
@@ -453,6 +457,7 @@ impl Language {
             Self::Proverif => "proverif",
             Self::Tamarin => "tamarin",
             Self::Prism => "prism",
+            Self::Bmethod => "bmethod",
             Self::Unknown => "unknown",
         }
     }
@@ -514,6 +519,7 @@ impl Language {
             Self::Saw => &["sawscript"],
             Self::Beluga => &["harpoon"],
             Self::Tamarin => &["spthy"],
+            Self::Bmethod => &["prob"],
             Self::Cpp => &["c++", "cxx"],
             Self::Go => &["golang"],
             Self::JavaScript => &["js", "jsx", "ecmascript"],

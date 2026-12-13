@@ -65,6 +65,7 @@ let block_kind source lang first last =
     LoadBearing
   | Metamath when List.mem (first_word (String.sub raw 2 (String.length raw - 2))) ["$t"; "$j"] ->
     LoadBearing
+  | Bmethod when starts_raw "/*@" -> LoadBearing
   | Tptp when starts_raw "/*$" -> LoadBearing
   | Systemverilog when synthesis (String.sub raw 2 (String.length raw - 4)) -> LoadBearing
   | Sml when first_word (String.sub raw 2 (String.length raw - 2)) = "#line" -> LoadBearing
@@ -175,7 +176,7 @@ let scan source lang emit =
         || at (i + 1) = '%' || at (i + 1) = '\011'
     | Idris, '|' -> has i "|||"
     | (Fstar | Dafny | Boogie | Viper | Quint | Alloy | Promela | Systemverilog
-      | Cryptol | Saw | Lambdapi | Tamarin | Prism), '/' -> has i "//"
+      | Cryptol | Saw | Lambdapi | Tamarin | Prism | Bmethod), '/' -> has i "//"
     | Tla, '\\' -> has i "\\*"
     | _ -> false in
   let region = match lang with
@@ -185,7 +186,8 @@ let scan source lang emit =
       | Proverif -> Some ("(*", "*)", true)
     | Dafny | Boogie | Cryptol | Saw | Lambdapi | Abella
       | Tamarin -> Some ("/*", "*/", true)
-    | Viper | Quint | Alloy | Tptp | Promela | Systemverilog -> Some ("/*", "*/", false)
+    | Viper | Quint | Alloy | Tptp | Promela | Systemverilog
+      | Bmethod -> Some ("/*", "*/", false)
     | Acl2 -> Some ("#|", "|#", true)
     | Dedukti -> Some ("(;", ";)", true)
     | Twelf | Beluga -> Some ("%{", "}%", true)
@@ -199,6 +201,7 @@ let scan source lang emit =
     | Abella, c when abella_first c -> advance source abella_rest i
     | Twelf, _ when has i "%." -> size
     | (Viper | Quint | Lambdapi | Abella | Prism), '"' -> through source i (i + 1) "\""
+    | Bmethod, '`' -> escaped_quote source i
     | Dafny, _ when has i "@\"" -> repeated_quote source (i + 1)
     | Whyml, _ when has i "(*)" -> i + 3
     | Fstar, _ when has i "#lang-" -> size
@@ -217,7 +220,7 @@ let scan source lang emit =
     | Isabelle, ('"' | '`')
     | (Agda | Sml | Fstar | Whyml | Dafny | Boogie | Tla | Alloy
       | Pvs | Nusmv | Promela | Systemverilog | Cryptol | Saw | Dedukti
-      | Beluga | Easycrypt | Proverif), '"' ->
+      | Beluga | Easycrypt | Proverif | Bmethod), '"' ->
       escaped_quote source i
     | (Lean | Agda | Idris | Fstar | Dafny | Promela | Ada | Cryptol | Saw), '\'' ->
       Option.value (character source i) ~default:(i + 1)

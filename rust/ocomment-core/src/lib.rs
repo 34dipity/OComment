@@ -169,6 +169,7 @@ macro_rules! proof_languages {
             | $crate::Language::Proverif
             | $crate::Language::Tamarin
             | $crate::Language::Prism
+            | $crate::Language::Bmethod
     };
 }
 

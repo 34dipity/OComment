@@ -624,6 +624,144 @@
         ],
         "diagnostics": []
       }
+    },
+    {
+      "id": "bmethod-literal-and-comment",
+      "language": "bmethod",
+      "operation": "transform",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "LET s BE s = \"/* data */\" IN skip END /* note */\n",
+      "note": "B strings preserve comment delimiters.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 38,
+            "end": 48,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "LET s BE s = \"/* data */\" IN skip END \n"
+      }
+    },
+    {
+      "id": "bmethod-pragma",
+      "language": "bmethod",
+      "operation": "transform",
+      "options": {
+        "policy": "all",
+        "layout": "lines"
+      },
+      "source_utf8": "/*@symbolic */ POW(X) // trim\n",
+      "note": "ProB uses annotations to control evaluation.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 14,
+            "kind": "load-bearing",
+            "action": "keep"
+          },
+          {
+            "start": 22,
+            "end": 29,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "/*@symbolic */ POW(X) \n"
+      }
+    },
+    {
+      "id": "bmethod-block-comment",
+      "language": "bmethod",
+      "operation": "scan",
+      "note": "The first closing delimiter ends the block.",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "/* a /* b */\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 12,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "bmethod-test-driver",
+      "language": "bmethod",
+      "operation": "scan",
+      "note": "The test driver consumes a command in the comment.",
+      "options": {
+        "policy": "all",
+        "layout": "lines"
+      },
+      "source_utf8": "// RUN: check %s\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 16,
+            "kind": "load-bearing",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "language": "bmethod",
+      "id": "bmethod-backtick",
+      "source_utf8": "VARIABLES `long//name`\n",
+      "options": {
+        "layout": "compact",
+        "policy": "all"
+      },
+      "operation": "transform",
+      "note": "An identifier between backticks may contain slashes.",
+      "expect": {
+        "valid": true,
+        "comments": [],
+        "diagnostics": [],
+        "output_utf8": "VARIABLES `long//name`\n"
+      }
+    },
+    {
+      "id": "bmethod-label",
+      "language": "bmethod",
+      "operation": "scan",
+      "note": "A ProB label identifies a predicate.",
+      "options": {
+        "policy": "all",
+        "layout": "lines"
+      },
+      "source_utf8": "/*@label Refines */\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 19,
+            "kind": "load-bearing",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": []
+      }
     }
   ]
 }

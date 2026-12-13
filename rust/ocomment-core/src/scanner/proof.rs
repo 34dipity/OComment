@@ -112,7 +112,10 @@ fn delimiters(lang: Language) -> Option<(&'static [u8], &'static [u8], bool)> {
         Dafny | Boogie | Cryptol | Saw | Lambdapi | Abella | Tamarin
     ) {
         Some((b"/*", b"*/", true))
-    } else if matches!(lang, Viper | Quint | Alloy | Tptp | Promela | Systemverilog) {
+    } else if matches!(
+        lang,
+        Viper | Quint | Alloy | Tptp | Promela | Systemverilog | Bmethod
+    ) {
         Some((b"/*", b"*/", false))
     } else if lang == Acl2 {
         Some((b"#|", b"|#", true))
@@ -185,7 +188,7 @@ fn line_body(lang: Language, raw: &[u8]) -> Option<&[u8]> {
         (Idris, b'|') => raw.strip_prefix(b"|||"),
         (
             Fstar | Dafny | Boogie | Viper | Quint | Alloy | Promela | Systemverilog | Cryptol
-            | Saw | Lambdapi | Tamarin | Prism,
+            | Saw | Lambdapi | Tamarin | Prism | Bmethod,
             b'/',
         ) => raw.strip_prefix(b"//"),
         _ => None,
@@ -293,6 +296,8 @@ fn block_instruction(lang: Language, raw: &[u8]) -> Option<&'static str> {
         Some("TLA+ annotation")
     } else if lang == Metamath && matches!(first_word(raw.get(2..)?), b"$t" | b"$j") {
         Some("Metamath command")
+    } else if lang == Bmethod && raw.starts_with(b"/*@") {
+        Some("ProB pragma")
     } else if lang == Tptp && raw.starts_with(b"/*$") {
         Some("TPTP command")
     } else if lang == Systemverilog && synthesis(raw.get(2..raw.len().saturating_sub(2))?) {
@@ -380,6 +385,7 @@ fn opaque(bytes: &[u8], i: usize, lang: Language) -> Option<End> {
             Some(super::regions::raw(bytes, i, i + 1, b"\""))
         }
         (Abella, _) => abella_name(s).map(|len| Ok(i + len)),
+        (Bmethod, b'`') => Some(escaped_quote(bytes, i)),
         (Dafny, _) if s.starts_with(b"@\"") => Some(repeated_quote(bytes, i + 1)),
         (Whyml, _) if s.starts_with(b"(*)") => Some(Ok(i + 3)),
         (Fstar, _) if s.starts_with(b"#lang-") => Some(Ok(bytes.len())),
@@ -398,7 +404,7 @@ fn opaque(bytes: &[u8], i: usize, lang: Language) -> Option<End> {
         (Isabelle, b'"' | b'`')
         | (
             Agda | Sml | Fstar | Whyml | Dafny | Boogie | Tla | Alloy | Pvs | Nusmv | Promela
-            | Systemverilog | Cryptol | Saw | Dedukti | Beluga | Easycrypt | Proverif,
+            | Systemverilog | Cryptol | Saw | Dedukti | Beluga | Easycrypt | Proverif | Bmethod,
             b'"',
         ) => Some(escaped_quote(bytes, i)),
         (Lean | Agda | Idris | Fstar | Dafny | Promela | Ada | Cryptol | Saw, b'\'') => {

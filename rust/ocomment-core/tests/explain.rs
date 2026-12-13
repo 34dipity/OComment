@@ -687,6 +687,7 @@ fn proof_protection_names_the_reason_in_context() {
             "synthesis",
         ),
         (Language::Abella, "%:case-1: body", "Abella clause"),
+        (Language::Bmethod, "/*@label x */", "ProB pragma"),
     ] {
         let input = source.as_bytes();
         let report = scan(input, lang, options.clone());

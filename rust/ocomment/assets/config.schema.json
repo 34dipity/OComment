@@ -269,7 +269,8 @@
         "easycrypt",
         "proverif",
         "tamarin",
-        "prism"
+        "prism",
+        "bmethod"
       ]
     },
     "kind": {

@@ -436,6 +436,7 @@ pub fn detect_language(path: Option<&Path>, source: &[u8]) -> Option<Detection> 
             "pv" | "pvl" | "pcv" => Some((Language::Proverif, Dialect::Standard)),
             "spthy" => Some((Language::Tamarin, Dialect::Standard)),
             "prism" | "pctl" | "csl" => Some((Language::Prism, Dialect::Standard)),
+            "mch" | "ref" | "imp" => Some((Language::Bmethod, Dialect::Standard)),
             "scss" => Some((Language::Css, Dialect::Scss)),
             "sass" => Some((Language::Css, Dialect::Sass)),
             _ => None,

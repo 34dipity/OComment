@@ -88,7 +88,8 @@ beluga\:"Beluga and Harpoon proofs"
 easycrypt\:"EasyCrypt theories"
 proverif\:"ProVerif source and library files"
 tamarin\:"Tamarin theory files"
-prism\:"PRISM probabilistic models and properties"))' \
+prism\:"PRISM probabilistic models and properties"
+bmethod\:"B machines, refinements, and implementations"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -271,7 +272,8 @@ beluga\:"Beluga and Harpoon proofs"
 easycrypt\:"EasyCrypt theories"
 proverif\:"ProVerif source and library files"
 tamarin\:"Tamarin theory files"
-prism\:"PRISM probabilistic models and properties"))' \
+prism\:"PRISM probabilistic models and properties"
+bmethod\:"B machines, refinements, and implementations"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -447,7 +449,8 @@ beluga\:"Beluga and Harpoon proofs"
 easycrypt\:"EasyCrypt theories"
 proverif\:"ProVerif source and library files"
 tamarin\:"Tamarin theory files"
-prism\:"PRISM probabilistic models and properties"))' \
+prism\:"PRISM probabilistic models and properties"
+bmethod\:"B machines, refinements, and implementations"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -627,7 +630,8 @@ beluga\:"Beluga and Harpoon proofs"
 easycrypt\:"EasyCrypt theories"
 proverif\:"ProVerif source and library files"
 tamarin\:"Tamarin theory files"
-prism\:"PRISM probabilistic models and properties"))' \
+prism\:"PRISM probabilistic models and properties"
+bmethod\:"B machines, refinements, and implementations"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -803,7 +807,8 @@ beluga\:"Beluga and Harpoon proofs"
 easycrypt\:"EasyCrypt theories"
 proverif\:"ProVerif source and library files"
 tamarin\:"Tamarin theory files"
-prism\:"PRISM probabilistic models and properties"))' \
+prism\:"PRISM probabilistic models and properties"
+bmethod\:"B machines, refinements, and implementations"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -978,7 +983,8 @@ beluga\:"Beluga and Harpoon proofs"
 easycrypt\:"EasyCrypt theories"
 proverif\:"ProVerif source and library files"
 tamarin\:"Tamarin theory files"
-prism\:"PRISM probabilistic models and properties"))' \
+prism\:"PRISM probabilistic models and properties"
+bmethod\:"B machines, refinements, and implementations"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -1150,7 +1156,8 @@ beluga\:"Beluga and Harpoon proofs"
 easycrypt\:"EasyCrypt theories"
 proverif\:"ProVerif source and library files"
 tamarin\:"Tamarin theory files"
-prism\:"PRISM probabilistic models and properties"))' \
+prism\:"PRISM probabilistic models and properties"
+bmethod\:"B machines, refinements, and implementations"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -1322,7 +1329,8 @@ beluga\:"Beluga and Harpoon proofs"
 easycrypt\:"EasyCrypt theories"
 proverif\:"ProVerif source and library files"
 tamarin\:"Tamarin theory files"
-prism\:"PRISM probabilistic models and properties"))' \
+prism\:"PRISM probabilistic models and properties"
+bmethod\:"B machines, refinements, and implementations"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -1499,7 +1507,8 @@ beluga\:"Beluga and Harpoon proofs"
 easycrypt\:"EasyCrypt theories"
 proverif\:"ProVerif source and library files"
 tamarin\:"Tamarin theory files"
-prism\:"PRISM probabilistic models and properties"))' \
+prism\:"PRISM probabilistic models and properties"
+bmethod\:"B machines, refinements, and implementations"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -1672,7 +1681,8 @@ beluga\:"Beluga and Harpoon proofs"
 easycrypt\:"EasyCrypt theories"
 proverif\:"ProVerif source and library files"
 tamarin\:"Tamarin theory files"
-prism\:"PRISM probabilistic models and properties"))' \
+prism\:"PRISM probabilistic models and properties"
+bmethod\:"B machines, refinements, and implementations"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -1844,7 +1854,8 @@ beluga\:"Beluga and Harpoon proofs"
 easycrypt\:"EasyCrypt theories"
 proverif\:"ProVerif source and library files"
 tamarin\:"Tamarin theory files"
-prism\:"PRISM probabilistic models and properties"))' \
+prism\:"PRISM probabilistic models and properties"
+bmethod\:"B machines, refinements, and implementations"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -2016,7 +2027,8 @@ beluga\:"Beluga and Harpoon proofs"
 easycrypt\:"EasyCrypt theories"
 proverif\:"ProVerif source and library files"
 tamarin\:"Tamarin theory files"
-prism\:"PRISM probabilistic models and properties"))' \
+prism\:"PRISM probabilistic models and properties"
+bmethod\:"B machines, refinements, and implementations"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -2199,7 +2211,8 @@ beluga\:"Beluga and Harpoon proofs"
 easycrypt\:"EasyCrypt theories"
 proverif\:"ProVerif source and library files"
 tamarin\:"Tamarin theory files"
-prism\:"PRISM probabilistic models and properties"))' \
+prism\:"PRISM probabilistic models and properties"
+bmethod\:"B machines, refinements, and implementations"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -2372,7 +2385,8 @@ beluga\:"Beluga and Harpoon proofs"
 easycrypt\:"EasyCrypt theories"
 proverif\:"ProVerif source and library files"
 tamarin\:"Tamarin theory files"
-prism\:"PRISM probabilistic models and properties"))' \
+prism\:"PRISM probabilistic models and properties"
+bmethod\:"B machines, refinements, and implementations"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -2545,7 +2559,8 @@ beluga\:"Beluga and Harpoon proofs"
 easycrypt\:"EasyCrypt theories"
 proverif\:"ProVerif source and library files"
 tamarin\:"Tamarin theory files"
-prism\:"PRISM probabilistic models and properties"))' \
+prism\:"PRISM probabilistic models and properties"
+bmethod\:"B machines, refinements, and implementations"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -2717,7 +2732,8 @@ beluga\:"Beluga and Harpoon proofs"
 easycrypt\:"EasyCrypt theories"
 proverif\:"ProVerif source and library files"
 tamarin\:"Tamarin theory files"
-prism\:"PRISM probabilistic models and properties"))' \
+prism\:"PRISM probabilistic models and properties"
+bmethod\:"B machines, refinements, and implementations"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -2890,7 +2906,8 @@ beluga\:"Beluga and Harpoon proofs"
 easycrypt\:"EasyCrypt theories"
 proverif\:"ProVerif source and library files"
 tamarin\:"Tamarin theory files"
-prism\:"PRISM probabilistic models and properties"))' \
+prism\:"PRISM probabilistic models and properties"
+bmethod\:"B machines, refinements, and implementations"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -3063,7 +3080,8 @@ beluga\:"Beluga and Harpoon proofs"
 easycrypt\:"EasyCrypt theories"
 proverif\:"ProVerif source and library files"
 tamarin\:"Tamarin theory files"
-prism\:"PRISM probabilistic models and properties"))' \
+prism\:"PRISM probabilistic models and properties"
+bmethod\:"B machines, refinements, and implementations"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -3284,7 +3302,8 @@ beluga\:"Beluga and Harpoon proofs"
 easycrypt\:"EasyCrypt theories"
 proverif\:"ProVerif source and library files"
 tamarin\:"Tamarin theory files"
-prism\:"PRISM probabilistic models and properties"))' \
+prism\:"PRISM probabilistic models and properties"
+bmethod\:"B machines, refinements, and implementations"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -3458,7 +3477,8 @@ beluga\:"Beluga and Harpoon proofs"
 easycrypt\:"EasyCrypt theories"
 proverif\:"ProVerif source and library files"
 tamarin\:"Tamarin theory files"
-prism\:"PRISM probabilistic models and properties"))' \
+prism\:"PRISM probabilistic models and properties"
+bmethod\:"B machines, refinements, and implementations"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -3634,7 +3654,8 @@ beluga\:"Beluga and Harpoon proofs"
 easycrypt\:"EasyCrypt theories"
 proverif\:"ProVerif source and library files"
 tamarin\:"Tamarin theory files"
-prism\:"PRISM probabilistic models and properties"))' \
+prism\:"PRISM probabilistic models and properties"
+bmethod\:"B machines, refinements, and implementations"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -3810,7 +3831,8 @@ beluga\:"Beluga and Harpoon proofs"
 easycrypt\:"EasyCrypt theories"
 proverif\:"ProVerif source and library files"
 tamarin\:"Tamarin theory files"
-prism\:"PRISM probabilistic models and properties"))' \
+prism\:"PRISM probabilistic models and properties"
+bmethod\:"B machines, refinements, and implementations"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -3986,7 +4008,8 @@ beluga\:"Beluga and Harpoon proofs"
 easycrypt\:"EasyCrypt theories"
 proverif\:"ProVerif source and library files"
 tamarin\:"Tamarin theory files"
-prism\:"PRISM probabilistic models and properties"))' \
+prism\:"PRISM probabilistic models and properties"
+bmethod\:"B machines, refinements, and implementations"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -4159,7 +4182,8 @@ beluga\:"Beluga and Harpoon proofs"
 easycrypt\:"EasyCrypt theories"
 proverif\:"ProVerif source and library files"
 tamarin\:"Tamarin theory files"
-prism\:"PRISM probabilistic models and properties"))' \
+prism\:"PRISM probabilistic models and properties"
+bmethod\:"B machines, refinements, and implementations"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -4331,7 +4355,8 @@ beluga\:"Beluga and Harpoon proofs"
 easycrypt\:"EasyCrypt theories"
 proverif\:"ProVerif source and library files"
 tamarin\:"Tamarin theory files"
-prism\:"PRISM probabilistic models and properties"))' \
+prism\:"PRISM probabilistic models and properties"
+bmethod\:"B machines, refinements, and implementations"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -4503,7 +4528,8 @@ beluga\:"Beluga and Harpoon proofs"
 easycrypt\:"EasyCrypt theories"
 proverif\:"ProVerif source and library files"
 tamarin\:"Tamarin theory files"
-prism\:"PRISM probabilistic models and properties"))' \
+prism\:"PRISM probabilistic models and properties"
+bmethod\:"B machines, refinements, and implementations"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"

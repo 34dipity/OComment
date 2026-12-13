@@ -492,6 +492,7 @@
         "proverif",
         "tamarin",
         "prism",
+        "bmethod",
         "unknown"
       ]
     },

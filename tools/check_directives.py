@@ -48,6 +48,14 @@ class Sample:
 
 
 SAMPLES: dict[str, Sample] = {
+    "ProB pragma": Sample(
+        "bmethod",
+        None,
+        f"{SLOT}\n// control\n",
+        "/*@symbolic */",
+        "/* note about symbolic */",
+        KEPT_AS_LOAD_BEARING,
+    ),
     "Abella clause": Sample(
         "abella",
         None,

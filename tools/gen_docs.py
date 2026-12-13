@@ -26,6 +26,7 @@ DEFAULT_BINARIES = (
 )
 
 PROTECTED_SAMPLES: dict[str, tuple[str, str | None, bytes]] = {
+    "ProB pragma": ("bmethod", None, b"/*@symbolic */\n"),
     "Abella clause": ("abella", None, b"%:step:\n"),
     "synthesis": ("systemverilog", None, b"// synthesis translate_off\n"),
     "Libadalang test": ("ada", None, b"--% node.kind_name\n"),

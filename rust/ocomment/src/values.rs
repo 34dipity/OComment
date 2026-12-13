@@ -191,6 +191,7 @@ value_enum_wrapper!(LanguageArg, Language, |value| match value {
     Language::Proverif => "ProVerif source and library files",
     Language::Tamarin => "Tamarin theory files",
     Language::Prism => "PRISM probabilistic models and properties",
+    Language::Bmethod => "B machines, refinements, and implementations",
     Language::Unknown => "An undetected language",
 });
 
