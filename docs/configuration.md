@@ -453,11 +453,18 @@ Use `--dialect standard` to read a literate file as plain Haskell.
 Use `ocomment strip --language haskell --dialect literate-haskell` for literate source on standard input.
 OComment runs without GHC.
 
-OComment reads `TemplateHaskell`, `TemplateHaskellQuotes`, and `QuasiQuotes` in a leading `LANGUAGE` pragma.
-With either extension, [Template Haskell brackets](https://downloads.haskell.org/ghc/9.14.1/docs/users_guide/exts/template_haskell.html) such as `[e| … |]` contain Haskell tokens.
+OComment reads `TemplateHaskell`, `TemplateHaskellQuotes`, `QuasiQuotes`, and `MultilineStrings` in leading `LANGUAGE` pragmas.
+It also reads `OPTIONS_GHC` pragmas that consist of `-X` extension flags.
+`TemplateHaskell` and `TemplateHaskellQuotes` enable [Template Haskell brackets](https://downloads.haskell.org/ghc/9.14.1/docs/users_guide/exts/template_haskell.html) such as `[e| … |]`.
 A qualified quasiquoter such as `[QQ.e| … |]` takes raw text.
 A compact list comprehension such as `[x|x <- xs]` can start like a quasiquotation.
-When compiler settings outside the file could change the interpretation, OComment edits only comments shared by the possible readings.
+
+[MultilineStrings](https://downloads.haskell.org/~ghc/9.14.1/docs/users_guide/exts/multiline_strings.html) gives three consecutive double quotes a single role as a delimiter.
+With `NoMultilineStrings`, adjacent quoted strings remain separate.
+When project settings could change the interpretation, OComment edits only comments shared by the valid readings.
+
+The line count, trailing comment, and `keep_regex` rules ignore Bird prefixes when deciding which comments belong together or share a line with code.
+External scanner spans preserve line endings even when a span includes a line terminator.
 
 Reports from the built-in scanner use `haskell` in place of `unknown`.
 Update language filters and exhaustive Rust matches for `Language::Haskell` and `Dialect::LiterateHaskell`.
