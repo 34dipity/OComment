@@ -48,6 +48,8 @@ let header text =
 let instruction lang raw =
   match lang with
   | Cmake ->
-    let word = first_word (header raw) in
+    let body = header raw in
+    let word = if String.starts_with ~prefix:"#[[" raw then
+        first_word (String.sub body 2 (String.length body - 2)) else first_word body in
     if word = "cmake-format:" || word = "cmf:" then Some Directive else None
   | _ -> None

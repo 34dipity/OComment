@@ -91,6 +91,11 @@ pub(super) fn instruction(lang: Language, raw: &[u8]) -> Option<(&'static str, C
         .or_else(|| raw.strip_prefix(b"#"))
         .unwrap_or(raw)
         .trim_ascii();
+    let body = if lang == Cmake && raw.starts_with(b"#[[") {
+        body.strip_prefix(b"[[").unwrap_or(body).trim_ascii_start()
+    } else {
+        body
+    };
     let word = first_word(body);
     match (lang, word) {
         (Cmake, b"cmake-format:" | b"cmf:") => Some(("cmake-format:", Directive)),

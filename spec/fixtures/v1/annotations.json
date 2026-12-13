@@ -254,6 +254,96 @@
         ],
         "diagnostics": []
       }
+    },
+    {
+      "id": "cmake-spaced-marker",
+      "language": "cmake",
+      "operation": "scan",
+      "note": "A space separates a line comment from an apparent bracket opener.",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "# [[cmake-format: sortable]]\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 28,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "cmake-block-control",
+      "language": "cmake",
+      "operation": "scan",
+      "note": "The formatter reads long bracket tags.",
+      "options": {
+        "policy": "conservative",
+        "layout": "lines"
+      },
+      "source_utf8": "#[[cmake-format: sortable]]\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 27,
+            "kind": "directive",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "cmake-short-block",
+      "language": "cmake",
+      "operation": "scan",
+      "note": "Bracket tags also allow the short spelling.",
+      "options": {
+        "policy": "conservative",
+        "layout": "lines"
+      },
+      "source_utf8": "#[[cmf: unsortable]]\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 20,
+            "kind": "directive",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "cmake-ordinary-block",
+      "language": "cmake",
+      "operation": "scan",
+      "note": "An ordinary mention is not a formatter tag.",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "#[[mention cmf: off]]\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 21,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
     }
   ]
 }
