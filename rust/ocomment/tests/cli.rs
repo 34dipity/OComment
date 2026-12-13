@@ -1,6 +1,8 @@
 //! The command line, exercised through the built binary.
 
 mod common;
+#[path = "common/language_inputs.rs"]
+mod language_inputs;
 
 use std::{
     collections::BTreeSet,
@@ -1105,6 +1107,63 @@ fn disabled_path_language_is_skipped_but_explicit_cli_language_wins() {
         "{}",
         String::from_utf8_lossy(&forced.stdout)
     );
+}
+
+#[test]
+fn staged_edits_match_stdin_and_files_for_every_language() {
+    let repository = repository();
+    let root = repository.path();
+    fs::write(
+        root.join(".ocomment.toml"),
+        "version = 1\n[files]\nhidden = true\n",
+    )
+    .unwrap();
+    let mut languages = std::collections::BTreeSet::new();
+    for &(name, _, input, _) in language_inputs::EXAMPLES {
+        let file = root.join(name);
+        fs::create_dir_all(file.parent().unwrap()).unwrap();
+        fs::write(&file, input).unwrap();
+        let found = ocomment_core::detect_language(Some(&file), input.as_bytes())
+            .unwrap_or_else(|| panic!("no language for {name}"));
+        languages.insert(found.language.as_str());
+    }
+    let all = ocomment_core::Language::ALL
+        .into_iter()
+        .map(ocomment_core::Language::as_str)
+        .collect();
+    assert_eq!(languages, all);
+    git(root, &["add", "-f", "--", "."]);
+    let staged = run(root, &["fix", "--staged", "--index-only"]);
+    assert_eq!(staged.status.code(), Some(1), "{staged:?}");
+    for &(name, _, input, _) in language_inputs::EXAMPLES {
+        assert_eq!(
+            fs::read_to_string(root.join(name)).unwrap(),
+            input,
+            "{name}"
+        );
+    }
+    let fixed = run(root, &["fix", "."]);
+    assert!(fixed.status.success(), "{fixed:?}");
+    for &(name, _, input, marker) in language_inputs::EXAMPLES {
+        let expected = if name == "Case.fst" {
+            input.replace(marker, &" ".repeat(marker.len()))
+        } else {
+            input.replace(marker, "")
+        };
+        assert_eq!(
+            git(root, &["show", &format!(":{name}")]),
+            expected.as_bytes(),
+            "{name}"
+        );
+        let stripped = run_stdin(root, &["strip", "--stdin-filename", name], input.as_bytes());
+        assert!(stripped.status.success(), "{name}: {stripped:?}");
+        assert_eq!(stripped.stdout, expected.as_bytes(), "{name}: {stripped:?}");
+        assert_eq!(
+            fs::read_to_string(root.join(name)).unwrap(),
+            expected,
+            "{name}"
+        );
+    }
 }
 
 #[test]
