@@ -6,7 +6,7 @@ use ocomment_core::{
 };
 use serde::{Deserialize, Serialize};
 use std::{
-    collections::BTreeMap,
+    collections::{BTreeMap, BTreeSet},
     env, fs,
     path::{Component, Path, PathBuf},
 };
@@ -411,6 +411,7 @@ pub struct ConfigTrace {
 
 pub struct ResolvedConfig {
     pub config: Config,
+    pub configured_profiles: BTreeSet<String>,
     pub trace: ConfigTrace,
     /// Where the project starts: the directory `.ocomment.toml` was found in,
     /// the repository above the working directory, or the working directory itself.
@@ -775,6 +776,7 @@ pub fn load_from(cwd: &Path, explicit: Option<&Path>) -> Result<ResolvedConfig> 
         .context("cannot resolve merged configuration")?;
     /* NOTE: Under the configuration's own, never over it: a project that disagrees with a shipped profile replaces it by declaring one of the same name, which is the ordinary way every other setting is overridden.
      * They are added after the merge because they are not a configuration layer -- no `[profiles]` table in any file should be able to delete one by being silent about it. */
+    let configured_profiles = config.profiles.keys().cloned().collect();
     for (name, profile) in bundled_profiles()? {
         config.profiles.entry(name).or_insert(profile);
     }
@@ -789,6 +791,7 @@ pub fn load_from(cwd: &Path, explicit: Option<&Path>) -> Result<ResolvedConfig> 
     let overrides = compile_overrides(&config.overrides)?;
     Ok(ResolvedConfig {
         config,
+        configured_profiles,
         trace,
         root,
         cwd,
@@ -1207,6 +1210,7 @@ mod tests {
         let overrides = compile_overrides(&config.overrides).unwrap();
         let resolved = ResolvedConfig {
             config,
+            configured_profiles: BTreeSet::new(),
             trace: ConfigTrace::default(),
             root: root.clone(),
             cwd: root.clone(),

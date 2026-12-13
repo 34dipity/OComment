@@ -1042,6 +1042,40 @@ fn disabled_path_language_is_skipped_but_explicit_cli_language_wins() {
 }
 
 #[test]
+fn configured_profiles_precede_detection_but_yield_to_explicit_languages() {
+    let directory = repository();
+    let root = directory.path();
+    fs::write(
+        root.join(".ocomment.toml"),
+        r#"version = 1
+[profiles.project]
+extensions = ["rs", "hs"]
+line_comments = [{ start = ";;" }]
+"#,
+    )
+    .unwrap();
+    let input = b"value ;; profile // rust\n";
+    for name in ["custom.rs", "custom.hs"] {
+        let path = root.join(name);
+        fs::write(&path, input).unwrap();
+        git(root, &["add", name]);
+        let staged = run(root, &["fix", "--staged", "--index-only", name]);
+        assert_eq!(staged.status.code(), Some(1), "{staged:?}");
+        assert_eq!(git(root, &["show", &format!(":{name}")]), b"value \n");
+        assert_eq!(fs::read(&path).unwrap(), input);
+        assert!(run(root, &["fix", name]).status.success());
+        assert_eq!(fs::read(&path).unwrap(), b"value \n");
+        fs::write(&path, input).unwrap();
+        assert!(
+            run(root, &["fix", "--language", "rust", name])
+                .status
+                .success()
+        );
+        assert_eq!(fs::read(&path).unwrap(), b"value ;; profile \n");
+    }
+}
+
+#[test]
 fn declarative_profile_is_used_by_extension() {
     let directory = tempfile::tempdir().unwrap();
     fs::write(

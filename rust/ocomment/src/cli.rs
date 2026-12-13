@@ -12,9 +12,7 @@ use crate::{
 use anyhow::{Context, Result, bail, ensure};
 use clap::{Args, CommandFactory, Parser, Subcommand, ValueEnum};
 use clap_complete::{Shell, generate};
-use ocomment_core::{
-    Action, CommentKind, DeclarativeProfile, Dialect, Language, PreparedScanner, transform,
-};
+use ocomment_core::{Action, CommentKind, Dialect, Language, PreparedScanner, transform};
 use rayon::prelude::*;
 use serde::{Deserialize, Serialize};
 use std::{
@@ -1830,28 +1828,16 @@ struct ProfileRow {
 /// Before this listing existed that change was unannounced, and a project met it as findings in files the previous version had passed over in silence.
 fn profile_table(common: &CommonArgs) -> Result<Vec<ProfileRow>> {
     let resolved = config::load(common.config.as_deref())?;
-    /* NOTE: Normalized the way configuration loading normalizes them.
-     * A shipped profile that left `name` implicit would otherwise differ from the resolved copy in that one field and be reported as one the project declared -- a listing wrong about exactly the thing it is for. */
-    let bundled: BTreeMap<String, DeclarativeProfile> = config::bundled_profiles()?
-        .into_iter()
-        .map(|(name, mut profile)| {
-            if profile.name.is_empty() {
-                profile.name.clone_from(&name);
-            }
-            (name, profile)
-        })
-        .collect();
     Ok(resolved
         .config
         .profiles
         .iter()
         .map(|(name, profile)| ProfileRow {
             name: name.clone(),
-            /* NOTE: Compared by value rather than by name: a project replaces a shipped profile by declaring one of the same name, and a listing that keyed on the name alone would call the replacement bundled and send a reader to the wrong file to change it. */
-            source: if bundled.get(name) == Some(profile) {
-                "bundled"
-            } else {
+            source: if resolved.configured_profiles.contains(name) {
                 "configured"
+            } else {
+                "bundled"
             },
             filenames: profile.filenames.clone(),
             extensions: profile.extensions.clone(),
