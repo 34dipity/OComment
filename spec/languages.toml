@@ -626,3 +626,4 @@ extensions = ["just"]
 dialects = ["standard"]
 reserved_names = ["justfile", ".justfile"]
 shebangs = ["just"]
+notes = "Also recognizes justfile with an unclaimed suffix."

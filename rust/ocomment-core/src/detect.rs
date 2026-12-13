@@ -536,6 +536,7 @@ pub fn detect_language(path: Option<&Path>, source: &[u8]) -> Option<Detection> 
                     Language::Dockerfile
                 }
                 "makefile" | "gnumakefile" => Language::Makefile,
+                "justfile" => Language::Just,
                 _ => return None,
             };
             Some((syntax, Dialect::Standard))
@@ -699,6 +700,14 @@ mod tests {
         assert_eq!(guess("Makefile.unit"), Some(Language::Makefile));
         assert_eq!(guess("scripts/gnumakefile.clean"), Some(Language::Makefile));
         assert_eq!(guess("Makefile.check.py"), Some(Language::Python));
+    }
+
+    #[test]
+    fn just_suffix_keeps_recognized_extensions() {
+        let guess =
+            |path: &str| detect_language(Some(Path::new(path)), b"").map(|value| value.language);
+        assert_eq!(guess("justfile.prod"), Some(Language::Just));
+        assert_eq!(guess("justfile.jsonc"), Some(Language::Jsonc));
     }
 
     #[test]
