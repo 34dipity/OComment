@@ -47,11 +47,10 @@ All notable changes to OComment will be documented here. The project follows
   a page's own paragraphs, which are not comments, and `docs/` is where the rule
   was first proved on something other than a comment.
 
-- Haskell and Gleam, as declarative profiles rather than as hand-written
-  scanners. Haskell needed the rule that a run of dashes opens a comment only
-  when what follows it is not an operator character (Haskell 2010 §2.2) and the
-  rule that keeps the rest of a Haddock page from being read as a remark; both
-  are now things a profile can state, so the next language costs a table entry.
+- Haskell has a built-in scanner for scripts, modules, signatures and literate source.
+  GHC pragmas, script metadata and Haddock documentation survive the default policy.
+  Reports and Rust enums have changed as described in the [migration guide](docs/configuration.md#migrating-from-the-bundled-haskell-profile).
+- The Gleam profile distinguishes ordinary, item and module comments.
 
 ### Fixed
 
@@ -690,8 +689,7 @@ HTML comments keep their existing whitespace behavior.
   guess.
 
 
-- Byte-oriented scanners and transformations for 31 built-in languages and the
-  documented dialects.
+- Byte-oriented scanners and transformations for 31 built-in languages and the documented dialects.
 - CLI, staged Git fixes, LSP 3.18 server, declarative profiles, and sandboxed
   WASM component plugins.
 - Independent OCaml reference implementation and byte-for-byte differential
@@ -750,7 +748,7 @@ HTML comments keep their existing whitespace behavior.
   for the OCaml reference. `CONTRIBUTING.md` documents the tags.
 - A source-only VS Code extension under `editors/vscode`. It is a client only:
   it launches the separately installed `ocomment lsp`,
-  attaches it to the thirty-six language identifiers OComment scans, and
+  attaches it to the thirty-seven language identifiers OComment scans, and
   exposes the server's quick fixes, `source.fixAll.ocomment`, code lens, and
   pull diagnostics, plus `OComment: Remove comments in file`, `... in
   workspace`, `OComment: Restart server`, `OComment: Show output`, and a status

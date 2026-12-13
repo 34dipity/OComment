@@ -80,12 +80,9 @@ code --install-extension ocomment.vsix
 This local build is a client only: it launches the `ocomment` binary, which has to be installed separately and on `PATH`, or named by `ocomment.path`.
 The extension's version and any future publication are independent of CLI tags.
 
-It attaches to thirty-six language identifiers — `rust`, `ocaml`, `c`,
-`cpp`, `objective-c`, `objective-cpp`, `cuda-cpp`, `go`, `java`, `javascript`,
-`javascriptreact`, `typescript`, `typescriptreact`, `python`, `shellscript`,
-`html`, `css`, `jsonc`, `sql`, `kotlin`, `toml`, `lua`, `yaml`, `php`,
-`ruby`, `zig`, `r`, `dart`, `swift`, `csharp`, `scala`, `vue`, `svelte`,
-`markdown`, `perl`, and `haskell` — and contributes `OComment: Remove comments in file`, `... in workspace`, `OComment: Restart server`, and `OComment: Show output`, plus a status bar count of the removable comments in the open files.
+It attaches to thirty-seven language identifiers including `rust`, `ocaml`, `c`, `cpp`, `objective-c`, `objective-cpp`, `cuda-cpp`, `go`, `java`, `javascript`, `javascriptreact`, `typescript`, `typescriptreact`, `python`, `shellscript`, `html`, `css`, `jsonc`, `sql`, `kotlin`, `toml`, `lua`, `yaml`, `php`, `ruby`, `zig`, `r`, `dart`, `swift`, `csharp`, `scala`, `vue`, `svelte`, `markdown`, `perl`, `haskell` and `literate haskell`.
+The extension contributes `OComment: Remove comments in file`, `... in workspace`, `OComment: Restart server` and `OComment: Show output`.
+The status bar shows the number of removable comments in open files.
 
 ```jsonc
 {

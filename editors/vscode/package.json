@@ -75,6 +75,7 @@
     "onLanguage:markdown",
     "onLanguage:perl",
     "onLanguage:haskell",
+    "onLanguage:literate haskell",
     "workspaceContains:**/.ocomment.toml"
   ],
   "contributes": {
@@ -143,7 +144,8 @@
             "svelte",
             "markdown",
             "perl",
-            "haskell"
+            "haskell",
+            "literate haskell"
           ],
           "description": "Language identifiers the server is attached to.",
           "scope": "window"
