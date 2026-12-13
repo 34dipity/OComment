@@ -116,6 +116,7 @@ is the only way to give one up.
 
 | Marker | Language | Written as | Kind | Kept because |
 | --- | --- | --- | --- | --- |
+| `PVS proof` | `pvs` | `%\|- example: PROOF (grind) QED` | `load-bearing` | required by the language or its build |
 | `SMT-LIB test` | `smtlib` | `; EXPECT: sat` | `load-bearing` | required by the language or its build |
 | `TLA+ annotation` | `tla` | `\* @type: Int;` | `load-bearing` | required by the language or its build |
 | `PlusCal` | `tla` | `(* --algorithm Example begin skip; end algorithm; *)` | `load-bearing` | required by the language or its build |

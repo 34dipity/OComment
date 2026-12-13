@@ -169,6 +169,7 @@ value_enum_wrapper!(LanguageArg, Language, |value| match value {
     Language::Quint => "Quint specifications",
     Language::Alloy => "Alloy models",
     Language::Smtlib => "SMT-LIB scripts and SyGuS problems",
+    Language::Pvs => "PVS theories and embedded proof scripts",
     Language::Unknown => "An undetected language",
 });
 

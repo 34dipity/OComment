@@ -249,7 +249,8 @@
         "tla",
         "quint",
         "alloy",
-        "smtlib"
+        "smtlib",
+        "pvs"
       ]
     },
     "kind": {

@@ -21,6 +21,7 @@ protected = [
 ]
 
 load_bearing = [
+  "PVS proof",
   "SMT-LIB test",
   "TLA+ annotation",
   "PlusCal",
@@ -65,6 +66,7 @@ zig = []
 php = []
 perl = []
 haskell = ["{-@", "{-#", "GHC line marker", "cabal:", "project:", "stack"]
+pvs = ["PVS proof", "proof test"]
 smtlib = ["SMT-LIB test", "proof test"]
 alloy = ["proof test"]
 quint = ["proof test"]
@@ -102,6 +104,7 @@ java = ["$non-nls", "checkstyle:"]
 lua = ["---@diagnostic", "luacheck:", "selene:", "stylua:", "luacov:"]
 perl = ["no critic", "use critic"]
 haskell = []
+pvs = []
 smtlib = []
 alloy = []
 quint = []

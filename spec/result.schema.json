@@ -472,6 +472,7 @@
         "quint",
         "alloy",
         "smtlib",
+        "pvs",
         "unknown"
       ]
     },

@@ -388,3 +388,9 @@ name = "smtlib"
 editor_ids = ["smtlib", "smt2", "smt-lib"]
 extensions = ["smt2", "smt", "smtlib", "sy"]
 dialects = ["standard"]
+
+[[languages]]
+name = "pvs"
+editor_ids = ["pvs"]
+extensions = ["pvs"]
+dialects = ["standard"]

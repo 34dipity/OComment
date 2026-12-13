@@ -146,7 +146,7 @@ fn line_body(lang: Language, raw: &[u8]) -> Option<&[u8]> {
     match (lang, raw.first()?) {
         (Lean | Agda | Idris | Alloy, b'-') => raw.strip_prefix(b"--"),
         (Tla, b'\\') => raw.strip_prefix(b"\\*"),
-        (Smtlib, b';') => Some(&raw[1..]),
+        (Pvs, b'%') | (Smtlib, b';') => Some(&raw[1..]),
         (Idris, b'|') => raw.strip_prefix(b"|||"),
         (Fstar | Dafny | Boogie | Viper | Quint | Alloy, b'/') => raw.strip_prefix(b"//"),
         _ => None,
@@ -170,6 +170,9 @@ fn line_instruction(lang: Language, tail: &[u8]) -> Option<&'static str> {
         )
     {
         return Some("SMT-LIB test");
+    }
+    if lang == Language::Pvs && tail.starts_with(b"|-") {
+        return Some("PVS proof");
     }
     if lang == Language::Tla && body.starts_with(b"@") {
         return Some("TLA+ annotation");
@@ -259,7 +262,7 @@ fn opaque(bytes: &[u8], i: usize, lang: Language) -> Option<End> {
             Some(cartouche(bytes, i))
         }
         (Isabelle, b'"' | b'`')
-        | (Agda | Sml | Fstar | Whyml | Dafny | Boogie | Tla | Alloy, b'"') => {
+        | (Agda | Sml | Fstar | Whyml | Dafny | Boogie | Tla | Alloy | Pvs, b'"') => {
             Some(escaped_quote(bytes, i))
         }
         (Lean | Agda | Idris | Fstar | Dafny, b'\'') => {

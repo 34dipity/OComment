@@ -3,9 +3,10 @@ open Lexeme
 
 let line_kind lang raw =
   let begins prefix = String.starts_with ~prefix raw in
-  let width = if lang = Smtlib then 1 else 2 in
+  let width = if lang = Smtlib || lang = Pvs then 1 else 2 in
   let text = String.sub raw width (String.length raw - width) in
   if (lang = Idris && begins "|||") || (List.mem lang [Fstar; Dafny; Quint] && begins "///") then DocLine
+  else if lang = Pvs && begins "%|-" then LoadBearing
   else if lang = Smtlib && List.exists (fun prefix -> String.starts_with ~prefix (String.trim text))
       ["COMMAND-LINE:"; "DISABLE-TESTER:"; "ERROR-SCRUBBER:"; "EXIT:";
        "EXPECT-ERROR:"; "EXPECT:"; "REQUIRES:"; "SCRUBBER:"] then LoadBearing
@@ -116,7 +117,7 @@ let scan source lang emit =
   end else first in
   let begins_line i = match lang, at i with
     | (Lean | Agda | Idris | Alloy), '-' -> has i "--"
-    | Smtlib, ';' -> true
+    | Pvs, '%' | Smtlib, ';' -> true
     | Idris, '|' -> has i "|||"
     | (Fstar | Dafny | Boogie | Viper | Quint | Alloy), '/' -> has i "//"
     | Tla, '\\' -> has i "\\*"
@@ -145,7 +146,8 @@ let scan source lang emit =
     | Sml, _ when has i "`" -> through source i (i + String.length "`") "`"
     | Isabelle, _ when has i "{*" -> through source i (i + 2) "*}"
     | Isabelle, _ when has i "‹" || has i "\\<open>" -> cartouche source i
-    | Isabelle, ('"' | '`') | (Agda | Sml | Fstar | Whyml | Dafny | Boogie | Tla | Alloy), '"' ->
+    | Isabelle, ('"' | '`')
+    | (Agda | Sml | Fstar | Whyml | Dafny | Boogie | Tla | Alloy | Pvs), '"' ->
       escaped_quote source i
     | (Lean | Agda | Idris | Fstar | Dafny), '\'' -> Option.value (character source i) ~default:(i + 1)
     | Smtlib, '|' -> through source i (i + 1) "|"

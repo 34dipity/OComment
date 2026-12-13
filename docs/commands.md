@@ -161,6 +161,7 @@ Policy:
           - quint:      Quint specifications
           - alloy:      Alloy models
           - smtlib:     SMT-LIB scripts and SyGuS problems
+          - pvs:        PVS theories and embedded proof scripts
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -448,6 +449,7 @@ Policy:
           - quint:      Quint specifications
           - alloy:      Alloy models
           - smtlib:     SMT-LIB scripts and SyGuS problems
+          - pvs:        PVS theories and embedded proof scripts
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -722,6 +724,7 @@ Policy:
           - quint:      Quint specifications
           - alloy:      Alloy models
           - smtlib:     SMT-LIB scripts and SyGuS problems
+          - pvs:        PVS theories and embedded proof scripts
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -983,6 +986,7 @@ Policy:
           - quint:      Quint specifications
           - alloy:      Alloy models
           - smtlib:     SMT-LIB scripts and SyGuS problems
+          - pvs:        PVS theories and embedded proof scripts
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -1244,6 +1248,7 @@ Policy:
           - quint:      Quint specifications
           - alloy:      Alloy models
           - smtlib:     SMT-LIB scripts and SyGuS problems
+          - pvs:        PVS theories and embedded proof scripts
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -1492,6 +1497,7 @@ Policy:
           - quint:      Quint specifications
           - alloy:      Alloy models
           - smtlib:     SMT-LIB scripts and SyGuS problems
+          - pvs:        PVS theories and embedded proof scripts
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -1740,6 +1746,7 @@ Policy:
           - quint:      Quint specifications
           - alloy:      Alloy models
           - smtlib:     SMT-LIB scripts and SyGuS problems
+          - pvs:        PVS theories and embedded proof scripts
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -2011,6 +2018,7 @@ Policy:
           - quint:      Quint specifications
           - alloy:      Alloy models
           - smtlib:     SMT-LIB scripts and SyGuS problems
+          - pvs:        PVS theories and embedded proof scripts
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -2266,6 +2274,7 @@ Policy:
           - quint:      Quint specifications
           - alloy:      Alloy models
           - smtlib:     SMT-LIB scripts and SyGuS problems
+          - pvs:        PVS theories and embedded proof scripts
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -2514,6 +2523,7 @@ Policy:
           - quint:      Quint specifications
           - alloy:      Alloy models
           - smtlib:     SMT-LIB scripts and SyGuS problems
+          - pvs:        PVS theories and embedded proof scripts
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -2762,6 +2772,7 @@ Policy:
           - quint:      Quint specifications
           - alloy:      Alloy models
           - smtlib:     SMT-LIB scripts and SyGuS problems
+          - pvs:        PVS theories and embedded proof scripts
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -3019,6 +3030,7 @@ Policy:
           - quint:      Quint specifications
           - alloy:      Alloy models
           - smtlib:     SMT-LIB scripts and SyGuS problems
+          - pvs:        PVS theories and embedded proof scripts
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -3280,6 +3292,7 @@ Policy:
           - quint:      Quint specifications
           - alloy:      Alloy models
           - smtlib:     SMT-LIB scripts and SyGuS problems
+          - pvs:        PVS theories and embedded proof scripts
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -3532,6 +3545,7 @@ Policy:
           - quint:      Quint specifications
           - alloy:      Alloy models
           - smtlib:     SMT-LIB scripts and SyGuS problems
+          - pvs:        PVS theories and embedded proof scripts
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -3780,6 +3794,7 @@ Policy:
           - quint:      Quint specifications
           - alloy:      Alloy models
           - smtlib:     SMT-LIB scripts and SyGuS problems
+          - pvs:        PVS theories and embedded proof scripts
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -4032,6 +4047,7 @@ Policy:
           - quint:      Quint specifications
           - alloy:      Alloy models
           - smtlib:     SMT-LIB scripts and SyGuS problems
+          - pvs:        PVS theories and embedded proof scripts
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -4284,6 +4300,7 @@ Policy:
           - quint:      Quint specifications
           - alloy:      Alloy models
           - smtlib:     SMT-LIB scripts and SyGuS problems
+          - pvs:        PVS theories and embedded proof scripts
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -4536,6 +4553,7 @@ Policy:
           - quint:      Quint specifications
           - alloy:      Alloy models
           - smtlib:     SMT-LIB scripts and SyGuS problems
+          - pvs:        PVS theories and embedded proof scripts
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -4790,6 +4808,7 @@ Policy:
           - quint:      Quint specifications
           - alloy:      Alloy models
           - smtlib:     SMT-LIB scripts and SyGuS problems
+          - pvs:        PVS theories and embedded proof scripts
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -5051,6 +5070,7 @@ Policy:
           - quint:      Quint specifications
           - alloy:      Alloy models
           - smtlib:     SMT-LIB scripts and SyGuS problems
+          - pvs:        PVS theories and embedded proof scripts
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -5312,6 +5332,7 @@ Policy:
           - quint:      Quint specifications
           - alloy:      Alloy models
           - smtlib:     SMT-LIB scripts and SyGuS problems
+          - pvs:        PVS theories and embedded proof scripts
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -5576,6 +5597,7 @@ Policy:
           - quint:      Quint specifications
           - alloy:      Alloy models
           - smtlib:     SMT-LIB scripts and SyGuS problems
+          - pvs:        PVS theories and embedded proof scripts
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -5831,6 +5853,7 @@ Policy:
           - quint:      Quint specifications
           - alloy:      Alloy models
           - smtlib:     SMT-LIB scripts and SyGuS problems
+          - pvs:        PVS theories and embedded proof scripts
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -6079,6 +6102,7 @@ Policy:
           - quint:      Quint specifications
           - alloy:      Alloy models
           - smtlib:     SMT-LIB scripts and SyGuS problems
+          - pvs:        PVS theories and embedded proof scripts
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -6327,6 +6351,7 @@ Policy:
           - quint:      Quint specifications
           - alloy:      Alloy models
           - smtlib:     SMT-LIB scripts and SyGuS problems
+          - pvs:        PVS theories and embedded proof scripts
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -6575,6 +6600,7 @@ Policy:
           - quint:      Quint specifications
           - alloy:      Alloy models
           - smtlib:     SMT-LIB scripts and SyGuS problems
+          - pvs:        PVS theories and embedded proof scripts
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan

@@ -3157,6 +3157,81 @@
         ],
         "diagnostics": []
       }
+    },
+    {
+      "id": "pvs-literal-and-comment",
+      "language": "pvs",
+      "operation": "transform",
+      "options": {
+        "layout": "lines",
+        "policy": "all"
+      },
+      "source_utf8": "%|- example: PROOF (grind) QED\ns: string = \"% data\" % trim\n",
+      "note": "Inline proof scripts are instructions to PVS.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 30,
+            "kind": "load-bearing",
+            "action": "keep"
+          },
+          {
+            "start": 52,
+            "end": 58,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "%|- example: PROOF (grind) QED\ns: string = \"% data\" \n"
+      }
+    },
+    {
+      "id": "pvs-test-driver",
+      "language": "pvs",
+      "operation": "scan",
+      "note": "The test driver consumes a command in the comment.",
+      "options": {
+        "policy": "all",
+        "layout": "lines"
+      },
+      "source_utf8": "% RUN: check %s\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 15,
+            "kind": "load-bearing",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "pvs-quote",
+      "language": "pvs",
+      "operation": "scan",
+      "note": "A quoted percent sign belongs to the string.",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "s: string = \"he said \\\"% data\\\"\" % discard\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 33,
+            "end": 42,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
     }
   ]
 }

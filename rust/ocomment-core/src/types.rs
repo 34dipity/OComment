@@ -142,6 +142,8 @@ pub enum Language {
     Alloy,
     /// SMT-LIB scripts and SyGuS problems.
     Smtlib,
+    /// PVS theories and embedded proof scripts.
+    Pvs,
     /// No built-in scanner, and the default.
     ///
     /// Scanning it yields no comments and one `unknown-language` error diagnostic.
@@ -239,12 +241,13 @@ impl Language {
             | Self::Quint
             | Self::Alloy
             | Self::Smtlib
+            | Self::Pvs
             | Self::Unknown => &[Dialect::Standard],
         }
     }
 
     /// Every CLI-visible language; `Unknown` is deliberately excluded.
-    pub const ALL: [Self; 46] = [
+    pub const ALL: [Self; 47] = [
         Self::Rust,
         Self::Ocaml,
         Self::C,
@@ -291,6 +294,7 @@ impl Language {
         Self::Quint,
         Self::Alloy,
         Self::Smtlib,
+        Self::Pvs,
     ];
 
     /// The canonical name, identical to the serde representation.
@@ -342,6 +346,7 @@ impl Language {
             Self::Quint => "quint",
             Self::Alloy => "alloy",
             Self::Smtlib => "smtlib",
+            Self::Pvs => "pvs",
             Self::Unknown => "unknown",
         }
     }
@@ -372,6 +377,7 @@ impl Language {
             | Self::Boogie
             | Self::Quint
             | Self::Alloy
+            | Self::Pvs
             | Self::Unknown => &[],
             Self::Lean => &["lean4"],
             Self::Rocq => &["coq"],

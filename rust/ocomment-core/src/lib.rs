@@ -149,6 +149,7 @@ macro_rules! proof_languages {
             | $crate::Language::Quint
             | $crate::Language::Alloy
             | $crate::Language::Smtlib
+            | $crate::Language::Pvs
     };
 }
 

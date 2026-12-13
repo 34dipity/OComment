@@ -48,6 +48,14 @@ class Sample:
 
 
 SAMPLES: dict[str, Sample] = {
+    "PVS proof": Sample(
+        "pvs",
+        None,
+        f"{SLOT}\n% control\n",
+        "%|- example: PROOF (grind) QED",
+        "% note about example",
+        KEPT_AS_LOAD_BEARING,
+    ),
     "SMT-LIB test": Sample(
         "smtlib",
         None,
