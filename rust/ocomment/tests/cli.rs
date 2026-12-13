@@ -7277,6 +7277,23 @@ fn bazelignore_only_skips_hashes_in_column_one() {
 }
 
 #[test]
+fn rocq_projects_keep_hashes_in_quoted_arguments() {
+    let root = tempfile::tempdir().unwrap();
+    let input = b"# remove\n-arg \"name\n# data\" # note\nProof.v# drop\n";
+    let expected = b"\n-arg \"name\n# data\" \nProof.v\n";
+    for name in ["_CoqProject", "_RocqProject"] {
+        let file = root.path().join(name);
+        fs::write(&file, input).unwrap();
+        let edited = run(root.path(), &["fix", name]);
+        assert!(edited.status.success(), "{edited:?}");
+        assert_eq!(fs::read(file).unwrap(), expected);
+        let result = run_stdin(root.path(), &["strip", "--stdin-filename", name], input);
+        assert!(result.status.success(), "{result:?}");
+        assert_eq!(result.stdout, expected);
+    }
+}
+
+#[test]
 fn a_go_module_file_is_read_and_its_markers_are_kept_by_strength() {
     let directory = tempfile::tempdir().unwrap();
     let path = directory.path();
