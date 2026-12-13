@@ -207,7 +207,14 @@ let dimacs source emit =
       let last = line_end source i in
       if starts source i "c" then begin
         let body = slice source (i + 1) last in
-        let protected = first_word body = "ind" in
+        let fields = String.map (fun ch -> if ascii_whitespace ch then ' ' else ch) body
+          |> String.split_on_char ' ' |> List.filter ((<>) "") in
+        let protected = match fields with
+          | "ind" :: _
+          | "p" :: ("weight" | "show" | "optshow") :: _
+          | "t" :: ("pmc" | "wmc" | "mc" | "wpmc" | "pwmc") :: _
+          | "MUST" :: "MULTIPLY" :: "BY" :: _ -> true
+          | _ -> false in
         emit (if protected then LoadBearing else Line) i last
       end;
       record last

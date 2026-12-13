@@ -313,10 +313,36 @@ fn abella_name(raw: &[u8]) -> Option<usize> {
     )
 }
 
+fn dimacs_instruction(body: &[u8]) -> Option<&'static str> {
+    let mut words = body
+        .split(u8::is_ascii_whitespace)
+        .filter(|word| !word.is_empty());
+    match words.next()? {
+        b"ind" => Some("independent support"),
+        b"p" if matches!(words.next(), Some(b"show" | b"optshow" | b"weight")) => {
+            Some("model counting")
+        }
+        b"t" if matches!(
+            words.next(),
+            Some(b"mc" | b"wmc" | b"pmc" | b"pwmc" | b"wpmc")
+        ) =>
+        {
+            Some("model counting")
+        }
+        b"MUST"
+            if words.next() == Some(b"MULTIPLY".as_slice())
+                && words.next() == Some(b"BY".as_slice()) =>
+        {
+            Some("model counting")
+        }
+        _ => None,
+    }
+}
+
 fn line_instruction(lang: Language, tail: &[u8]) -> Option<&'static str> {
     let body = tail.trim_ascii_start();
     if lang == Language::Dimacs {
-        return (first_word(body) == b"ind").then_some("independent support");
+        return dimacs_instruction(body);
     }
     if matches!(lang, Language::Systemverilog | Language::Vhdl) && vunit(body) {
         return Some("VUnit");

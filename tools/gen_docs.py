@@ -26,6 +26,7 @@ DEFAULT_BINARIES = (
 )
 
 PROTECTED_SAMPLES: dict[str, tuple[str, str | None, bytes]] = {
+    "model counting": ("dimacs", None, b"c p show 1 0\n"),
     "independent support": ("dimacs", None, b"c ind 1 0\n"),
     "VUnit": ("vhdl", None, b"-- vunit: run_all_in_same_sim\n"),
     "PSL": ("vhdl", None, b"-- psl assert always ready;\n"),

@@ -692,6 +692,8 @@ fn proof_protection_names_the_reason_in_context() {
         (Language::Vhdl, "-- psl assert always\n--   ready;", "PSL"),
         (Language::Vhdl, "-- vunit: run_all_in_same_sim", "VUnit"),
         (Language::Dimacs, "c ind 3 4 0", "independent support"),
+        (Language::Dimacs, "c p show 2 0", "model counting"),
+        (Language::Dimacs, "c t pmc", "model counting"),
     ] {
         let input = source.as_bytes();
         let report = scan(input, lang, options.clone());

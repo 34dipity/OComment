@@ -48,6 +48,14 @@ class Sample:
 
 
 SAMPLES: dict[str, Sample] = {
+    "model counting": Sample(
+        "dimacs",
+        None,
+        f"{SLOT}\nc control\n",
+        "c p show 1 0",
+        "c about p show",
+        KEPT_AS_LOAD_BEARING,
+    ),
     "independent support": Sample(
         "dimacs",
         None,

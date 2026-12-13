@@ -116,6 +116,7 @@ is the only way to give one up.
 
 | Marker | Language | Written as | Kind | Kept because |
 | --- | --- | --- | --- | --- |
+| `model counting` | `dimacs` | `c p show 1 0` | `load-bearing` | required by the language or its build |
 | `independent support` | `dimacs` | `c ind 1 0` | `load-bearing` | required by the language or its build |
 | `VUnit` | `vhdl` | `-- vunit: run_all_in_same_sim` | `load-bearing` | required by the language or its build |
 | `PSL` | `vhdl` | `-- psl assert always ready;` | `load-bearing` | required by the language or its build |
