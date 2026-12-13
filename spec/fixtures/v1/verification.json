@@ -2115,6 +2115,75 @@
         "diagnostics": [],
         "output_utf8": "<x>ab</x>\n"
       }
+    },
+    {
+      "id": "bazelrc-keep-separator-compact",
+      "language": "bazelrc",
+      "operation": "transform",
+      "note": "Eliding every byte after an escaped backslash would join two commands.",
+      "options": {
+        "layout": "compact"
+      },
+      "source_utf8": "common --tool_tag=A\\\\# discard\ncommon --color=no\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 21,
+            "end": 30,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "common --tool_tag=A\\\\ \ncommon --color=no\n"
+      }
+    },
+    {
+      "id": "bazelrc-keep-separator-lines",
+      "language": "bazelrc",
+      "operation": "transform",
+      "note": "Eliding every byte after an escaped backslash would join two commands.",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "common --tool_tag=A\\\\# discard\ncommon --color=no\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 21,
+            "end": 30,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "common --tool_tag=A\\\\ \ncommon --color=no\n"
+      }
+    },
+    {
+      "id": "bazelrc-keep-separator-columns",
+      "language": "bazelrc",
+      "operation": "transform",
+      "note": "Eliding every byte after an escaped backslash would join two commands.",
+      "options": {
+        "layout": "columns"
+      },
+      "source_utf8": "common --tool_tag=A\\\\# discard\ncommon --color=no\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 21,
+            "end": 30,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "common --tool_tag=A\\\\         \ncommon --color=no\n"
+      }
     }
   ]
 }

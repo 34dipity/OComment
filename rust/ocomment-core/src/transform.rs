@@ -386,10 +386,12 @@ fn layout_edits(
             continue;
         }
         if selected == Language::Bazelrc && layout != Layout::Columns {
-            edits.push(Edit {
-                span,
-                replacement: Vec::new(),
-            });
+            let replacement = if source[..span.start].ends_with(b"\\") {
+                vec![b' ']
+            } else {
+                Vec::new()
+            };
+            edits.push(Edit { span, replacement });
             continue;
         }
         if selected == Language::Makefile {

@@ -7871,7 +7871,8 @@ let layout_edits source language options comments =
         else
           let replacement =
             if selected = Xml || selected = Jinja || selected = Gotemplate then Bytes.empty
-            else if selected = Bazelrc && options.layout <> Columns then Bytes.empty
+            else if selected = Bazelrc && options.layout <> Columns then
+              if starts source (start - 1) "\\" then Bytes.of_string " " else Bytes.empty
             else if selected = Makefile then begin
               let lines = Buffer.create 16 in
               for i = start to finish - 1 do
