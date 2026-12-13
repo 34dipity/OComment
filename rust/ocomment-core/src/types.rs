@@ -1088,8 +1088,8 @@ pub struct Comment {
     kept_by_regex: Option<RegexKeep>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub(crate) literate_gaps: Option<Box<[ByteSpan]>>,
-    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
-    pub(crate) embedded_haskell: bool,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub(crate) embedded_layout: Option<Language>,
 }
 
 impl Comment {
@@ -1101,7 +1101,7 @@ impl Comment {
             shape: None,
             kept_by_regex: None,
             literate_gaps: None,
-            embedded_haskell: false,
+            embedded_layout: None,
         }
     }
 

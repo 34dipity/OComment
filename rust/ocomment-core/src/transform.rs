@@ -274,10 +274,12 @@ fn plan_edits(
             }
             Edits::All(layout)
                 if report.language == Language::Markdown
-                    && considered.iter().any(|c| c.embedded_haskell) =>
+                    && considered.iter().any(|c| c.embedded_layout.is_some()) =>
             {
-                let (code, other): (Vec<_>, Vec<_>) =
-                    considered.iter().cloned().partition(|c| c.embedded_haskell);
+                let (code, other): (Vec<_>, Vec<_>) = considered
+                    .iter()
+                    .cloned()
+                    .partition(|c| c.embedded_layout.is_some());
                 let mut edits = haskell_edits(source, &code, layout);
                 edits.extend(ordinary_edits(source, report.language, &other, layout));
                 edits

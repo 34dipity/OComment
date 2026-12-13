@@ -29,7 +29,9 @@ let comment_json (comment : comment) =
   `Assoc (["span", span_json comment.span; "kind", `String (string_of_comment_kind comment.kind);
     "disposition", disposition_json comment.disposition]
     @ (match comment.shape with None -> [] | Some rule -> ["shape", shape_json rule])
-    @ (if comment.embedded_haskell then ["embedded_haskell", `Bool true] else [])
+    @ (match comment.embedded_layout with
+       | None -> []
+       | Some lang -> ["embedded_layout", `String (string_of_language lang)])
     @ (match comment.literate_gaps with [] -> [] | gaps ->
         ["literate_gaps", `List (List.map span_json gaps)])
     @ inherited)

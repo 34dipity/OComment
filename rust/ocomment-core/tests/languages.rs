@@ -5766,6 +5766,20 @@ fn markdown_fenced_code_blocks_are_scanned_per_language() {
 }
 
 #[test]
+fn markdown_reports_the_layout_language_of_each_fenced_comment() {
+    let input = b"```haskell\nx = 1 -- drop\n```\n```rust\n// ordinary\n```\n";
+    let report = scan(input, Language::Markdown, ScanOptions::default());
+    assert_eq!(report.comments.len(), 2);
+    let json = serde_json::to_value(&report.comments).unwrap();
+    assert_eq!(json[0]["embedded_layout"], "haskell");
+    assert!(json[1].get("embedded_layout").is_none());
+    assert_eq!(
+        serde_json::from_value::<Vec<ocomment_core::Comment>>(json).unwrap(),
+        report.comments
+    );
+}
+
+#[test]
 fn markdown_unknown_fences_are_opaque() {
     let source = b"```nope\n// not\n```\n```\n/* not */\n```\n";
     let report = scan(source, Language::Markdown, ScanOptions::default());

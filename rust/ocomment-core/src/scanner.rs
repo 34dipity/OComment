@@ -433,7 +433,7 @@ pub(crate) fn apply_style_rules_with(
         }
     }
     for comment in comments.iter_mut() {
-        if !comment.embedded_haskell
+        if comment.embedded_layout.is_none()
             && restyles_individually(language, comment.kind)
             && !covered_by(&runs, comment.span)
         {
@@ -463,7 +463,7 @@ fn eligible_stretches(
     let mut stretches = Vec::new();
     let mut open: Option<usize> = None;
     for (index, comment) in run.iter().enumerate() {
-        let reachable = !comment.embedded_haskell
+        let reachable = comment.embedded_layout.is_none()
             && !comment.action().removes()
             && subject_to_style(comment.kind);
         let alone = crate::style::is_block(
@@ -5197,7 +5197,7 @@ impl<'a> Scanner<'a> {
             }
             if language == Language::Haskell {
                 for comment in &mut self.comments[first..] {
-                    comment.embedded_haskell = true;
+                    comment.embedded_layout = Some(language);
                 }
             }
         }
@@ -6045,8 +6045,8 @@ pub fn explain_comment_with(
     if is_yaml_structural_trail(comment.disposition()) {
         return DispositionExplanation::KeptStructural { language };
     }
-    if comment.embedded_haskell {
-        return explain_kept_or_removed(patterns, comment.kind, raw, Language::Haskell, options);
+    if let Some(embedded) = comment.embedded_layout {
+        return explain_kept_or_removed(patterns, comment.kind, raw, embedded, options);
     }
     explain_disposition_with(patterns, comment.kind, raw, language, options)
 }
