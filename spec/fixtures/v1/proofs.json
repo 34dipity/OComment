@@ -1774,6 +1774,29 @@
         ],
         "output_utf8": "val x = 1 (* (* inner *)"
       }
+    },
+    {
+      "id": "sml-line-directive",
+      "language": "sml",
+      "operation": "scan",
+      "note": "MLton reads the source location from a generated directive.",
+      "options": {
+        "policy": "all",
+        "layout": "lines"
+      },
+      "source_utf8": "(*#line 20.1 \"file.sml\"*)\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 25,
+            "kind": "load-bearing",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": []
+      }
     }
   ]
 }

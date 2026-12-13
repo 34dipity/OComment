@@ -26,6 +26,7 @@ DEFAULT_BINARIES = (
 )
 
 PROTECTED_SAMPLES: dict[str, tuple[str, str | None, bytes]] = {
+    "#line": ("sml", None, b"(*#line 20.1 \"file.sml\"*)\n"),
     "Isabelle document": ("isabelle", None, b"(*<*)\n"),
     "Rocq visibility": ("rocq", None, b"(* begin hide *)\n"),
     "proof test": ("lean", None, b"-- RUN: lean %s\n"),

@@ -48,6 +48,14 @@ class Sample:
 
 
 SAMPLES: dict[str, Sample] = {
+    "#line": Sample(
+        "sml",
+        None,
+        f"{SLOT}\n(* control *)\n",
+        "(*#line 20.1 \"file.sml\"*)",
+        "(* note about line *)",
+        KEPT_AS_LOAD_BEARING,
+    ),
     "Isabelle document": Sample(
         "isabelle",
         None,

@@ -116,6 +116,7 @@ is the only way to give one up.
 
 | Marker | Language | Written as | Kind | Kept because |
 | --- | --- | --- | --- | --- |
+| `#line` | `sml` | `(*#line 20.1 "file.sml"*)` | `load-bearing` | required by the language or its build |
 | `Isabelle document` | `isabelle` | `(*<*)` | `load-bearing` | required by the language or its build |
 | `Rocq visibility` | `rocq` | `(* begin hide *)` | `load-bearing` | required by the language or its build |
 | `proof test` | `lean` | `-- RUN: lean %s` | `load-bearing` | required by the language or its build |

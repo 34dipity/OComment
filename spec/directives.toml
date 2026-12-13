@@ -21,6 +21,7 @@ protected = [
 ]
 
 load_bearing = [
+  "#line",
   "Isabelle document",
   "Rocq visibility",
   "proof test",
@@ -60,7 +61,7 @@ zig = []
 php = []
 perl = []
 haskell = ["{-@", "{-#", "GHC line marker", "cabal:", "project:", "stack"]
-sml = []
+sml = ["#line"]
 isabelle = ["Isabelle document"]
 idris = ["proof test"]
 agda = ["{-#", "proof test"]
