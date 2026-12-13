@@ -181,9 +181,7 @@ fn public_docs_do_not_exempt_private_docs_on_the_same_line() {
     assert_eq!(optional_lines(source, true, false), [1]);
 }
 
-#[test]
-fn documentation_serves_the_api_the_compiler_or_clap() {
-    let rust = Path::new(env!("CARGO_MANIFEST_DIR")).parent().unwrap();
+fn unexpected_docs(rust: &Path) -> Vec<String> {
     let mut unexpected = Vec::new();
     for member in ["ocomment", "ocomment-core", "ocomment-plugin-sdk", "xtask"] {
         for directory in ["src", "tests", "examples"] {
@@ -223,6 +221,13 @@ fn documentation_serves_the_api_the_compiler_or_clap() {
             }
         }
     }
+    unexpected
+}
+
+#[test]
+fn documentation_serves_the_api_the_compiler_or_clap() {
+    let rust = Path::new(env!("CARGO_MANIFEST_DIR")).parent().unwrap();
+    let unexpected = unexpected_docs(rust);
     assert!(
         unexpected.is_empty(),
         "Optional documentation:\n{}",
