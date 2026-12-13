@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+import ast
 import pathlib
 import itertools
 import json
@@ -264,6 +265,47 @@ def self_test_shell_name_rule() -> int:
     return 0
 
 
+def refuse_run_comments(blocks: list[tuple[int, str]], where: str) -> list[str]:
+    return [
+        f"{where}:{number}: optional shell comment"
+        for start, body in blocks
+        for number, line in enumerate(body.splitlines(), start + 1)
+        if line.lstrip().startswith("#")
+        and not re.fullmatch(r"# shellcheck disable=SC\d+(?:,SC\d+)*", line.strip())
+    ]
+
+
+def self_test_run_comments() -> int:
+    sample = "run: |\n  # NOTE: optional\n  # shellcheck disable=SC2206\n  exec tool\n"
+    if refuse_run_comments(run_blocks(sample), "test.yml") != ["test.yml:2: optional shell comment"]:
+        print("the shell comment policy missed a note or rejected a directive", file=sys.stderr)
+        return 1
+    return 0
+
+
+def optional_docstrings(source: str) -> list[int]:
+    tree = ast.parse(source)
+    uses_help = any(
+        isinstance(node, ast.Name) and node.id == "__doc__" and isinstance(node.ctx, ast.Load)
+        for node in ast.walk(tree)
+    )
+    return [
+        node.body[0].lineno
+        for node in ast.walk(tree)
+        if isinstance(node, (ast.Module, ast.ClassDef, ast.FunctionDef, ast.AsyncFunctionDef))
+        and (node is not tree or not uses_help)
+        and ast.get_docstring(node) is not None
+    ]
+
+
+def self_test_docstrings() -> int:
+    sample = '"Help."\nprint(__doc__)\nvalue = "input"\nclass C:\n    "note"\n    def f(self):\n        "note"\n'
+    if sorted(optional_docstrings(sample)) != [5, 7] or optional_docstrings('"note"') != [1]:
+        print("the docstring policy must preserve help and reject optional prose", file=sys.stderr)
+        return 1
+    return 0
+
+
 def self_test_pipefail_rule() -> int:
     """Watch the pipefail rule refuse something; the workflows never make it."""
     bad = [(1, '          set -eu\n          cargo test | tee log\n')]
@@ -367,6 +409,8 @@ def main() -> int:
     self_tests = (
         self_test_shell_rule,
         self_test_lint_rule,
+        self_test_run_comments,
+        self_test_docstrings,
         self_test_pipefail_rule,
         self_test_shell_name_rule,
     )
