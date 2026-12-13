@@ -199,6 +199,32 @@
       }
     },
     {
+      "id": "haskell-unicode-prime-and-character",
+      "language": "haskell",
+      "operation": "transform",
+      "source_utf8": "α'='\"' -- remove\nx ⊕ y = y\nletter = True ⊕'\"' -- remove\n",
+      "note": "A prime belongs to the preceding identifier even when an equals sign touches the next character literal.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 8,
+            "end": 17,
+            "kind": "line",
+            "action": "remove"
+          },
+          {
+            "start": 51,
+            "end": 60,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "α'='\"' \nx ⊕ y = y\nletter = True ⊕'\"' \n"
+      }
+    },
+    {
       "id": "haskell-primes-characters-and-gaps",
       "language": "haskell",
       "operation": "transform",

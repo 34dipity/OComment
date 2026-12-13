@@ -109,14 +109,7 @@ impl Scanner<'_> {
                 };
                 pos = end;
             } else if bytes[pos] == b'\'' {
-                let prime = pos > 0
-                    && (bytes[pos - 1].is_ascii_alphanumeric()
-                        || matches!(bytes[pos - 1], b'_' | b'\''));
-                pos = if prime {
-                    pos + 1
-                } else {
-                    character_end(bytes, pos).unwrap_or(pos + 1)
-                };
+                pos = character_end(bytes, pos).unwrap_or(pos + 1);
             } else if bytes[pos] == b'['
                 && let Some(body) = quasiquote_body(bytes, pos)
             {
@@ -130,10 +123,19 @@ impl Scanner<'_> {
                 };
                 pos = body + length + 2;
             } else {
-                pos += 1;
+                pos = identifier_end(bytes, pos).unwrap_or(pos + 1);
             }
         }
     }
+}
+
+fn identifier_end(bytes: &[u8], start: usize) -> Option<usize> {
+    static IDENTIFIER: LazyLock<regex::bytes::Regex> = LazyLock::new(|| {
+        regex::bytes::Regex::new(r"\A[\p{L}\p{M}\p{N}_']+").expect("valid identifier characters")
+    });
+    IDENTIFIER
+        .find(&bytes[start..])
+        .map(|word| start + word.end())
 }
 
 fn symbol_end(bytes: &[u8], mut pos: usize) -> usize {

@@ -5263,6 +5263,16 @@ let scan_haskell source language options accumulator =
       if i < size && predicate (at i) then skip predicate (i + 1) else i in
     let alnum = function '0'..'9' | 'a'..'z' | 'A'..'Z' -> true | _ -> false in
     let identifier c = alnum c || c = '_' || c = '\'' in
+    let rec word_end i =
+      if i >= size then i
+      else if identifier (at i) then word_end (i + 1)
+      else if Char.code (at i) < 128 then i
+      else
+        let decoded = Bytes.get_utf_8_uchar code i in
+        match Uucp.Gc.general_category (Uchar.utf_decode_uchar decoded) with
+        | `Ll | `Lu | `Lt | `Lm | `Lo | `Mn | `Mc | `Me | `Nd | `Nl | `No ->
+          word_end (i + Uchar.utf_decode_length decoded)
+        | _ -> i in
     let quoted start =
       let delimiter = if has start "\"\"\"" then "\"\"\"" else "\"" in
       let width = String.length delimiter in
@@ -5279,7 +5289,7 @@ let scan_haskell source language options accumulator =
       in read (start + width) in
     let character start =
       let i = start + 1 in
-      if i >= size || (start > 0 && identifier (at (start - 1))) then i
+      if i >= size then i
       else
         let closing =
           if at i <> '\\' then i + Uchar.utf_decode_length (Bytes.get_utf_8_uchar code i)
@@ -5351,7 +5361,8 @@ let scan_haskell source language options accumulator =
           if token = DocLine && finish < size then
             scan header true (skip horizontal (consume_newline code finish))
           else scan header false finish
-        end else scan false false (max (pos + 1) after)
+        end else if after > pos then scan false false after
+        else scan false false (max (pos + 1) (word_end pos))
     in
     let first = byte_order_mark_width source in
     if has first "#!" then begin
