@@ -13,6 +13,12 @@ impl Scanner<'_> {
                 brackets = 0;
                 if starts(source, i, b"<!--") {
                     i = block(source, i, b"<!--", b"-->", false)?;
+                    if source[start + 4..i - 2]
+                        .windows(2)
+                        .any(|pair| pair == b"--")
+                    {
+                        return Err(Unclosed::Region(start));
+                    }
                     let separates = (before >= 2 && starts(source, i, b">"))
                         || (before >= 1 && starts(source, i, b"]>"));
                     let kind = if separates || xml_conditional(&source[start..i]) {

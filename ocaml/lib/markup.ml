@@ -19,6 +19,7 @@ let xml source emit =
     | Some i when has i "<?" -> read (through source i (i + 2) "?>") 0
     | Some i when has i "<!--" ->
       let finish = through ~error:Comment source i (i + 4) "-->" in
+      (match seek source "--" (i+4) with Some pos when pos <> finish - 3 -> fail Uncertain i | _ -> ());
       let value = slice source (i + 4) (finish - 3) |> String.trim in
       let conditional = List.exists (fun prefix -> String.starts_with ~prefix value)
           ["#"; "[if"; "<![endif"] in

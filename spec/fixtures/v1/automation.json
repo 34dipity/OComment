@@ -4910,6 +4910,50 @@
         "diagnostics": [],
         "output_utf8": "<x>]]<!-- keep -->></x>\n"
       }
+    },
+    {
+      "id": "xml-illegal-hyphen-0",
+      "language": "xml",
+      "operation": "transform",
+      "options": {
+        "layout": "compact"
+      },
+      "source_utf8": "<x><!-- a -- b --></x>\n",
+      "note": "Double hyphens are not allowed inside XML comments.",
+      "expect": {
+        "valid": false,
+        "comments": [],
+        "diagnostics": [
+          {
+            "code": "lexical-ambiguity",
+            "start": 3,
+            "end": 23
+          }
+        ],
+        "output_utf8": "<x><!-- a -- b --></x>\n"
+      }
+    },
+    {
+      "id": "xml-illegal-hyphen-1",
+      "language": "xml",
+      "operation": "transform",
+      "options": {
+        "layout": "compact"
+      },
+      "source_utf8": "<x><!-- a ---></x>\n",
+      "note": "Double hyphens are not allowed inside XML comments.",
+      "expect": {
+        "valid": false,
+        "comments": [],
+        "diagnostics": [
+          {
+            "code": "lexical-ambiguity",
+            "start": 3,
+            "end": 19
+          }
+        ],
+        "output_utf8": "<x><!-- a ---></x>\n"
+      }
     }
   ]
 }
