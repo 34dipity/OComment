@@ -144,6 +144,8 @@ pub enum Language {
     Smtlib,
     /// PVS theories and embedded proof scripts.
     Pvs,
+    /// ACL2 books and Common Lisp sources.
+    Acl2,
     /// No built-in scanner, and the default.
     ///
     /// Scanning it yields no comments and one `unknown-language` error diagnostic.
@@ -242,12 +244,13 @@ impl Language {
             | Self::Alloy
             | Self::Smtlib
             | Self::Pvs
+            | Self::Acl2
             | Self::Unknown => &[Dialect::Standard],
         }
     }
 
     /// Every CLI-visible language; `Unknown` is deliberately excluded.
-    pub const ALL: [Self; 47] = [
+    pub const ALL: [Self; 48] = [
         Self::Rust,
         Self::Ocaml,
         Self::C,
@@ -295,6 +298,7 @@ impl Language {
         Self::Alloy,
         Self::Smtlib,
         Self::Pvs,
+        Self::Acl2,
     ];
 
     /// The canonical name, identical to the serde representation.
@@ -347,6 +351,7 @@ impl Language {
             Self::Alloy => "alloy",
             Self::Smtlib => "smtlib",
             Self::Pvs => "pvs",
+            Self::Acl2 => "acl2",
             Self::Unknown => "unknown",
         }
     }
@@ -389,6 +394,7 @@ impl Language {
             Self::Viper => &["silver"],
             Self::Tla => &["tlaplus", "tla+", "pluscal"],
             Self::Smtlib => &["smt2", "smtlib2", "smt", "sygus", "z3"],
+            Self::Acl2 => &["lisp", "commonlisp"],
             Self::Cpp => &["c++", "cxx"],
             Self::Go => &["golang"],
             Self::JavaScript => &["js", "jsx", "ecmascript"],

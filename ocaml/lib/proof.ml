@@ -3,7 +3,7 @@ open Lexeme
 
 let line_kind lang raw =
   let begins prefix = String.starts_with ~prefix raw in
-  let width = if lang = Smtlib || lang = Pvs then 1 else 2 in
+  let width = if List.mem lang [Smtlib; Pvs; Acl2] then 1 else 2 in
   let text = String.sub raw width (String.length raw - width) in
   if (lang = Idris && begins "|||") || (List.mem lang [Fstar; Dafny; Quint] && begins "///") then DocLine
   else if lang = Pvs && begins "%|-" then LoadBearing
@@ -117,7 +117,7 @@ let scan source lang emit =
   end else first in
   let begins_line i = match lang, at i with
     | (Lean | Agda | Idris | Alloy), '-' -> has i "--"
-    | Pvs, '%' | Smtlib, ';' -> true
+    | Pvs, '%' | (Smtlib | Acl2), ';' -> true
     | Idris, '|' -> has i "|||"
     | (Fstar | Dafny | Boogie | Viper | Quint | Alloy), '/' -> has i "//"
     | Tla, '\\' -> has i "\\*"
@@ -128,6 +128,7 @@ let scan source lang emit =
     | Rocq | Isabelle | Sml | Fstar | Whyml | Tla -> Some ("(*", "*)", true)
     | Dafny | Boogie -> Some ("/*", "*/", true)
     | Viper | Quint | Alloy -> Some ("/*", "*/", false)
+    | Acl2 -> Some ("#|", "|#", true)
     | _ -> None in
   let token i =
     match lang, at i with
@@ -150,6 +151,9 @@ let scan source lang emit =
     | (Agda | Sml | Fstar | Whyml | Dafny | Boogie | Tla | Alloy | Pvs), '"' ->
       escaped_quote source i
     | (Lean | Agda | Idris | Fstar | Dafny), '\'' -> Option.value (character source i) ~default:(i + 1)
+    | Acl2, '#' when has i "#\\" -> min size (i + 3)
+    | Acl2, '\\' -> min size (i + 2)
+    | Acl2, ('|' | '"') -> escaped_quote source i
     | Smtlib, '|' -> through source i (i + 1) "|"
     | (Rocq | Smtlib), '"' -> repeated_quote source i
     | _ when begins_line i ->

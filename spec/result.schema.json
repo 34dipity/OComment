@@ -473,6 +473,7 @@
         "alloy",
         "smtlib",
         "pvs",
+        "acl2",
         "unknown"
       ]
     },

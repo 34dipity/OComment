@@ -394,3 +394,9 @@ name = "pvs"
 editor_ids = ["pvs"]
 extensions = ["pvs"]
 dialects = ["standard"]
+
+[[languages]]
+name = "acl2"
+editor_ids = ["acl2", "commonlisp", "lisp"]
+extensions = ["acl2", "lisp", "lsp"]
+dialects = ["standard"]

@@ -162,6 +162,7 @@ Policy:
           - alloy:      Alloy models
           - smtlib:     SMT-LIB scripts and SyGuS problems
           - pvs:        PVS theories and embedded proof scripts
+          - acl2:       ACL2 books and Common Lisp sources
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -450,6 +451,7 @@ Policy:
           - alloy:      Alloy models
           - smtlib:     SMT-LIB scripts and SyGuS problems
           - pvs:        PVS theories and embedded proof scripts
+          - acl2:       ACL2 books and Common Lisp sources
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -725,6 +727,7 @@ Policy:
           - alloy:      Alloy models
           - smtlib:     SMT-LIB scripts and SyGuS problems
           - pvs:        PVS theories and embedded proof scripts
+          - acl2:       ACL2 books and Common Lisp sources
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -987,6 +990,7 @@ Policy:
           - alloy:      Alloy models
           - smtlib:     SMT-LIB scripts and SyGuS problems
           - pvs:        PVS theories and embedded proof scripts
+          - acl2:       ACL2 books and Common Lisp sources
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -1249,6 +1253,7 @@ Policy:
           - alloy:      Alloy models
           - smtlib:     SMT-LIB scripts and SyGuS problems
           - pvs:        PVS theories and embedded proof scripts
+          - acl2:       ACL2 books and Common Lisp sources
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -1498,6 +1503,7 @@ Policy:
           - alloy:      Alloy models
           - smtlib:     SMT-LIB scripts and SyGuS problems
           - pvs:        PVS theories and embedded proof scripts
+          - acl2:       ACL2 books and Common Lisp sources
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -1747,6 +1753,7 @@ Policy:
           - alloy:      Alloy models
           - smtlib:     SMT-LIB scripts and SyGuS problems
           - pvs:        PVS theories and embedded proof scripts
+          - acl2:       ACL2 books and Common Lisp sources
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -2019,6 +2026,7 @@ Policy:
           - alloy:      Alloy models
           - smtlib:     SMT-LIB scripts and SyGuS problems
           - pvs:        PVS theories and embedded proof scripts
+          - acl2:       ACL2 books and Common Lisp sources
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -2275,6 +2283,7 @@ Policy:
           - alloy:      Alloy models
           - smtlib:     SMT-LIB scripts and SyGuS problems
           - pvs:        PVS theories and embedded proof scripts
+          - acl2:       ACL2 books and Common Lisp sources
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -2524,6 +2533,7 @@ Policy:
           - alloy:      Alloy models
           - smtlib:     SMT-LIB scripts and SyGuS problems
           - pvs:        PVS theories and embedded proof scripts
+          - acl2:       ACL2 books and Common Lisp sources
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -2773,6 +2783,7 @@ Policy:
           - alloy:      Alloy models
           - smtlib:     SMT-LIB scripts and SyGuS problems
           - pvs:        PVS theories and embedded proof scripts
+          - acl2:       ACL2 books and Common Lisp sources
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -3031,6 +3042,7 @@ Policy:
           - alloy:      Alloy models
           - smtlib:     SMT-LIB scripts and SyGuS problems
           - pvs:        PVS theories and embedded proof scripts
+          - acl2:       ACL2 books and Common Lisp sources
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -3293,6 +3305,7 @@ Policy:
           - alloy:      Alloy models
           - smtlib:     SMT-LIB scripts and SyGuS problems
           - pvs:        PVS theories and embedded proof scripts
+          - acl2:       ACL2 books and Common Lisp sources
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -3546,6 +3559,7 @@ Policy:
           - alloy:      Alloy models
           - smtlib:     SMT-LIB scripts and SyGuS problems
           - pvs:        PVS theories and embedded proof scripts
+          - acl2:       ACL2 books and Common Lisp sources
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -3795,6 +3809,7 @@ Policy:
           - alloy:      Alloy models
           - smtlib:     SMT-LIB scripts and SyGuS problems
           - pvs:        PVS theories and embedded proof scripts
+          - acl2:       ACL2 books and Common Lisp sources
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -4048,6 +4063,7 @@ Policy:
           - alloy:      Alloy models
           - smtlib:     SMT-LIB scripts and SyGuS problems
           - pvs:        PVS theories and embedded proof scripts
+          - acl2:       ACL2 books and Common Lisp sources
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -4301,6 +4317,7 @@ Policy:
           - alloy:      Alloy models
           - smtlib:     SMT-LIB scripts and SyGuS problems
           - pvs:        PVS theories and embedded proof scripts
+          - acl2:       ACL2 books and Common Lisp sources
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -4554,6 +4571,7 @@ Policy:
           - alloy:      Alloy models
           - smtlib:     SMT-LIB scripts and SyGuS problems
           - pvs:        PVS theories and embedded proof scripts
+          - acl2:       ACL2 books and Common Lisp sources
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -4809,6 +4827,7 @@ Policy:
           - alloy:      Alloy models
           - smtlib:     SMT-LIB scripts and SyGuS problems
           - pvs:        PVS theories and embedded proof scripts
+          - acl2:       ACL2 books and Common Lisp sources
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -5071,6 +5090,7 @@ Policy:
           - alloy:      Alloy models
           - smtlib:     SMT-LIB scripts and SyGuS problems
           - pvs:        PVS theories and embedded proof scripts
+          - acl2:       ACL2 books and Common Lisp sources
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -5333,6 +5353,7 @@ Policy:
           - alloy:      Alloy models
           - smtlib:     SMT-LIB scripts and SyGuS problems
           - pvs:        PVS theories and embedded proof scripts
+          - acl2:       ACL2 books and Common Lisp sources
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -5598,6 +5619,7 @@ Policy:
           - alloy:      Alloy models
           - smtlib:     SMT-LIB scripts and SyGuS problems
           - pvs:        PVS theories and embedded proof scripts
+          - acl2:       ACL2 books and Common Lisp sources
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -5854,6 +5876,7 @@ Policy:
           - alloy:      Alloy models
           - smtlib:     SMT-LIB scripts and SyGuS problems
           - pvs:        PVS theories and embedded proof scripts
+          - acl2:       ACL2 books and Common Lisp sources
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -6103,6 +6126,7 @@ Policy:
           - alloy:      Alloy models
           - smtlib:     SMT-LIB scripts and SyGuS problems
           - pvs:        PVS theories and embedded proof scripts
+          - acl2:       ACL2 books and Common Lisp sources
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -6352,6 +6376,7 @@ Policy:
           - alloy:      Alloy models
           - smtlib:     SMT-LIB scripts and SyGuS problems
           - pvs:        PVS theories and embedded proof scripts
+          - acl2:       ACL2 books and Common Lisp sources
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -6601,6 +6626,7 @@ Policy:
           - alloy:      Alloy models
           - smtlib:     SMT-LIB scripts and SyGuS problems
           - pvs:        PVS theories and embedded proof scripts
+          - acl2:       ACL2 books and Common Lisp sources
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan

@@ -414,6 +414,7 @@ pub fn detect_language(path: Option<&Path>, source: &[u8]) -> Option<Detection> 
             "als" => Some((Language::Alloy, Dialect::Standard)),
             "smt2" | "smt" | "smtlib" | "sy" => Some((Language::Smtlib, Dialect::Standard)),
             "pvs" => Some((Language::Pvs, Dialect::Standard)),
+            "acl2" | "lisp" | "lsp" => Some((Language::Acl2, Dialect::Standard)),
             "scss" => Some((Language::Css, Dialect::Scss)),
             "sass" => Some((Language::Css, Dialect::Sass)),
             _ => None,

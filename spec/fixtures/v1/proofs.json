@@ -3232,6 +3232,102 @@
         ],
         "diagnostics": []
       }
+    },
+    {
+      "id": "acl2-literal-and-comment",
+      "language": "acl2",
+      "operation": "transform",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "(list #\\; '|sym;bol| \"; data\") #| x #| y |# |# ; trim\n",
+      "note": "Lisp character literals, escaped symbols, and nested comments have separate boundaries.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 31,
+            "end": 46,
+            "kind": "block",
+            "action": "remove"
+          },
+          {
+            "start": 47,
+            "end": 53,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "(list #\\; '|sym;bol| \"; data\")  \n"
+      }
+    },
+    {
+      "id": "acl2-test-driver",
+      "language": "acl2",
+      "operation": "scan",
+      "note": "The test driver consumes a command in the comment.",
+      "options": {
+        "policy": "all",
+        "layout": "lines"
+      },
+      "source_utf8": "; RUN: check %s\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 15,
+            "kind": "load-bearing",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "acl2-escaped-symbol",
+      "language": "acl2",
+      "operation": "scan",
+      "note": "A single escape quotes the next character in a symbol.",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "(list 'a\\;b #\\\" '|s\\|;x|) ; discard\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 26,
+            "end": 35,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "acl2-incomplete-block",
+      "language": "acl2",
+      "operation": "transform",
+      "options": {
+        "layout": "compact"
+      },
+      "source_utf8": "#| x #| inner |#\n",
+      "note": "An unclosed region prevents speculative edits.",
+      "expect": {
+        "valid": false,
+        "comments": [],
+        "diagnostics": [
+          {
+            "code": "unterminated-comment",
+            "start": 0,
+            "end": 17
+          }
+        ],
+        "output_utf8": "#| x #| inner |#\n"
+      }
     }
   ]
 }
