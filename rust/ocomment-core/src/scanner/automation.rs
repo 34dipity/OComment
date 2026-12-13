@@ -192,8 +192,7 @@ fn string_end(lang: Language, bytes: &[u8], i: usize) -> Option<End> {
         }
         (Jsonnet, b'|') if starts(bytes, i, b"|||") => Some(jsonnet_block(bytes, i)),
         (Cue, b'#' | b'\'' | b'"') => Some(cue_string(bytes, i, 0)),
-        (Bicep, b'\'') if starts(bytes, i, b"'''") => Some(raw(bytes, i, i + 3, b"'''")),
-        (Bicep, b'\'') => Some(template(lang, bytes, i, 1, 0)),
+        (Bicep, b'\'' | b'$') => Some(bicep_string(bytes, i, 0)),
         (Cmake, b'\\') => Some(Ok(i + 2)),
         (Cmake, b'[') => bracket(bytes, i),
         (Cmake | Gn | Gitconfig | Nushell | Rego, b'"') => Some(escaped_quote(bytes, i)),
@@ -473,12 +472,8 @@ fn expression(lang: Language, bytes: &[u8], at: usize, depth: usize) -> End {
                 i = nix_name(bytes, i);
                 continue;
             }
-            (Language::Bicep, b'\'') if starts(bytes, i, b"'''") => {
-                i = raw(bytes, i, i + 3, b"'''")?;
-                continue;
-            }
-            (Language::Bicep, b'\'') => {
-                i = template(lang, bytes, i, 1, depth + 1)?;
+            (Language::Bicep, b'\'' | b'$') => {
+                i = bicep_string(bytes, i, depth + 1)?;
                 continue;
             }
             (Language::Nix | Language::Dhall, b'\'') if starts(bytes, i, b"''") => {
@@ -692,4 +687,44 @@ fn bicep_codes(bytes: &[u8], mut end: usize) -> usize {
         }
         end = i;
     }
+}
+
+fn bicep_string(bytes: &[u8], start: usize, depth: usize) -> End {
+    let mut i = start;
+    while bytes.get(i) == Some(&b'$') {
+        i += 1;
+    }
+    let count = i - start;
+    if !starts(bytes, i, b"'''") {
+        return if count > 0 {
+            Ok(i)
+        } else {
+            template(Language::Bicep, bytes, i, 1, depth)
+        };
+    }
+    if depth > 48 {
+        return Err(Unclosed::Region(start));
+    }
+    i += 3;
+    while let Some(&b) = bytes.get(i) {
+        let begin = i;
+        if b == b'\'' {
+            while bytes.get(i) == Some(&b'\'') {
+                i += 1;
+            }
+            if i - begin >= 3 {
+                return Ok(i);
+            }
+        } else if b == b'$' {
+            while bytes.get(i) == Some(&b'$') {
+                i += 1;
+            }
+            if count > 0 && i - begin >= count && bytes.get(i) == Some(&b'{') {
+                i = expression(Language::Bicep, bytes, i, depth)?;
+            }
+        } else {
+            i += 1;
+        }
+    }
+    Err(Unclosed::Literal(start))
 }

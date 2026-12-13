@@ -3673,6 +3673,94 @@
         "diagnostics": [],
         "output_utf8": "#disable-next-lines\n"
       }
+    },
+    {
+      "id": "bicep-multi-template",
+      "language": "bicep",
+      "operation": "scan",
+      "note": "The dollar prefix controls substitutions inside multiline text.",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "$'''Before ${'''\n// data\n'''} after''' // trim\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 39,
+            "end": 46,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "bicep-end-quotes",
+      "language": "bicep",
+      "operation": "scan",
+      "note": "The dollar prefix controls substitutions inside multiline text.",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "'''last'''' // trim\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 12,
+            "end": 19,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "bicep-double-prefix",
+      "language": "bicep",
+      "operation": "scan",
+      "note": "The dollar prefix controls substitutions inside multiline text.",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "$$'''${literal} $${'// data'}''' // trim\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 33,
+            "end": 40,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "bicep-incomplete-substitution",
+      "language": "bicep",
+      "operation": "transform",
+      "options": {
+        "layout": "compact"
+      },
+      "source_utf8": "$'''a ${1 + 2\n",
+      "note": "An unclosed region prevents speculative edits.",
+      "expect": {
+        "valid": false,
+        "comments": [],
+        "diagnostics": [
+          {
+            "code": "lexical-ambiguity",
+            "start": 7,
+            "end": 14
+          }
+        ],
+        "output_utf8": "$'''a ${1 + 2\n"
+      }
     }
   ]
 }

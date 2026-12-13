@@ -119,8 +119,7 @@ let template source lang first width =
       | '`', Rego -> loop level (through source i (i + 1) "`")
       | '<', Hcl when has i "<<" -> loop level (heredoc (depth + 1) i)
       | ('a'..'z' | 'A'..'Z' | '_'), Nix -> loop level (nix_name source i)
-      | '\'', Bicep when has i "'''" -> loop level (through source i (i+3) "'''")
-      | '\'', Bicep -> loop level (quoted (depth + 1) i 1)
+      | ('\'' | '$'), Bicep -> loop level (bicep (depth + 1) i)
       | '\'', (Nix | Dhall) when has i "''" -> loop level (quoted (depth + 1) i 2)
       | '"', (Hcl | Nix | Dhall) -> loop level (quoted (depth + 1) i 1)
       | '/', (Hcl | Nix | Bicep) when has i "/*" -> loop level (block ~nested:false source i "/*" "*/")
@@ -128,6 +127,25 @@ let template source lang first width =
       | '#', (Hcl | Nix | Rego) -> loop level (line_end source i)
       | _ -> loop level (i + 1)
     in loop 1 (begin_at + 1)
+  and bicep depth start =
+    let mark = advance source ((=) '$') start in
+    if not (has mark "'''") then
+      if mark = start then quoted depth start 1 else mark
+    else begin
+      if depth > 48 then fail Uncertain start;
+      let rec read i =
+        if i >= size then fail Literal start;
+        match at i with
+        | '\'' ->
+          let last = advance source ((=) '\'') i in
+          if last - i >= 3 then last else read last
+        | '$' ->
+          let last = advance source ((=) '$') i in
+          if mark > start && last - i >= mark - start && has last "{"
+          then read (term depth last) else read last
+        | _ -> read (i+1)
+      in read (mark + 3)
+    end
   and heredoc depth start =
     if depth > 48 then fail Uncertain start;
     let offset = start + (if has start "<<-" then 3 else 2) in
@@ -142,7 +160,7 @@ let template source lang first width =
       else if has i "${" || has i "%{" then next (term depth (i + 1))
       else next (i + 1)
     in next (consume_newline source eol)
-  in if lang = Hcl && has first "<<" then heredoc 0 first else quoted 0 first width
+  in if lang = Bicep then bicep 0 first else if lang = Hcl && has first "<<" then heredoc 0 first else quoted 0 first width
 
 let jsonnet_block source first =
   let end_line = line_end source first in
@@ -238,8 +256,7 @@ let literal source lang i =
   | Jsonnet, '@' when starts source i "@'" || starts source i "@\"" -> repeated_quote source (i+1)
   | Jsonnet, '|' when starts source i "|||" -> jsonnet_block source i
   | Cue, ('#'|'\''|'"') -> cue source i
-  | Bicep, '\'' when starts source i "'''" -> through source i (i+3) "'''"
-  | Bicep, '\'' -> template source lang i 1
+  | Bicep, ('\'' | '$') -> template source lang i 1
   | Cmake, '\\' -> i + 2
   | Cmake, '[' -> Option.value (bracket source i) ~default:(i + 1)
   | (Cmake | Gn | Gitconfig | Rego), '"' -> escaped_quote source i
