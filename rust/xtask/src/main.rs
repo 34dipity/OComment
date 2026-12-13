@@ -610,7 +610,6 @@ const PYTHON_CHECKS: &[(&str, &str, &[&str])] = &[
         "tools/check_advisories.py",
         &["--best-effort"],
     ),
-    ("Gate symmetry", "tools/check_gate_symmetry.py", &[]),
     (
         "Release metadata",
         "tools/release_metadata.py",

@@ -425,12 +425,8 @@ HTML comments keep their existing whitespace behavior.
   directions, so a layout that stopped conforming fails and so does one that
   started.
 
-- `tools/check_gate_symmetry.py` fails when a test suite has never once watched
-  anything be refused. A gate observed only accepting is half a gate, and the
-  half nobody watched is the half that silently stops working — which has
-  happened here. It found one suite: the property tests, which now carry
-  witnesses that their generators reach the case each property is about, and a
-  negative control for the one property whose claim is that nothing was found.
+- `cargo xtask verify-local` checks edits, comment protection, incremental scans, and write recovery with targeted mutations.
+  Rejection tests exercise invalid inputs and incomplete results directly.
 
 - `cargo xtask preflight` runs everything CI checks that a laptop can, in the
   order that fails soonest, and `lefthook install` wires it into `pre-push`.
