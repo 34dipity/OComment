@@ -310,9 +310,9 @@ dialects = ["standard"]
 [[languages]]
 name = "agda"
 editor_ids = ["agda", "literate agda"]
-extensions = ["agda", "lagda", "lagda.tex", "lagda.md", "lagda.typ"]
-dialects = ["standard", "literate-agda", "agda-markdown", "agda-typst"]
-extension_dialects = { "lagda" = "literate-agda", "lagda.tex" = "literate-agda", "lagda.md" = "agda-markdown", "lagda.typ" = "agda-typst" }
+extensions = ["agda", "lagda", "lagda.tex", "lagda.md", "lagda.typ", "lagda.org"]
+dialects = ["standard", "literate-agda", "agda-markdown", "agda-typst", "agda-org"]
+extension_dialects = { "lagda" = "literate-agda", "lagda.tex" = "literate-agda", "lagda.md" = "agda-markdown", "lagda.typ" = "agda-typst", "lagda.org" = "agda-org" }
 
 [[languages]]
 name = "idris"

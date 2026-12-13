@@ -4,7 +4,7 @@ open Lexeme
 let applies language dialect =
   match language, dialect with
   | Haskell, LiterateHaskell
-  | Agda, (LiterateAgda | AgdaMarkdown | AgdaTypst)
+  | Agda, (LiterateAgda | AgdaMarkdown | AgdaTypst | AgdaOrg)
   | Idris, (LiterateIdris | IdrisMarkdown | IdrisTypst) -> true
   | _ -> false
 
@@ -44,7 +44,16 @@ let project source dialect =
         fence := None; hide pos finish
       | Some (_, keep, _) -> if not keep then hide pos finish
       | None ->
-        if dialect = IdrisTypst && text = "/* idris" then fence := Some (pos, true, (=) "*/")
+        if dialect = AgdaOrg then begin
+          let header = String.lowercase_ascii text in
+          let command = first_word header in
+          if command = "#+begin_src" then begin
+            let at = String.length command in
+            let filetype = first_word (String.sub header at (n - at)) in
+            let ends s = String.lowercase_ascii s = "#+end_src" in
+            fence := Some (pos, filetype = "agda2", ends)
+          end
+        end else if dialect = IdrisTypst && text = "/* idris" then fence := Some (pos, true, (=) "*/")
         else if dialect = IdrisMarkdown && text = "<!-- idris" then fence := Some (pos, true, (=) "-->")
         else if ticks then begin
           let label = first_word (String.sub text width (n - width)) in
@@ -64,7 +73,7 @@ let project source dialect =
           if dialect = LiterateHaskell then ghc_line_end source pos
           else line_end source pos in
         let next = consume_newline source finish in
-        if List.mem dialect [AgdaMarkdown; IdrisMarkdown; AgdaTypst; IdrisTypst] then (markup pos finish; lines next None)
+        if List.mem dialect [AgdaMarkdown; IdrisMarkdown; AgdaTypst; IdrisTypst; AgdaOrg] then (markup pos finish; lines next None)
         else if dialect = LiterateAgda then begin
           let first = advance source (function ' ' | '\t' -> true | _ -> false) pos in
           match latex with

@@ -1293,6 +1293,54 @@
         "diagnostics": [],
         "output_utf8": "```idris\nx = 1 \n```\nText -- keep\n"
       }
+    },
+    {
+      "id": "agda-org-source",
+      "language": "agda",
+      "operation": "transform",
+      "note": "Only the Org source block contains Agda.",
+      "options": {
+        "layout": "lines",
+        "dialect": "agda-org"
+      },
+      "source_utf8": "#+begin_src agda2\nmodule Nested where\nopen import Agda.Builtin.Nat\nx : Nat\nx = 2 -- discard\n#+end_src\nProse -- keep.\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 81,
+            "end": 91,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "#+begin_src agda2\nmodule Nested where\nopen import Agda.Builtin.Nat\nx : Nat\nx = 2 \n#+end_src\nProse -- keep.\n"
+      }
+    },
+    {
+      "id": "agda-org-arguments",
+      "language": "agda",
+      "operation": "transform",
+      "note": "The language name precedes any Org header arguments.",
+      "options": {
+        "layout": "lines",
+        "dialect": "agda-org"
+      },
+      "source_utf8": "#+BEGIN_SRC agda2-foo\n-- keep\n#+END_SRC\n#+BEGIN_SRC agda2 :tangle yes\nx = 1 -- discard\n#+END_SRC\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 76,
+            "end": 86,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "#+BEGIN_SRC agda2-foo\n-- keep\n#+END_SRC\n#+BEGIN_SRC agda2 :tangle yes\nx = 1 \n#+END_SRC\n"
+      }
     }
   ]
 }

@@ -183,6 +183,7 @@ Policy:
           - idris-markdown:   Idris code in Markdown or Djot
           - agda-typst:       Agda code in Typst fences
           - idris-typst:      Idris code in Typst blocks
+          - agda-org:         Agda code in Org source blocks
 
       --keep-kind <KIND>
           Comma-separated comment kinds to protect on top of the policy
@@ -454,6 +455,7 @@ Policy:
           - idris-markdown:   Idris code in Markdown or Djot
           - agda-typst:       Agda code in Typst fences
           - idris-typst:      Idris code in Typst blocks
+          - agda-org:         Agda code in Org source blocks
 
       --keep-kind <KIND>
           Comma-separated comment kinds to protect on top of the policy
@@ -712,6 +714,7 @@ Policy:
           - idris-markdown:   Idris code in Markdown or Djot
           - agda-typst:       Agda code in Typst fences
           - idris-typst:      Idris code in Typst blocks
+          - agda-org:         Agda code in Org source blocks
 
       --keep-kind <KIND>
           Comma-separated comment kinds to protect on top of the policy
@@ -957,6 +960,7 @@ Policy:
           - idris-markdown:   Idris code in Markdown or Djot
           - agda-typst:       Agda code in Typst fences
           - idris-typst:      Idris code in Typst blocks
+          - agda-org:         Agda code in Org source blocks
 
       --keep-kind <KIND>
           Comma-separated comment kinds to protect on top of the policy
@@ -1202,6 +1206,7 @@ Policy:
           - idris-markdown:   Idris code in Markdown or Djot
           - agda-typst:       Agda code in Typst fences
           - idris-typst:      Idris code in Typst blocks
+          - agda-org:         Agda code in Org source blocks
 
       --keep-kind <KIND>
           Comma-separated comment kinds to protect on top of the policy
@@ -1434,6 +1439,7 @@ Policy:
           - idris-markdown:   Idris code in Markdown or Djot
           - agda-typst:       Agda code in Typst fences
           - idris-typst:      Idris code in Typst blocks
+          - agda-org:         Agda code in Org source blocks
 
       --keep-kind <KIND>
           Comma-separated comment kinds to protect on top of the policy
@@ -1666,6 +1672,7 @@ Policy:
           - idris-markdown:   Idris code in Markdown or Djot
           - agda-typst:       Agda code in Typst fences
           - idris-typst:      Idris code in Typst blocks
+          - agda-org:         Agda code in Org source blocks
 
       --keep-kind <KIND>
           Comma-separated comment kinds to protect on top of the policy
@@ -1921,6 +1928,7 @@ Policy:
           - idris-markdown:   Idris code in Markdown or Djot
           - agda-typst:       Agda code in Typst fences
           - idris-typst:      Idris code in Typst blocks
+          - agda-org:         Agda code in Org source blocks
 
       --keep-kind <KIND>
           Comma-separated comment kinds to protect on top of the policy
@@ -2160,6 +2168,7 @@ Policy:
           - idris-markdown:   Idris code in Markdown or Djot
           - agda-typst:       Agda code in Typst fences
           - idris-typst:      Idris code in Typst blocks
+          - agda-org:         Agda code in Org source blocks
 
       --keep-kind <KIND>
           Comma-separated comment kinds to protect on top of the policy
@@ -2392,6 +2401,7 @@ Policy:
           - idris-markdown:   Idris code in Markdown or Djot
           - agda-typst:       Agda code in Typst fences
           - idris-typst:      Idris code in Typst blocks
+          - agda-org:         Agda code in Org source blocks
 
       --keep-kind <KIND>
           Comma-separated comment kinds to protect on top of the policy
@@ -2624,6 +2634,7 @@ Policy:
           - idris-markdown:   Idris code in Markdown or Djot
           - agda-typst:       Agda code in Typst fences
           - idris-typst:      Idris code in Typst blocks
+          - agda-org:         Agda code in Org source blocks
 
       --keep-kind <KIND>
           Comma-separated comment kinds to protect on top of the policy
@@ -2865,6 +2876,7 @@ Policy:
           - idris-markdown:   Idris code in Markdown or Djot
           - agda-typst:       Agda code in Typst fences
           - idris-typst:      Idris code in Typst blocks
+          - agda-org:         Agda code in Org source blocks
 
       --keep-kind <KIND>
           Comma-separated comment kinds to protect on top of the policy
@@ -3110,6 +3122,7 @@ Policy:
           - idris-markdown:   Idris code in Markdown or Djot
           - agda-typst:       Agda code in Typst fences
           - idris-typst:      Idris code in Typst blocks
+          - agda-org:         Agda code in Org source blocks
 
       --keep-kind <KIND>
           Comma-separated comment kinds to protect on top of the policy
@@ -3346,6 +3359,7 @@ Policy:
           - idris-markdown:   Idris code in Markdown or Djot
           - agda-typst:       Agda code in Typst fences
           - idris-typst:      Idris code in Typst blocks
+          - agda-org:         Agda code in Org source blocks
 
       --keep-kind <KIND>
           Comma-separated comment kinds to protect on top of the policy
@@ -3578,6 +3592,7 @@ Policy:
           - idris-markdown:   Idris code in Markdown or Djot
           - agda-typst:       Agda code in Typst fences
           - idris-typst:      Idris code in Typst blocks
+          - agda-org:         Agda code in Org source blocks
 
       --keep-kind <KIND>
           Comma-separated comment kinds to protect on top of the policy
@@ -3814,6 +3829,7 @@ Policy:
           - idris-markdown:   Idris code in Markdown or Djot
           - agda-typst:       Agda code in Typst fences
           - idris-typst:      Idris code in Typst blocks
+          - agda-org:         Agda code in Org source blocks
 
       --keep-kind <KIND>
           Comma-separated comment kinds to protect on top of the policy
@@ -4050,6 +4066,7 @@ Policy:
           - idris-markdown:   Idris code in Markdown or Djot
           - agda-typst:       Agda code in Typst fences
           - idris-typst:      Idris code in Typst blocks
+          - agda-org:         Agda code in Org source blocks
 
       --keep-kind <KIND>
           Comma-separated comment kinds to protect on top of the policy
@@ -4286,6 +4303,7 @@ Policy:
           - idris-markdown:   Idris code in Markdown or Djot
           - agda-typst:       Agda code in Typst fences
           - idris-typst:      Idris code in Typst blocks
+          - agda-org:         Agda code in Org source blocks
 
       --keep-kind <KIND>
           Comma-separated comment kinds to protect on top of the policy
@@ -4524,6 +4542,7 @@ Policy:
           - idris-markdown:   Idris code in Markdown or Djot
           - agda-typst:       Agda code in Typst fences
           - idris-typst:      Idris code in Typst blocks
+          - agda-org:         Agda code in Org source blocks
 
       --keep-kind <KIND>
           Comma-separated comment kinds to protect on top of the policy
@@ -4769,6 +4788,7 @@ Policy:
           - idris-markdown:   Idris code in Markdown or Djot
           - agda-typst:       Agda code in Typst fences
           - idris-typst:      Idris code in Typst blocks
+          - agda-org:         Agda code in Org source blocks
 
       --keep-kind <KIND>
           Comma-separated comment kinds to protect on top of the policy
@@ -5014,6 +5034,7 @@ Policy:
           - idris-markdown:   Idris code in Markdown or Djot
           - agda-typst:       Agda code in Typst fences
           - idris-typst:      Idris code in Typst blocks
+          - agda-org:         Agda code in Org source blocks
 
       --keep-kind <KIND>
           Comma-separated comment kinds to protect on top of the policy
@@ -5262,6 +5283,7 @@ Policy:
           - idris-markdown:   Idris code in Markdown or Djot
           - agda-typst:       Agda code in Typst fences
           - idris-typst:      Idris code in Typst blocks
+          - agda-org:         Agda code in Org source blocks
 
       --keep-kind <KIND>
           Comma-separated comment kinds to protect on top of the policy
@@ -5501,6 +5523,7 @@ Policy:
           - idris-markdown:   Idris code in Markdown or Djot
           - agda-typst:       Agda code in Typst fences
           - idris-typst:      Idris code in Typst blocks
+          - agda-org:         Agda code in Org source blocks
 
       --keep-kind <KIND>
           Comma-separated comment kinds to protect on top of the policy
@@ -5733,6 +5756,7 @@ Policy:
           - idris-markdown:   Idris code in Markdown or Djot
           - agda-typst:       Agda code in Typst fences
           - idris-typst:      Idris code in Typst blocks
+          - agda-org:         Agda code in Org source blocks
 
       --keep-kind <KIND>
           Comma-separated comment kinds to protect on top of the policy
@@ -5965,6 +5989,7 @@ Policy:
           - idris-markdown:   Idris code in Markdown or Djot
           - agda-typst:       Agda code in Typst fences
           - idris-typst:      Idris code in Typst blocks
+          - agda-org:         Agda code in Org source blocks
 
       --keep-kind <KIND>
           Comma-separated comment kinds to protect on top of the policy
@@ -6197,6 +6222,7 @@ Policy:
           - idris-markdown:   Idris code in Markdown or Djot
           - agda-typst:       Agda code in Typst fences
           - idris-typst:      Idris code in Typst blocks
+          - agda-org:         Agda code in Org source blocks
 
       --keep-kind <KIND>
           Comma-separated comment kinds to protect on top of the policy

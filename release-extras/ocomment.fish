@@ -92,7 +92,8 @@ literate-agda\t'Agda code in TeX environments'
 agda-markdown\t'Agda code in Markdown fences'
 idris-markdown\t'Idris code in Markdown or Djot'
 agda-typst\t'Agda code in Typst fences'
-idris-typst\t'Idris code in Typst blocks'"
+idris-typst\t'Idris code in Typst blocks'
+agda-org\t'Agda code in Org source blocks'"
 complete -c ocomment -n "__fish_ocomment_needs_command" -l keep-kind -d 'Comma-separated comment kinds to protect on top of the policy' -r -f -a "line\t'An ordinary comment running to the end of the line'
 block\t'An ordinary delimited comment'
 doc-line\t'A documentation comment running to the end of the line'
@@ -245,7 +246,8 @@ literate-agda\t'Agda code in TeX environments'
 agda-markdown\t'Agda code in Markdown fences'
 idris-markdown\t'Idris code in Markdown or Djot'
 agda-typst\t'Agda code in Typst fences'
-idris-typst\t'Idris code in Typst blocks'"
+idris-typst\t'Idris code in Typst blocks'
+agda-org\t'Agda code in Org source blocks'"
 complete -c ocomment -n "__fish_ocomment_using_subcommand check" -l keep-kind -d 'Comma-separated comment kinds to protect on top of the policy' -r -f -a "line\t'An ordinary comment running to the end of the line'
 block\t'An ordinary delimited comment'
 doc-line\t'A documentation comment running to the end of the line'
@@ -379,7 +381,8 @@ literate-agda\t'Agda code in TeX environments'
 agda-markdown\t'Agda code in Markdown fences'
 idris-markdown\t'Idris code in Markdown or Djot'
 agda-typst\t'Agda code in Typst fences'
-idris-typst\t'Idris code in Typst blocks'"
+idris-typst\t'Idris code in Typst blocks'
+agda-org\t'Agda code in Org source blocks'"
 complete -c ocomment -n "__fish_ocomment_using_subcommand fix" -l keep-kind -d 'Comma-separated comment kinds to protect on top of the policy' -r -f -a "line\t'An ordinary comment running to the end of the line'
 block\t'An ordinary delimited comment'
 doc-line\t'A documentation comment running to the end of the line'
@@ -516,7 +519,8 @@ literate-agda\t'Agda code in TeX environments'
 agda-markdown\t'Agda code in Markdown fences'
 idris-markdown\t'Idris code in Markdown or Djot'
 agda-typst\t'Agda code in Typst fences'
-idris-typst\t'Idris code in Typst blocks'"
+idris-typst\t'Idris code in Typst blocks'
+agda-org\t'Agda code in Org source blocks'"
 complete -c ocomment -n "__fish_ocomment_using_subcommand diff" -l keep-kind -d 'Comma-separated comment kinds to protect on top of the policy' -r -f -a "line\t'An ordinary comment running to the end of the line'
 block\t'An ordinary delimited comment'
 doc-line\t'A documentation comment running to the end of the line'
@@ -650,7 +654,8 @@ literate-agda\t'Agda code in TeX environments'
 agda-markdown\t'Agda code in Markdown fences'
 idris-markdown\t'Idris code in Markdown or Djot'
 agda-typst\t'Agda code in Typst fences'
-idris-typst\t'Idris code in Typst blocks'"
+idris-typst\t'Idris code in Typst blocks'
+agda-org\t'Agda code in Org source blocks'"
 complete -c ocomment -n "__fish_ocomment_using_subcommand scan" -l keep-kind -d 'Comma-separated comment kinds to protect on top of the policy' -r -f -a "line\t'An ordinary comment running to the end of the line'
 block\t'An ordinary delimited comment'
 doc-line\t'A documentation comment running to the end of the line'
@@ -783,7 +788,8 @@ literate-agda\t'Agda code in TeX environments'
 agda-markdown\t'Agda code in Markdown fences'
 idris-markdown\t'Idris code in Markdown or Djot'
 agda-typst\t'Agda code in Typst fences'
-idris-typst\t'Idris code in Typst blocks'"
+idris-typst\t'Idris code in Typst blocks'
+agda-org\t'Agda code in Org source blocks'"
 complete -c ocomment -n "__fish_ocomment_using_subcommand strip" -l keep-kind -d 'Comma-separated comment kinds to protect on top of the policy' -r -f -a "line\t'An ordinary comment running to the end of the line'
 block\t'An ordinary delimited comment'
 doc-line\t'A documentation comment running to the end of the line'
@@ -914,7 +920,8 @@ literate-agda\t'Agda code in TeX environments'
 agda-markdown\t'Agda code in Markdown fences'
 idris-markdown\t'Idris code in Markdown or Djot'
 agda-typst\t'Agda code in Typst fences'
-idris-typst\t'Idris code in Typst blocks'"
+idris-typst\t'Idris code in Typst blocks'
+agda-org\t'Agda code in Org source blocks'"
 complete -c ocomment -n "__fish_ocomment_using_subcommand lsp" -l keep-kind -d 'Comma-separated comment kinds to protect on top of the policy' -r -f -a "line\t'An ordinary comment running to the end of the line'
 block\t'An ordinary delimited comment'
 doc-line\t'A documentation comment running to the end of the line'
@@ -1045,7 +1052,8 @@ literate-agda\t'Agda code in TeX environments'
 agda-markdown\t'Agda code in Markdown fences'
 idris-markdown\t'Idris code in Markdown or Djot'
 agda-typst\t'Agda code in Typst fences'
-idris-typst\t'Idris code in Typst blocks'"
+idris-typst\t'Idris code in Typst blocks'
+agda-org\t'Agda code in Org source blocks'"
 complete -c ocomment -n "__fish_ocomment_using_subcommand init" -l keep-kind -d 'Comma-separated comment kinds to protect on top of the policy' -r -f -a "line\t'An ordinary comment running to the end of the line'
 block\t'An ordinary delimited comment'
 doc-line\t'A documentation comment running to the end of the line'
@@ -1180,7 +1188,8 @@ literate-agda\t'Agda code in TeX environments'
 agda-markdown\t'Agda code in Markdown fences'
 idris-markdown\t'Idris code in Markdown or Djot'
 agda-typst\t'Agda code in Typst fences'
-idris-typst\t'Idris code in Typst blocks'"
+idris-typst\t'Idris code in Typst blocks'
+agda-org\t'Agda code in Org source blocks'"
 complete -c ocomment -n "__fish_ocomment_using_subcommand config" -l keep-kind -d 'Comma-separated comment kinds to protect on top of the policy' -r -f -a "line\t'An ordinary comment running to the end of the line'
 block\t'An ordinary delimited comment'
 doc-line\t'A documentation comment running to the end of the line'
@@ -1311,7 +1320,8 @@ literate-agda\t'Agda code in TeX environments'
 agda-markdown\t'Agda code in Markdown fences'
 idris-markdown\t'Idris code in Markdown or Djot'
 agda-typst\t'Agda code in Typst fences'
-idris-typst\t'Idris code in Typst blocks'"
+idris-typst\t'Idris code in Typst blocks'
+agda-org\t'Agda code in Org source blocks'"
 complete -c ocomment -n "__fish_ocomment_using_subcommand languages" -l keep-kind -d 'Comma-separated comment kinds to protect on top of the policy' -r -f -a "line\t'An ordinary comment running to the end of the line'
 block\t'An ordinary delimited comment'
 doc-line\t'A documentation comment running to the end of the line'
@@ -1442,7 +1452,8 @@ literate-agda\t'Agda code in TeX environments'
 agda-markdown\t'Agda code in Markdown fences'
 idris-markdown\t'Idris code in Markdown or Djot'
 agda-typst\t'Agda code in Typst fences'
-idris-typst\t'Idris code in Typst blocks'"
+idris-typst\t'Idris code in Typst blocks'
+agda-org\t'Agda code in Org source blocks'"
 complete -c ocomment -n "__fish_ocomment_using_subcommand profiles" -l keep-kind -d 'Comma-separated comment kinds to protect on top of the policy' -r -f -a "line\t'An ordinary comment running to the end of the line'
 block\t'An ordinary delimited comment'
 doc-line\t'A documentation comment running to the end of the line'
@@ -1573,7 +1584,8 @@ literate-agda\t'Agda code in TeX environments'
 agda-markdown\t'Agda code in Markdown fences'
 idris-markdown\t'Idris code in Markdown or Djot'
 agda-typst\t'Agda code in Typst fences'
-idris-typst\t'Idris code in Typst blocks'"
+idris-typst\t'Idris code in Typst blocks'
+agda-org\t'Agda code in Org source blocks'"
 complete -c ocomment -n "__fish_ocomment_using_subcommand plugin; and not __fish_seen_subcommand_from add remove list update verify new help" -l keep-kind -d 'Comma-separated comment kinds to protect on top of the policy' -r -f -a "line\t'An ordinary comment running to the end of the line'
 block\t'An ordinary delimited comment'
 doc-line\t'A documentation comment running to the end of the line'
@@ -1714,7 +1726,8 @@ literate-agda\t'Agda code in TeX environments'
 agda-markdown\t'Agda code in Markdown fences'
 idris-markdown\t'Idris code in Markdown or Djot'
 agda-typst\t'Agda code in Typst fences'
-idris-typst\t'Idris code in Typst blocks'"
+idris-typst\t'Idris code in Typst blocks'
+agda-org\t'Agda code in Org source blocks'"
 complete -c ocomment -n "__fish_ocomment_using_subcommand plugin; and __fish_seen_subcommand_from add" -l keep-kind -d 'Comma-separated comment kinds to protect on top of the policy' -r -f -a "line\t'An ordinary comment running to the end of the line'
 block\t'An ordinary delimited comment'
 doc-line\t'A documentation comment running to the end of the line'
@@ -1845,7 +1858,8 @@ literate-agda\t'Agda code in TeX environments'
 agda-markdown\t'Agda code in Markdown fences'
 idris-markdown\t'Idris code in Markdown or Djot'
 agda-typst\t'Agda code in Typst fences'
-idris-typst\t'Idris code in Typst blocks'"
+idris-typst\t'Idris code in Typst blocks'
+agda-org\t'Agda code in Org source blocks'"
 complete -c ocomment -n "__fish_ocomment_using_subcommand plugin; and __fish_seen_subcommand_from remove" -l keep-kind -d 'Comma-separated comment kinds to protect on top of the policy' -r -f -a "line\t'An ordinary comment running to the end of the line'
 block\t'An ordinary delimited comment'
 doc-line\t'A documentation comment running to the end of the line'
@@ -1976,7 +1990,8 @@ literate-agda\t'Agda code in TeX environments'
 agda-markdown\t'Agda code in Markdown fences'
 idris-markdown\t'Idris code in Markdown or Djot'
 agda-typst\t'Agda code in Typst fences'
-idris-typst\t'Idris code in Typst blocks'"
+idris-typst\t'Idris code in Typst blocks'
+agda-org\t'Agda code in Org source blocks'"
 complete -c ocomment -n "__fish_ocomment_using_subcommand plugin; and __fish_seen_subcommand_from list" -l keep-kind -d 'Comma-separated comment kinds to protect on top of the policy' -r -f -a "line\t'An ordinary comment running to the end of the line'
 block\t'An ordinary delimited comment'
 doc-line\t'A documentation comment running to the end of the line'
@@ -2107,7 +2122,8 @@ literate-agda\t'Agda code in TeX environments'
 agda-markdown\t'Agda code in Markdown fences'
 idris-markdown\t'Idris code in Markdown or Djot'
 agda-typst\t'Agda code in Typst fences'
-idris-typst\t'Idris code in Typst blocks'"
+idris-typst\t'Idris code in Typst blocks'
+agda-org\t'Agda code in Org source blocks'"
 complete -c ocomment -n "__fish_ocomment_using_subcommand plugin; and __fish_seen_subcommand_from update" -l keep-kind -d 'Comma-separated comment kinds to protect on top of the policy' -r -f -a "line\t'An ordinary comment running to the end of the line'
 block\t'An ordinary delimited comment'
 doc-line\t'A documentation comment running to the end of the line'
@@ -2238,7 +2254,8 @@ literate-agda\t'Agda code in TeX environments'
 agda-markdown\t'Agda code in Markdown fences'
 idris-markdown\t'Idris code in Markdown or Djot'
 agda-typst\t'Agda code in Typst fences'
-idris-typst\t'Idris code in Typst blocks'"
+idris-typst\t'Idris code in Typst blocks'
+agda-org\t'Agda code in Org source blocks'"
 complete -c ocomment -n "__fish_ocomment_using_subcommand plugin; and __fish_seen_subcommand_from verify" -l keep-kind -d 'Comma-separated comment kinds to protect on top of the policy' -r -f -a "line\t'An ordinary comment running to the end of the line'
 block\t'An ordinary delimited comment'
 doc-line\t'A documentation comment running to the end of the line'
@@ -2369,7 +2386,8 @@ literate-agda\t'Agda code in TeX environments'
 agda-markdown\t'Agda code in Markdown fences'
 idris-markdown\t'Idris code in Markdown or Djot'
 agda-typst\t'Agda code in Typst fences'
-idris-typst\t'Idris code in Typst blocks'"
+idris-typst\t'Idris code in Typst blocks'
+agda-org\t'Agda code in Org source blocks'"
 complete -c ocomment -n "__fish_ocomment_using_subcommand plugin; and __fish_seen_subcommand_from new" -l keep-kind -d 'Comma-separated comment kinds to protect on top of the policy' -r -f -a "line\t'An ordinary comment running to the end of the line'
 block\t'An ordinary delimited comment'
 doc-line\t'A documentation comment running to the end of the line'
@@ -2507,7 +2525,8 @@ literate-agda\t'Agda code in TeX environments'
 agda-markdown\t'Agda code in Markdown fences'
 idris-markdown\t'Idris code in Markdown or Djot'
 agda-typst\t'Agda code in Typst fences'
-idris-typst\t'Idris code in Typst blocks'"
+idris-typst\t'Idris code in Typst blocks'
+agda-org\t'Agda code in Org source blocks'"
 complete -c ocomment -n "__fish_ocomment_using_subcommand completions" -l keep-kind -d 'Comma-separated comment kinds to protect on top of the policy' -r -f -a "line\t'An ordinary comment running to the end of the line'
 block\t'An ordinary delimited comment'
 doc-line\t'A documentation comment running to the end of the line'
@@ -2639,7 +2658,8 @@ literate-agda\t'Agda code in TeX environments'
 agda-markdown\t'Agda code in Markdown fences'
 idris-markdown\t'Idris code in Markdown or Djot'
 agda-typst\t'Agda code in Typst fences'
-idris-typst\t'Idris code in Typst blocks'"
+idris-typst\t'Idris code in Typst blocks'
+agda-org\t'Agda code in Org source blocks'"
 complete -c ocomment -n "__fish_ocomment_using_subcommand coverage" -l keep-kind -d 'Comma-separated comment kinds to protect on top of the policy' -r -f -a "line\t'An ordinary comment running to the end of the line'
 block\t'An ordinary delimited comment'
 doc-line\t'A documentation comment running to the end of the line'
@@ -2773,7 +2793,8 @@ literate-agda\t'Agda code in TeX environments'
 agda-markdown\t'Agda code in Markdown fences'
 idris-markdown\t'Idris code in Markdown or Djot'
 agda-typst\t'Agda code in Typst fences'
-idris-typst\t'Idris code in Typst blocks'"
+idris-typst\t'Idris code in Typst blocks'
+agda-org\t'Agda code in Org source blocks'"
 complete -c ocomment -n "__fish_ocomment_using_subcommand tags" -l keep-kind -d 'Comma-separated comment kinds to protect on top of the policy' -r -f -a "line\t'An ordinary comment running to the end of the line'
 block\t'An ordinary delimited comment'
 doc-line\t'A documentation comment running to the end of the line'
@@ -2907,7 +2928,8 @@ literate-agda\t'Agda code in TeX environments'
 agda-markdown\t'Agda code in Markdown fences'
 idris-markdown\t'Idris code in Markdown or Djot'
 agda-typst\t'Agda code in Typst fences'
-idris-typst\t'Idris code in Typst blocks'"
+idris-typst\t'Idris code in Typst blocks'
+agda-org\t'Agda code in Org source blocks'"
 complete -c ocomment -n "__fish_ocomment_using_subcommand ratchet" -l keep-kind -d 'Comma-separated comment kinds to protect on top of the policy' -r -f -a "line\t'An ordinary comment running to the end of the line'
 block\t'An ordinary delimited comment'
 doc-line\t'A documentation comment running to the end of the line'
@@ -3041,7 +3063,8 @@ literate-agda\t'Agda code in TeX environments'
 agda-markdown\t'Agda code in Markdown fences'
 idris-markdown\t'Idris code in Markdown or Djot'
 agda-typst\t'Agda code in Typst fences'
-idris-typst\t'Idris code in Typst blocks'"
+idris-typst\t'Idris code in Typst blocks'
+agda-org\t'Agda code in Org source blocks'"
 complete -c ocomment -n "__fish_ocomment_using_subcommand hook" -l keep-kind -d 'Comma-separated comment kinds to protect on top of the policy' -r -f -a "line\t'An ordinary comment running to the end of the line'
 block\t'An ordinary delimited comment'
 doc-line\t'A documentation comment running to the end of the line'
@@ -3172,7 +3195,8 @@ literate-agda\t'Agda code in TeX environments'
 agda-markdown\t'Agda code in Markdown fences'
 idris-markdown\t'Idris code in Markdown or Djot'
 agda-typst\t'Agda code in Typst fences'
-idris-typst\t'Idris code in Typst blocks'"
+idris-typst\t'Idris code in Typst blocks'
+agda-org\t'Agda code in Org source blocks'"
 complete -c ocomment -n "__fish_ocomment_using_subcommand selftest" -l keep-kind -d 'Comma-separated comment kinds to protect on top of the policy' -r -f -a "line\t'An ordinary comment running to the end of the line'
 block\t'An ordinary delimited comment'
 doc-line\t'A documentation comment running to the end of the line'
@@ -3303,7 +3327,8 @@ literate-agda\t'Agda code in TeX environments'
 agda-markdown\t'Agda code in Markdown fences'
 idris-markdown\t'Idris code in Markdown or Djot'
 agda-typst\t'Agda code in Typst fences'
-idris-typst\t'Idris code in Typst blocks'"
+idris-typst\t'Idris code in Typst blocks'
+agda-org\t'Agda code in Org source blocks'"
 complete -c ocomment -n "__fish_ocomment_using_subcommand doctor" -l keep-kind -d 'Comma-separated comment kinds to protect on top of the policy' -r -f -a "line\t'An ordinary comment running to the end of the line'
 block\t'An ordinary delimited comment'
 doc-line\t'A documentation comment running to the end of the line'
@@ -3434,7 +3459,8 @@ literate-agda\t'Agda code in TeX environments'
 agda-markdown\t'Agda code in Markdown fences'
 idris-markdown\t'Idris code in Markdown or Djot'
 agda-typst\t'Agda code in Typst fences'
-idris-typst\t'Idris code in Typst blocks'"
+idris-typst\t'Idris code in Typst blocks'
+agda-org\t'Agda code in Org source blocks'"
 complete -c ocomment -n "__fish_ocomment_using_subcommand man" -l keep-kind -d 'Comma-separated comment kinds to protect on top of the policy' -r -f -a "line\t'An ordinary comment running to the end of the line'
 block\t'An ordinary delimited comment'
 doc-line\t'A documentation comment running to the end of the line'

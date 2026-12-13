@@ -370,7 +370,8 @@
         "agda-markdown",
         "idris-markdown",
         "agda-typst",
-        "idris-typst"
+        "idris-typst",
+        "agda-org"
       ]
     },
     "nonEmptyStrings": {
