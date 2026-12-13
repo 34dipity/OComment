@@ -15,21 +15,35 @@ let heredoc source first =
     else search (consume_newline source (line_end source i))
   in search (consume_newline source eol)
 
-let expandable source first =
+let rec expandable source depth first =
+  if depth > 48 then fail Uncertain first;
   let rec loop i =
     if i >= Bytes.length source then fail Literal first;
     match Bytes.get source i with
     | '`' -> loop (i+2)
+    | '$' when starts source i "$(" -> loop (expression source depth (i+1))
     | '"' when starts source i "\"\"" -> loop (i+2)
     | '"' -> i+1
     | _ -> loop (i+1)
   in loop (first+1)
 
-let literal source i =
+and expression source depth start =
+  let rec loop balance i =
+    if i >= Bytes.length source then fail Uncertain start;
+    match Bytes.get source i with
+    | '(' -> loop (balance+1) (i+1)
+    | ')' -> if balance=1 then i+1 else loop (balance-1) (i+1)
+    | '#' when boundary source i -> loop balance (line_end source i)
+    | '<' when boundary source i && starts source i "<#" ->
+        loop balance (block ~nested:false source i "<#" "#>")
+    | _ -> loop balance (literal source (depth+1) i)
+  in loop 1 (start+1)
+
+and literal source depth i =
   match Bytes.get source i with
   | '`' -> i+2
   | '\'' -> repeated_quote source i
-  | '"' -> expandable source i
+  | '"' -> expandable source depth i
   | '@' when boundary source i && (starts source i "@'" || starts source i "@\"") -> heredoc source i
   | _ -> i+1
 
@@ -69,7 +83,7 @@ let scan source emit =
         let doc = List.exists help_keyword (String.split_on_char '\n' body) in
         emit (if doc then DocBlock else Block) i last;
         walk last
-      end else walk (literal source i)
+      end else walk (literal source 0 i)
     end in
   if starts source start "#!" then begin
     let last = line_end source start in

@@ -4512,6 +4512,94 @@
         ],
         "diagnostics": []
       }
+    },
+    {
+      "id": "powershell-interpolation",
+      "language": "powershell",
+      "operation": "scan",
+      "note": "A subexpression may contain nested strings or delimiters.",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "$value = \"hello $(\"data # test\")\" # trim\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 34,
+            "end": 40,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "powershell-nested-substitution",
+      "language": "powershell",
+      "operation": "scan",
+      "note": "A subexpression may contain nested strings or delimiters.",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "$s = \"$(1 + (2 <# ) #> * 3))\" # trim\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 30,
+            "end": 36,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "powershell-doubled-quote",
+      "language": "powershell",
+      "operation": "scan",
+      "note": "A subexpression may contain nested strings or delimiters.",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "$v = \"a\"\"#b\" # trim\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 13,
+            "end": 19,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "powershell-unterminated-expression",
+      "language": "powershell",
+      "operation": "transform",
+      "options": {
+        "layout": "compact"
+      },
+      "source_utf8": "$s = \"a $(1 # )\n",
+      "note": "An unclosed region prevents speculative edits.",
+      "expect": {
+        "valid": false,
+        "comments": [],
+        "diagnostics": [
+          {
+            "code": "lexical-ambiguity",
+            "start": 9,
+            "end": 16
+          }
+        ],
+        "output_utf8": "$s = \"a $(1 # )\n"
+      }
     }
   ]
 }

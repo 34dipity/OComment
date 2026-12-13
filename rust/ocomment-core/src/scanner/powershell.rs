@@ -47,7 +47,7 @@ impl Scanner<'_> {
                     },
                 );
             } else {
-                i = literal(bytes, i)?;
+                i = literal(bytes, i, 0)?;
             }
         }
         Ok(())
@@ -59,11 +59,11 @@ fn boundary(bytes: &[u8], i: usize) -> bool {
         || i > 0 && (bytes[i - 1].is_ascii_whitespace() || b";|(){}[],'\"".contains(&bytes[i - 1]))
 }
 
-fn literal(bytes: &[u8], i: usize) -> End {
+fn literal(bytes: &[u8], i: usize, depth: usize) -> End {
     match bytes[i] {
         b'`' => Ok(i + 2),
         b'\'' => repeated_quote(bytes, i),
-        b'"' => expandable(bytes, i),
+        b'"' => expandable(bytes, i, depth),
         b'@' if matches!(bytes.get(i + 1), Some(b'\'' | b'"')) && boundary(bytes, i) => {
             let end = line_end(bytes, i + 2);
             if !bytes[i + 2..end].trim_ascii().is_empty() {
@@ -75,11 +75,15 @@ fn literal(bytes: &[u8], i: usize) -> End {
     }
 }
 
-fn expandable(bytes: &[u8], start: usize) -> End {
+fn expandable(bytes: &[u8], start: usize, depth: usize) -> End {
+    if depth > 48 {
+        return Err(Unclosed::Region(start));
+    }
     let mut i = start + 1;
     while let Some(&c) = bytes.get(i) {
         match c {
             b'`' => i += 2,
+            b'$' if bytes.get(i + 1) == Some(&b'(') => i = expression(bytes, i + 1, depth)?,
             b'"' if bytes.get(i + 1) == Some(&b'"') => i += 2,
             b'"' => return Ok(i + 1),
             _ => i += 1,
@@ -134,4 +138,28 @@ fn powershell_signature(bytes: &[u8], first: usize, mut end: usize) -> End {
         }
     }
     Err(Unclosed::Region(first))
+}
+
+fn expression(bytes: &[u8], start: usize, depth: usize) -> End {
+    let mut i = start + 1;
+    let mut balance = 1usize;
+    while let Some(&b) = bytes.get(i) {
+        if b == b'(' {
+            balance += 1;
+            i += 1;
+        } else if b == b')' {
+            balance -= 1;
+            if balance == 0 {
+                return Ok(i + 1);
+            }
+            i += 1;
+        } else if b == b'#' && boundary(bytes, i) {
+            i = line_end(bytes, i);
+        } else if starts(bytes, i, b"<#") && boundary(bytes, i) {
+            i = block(bytes, i, b"<#", b"#>", false)?;
+        } else {
+            i = literal(bytes, i, depth + 1)?;
+        }
+    }
+    Err(Unclosed::Region(start))
 }
