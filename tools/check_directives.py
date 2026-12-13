@@ -610,6 +610,38 @@ SAMPLES: dict[str, Sample] = {
     ),
     # NOTE: SwiftPM reads the tools version out of the first line of a `Package.swift` before it reads the manifest at all, so a removal that took it would leave a package that no longer builds.
     # NOTE: The colon is the marker's own boundary, which is why the near-miss mentions the marker instead of opening with it.
+    "{-#": Sample(
+        "haskell",
+        None,
+        f"{SLOT}\n-- control\n",
+        "{-# LANGUAGE LambdaCase #-}",
+        "{- # LANGUAGE LambdaCase #-}",
+        KEPT_AS_LOAD_BEARING,
+    ),
+    "cabal:": Sample(
+        "haskell",
+        None,
+        f"{SLOT}\n-- control\n",
+        "{- cabal: build-depends: base -}",
+        "{- cabal notes -}",
+        KEPT_AS_LOAD_BEARING,
+    ),
+    "project:": Sample(
+        "haskell",
+        None,
+        f"{SLOT}\n-- control\n",
+        "{- project: packages: . -}",
+        "{- projected -}",
+        KEPT_AS_LOAD_BEARING,
+    ),
+    "stack": Sample(
+        "haskell",
+        None,
+        f"{SLOT}\n-- control\n",
+        "-- stack script --snapshot lts-22.0",
+        "-- stacked values",
+        KEPT_AS_LOAD_BEARING,
+    ),
     "swift-tools-version:": Sample(
         "swift",
         None,
