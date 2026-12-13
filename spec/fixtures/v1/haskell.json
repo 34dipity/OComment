@@ -1556,6 +1556,36 @@
         "diagnostics": [],
         "output_utf8": "{-# LANGUAGE MultilineStrings #-}\nmodule Unknown where\nvalue = const \"\"\"\"\nnext = const \"\"\"\nafter = \"ok\" \n"
       }
+    },
+    {
+      "id": "haskell-bird-initial-bom",
+      "language": "haskell",
+      "operation": "transform",
+      "options": {
+        "dialect": "literate-haskell",
+        "layout": "compact",
+        "allow": {
+          "tags": [
+            "NOTE"
+          ],
+          "trailing": false
+        }
+      },
+      "source_base64": "77u/PiAtLSBOT1RFOiByZXRhaW4KPiBhID0gMQo=",
+      "note": "The byte order mark and the Bird marker are outside a standalone comment.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 5,
+            "end": 20,
+            "kind": "line",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": [],
+        "output_base64": "77u/PiAtLSBOT1RFOiByZXRhaW4KPiBhID0gMQo="
+      }
     }
   ]
 }

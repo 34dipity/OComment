@@ -6943,7 +6943,10 @@ let apply_allow_rules source options (comments : comment list) : comment list =
   let code =
     if options.keep_regex = [] && rules.trailing <> Some false && rules.max_lines = None then source
     else match haskell_code source options.dialect with
-      | Ok (visible, _) -> visible
+      | Ok (visible, _) ->
+        if options.dialect = LiterateHaskell then
+          Bytes.fill visible 0 (byte_order_mark_width source) ' ';
+        visible
       | Error _ -> source in
   let comments = apply_keep_blocks source code options comments in
   let tags = rules.tags @ rules.expiring_tags in
