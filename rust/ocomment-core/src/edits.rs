@@ -1,5 +1,3 @@
-//! Byte edits and their source maps.
-
 /// A half-open byte range `[start, end)`.
 #[derive(Clone, Copy, Debug, Default, Eq, Hash, PartialEq)]
 #[cfg_attr(not(kani), derive(serde::Serialize, serde::Deserialize))]
@@ -196,7 +194,6 @@ pub fn apply_edits(source: &[u8], edits: &[Edit]) -> Vec<u8> {
     output
 }
 
-/// Return the edited bytes and the offsets where the unchanged tail begins on each side.
 pub(crate) fn apply_batch<T>(
     source: &[u8],
     edits: &[T],
