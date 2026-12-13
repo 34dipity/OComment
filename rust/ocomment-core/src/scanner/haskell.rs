@@ -23,10 +23,31 @@ impl Scanner<'_> {
         } else {
             None
         };
-        let bytes = projection.as_ref().map_or(source, |p| p.bytes.as_slice());
+        if self.scan_haskell_code(projection.as_ref(), false) {
+            let mut raw = std::mem::take(&mut self.comments);
+            let diagnostics = self.diagnostics.len();
+            self.scan_haskell_code(projection.as_ref(), true);
+            self.diagnostics.truncate(diagnostics);
+            let mut quoted = self.comments.iter().peekable();
+            raw.retain(|comment| {
+                while quoted
+                    .peek()
+                    .is_some_and(|other| other.span.start < comment.span.start)
+                {
+                    quoted.next();
+                }
+                quoted.peek() == Some(&comment)
+            });
+            self.comments = raw;
+        }
+    }
+
+    fn scan_haskell_code(&mut self, projection: Option<&Literate>, mut quotes: bool) -> bool {
+        let source = self.source;
+        let bytes = projection.map_or(source, |p| p.bytes.as_slice());
+        let mut uncertain = false;
         let mut pos = byte_order_mark_width(source);
         let mut header = true;
-        let mut quotes = false;
         let mut continuation = None;
         if starts(bytes, pos, b"#!") {
             let end = line_end(bytes, pos);
@@ -66,7 +87,7 @@ impl Scanner<'_> {
                     CommentKind::Block
                 };
                 self.add_comment(start, end, kind);
-                if let Some(code) = &projection
+                if let Some(code) = projection
                     && let Some(comment) = self.comments.last_mut()
                 {
                     comment.literate_gaps = code.gaps_in(start, end);
@@ -116,8 +137,14 @@ impl Scanner<'_> {
                 pos = character_end(bytes, pos).unwrap_or(pos + 1);
             } else if bytes[pos] == b'['
                 && let Some(body) = quasiquote_body(bytes, pos)
-                && !(quotes && matches!(&bytes[pos + 1..body - 1], b"e" | b"d" | b"p" | b"t"))
             {
+                if matches!(&bytes[pos + 1..body - 1], b"e" | b"d" | b"p" | b"t") {
+                    if quotes {
+                        pos = body;
+                        continue;
+                    }
+                    uncertain = true;
+                }
                 let Some(length) = find_subslice(&bytes[body..], b"|]") else {
                     self.error(
                         "lexical-ambiguity",
@@ -131,6 +158,7 @@ impl Scanner<'_> {
                 pos = identifier_end(bytes, pos).unwrap_or(pos + 1);
             }
         }
+        uncertain
     }
 }
 

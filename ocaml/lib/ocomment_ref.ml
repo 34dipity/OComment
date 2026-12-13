@@ -5240,7 +5240,7 @@ let haskell_symbol_width code index =
       Uchar.utf_decode_length decoded
     | _ -> 0
 
-let scan_haskell source language options accumulator =
+let scan_haskell_mode source language options ambiguous quotes accumulator =
   let size = Bytes.length source in
   let error code message start = add_error accumulator code message start size in
   match haskell_code source options.dialect with
@@ -5307,7 +5307,7 @@ let scan_haskell source language options accumulator =
       else if has i "-}" then
         if depth = 1 then Some (i + 2) else nested (i + 2) (depth - 1)
       else nested (i + 1) depth in
-    let template_quotes = ref false in
+    let template_quotes = ref quotes in
     let read_extensions start finish =
       let words = Bytes.sub_string code (start + 3) (finish - start - 6)
         |> String.map (fun c -> if c = ',' || ascii_whitespace c then ' ' else c)
@@ -5323,8 +5323,7 @@ let scan_haskell source language options accumulator =
       if i >= size || not (lead (at i)) then None
       else
         let bar = skip (fun c -> identifier c || c = '.' || lead c) i in
-        if !template_quotes && bar = i + 1 && String.contains "edpt" (at i) then None
-        else if has bar "|" then Some (bar + 1) else None in
+        if has bar "|" then Some (bar + 1) else None in
     let rec operator i dashes =
       if i >= size then i, dashes
       else match haskell_symbol_width code i with
@@ -5362,9 +5361,14 @@ let scan_haskell source language options accumulator =
         (match quasiquote (pos + 1) with
          | None -> scan false false (pos + 1)
          | Some body ->
-           match find_from code body "|]" with
-           | None -> error "lexical-ambiguity" "uncertain Haskell quotation boundary" pos
-           | Some closing -> scan false false (closing + 2))
+           let named = body = pos + 3 && String.contains "edpt" (at (pos + 1)) in
+           if named && !template_quotes then scan false false body
+           else begin
+             if named then ambiguous := true;
+             match find_from code body "|]" with
+             | None -> error "lexical-ambiguity" "uncertain Haskell quotation boundary" pos
+             | Some closing -> scan false false (closing + 2)
+           end)
       | _ ->
         let after, dashes = operator pos true in
         if dashes && after >= pos + 2 then begin
@@ -5383,6 +5387,19 @@ let scan_haskell source language options accumulator =
       add Shebang first finish;
       scan true false finish
     end else scan true false first
+
+let scan_haskell source language options accumulator =
+  let ambiguous = ref false in
+  let scan = scan_haskell_mode source language options ambiguous in
+  scan false accumulator;
+  if !ambiguous then begin
+    let quoted = { comments_rev = []; diagnostics_rev = []; yaml_blocks_rev = [] } in
+    scan true quoted;
+    let recognized = Hashtbl.create 32 in
+    List.iter (fun (c : comment) -> Hashtbl.replace recognized c.span.start c) quoted.comments_rev;
+    accumulator.comments_rev <- List.filter (fun (c : comment) ->
+      Hashtbl.find_opt recognized c.span.start = Some c) accumulator.comments_rev
+  end
 
 (** One Perl document.
    Quote words -- the quotes and backticks, "q", "qq",

@@ -699,6 +699,26 @@
         "diagnostics": [],
         "output_utf8": "{-# LANGUAGE QuasiQuotes #-}\nvalue = [e|-- text|]\n"
       }
+    },
+    {
+      "id": "haskell-external-template-options",
+      "language": "haskell",
+      "operation": "transform",
+      "source_utf8": "module Exp where\nimport Language.Haskell.TH\npayload :: Q Exp\npayload = [e| \"|]\" ++ \"-- text\" |]\n-- discard\n",
+      "note": "Without a language pragma, both readings agree only on the separate comment line.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 96,
+            "end": 106,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "module Exp where\nimport Language.Haskell.TH\npayload :: Q Exp\npayload = [e| \"|]\" ++ \"-- text\" |]\n\n"
+      }
     }
   ]
 }
