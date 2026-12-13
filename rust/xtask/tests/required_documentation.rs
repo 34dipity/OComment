@@ -67,9 +67,23 @@ impl Visit<'_> for Docs {
     }
 }
 
-fn check_examples(attributes: &[Attribute], docs: &mut Docs) {
+fn check_example(code: &str, origins: &[(usize, proc_macro2::LineColumn)], docs: &mut Docs) {
     use ocomment_core::{Language, Policy, ScanOptions, scan};
 
+    let options = ScanOptions {
+        policy: Policy::Conservative,
+        ..ScanOptions::default()
+    };
+    let report = scan(code.as_bytes(), Language::Rust, options);
+    for comment in report.comments {
+        if comment.action().removes() {
+            let index = origins.partition_point(|&(byte, _)| byte <= comment.span.start);
+            docs.0.insert(origins[index - 1].1);
+        }
+    }
+}
+
+fn check_examples(attributes: &[Attribute], docs: &mut Docs) {
     let mut code = String::new();
     let mut origins = Vec::new();
     let mut fence = None;
@@ -92,18 +106,7 @@ fn check_examples(attributes: &[Attribute], docs: &mut Docs) {
             if let Some((marker, width, rust)) = fence {
                 if trimmed.len() >= width && trimmed.trim_start_matches(marker).is_empty() {
                     if rust {
-                        let options = ScanOptions {
-                            policy: Policy::Conservative,
-                            ..ScanOptions::default()
-                        };
-                        let report = scan(code.as_bytes(), Language::Rust, options);
-                        for comment in report.comments {
-                            if comment.action().removes() {
-                                let index = origins
-                                    .partition_point(|&(byte, _)| byte <= comment.span.start);
-                                docs.0.insert(origins[index - 1].1);
-                            }
-                        }
+                        check_example(&code, &origins, docs);
                     }
                     code.clear();
                     origins.clear();
@@ -140,6 +143,9 @@ fn check_examples(attributes: &[Attribute], docs: &mut Docs) {
                 }
             }
         }
+    }
+    if !code.is_empty() {
+        check_example(&code, &origins, docs);
     }
 }
 
@@ -225,6 +231,12 @@ fn optional_lines(source: &str, library: bool, root: bool) -> Vec<usize> {
         }
     }
     docs.0.into_iter().map(|start| start.line).collect()
+}
+
+#[test]
+fn a_rust_example_can_end_at_the_end_of_the_documentation() {
+    let source = "/// ```rust\n/// // optional\npub fn example() {}";
+    assert_eq!(optional_lines(source, true, false), [2]);
 }
 
 #[test]
