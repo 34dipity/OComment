@@ -6,6 +6,7 @@ let line_kind lang raw =
   let width = if List.mem lang [Smtlib; Pvs; Acl2; Twelf; Tptp] then 1 else 2 in
   let text = String.sub raw width (String.length raw - width) in
   if (lang = Idris && begins "|||") || (List.mem lang [Fstar; Dafny; Quint] && begins "///") then DocLine
+  else if lang = Tptp && begins "%$" then LoadBearing
   else if lang = Pvs && begins "%|-" then LoadBearing
   else if lang = Smtlib && List.exists (fun prefix -> String.starts_with ~prefix (String.trim text))
       ["COMMAND-LINE:"; "DISABLE-TESTER:"; "ERROR-SCRUBBER:"; "EXIT:";
@@ -45,6 +46,7 @@ let block_kind source lang first last =
     LoadBearing
   | Metamath when List.mem (first_word (String.sub raw 2 (String.length raw - 2))) ["$t"; "$j"] ->
     LoadBearing
+  | Tptp when starts_raw "/*$" -> LoadBearing
   | Sml when first_word (String.sub raw 2 (String.length raw - 2)) = "#line" -> LoadBearing
   | Isabelle when raw = "(*<*)" || raw = "(*>*)" -> LoadBearing
   | Rocq when List.mem raw

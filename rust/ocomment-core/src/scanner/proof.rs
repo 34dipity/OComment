@@ -195,6 +195,9 @@ fn line_instruction(lang: Language, tail: &[u8]) -> Option<&'static str> {
     {
         return Some("SMT-LIB test");
     }
+    if lang == Language::Tptp && tail.starts_with(b"$") {
+        return Some("TPTP command");
+    }
     if lang == Language::Pvs && tail.starts_with(b"|-") {
         return Some("PVS proof");
     }
@@ -229,6 +232,8 @@ fn block_instruction(lang: Language, raw: &[u8]) -> Option<&'static str> {
         Some("TLA+ annotation")
     } else if lang == Metamath && matches!(first_word(raw.get(2..)?), b"$t" | b"$j") {
         Some("Metamath command")
+    } else if lang == Tptp && raw.starts_with(b"/*$") {
+        Some("TPTP command")
     } else if lang == Sml && first_word(raw.get(2..)?) == b"#line" {
         Some("#line")
     } else if lang == Isabelle && matches!(raw, b"(*<*)" | b"(*>*)") {

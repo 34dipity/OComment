@@ -21,6 +21,7 @@ protected = [
 ]
 
 load_bearing = [
+  "TPTP command",
   "Metamath command",
   "PVS proof",
   "SMT-LIB test",
@@ -67,7 +68,7 @@ zig = []
 php = []
 perl = []
 haskell = ["{-@", "{-#", "GHC line marker", "cabal:", "project:", "stack"]
-tptp = ["proof test"]
+tptp = ["TPTP command", "proof test"]
 twelf = ["proof test"]
 mizar = ["proof test"]
 metamath = ["Metamath command"]

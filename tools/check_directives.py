@@ -48,6 +48,14 @@ class Sample:
 
 
 SAMPLES: dict[str, Sample] = {
+    "TPTP command": Sample(
+        "tptp",
+        None,
+        f"{SLOT}\n% control\n",
+        "%$ set options",
+        "% note about set",
+        KEPT_AS_LOAD_BEARING,
+    ),
     "Metamath command": Sample(
         "metamath",
         None,

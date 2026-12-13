@@ -3772,6 +3772,98 @@
         ],
         "output_utf8": "fof(a,axiom,p('x%y))."
       }
+    },
+    {
+      "id": "tptp-defined-line",
+      "language": "tptp",
+      "operation": "scan",
+      "note": "The TPTP grammar distinguishes system and defined comments.",
+      "options": {
+        "policy": "all",
+        "layout": "lines"
+      },
+      "source_utf8": "%$ set options\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 14,
+            "kind": "load-bearing",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "tptp-system-line",
+      "language": "tptp",
+      "operation": "scan",
+      "note": "The TPTP grammar distinguishes system and defined comments.",
+      "options": {
+        "policy": "all",
+        "layout": "lines"
+      },
+      "source_utf8": "%$$ proof data\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 14,
+            "kind": "load-bearing",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "tptp-defined-block",
+      "language": "tptp",
+      "operation": "scan",
+      "note": "The TPTP grammar distinguishes system and defined comments.",
+      "options": {
+        "policy": "all",
+        "layout": "lines"
+      },
+      "source_utf8": "/*$ set options */\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 18,
+            "kind": "load-bearing",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "tptp-system-block",
+      "language": "tptp",
+      "operation": "scan",
+      "note": "The TPTP grammar distinguishes system and defined comments.",
+      "options": {
+        "policy": "all",
+        "layout": "lines"
+      },
+      "source_utf8": "/*$$ proof data */\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 18,
+            "kind": "load-bearing",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": []
+      }
     }
   ]
 }
