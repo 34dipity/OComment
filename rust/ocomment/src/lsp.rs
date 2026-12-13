@@ -61,6 +61,7 @@ struct Backend {
     workspace_contexts: RwLock<Vec<Arc<WorkspaceContext>>>,
     standalone_contexts: RwLock<HashMap<PathBuf, Arc<WorkspaceContext>>>,
     explicit_config: Option<PathBuf>,
+    cli_overrides: config::CliOverrides,
     encoding: RwLock<PositionEncodingKind>,
     workspace_folders: RwLock<Vec<WorkspaceFolder>>,
     configuration_generation: AtomicU64,
@@ -68,8 +69,11 @@ struct Backend {
     dynamic_file_watching: AtomicBool,
 }
 
-pub fn run(explicit_config: Option<&Path>) -> AnyResult<u8> {
-    let configuration = config::load(explicit_config)?;
+pub fn run(common: &crate::cli::CommonArgs) -> AnyResult<u8> {
+    let mut configuration = config::load(common.config())?;
+    configuration.cli_overrides.language = common.language();
+    configuration.cli_overrides.dialect = common.dialect();
+    let cli_overrides = configuration.cli_overrides;
     let plugins = PluginHost::load(&configuration.root, &configuration.config.plugins)?;
     let scope_root = configuration.cwd.clone();
     let explicit_config = configuration.trace.explicit.clone();
@@ -91,6 +95,7 @@ pub fn run(explicit_config: Option<&Path>) -> AnyResult<u8> {
             workspace_contexts: RwLock::new(Vec::new()),
             standalone_contexts: RwLock::new(HashMap::new()),
             explicit_config,
+            cli_overrides,
             encoding: RwLock::new(PositionEncodingKind::UTF16),
             workspace_folders: RwLock::new(Vec::new()),
             configuration_generation: AtomicU64::new(0),
@@ -104,7 +109,8 @@ pub fn run(explicit_config: Option<&Path>) -> AnyResult<u8> {
 
 impl Backend {
     fn load_context(&self, scope_root: &Path) -> AnyResult<Arc<WorkspaceContext>> {
-        let configuration = config::load_from(scope_root, self.explicit_config.as_deref())?;
+        let mut configuration = config::load_from(scope_root, self.explicit_config.as_deref())?;
+        configuration.cli_overrides = self.cli_overrides;
         let plugins = PluginHost::load(&configuration.root, &configuration.config.plugins)?;
         Ok(Arc::new(WorkspaceContext {
             scope_root: scope_root.to_path_buf(),
@@ -1344,7 +1350,9 @@ fn document_options(
     document: &Document,
     configuration: &ResolvedConfig,
 ) -> AnyResult<(Language, ocomment_core::TransformOptions)> {
-    if files::has_configured_profile(path, configuration) {
+    if configuration.cli_overrides.language.is_none()
+        && files::has_configured_profile(path, configuration)
+    {
         configuration.for_path(path, Language::Unknown, Dialect::Standard)
     } else {
         configuration.for_path(path, document.language, document.dialect)

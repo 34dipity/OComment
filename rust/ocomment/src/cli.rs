@@ -668,7 +668,7 @@ pub fn run() -> Result<u8> {
         ),
         Some(Command::Scan(args)) => run_target(Operation::Scan, args, &common, RunFlags::NONE),
         Some(Command::Strip) => run_strip(&common),
-        Some(Command::Lsp) => lsp::run(common.config.as_deref()),
+        Some(Command::Lsp) => lsp::run(&common),
         Some(Command::Init(args)) => run_init(args, common.verbosity()),
         Some(Command::Config(args)) => run_config(args, &common),
         Some(Command::Languages) => print_languages(&common),
