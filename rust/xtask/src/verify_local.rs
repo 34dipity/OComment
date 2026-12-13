@@ -1,3 +1,5 @@
+mod mutations;
+
 use anyhow::{Context, Result, bail, ensure};
 use std::{
     ffi::OsStr,
@@ -46,6 +48,11 @@ const SUITES: &[Suite] = &[
         name: "fuzz",
         image: RUST,
         run: Sandbox::fuzz,
+    },
+    Suite {
+        name: "mutants",
+        image: RUST,
+        run: mutations::run,
     },
     Suite {
         name: "proofs",
@@ -552,7 +559,10 @@ mod tests {
                 .map(|s| s.name)
                 .collect::<Vec<_>>()
         };
-        assert_eq!(names(&[]), ["ghc", "properties", "git", "fuzz", "proofs"]);
+        assert_eq!(
+            names(&[]),
+            ["ghc", "properties", "git", "fuzz", "mutants", "proofs"]
+        );
         for suite in SUITES {
             assert_eq!(names(&[suite.name.to_owned()]), [suite.name]);
             assert!(super::super::USAGE.contains(suite.name));
