@@ -1,6 +1,4 @@
 #!/usr/bin/env python3
-"""Build, expand, and test the three crates exactly as they are published."""
-
 from __future__ import annotations
 
 import argparse
