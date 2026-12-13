@@ -75,12 +75,14 @@ impl Scanner<'_> {
     pub(super) fn scan_jinja(&mut self) -> Result<(), Unclosed> {
         let source = self.source;
         let mut i = byte_order_mark_width(source);
+        let mut previous = 0;
         while i < source.len() {
             let start = i;
             if starts(source, i, b"{#") {
                 i = block(source, i, b"{#", b"#}", false)?;
                 let kind = if matches!(source.get(start + 2), Some(b'-' | b'+'))
                     || matches!(source[i - 3], b'-' | b'+')
+                    || line_controls(source, previous, start, i)
                 {
                     CommentKind::LoadBearing
                 } else {
@@ -96,10 +98,31 @@ impl Scanner<'_> {
                 i = expression(source, i, b"}}")?;
             } else {
                 i += 1;
+                continue;
             }
+            previous = i;
         }
         Ok(())
     }
+}
+
+fn line_controls(source: &[u8], previous: usize, start: usize, end: usize) -> bool {
+    if matches!(source.get(end), Some(b'\n' | b'\r')) {
+        return true;
+    }
+    let prefix = &source[previous..start];
+    let indent = match prefix.iter().rposition(|b| matches!(b, b'\n' | b'\r')) {
+        Some(pos) => &prefix[pos + 1..],
+        None if previous == 0 => prefix,
+        None => return false,
+    };
+    if indent.is_empty() {
+        return end == source.len() && start > 0;
+    }
+    std::str::from_utf8(indent).is_ok_and(|s| {
+        s.chars()
+            .all(|c| c.is_whitespace() || ('\u{1c}'..='\u{1f}').contains(&c))
+    })
 }
 
 fn jinja_word(mut word: &[u8]) -> &[u8] {

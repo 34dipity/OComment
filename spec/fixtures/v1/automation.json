@@ -4962,7 +4962,7 @@
       "options": {
         "layout": "lines"
       },
-      "source_utf8": "{% raw %}{# text #}{% endraw %} {{ \"{# text #}\" }} {# trim #}\n",
+      "source_utf8": "{% raw %}{# text #}{% endraw %} {{ \"{# text #}\" }} {# trim #}!\n",
       "note": "Template raw blocks and expression strings protect literal delimiters.",
       "expect": {
         "valid": true,
@@ -4975,7 +4975,7 @@
           }
         ],
         "diagnostics": [],
-        "output_utf8": "{% raw %}{# text #}{% endraw %} {{ \"{# text #}\" }} \n"
+        "output_utf8": "{% raw %}{# text #}{% endraw %} {{ \"{# text #}\" }} !\n"
       }
     },
     {
@@ -5032,7 +5032,7 @@
       "options": {
         "layout": "lines"
       },
-      "source_utf8": "{{ {\"x\": \"{# data #}\"}[\"x\"] }} {# trim #}\n",
+      "source_utf8": "{{ {\"x\": \"{# data #}\"}[\"x\"] }} {# trim #}!\n",
       "expect": {
         "valid": true,
         "comments": [
@@ -5105,6 +5105,102 @@
           }
         ],
         "output_utf8": "x{# trim"
+      }
+    },
+    {
+      "id": "jinja-trim-blocks",
+      "language": "jinja",
+      "operation": "transform",
+      "note": "Block trimming can consume the following newline.",
+      "options": {
+        "policy": "all",
+        "layout": "lines"
+      },
+      "source_utf8": "A{# note #}\r\nB",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 1,
+            "end": 11,
+            "kind": "load-bearing",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "A{# note #}\r\nB"
+      }
+    },
+    {
+      "id": "jinja-lstrip-blocks",
+      "language": "jinja",
+      "operation": "transform",
+      "note": "Block stripping can remove indentation.",
+      "options": {
+        "policy": "all",
+        "layout": "lines"
+      },
+      "source_utf8": "A\n  {# note #}Z",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 4,
+            "end": 14,
+            "kind": "load-bearing",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "A\n  {# note #}Z"
+      }
+    },
+    {
+      "id": "jinja-final-line",
+      "language": "jinja",
+      "operation": "transform",
+      "note": "An empty last line can suppress the trailing newline.",
+      "options": {
+        "policy": "all",
+        "layout": "lines"
+      },
+      "source_utf8": "A\n{# note #}",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 2,
+            "end": 12,
+            "kind": "load-bearing",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "A\n{# note #}"
+      }
+    },
+    {
+      "id": "jinja-unicode-indent",
+      "language": "jinja",
+      "operation": "transform",
+      "note": "Jinja treats an em space as indentation.",
+      "options": {
+        "policy": "all",
+        "layout": "lines"
+      },
+      "source_utf8": "A\n {# note #}Z",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 5,
+            "end": 15,
+            "kind": "load-bearing",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "A\n {# note #}Z"
       }
     }
   ]

@@ -51,7 +51,7 @@ SAMPLES: dict[str, Sample] = {
     "Jinja whitespace control": Sample(
         "jinja",
         None,
-        f"{SLOT}\n{{# control #}}\n",
+        f"a{SLOT}b{{# control #}}c\n",
         "{#- trim -#}",
         "{# trim #}",
         KEPT_AS_LOAD_BEARING,

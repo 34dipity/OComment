@@ -63,20 +63,41 @@ let raw_block source first pos =
     else read opening (i + 1)
   in read None pos
 
+let line_controls source boundary start last =
+  let rec spaces i =
+    if i = start then true else
+    let u = Bytes.get_utf_8_uchar source i in
+    let ch = Uchar.utf_decode_uchar u in
+    let n = Uchar.to_int ch in
+    (Uucp.White.is_white_space ch || (n >= 28 && n <= 31)) &&
+    spaces (i + Uchar.utf_decode_length u) in
+  let rec line i =
+    if i = boundary then (if i = 0 then Some 0 else None)
+    else match Bytes.get source (i - 1) with
+      | '\r' | '\n' -> Some i
+      | _ -> line (i - 1) in
+  starts source last "\n" || starts source last "\r" ||
+  match line start with
+  | Some i when i < start -> spaces i
+  | Some _ -> last = Bytes.length source && start > 0
+  | None -> false
+
 let jinja source emit =
   let has = starts source and at = Bytes.get source in
-  let rec read pos =
+  let rec read boundary pos =
+    let resume last = read last last in
     match seek source "{" pos with
     | None -> ()
     | Some i when has i "{#" ->
       let last = through ~error:Comment source i (i + 2) "#}" in
-      let trim = control (at (i + 2)) || control (at (last - 3)) in
+      let trim = control (at (i + 2)) || control (at (last - 3)) ||
+        line_controls source boundary i last in
       emit (if trim then LoadBearing else Block) i last;
-      read last
+      resume last
     | Some i when has i "{%" ->
       let last = expression source i "%}" in
-      read (if instruction source (i + 2) (last - 2) = "raw" then raw_block source i last else last)
+      resume (if instruction source (i + 2) (last - 2) = "raw" then raw_block source i last else last)
     | Some i when has i "{{" ->
-      read (expression source i "}}")
-    | Some i -> read (i+1)
-  in read 0
+      resume (expression source i "}}")
+    | Some i -> read boundary (i+1)
+  in read 0 0
