@@ -89,7 +89,7 @@ fn delimiters(lang: Language) -> Option<(&'static [u8], &'static [u8], bool)> {
         Some((b"/-", b"-/", true))
     } else if matches!(lang, Agda | Idris) {
         Some((b"{-", b"-}", true))
-    } else if matches!(lang, Rocq | Isabelle) {
+    } else if matches!(lang, Rocq | Isabelle | Sml) {
         Some((b"(*", b"*)", true))
     } else {
         None
@@ -200,7 +200,7 @@ fn opaque(bytes: &[u8], i: usize, lang: Language) -> Option<End> {
         (Isabelle, _) if s.starts_with("‹".as_bytes()) || s.starts_with(b"\\<open>") => {
             Some(cartouche(bytes, i))
         }
-        (Isabelle, b'"' | b'`') | (Agda, b'"') => Some(escaped_quote(bytes, i)),
+        (Isabelle, b'"' | b'`') | (Agda | Sml, b'"') => Some(escaped_quote(bytes, i)),
         (Lean | Agda | Idris, b'\'') => super::haskell::character_end(bytes, i).map(Ok),
         (Rocq, b'"') => Some(repeated_quote(bytes, i)),
         _ => None,

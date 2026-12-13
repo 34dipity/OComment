@@ -122,6 +122,8 @@ pub enum Language {
     Idris,
     /// Isabelle theories with nested cartouches.
     Isabelle,
+    /// Standard ML and HOL4 sources.
+    Sml,
     /// No built-in scanner, and the default.
     ///
     /// Scanning it yields no comments and one `unknown-language` error diagnostic.
@@ -206,12 +208,13 @@ impl Language {
             | Self::Lean
             | Self::Rocq
             | Self::Isabelle
+            | Self::Sml
             | Self::Unknown => &[Dialect::Standard],
         }
     }
 
     /// Every CLI-visible language; `Unknown` is deliberately excluded.
-    pub const ALL: [Self; 36] = [
+    pub const ALL: [Self; 37] = [
         Self::Rust,
         Self::Ocaml,
         Self::C,
@@ -248,6 +251,7 @@ impl Language {
         Self::Agda,
         Self::Idris,
         Self::Isabelle,
+        Self::Sml,
     ];
 
     /// The canonical name, identical to the serde representation.
@@ -289,6 +293,7 @@ impl Language {
             Self::Agda => "agda",
             Self::Idris => "idris",
             Self::Isabelle => "isabelle",
+            Self::Sml => "sml",
             Self::Unknown => "unknown",
         }
     }
@@ -320,6 +325,7 @@ impl Language {
             Self::Rocq => &["coq"],
             Self::Idris => &["idris2"],
             Self::Isabelle => &["isar"],
+            Self::Sml => &["standardml", "hol4"],
             Self::Cpp => &["c++", "cxx"],
             Self::Go => &["golang"],
             Self::JavaScript => &["js", "jsx", "ecmascript"],

@@ -22,6 +22,7 @@ fn possible_value(
         "haskell" => &["liquid-haskell"],
         "lean" => &["lean-4"],
         "idris" => &["idris-2"],
+        "sml" => &["standard-ml"],
         _ => &[],
     };
     let spellings = aliases.iter().chain(extra);
@@ -155,6 +156,7 @@ value_enum_wrapper!(LanguageArg, Language, |value| match value {
     Language::Agda => "Agda modules, pragmas, and literate proofs",
     Language::Idris => "Idris modules, packages, and Bird-style literate sources",
     Language::Isabelle => "Isabelle theories with nested cartouches",
+    Language::Sml => "Standard ML and HOL4 sources",
     Language::Unknown => "An undetected language",
 });
 
@@ -245,6 +247,7 @@ mod tests {
             "bitbucket-pipelines",
             "lean-4",
             "idris-2",
+            "standard-ml",
             "liquid-haskell",
         ] {
             let expected = spelling.parse::<Language>().unwrap();

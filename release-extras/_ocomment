@@ -58,7 +58,8 @@ lean\:"Lean proofs, programs, and Lake build definitions"
 rocq\:"Rocq and Coq vernacular files"
 agda\:"Agda modules, pragmas, and literate proofs"
 idris\:"Idris modules, packages, and Bird-style literate sources"
-isabelle\:"Isabelle theories with nested cartouches"))' \
+isabelle\:"Isabelle theories with nested cartouches"
+sml\:"Standard ML and HOL4 sources"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -208,7 +209,8 @@ lean\:"Lean proofs, programs, and Lake build definitions"
 rocq\:"Rocq and Coq vernacular files"
 agda\:"Agda modules, pragmas, and literate proofs"
 idris\:"Idris modules, packages, and Bird-style literate sources"
-isabelle\:"Isabelle theories with nested cartouches"))' \
+isabelle\:"Isabelle theories with nested cartouches"
+sml\:"Standard ML and HOL4 sources"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -351,7 +353,8 @@ lean\:"Lean proofs, programs, and Lake build definitions"
 rocq\:"Rocq and Coq vernacular files"
 agda\:"Agda modules, pragmas, and literate proofs"
 idris\:"Idris modules, packages, and Bird-style literate sources"
-isabelle\:"Isabelle theories with nested cartouches"))' \
+isabelle\:"Isabelle theories with nested cartouches"
+sml\:"Standard ML and HOL4 sources"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -498,7 +501,8 @@ lean\:"Lean proofs, programs, and Lake build definitions"
 rocq\:"Rocq and Coq vernacular files"
 agda\:"Agda modules, pragmas, and literate proofs"
 idris\:"Idris modules, packages, and Bird-style literate sources"
-isabelle\:"Isabelle theories with nested cartouches"))' \
+isabelle\:"Isabelle theories with nested cartouches"
+sml\:"Standard ML and HOL4 sources"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -641,7 +645,8 @@ lean\:"Lean proofs, programs, and Lake build definitions"
 rocq\:"Rocq and Coq vernacular files"
 agda\:"Agda modules, pragmas, and literate proofs"
 idris\:"Idris modules, packages, and Bird-style literate sources"
-isabelle\:"Isabelle theories with nested cartouches"))' \
+isabelle\:"Isabelle theories with nested cartouches"
+sml\:"Standard ML and HOL4 sources"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -783,7 +788,8 @@ lean\:"Lean proofs, programs, and Lake build definitions"
 rocq\:"Rocq and Coq vernacular files"
 agda\:"Agda modules, pragmas, and literate proofs"
 idris\:"Idris modules, packages, and Bird-style literate sources"
-isabelle\:"Isabelle theories with nested cartouches"))' \
+isabelle\:"Isabelle theories with nested cartouches"
+sml\:"Standard ML and HOL4 sources"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -922,7 +928,8 @@ lean\:"Lean proofs, programs, and Lake build definitions"
 rocq\:"Rocq and Coq vernacular files"
 agda\:"Agda modules, pragmas, and literate proofs"
 idris\:"Idris modules, packages, and Bird-style literate sources"
-isabelle\:"Isabelle theories with nested cartouches"))' \
+isabelle\:"Isabelle theories with nested cartouches"
+sml\:"Standard ML and HOL4 sources"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -1061,7 +1068,8 @@ lean\:"Lean proofs, programs, and Lake build definitions"
 rocq\:"Rocq and Coq vernacular files"
 agda\:"Agda modules, pragmas, and literate proofs"
 idris\:"Idris modules, packages, and Bird-style literate sources"
-isabelle\:"Isabelle theories with nested cartouches"))' \
+isabelle\:"Isabelle theories with nested cartouches"
+sml\:"Standard ML and HOL4 sources"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -1205,7 +1213,8 @@ lean\:"Lean proofs, programs, and Lake build definitions"
 rocq\:"Rocq and Coq vernacular files"
 agda\:"Agda modules, pragmas, and literate proofs"
 idris\:"Idris modules, packages, and Bird-style literate sources"
-isabelle\:"Isabelle theories with nested cartouches"))' \
+isabelle\:"Isabelle theories with nested cartouches"
+sml\:"Standard ML and HOL4 sources"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -1345,7 +1354,8 @@ lean\:"Lean proofs, programs, and Lake build definitions"
 rocq\:"Rocq and Coq vernacular files"
 agda\:"Agda modules, pragmas, and literate proofs"
 idris\:"Idris modules, packages, and Bird-style literate sources"
-isabelle\:"Isabelle theories with nested cartouches"))' \
+isabelle\:"Isabelle theories with nested cartouches"
+sml\:"Standard ML and HOL4 sources"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -1484,7 +1494,8 @@ lean\:"Lean proofs, programs, and Lake build definitions"
 rocq\:"Rocq and Coq vernacular files"
 agda\:"Agda modules, pragmas, and literate proofs"
 idris\:"Idris modules, packages, and Bird-style literate sources"
-isabelle\:"Isabelle theories with nested cartouches"))' \
+isabelle\:"Isabelle theories with nested cartouches"
+sml\:"Standard ML and HOL4 sources"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -1623,7 +1634,8 @@ lean\:"Lean proofs, programs, and Lake build definitions"
 rocq\:"Rocq and Coq vernacular files"
 agda\:"Agda modules, pragmas, and literate proofs"
 idris\:"Idris modules, packages, and Bird-style literate sources"
-isabelle\:"Isabelle theories with nested cartouches"))' \
+isabelle\:"Isabelle theories with nested cartouches"
+sml\:"Standard ML and HOL4 sources"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -1773,7 +1785,8 @@ lean\:"Lean proofs, programs, and Lake build definitions"
 rocq\:"Rocq and Coq vernacular files"
 agda\:"Agda modules, pragmas, and literate proofs"
 idris\:"Idris modules, packages, and Bird-style literate sources"
-isabelle\:"Isabelle theories with nested cartouches"))' \
+isabelle\:"Isabelle theories with nested cartouches"
+sml\:"Standard ML and HOL4 sources"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -1913,7 +1926,8 @@ lean\:"Lean proofs, programs, and Lake build definitions"
 rocq\:"Rocq and Coq vernacular files"
 agda\:"Agda modules, pragmas, and literate proofs"
 idris\:"Idris modules, packages, and Bird-style literate sources"
-isabelle\:"Isabelle theories with nested cartouches"))' \
+isabelle\:"Isabelle theories with nested cartouches"
+sml\:"Standard ML and HOL4 sources"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -2053,7 +2067,8 @@ lean\:"Lean proofs, programs, and Lake build definitions"
 rocq\:"Rocq and Coq vernacular files"
 agda\:"Agda modules, pragmas, and literate proofs"
 idris\:"Idris modules, packages, and Bird-style literate sources"
-isabelle\:"Isabelle theories with nested cartouches"))' \
+isabelle\:"Isabelle theories with nested cartouches"
+sml\:"Standard ML and HOL4 sources"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -2192,7 +2207,8 @@ lean\:"Lean proofs, programs, and Lake build definitions"
 rocq\:"Rocq and Coq vernacular files"
 agda\:"Agda modules, pragmas, and literate proofs"
 idris\:"Idris modules, packages, and Bird-style literate sources"
-isabelle\:"Isabelle theories with nested cartouches"))' \
+isabelle\:"Isabelle theories with nested cartouches"
+sml\:"Standard ML and HOL4 sources"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -2332,7 +2348,8 @@ lean\:"Lean proofs, programs, and Lake build definitions"
 rocq\:"Rocq and Coq vernacular files"
 agda\:"Agda modules, pragmas, and literate proofs"
 idris\:"Idris modules, packages, and Bird-style literate sources"
-isabelle\:"Isabelle theories with nested cartouches"))' \
+isabelle\:"Isabelle theories with nested cartouches"
+sml\:"Standard ML and HOL4 sources"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -2472,7 +2489,8 @@ lean\:"Lean proofs, programs, and Lake build definitions"
 rocq\:"Rocq and Coq vernacular files"
 agda\:"Agda modules, pragmas, and literate proofs"
 idris\:"Idris modules, packages, and Bird-style literate sources"
-isabelle\:"Isabelle theories with nested cartouches"))' \
+isabelle\:"Isabelle theories with nested cartouches"
+sml\:"Standard ML and HOL4 sources"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -2660,7 +2678,8 @@ lean\:"Lean proofs, programs, and Lake build definitions"
 rocq\:"Rocq and Coq vernacular files"
 agda\:"Agda modules, pragmas, and literate proofs"
 idris\:"Idris modules, packages, and Bird-style literate sources"
-isabelle\:"Isabelle theories with nested cartouches"))' \
+isabelle\:"Isabelle theories with nested cartouches"
+sml\:"Standard ML and HOL4 sources"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -2801,7 +2820,8 @@ lean\:"Lean proofs, programs, and Lake build definitions"
 rocq\:"Rocq and Coq vernacular files"
 agda\:"Agda modules, pragmas, and literate proofs"
 idris\:"Idris modules, packages, and Bird-style literate sources"
-isabelle\:"Isabelle theories with nested cartouches"))' \
+isabelle\:"Isabelle theories with nested cartouches"
+sml\:"Standard ML and HOL4 sources"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -2944,7 +2964,8 @@ lean\:"Lean proofs, programs, and Lake build definitions"
 rocq\:"Rocq and Coq vernacular files"
 agda\:"Agda modules, pragmas, and literate proofs"
 idris\:"Idris modules, packages, and Bird-style literate sources"
-isabelle\:"Isabelle theories with nested cartouches"))' \
+isabelle\:"Isabelle theories with nested cartouches"
+sml\:"Standard ML and HOL4 sources"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -3087,7 +3108,8 @@ lean\:"Lean proofs, programs, and Lake build definitions"
 rocq\:"Rocq and Coq vernacular files"
 agda\:"Agda modules, pragmas, and literate proofs"
 idris\:"Idris modules, packages, and Bird-style literate sources"
-isabelle\:"Isabelle theories with nested cartouches"))' \
+isabelle\:"Isabelle theories with nested cartouches"
+sml\:"Standard ML and HOL4 sources"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -3230,7 +3252,8 @@ lean\:"Lean proofs, programs, and Lake build definitions"
 rocq\:"Rocq and Coq vernacular files"
 agda\:"Agda modules, pragmas, and literate proofs"
 idris\:"Idris modules, packages, and Bird-style literate sources"
-isabelle\:"Isabelle theories with nested cartouches"))' \
+isabelle\:"Isabelle theories with nested cartouches"
+sml\:"Standard ML and HOL4 sources"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -3370,7 +3393,8 @@ lean\:"Lean proofs, programs, and Lake build definitions"
 rocq\:"Rocq and Coq vernacular files"
 agda\:"Agda modules, pragmas, and literate proofs"
 idris\:"Idris modules, packages, and Bird-style literate sources"
-isabelle\:"Isabelle theories with nested cartouches"))' \
+isabelle\:"Isabelle theories with nested cartouches"
+sml\:"Standard ML and HOL4 sources"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -3509,7 +3533,8 @@ lean\:"Lean proofs, programs, and Lake build definitions"
 rocq\:"Rocq and Coq vernacular files"
 agda\:"Agda modules, pragmas, and literate proofs"
 idris\:"Idris modules, packages, and Bird-style literate sources"
-isabelle\:"Isabelle theories with nested cartouches"))' \
+isabelle\:"Isabelle theories with nested cartouches"
+sml\:"Standard ML and HOL4 sources"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -3648,7 +3673,8 @@ lean\:"Lean proofs, programs, and Lake build definitions"
 rocq\:"Rocq and Coq vernacular files"
 agda\:"Agda modules, pragmas, and literate proofs"
 idris\:"Idris modules, packages, and Bird-style literate sources"
-isabelle\:"Isabelle theories with nested cartouches"))' \
+isabelle\:"Isabelle theories with nested cartouches"
+sml\:"Standard ML and HOL4 sources"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"

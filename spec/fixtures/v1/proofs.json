@@ -1729,6 +1729,51 @@
         ],
         "diagnostics": []
       }
+    },
+    {
+      "id": "sml-literal-and-comment",
+      "language": "sml",
+      "operation": "transform",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "val t = \"(* data *)\" (* trim (* nested *) *)\n",
+      "note": "Standard ML block delimiters nest.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 21,
+            "end": 44,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "val t = \"(* data *)\" \n"
+      }
+    },
+    {
+      "id": "sml-open-comment",
+      "language": "sml",
+      "operation": "transform",
+      "options": {
+        "layout": "compact"
+      },
+      "source_utf8": "val x = 1 (* (* inner *)",
+      "note": "An unclosed region prevents speculative edits.",
+      "expect": {
+        "valid": false,
+        "comments": [],
+        "diagnostics": [
+          {
+            "code": "unterminated-comment",
+            "start": 10,
+            "end": 24
+          }
+        ],
+        "output_utf8": "val x = 1 (* (* inner *)"
+      }
     }
   ]
 }

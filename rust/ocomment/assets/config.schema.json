@@ -239,7 +239,8 @@
         "rocq",
         "agda",
         "idris",
-        "isabelle"
+        "isabelle",
+        "sml"
       ]
     },
     "kind": {

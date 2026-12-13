@@ -103,7 +103,7 @@ let scan source lang emit =
   let region = match lang with
     | Lean -> Some ("/-", "-/", true)
     | Agda | Idris -> Some ("{-", "-}", true)
-    | Rocq | Isabelle -> Some ("(*", "*)", true)
+    | Rocq | Isabelle | Sml -> Some ("(*", "*)", true)
     | _ -> None in
   let token i =
     match lang, at i with
@@ -113,7 +113,7 @@ let scan source lang emit =
     | Idris, ('"' | '#') -> idris_string source 0 i
     | Isabelle, _ when has i "{*" -> through source i (i + 2) "*}"
     | Isabelle, _ when has i "‹" || has i "\\<open>" -> cartouche source i
-    | Isabelle, ('"' | '`') | Agda, '"' -> escaped_quote source i
+    | Isabelle, ('"' | '`') | (Agda | Sml), '"' -> escaped_quote source i
     | (Lean | Agda | Idris), '\'' -> Option.value (character source i) ~default:(i + 1)
     | Rocq, '"' -> repeated_quote source i
     | Idris, '|' when has i "|||" ->

@@ -25,7 +25,7 @@ $ ocomment strip --language rust --dialect mysql
 ocomment: invalid effective language/dialect selection: unsupported dialect `mysql` for rust; supported: standard
 ```
 
-OComment has 36 built-in languages covering 115 file extensions and 30 named dialects.
+OComment has 37 built-in languages covering 118 file extensions and 30 named dialects.
 
 | Language | Extensions | Dialects |
 | --- | --- | --- |
@@ -65,6 +65,7 @@ OComment has 36 built-in languages covering 115 file extensions and 30 named dia
 | `agda` | `.agda`, `.lagda` (`literate-agda`), `.lagda.tex` (`literate-agda`), `.lagda.md` (`agda-markdown`), `.lagda.typ` (`agda-typst`), `.lagda.org` (`agda-org`), `.lagda.rst` (`agda-rst`), `.lagda.tree` (`agda-forester`) | `standard`, `literate-agda`, `agda-markdown`, `agda-typst`, `agda-org`, `agda-rst`, `agda-forester` |
 | `idris` | `.idr`, `.ipkg`, `.lidr` (`literate-idris`), `.idr.md` (`idris-markdown`), `.lidr.md` (`idris-markdown`), `.idr.markdown` (`idris-markdown`), `.lidr.markdown` (`idris-markdown`), `.idr.dj` (`idris-markdown`), `.lidr.dj` (`idris-markdown`), `.idr.typ` (`idris-typst`), `.lidr.typ` (`idris-typst`), `.idr.org` (`idris-org`), `.lidr.org` (`idris-org`), `.idr.tex` (`idris-tex`), `.lidr.tex` (`idris-tex`), `.idr.ltx` (`idris-tex`), `.lidr.ltx` (`idris-tex`) | `standard`, `literate-idris`, `idris-markdown`, `idris-typst`, `idris-org`, `idris-tex` |
 | `isabelle` | `.thy` | `standard` |
+| `sml` | `.sml`, `.sig`, `.fun` | `standard` |
 
 ## Detected without an extension
 

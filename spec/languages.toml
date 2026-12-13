@@ -328,3 +328,9 @@ editor_ids = ["isabelle", "isabelle-theory"]
 extensions = ["thy"]
 dialects = ["standard"]
 reserved_names = ["ROOT"]
+
+[[languages]]
+name = "sml"
+editor_ids = ["sml", "isabelle-ml"]
+extensions = ["sml", "sig", "fun"]
+dialects = ["standard"]

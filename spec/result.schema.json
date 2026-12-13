@@ -462,6 +462,7 @@
         "agda",
         "idris",
         "isabelle",
+        "sml",
         "unknown"
       ]
     },
