@@ -1,6 +1,6 @@
 //! Check the purpose of Rust documentation that the file policy allows.
 
-use std::collections::BTreeSet;
+use std::{collections::BTreeSet, fs, path::Path};
 use syn::{
     Attribute, ImplItem, Item, Meta, Token, Visibility, punctuated::Punctuated, visit::Visit,
 };
@@ -179,4 +179,53 @@ const INPUT: &str = "#[doc = \"input\"]";
 fn public_docs_do_not_exempt_private_docs_on_the_same_line() {
     let source = r#"#[doc = "API"] pub fn api() {} #[doc = "extra"] fn f() {}"#;
     assert_eq!(optional_lines(source, true, false), [1]);
+}
+
+#[test]
+fn documentation_serves_the_api_the_compiler_or_clap() {
+    let rust = Path::new(env!("CARGO_MANIFEST_DIR")).parent().unwrap();
+    let mut unexpected = Vec::new();
+    for member in ["ocomment", "ocomment-core", "ocomment-plugin-sdk", "xtask"] {
+        for directory in ["src", "tests", "examples"] {
+            let folder = rust.join(member).join(directory);
+            if !folder.exists() {
+                continue;
+            }
+            let mut directories = vec![folder.clone()];
+            while let Some(current) = directories.pop() {
+                for entry in fs::read_dir(&current).unwrap() {
+                    let entry = entry.unwrap();
+                    let path = entry.path();
+                    if entry.file_type().unwrap().is_dir()
+                        && !current.ends_with("ocomment/src/runtime")
+                    {
+                        directories.push(path);
+                        continue;
+                    }
+                    if path.extension().is_none_or(|extension| extension != "rs") {
+                        continue;
+                    }
+                    let name = path.file_name().unwrap();
+                    let root = (current == folder
+                        && (directory != "src" || name == "lib.rs" || name == "main.rs"))
+                        || path.ends_with("ocomment/src/runtime/mod.rs");
+                    let library = directory == "src"
+                        && matches!(member, "ocomment-core" | "ocomment-plugin-sdk");
+                    let source = fs::read_to_string(&path).unwrap();
+                    let lines = optional_lines(&source, library, root);
+                    if !lines.is_empty() {
+                        unexpected.push(format!(
+                            "{} {lines:?}",
+                            path.strip_prefix(rust).unwrap().display()
+                        ));
+                    }
+                }
+            }
+        }
+    }
+    assert!(
+        unexpected.is_empty(),
+        "Optional documentation:\n{}",
+        unexpected.join("\n")
+    );
 }
