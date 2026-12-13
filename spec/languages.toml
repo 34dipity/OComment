@@ -541,3 +541,9 @@ reserved_names = [
   "cabal.project.local",
   "cabal.project.freeze",
 ]
+
+[[languages]]
+name = "ninja"
+editor_ids = ["ninja"]
+extensions = ["ninja"]
+dialects = ["standard"]

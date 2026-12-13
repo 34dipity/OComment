@@ -440,6 +440,7 @@ pub fn detect_language(path: Option<&Path>, source: &[u8]) -> Option<Detection> 
             "vhd" | "vhdl" | "vho" => Some((Language::Vhdl, Dialect::Standard)),
             "dimacs" | "qdimacs" | "wcnf" => Some((Language::Dimacs, Dialect::Standard)),
             "cabal" => Some((Language::Cabal, Dialect::Standard)),
+            "ninja" => Some((Language::Ninja, Dialect::Standard)),
             "scss" => Some((Language::Css, Dialect::Scss)),
             "sass" => Some((Language::Css, Dialect::Sass)),
             _ => None,

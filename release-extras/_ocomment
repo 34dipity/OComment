@@ -92,7 +92,8 @@ prism\:"PRISM probabilistic models and properties"
 bmethod\:"B machines, refinements, and implementations"
 vhdl\:"VHDL with embedded property specifications"
 dimacs\:"DIMACS and quantified constraint files"
-cabal\:"Cabal packages and project files"))' \
+cabal\:"Cabal packages and project files"
+ninja\:"Ninja build descriptions"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -279,7 +280,8 @@ prism\:"PRISM probabilistic models and properties"
 bmethod\:"B machines, refinements, and implementations"
 vhdl\:"VHDL with embedded property specifications"
 dimacs\:"DIMACS and quantified constraint files"
-cabal\:"Cabal packages and project files"))' \
+cabal\:"Cabal packages and project files"
+ninja\:"Ninja build descriptions"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -459,7 +461,8 @@ prism\:"PRISM probabilistic models and properties"
 bmethod\:"B machines, refinements, and implementations"
 vhdl\:"VHDL with embedded property specifications"
 dimacs\:"DIMACS and quantified constraint files"
-cabal\:"Cabal packages and project files"))' \
+cabal\:"Cabal packages and project files"
+ninja\:"Ninja build descriptions"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -643,7 +646,8 @@ prism\:"PRISM probabilistic models and properties"
 bmethod\:"B machines, refinements, and implementations"
 vhdl\:"VHDL with embedded property specifications"
 dimacs\:"DIMACS and quantified constraint files"
-cabal\:"Cabal packages and project files"))' \
+cabal\:"Cabal packages and project files"
+ninja\:"Ninja build descriptions"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -823,7 +827,8 @@ prism\:"PRISM probabilistic models and properties"
 bmethod\:"B machines, refinements, and implementations"
 vhdl\:"VHDL with embedded property specifications"
 dimacs\:"DIMACS and quantified constraint files"
-cabal\:"Cabal packages and project files"))' \
+cabal\:"Cabal packages and project files"
+ninja\:"Ninja build descriptions"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -1002,7 +1007,8 @@ prism\:"PRISM probabilistic models and properties"
 bmethod\:"B machines, refinements, and implementations"
 vhdl\:"VHDL with embedded property specifications"
 dimacs\:"DIMACS and quantified constraint files"
-cabal\:"Cabal packages and project files"))' \
+cabal\:"Cabal packages and project files"
+ninja\:"Ninja build descriptions"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -1178,7 +1184,8 @@ prism\:"PRISM probabilistic models and properties"
 bmethod\:"B machines, refinements, and implementations"
 vhdl\:"VHDL with embedded property specifications"
 dimacs\:"DIMACS and quantified constraint files"
-cabal\:"Cabal packages and project files"))' \
+cabal\:"Cabal packages and project files"
+ninja\:"Ninja build descriptions"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -1354,7 +1361,8 @@ prism\:"PRISM probabilistic models and properties"
 bmethod\:"B machines, refinements, and implementations"
 vhdl\:"VHDL with embedded property specifications"
 dimacs\:"DIMACS and quantified constraint files"
-cabal\:"Cabal packages and project files"))' \
+cabal\:"Cabal packages and project files"
+ninja\:"Ninja build descriptions"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -1535,7 +1543,8 @@ prism\:"PRISM probabilistic models and properties"
 bmethod\:"B machines, refinements, and implementations"
 vhdl\:"VHDL with embedded property specifications"
 dimacs\:"DIMACS and quantified constraint files"
-cabal\:"Cabal packages and project files"))' \
+cabal\:"Cabal packages and project files"
+ninja\:"Ninja build descriptions"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -1712,7 +1721,8 @@ prism\:"PRISM probabilistic models and properties"
 bmethod\:"B machines, refinements, and implementations"
 vhdl\:"VHDL with embedded property specifications"
 dimacs\:"DIMACS and quantified constraint files"
-cabal\:"Cabal packages and project files"))' \
+cabal\:"Cabal packages and project files"
+ninja\:"Ninja build descriptions"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -1888,7 +1898,8 @@ prism\:"PRISM probabilistic models and properties"
 bmethod\:"B machines, refinements, and implementations"
 vhdl\:"VHDL with embedded property specifications"
 dimacs\:"DIMACS and quantified constraint files"
-cabal\:"Cabal packages and project files"))' \
+cabal\:"Cabal packages and project files"
+ninja\:"Ninja build descriptions"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -2064,7 +2075,8 @@ prism\:"PRISM probabilistic models and properties"
 bmethod\:"B machines, refinements, and implementations"
 vhdl\:"VHDL with embedded property specifications"
 dimacs\:"DIMACS and quantified constraint files"
-cabal\:"Cabal packages and project files"))' \
+cabal\:"Cabal packages and project files"
+ninja\:"Ninja build descriptions"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -2251,7 +2263,8 @@ prism\:"PRISM probabilistic models and properties"
 bmethod\:"B machines, refinements, and implementations"
 vhdl\:"VHDL with embedded property specifications"
 dimacs\:"DIMACS and quantified constraint files"
-cabal\:"Cabal packages and project files"))' \
+cabal\:"Cabal packages and project files"
+ninja\:"Ninja build descriptions"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -2428,7 +2441,8 @@ prism\:"PRISM probabilistic models and properties"
 bmethod\:"B machines, refinements, and implementations"
 vhdl\:"VHDL with embedded property specifications"
 dimacs\:"DIMACS and quantified constraint files"
-cabal\:"Cabal packages and project files"))' \
+cabal\:"Cabal packages and project files"
+ninja\:"Ninja build descriptions"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -2605,7 +2619,8 @@ prism\:"PRISM probabilistic models and properties"
 bmethod\:"B machines, refinements, and implementations"
 vhdl\:"VHDL with embedded property specifications"
 dimacs\:"DIMACS and quantified constraint files"
-cabal\:"Cabal packages and project files"))' \
+cabal\:"Cabal packages and project files"
+ninja\:"Ninja build descriptions"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -2781,7 +2796,8 @@ prism\:"PRISM probabilistic models and properties"
 bmethod\:"B machines, refinements, and implementations"
 vhdl\:"VHDL with embedded property specifications"
 dimacs\:"DIMACS and quantified constraint files"
-cabal\:"Cabal packages and project files"))' \
+cabal\:"Cabal packages and project files"
+ninja\:"Ninja build descriptions"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -2958,7 +2974,8 @@ prism\:"PRISM probabilistic models and properties"
 bmethod\:"B machines, refinements, and implementations"
 vhdl\:"VHDL with embedded property specifications"
 dimacs\:"DIMACS and quantified constraint files"
-cabal\:"Cabal packages and project files"))' \
+cabal\:"Cabal packages and project files"
+ninja\:"Ninja build descriptions"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -3135,7 +3152,8 @@ prism\:"PRISM probabilistic models and properties"
 bmethod\:"B machines, refinements, and implementations"
 vhdl\:"VHDL with embedded property specifications"
 dimacs\:"DIMACS and quantified constraint files"
-cabal\:"Cabal packages and project files"))' \
+cabal\:"Cabal packages and project files"
+ninja\:"Ninja build descriptions"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -3360,7 +3378,8 @@ prism\:"PRISM probabilistic models and properties"
 bmethod\:"B machines, refinements, and implementations"
 vhdl\:"VHDL with embedded property specifications"
 dimacs\:"DIMACS and quantified constraint files"
-cabal\:"Cabal packages and project files"))' \
+cabal\:"Cabal packages and project files"
+ninja\:"Ninja build descriptions"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -3538,7 +3557,8 @@ prism\:"PRISM probabilistic models and properties"
 bmethod\:"B machines, refinements, and implementations"
 vhdl\:"VHDL with embedded property specifications"
 dimacs\:"DIMACS and quantified constraint files"
-cabal\:"Cabal packages and project files"))' \
+cabal\:"Cabal packages and project files"
+ninja\:"Ninja build descriptions"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -3718,7 +3738,8 @@ prism\:"PRISM probabilistic models and properties"
 bmethod\:"B machines, refinements, and implementations"
 vhdl\:"VHDL with embedded property specifications"
 dimacs\:"DIMACS and quantified constraint files"
-cabal\:"Cabal packages and project files"))' \
+cabal\:"Cabal packages and project files"
+ninja\:"Ninja build descriptions"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -3898,7 +3919,8 @@ prism\:"PRISM probabilistic models and properties"
 bmethod\:"B machines, refinements, and implementations"
 vhdl\:"VHDL with embedded property specifications"
 dimacs\:"DIMACS and quantified constraint files"
-cabal\:"Cabal packages and project files"))' \
+cabal\:"Cabal packages and project files"
+ninja\:"Ninja build descriptions"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -4078,7 +4100,8 @@ prism\:"PRISM probabilistic models and properties"
 bmethod\:"B machines, refinements, and implementations"
 vhdl\:"VHDL with embedded property specifications"
 dimacs\:"DIMACS and quantified constraint files"
-cabal\:"Cabal packages and project files"))' \
+cabal\:"Cabal packages and project files"
+ninja\:"Ninja build descriptions"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -4255,7 +4278,8 @@ prism\:"PRISM probabilistic models and properties"
 bmethod\:"B machines, refinements, and implementations"
 vhdl\:"VHDL with embedded property specifications"
 dimacs\:"DIMACS and quantified constraint files"
-cabal\:"Cabal packages and project files"))' \
+cabal\:"Cabal packages and project files"
+ninja\:"Ninja build descriptions"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -4431,7 +4455,8 @@ prism\:"PRISM probabilistic models and properties"
 bmethod\:"B machines, refinements, and implementations"
 vhdl\:"VHDL with embedded property specifications"
 dimacs\:"DIMACS and quantified constraint files"
-cabal\:"Cabal packages and project files"))' \
+cabal\:"Cabal packages and project files"
+ninja\:"Ninja build descriptions"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -4607,7 +4632,8 @@ prism\:"PRISM probabilistic models and properties"
 bmethod\:"B machines, refinements, and implementations"
 vhdl\:"VHDL with embedded property specifications"
 dimacs\:"DIMACS and quantified constraint files"
-cabal\:"Cabal packages and project files"))' \
+cabal\:"Cabal packages and project files"
+ninja\:"Ninja build descriptions"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"

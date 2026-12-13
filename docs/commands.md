@@ -185,6 +185,7 @@ Policy:
           - vhdl:          VHDL with embedded property specifications
           - dimacs:        DIMACS and quantified constraint files
           - cabal:         Cabal packages and project files
+          - ninja:         Ninja build descriptions
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -499,6 +500,7 @@ Policy:
           - vhdl:          VHDL with embedded property specifications
           - dimacs:        DIMACS and quantified constraint files
           - cabal:         Cabal packages and project files
+          - ninja:         Ninja build descriptions
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -800,6 +802,7 @@ Policy:
           - vhdl:          VHDL with embedded property specifications
           - dimacs:        DIMACS and quantified constraint files
           - cabal:         Cabal packages and project files
+          - ninja:         Ninja build descriptions
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -1088,6 +1091,7 @@ Policy:
           - vhdl:          VHDL with embedded property specifications
           - dimacs:        DIMACS and quantified constraint files
           - cabal:         Cabal packages and project files
+          - ninja:         Ninja build descriptions
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -1376,6 +1380,7 @@ Policy:
           - vhdl:          VHDL with embedded property specifications
           - dimacs:        DIMACS and quantified constraint files
           - cabal:         Cabal packages and project files
+          - ninja:         Ninja build descriptions
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -1651,6 +1656,7 @@ Policy:
           - vhdl:          VHDL with embedded property specifications
           - dimacs:        DIMACS and quantified constraint files
           - cabal:         Cabal packages and project files
+          - ninja:         Ninja build descriptions
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -1926,6 +1932,7 @@ Policy:
           - vhdl:          VHDL with embedded property specifications
           - dimacs:        DIMACS and quantified constraint files
           - cabal:         Cabal packages and project files
+          - ninja:         Ninja build descriptions
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -2224,6 +2231,7 @@ Policy:
           - vhdl:          VHDL with embedded property specifications
           - dimacs:        DIMACS and quantified constraint files
           - cabal:         Cabal packages and project files
+          - ninja:         Ninja build descriptions
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -2506,6 +2514,7 @@ Policy:
           - vhdl:          VHDL with embedded property specifications
           - dimacs:        DIMACS and quantified constraint files
           - cabal:         Cabal packages and project files
+          - ninja:         Ninja build descriptions
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -2781,6 +2790,7 @@ Policy:
           - vhdl:          VHDL with embedded property specifications
           - dimacs:        DIMACS and quantified constraint files
           - cabal:         Cabal packages and project files
+          - ninja:         Ninja build descriptions
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -3056,6 +3066,7 @@ Policy:
           - vhdl:          VHDL with embedded property specifications
           - dimacs:        DIMACS and quantified constraint files
           - cabal:         Cabal packages and project files
+          - ninja:         Ninja build descriptions
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -3340,6 +3351,7 @@ Policy:
           - vhdl:          VHDL with embedded property specifications
           - dimacs:        DIMACS and quantified constraint files
           - cabal:         Cabal packages and project files
+          - ninja:         Ninja build descriptions
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -3628,6 +3640,7 @@ Policy:
           - vhdl:          VHDL with embedded property specifications
           - dimacs:        DIMACS and quantified constraint files
           - cabal:         Cabal packages and project files
+          - ninja:         Ninja build descriptions
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -3907,6 +3920,7 @@ Policy:
           - vhdl:          VHDL with embedded property specifications
           - dimacs:        DIMACS and quantified constraint files
           - cabal:         Cabal packages and project files
+          - ninja:         Ninja build descriptions
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -4182,6 +4196,7 @@ Policy:
           - vhdl:          VHDL with embedded property specifications
           - dimacs:        DIMACS and quantified constraint files
           - cabal:         Cabal packages and project files
+          - ninja:         Ninja build descriptions
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -4461,6 +4476,7 @@ Policy:
           - vhdl:          VHDL with embedded property specifications
           - dimacs:        DIMACS and quantified constraint files
           - cabal:         Cabal packages and project files
+          - ninja:         Ninja build descriptions
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -4740,6 +4756,7 @@ Policy:
           - vhdl:          VHDL with embedded property specifications
           - dimacs:        DIMACS and quantified constraint files
           - cabal:         Cabal packages and project files
+          - ninja:         Ninja build descriptions
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -5019,6 +5036,7 @@ Policy:
           - vhdl:          VHDL with embedded property specifications
           - dimacs:        DIMACS and quantified constraint files
           - cabal:         Cabal packages and project files
+          - ninja:         Ninja build descriptions
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -5300,6 +5318,7 @@ Policy:
           - vhdl:          VHDL with embedded property specifications
           - dimacs:        DIMACS and quantified constraint files
           - cabal:         Cabal packages and project files
+          - ninja:         Ninja build descriptions
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -5588,6 +5607,7 @@ Policy:
           - vhdl:          VHDL with embedded property specifications
           - dimacs:        DIMACS and quantified constraint files
           - cabal:         Cabal packages and project files
+          - ninja:         Ninja build descriptions
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -5876,6 +5896,7 @@ Policy:
           - vhdl:          VHDL with embedded property specifications
           - dimacs:        DIMACS and quantified constraint files
           - cabal:         Cabal packages and project files
+          - ninja:         Ninja build descriptions
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -6167,6 +6188,7 @@ Policy:
           - vhdl:          VHDL with embedded property specifications
           - dimacs:        DIMACS and quantified constraint files
           - cabal:         Cabal packages and project files
+          - ninja:         Ninja build descriptions
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -6449,6 +6471,7 @@ Policy:
           - vhdl:          VHDL with embedded property specifications
           - dimacs:        DIMACS and quantified constraint files
           - cabal:         Cabal packages and project files
+          - ninja:         Ninja build descriptions
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -6724,6 +6747,7 @@ Policy:
           - vhdl:          VHDL with embedded property specifications
           - dimacs:        DIMACS and quantified constraint files
           - cabal:         Cabal packages and project files
+          - ninja:         Ninja build descriptions
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -6999,6 +7023,7 @@ Policy:
           - vhdl:          VHDL with embedded property specifications
           - dimacs:        DIMACS and quantified constraint files
           - cabal:         Cabal packages and project files
+          - ninja:         Ninja build descriptions
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -7274,6 +7299,7 @@ Policy:
           - vhdl:          VHDL with embedded property specifications
           - dimacs:        DIMACS and quantified constraint files
           - cabal:         Cabal packages and project files
+          - ninja:         Ninja build descriptions
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan

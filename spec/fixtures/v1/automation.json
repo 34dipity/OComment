@@ -1,0 +1,67 @@
+{
+  "version": 1,
+  "cases": [
+    {
+      "id": "ninja-literal-and-comment",
+      "language": "ninja",
+      "operation": "transform",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "name = one # value\n# trim\nbuild out: phony $\n  # part of a continued value\n",
+      "note": "Ninja treats hashes in values as text.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 19,
+            "end": 25,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "name = one # value\n\nbuild out: phony $\n  # part of a continued value\n"
+      }
+    },
+    {
+      "id": "ninja-even-dollar",
+      "language": "ninja",
+      "operation": "scan",
+      "note": "An escaped dollar cannot continue a logical line.",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "name = dollars$$\r\n  # trim\r\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 20,
+            "end": 26,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "language": "ninja",
+      "id": "ninja-many-lines",
+      "source_utf8": "key = a$\n  # first$\n  # second\n",
+      "options": {
+        "layout": "compact",
+        "policy": "all"
+      },
+      "operation": "transform",
+      "note": "A logical value can span several lines.",
+      "expect": {
+        "valid": true,
+        "comments": [],
+        "diagnostics": [],
+        "output_utf8": "key = a$\n  # first$\n  # second\n"
+      }
+    }
+  ]
+}

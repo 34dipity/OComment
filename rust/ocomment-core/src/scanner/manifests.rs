@@ -1,18 +1,47 @@
-use super::{CommentKind, Scanner, byte_order_mark_width, consume_newline, line_end};
+use super::{CommentKind, Language, Scanner, byte_order_mark_width, consume_newline, line_end};
+
+fn continued(line: &[u8], escape: u8) -> bool {
+    line.iter()
+        .rev()
+        .take_while(|&&byte| byte == escape)
+        .count()
+        % 2
+        == 1
+}
+
+fn logical_end(bytes: &[u8], mut end: usize, escape: u8) -> usize {
+    while end < bytes.len() {
+        let start = consume_newline(bytes, end);
+        end = line_end(bytes, start);
+        if !continued(&bytes[start..end], escape) {
+            break;
+        }
+    }
+    end
+}
 
 impl Scanner<'_> {
     pub(super) fn scan_manifest(&mut self) {
         let bytes = self.source;
         let mut i = byte_order_mark_width(bytes);
         while i < bytes.len() {
-            let end = line_end(bytes, i);
+            let mut end = line_end(bytes, i);
             let line = &bytes[i..end];
+            let ninja = self.language == Language::Ninja;
             let start = i + line
                 .iter()
-                .take_while(|b| matches!(b, b' ' | b'\t'))
+                .take_while(|&&b| b == b' ' || (!ninja && b == b'\t'))
                 .count();
-            if bytes[start..end].starts_with(b"--") {
+            let text = &bytes[start..end];
+            let comment = if ninja {
+                text.starts_with(b"#")
+            } else {
+                text.starts_with(b"--")
+            };
+            if comment {
                 self.add_comment(start, end, CommentKind::Line);
+            } else if ninja && continued(line, b'$') {
+                end = logical_end(bytes, end, b'$');
             }
             i = consume_newline(bytes, end);
         }

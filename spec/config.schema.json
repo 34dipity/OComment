@@ -273,7 +273,8 @@
         "bmethod",
         "vhdl",
         "dimacs",
-        "cabal"
+        "cabal",
+        "ninja"
       ]
     },
     "kind": {
