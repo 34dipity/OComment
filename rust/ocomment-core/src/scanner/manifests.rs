@@ -138,6 +138,7 @@ impl Scanner<'_> {
         let bytes = self.source;
         let mut i = byte_order_mark_width(bytes);
         let mut definitions = Vec::new();
+        let mut prefix = b'\t';
         while i < bytes.len() {
             let first = line_end(bytes, i);
             let line = &bytes[i..first];
@@ -146,12 +147,15 @@ impl Scanner<'_> {
             } else {
                 first
             };
-            if !line.starts_with(b"\t") {
+            if line.first() != Some(&prefix) {
                 let text = make_statement(line);
                 if defines(text) {
                     definitions.push(i);
                 } else if first_word(text) == b"endef" && !definitions.is_empty() {
                     definitions.pop();
+                } else if definitions.is_empty() && !set_recipe_prefix(text, &mut prefix) {
+                    self.report_unclosed(Unclosed::Region(i));
+                    return;
                 } else if definitions.is_empty()
                     && let Some(hash) = make_comment(line)
                 {
@@ -287,4 +291,30 @@ fn defines(text: &[u8]) -> bool {
     ![b"=".as_slice(), b":=", b"::=", b":::=", b"?=", b"+=", b"!="]
         .iter()
         .any(|op| name.starts_with(op))
+}
+
+fn set_recipe_prefix(text: &[u8], prefix: &mut u8) -> bool {
+    if first_word(text) == b"undefine" && first_word(&text[8..]) == b".RECIPEPREFIX" {
+        *prefix = b'\t';
+    }
+    let Some(tail) = text.strip_prefix(b".RECIPEPREFIX") else {
+        return true;
+    };
+    let tail = tail.trim_ascii_start();
+    if [b"+=", b"?=", b"!="].iter().any(|op| tail.starts_with(*op)) {
+        return false;
+    }
+    let Some(value) = [b"=".as_slice(), b":=", b"::=", b":::="]
+        .iter()
+        .find_map(|op| tail.strip_prefix(*op))
+    else {
+        return true;
+    };
+    *prefix = match value.trim_ascii_start() {
+        [] | [b'#', ..] => b'\t',
+        [b'\\', b'#', ..] => b'#',
+        [b'$' | b'\\', ..] => return false,
+        [byte, ..] => *byte,
+    };
+    true
 }

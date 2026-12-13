@@ -857,6 +857,84 @@
         ],
         "diagnostics": []
       }
+    },
+    {
+      "language": "makefile",
+      "id": "makefile-recipe-prefix",
+      "source_utf8": ".RECIPEPREFIX := >\nall:\n>echo data # recipe\n.RECIPEPREFIX =\nrun:\n\t# recipe\n",
+      "options": {
+        "layout": "compact",
+        "policy": "all"
+      },
+      "operation": "transform",
+      "note": "GNU Make permits literal changes to the recipe prefix.",
+      "expect": {
+        "valid": true,
+        "comments": [],
+        "diagnostics": [],
+        "output_utf8": ".RECIPEPREFIX := >\nall:\n>echo data # recipe\n.RECIPEPREFIX =\nrun:\n\t# recipe\n"
+      }
+    },
+    {
+      "id": "makefile-recipe-expanded",
+      "language": "makefile",
+      "operation": "transform",
+      "options": {
+        "layout": "compact"
+      },
+      "source_utf8": "override .RECIPEPREFIX := $(prefix)\n>echo ok # recipe\n",
+      "note": "A computed prefix cannot be classified without evaluating the variable.",
+      "expect": {
+        "valid": false,
+        "comments": [],
+        "diagnostics": [
+          {
+            "code": "lexical-ambiguity",
+            "start": 0,
+            "end": 54
+          }
+        ],
+        "output_utf8": "override .RECIPEPREFIX := $(prefix)\n>echo ok # recipe\n"
+      }
+    },
+    {
+      "id": "makefile-recipe-like-var",
+      "language": "makefile",
+      "operation": "scan",
+      "note": "The special variable name must match exactly.",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": ".RECIPEPREFIX_EXTRA = >\nall:\n\t# recipe\n# trim\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 39,
+            "end": 45,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "language": "makefile",
+      "id": "makefile-recipe-hash",
+      "source_utf8": ".RECIPEPREFIX := \\#\nall:\n#echo ok\n",
+      "options": {
+        "layout": "compact",
+        "policy": "all"
+      },
+      "operation": "transform",
+      "note": "An escaped hash can itself start a recipe.",
+      "expect": {
+        "valid": true,
+        "comments": [],
+        "diagnostics": [],
+        "output_utf8": ".RECIPEPREFIX := \\#\nall:\n#echo ok\n"
+      }
     }
   ]
 }

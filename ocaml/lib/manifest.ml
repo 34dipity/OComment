@@ -136,7 +136,26 @@ let rec make_statement text =
     make_statement (String.trim (String.sub text (String.length word) (String.length text - String.length word)))
   else text
 
+let make_prefix text pos current =
+  let name = ".RECIPEPREFIX" in
+  let after prefix s =
+    String.sub s (String.length prefix) (String.length s - String.length prefix) |> String.trim in
+  if first_word text = "undefine" && first_word (after "undefine" text) = name then '\t'
+  else if not (String.starts_with ~prefix:name text) then current else
+  let rest = after name text in
+  let has prefix = String.starts_with ~prefix rest in
+  if List.exists has ["+="; "?="; "!="] then fail Uncertain pos else
+  match List.find_opt has ["="; ":="; "::="; ":::="] with
+  | None -> current
+  | Some op ->
+    let value = after op rest in
+    if value = "" || value.[0] = '#' then '\t'
+    else if String.starts_with ~prefix:"\\#" value then '#'
+    else if value.[0] = '$' || value.[0] = '\\' then fail Uncertain pos
+    else value.[0]
+
 let make source emit =
+  let prefix = ref '\t' in
   let rec read definitions i =
     if i >= Bytes.length source then
       match List.rev definitions with [] -> () | first :: _ -> fail Uncertain first
@@ -144,7 +163,7 @@ let make source emit =
       let last = line_end source i in
       let finish = logical_end source '\\' i last in
       let next = consume_newline source finish in
-      if Bytes.get source i = '\t' then read definitions next else
+      if Bytes.get source i = !prefix then read definitions next else
       let text = make_statement (slice source i last |> String.trim) in
       let word = first_word text in
       let assignment () =
@@ -156,6 +175,7 @@ let make source emit =
       | _ :: tail when word = "endef" -> read tail next
       | _ :: _ -> read definitions next
       | [] ->
+        prefix := make_prefix text i !prefix;
         Option.iter (fun hash ->
           emit (if starts source hash "##" then DocLine else Line) hash finish)
           (make_hash source i last);
