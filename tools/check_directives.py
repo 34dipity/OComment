@@ -48,6 +48,14 @@ class Sample:
 
 
 SAMPLES: dict[str, Sample] = {
+    "#region": Sample(
+        "powershell",
+        None,
+        f"{SLOT}\n# control\n",
+        "#region Helpers",
+        "# note about region",
+        KEPT_AS_DIRECTIVE,
+    ),
     "PowerShell signature": Sample(
         "powershell",
         None,

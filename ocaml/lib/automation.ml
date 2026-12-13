@@ -398,6 +398,7 @@ let instruction lang raw =
       if List.mem (first_word body) ["groovylint-disable";"groovylint-enable";"groovylint-disable-line";"groovylint-disable-next-line"] then Some Directive else None
   | Powershell when String.lowercase_ascii (first_word raw) = "#requires" -> Some LoadBearing
   | Powershell when String.starts_with ~prefix:"# SIG # Begin signature block" raw && String.ends_with ~suffix:"# SIG # End signature block" raw -> Some LoadBearing
+  | Powershell when List.mem (String.lowercase_ascii (first_word raw)) ["#region"; "#endregion"] -> Some Directive
   | Cmake ->
     let body = header raw in
     let word = if String.starts_with ~prefix:"#[[" raw then

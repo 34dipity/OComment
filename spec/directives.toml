@@ -1,6 +1,7 @@
 version = 1
 
 protected = [
+  "#region",
   "groovylint",
   "tfsec:ignore",
   "terrascan:skip",
@@ -186,7 +187,7 @@ java = ["$non-nls", "checkstyle:"]
 lua = ["---@diagnostic", "luacheck:", "selene:", "stylua:", "luacov:"]
 perl = ["no critic", "use critic"]
 haskell = []
-powershell = []
+powershell = ["#region"]
 groovy = ["groovylint"]
 bicep = []
 cue = []

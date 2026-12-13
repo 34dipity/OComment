@@ -959,6 +959,7 @@ let classify source language lexical start finish =
   then LoadBearing
   else if intrinsic_kind language lexical && (language <> Haskell || lexical = LoadBearing) then lexical
   else match Automation.instruction language raw with
+    | Some Directive when language = Powershell && not (Powershell.leading source start) -> lexical
     | Some kind -> kind
     | None when is_legal text -> License
     | None when language = Haskell && (lexical = DocLine || lexical = DocBlock) -> lexical

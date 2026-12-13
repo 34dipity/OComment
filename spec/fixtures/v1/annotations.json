@@ -1078,6 +1078,74 @@
         ],
         "diagnostics": []
       }
+    },
+    {
+      "id": "powershell-fold-start",
+      "language": "powershell",
+      "operation": "scan",
+      "note": "Editors use region markers on their own lines.",
+      "options": {
+        "policy": "conservative",
+        "layout": "lines"
+      },
+      "source_utf8": "#region Setup\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 13,
+            "kind": "directive",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "powershell-fold-end",
+      "language": "powershell",
+      "operation": "scan",
+      "note": "Editors use region markers on their own lines.",
+      "options": {
+        "policy": "conservative",
+        "layout": "lines"
+      },
+      "source_utf8": "  #EndRegion\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 2,
+            "end": 12,
+            "kind": "directive",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "powershell-region-trailing",
+      "language": "powershell",
+      "operation": "scan",
+      "note": "A trailing marker does not start a folding region.",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "1 #region test\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 2,
+            "end": 14,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
     }
   ]
 }

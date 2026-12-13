@@ -6167,6 +6167,14 @@ pub(crate) fn classify_comment(
     if matches!(language, automation_languages!())
         && let Some((_, kind)) = automation::instruction(language, raw)
     {
+        if language == Language::Powershell && kind == CommentKind::Directive {
+            let from = line_start(source, start)
+                .max(byte_order_mark_width(source))
+                .min(start);
+            if !source[from..start].trim_ascii().is_empty() {
+                return lexical;
+            }
+        }
         return kind;
     }
     if legal_marker(trimmed).is_some() {

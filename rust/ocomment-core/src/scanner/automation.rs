@@ -278,6 +278,13 @@ pub(super) fn instruction(lang: Language, raw: &[u8]) -> Option<(&'static str, C
         {
             Some(("PowerShell signature", LoadBearing))
         }
+        (Powershell, _)
+            if [b"#region".as_slice(), b"#endregion"]
+                .iter()
+                .any(|word| first_word(raw).eq_ignore_ascii_case(word)) =>
+        {
+            Some(("#region", Directive))
+        }
         (Cmake, b"cmake-format:" | b"cmf:") => Some(("cmake-format:", Directive)),
         _ => None,
     }

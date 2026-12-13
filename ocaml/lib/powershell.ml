@@ -1,6 +1,12 @@
 open Syntax
 open Lexeme
 
+let rec leading source i =
+  if i = byte_order_mark_width source || i = 0 then true else
+  match Bytes.get source (i-1) with
+  | '\n' | '\r' -> true
+  | c -> ascii_whitespace c && leading source (i-1)
+
 let boundary source i =
   i = byte_order_mark_width source ||
   i > 0 && (let c = Bytes.get source (i-1) in ascii_whitespace c || String.contains ";|(){}[],'\"" c)
