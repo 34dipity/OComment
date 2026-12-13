@@ -197,6 +197,7 @@ let language_of_string value =
   | "tla" | "tlaplus" | "tla+" | "pluscal" -> Ok Tla
   | "quint" -> Ok Quint
   | "alloy" -> Ok Alloy
+  | "smtlib" | "smt2" | "smtlib2" | "smt" | "sygus" | "z3" -> Ok Smtlib
   | _ -> Error ("unsupported language `" ^ key ^ "`")
 
 let string_of_language = function
@@ -227,6 +228,7 @@ let string_of_language = function
   | Tla -> "tla"
   | Quint -> "quint"
   | Alloy -> "alloy"
+  | Smtlib -> "smtlib"
   | Unknown -> "unknown"
 
 let string_of_comment_kind = function
@@ -830,7 +832,7 @@ let haskell_guards_splice source start finish raw =
 let intrinsic_kind language lexical =
   match language with
   | Haskell | Lean | Rocq | Agda | Idris | Isabelle | Sml | Fstar | Whyml | Dafny
-  | Boogie | Viper | Tla | Quint | Alloy ->
+  | Boogie | Viper | Tla | Quint | Alloy | Smtlib ->
     lexical = LoadBearing || lexical = DocLine || lexical = DocBlock
   | _ -> false
 
@@ -5274,7 +5276,7 @@ let scan_markdown source language options accumulator =
         | Perl -> scan_perl child_source embedded options child
         | Haskell -> scan_haskell child_source embedded options child
         | Lean | Rocq | Agda | Idris | Isabelle | Sml | Fstar | Whyml | Dafny | Boogie
-        | Viper | Tla | Quint | Alloy -> scan_proof child_source embedded options child
+        | Viper | Tla | Quint | Alloy | Smtlib -> scan_proof child_source embedded options child
         | Html | Markdown | Vue | Svelte | Unknown -> ());
        let place span =
          let span = mapped_span mapping span in
@@ -6835,7 +6837,7 @@ let reads_a_preamble = function
   | Css | Jsonc | Sql | Kotlin | Toml | Lua | Yaml | Php | Zig | R | Dart
   | Swift | CSharp | Scala | Vue | Svelte | Markdown | Perl | Haskell | Lean | Rocq
   | Agda | Idris | Isabelle | Sml | Fstar | Whyml | Dafny | Boogie | Viper | Tla
-  | Quint | Alloy | Unknown -> false
+  | Quint | Alloy | Smtlib | Unknown -> false
 
 let safe_to_reflow source language (run : comment list) =
   match run with
@@ -7052,7 +7054,7 @@ and scan source language options =
   | Perl -> scan_perl source language options accumulator
   | Haskell -> scan_haskell source language options accumulator
   | Lean | Rocq | Agda | Idris | Isabelle | Sml | Fstar | Whyml | Dafny | Boogie | Viper
-  | Tla | Quint | Alloy -> scan_proof source language options accumulator
+  | Tla | Quint | Alloy | Smtlib -> scan_proof source language options accumulator
   | R -> scan_r source language options accumulator
   | Html -> scan_html source language options accumulator
   | Unknown -> add_error accumulator "unknown-language" "a language is required" 0 0);

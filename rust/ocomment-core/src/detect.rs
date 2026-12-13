@@ -412,6 +412,7 @@ pub fn detect_language(path: Option<&Path>, source: &[u8]) -> Option<Detection> 
             "tla" => Some((Language::Tla, Dialect::Standard)),
             "qnt" => Some((Language::Quint, Dialect::Standard)),
             "als" => Some((Language::Alloy, Dialect::Standard)),
+            "smt2" | "smt" | "smtlib" | "sy" => Some((Language::Smtlib, Dialect::Standard)),
             "scss" => Some((Language::Css, Dialect::Scss)),
             "sass" => Some((Language::Css, Dialect::Sass)),
             _ => None,

@@ -1339,6 +1339,8 @@ fn language_from_lsp(id: &str, uri: &Url, source: &[u8]) -> (Language, Dialect) 
         "why3" => (Language::Whyml, Dialect::Standard),
         "silver" => (Language::Viper, Dialect::Standard),
         "tlaplus" => (Language::Tla, Dialect::Standard),
+        "smt2" => (Language::Smtlib, Dialect::Standard),
+        "smt-lib" => (Language::Smtlib, Dialect::Standard),
         id => id
             .parse()
             .map(|language| (language, Dialect::Standard))

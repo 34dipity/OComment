@@ -140,6 +140,8 @@ pub enum Language {
     Quint,
     /// Alloy models.
     Alloy,
+    /// SMT-LIB scripts and SyGuS problems.
+    Smtlib,
     /// No built-in scanner, and the default.
     ///
     /// Scanning it yields no comments and one `unknown-language` error diagnostic.
@@ -236,12 +238,13 @@ impl Language {
             | Self::Tla
             | Self::Quint
             | Self::Alloy
+            | Self::Smtlib
             | Self::Unknown => &[Dialect::Standard],
         }
     }
 
     /// Every CLI-visible language; `Unknown` is deliberately excluded.
-    pub const ALL: [Self; 45] = [
+    pub const ALL: [Self; 46] = [
         Self::Rust,
         Self::Ocaml,
         Self::C,
@@ -287,6 +290,7 @@ impl Language {
         Self::Tla,
         Self::Quint,
         Self::Alloy,
+        Self::Smtlib,
     ];
 
     /// The canonical name, identical to the serde representation.
@@ -337,6 +341,7 @@ impl Language {
             Self::Tla => "tla",
             Self::Quint => "quint",
             Self::Alloy => "alloy",
+            Self::Smtlib => "smtlib",
             Self::Unknown => "unknown",
         }
     }
@@ -377,6 +382,7 @@ impl Language {
             Self::Whyml => &["why3"],
             Self::Viper => &["silver"],
             Self::Tla => &["tlaplus", "tla+", "pluscal"],
+            Self::Smtlib => &["smt2", "smtlib2", "smt", "sygus", "z3"],
             Self::Cpp => &["c++", "cxx"],
             Self::Go => &["golang"],
             Self::JavaScript => &["js", "jsx", "ecmascript"],

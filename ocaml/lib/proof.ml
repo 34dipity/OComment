@@ -3,7 +3,8 @@ open Lexeme
 
 let line_kind lang raw =
   let begins prefix = String.starts_with ~prefix raw in
-  let text = String.sub raw 2 (String.length raw - 2) in
+  let width = if lang = Smtlib then 1 else 2 in
+  let text = String.sub raw width (String.length raw - width) in
   if (lang = Idris && begins "|||") || (List.mem lang [Fstar; Dafny; Quint] && begins "///") then DocLine
   else if lang = Tla && List.exists (fun prefix -> String.starts_with ~prefix (String.trim text))
       ["BEGIN TRANSLATION"; "END TRANSLATION"; "@"] then LoadBearing
@@ -112,6 +113,7 @@ let scan source lang emit =
   end else first in
   let begins_line i = match lang, at i with
     | (Lean | Agda | Idris | Alloy), '-' -> has i "--"
+    | Smtlib, ';' -> true
     | Idris, '|' -> has i "|||"
     | (Fstar | Dafny | Boogie | Viper | Quint | Alloy), '/' -> has i "//"
     | Tla, '\\' -> has i "\\*"
@@ -143,7 +145,8 @@ let scan source lang emit =
     | Isabelle, ('"' | '`') | (Agda | Sml | Fstar | Whyml | Dafny | Boogie | Tla | Alloy), '"' ->
       escaped_quote source i
     | (Lean | Agda | Idris | Fstar | Dafny), '\'' -> Option.value (character source i) ~default:(i + 1)
-    | Rocq, '"' -> repeated_quote source i
+    | Smtlib, '|' -> through source i (i + 1) "|"
+    | (Rocq | Smtlib), '"' -> repeated_quote source i
     | _ when begins_line i ->
       let last = line_end source i in
       emit (line_kind lang (slice source i last)) i last;

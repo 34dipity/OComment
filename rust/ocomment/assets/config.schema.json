@@ -248,7 +248,8 @@
         "viper",
         "tla",
         "quint",
-        "alloy"
+        "alloy",
+        "smtlib"
       ]
     },
     "kind": {

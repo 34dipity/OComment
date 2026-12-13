@@ -146,6 +146,7 @@ fn line_body(lang: Language, raw: &[u8]) -> Option<&[u8]> {
     match (lang, raw.first()?) {
         (Lean | Agda | Idris | Alloy, b'-') => raw.strip_prefix(b"--"),
         (Tla, b'\\') => raw.strip_prefix(b"\\*"),
+        (Smtlib, b';') => Some(&raw[1..]),
         (Idris, b'|') => raw.strip_prefix(b"|||"),
         (Fstar | Dafny | Boogie | Viper | Quint | Alloy, b'/') => raw.strip_prefix(b"//"),
         _ => None,
@@ -252,7 +253,8 @@ fn opaque(bytes: &[u8], i: usize, lang: Language) -> Option<End> {
             .into_iter()
             .find(|(left, _)| s.starts_with(left.as_bytes()))
             .map(|(left, right)| super::regions::raw(bytes, i, i + left.len(), right.as_bytes())),
-        (Rocq, b'"') => Some(repeated_quote(bytes, i)),
+        (Smtlib, b'|') => Some(super::regions::raw(bytes, i, i + 1, b"|")),
+        (Rocq | Smtlib, b'"') => Some(repeated_quote(bytes, i)),
         _ => None,
     }
 }

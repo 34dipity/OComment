@@ -67,7 +67,8 @@ boogie\:"Boogie verification programs"
 viper\:"Viper verification programs"
 tla\:"TLA+ specifications with embedded PlusCal algorithms"
 quint\:"Quint specifications"
-alloy\:"Alloy models"))' \
+alloy\:"Alloy models"
+smtlib\:"SMT-LIB scripts and SyGuS problems"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -226,7 +227,8 @@ boogie\:"Boogie verification programs"
 viper\:"Viper verification programs"
 tla\:"TLA+ specifications with embedded PlusCal algorithms"
 quint\:"Quint specifications"
-alloy\:"Alloy models"))' \
+alloy\:"Alloy models"
+smtlib\:"SMT-LIB scripts and SyGuS problems"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -378,7 +380,8 @@ boogie\:"Boogie verification programs"
 viper\:"Viper verification programs"
 tla\:"TLA+ specifications with embedded PlusCal algorithms"
 quint\:"Quint specifications"
-alloy\:"Alloy models"))' \
+alloy\:"Alloy models"
+smtlib\:"SMT-LIB scripts and SyGuS problems"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -534,7 +537,8 @@ boogie\:"Boogie verification programs"
 viper\:"Viper verification programs"
 tla\:"TLA+ specifications with embedded PlusCal algorithms"
 quint\:"Quint specifications"
-alloy\:"Alloy models"))' \
+alloy\:"Alloy models"
+smtlib\:"SMT-LIB scripts and SyGuS problems"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -686,7 +690,8 @@ boogie\:"Boogie verification programs"
 viper\:"Viper verification programs"
 tla\:"TLA+ specifications with embedded PlusCal algorithms"
 quint\:"Quint specifications"
-alloy\:"Alloy models"))' \
+alloy\:"Alloy models"
+smtlib\:"SMT-LIB scripts and SyGuS problems"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -837,7 +842,8 @@ boogie\:"Boogie verification programs"
 viper\:"Viper verification programs"
 tla\:"TLA+ specifications with embedded PlusCal algorithms"
 quint\:"Quint specifications"
-alloy\:"Alloy models"))' \
+alloy\:"Alloy models"
+smtlib\:"SMT-LIB scripts and SyGuS problems"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -985,7 +991,8 @@ boogie\:"Boogie verification programs"
 viper\:"Viper verification programs"
 tla\:"TLA+ specifications with embedded PlusCal algorithms"
 quint\:"Quint specifications"
-alloy\:"Alloy models"))' \
+alloy\:"Alloy models"
+smtlib\:"SMT-LIB scripts and SyGuS problems"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -1133,7 +1140,8 @@ boogie\:"Boogie verification programs"
 viper\:"Viper verification programs"
 tla\:"TLA+ specifications with embedded PlusCal algorithms"
 quint\:"Quint specifications"
-alloy\:"Alloy models"))' \
+alloy\:"Alloy models"
+smtlib\:"SMT-LIB scripts and SyGuS problems"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -1286,7 +1294,8 @@ boogie\:"Boogie verification programs"
 viper\:"Viper verification programs"
 tla\:"TLA+ specifications with embedded PlusCal algorithms"
 quint\:"Quint specifications"
-alloy\:"Alloy models"))' \
+alloy\:"Alloy models"
+smtlib\:"SMT-LIB scripts and SyGuS problems"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -1435,7 +1444,8 @@ boogie\:"Boogie verification programs"
 viper\:"Viper verification programs"
 tla\:"TLA+ specifications with embedded PlusCal algorithms"
 quint\:"Quint specifications"
-alloy\:"Alloy models"))' \
+alloy\:"Alloy models"
+smtlib\:"SMT-LIB scripts and SyGuS problems"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -1583,7 +1593,8 @@ boogie\:"Boogie verification programs"
 viper\:"Viper verification programs"
 tla\:"TLA+ specifications with embedded PlusCal algorithms"
 quint\:"Quint specifications"
-alloy\:"Alloy models"))' \
+alloy\:"Alloy models"
+smtlib\:"SMT-LIB scripts and SyGuS problems"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -1731,7 +1742,8 @@ boogie\:"Boogie verification programs"
 viper\:"Viper verification programs"
 tla\:"TLA+ specifications with embedded PlusCal algorithms"
 quint\:"Quint specifications"
-alloy\:"Alloy models"))' \
+alloy\:"Alloy models"
+smtlib\:"SMT-LIB scripts and SyGuS problems"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -1890,7 +1902,8 @@ boogie\:"Boogie verification programs"
 viper\:"Viper verification programs"
 tla\:"TLA+ specifications with embedded PlusCal algorithms"
 quint\:"Quint specifications"
-alloy\:"Alloy models"))' \
+alloy\:"Alloy models"
+smtlib\:"SMT-LIB scripts and SyGuS problems"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -2039,7 +2052,8 @@ boogie\:"Boogie verification programs"
 viper\:"Viper verification programs"
 tla\:"TLA+ specifications with embedded PlusCal algorithms"
 quint\:"Quint specifications"
-alloy\:"Alloy models"))' \
+alloy\:"Alloy models"
+smtlib\:"SMT-LIB scripts and SyGuS problems"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -2188,7 +2202,8 @@ boogie\:"Boogie verification programs"
 viper\:"Viper verification programs"
 tla\:"TLA+ specifications with embedded PlusCal algorithms"
 quint\:"Quint specifications"
-alloy\:"Alloy models"))' \
+alloy\:"Alloy models"
+smtlib\:"SMT-LIB scripts and SyGuS problems"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -2336,7 +2351,8 @@ boogie\:"Boogie verification programs"
 viper\:"Viper verification programs"
 tla\:"TLA+ specifications with embedded PlusCal algorithms"
 quint\:"Quint specifications"
-alloy\:"Alloy models"))' \
+alloy\:"Alloy models"
+smtlib\:"SMT-LIB scripts and SyGuS problems"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -2485,7 +2501,8 @@ boogie\:"Boogie verification programs"
 viper\:"Viper verification programs"
 tla\:"TLA+ specifications with embedded PlusCal algorithms"
 quint\:"Quint specifications"
-alloy\:"Alloy models"))' \
+alloy\:"Alloy models"
+smtlib\:"SMT-LIB scripts and SyGuS problems"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -2634,7 +2651,8 @@ boogie\:"Boogie verification programs"
 viper\:"Viper verification programs"
 tla\:"TLA+ specifications with embedded PlusCal algorithms"
 quint\:"Quint specifications"
-alloy\:"Alloy models"))' \
+alloy\:"Alloy models"
+smtlib\:"SMT-LIB scripts and SyGuS problems"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -2831,7 +2849,8 @@ boogie\:"Boogie verification programs"
 viper\:"Viper verification programs"
 tla\:"TLA+ specifications with embedded PlusCal algorithms"
 quint\:"Quint specifications"
-alloy\:"Alloy models"))' \
+alloy\:"Alloy models"
+smtlib\:"SMT-LIB scripts and SyGuS problems"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -2981,7 +3000,8 @@ boogie\:"Boogie verification programs"
 viper\:"Viper verification programs"
 tla\:"TLA+ specifications with embedded PlusCal algorithms"
 quint\:"Quint specifications"
-alloy\:"Alloy models"))' \
+alloy\:"Alloy models"
+smtlib\:"SMT-LIB scripts and SyGuS problems"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -3133,7 +3153,8 @@ boogie\:"Boogie verification programs"
 viper\:"Viper verification programs"
 tla\:"TLA+ specifications with embedded PlusCal algorithms"
 quint\:"Quint specifications"
-alloy\:"Alloy models"))' \
+alloy\:"Alloy models"
+smtlib\:"SMT-LIB scripts and SyGuS problems"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -3285,7 +3306,8 @@ boogie\:"Boogie verification programs"
 viper\:"Viper verification programs"
 tla\:"TLA+ specifications with embedded PlusCal algorithms"
 quint\:"Quint specifications"
-alloy\:"Alloy models"))' \
+alloy\:"Alloy models"
+smtlib\:"SMT-LIB scripts and SyGuS problems"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -3437,7 +3459,8 @@ boogie\:"Boogie verification programs"
 viper\:"Viper verification programs"
 tla\:"TLA+ specifications with embedded PlusCal algorithms"
 quint\:"Quint specifications"
-alloy\:"Alloy models"))' \
+alloy\:"Alloy models"
+smtlib\:"SMT-LIB scripts and SyGuS problems"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -3586,7 +3609,8 @@ boogie\:"Boogie verification programs"
 viper\:"Viper verification programs"
 tla\:"TLA+ specifications with embedded PlusCal algorithms"
 quint\:"Quint specifications"
-alloy\:"Alloy models"))' \
+alloy\:"Alloy models"
+smtlib\:"SMT-LIB scripts and SyGuS problems"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -3734,7 +3758,8 @@ boogie\:"Boogie verification programs"
 viper\:"Viper verification programs"
 tla\:"TLA+ specifications with embedded PlusCal algorithms"
 quint\:"Quint specifications"
-alloy\:"Alloy models"))' \
+alloy\:"Alloy models"
+smtlib\:"SMT-LIB scripts and SyGuS problems"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -3882,7 +3907,8 @@ boogie\:"Boogie verification programs"
 viper\:"Viper verification programs"
 tla\:"TLA+ specifications with embedded PlusCal algorithms"
 quint\:"Quint specifications"
-alloy\:"Alloy models"))' \
+alloy\:"Alloy models"
+smtlib\:"SMT-LIB scripts and SyGuS problems"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"

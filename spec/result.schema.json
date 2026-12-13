@@ -471,6 +471,7 @@
         "tla",
         "quint",
         "alloy",
+        "smtlib",
         "unknown"
       ]
     },

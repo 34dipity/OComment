@@ -2883,6 +2883,96 @@
         ],
         "diagnostics": []
       }
+    },
+    {
+      "id": "smtlib-literal-and-comment",
+      "language": "smtlib",
+      "operation": "transform",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "(echo \"a\"\";b\")\n(declare-const |a;b| Int) ; trim\n",
+      "note": "An SMT-LIB quoted symbol and a doubled-quote string both hide semicolons.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 41,
+            "end": 47,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "(echo \"a\"\";b\")\n(declare-const |a;b| Int) \n"
+      }
+    },
+    {
+      "id": "smtlib-open-name",
+      "language": "smtlib",
+      "operation": "transform",
+      "options": {
+        "layout": "compact"
+      },
+      "source_utf8": "(declare-const |x; y Bool)\n",
+      "note": "An unclosed region prevents speculative edits.",
+      "expect": {
+        "valid": false,
+        "comments": [],
+        "diagnostics": [
+          {
+            "code": "unterminated-string",
+            "start": 15,
+            "end": 27
+          }
+        ],
+        "output_utf8": "(declare-const |x; y Bool)\n"
+      }
+    },
+    {
+      "id": "smtlib-test-driver",
+      "language": "smtlib",
+      "operation": "scan",
+      "note": "The test driver consumes a command in the comment.",
+      "options": {
+        "policy": "all",
+        "layout": "lines"
+      },
+      "source_utf8": "; RUN: check %s\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 15,
+            "kind": "load-bearing",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "smtlib-empty-line-comment",
+      "language": "smtlib",
+      "operation": "scan",
+      "note": "A single semicolon opens a comment.",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "(exit) ;\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 7,
+            "end": 8,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
     }
   ]
 }

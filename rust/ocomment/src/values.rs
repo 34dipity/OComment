@@ -25,6 +25,7 @@ fn possible_value(
         "sml" => &["standard-ml"],
         "whyml" => &["why-ml"],
         "tla" => &["tla-plus"],
+        "smtlib" => &["smt-lib", "smt-lib2"],
         _ => &[],
     };
     let spellings = aliases.iter().chain(extra);
@@ -167,6 +168,7 @@ value_enum_wrapper!(LanguageArg, Language, |value| match value {
     Language::Tla => "TLA+ specifications with embedded PlusCal algorithms",
     Language::Quint => "Quint specifications",
     Language::Alloy => "Alloy models",
+    Language::Smtlib => "SMT-LIB scripts and SyGuS problems",
     Language::Unknown => "An undetected language",
 });
 
@@ -260,6 +262,8 @@ mod tests {
             "standard-ml",
             "why-ml",
             "tla-plus",
+            "smt-lib",
+            "smt-lib2",
             "liquid-haskell",
         ] {
             let expected = spelling.parse::<Language>().unwrap();
