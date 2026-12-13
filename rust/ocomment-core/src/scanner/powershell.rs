@@ -1,6 +1,6 @@
 use super::{
     CommentKind, Scanner, byte_order_mark_width, consume_newline, line_end,
-    regions::{End, Unclosed, repeated_quote},
+    regions::{End, Unclosed, block, first_word, repeated_quote},
     starts,
 };
 
@@ -18,6 +18,20 @@ impl Scanner<'_> {
             if b == b'#' && boundary(bytes, i) {
                 i = line_end(bytes, i);
                 self.add_comment(first, i, CommentKind::Line);
+            } else if starts(bytes, i, b"<#") && boundary(bytes, i) {
+                i = block(bytes, i, b"<#", b"#>", false)?;
+                let doc = bytes[first + 2..i - 2]
+                    .split(|&c| matches!(c, b'\r' | b'\n'))
+                    .any(|line| help_keyword(first_word(line)));
+                self.add_comment(
+                    first,
+                    i,
+                    if doc {
+                        CommentKind::DocBlock
+                    } else {
+                        CommentKind::Block
+                    },
+                );
             } else {
                 i = literal(bytes, i)?;
             }
@@ -69,4 +83,26 @@ fn powershell_body(bytes: &[u8], start: usize, end: usize) -> End {
         i = consume_newline(bytes, line_end(bytes, i));
     }
     Err(Unclosed::Heredoc(start))
+}
+
+fn help_keyword(word: &[u8]) -> bool {
+    [
+        b".SYNOPSIS".as_slice(),
+        b".DESCRIPTION",
+        b".PARAMETER",
+        b".EXAMPLE",
+        b".NOTES",
+        b".LINK",
+        b".INPUTS",
+        b".OUTPUTS",
+        b".COMPONENT",
+        b".ROLE",
+        b".FUNCTIONALITY",
+        b".FORWARDHELPTARGETNAME",
+        b".FORWARDHELPCATEGORY",
+        b".REMOTEHELPRUNSPACE",
+        b".EXTERNALHELP",
+    ]
+    .iter()
+    .any(|key| word.eq_ignore_ascii_case(key))
 }

@@ -387,7 +387,7 @@ fn layout_edits(
             continue;
         }
         let pad = layout == Layout::Columns
-            || [b"{-", b"/-", b"(*", b"/*"]
+            || [b"{-", b"/-", b"(*", b"/*", b"<#"]
                 .iter()
                 .any(|opener| raw.starts_with(*opener));
         let mut from = span.start;

@@ -7848,7 +7848,7 @@ let layout_edits source language options comments =
     | Remove ->
       let selected = Option.value comment.embedded_layout ~default:language in
       let pad = options.layout = Columns ||
-        List.exists (starts source comment.span.start) ["{-"; "/-"; "(*"; "/*"] in
+        List.exists (starts source comment.span.start) ["{-"; "/-"; "(*"; "/*"; "<#"] in
       let segment edits start finish =
         if start >= finish then edits
         else

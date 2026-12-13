@@ -33,6 +33,10 @@ let literal source i =
   | '@' when boundary source i && (starts source i "@'" || starts source i "@\"") -> heredoc source i
   | _ -> i+1
 
+let help_keyword line =
+  List.mem (String.uppercase_ascii (first_word line))
+    [".SYNOPSIS"; ".DESCRIPTION"; ".PARAMETER"; ".EXAMPLE"; ".NOTES"; ".LINK"; ".INPUTS"; ".OUTPUTS"; ".COMPONENT"; ".ROLE"; ".FUNCTIONALITY"; ".FORWARDHELPTARGETNAME"; ".FORWARDHELPCATEGORY"; ".REMOTEHELPRUNSPACE"; ".EXTERNALHELP"]
+
 let scan source emit =
   let start = byte_order_mark_width source in
   let rec walk i =
@@ -40,6 +44,12 @@ let scan source emit =
       if starts source i "#" && boundary source i then begin
         let last = line_end source i in
         emit Line i last;
+        walk last
+      end else if starts source i "<#" && boundary source i then begin
+        let last = block ~nested:false source i "<#" "#>" in
+        let body = slice source (i+2) (last-2) |> String.map (function '\r' -> '\n' | c -> c) in
+        let doc = List.exists help_keyword (String.split_on_char '\n' body) in
+        emit (if doc then DocBlock else Block) i last;
         walk last
       end else walk (literal source i)
     end in

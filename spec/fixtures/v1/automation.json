@@ -4256,6 +4256,125 @@
         ],
         "diagnostics": []
       }
+    },
+    {
+      "id": "powershell-basic-block",
+      "language": "powershell",
+      "operation": "scan",
+      "note": "PowerShell uses non-nesting block comments.",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "Write-Output <# trim #> 1\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 13,
+            "end": 23,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "language": "powershell",
+      "id": "powershell-bare-token",
+      "source_utf8": "Write-Output foo<#inline#>value\n",
+      "options": {
+        "layout": "compact",
+        "policy": "all"
+      },
+      "operation": "transform",
+      "note": "The marker belongs to a bare argument.",
+      "expect": {
+        "valid": true,
+        "comments": [],
+        "diagnostics": [],
+        "output_utf8": "Write-Output foo<#inline#>value\n"
+      }
+    },
+    {
+      "id": "powershell-open-block",
+      "language": "powershell",
+      "operation": "transform",
+      "options": {
+        "layout": "compact"
+      },
+      "source_utf8": "<# text\n",
+      "note": "An unclosed region prevents speculative edits.",
+      "expect": {
+        "valid": false,
+        "comments": [],
+        "diagnostics": [
+          {
+            "code": "unterminated-comment",
+            "start": 0,
+            "end": 8
+          }
+        ],
+        "output_utf8": "<# text\n"
+      }
+    },
+    {
+      "id": "powershell-block-help",
+      "language": "powershell",
+      "operation": "scan",
+      "note": "The default policy retains documentation.",
+      "options": {
+        "policy": "conservative",
+        "layout": "lines"
+      },
+      "source_utf8": "<# .Description\nReads input.\n#>\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 31,
+            "kind": "doc-block",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "powershell-help-and-block-boundary",
+      "language": "powershell",
+      "operation": "transform",
+      "options": {
+        "layout": "compact"
+      },
+      "source_utf8": "<#\n.SYNOPSIS\nRun.\n#>\nWrite-Output <# trim <# inside #> 42 #> more\n",
+      "note": "The first closing marker ends the block even when the body contains another opener.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 20,
+            "kind": "doc-block",
+            "action": "keep"
+          },
+          {
+            "start": 34,
+            "end": 54,
+            "kind": "block",
+            "action": "remove"
+          },
+          {
+            "start": 58,
+            "end": 65,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "<#\n.SYNOPSIS\nRun.\n#>\nWrite-Output                      42 \n"
+      }
     }
   ]
 }
