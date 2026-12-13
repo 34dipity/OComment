@@ -158,7 +158,9 @@ let default_transform_options = { scan = default_scan_options; layout = Lines }
 let lowercase value = String.lowercase_ascii value
 
 let language_of_string value =
-  match lowercase value with
+  let key = lowercase value in
+  match String.to_seq key |> Seq.filter (function '_' | '-' -> false | _ -> true)
+        |> String.of_seq with
   | "rust" | "rs" -> Ok Rust | "ocaml" | "ml" -> Ok Ocaml | "c" -> Ok C
   | "cpp" | "c++" | "cxx" -> Ok Cpp | "go" -> Ok Go | "java" -> Ok Java
   | "javascript" | "js" | "jsx" -> Ok JavaScript
@@ -169,14 +171,14 @@ let language_of_string value =
   | "yaml" | "yml" -> Ok Yaml | "php" -> Ok Php | "ruby" | "rb" -> Ok Ruby
   | "zig" -> Ok Zig | "r" | "rscript" -> Ok R | "dart" -> Ok Dart
   | "swift" -> Ok Swift
-  | "csharp" | "cs" | "c#" | "c-sharp" -> Ok CSharp
+  | "csharp" | "cs" | "c#" -> Ok CSharp
   | "scala" -> Ok Scala
   | "vue" -> Ok Vue
   | "svelte" -> Ok Svelte
   | "markdown" -> Ok Markdown
   | "perl" -> Ok Perl
   | "haskell" -> Ok Haskell
-  | other -> Error ("unsupported language `" ^ other ^ "`")
+  | _ -> Error ("unsupported language `" ^ key ^ "`")
 
 let string_of_language = function
   | Rust -> "rust" | Ocaml -> "ocaml" | C -> "c" | Cpp -> "cpp" | Go -> "go"

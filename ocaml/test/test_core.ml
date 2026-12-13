@@ -524,8 +524,17 @@ let check_action_pins () =
     ["# v2"; "  uses: owner/repo@v2 # v2"; "  uses: owner/repo@abc1234 # v2";
      "  uses: owner/repo@" ^ sha ^ " # ordinary prose"]
 
+let check_language_separators () =
+  List.iter (fun (spelling, expected) ->
+    Alcotest.(check bool) spelling true (language_of_string spelling = Ok expected))
+    ["C-Sharp", CSharp; "C_Sharp", CSharp; "Java-Script", JavaScript;
+      "Type_script", TypeScript; "BASH", Shell];
+  Alcotest.(check bool) "spaces are significant" true
+    (Result.is_error (language_of_string "type script"))
+
 let () = Alcotest.run "ocomment-ref" [
   "core", [
+    Alcotest.test_case "language-separators" `Quick check_language_separators;
     Alcotest.test_case "transform" `Quick check_transform;
     Alcotest.test_case "cpp-raw-delimiter" `Quick check_cpp_raw_delimiter;
     Alcotest.test_case "haskell-symbols" `Quick check_haskell_symbols;
