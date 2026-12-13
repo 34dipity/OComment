@@ -22,6 +22,10 @@ module = "pins"
 path = "rust/ocomment-core/src/action_pins.rs"
 
 [[sources]]
+module = "edits"
+path = "rust/ocomment-core/src/edits.rs"
+
+[[sources]]
 module = "haskell"
 path = "rust/ocomment-core/src/haskell_rules.rs"
 
@@ -255,3 +259,14 @@ assertions = [
 name = "reject_removal_of_a_haskell_operator"
 kind = "counterexample"
 assertion = "probe: treating a Haskell operator as a line comment"
+
+[[harnesses]]
+name = "edit_validation_enforces_half_open_bounds"
+kind = "proof"
+covers = 5
+assertions = ["edit spans are ordered and in bounds"]
+
+[[harnesses]]
+name = "reject_overlapping_edits"
+kind = "counterexample"
+assertion = "probe: accepting overlapping edits"

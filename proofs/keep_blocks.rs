@@ -685,6 +685,34 @@ fn reject_removal_of_a_haskell_operator() {
     );
 }
 
+#[kani::proof]
+fn edit_validation_enforces_half_open_bounds() {
+    let start: usize = kani::any();
+    let end: usize = kani::any();
+    let previous: usize = kani::any();
+    let limit: usize = kani::any();
+    let result = edits::validate_span(edits::ByteSpan::new(start, end), previous, limit);
+    assert_eq!(
+        result.is_ok(),
+        previous <= start && start <= end && end <= limit,
+        "edit spans are ordered and in bounds"
+    );
+    kani::cover!(result.is_ok() && previous == start && start == end && end == limit);
+    kani::cover!(result.is_ok() && previous < start && start < end && end < limit);
+    kani::cover!(result.is_err() && previous > start && start <= end && end <= limit);
+    kani::cover!(result.is_err() && previous <= start && start > end && end <= limit);
+    kani::cover!(result.is_err() && previous <= start && start <= end && end > limit);
+}
+
+#[kani::proof]
+#[kani::should_panic]
+fn reject_overlapping_edits() {
+    assert!(
+        edits::validate_span(edits::ByteSpan::new(2, 3), 3, 8).is_ok(),
+        "probe: accepting overlapping edits"
+    );
+}
+
 fn bounded_index(maximum: usize) -> usize {
     let index = usize::from(kani::any::<u8>());
     kani::assume(index <= maximum);
