@@ -4732,6 +4732,17 @@ impl<'a> Scanner<'a> {
             }
             if bytes[index] == b'/' {
                 match regex_allowed {
+                    Some(false) | None
+                        if bytes.get(index + 1) == Some(&b'/')
+                            && (regex_allowed.is_some()
+                                || matches!(
+                                    bytes[..index].trim_ascii_end().last(),
+                                    Some(b')' | b']')
+                                )) =>
+                    {
+                        index += 2;
+                        regex_allowed = Some(true);
+                    }
                     Some(true) => {
                         let end = self.scan_perl_regex(index);
                         index = end;

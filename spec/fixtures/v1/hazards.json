@@ -22962,6 +22962,69 @@
         ],
         "diagnostics": []
       }
+    },
+    {
+      "id": "perl-defined-or-and-assignment",
+      "language": "perl",
+      "operation": "transform",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "my @steps = (undef);\nmy $first = $steps[0] // q{# no step}; # omit\nmy $line = $first // \"# fallback\"; # omit\n$steps[0] //= q{# default}; # omit\nprint \"$first|$line|$steps[0]\\n\";\n",
+      "note": "Defined-or after a subscript or a scalar leaves each quoted hash intact.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 60,
+            "end": 66,
+            "kind": "line",
+            "action": "remove"
+          },
+          {
+            "start": 102,
+            "end": 108,
+            "kind": "line",
+            "action": "remove"
+          },
+          {
+            "start": 137,
+            "end": 143,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "my @steps = (undef);\nmy $first = $steps[0] // q{# no step}; \nmy $line = $first // \"# fallback\"; \n$steps[0] //= q{# default}; \nprint \"$first|$line|$steps[0]\\n\";\n"
+      }
+    },
+    {
+      "id": "perl-defined-or-before-regex",
+      "language": "perl",
+      "operation": "scan",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "my $v = ($x) // /a#b/; # drop\nmy $ok = $text =~ //; # empty pattern\n",
+      "note": "A fallback may be a regex, and an empty regex can follow the match operator.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 23,
+            "end": 29,
+            "kind": "line",
+            "action": "remove"
+          },
+          {
+            "start": 52,
+            "end": 67,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
     }
   ]
 }

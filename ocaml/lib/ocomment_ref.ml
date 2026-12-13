@@ -5181,6 +5181,13 @@ let scan_perl source language options accumulator =
     else if Bytes.get source index = '/' then
       (match regex_allowed with
        | Some true -> loop (regex index) (Some false)
+       | (None | Some false) when starts source index "//" &&
+           (Option.is_some regex_allowed ||
+            let rec after_value i = i > 0 && match Bytes.get source (i - 1) with
+              | ')' | ']' -> true
+              | c when ascii_whitespace c -> after_value (i - 1)
+              | _ -> false in
+            after_value index) -> loop (index + 2) (Some true)
        | Some false -> loop (index + 1) (Some true)
        | None ->
          let finish = regex index in
