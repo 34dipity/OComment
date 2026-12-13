@@ -269,8 +269,8 @@ fn plan_edits(
             )
         };
         let mut edits = match plan {
-            Edits::All(layout) if report.language == Language::Haskell => {
-                haskell_edits(source, &considered, layout)
+            Edits::All(layout) if report.language.preserves_layout() => {
+                layout_edits(source, &considered, layout)
             }
             Edits::All(layout)
                 if report.language == Language::Markdown
@@ -280,7 +280,7 @@ fn plan_edits(
                     .iter()
                     .cloned()
                     .partition(|c| c.embedded_layout.is_some());
-                let mut edits = haskell_edits(source, &code, layout);
+                let mut edits = layout_edits(source, &code, layout);
                 edits.extend(ordinary_edits(source, report.language, &other, layout));
                 edits
             }
@@ -354,7 +354,7 @@ fn ordinary_edits(
     }
 }
 
-fn haskell_edits(source: &[u8], comments: &[Comment], layout: Layout) -> Vec<Edit> {
+fn layout_edits(source: &[u8], comments: &[Comment], layout: Layout) -> Vec<Edit> {
     let mut edits = Vec::new();
     for comment in comments {
         match comment.action() {
@@ -370,15 +370,15 @@ fn haskell_edits(source: &[u8], comments: &[Comment], layout: Layout) -> Vec<Edi
         let mut from = span.start;
         for gap in comment.literate_gaps.as_deref().unwrap_or_default() {
             let to = span.start + gap.start;
-            push_haskell_edit(source, from, to, pad, &mut edits);
+            push_layout_edit(source, from, to, pad, &mut edits);
             from = span.start + gap.end;
         }
-        push_haskell_edit(source, from, span.end, pad, &mut edits);
+        push_layout_edit(source, from, span.end, pad, &mut edits);
     }
     edits
 }
 
-fn push_haskell_edit(source: &[u8], start: usize, end: usize, pad: bool, edits: &mut Vec<Edit>) {
+fn push_layout_edit(source: &[u8], start: usize, end: usize, pad: bool, edits: &mut Vec<Edit>) {
     if start >= end {
         return;
     }

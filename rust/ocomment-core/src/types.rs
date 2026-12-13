@@ -121,6 +121,10 @@ pub enum Language {
 }
 
 impl Language {
+    pub(crate) const fn preserves_layout(self) -> bool {
+        matches!(self, Self::Haskell)
+    }
+
     /// The dialects supported by this scanner, including the default.
     pub const fn dialects(self) -> &'static [Dialect] {
         match self {

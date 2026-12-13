@@ -5156,6 +5156,8 @@ let scan_perl source language options accumulator =
     else loop (index + 1) regex_allowed in
   loop 0 (Some true)
 
+let preserves_layout language = language = Haskell
+
 let scan_markdown source language options accumulator =
   let length = Bytes.length source in
   let html_comment index =
@@ -5267,7 +5269,7 @@ let scan_markdown source language options accumulator =
          let span = mapped_span mapping span in
          { start = span.start + info_finish; finish = span.finish + info_finish } in
        List.iter (fun (comment : comment) ->
-         accumulator.comments_rev <- { comment with span = place comment.span; embedded_layout = if embedded = Haskell then Some embedded else None }
+         accumulator.comments_rev <- { comment with span = place comment.span; embedded_layout = if preserves_layout embedded then Some embedded else None }
            :: accumulator.comments_rev)
          (List.rev child.comments_rev);
        List.iter (fun (diagnostic : diagnostic) ->
@@ -6850,7 +6852,7 @@ let apply_style_rules_with source language options openers closers (comments : c
       List.rev (if open_ = [] then stretches else List.rev open_ :: stretches) in
     let runs = List.concat_map eligible (prose_runs source comments)
       |> List.filter_map (fun run ->
-      if language = Haskell || run = [] || not (safe_to_reflow source language run) then None
+      if preserves_layout language || run = [] || not (safe_to_reflow source language run) then None
       else
         let tags = if subject_to_shape (List.hd run).kind
           then options.allow.tags @ options.allow.expiring_tags else [] in
@@ -6868,7 +6870,7 @@ let apply_style_rules_with source language options openers closers (comments : c
       match comment.disposition with
       | Remove | Rewrite _ -> comment
       | Keep _ ->
-        if Option.is_some comment.embedded_layout || (language = Haskell && comment.kind <> Line) ||
+        if Option.is_some comment.embedded_layout || (preserves_layout language && comment.kind <> Line) ||
            not (subject_to_style comment.kind) || covered comment.span then comment
         else
           let raw = Bytes.sub_string source comment.span.start
@@ -7663,7 +7665,7 @@ let established_everything report =
   List.for_all (fun (diagnostic : diagnostic) -> diagnostic.severity <> Error)
     report.diagnostics
 
-let haskell_edits source options comments =
+let layout_edits source options comments =
   let blank pad start finish =
     let result = Buffer.create (finish - start) in
     let rec write i =
@@ -7703,7 +7705,7 @@ let transform_report source report options =
   in
   let edits =
     if not report.valid && not options.scan.force_invalid then []
-    else if report.language = Haskell then haskell_edits source options planned
+    else if preserves_layout report.language then layout_edits source options planned
     else
     let embedded, planned =
       if report.language = Markdown then List.partition (fun c -> Option.is_some c.embedded_layout) planned
@@ -7747,7 +7749,7 @@ let transform_report source report options =
             loop (index + 1) edit.span.finish (edit :: edits) tail)
       in loop 0 0 [] planned
     | Compact -> compact_edits source planned swallowed in
-    haskell_edits source options embedded @ ordinary
+    layout_edits source options embedded @ ordinary
   in
   let edits =
     if not report.valid && not options.scan.force_invalid then edits

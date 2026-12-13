@@ -451,7 +451,7 @@ pub(crate) fn apply_style_rules_with(
 }
 
 fn restyles_individually(language: Language, kind: CommentKind) -> bool {
-    (language != Language::Haskell || kind == CommentKind::Line) && subject_to_style(kind)
+    (!language.preserves_layout() || kind == CommentKind::Line) && subject_to_style(kind)
 }
 
 fn eligible_stretches(
@@ -494,7 +494,7 @@ fn eligible_stretches(
 }
 
 fn safe_to_reflow(source: &[u8], language: Language, run: &[Comment]) -> bool {
-    language != Language::Haskell
+    !language.preserves_layout()
         && !run.iter().any(Comment::is_structural_keep)
         && (!reads_a_preamble(language) || line_span(source, 0, run[0].span.start) > 2)
 }
@@ -5195,7 +5195,7 @@ impl<'a> Scanner<'a> {
                 child.scan_language();
                 self.merge_mapped(child, &mapped, info_end);
             }
-            if language == Language::Haskell {
+            if language.preserves_layout() {
                 for comment in &mut self.comments[first..] {
                     comment.embedded_layout = Some(language);
                 }
