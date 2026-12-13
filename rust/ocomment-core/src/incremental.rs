@@ -58,7 +58,6 @@ pub struct DocumentChange {
 /// );
 /// assert_eq!(document.report().comments.len(), 1);
 ///
-/// // Type a second comment onto the end of the second line.
 /// let end = document.source().len() - 1;
 /// let report = document
 ///     .apply_changes(
@@ -71,7 +70,6 @@ pub struct DocumentChange {
 ///     .unwrap();
 /// assert_eq!(report.comments.len(), 2);
 ///
-/// // A batch that fails validation changes nothing, the version included.
 /// assert_eq!(
 ///     document.apply_changes(&[], 2),
 ///     Err(IncrementalError::StaleVersion {

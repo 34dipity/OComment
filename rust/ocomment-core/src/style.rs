@@ -39,7 +39,6 @@ impl Markers<'static> {
 /// assert_eq!(rule, StyleRule::SpaceAfterMarker);
 /// assert_eq!(bytes, b"// note");
 ///
-/// // A ruler is not a comment missing its space.
 /// assert!(restyle(b"////////", &rules, Markers::BUILTIN).is_none());
 /// ```
 #[must_use]

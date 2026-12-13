@@ -288,13 +288,11 @@ fn interpreter_matches(basename: &str, name: &str, spelling: Spelling) -> bool {
 /// ```
 /// use ocomment_core::{Language, detect_language, shebang_interpreters};
 ///
-/// // Every published name really does select a language from a `#!` line.
 /// for interpreter in shebang_interpreters() {
 ///     let line = format!("#!/usr/bin/env {interpreter}\n");
 ///     let found = detect_language(None, line.as_bytes()).unwrap();
 ///     assert_eq!(found.reason, "shebang");
 /// }
-/// // `bash` is met before `sh`, which it contains.
 /// let bash = detect_language(None, b"#!/bin/bash\n").unwrap();
 /// assert_eq!(bash.dialect, ocomment_core::Dialect::Bash53);
 /// ```
@@ -318,11 +316,9 @@ pub fn shebang_interpreters() -> impl Iterator<Item = &'static str> {
 /// assert_eq!(found.dialect, Dialect::Tsx);
 /// assert_eq!(found.reason, "extension");
 ///
-/// // No name, so the shebang decides.
 /// let piped = detect_language(None, b"#!/usr/bin/env python3\n").unwrap();
 /// assert_eq!(piped.language, Language::Python);
 ///
-/// // Nothing to go on.
 /// assert!(detect_language(None, b"x = 1\n").is_none());
 /// ```
 pub fn detect_language(path: Option<&Path>, source: &[u8]) -> Option<Detection> {

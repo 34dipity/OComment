@@ -67,6 +67,77 @@ impl Visit<'_> for Docs {
     }
 }
 
+fn check_examples(attributes: &[Attribute], docs: &mut Docs) {
+    use ocomment_core::{Language, Policy, ScanOptions, scan};
+
+    let mut code = String::new();
+    let mut origins = Vec::new();
+    let mut fence = None;
+    for attr in attributes {
+        if !attr.path().is_ident("doc") {
+            continue;
+        }
+        let Meta::NameValue(meta) = &attr.meta else {
+            continue;
+        };
+        let syn::Expr::Lit(expr) = &meta.value else {
+            continue;
+        };
+        let syn::Lit::Str(value) = &expr.lit else {
+            continue;
+        };
+        let start = attr.pound_token.spans[0].start();
+        for (offset, line) in value.value().lines().enumerate() {
+            let trimmed = line.trim();
+            if let Some((marker, rust)) = fence {
+                if trimmed == marker {
+                    if rust {
+                        let options = ScanOptions {
+                            policy: Policy::Conservative,
+                            ..ScanOptions::default()
+                        };
+                        let report = scan(code.as_bytes(), Language::Rust, options);
+                        for comment in report.comments {
+                            if comment.action().removes() {
+                                let index = origins
+                                    .partition_point(|&(byte, _)| byte <= comment.span.start);
+                                docs.0.insert(origins[index - 1].1);
+                            }
+                        }
+                    }
+                    code.clear();
+                    origins.clear();
+                    fence = None;
+                } else if rust {
+                    origins.push((
+                        code.len(),
+                        proc_macro2::LineColumn {
+                            line: start.line + offset,
+                            ..start
+                        },
+                    ));
+                    code.push_str(line);
+                    code.push('\n');
+                }
+            } else if let Some(marker) = ["```", "~~~"].into_iter().find(|m| trimmed.starts_with(m))
+            {
+                let info = trimmed[marker.len()..]
+                    .trim()
+                    .split(',')
+                    .next()
+                    .unwrap_or_default();
+                fence = Some((
+                    marker,
+                    matches!(
+                        info,
+                        "" | "rust" | "no_run" | "ignore" | "compile_fail" | "should_panic"
+                    ),
+                ));
+            }
+        }
+    }
+}
+
 fn optional_lines(source: &str, library: bool, root: bool) -> Vec<usize> {
     let file = syn::parse_file(source).expect("Rust source");
     let mut docs = Docs::default();
@@ -83,6 +154,7 @@ fn optional_lines(source: &str, library: bool, root: bool) -> Vec<usize> {
         for attr in attributes {
             docs.0.remove(&attr.pound_token.spans[0].start());
         }
+        check_examples(attributes, &mut docs);
     };
     if root {
         if library {
@@ -148,6 +220,24 @@ fn optional_lines(source: &str, library: bool, root: bool) -> Vec<usize> {
         }
     }
     docs.0.into_iter().map(|start| start.line).collect()
+}
+
+#[test]
+fn rust_examples_keep_comment_inputs_and_reject_explanations() {
+    let examples = r##"/// ```
+/// // explanation
+/// let data = r#"
+/// // input
+/// "#;
+/// ```
+/// ```text
+/// // text input
+/// ```
+/// ```rust,no_run
+/// let x = "// input"; /* explanation */
+/// ```
+pub fn example() {}"##;
+    assert_eq!(optional_lines(examples, true, false), [2, 11]);
 }
 
 #[test]

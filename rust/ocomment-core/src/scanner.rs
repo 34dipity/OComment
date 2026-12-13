@@ -77,14 +77,10 @@ impl PreparedScanner {
 /// assert_eq!(report.comments[0].kind, CommentKind::Line);
 /// assert!(report.comments[0].action().removes());
 ///
-/// // A build tag decides which files the compiler is given, so it is
-/// // load-bearing: no policy removes one, and `--policy all` is no exception.
 /// let tagged = scan(b"//go:build linux\n", Language::Go, ScanOptions::default());
 /// assert_eq!(tagged.comments[0].kind, CommentKind::LoadBearing);
 /// assert!(!tagged.comments[0].action().removes());
 ///
-/// // A lint suppression is addressed to a tool rather than to the build, so
-/// // the default policy keeps it and `all` is free to take it.
 /// let linted = scan(b"// rustfmt::skip\n", Language::Rust, ScanOptions::default());
 /// assert_eq!(linted.comments[0].kind, CommentKind::Directive);
 /// assert!(!linted.comments[0].action().removes());

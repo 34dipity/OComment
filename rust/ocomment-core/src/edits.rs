@@ -72,7 +72,6 @@ pub struct SourceMapSegment {
 /// let result = transform(source, Language::Rust, TransformOptions::default());
 /// let map = &result.source_map;
 ///
-/// // The `let y` on the second line survived, at a lower offset.
 /// let original = source.windows(5).position(|w| w == b"let y").unwrap();
 /// let moved = map.original_to_output(original).unwrap();
 /// assert_eq!(&result.output[moved..moved + 5], b"let y");
@@ -183,7 +182,6 @@ impl SourceMap {
 /// }];
 /// assert_eq!(apply_edits(b"hi world", &edits), b"hi there");
 ///
-/// // Re-applying a transformation's own edits reproduces its output.
 /// let source = b"let x = 1; // note\n";
 /// let result = transform(source, Language::Rust, TransformOptions::default());
 /// assert_eq!(apply_edits(source, &result.edits), result.output);

@@ -33,7 +33,6 @@ use unicode_width::UnicodeWidthChar;
 /// assert_eq!(result.report.comments.len(), 1);
 /// assert_eq!(result.edits.len(), 1);
 ///
-/// // An unterminated comment leaves the file alone.
 /// let broken = transform(b"x /* no end", Language::C, TransformOptions::default());
 /// assert!(!broken.report.valid);
 /// assert_eq!(broken.output, b"x /* no end");
@@ -133,7 +132,6 @@ impl PreparedScanner {
 ///     TransformOptions::default(),
 /// )
 /// .unwrap();
-/// // The same policy the built-in scanners get: the directive is kept.
 /// assert_eq!(result.output, b"a b/* directive */");
 ///
 /// let bad = transform_spans(
