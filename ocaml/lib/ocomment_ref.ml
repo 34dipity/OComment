@@ -215,6 +215,7 @@ let language_of_string value =
   | "abella" -> Ok Abella
   | "beluga" | "harpoon" -> Ok Beluga
   | "easycrypt" -> Ok Easycrypt
+  | "proverif" -> Ok Proverif
   | _ -> Error ("unsupported language `" ^ key ^ "`")
 
 let string_of_language = function
@@ -263,6 +264,7 @@ let string_of_language = function
   | Abella -> "abella"
   | Beluga -> "beluga"
   | Easycrypt -> "easycrypt"
+  | Proverif -> "proverif"
   | Unknown -> "unknown"
 
 let string_of_comment_kind = function
@@ -868,7 +870,7 @@ let intrinsic_kind language lexical =
   | Haskell | Lean | Rocq | Agda | Idris | Isabelle | Sml | Fstar | Whyml | Dafny
   | Boogie | Viper | Tla | Quint | Alloy | Smtlib | Pvs | Acl2 | Metamath | Mizar
   | Twelf | Tptp | Nusmv | Promela | Ada | Systemverilog | Cryptol | Saw | Dedukti
-  | Lambdapi | Abella | Beluga | Easycrypt ->
+  | Lambdapi | Abella | Beluga | Easycrypt | Proverif ->
     lexical = LoadBearing || lexical = DocLine || lexical = DocBlock
   | _ -> false
 
@@ -5314,7 +5316,7 @@ let scan_markdown source language options accumulator =
         | Lean | Rocq | Agda | Idris | Isabelle | Sml | Fstar | Whyml | Dafny | Boogie
         | Viper | Tla | Quint | Alloy | Smtlib | Pvs | Acl2 | Metamath | Mizar
         | Twelf | Tptp | Nusmv | Promela | Ada | Systemverilog | Cryptol | Saw
-        | Dedukti | Lambdapi | Abella | Beluga | Easycrypt -> scan_proof child_source embedded options child
+        | Dedukti | Lambdapi | Abella | Beluga | Easycrypt | Proverif -> scan_proof child_source embedded options child
         | Html | Markdown | Vue | Svelte | Unknown -> ());
        let place span =
          let span = mapped_span mapping span in
@@ -6877,7 +6879,7 @@ let reads_a_preamble = function
   | Agda | Idris | Isabelle | Sml | Fstar | Whyml | Dafny | Boogie | Viper | Tla
   | Quint | Alloy | Smtlib | Pvs | Acl2 | Metamath | Mizar | Twelf | Tptp | Nusmv
   | Promela | Ada | Systemverilog | Cryptol | Saw | Dedukti | Lambdapi | Abella
-  | Beluga | Easycrypt | Unknown -> false
+  | Beluga | Easycrypt | Proverif | Unknown -> false
 
 let safe_to_reflow source language (run : comment list) =
   match run with
@@ -7096,7 +7098,7 @@ and scan source language options =
   | Lean | Rocq | Agda | Idris | Isabelle | Sml | Fstar | Whyml | Dafny | Boogie | Viper
   | Tla | Quint | Alloy | Smtlib | Pvs | Acl2 | Metamath | Mizar | Twelf | Tptp
   | Nusmv | Promela | Ada | Systemverilog | Cryptol | Saw | Dedukti | Lambdapi
-  | Abella | Beluga | Easycrypt -> scan_proof source language options accumulator
+  | Abella | Beluga | Easycrypt | Proverif -> scan_proof source language options accumulator
   | R -> scan_r source language options accumulator
   | Html -> scan_html source language options accumulator
   | Unknown -> add_error accumulator "unknown-language" "a language is required" 0 0);

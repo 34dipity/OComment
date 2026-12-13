@@ -493,3 +493,9 @@ name = "easycrypt"
 editor_ids = ["easycrypt"]
 extensions = ["ec", "eca"]
 dialects = ["standard"]
+
+[[languages]]
+name = "proverif"
+editor_ids = ["proverif"]
+extensions = ["pv", "pvl", "pcv"]
+dialects = ["standard"]

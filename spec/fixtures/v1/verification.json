@@ -365,6 +365,68 @@
         "diagnostics": [],
         "output_utf8": "a //~= b\n"
       }
+    },
+    {
+      "id": "proverif-literal-and-comment",
+      "language": "proverif",
+      "operation": "transform",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "let x = \"(* literal *)\". (* note (* nested *) *)\n",
+      "note": "ProVerif comments can contain another complete comment.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 25,
+            "end": 48,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "let x = \"(* literal *)\". \n"
+      }
+    },
+    {
+      "id": "proverif-open-comment",
+      "language": "proverif",
+      "operation": "transform",
+      "options": {
+        "layout": "compact"
+      },
+      "source_utf8": "(* outer (* inner *)\n",
+      "note": "An unclosed region prevents speculative edits.",
+      "expect": {
+        "valid": false,
+        "comments": [],
+        "diagnostics": [
+          {
+            "code": "unterminated-comment",
+            "start": 0,
+            "end": 21
+          }
+        ],
+        "output_utf8": "(* outer (* inner *)\n"
+      }
+    },
+    {
+      "language": "proverif",
+      "id": "proverif-prime",
+      "source_utf8": "fun term'(bitstring): bitstring.\n",
+      "options": {
+        "layout": "compact",
+        "policy": "all"
+      },
+      "operation": "transform",
+      "note": "A prime may be part of an identifier.",
+      "expect": {
+        "valid": true,
+        "comments": [],
+        "diagnostics": [],
+        "output_utf8": "fun term'(bitstring): bitstring.\n"
+      }
     }
   ]
 }

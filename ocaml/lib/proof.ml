@@ -181,7 +181,8 @@ let scan source lang emit =
   let region = match lang with
     | Lean -> Some ("/-", "-/", true)
     | Agda | Idris -> Some ("{-", "-}", true)
-    | Rocq | Isabelle | Sml | Fstar | Whyml | Tla | Easycrypt -> Some ("(*", "*)", true)
+    | Rocq | Isabelle | Sml | Fstar | Whyml | Tla | Easycrypt
+      | Proverif -> Some ("(*", "*)", true)
     | Dafny | Boogie | Cryptol | Saw | Lambdapi | Abella -> Some ("/*", "*/", true)
     | Viper | Quint | Alloy | Tptp | Promela | Systemverilog -> Some ("/*", "*/", false)
     | Acl2 -> Some ("#|", "|#", true)
@@ -214,7 +215,7 @@ let scan source lang emit =
     | Isabelle, ('"' | '`')
     | (Agda | Sml | Fstar | Whyml | Dafny | Boogie | Tla | Alloy
       | Pvs | Nusmv | Promela | Systemverilog | Cryptol | Saw | Dedukti
-      | Beluga | Easycrypt), '"' ->
+      | Beluga | Easycrypt | Proverif), '"' ->
       escaped_quote source i
     | (Lean | Agda | Idris | Fstar | Dafny | Promela | Ada | Cryptol | Saw), '\'' ->
       Option.value (character source i) ~default:(i + 1)

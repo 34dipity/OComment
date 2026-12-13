@@ -176,6 +176,8 @@ pub enum Language {
     Beluga,
     /// EasyCrypt theories.
     Easycrypt,
+    /// ProVerif source and library files.
+    Proverif,
     /// No built-in scanner, and the default.
     ///
     /// Scanning it yields no comments and one `unknown-language` error diagnostic.
@@ -301,12 +303,13 @@ impl Language {
             | Self::Abella
             | Self::Beluga
             | Self::Easycrypt
+            | Self::Proverif
             | Self::Unknown => &[Dialect::Standard],
         }
     }
 
     /// Every CLI-visible language; `Unknown` is deliberately excluded.
-    pub const ALL: [Self; 63] = [
+    pub const ALL: [Self; 64] = [
         Self::Rust,
         Self::Ocaml,
         Self::C,
@@ -370,6 +373,7 @@ impl Language {
         Self::Abella,
         Self::Beluga,
         Self::Easycrypt,
+        Self::Proverif,
     ];
 
     /// The canonical name, identical to the serde representation.
@@ -438,6 +442,7 @@ impl Language {
             Self::Abella => "abella",
             Self::Beluga => "beluga",
             Self::Easycrypt => "easycrypt",
+            Self::Proverif => "proverif",
             Self::Unknown => "unknown",
         }
     }
@@ -477,6 +482,7 @@ impl Language {
             | Self::Lambdapi
             | Self::Abella
             | Self::Easycrypt
+            | Self::Proverif
             | Self::Unknown => &[],
             Self::Lean => &["lean4"],
             Self::Rocq => &["coq"],

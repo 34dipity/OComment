@@ -266,7 +266,8 @@
         "lambdapi",
         "abella",
         "beluga",
-        "easycrypt"
+        "easycrypt",
+        "proverif"
       ]
     },
     "kind": {

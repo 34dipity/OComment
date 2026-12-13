@@ -104,7 +104,7 @@ fn delimiters(lang: Language) -> Option<(&'static [u8], &'static [u8], bool)> {
         Some((b"{-", b"-}", true))
     } else if matches!(
         lang,
-        Rocq | Isabelle | Sml | Fstar | Whyml | Tla | Easycrypt
+        Rocq | Isabelle | Sml | Fstar | Whyml | Tla | Easycrypt | Proverif
     ) {
         Some((b"(*", b"*)", true))
     } else if matches!(lang, Dafny | Boogie | Cryptol | Saw | Lambdapi | Abella) {
@@ -392,7 +392,7 @@ fn opaque(bytes: &[u8], i: usize, lang: Language) -> Option<End> {
         (Isabelle, b'"' | b'`')
         | (
             Agda | Sml | Fstar | Whyml | Dafny | Boogie | Tla | Alloy | Pvs | Nusmv | Promela
-            | Systemverilog | Cryptol | Saw | Dedukti | Beluga | Easycrypt,
+            | Systemverilog | Cryptol | Saw | Dedukti | Beluga | Easycrypt | Proverif,
             b'"',
         ) => Some(escaped_quote(bytes, i)),
         (Lean | Agda | Idris | Fstar | Dafny | Promela | Ada | Cryptol | Saw, b'\'') => {

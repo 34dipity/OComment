@@ -178,6 +178,7 @@ Policy:
           - abella:        Abella proofs and theorem declarations
           - beluga:        Beluga and Harpoon proofs
           - easycrypt:     EasyCrypt theories
+          - proverif:      ProVerif source and library files
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -485,6 +486,7 @@ Policy:
           - abella:        Abella proofs and theorem declarations
           - beluga:        Beluga and Harpoon proofs
           - easycrypt:     EasyCrypt theories
+          - proverif:      ProVerif source and library files
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -779,6 +781,7 @@ Policy:
           - abella:        Abella proofs and theorem declarations
           - beluga:        Beluga and Harpoon proofs
           - easycrypt:     EasyCrypt theories
+          - proverif:      ProVerif source and library files
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -1060,6 +1063,7 @@ Policy:
           - abella:        Abella proofs and theorem declarations
           - beluga:        Beluga and Harpoon proofs
           - easycrypt:     EasyCrypt theories
+          - proverif:      ProVerif source and library files
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -1341,6 +1345,7 @@ Policy:
           - abella:        Abella proofs and theorem declarations
           - beluga:        Beluga and Harpoon proofs
           - easycrypt:     EasyCrypt theories
+          - proverif:      ProVerif source and library files
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -1609,6 +1614,7 @@ Policy:
           - abella:        Abella proofs and theorem declarations
           - beluga:        Beluga and Harpoon proofs
           - easycrypt:     EasyCrypt theories
+          - proverif:      ProVerif source and library files
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -1877,6 +1883,7 @@ Policy:
           - abella:        Abella proofs and theorem declarations
           - beluga:        Beluga and Harpoon proofs
           - easycrypt:     EasyCrypt theories
+          - proverif:      ProVerif source and library files
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -2168,6 +2175,7 @@ Policy:
           - abella:        Abella proofs and theorem declarations
           - beluga:        Beluga and Harpoon proofs
           - easycrypt:     EasyCrypt theories
+          - proverif:      ProVerif source and library files
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -2443,6 +2451,7 @@ Policy:
           - abella:        Abella proofs and theorem declarations
           - beluga:        Beluga and Harpoon proofs
           - easycrypt:     EasyCrypt theories
+          - proverif:      ProVerif source and library files
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -2711,6 +2720,7 @@ Policy:
           - abella:        Abella proofs and theorem declarations
           - beluga:        Beluga and Harpoon proofs
           - easycrypt:     EasyCrypt theories
+          - proverif:      ProVerif source and library files
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -2979,6 +2989,7 @@ Policy:
           - abella:        Abella proofs and theorem declarations
           - beluga:        Beluga and Harpoon proofs
           - easycrypt:     EasyCrypt theories
+          - proverif:      ProVerif source and library files
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -3256,6 +3267,7 @@ Policy:
           - abella:        Abella proofs and theorem declarations
           - beluga:        Beluga and Harpoon proofs
           - easycrypt:     EasyCrypt theories
+          - proverif:      ProVerif source and library files
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -3537,6 +3549,7 @@ Policy:
           - abella:        Abella proofs and theorem declarations
           - beluga:        Beluga and Harpoon proofs
           - easycrypt:     EasyCrypt theories
+          - proverif:      ProVerif source and library files
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -3809,6 +3822,7 @@ Policy:
           - abella:        Abella proofs and theorem declarations
           - beluga:        Beluga and Harpoon proofs
           - easycrypt:     EasyCrypt theories
+          - proverif:      ProVerif source and library files
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -4077,6 +4091,7 @@ Policy:
           - abella:        Abella proofs and theorem declarations
           - beluga:        Beluga and Harpoon proofs
           - easycrypt:     EasyCrypt theories
+          - proverif:      ProVerif source and library files
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -4349,6 +4364,7 @@ Policy:
           - abella:        Abella proofs and theorem declarations
           - beluga:        Beluga and Harpoon proofs
           - easycrypt:     EasyCrypt theories
+          - proverif:      ProVerif source and library files
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -4621,6 +4637,7 @@ Policy:
           - abella:        Abella proofs and theorem declarations
           - beluga:        Beluga and Harpoon proofs
           - easycrypt:     EasyCrypt theories
+          - proverif:      ProVerif source and library files
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -4893,6 +4910,7 @@ Policy:
           - abella:        Abella proofs and theorem declarations
           - beluga:        Beluga and Harpoon proofs
           - easycrypt:     EasyCrypt theories
+          - proverif:      ProVerif source and library files
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -5167,6 +5185,7 @@ Policy:
           - abella:        Abella proofs and theorem declarations
           - beluga:        Beluga and Harpoon proofs
           - easycrypt:     EasyCrypt theories
+          - proverif:      ProVerif source and library files
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -5448,6 +5467,7 @@ Policy:
           - abella:        Abella proofs and theorem declarations
           - beluga:        Beluga and Harpoon proofs
           - easycrypt:     EasyCrypt theories
+          - proverif:      ProVerif source and library files
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -5729,6 +5749,7 @@ Policy:
           - abella:        Abella proofs and theorem declarations
           - beluga:        Beluga and Harpoon proofs
           - easycrypt:     EasyCrypt theories
+          - proverif:      ProVerif source and library files
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -6013,6 +6034,7 @@ Policy:
           - abella:        Abella proofs and theorem declarations
           - beluga:        Beluga and Harpoon proofs
           - easycrypt:     EasyCrypt theories
+          - proverif:      ProVerif source and library files
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -6288,6 +6310,7 @@ Policy:
           - abella:        Abella proofs and theorem declarations
           - beluga:        Beluga and Harpoon proofs
           - easycrypt:     EasyCrypt theories
+          - proverif:      ProVerif source and library files
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -6556,6 +6579,7 @@ Policy:
           - abella:        Abella proofs and theorem declarations
           - beluga:        Beluga and Harpoon proofs
           - easycrypt:     EasyCrypt theories
+          - proverif:      ProVerif source and library files
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -6824,6 +6848,7 @@ Policy:
           - abella:        Abella proofs and theorem declarations
           - beluga:        Beluga and Harpoon proofs
           - easycrypt:     EasyCrypt theories
+          - proverif:      ProVerif source and library files
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -7092,6 +7117,7 @@ Policy:
           - abella:        Abella proofs and theorem declarations
           - beluga:        Beluga and Harpoon proofs
           - easycrypt:     EasyCrypt theories
+          - proverif:      ProVerif source and library files
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
