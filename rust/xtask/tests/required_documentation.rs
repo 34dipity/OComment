@@ -201,10 +201,14 @@ fn unexpected_docs(rust: &Path) -> Vec<String> {
                 for entry in fs::read_dir(&current).unwrap() {
                     let entry = entry.unwrap();
                     let path = entry.path();
-                    if entry.file_type().unwrap().is_dir()
-                        && !current.ends_with("ocomment/src/runtime")
-                    {
-                        directories.push(path);
+                    if entry.file_type().unwrap().is_dir() {
+                        let upstream = current.ends_with("ocomment/src/runtime")
+                            && entry.file_name().to_str().is_some_and(|name| {
+                                name.starts_with("wasm") && name.ends_with("_layer")
+                            });
+                        if !upstream {
+                            directories.push(path);
+                        }
                         continue;
                     }
                     if path.extension().is_none_or(|extension| extension != "rs") {
@@ -257,4 +261,23 @@ fn every_workspace_member_gets_checked() {
     let failures = unexpected_docs(root);
     assert_eq!(failures.len(), 1);
     assert!(failures[0].contains("main.rs [1]"));
+}
+
+#[test]
+fn only_upstream_layers_are_exempt_in_the_runtime() {
+    let dir = tempfile::tempdir().unwrap();
+    let root = dir.path();
+    fs::write(
+        root.join("Cargo.toml"),
+        "[workspace]\nmembers = ['ocomment']\n",
+    )
+    .unwrap();
+    for name in ["host", "wasm_component_layer"] {
+        let source = root.join("ocomment/src/runtime").join(name);
+        fs::create_dir_all(&source).unwrap();
+        fs::write(source.join("mod.rs"), "/// optional\nfn internal() {}").unwrap();
+    }
+    let failures = unexpected_docs(root);
+    assert_eq!(failures.len(), 1);
+    assert!(failures[0].contains("host"));
 }
