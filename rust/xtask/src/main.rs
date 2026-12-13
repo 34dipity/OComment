@@ -57,7 +57,7 @@ TASKS
   differential [ARGS]   Run the shared fixture corpus through both
                         implementations and compare them.
   verify-local [SUITE]  Run all bounded Linux checks or one suite.
-                        Suites include ghc and proofs.
+                        Suites include ghc, properties, and proofs.
   proofs [--check]      Verify source snapshots with the pinned Kani tool.
                         --check validates the inventory without running proofs.
   release-check         The preflight sweep against a release build, plus the

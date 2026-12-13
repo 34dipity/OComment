@@ -24,6 +24,11 @@ const SUITES: &[Suite] = &[
         run: Sandbox::ghc,
     },
     Suite {
+        name: "properties",
+        image: RUST,
+        run: Sandbox::properties,
+    },
+    Suite {
         name: "proofs",
         image: KANI,
         run: Sandbox::proofs,
@@ -215,6 +220,14 @@ impl Sandbox {
         .stdout)
     }
 
+    fn tests(&self, args: &[&str], required: &[&str]) -> Result<()> {
+        let output = capture(
+            self.command(RUST, false, &["-e", "PROPTEST_CASES=5000"])
+                .args(args),
+        )?;
+        test_results(std::str::from_utf8(&output.stdout)?, required)
+    }
+
     fn proofs(&self) -> Result<()> {
         let version = super::proofs::verifier_version(&self.read(super::proofs::TOOL_CONFIG)?)?;
         self.prepare(&["rustup", "component", "add", "rustfmt"])?;
@@ -292,6 +305,49 @@ impl Sandbox {
         print!("{text}");
         Ok(())
     }
+
+    fn properties(&self) -> Result<()> {
+        for pass in 1..=5 {
+            println!("Incremental property pass {pass} of 5");
+            self.tests(
+                &[
+                    "cargo",
+                    "test",
+                    "--manifest-path",
+                    "rust/Cargo.toml",
+                    "--locked",
+                    "-p",
+                    "ocomment-core",
+                    "--lib",
+                    "--test",
+                    "properties",
+                    "--",
+                    "incremental",
+                    "arbitrary_incremental",
+                    "safe_checkpoints",
+                    "arbitrary_edits",
+                ],
+                &[
+                    "safe_checkpoints_restart_every_builtin_scan_exactly",
+                    "arbitrary_edits_leave_every_builtin_document_equal_to_a_full_scan",
+                    "arbitrary_incremental_edits_match_full_scans_for_every_builtin",
+                ],
+            )?;
+        }
+        Ok(())
+    }
+}
+
+fn test_results(output: &str, required: &[&str]) -> Result<()> {
+    for name in required {
+        let passed = output
+            .lines()
+            .filter_map(|line| line.strip_prefix("test ")?.strip_suffix(" ... ok"))
+            .filter(|test| test.rsplit("::").next() == Some(name))
+            .count();
+        ensure!(passed == 1, "missing or duplicate test result for {name}");
+    }
+    Ok(())
 }
 
 pub(crate) fn run(root: &Path, args: &[String]) -> Result<()> {
@@ -322,13 +378,21 @@ mod tests {
                 .map(|s| s.name)
                 .collect::<Vec<_>>()
         };
-        assert_eq!(names(&[]), ["ghc", "proofs"]);
+        assert_eq!(names(&[]), ["ghc", "properties", "proofs"]);
         for suite in SUITES {
             assert_eq!(names(&[suite.name.to_owned()]), [suite.name]);
             assert!(super::super::USAGE.contains(suite.name));
         }
         assert!(selection(&["unused".to_owned()]).is_err());
         assert!(selection(&["ghc".to_owned(), "other".to_owned()]).is_err());
+    }
+
+    #[test]
+    fn missing_runs_do_not_pass() {
+        let output = "test module::required ... ok\ntest ignored ... ignored\n";
+        assert!(test_results(output, &["required"]).is_ok());
+        assert!(test_results(output, &["other"]).is_err());
+        assert!(test_results(output, &["ignored"]).is_err());
     }
 
     #[test]
