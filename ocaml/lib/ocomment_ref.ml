@@ -5317,7 +5317,7 @@ let scan_haskell_mode source language options ambiguous mode accumulator =
         if depth = 1 then Some (i + 2) else nested (i + 2) (depth - 1)
       else nested (i + 1) depth in
     let template_quotes = ref (mode = `Template) in
-    let quasi_quotes = ref (mode <> `List) in
+    let quasi_quotes = ref (if mode = `List then Some false else None) in
     let read_extensions start finish =
       let words = Bytes.sub_string code (start + 3) (finish - start - 6)
         |> String.map (fun c -> if c = ',' || ascii_whitespace c then ' ' else c)
@@ -5326,8 +5326,8 @@ let scan_haskell_mode source language options ambiguous mode accumulator =
       | "LANGUAGE" :: names -> List.iter (function
           | "TemplateHaskell" | "TemplateHaskellQuotes" -> template_quotes := true
           | "NoTemplateHaskell" | "NoTemplateHaskellQuotes" -> template_quotes := false
-          | "QuasiQuotes" -> quasi_quotes := true
-          | "NoQuasiQuotes" -> quasi_quotes := false
+          | "QuasiQuotes" -> quasi_quotes := Some true
+          | "NoQuasiQuotes" -> quasi_quotes := Some false
           | _ -> ()) names
       | _ -> () in
     let quasiquote i =
@@ -5375,10 +5375,13 @@ let scan_haskell_mode source language options ambiguous mode accumulator =
          | Some body ->
            let named = body = pos + 3 && String.contains "edpt" (at (pos + 1)) in
            if named && !template_quotes then scan false false body
-           else if not !quasi_quotes then scan false false (pos + 1)
+           else if !quasi_quotes = Some false then scan false false (pos + 1)
            else begin
              ambiguous := true;
              match find_from code body "|]" with
+             | None when !quasi_quotes = None && Bytes.contains_from code body ']' ->
+               quasi_quotes := Some false;
+               scan false false (pos + 1)
              | None -> error "lexical-ambiguity" "uncertain Haskell quotation boundary" pos
              | Some closing -> scan false false (closing + 2)
            end)

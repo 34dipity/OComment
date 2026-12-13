@@ -48,7 +48,7 @@ impl Scanner<'_> {
 
     fn scan_haskell_code(&mut self, projection: Option<&Literate>, reading: Reading) -> bool {
         let mut template = matches!(reading, Reading::Template);
-        let mut quasi = !matches!(reading, Reading::List);
+        let mut quasi = matches!(reading, Reading::List).then_some(false);
         let source = self.source;
         let bytes = projection.map_or(source, |p| p.bytes.as_slice());
         let mut uncertain = false;
@@ -148,12 +148,17 @@ impl Scanner<'_> {
                     pos = body;
                     continue;
                 }
-                if !quasi {
+                if quasi == Some(false) {
                     pos += 1;
                     continue;
                 }
                 uncertain = true;
                 let Some(length) = find_subslice(&bytes[body..], b"|]") else {
+                    if quasi.is_none() && bytes[body..].contains(&b']') {
+                        quasi = Some(false);
+                        pos += 1;
+                        continue;
+                    }
                     self.error(
                         "lexical-ambiguity",
                         "uncertain Haskell quotation boundary",
@@ -231,7 +236,7 @@ enum Reading {
     List,
 }
 
-fn read_extensions(raw: &[u8], template: &mut bool, quasi: &mut bool) {
+fn read_extensions(raw: &[u8], template: &mut bool, quasi: &mut Option<bool>) {
     let mut words = raw[3..raw.len() - 3]
         .split(|b| b.is_ascii_whitespace() || *b == b',')
         .filter(|word| !word.is_empty());
@@ -240,8 +245,8 @@ fn read_extensions(raw: &[u8], template: &mut bool, quasi: &mut bool) {
             match word {
                 b"TemplateHaskell" | b"TemplateHaskellQuotes" => *template = true,
                 b"NoTemplateHaskell" | b"NoTemplateHaskellQuotes" => *template = false,
-                b"QuasiQuotes" => *quasi = true,
-                b"NoQuasiQuotes" => *quasi = false,
+                b"QuasiQuotes" => *quasi = Some(true),
+                b"NoQuasiQuotes" => *quasi = Some(false),
                 _ => {}
             }
         }

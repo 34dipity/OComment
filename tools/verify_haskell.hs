@@ -53,6 +53,7 @@ samples =
       [ "{-# LANGUAGE LambdaCase #-}"
       , "module Symbols where"
       , "xs = [x|x <- [\"|] -- data\"]]"
+      , "ys = [x|x <- [1, 2, 3]] -- remove"
       , "{-# INLINE f #-}"
       , "f = \\case { True -> 1; False -> 0 }"
       , "x <-- y = x + y -- remove"

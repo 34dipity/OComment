@@ -799,6 +799,55 @@
         "diagnostics": [],
         "output_utf8": "xs = [x|x <- [\"|] -- data\"]]\n\n"
       }
+    },
+    {
+      "id": "haskell-compact-list-comprehension",
+      "language": "haskell",
+      "operation": "transform",
+      "source_utf8": "ys = [x|x <- [1, 2, 3]] -- remove\n",
+      "note": "The bar after an identifier can introduce a list comprehension without a quotation terminator.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 24,
+            "end": 33,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "ys = [x|x <- [1, 2, 3]] \n"
+      }
+    },
+    {
+      "id": "haskell-explicit-unclosed-quote",
+      "language": "haskell",
+      "operation": "transform",
+      "options": {
+        "force_invalid": true
+      },
+      "source_utf8": "{-# LANGUAGE QuasiQuotes #-}\na = [xml|] -- inside\n",
+      "note": "With QuasiQuotes enabled, a bracket alone cannot end a quotation.",
+      "expect": {
+        "valid": false,
+        "comments": [
+          {
+            "start": 0,
+            "end": 28,
+            "kind": "load-bearing",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": [
+          {
+            "code": "lexical-ambiguity",
+            "start": 33,
+            "end": 50
+          }
+        ],
+        "output_utf8": "{-# LANGUAGE QuasiQuotes #-}\na = [xml|] -- inside\n"
+      }
     }
   ]
 }
