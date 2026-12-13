@@ -3012,6 +3012,117 @@
         ],
         "diagnostics": []
       }
+    },
+    {
+      "id": "dhall-literal-and-comment",
+      "language": "dhall",
+      "operation": "transform",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "let x = ''\n-- hidden\n'' in x -- trim\n",
+      "note": "Dhall multiline text can begin with two dashes.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 29,
+            "end": 36,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "let x = ''\n-- hidden\n'' in x \n"
+      }
+    },
+    {
+      "id": "dhall-nested-text",
+      "language": "dhall",
+      "operation": "scan",
+      "note": "Triple single quotes and escaped interpolation remain text.",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "let txt = ''\n''${ -- data ''' ${\"-- text\"} \n'' in txt -- trim\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 54,
+            "end": 61,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "dhall-quoted-label",
+      "language": "dhall",
+      "operation": "scan",
+      "note": "A quoted label may contain a line marker.",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "{ `--` = \"-- text\" } -- trim\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 21,
+            "end": 28,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "dhall-nested-block",
+      "language": "dhall",
+      "operation": "scan",
+      "note": "Dhall block comments nest.",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "1 {- trim {- nested -} -}\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 2,
+            "end": 25,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "dhall-incomplete",
+      "language": "dhall",
+      "operation": "transform",
+      "options": {
+        "layout": "compact"
+      },
+      "source_utf8": "1 {- trim {- inside -}\n",
+      "note": "An unclosed region prevents speculative edits.",
+      "expect": {
+        "valid": false,
+        "comments": [],
+        "diagnostics": [
+          {
+            "code": "unterminated-comment",
+            "start": 2,
+            "end": 23
+          }
+        ],
+        "output_utf8": "1 {- trim {- inside -}\n"
+      }
     }
   ]
 }

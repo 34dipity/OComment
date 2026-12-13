@@ -698,3 +698,9 @@ editor_ids = ["nix"]
 extensions = ["nix"]
 dialects = ["standard"]
 shebangs = ["nix-shell"]
+
+[[languages]]
+name = "dhall"
+editor_ids = ["dhall"]
+extensions = ["dhall"]
+dialects = ["standard"]

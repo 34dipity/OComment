@@ -65,6 +65,11 @@ impl Scanner<'_> {
                 self.add_comment(start, i, kind);
                 continue;
             }
+            if lang == Language::Dhall && starts(bytes, i, b"{-") {
+                i = block(bytes, i, b"{-", b"-}", true)?;
+                self.add_comment(start, i, CommentKind::Block);
+                continue;
+            }
             if lang == Language::Cmake
                 && b == b'#'
                 && let Some(end) = bracket(bytes, i + 1)
@@ -104,6 +109,7 @@ impl Scanner<'_> {
 fn starts_line(bytes: &[u8], i: usize, lang: Language) -> bool {
     use Language::*;
     (matches!(lang, Protobuf | Hcl) && starts(bytes, i, b"//"))
+        || (lang == Dhall && starts(bytes, i, b"--"))
         || (lang == Nushell && bytes[i] == b'#' && argument_start(bytes, i, b";|({[", None))
         || (lang == Fish && bytes[i] == b'#' && argument_start(bytes, i, b";|(&", Some(b'\\')))
         || (lang == Earthly
@@ -150,9 +156,10 @@ fn string_end(lang: Language, bytes: &[u8], i: usize) -> Option<End> {
         }
         (Hcl, b'"') => Some(template(lang, bytes, i, 1, 0)),
         (Hcl, b'<') if starts(bytes, i, b"<<") => Some(hcl_body(bytes, i, 0)),
-        (Nix, b'"') => Some(template(lang, bytes, i, 1, 0)),
-        (Nix, b'\'') if starts(bytes, i, b"''") => Some(template(lang, bytes, i, 2, 0)),
+        (Nix | Dhall, b'"') => Some(template(lang, bytes, i, 1, 0)),
+        (Nix | Dhall, b'\'') if starts(bytes, i, b"''") => Some(template(lang, bytes, i, 2, 0)),
         (Nix, b'a'..=b'z' | b'A'..=b'Z' | b'_') => Some(Ok(nix_name(bytes, i))),
+        (Dhall, b'`') => Some(raw(bytes, i, i + 1, b"`")),
         (Cmake, b'\\') => Some(Ok(i + 2)),
         (Cmake, b'[') => bracket(bytes, i),
         (Cmake | Gn | Gitconfig | Nushell | Rego, b'"') => Some(escaped_quote(bytes, i)),
@@ -338,6 +345,16 @@ fn template(lang: Language, bytes: &[u8], start: usize, width: usize, depth: usi
     let close = &bytes[start..start + width];
     let mut i = start + width;
     while let Some(&b) = bytes.get(i) {
+        if lang == Language::Dhall && close == b"''" {
+            if starts(bytes, i, b"'''") {
+                i += 3;
+                continue;
+            }
+            if starts(bytes, i, b"''${") {
+                i += 4;
+                continue;
+            }
+        }
         if lang == Language::Nix && close == b"''" {
             if starts(bytes, i, b"'''") || starts(bytes, i, b"''$") {
                 i += 3;
@@ -360,7 +377,7 @@ fn template(lang: Language, bytes: &[u8], start: usize, width: usize, depth: usi
         } else if lang == Language::Hcl && (starts(bytes, i, b"$${") || starts(bytes, i, b"%%{")) {
             i += 3;
         } else if ((lang == Language::Hcl && matches!(b, b'$' | b'%'))
-            || (lang == Language::Nix && b == b'$'))
+            || (matches!(lang, Language::Nix | Language::Dhall) && b == b'$'))
             && bytes.get(i + 1) == Some(&b'{')
         {
             i = expression(lang, bytes, i + 1, depth)?;
@@ -378,6 +395,18 @@ fn expression(lang: Language, bytes: &[u8], at: usize, depth: usize) -> End {
     let mut i = at + 1;
     while let Some(&b) = bytes.get(i) {
         match (lang, b) {
+            (Language::Dhall, b'{') if starts(bytes, i, b"{-") => {
+                i = block(bytes, i, b"{-", b"-}", true)?;
+                continue;
+            }
+            (Language::Dhall, b'-') if starts(bytes, i, b"--") => {
+                i = line_end(bytes, i);
+                continue;
+            }
+            (Language::Dhall, b'`') => {
+                i = raw(bytes, i, i + 1, b"`")?;
+                continue;
+            }
             (_, b'{') => count += 1,
             (_, b'}') => {
                 count -= 1;
@@ -405,11 +434,11 @@ fn expression(lang: Language, bytes: &[u8], at: usize, depth: usize) -> End {
                 i = nix_name(bytes, i);
                 continue;
             }
-            (Language::Nix, b'\'') if starts(bytes, i, b"''") => {
+            (Language::Nix | Language::Dhall, b'\'') if starts(bytes, i, b"''") => {
                 i = template(lang, bytes, i, 2, depth + 1)?;
                 continue;
             }
-            (Language::Hcl | Language::Nix, b'"') => {
+            (Language::Hcl | Language::Nix | Language::Dhall, b'"') => {
                 i = template(lang, bytes, i, 1, depth + 1)?;
                 continue;
             }

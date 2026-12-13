@@ -294,7 +294,8 @@
         "protobuf",
         "rego",
         "hcl",
-        "nix"
+        "nix",
+        "dhall"
       ]
     },
     "kind": {

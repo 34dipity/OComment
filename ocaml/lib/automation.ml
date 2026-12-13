@@ -89,6 +89,8 @@ let template source lang first width =
     let close = slice source start (start + width) in
     let rec read i =
       if i >= size then fail Literal start
+      else if lang = Dhall && close = "''" && has i "'''" then read (i + 3)
+      else if lang = Dhall && close = "''" && has i "''${" then read (i + 4)
       else if lang = Nix && close = "''" && (has i "'''" || has i "''$") then read (i + 3)
       else if lang = Nix && close = "''" && has i "''\\" then read (i + 4)
       else if lang = Nix && has i "$$" then read (i + 2)
@@ -97,7 +99,7 @@ let template source lang first width =
         | '\\', _ when close <> "''" && (close <> "`" || has i "\\{") -> read (i + 2)
         | _, Hcl when has i "$${" || has i "%%{" -> read (i + 3)
         | _, Hcl when has i "${" || has i "%{" -> read (term depth (i + 1))
-        | '$', Nix when has i "${" -> read (term depth (i+1))
+        | '$', (Nix | Dhall) when has i "${" -> read (term depth (i+1))
         | '{', Rego -> read (term depth i)
         | _ -> read (i + 1)
     in read (start + width)
@@ -105,6 +107,9 @@ let template source lang first width =
     let rec loop level i =
       if i >= size then fail Uncertain begin_at;
       match at i, lang with
+      | '{', Dhall when has i "{-" -> loop level (block source i "{-" "-}")
+      | '-', Dhall when has i "--" -> loop level (line_end source i)
+      | '`', Dhall -> loop level (through source i (i+1) "`")
       | '{', _ -> loop (level + 1) (i + 1)
       | '}', _ -> if level = 1 then i + 1 else loop (level - 1) (i + 1)
       | '$', Rego when has i "$\"" || has i "$`" -> loop level (quoted (depth + 1) (i + 1) 1)
@@ -112,8 +117,8 @@ let template source lang first width =
       | '`', Rego -> loop level (through source i (i + 1) "`")
       | '<', Hcl when has i "<<" -> loop level (heredoc (depth + 1) i)
       | ('a'..'z' | 'A'..'Z' | '_'), Nix -> loop level (nix_name source i)
-      | '\'', Nix when has i "''" -> loop level (quoted (depth + 1) i 2)
-      | '"', (Hcl | Nix) -> loop level (quoted (depth + 1) i 1)
+      | '\'', (Nix | Dhall) when has i "''" -> loop level (quoted (depth + 1) i 2)
+      | '"', (Hcl | Nix | Dhall) -> loop level (quoted (depth + 1) i 1)
       | '/', (Hcl | Nix) when has i "/*" -> loop level (block ~nested:false source i "/*" "*/")
       | '/', Hcl when has i "//" -> loop level (line_end source i)
       | '#', (Hcl | Nix | Rego) -> loop level (line_end source i)
@@ -155,9 +160,10 @@ let literal source lang i =
   | Rego, '$' when starts source i "$\"" || starts source i "$`" -> template source lang (i + 1) 1
   | Hcl, '"' -> template source lang i 1
   | Hcl, '<' when starts source i "<<" -> template source lang i 1
-  | Nix, '"' -> template source lang i 1
-  | Nix, '\'' when starts source i "''" -> template source lang i 2
+  | (Nix | Dhall), '"' -> template source lang i 1
+  | (Nix | Dhall), '\'' when starts source i "''" -> template source lang i 2
   | Nix, ('a'..'z' | 'A'..'Z' | '_') -> nix_name source i
+  | Dhall, '`' -> through source i (i+1) "`"
   | Cmake, '\\' -> i + 2
   | Cmake, '[' -> Option.value (bracket source i) ~default:(i + 1)
   | (Cmake | Gn | Gitconfig | Rego), '"' -> escaped_quote source i
@@ -211,6 +217,11 @@ let script source lang emit =
         last
     | (Protobuf | Hcl), '/' when has i "//" -> line i
     | (Hcl | Rego), '#' -> line i
+    | Dhall, '-' when has i "--" -> line i
+    | Dhall, '{' when has i "{-" ->
+        let last = block source i "{-" "-}" in
+        emit Block i last;
+        last
     | Cmake, '#' ->
       (match (try bracket source (i + 1) with Unclosed _ -> fail Comment i) with
        | Some finish -> emit Block i finish; finish

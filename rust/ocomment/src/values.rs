@@ -219,6 +219,7 @@ value_enum_wrapper!(LanguageArg, Language, |value| match value {
     Language::Rego => "Rego policies and metadata",
     Language::Hcl => "Terraform, OpenTofu, Terragrunt, and HCL configuration",
     Language::Nix => "Nix expressions and derivations",
+    Language::Dhall => "Dhall configuration expressions",
     Language::Unknown => "An undetected language",
 });
 

@@ -470,6 +470,7 @@ pub fn detect_language(path: Option<&Path>, source: &[u8]) -> Option<Detection> 
             "rego" => Some((Language::Rego, Dialect::Standard)),
             "hcl" | "tf" | "tfvars" | "tofu" => Some((Language::Hcl, Dialect::Standard)),
             "nix" => Some((Language::Nix, Dialect::Standard)),
+            "dhall" => Some((Language::Dhall, Dialect::Standard)),
             "scss" => Some((Language::Css, Dialect::Scss)),
             "sass" => Some((Language::Css, Dialect::Sass)),
             _ => None,

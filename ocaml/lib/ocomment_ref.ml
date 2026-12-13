@@ -243,6 +243,7 @@ let language_of_string value =
   | "rego" | "opa" -> Ok Rego
   | "hcl" | "terraform" | "tf" | "opentofu" | "terragrunt" | "tfvars" | "terraformvars" -> Ok Hcl
   | "nix" -> Ok Nix
+  | "dhall" -> Ok Dhall
   | _ -> Error ("unsupported language `" ^ key ^ "`")
 
 let string_of_language = function
@@ -319,6 +320,7 @@ let string_of_language = function
   | Rego -> "rego"
   | Hcl -> "hcl"
   | Nix -> "nix"
+  | Dhall -> "dhall"
   | Unknown -> "unknown"
 
 let string_of_comment_kind = function
@@ -928,7 +930,7 @@ let intrinsic_kind language lexical =
   | Lambdapi | Abella | Beluga | Easycrypt | Proverif | Tamarin | Prism | Bmethod
   | Vhdl | Dimacs | Cabal | Ninja | Properties | Ini | Batch | Dockerfile | Makefile
   | Cmake | Meson | Gn | Starlark | Just | Gitconfig | Opam | Dotenv | Earthly | Fish
-  | Nushell | Protobuf | Rego | Hcl | Nix ->
+  | Nushell | Protobuf | Rego | Hcl | Nix | Dhall ->
     lexical = LoadBearing || lexical = DocLine || lexical = DocBlock
   | _ -> false
 
@@ -5392,7 +5394,7 @@ let scan_markdown source language options accumulator =
         | Prism | Bmethod | Vhdl | Dimacs -> scan_proof child_source embedded options child
         | Cabal | Ninja | Properties | Ini | Batch | Dockerfile | Makefile | Cmake
         | Meson | Gn | Starlark | Just | Gitconfig | Opam | Dotenv | Earthly | Fish
-        | Nushell | Protobuf | Rego | Hcl | Nix ->
+        | Nushell | Protobuf | Rego | Hcl | Nix | Dhall ->
           scan_automation child_source embedded options child
         | Html | Markdown | Vue | Svelte | Unknown -> ());
        let place span =
@@ -6959,7 +6961,7 @@ let reads_a_preamble = function
   | Beluga | Easycrypt | Proverif | Tamarin | Prism | Bmethod | Vhdl | Dimacs | Cabal
   | Ninja | Properties | Ini | Batch | Dockerfile | Makefile | Cmake | Meson | Gn
   | Starlark | Just | Gitconfig | Opam | Dotenv | Earthly | Fish | Nushell | Protobuf
-  | Rego | Hcl | Nix | Unknown -> false
+  | Rego | Hcl | Nix | Dhall | Unknown -> false
 
 let safe_to_reflow source language (run : comment list) =
   match run with
@@ -7181,7 +7183,7 @@ and scan source language options =
   | Abella | Beluga | Easycrypt | Proverif | Tamarin | Prism | Bmethod | Vhdl | Dimacs -> scan_proof source language options accumulator
   | Cabal | Ninja | Properties | Ini | Batch | Dockerfile | Makefile | Cmake | Meson
   | Gn | Starlark | Just | Gitconfig | Opam | Dotenv | Earthly | Fish | Nushell
-  | Protobuf | Rego | Hcl | Nix ->
+  | Protobuf | Rego | Hcl | Nix | Dhall ->
     scan_automation source language options accumulator
   | R -> scan_r source language options accumulator
   | Html -> scan_html source language options accumulator

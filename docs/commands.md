@@ -206,6 +206,7 @@ Policy:
           - rego:          Rego policies and metadata
           - hcl:           Terraform, OpenTofu, Terragrunt, and HCL configuration
           - nix:           Nix expressions and derivations
+          - dhall:         Dhall configuration expressions
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -541,6 +542,7 @@ Policy:
           - rego:          Rego policies and metadata
           - hcl:           Terraform, OpenTofu, Terragrunt, and HCL configuration
           - nix:           Nix expressions and derivations
+          - dhall:         Dhall configuration expressions
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -863,6 +865,7 @@ Policy:
           - rego:          Rego policies and metadata
           - hcl:           Terraform, OpenTofu, Terragrunt, and HCL configuration
           - nix:           Nix expressions and derivations
+          - dhall:         Dhall configuration expressions
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -1172,6 +1175,7 @@ Policy:
           - rego:          Rego policies and metadata
           - hcl:           Terraform, OpenTofu, Terragrunt, and HCL configuration
           - nix:           Nix expressions and derivations
+          - dhall:         Dhall configuration expressions
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -1481,6 +1485,7 @@ Policy:
           - rego:          Rego policies and metadata
           - hcl:           Terraform, OpenTofu, Terragrunt, and HCL configuration
           - nix:           Nix expressions and derivations
+          - dhall:         Dhall configuration expressions
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -1777,6 +1782,7 @@ Policy:
           - rego:          Rego policies and metadata
           - hcl:           Terraform, OpenTofu, Terragrunt, and HCL configuration
           - nix:           Nix expressions and derivations
+          - dhall:         Dhall configuration expressions
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -2073,6 +2079,7 @@ Policy:
           - rego:          Rego policies and metadata
           - hcl:           Terraform, OpenTofu, Terragrunt, and HCL configuration
           - nix:           Nix expressions and derivations
+          - dhall:         Dhall configuration expressions
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -2392,6 +2399,7 @@ Policy:
           - rego:          Rego policies and metadata
           - hcl:           Terraform, OpenTofu, Terragrunt, and HCL configuration
           - nix:           Nix expressions and derivations
+          - dhall:         Dhall configuration expressions
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -2695,6 +2703,7 @@ Policy:
           - rego:          Rego policies and metadata
           - hcl:           Terraform, OpenTofu, Terragrunt, and HCL configuration
           - nix:           Nix expressions and derivations
+          - dhall:         Dhall configuration expressions
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -2991,6 +3000,7 @@ Policy:
           - rego:          Rego policies and metadata
           - hcl:           Terraform, OpenTofu, Terragrunt, and HCL configuration
           - nix:           Nix expressions and derivations
+          - dhall:         Dhall configuration expressions
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -3287,6 +3297,7 @@ Policy:
           - rego:          Rego policies and metadata
           - hcl:           Terraform, OpenTofu, Terragrunt, and HCL configuration
           - nix:           Nix expressions and derivations
+          - dhall:         Dhall configuration expressions
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -3592,6 +3603,7 @@ Policy:
           - rego:          Rego policies and metadata
           - hcl:           Terraform, OpenTofu, Terragrunt, and HCL configuration
           - nix:           Nix expressions and derivations
+          - dhall:         Dhall configuration expressions
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -3901,6 +3913,7 @@ Policy:
           - rego:          Rego policies and metadata
           - hcl:           Terraform, OpenTofu, Terragrunt, and HCL configuration
           - nix:           Nix expressions and derivations
+          - dhall:         Dhall configuration expressions
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -4201,6 +4214,7 @@ Policy:
           - rego:          Rego policies and metadata
           - hcl:           Terraform, OpenTofu, Terragrunt, and HCL configuration
           - nix:           Nix expressions and derivations
+          - dhall:         Dhall configuration expressions
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -4497,6 +4511,7 @@ Policy:
           - rego:          Rego policies and metadata
           - hcl:           Terraform, OpenTofu, Terragrunt, and HCL configuration
           - nix:           Nix expressions and derivations
+          - dhall:         Dhall configuration expressions
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -4797,6 +4812,7 @@ Policy:
           - rego:          Rego policies and metadata
           - hcl:           Terraform, OpenTofu, Terragrunt, and HCL configuration
           - nix:           Nix expressions and derivations
+          - dhall:         Dhall configuration expressions
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -5097,6 +5113,7 @@ Policy:
           - rego:          Rego policies and metadata
           - hcl:           Terraform, OpenTofu, Terragrunt, and HCL configuration
           - nix:           Nix expressions and derivations
+          - dhall:         Dhall configuration expressions
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -5397,6 +5414,7 @@ Policy:
           - rego:          Rego policies and metadata
           - hcl:           Terraform, OpenTofu, Terragrunt, and HCL configuration
           - nix:           Nix expressions and derivations
+          - dhall:         Dhall configuration expressions
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -5699,6 +5717,7 @@ Policy:
           - rego:          Rego policies and metadata
           - hcl:           Terraform, OpenTofu, Terragrunt, and HCL configuration
           - nix:           Nix expressions and derivations
+          - dhall:         Dhall configuration expressions
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -6008,6 +6027,7 @@ Policy:
           - rego:          Rego policies and metadata
           - hcl:           Terraform, OpenTofu, Terragrunt, and HCL configuration
           - nix:           Nix expressions and derivations
+          - dhall:         Dhall configuration expressions
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -6317,6 +6337,7 @@ Policy:
           - rego:          Rego policies and metadata
           - hcl:           Terraform, OpenTofu, Terragrunt, and HCL configuration
           - nix:           Nix expressions and derivations
+          - dhall:         Dhall configuration expressions
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -6629,6 +6650,7 @@ Policy:
           - rego:          Rego policies and metadata
           - hcl:           Terraform, OpenTofu, Terragrunt, and HCL configuration
           - nix:           Nix expressions and derivations
+          - dhall:         Dhall configuration expressions
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -6932,6 +6954,7 @@ Policy:
           - rego:          Rego policies and metadata
           - hcl:           Terraform, OpenTofu, Terragrunt, and HCL configuration
           - nix:           Nix expressions and derivations
+          - dhall:         Dhall configuration expressions
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -7228,6 +7251,7 @@ Policy:
           - rego:          Rego policies and metadata
           - hcl:           Terraform, OpenTofu, Terragrunt, and HCL configuration
           - nix:           Nix expressions and derivations
+          - dhall:         Dhall configuration expressions
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -7524,6 +7548,7 @@ Policy:
           - rego:          Rego policies and metadata
           - hcl:           Terraform, OpenTofu, Terragrunt, and HCL configuration
           - nix:           Nix expressions and derivations
+          - dhall:         Dhall configuration expressions
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -7820,6 +7845,7 @@ Policy:
           - rego:          Rego policies and metadata
           - hcl:           Terraform, OpenTofu, Terragrunt, and HCL configuration
           - nix:           Nix expressions and derivations
+          - dhall:         Dhall configuration expressions
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
