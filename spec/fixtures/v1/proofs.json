@@ -348,6 +348,118 @@
         ],
         "diagnostics": []
       }
+    },
+    {
+      "id": "lean-interpolation",
+      "language": "lean",
+      "operation": "scan",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "#eval s!\"value {String.append \"--\" \"/- x -/\"} --\" -- trim\n",
+      "note": "String literals inside an interpolation cannot end its outer string.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 50,
+            "end": 57,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "lean-interpolation-quoted-name",
+      "language": "lean",
+      "operation": "transform",
+      "options": {
+        "policy": "all",
+        "layout": "columns"
+      },
+      "source_utf8": "def «a--b» := 3\n#eval s!\"answer: {«a--b»}\" -- trim\n",
+      "note": "An escaped identifier inside a string interpolation can include a line comment marker.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 47,
+            "end": 54,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "def «a--b» := 3\n#eval s!\"answer: {«a--b»}\"        \n"
+      }
+    },
+    {
+      "id": "lean-interpolation-nested-delimiters",
+      "language": "lean",
+      "operation": "scan",
+      "note": "A brace inside an escaped name cannot end an interpolation before a nested raw string.",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "#eval s!\"{String.append «a}--b» s!\"{r#\"--\"#}\"}\" -- trim\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 50,
+            "end": 57,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "lean-incomplete-interpolation",
+      "language": "lean",
+      "operation": "transform",
+      "note": "An uncertain interpolation boundary prevents edits.",
+      "options": {
+        "layout": "compact"
+      },
+      "source_utf8": "#eval s!\"{value -- trim\n",
+      "expect": {
+        "valid": false,
+        "comments": [],
+        "diagnostics": [
+          {
+            "code": "lexical-ambiguity",
+            "start": 9,
+            "end": 24
+          }
+        ],
+        "output_utf8": "#eval s!\"{value -- trim\n"
+      }
+    },
+    {
+      "id": "lean-interpolation-escaped-brace",
+      "language": "lean",
+      "operation": "scan",
+      "note": "The expression includes the string argument after a brace in an escaped name.",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "#eval s!\"{String.append «a}--b» \"--\"}\" -- trim\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 41,
+            "end": 48,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
     }
   ]
 }

@@ -1,9 +1,10 @@
-use super::{ByteSpan, Scanner, block_end, find_subslice};
+use super::{ByteSpan, Scanner, block_end, find_subslice, starts};
 
 #[derive(Clone, Copy)]
 pub(super) enum Unclosed {
     Literal(usize),
     Block(usize),
+    Region(usize),
 }
 
 impl Scanner<'_> {
@@ -11,6 +12,7 @@ impl Scanner<'_> {
         let (start, code, message) = match error {
             Unclosed::Literal(at) => (at, "unterminated-string", "unterminated quoted literal"),
             Unclosed::Block(at) => (at, "unterminated-comment", "unterminated block comment"),
+            Unclosed::Region(at) => (at, "lexical-ambiguity", "uncertain source boundary"),
         };
         self.error(code, message, ByteSpan::new(start, self.source.len()));
     }
@@ -58,4 +60,50 @@ pub(super) fn token_end(bytes: &[u8], at: usize) -> usize {
 pub(super) fn first_word(line: &[u8]) -> &[u8] {
     let text = line.trim_ascii_start();
     &text[..token_end(text, 0)]
+}
+
+pub(super) fn lean_string(bytes: &[u8], start: usize, depth: usize) -> End {
+    if depth > 48 {
+        return Err(Unclosed::Region(start));
+    }
+    let interpolate = start > 0 && bytes[start - 1] == b'!';
+    let mut i = start + 1;
+    while let Some(&b) = bytes.get(i) {
+        match b {
+            b'"' => return Ok(i + 1),
+            b'\\' => i += 2,
+            b'{' if interpolate && starts(bytes, i, b"{{") => i += 2,
+            b'{' if interpolate => i = lean_expression(bytes, i, depth)?,
+            _ => i += 1,
+        }
+    }
+    Err(Unclosed::Literal(start))
+}
+
+fn lean_expression(bytes: &[u8], at: usize, depth: usize) -> End {
+    let mut nesting = 1usize;
+    let mut i = at + 1;
+    while let Some(&b) = bytes.get(i) {
+        match b {
+            b'{' => {
+                nesting += 1;
+                i += 1;
+            }
+            b'}' => {
+                nesting -= 1;
+                if nesting == 0 {
+                    return Ok(i + 1);
+                }
+                i += 1;
+            }
+            b'"' => i = lean_string(bytes, i, depth + 1)?,
+            b'\'' => i = super::haskell::character_end(bytes, i).unwrap_or(i + 1),
+            b'r' => i = hash_string(bytes, i, 1, b'"').unwrap_or(Ok(i + 1))?,
+            b'-' if starts(bytes, i, b"--") => i = super::line_end(bytes, i),
+            b'/' if starts(bytes, i, b"/-") => i = block(bytes, i, b"/-", b"-/", true)?,
+            _ if starts(bytes, i, "«".as_bytes()) => i = lean_identifier(bytes, i)?,
+            _ => i += 1,
+        }
+    }
+    Err(Unclosed::Region(at))
 }

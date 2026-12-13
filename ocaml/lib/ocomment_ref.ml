@@ -5162,26 +5162,20 @@ let scan_perl source language options accumulator =
 
 let scan_proof source language options accumulator =
   let first = byte_order_mark_width source in
-  let rec nested level i =
-    if i >= Bytes.length source then None
-    else if starts source i "-/" then
-      if level = 1 then Some (i + 2) else nested (level - 1) (i + 2)
-    else if starts source i "/-" then nested (level + 1) (i + 2)
-    else nested level (i + 1) in
   let guard last =
     let rec command from =
       let i = Lexeme.advance source ascii_whitespace from in
       let has marker = starts source i marker in
       if has "--" then command (line_end source (i + 2))
       else if has "/-" && not (has "/--" || has "/-!") then
-        (match nested 1 (i + 2) with Some next -> command next | None -> false)
+        command (Lexeme.block source i "/-" "-/")
       else
         let marker = "#guard_msgs" in
         let after = i + String.length marker in
         has marker && (after = Bytes.length source || ascii_whitespace (Bytes.get source after)
           || Bytes.get source after = '(' || starts source after "--" || starts source after "/-")
     in
-    command last in
+    try command last with Lexeme.Unclosed _ -> false in
   let rec loop index =
     if index >= Bytes.length source then ()
     else if starts source index "--" || (index = first && starts source first "#!") then begin
@@ -5192,23 +5186,21 @@ let scan_proof source language options accumulator =
         | _ -> Line in
       add_comment accumulator source language options kind index finish;
       loop finish
-    end else if starts source index "/-" then
-      (match nested 1 (index + 2) with
-       | None -> add_error accumulator "unterminated-comment" "unterminated block comment" index (Bytes.length source)
-       | Some last ->
-           let kind =
-             if starts source index "/--" && guard last then LoadBearing
-             else if starts source index "/--" || starts source index "/-!" then DocBlock
-             else Block in
-           add_comment accumulator source language options kind index last;
-           loop last)
-    else if Bytes.get source index = '\'' then
+    end else if starts source index "/-" then begin
+      let last = Lexeme.block source index "/-" "-/" in
+      let kind =
+        if starts source index "/--" && guard last then LoadBearing
+        else if starts source index "/--" || starts source index "/-!" then DocBlock
+        else Block in
+      add_comment accumulator source language options kind index last;
+      loop last
+    end else if Bytes.get source index = '\'' then
       loop (Option.value (Lexeme.character source index) ~default:(index + 1))
     else if starts source index "«" then loop (Lexeme.lean_identifier source index)
     else if Bytes.get source index = 'r' then
       loop (Option.value (Lexeme.lean_raw source index) ~default:(index + 1))
     else if Bytes.get source index = '"' then
-      loop (quoted_or_error source accumulator index true "quoted literal")
+      loop (Lexeme.lean_string source index)
     else loop (index + 1)
   in
   try loop first with Lexeme.Unclosed (why, start) ->

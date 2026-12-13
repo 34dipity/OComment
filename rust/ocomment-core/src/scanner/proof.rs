@@ -1,6 +1,6 @@
 use super::{
     CommentKind, Scanner, byte_order_mark_width, line_end,
-    regions::{Unclosed, block, first_word, hash_string, lean_identifier},
+    regions::{Unclosed, block, first_word, hash_string, lean_identifier, lean_string},
     starts,
 };
 
@@ -29,7 +29,7 @@ impl Scanner<'_> {
             } else if bytes[i] == b'\'' {
                 i = super::haskell::character_end(bytes, i).unwrap_or(i + 1);
             } else if bytes[i] == b'"' {
-                i = self.quoted_or_error(i, true, "quoted literal");
+                i = lean_string(bytes, i, 0)?;
             } else if starts(bytes, i, b"/-") {
                 let end = block(bytes, i, b"/-", b"-/", true)?;
                 let kind = match bytes.get(i + 2) {

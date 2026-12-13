@@ -20,10 +20,12 @@ let byte_order_mark_width source = if starts source 0 "\xef\xbb\xbf" then 3 else
 let consume_newline source index =
   if starts source index "\r\n" then index + 2 else index + 1
 
-type failure = Literal
+type failure = Literal | Comment | Uncertain
 exception Unclosed of failure * int
 
 let reason = function
+  | Uncertain -> "lexical-ambiguity", "uncertain source boundary"
+  | Comment -> "unterminated-comment", "unterminated block comment"
   | Literal -> "unterminated-string", "unterminated quoted literal"
 
 let fail kind start = raise (Unclosed (kind, start))
@@ -75,6 +77,49 @@ let lean_raw source first =
   let q = advance source ((=) '#') (first + 1) in
   if not (starts source q "\"") then None
   else Some (through source first (q + 1) ("\"" ^ String.make (q - first - 1) '#'))
+
+let block source first left right =
+  let rec skip level i =
+    if i >= Bytes.length source then fail Comment first
+    else if starts source i right then
+      let after = i + String.length right in
+      if level = 1 then after else skip (level - 1) after
+    else if starts source i left then skip (level + 1) (i + String.length left)
+    else skip level (i + 1)
+  in skip 1 (first + String.length left)
+
+let lean_string source first =
+  let size = Bytes.length source and at = Bytes.get source and has = starts source in
+  let rec quoted depth from =
+    if depth > 48 then fail Uncertain from;
+    let escapes = from > 0 && at (from - 1) = '!' in
+    let rec literal i =
+      if i >= size then fail Literal from
+      else match at i with
+        | '"' -> i + 1
+        | '\\' -> literal (i + 2)
+        | '{' when escapes && has i "{{" -> literal (i + 2)
+        | '{' when escapes -> literal (term depth i)
+        | _ -> literal (i + 1)
+    in literal (from + 1)
+  and term depth from =
+    let rec next balance i =
+      if i >= size then fail Uncertain from
+      else if at i = '{' then next (balance + 1) (i + 1)
+      else if at i = '}' then
+        if balance = 1 then i + 1 else next (balance - 1) (i + 1)
+      else
+        let after = match at i with
+          | _ when has i "«" -> lean_identifier source i
+          | '/' when has i "/-" -> block source i "/-" "-/"
+          | 'r' -> Option.value (lean_raw source i) ~default:(i + 1)
+          | '\'' -> Option.value (character source i) ~default:(i + 1)
+          | '"' -> quoted (depth + 1) i
+          | '-' when has i "--" -> line_end source i
+          | _ -> i + 1 in
+        next balance after
+    in next 1 (from + 1)
+  in quoted 0 first
 
 type heredoc = { operator : int; delimiter : bytes; strip_tabs : bool }
 
