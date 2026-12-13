@@ -6481,11 +6481,6 @@ fn perl_comments_and_pod_blocks() {
     assert!(report.valid, "diagnostics: {:?}", report.diagnostics);
     assert_eq!(report.comments.len(), 1, "{:?}", report.comments);
     assert_eq!(report.comments[0].span, ByteSpan::new(44, 53));
-
-    let source = b"=pod\n=cut\x0b\n# visible\n";
-    let report = scan(source, Language::Perl, ScanOptions::default());
-    assert_eq!(report.comments.len(), 1);
-    assert_eq!(report.comments[0].span, ByteSpan::new(11, 20));
 }
 
 /// Every Perl string and quote-word form hides a `#` written inside it: the single and double quotes and backticks, the `q`, `qq`, `qw` and `qx` forms, the `m`, `s`, `tr` and `y` operators with their own delimiters.

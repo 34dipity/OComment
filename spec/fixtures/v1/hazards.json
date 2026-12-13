@@ -17178,6 +17178,25 @@
         "diagnostics": [],
         "output_utf8": "// A first sentence wrapped to a column.\n// A second sentence.\npub fn a() {}\n\npub fn b() {} // beside code\n"
       }
+    },
+    {
+      "id": "perl-cut-at-vertical-tab",
+      "language": "perl",
+      "operation": "scan",
+      "source_utf8": "=pod\n=cut\u000b\n# visible\n",
+      "note": "The Rust and OCaml drivers must both see the line after a POD terminator followed by a vertical tab.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 11,
+            "end": 20,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
     }
   ]
 }
