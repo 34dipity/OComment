@@ -31,6 +31,7 @@ impl Scanner<'_> {
             } else if starts(bytes, i, b"/-") {
                 let end = block(bytes, i, b"/-", b"-/", true)?;
                 let kind = match bytes.get(i + 2) {
+                    Some(b'-') if lean_guard_follows(&bytes[end..]) => CommentKind::LoadBearing,
                     Some(b'-' | b'!') => CommentKind::DocBlock,
                     _ => CommentKind::Block,
                 };
@@ -45,5 +46,28 @@ impl Scanner<'_> {
             }
         }
         Ok(())
+    }
+}
+
+fn lean_guard_follows(mut after: &[u8]) -> bool {
+    loop {
+        after = after.trim_ascii_start();
+        if let Some(tail) = after.strip_prefix(b"#guard_msgs") {
+            return tail
+                .first()
+                .is_none_or(|b| b.is_ascii_whitespace() || *b == b'(')
+                || tail.starts_with(b"--")
+                || tail.starts_with(b"/-");
+        }
+        if after.starts_with(b"--") {
+            after = &after[line_end(after, 2)..];
+        } else if after.starts_with(b"/-") && !matches!(after.get(2), Some(b'-' | b'!')) {
+            let Ok(end) = block(after, 0, b"/-", b"-/", true) else {
+                return false;
+            };
+            after = &after[end..];
+        } else {
+            return false;
+        }
     }
 }

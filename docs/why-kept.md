@@ -116,6 +116,7 @@ is the only way to give one up.
 
 | Marker | Language | Written as | Kind | Kept because |
 | --- | --- | --- | --- | --- |
+| `#guard_msgs` | `lean` | `/-- info: 2 -/` | `load-bearing` | required by the language or its build |
 | `{-@` | `haskell` | `{-@ measure size @-}` | `load-bearing` | required by the language or its build |
 | `JML` | `java` | `/*@ ensures true; @*/` | `load-bearing` | required by the language or its build |
 | `ACSL` | `c` | `//@ requires n > 0;` | `load-bearing` | required by the language or its build |

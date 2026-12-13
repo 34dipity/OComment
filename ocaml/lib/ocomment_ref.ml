@@ -813,6 +813,8 @@ let classify source language lexical start finish =
   else if (language = C || language = Cpp || language = Java) &&
     (String.starts_with ~prefix:"//@" raw || String.starts_with ~prefix:"/*@" raw)
   then LoadBearing
+  else if language = Lean && (lexical = LoadBearing || lexical = DocLine || lexical = DocBlock)
+  then lexical
   else if language = Haskell && lexical = LoadBearing then LoadBearing
   else if is_legal text then License
   else if language = Haskell && (lexical = DocLine || lexical = DocBlock) then lexical
@@ -5166,6 +5168,20 @@ let scan_proof source language options accumulator =
       if level = 1 then Some (i + 2) else nested (level - 1) (i + 2)
     else if starts source i "/-" then nested (level + 1) (i + 2)
     else nested level (i + 1) in
+  let guard last =
+    let rec command from =
+      let i = Lexeme.advance source ascii_whitespace from in
+      let has marker = starts source i marker in
+      if has "--" then command (line_end source (i + 2))
+      else if has "/-" && not (has "/--" || has "/-!") then
+        (match nested 1 (i + 2) with Some next -> command next | None -> false)
+      else
+        let marker = "#guard_msgs" in
+        let after = i + String.length marker in
+        has marker && (after = Bytes.length source || ascii_whitespace (Bytes.get source after)
+          || Bytes.get source after = '(' || starts source after "--" || starts source after "/-")
+    in
+    command last in
   let rec loop index =
     if index >= Bytes.length source then ()
     else if starts source index "--" || (index = first && starts source first "#!") then begin
@@ -5177,7 +5193,8 @@ let scan_proof source language options accumulator =
        | None -> add_error accumulator "unterminated-comment" "unterminated block comment" index (Bytes.length source)
        | Some last ->
            let kind =
-             if starts source index "/--" || starts source index "/-!" then DocBlock
+             if starts source index "/--" && guard last then LoadBearing
+             else if starts source index "/--" || starts source index "/-!" then DocBlock
              else Block in
            add_comment accumulator source language options kind index last;
            loop last)

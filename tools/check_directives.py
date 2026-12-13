@@ -48,6 +48,14 @@ class Sample:
 
 
 SAMPLES: dict[str, Sample] = {
+    "#guard_msgs": Sample(
+        "lean",
+        None,
+        f"{SLOT}\n#guard_msgs in\n#eval 2\n-- control\n",
+        "/-- info: 2 -/",
+        "/- expected info -/",
+        KEPT_AS_LOAD_BEARING,
+    ),
     "zizmor:": Sample(
         "yaml",
         None,

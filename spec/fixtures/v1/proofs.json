@@ -260,6 +260,72 @@
         ],
         "diagnostics": []
       }
+    },
+    {
+      "id": "lean-guard-messages",
+      "language": "lean",
+      "operation": "transform",
+      "options": {
+        "policy": "all",
+        "layout": "compact"
+      },
+      "source_utf8": "/-- info: 2 -/\n#guard_msgs in\n#eval 1 + 1 -- trim\n",
+      "note": "The guard command reads its expected output from a documentation token.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 14,
+            "kind": "load-bearing",
+            "action": "keep"
+          },
+          {
+            "start": 42,
+            "end": 49,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "/-- info: 2 -/\n#guard_msgs in\n#eval 1 + 1 \n"
+      }
+    },
+    {
+      "id": "lean-guard-messages-with-trivia",
+      "language": "lean",
+      "operation": "transform",
+      "options": {
+        "policy": "all",
+        "layout": "columns"
+      },
+      "source_utf8": "/-- info: 2 -/\n-- separate note\n/- proof /- nested -/ -/\n#guard_msgs(info) in\n#eval 1 + 1\n",
+      "note": "Lean reads the expected output across ordinary line and nested block comments.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 14,
+            "kind": "load-bearing",
+            "action": "keep"
+          },
+          {
+            "start": 15,
+            "end": 31,
+            "kind": "line",
+            "action": "remove"
+          },
+          {
+            "start": 32,
+            "end": 56,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "/-- info: 2 -/\n                \n                        \n#guard_msgs(info) in\n#eval 1 + 1\n"
+      }
     }
   ]
 }

@@ -5831,6 +5831,9 @@ fn directive_name_of(raw: &[u8], language: Language) -> Option<&'static str> {
     if let Some(name) = specification_name(raw, language) {
         return Some(name);
     }
+    if language == Language::Lean && raw.starts_with(b"/--") {
+        return Some("#guard_msgs");
+    }
     if language == Language::Haskell
         && let Some(name) = haskell::directive(raw)
     {
@@ -6117,6 +6120,14 @@ pub(crate) fn classify_comment(
     }
     if specification_name(raw, language).is_some() {
         return CommentKind::LoadBearing;
+    }
+    if matches!(language, proof_languages!())
+        && matches!(
+            lexical,
+            CommentKind::LoadBearing | CommentKind::DocLine | CommentKind::DocBlock
+        )
+    {
+        return lexical;
     }
     if language == Language::Haskell && lexical == CommentKind::LoadBearing {
         return lexical;
