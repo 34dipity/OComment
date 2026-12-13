@@ -581,42 +581,6 @@ fn the_detector_knows_no_unrecorded_file_name() {
     );
 }
 
-fn number_word(value: usize) -> String {
-    const UNITS: [&str; 20] = [
-        "zero",
-        "one",
-        "two",
-        "three",
-        "four",
-        "five",
-        "six",
-        "seven",
-        "eight",
-        "nine",
-        "ten",
-        "eleven",
-        "twelve",
-        "thirteen",
-        "fourteen",
-        "fifteen",
-        "sixteen",
-        "seventeen",
-        "eighteen",
-        "nineteen",
-    ];
-    const TENS: [&str; 4] = ["twenty", "thirty", "forty", "fifty"];
-    if value < UNITS.len() {
-        return UNITS[value].to_owned();
-    }
-    let tens = TENS
-        .get(value / 10 - 2)
-        .unwrap_or_else(|| panic!("no English word for {value}"));
-    match value % 10 {
-        0 => (*tens).to_owned(),
-        unit => format!("{tens}-{}", UNITS[unit]),
-    }
-}
-
 fn unwrapped(text: &str) -> String {
     text.split_whitespace().collect::<Vec<_>>().join(" ")
 }
@@ -699,26 +663,17 @@ fn every_written_language_count_matches_what_it_counts() {
         (
             "docs/editors.md",
             EDITORS,
-            format!(
-                "It attaches to {} language identifiers",
-                number_word(identifiers)
-            ),
+            format!("It attaches to {identifiers} language identifiers"),
         ),
         (
             "editors/vscode/CHANGELOG.md",
             VSCODE_CHANGELOG,
-            format!(
-                "attaches it to the {} language identifiers OComment scans",
-                number_word(identifiers)
-            ),
+            format!("attaches it to the {identifiers} language identifiers OComment scans"),
         ),
         (
             "CHANGELOG.md",
             CHANGELOG,
-            format!(
-                "attaches it to the {} language identifiers OComment scans",
-                number_word(identifiers)
-            ),
+            format!("attaches it to the {identifiers} language identifiers OComment scans"),
         ),
         (
             "CHANGELOG.md",
