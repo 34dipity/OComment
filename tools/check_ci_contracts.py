@@ -52,7 +52,7 @@ PINS = {
         "99012661954931238ded8c8b007157a8430204e1",
         "v4.4.0",
     ),
-    "dtolnay/rust-toolchain": ("4360b52568e2003a75bf9bc1d59f33a8e3fc893c", "stable toolchain action"),
+    "dtolnay/rust-toolchain": ("4360b52568e2003a75bf9bc1d59f33a8e3fc893c", "stable"),
     "dorny/paths-filter": ("ceb8a2b8f2d89434be7ff52d3de7ec3738c5cc9d", "v4.0.3"),
     "jdx/mise-action": ("90f833d396d0cc3674b631d2d225e306476c303a", "v5.2.10"),
     "github/codeql-action": ("33d7b85da1a04171e211befe2c739303b9a4c066",
