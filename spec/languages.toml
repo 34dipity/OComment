@@ -650,3 +650,4 @@ editor_ids = ["dotenv", "env"]
 extensions = ["env"]
 dialects = ["standard"]
 reserved_names = [".env"]
+notes = "Also recognizes .env files with an unclaimed suffix."

@@ -543,6 +543,12 @@ pub fn detect_language(path: Option<&Path>, source: &[u8]) -> Option<Detection> 
                 }
                 "makefile" | "gnumakefile" => Language::Makefile,
                 "justfile" => Language::Just,
+                "" if suffix
+                    .strip_prefix("env.")
+                    .is_some_and(|name| !name.is_empty()) =>
+                {
+                    Language::Dotenv
+                }
                 _ => return None,
             };
             Some((syntax, Dialect::Standard))
@@ -714,6 +720,16 @@ mod tests {
             |path: &str| detect_language(Some(Path::new(path)), b"").map(|value| value.language);
         assert_eq!(guess("justfile.prod"), Some(Language::Just));
         assert_eq!(guess("justfile.jsonc"), Some(Language::Jsonc));
+    }
+
+    #[test]
+    fn dotenv_suffix_keeps_recognized_extensions() {
+        let guess =
+            |path: &str| detect_language(Some(Path::new(path)), b"").map(|value| value.language);
+        assert_eq!(guess(".env.production"), Some(Language::Dotenv));
+        assert_eq!(guess("ci/.env.test.local"), Some(Language::Dotenv));
+        assert_eq!(guess(".env.rc.sh"), Some(Language::Shell));
+        assert_eq!(guess("app.env.local"), None);
     }
 
     #[test]
