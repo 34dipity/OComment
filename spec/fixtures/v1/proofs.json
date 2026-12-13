@@ -3463,6 +3463,74 @@
         ],
         "diagnostics": []
       }
+    },
+    {
+      "id": "mizar-literal-and-comment",
+      "language": "mizar",
+      "operation": "transform",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "reserve x for object; :: trim\n",
+      "note": "A double colon begins a Mizar line comment.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 22,
+            "end": 29,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "reserve x for object; \n"
+      }
+    },
+    {
+      "id": "mizar-test-driver",
+      "language": "mizar",
+      "operation": "scan",
+      "note": "The test driver consumes a command in the comment.",
+      "options": {
+        "policy": "all",
+        "layout": "lines"
+      },
+      "source_utf8": ":: RUN: check %s\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 16,
+            "kind": "load-bearing",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "mizar-symbols",
+      "language": "mizar",
+      "operation": "scan",
+      "note": "A single colon belongs to the declaration.",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "x: object; :: x\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 11,
+            "end": 15,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
     }
   ]
 }

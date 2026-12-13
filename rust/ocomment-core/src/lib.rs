@@ -152,6 +152,7 @@ macro_rules! proof_languages {
             | $crate::Language::Pvs
             | $crate::Language::Acl2
             | $crate::Language::Metamath
+            | $crate::Language::Mizar
     };
 }
 

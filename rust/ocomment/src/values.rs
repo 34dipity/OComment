@@ -173,6 +173,7 @@ value_enum_wrapper!(LanguageArg, Language, |value| match value {
     Language::Pvs => "PVS theories and embedded proof scripts",
     Language::Acl2 => "ACL2 books and Common Lisp sources",
     Language::Metamath => "Metamath databases with delimited comments",
+    Language::Mizar => "Mizar articles",
     Language::Unknown => "An undetected language",
 });
 

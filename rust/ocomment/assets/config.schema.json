@@ -252,7 +252,8 @@
         "smtlib",
         "pvs",
         "acl2",
-        "metamath"
+        "metamath",
+        "mizar"
       ]
     },
     "kind": {

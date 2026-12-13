@@ -148,6 +148,8 @@ pub enum Language {
     Acl2,
     /// Metamath databases with delimited comments.
     Metamath,
+    /// Mizar articles.
+    Mizar,
     /// No built-in scanner, and the default.
     ///
     /// Scanning it yields no comments and one `unknown-language` error diagnostic.
@@ -248,12 +250,13 @@ impl Language {
             | Self::Pvs
             | Self::Acl2
             | Self::Metamath
+            | Self::Mizar
             | Self::Unknown => &[Dialect::Standard],
         }
     }
 
     /// Every CLI-visible language; `Unknown` is deliberately excluded.
-    pub const ALL: [Self; 49] = [
+    pub const ALL: [Self; 50] = [
         Self::Rust,
         Self::Ocaml,
         Self::C,
@@ -303,6 +306,7 @@ impl Language {
         Self::Pvs,
         Self::Acl2,
         Self::Metamath,
+        Self::Mizar,
     ];
 
     /// The canonical name, identical to the serde representation.
@@ -357,6 +361,7 @@ impl Language {
             Self::Pvs => "pvs",
             Self::Acl2 => "acl2",
             Self::Metamath => "metamath",
+            Self::Mizar => "mizar",
             Self::Unknown => "unknown",
         }
     }
@@ -389,6 +394,7 @@ impl Language {
             | Self::Alloy
             | Self::Pvs
             | Self::Metamath
+            | Self::Mizar
             | Self::Unknown => &[],
             Self::Lean => &["lean4"],
             Self::Rocq => &["coq"],

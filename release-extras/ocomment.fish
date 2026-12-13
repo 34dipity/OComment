@@ -80,7 +80,8 @@ alloy\t'Alloy models'
 smtlib\t'SMT-LIB scripts and SyGuS problems'
 pvs\t'PVS theories and embedded proof scripts'
 acl2\t'ACL2 books and Common Lisp sources'
-metamath\t'Metamath databases with delimited comments'"
+metamath\t'Metamath databases with delimited comments'
+mizar\t'Mizar articles'"
 complete -c ocomment -n "__fish_ocomment_needs_command" -l stdin-filename -d 'Select language and settings by path for strip or `-` in check, diff, and scan' -r -F
 complete -c ocomment -n "__fish_ocomment_needs_command" -l dialect -d 'Force this dialect of the selected language' -r -f -a "standard\t'The default lexical rules of the language'
 jsx\t'JavaScript with JSX elements'
@@ -252,7 +253,8 @@ alloy\t'Alloy models'
 smtlib\t'SMT-LIB scripts and SyGuS problems'
 pvs\t'PVS theories and embedded proof scripts'
 acl2\t'ACL2 books and Common Lisp sources'
-metamath\t'Metamath databases with delimited comments'"
+metamath\t'Metamath databases with delimited comments'
+mizar\t'Mizar articles'"
 complete -c ocomment -n "__fish_ocomment_using_subcommand check" -l stdin-filename -d 'Select language and settings by path for strip or `-` in check, diff, and scan' -r -F
 complete -c ocomment -n "__fish_ocomment_using_subcommand check" -l dialect -d 'Force this dialect of the selected language' -r -f -a "standard\t'The default lexical rules of the language'
 jsx\t'JavaScript with JSX elements'
@@ -405,7 +407,8 @@ alloy\t'Alloy models'
 smtlib\t'SMT-LIB scripts and SyGuS problems'
 pvs\t'PVS theories and embedded proof scripts'
 acl2\t'ACL2 books and Common Lisp sources'
-metamath\t'Metamath databases with delimited comments'"
+metamath\t'Metamath databases with delimited comments'
+mizar\t'Mizar articles'"
 complete -c ocomment -n "__fish_ocomment_using_subcommand fix" -l stdin-filename -d 'Select language and settings by path for strip or `-` in check, diff, and scan' -r -F
 complete -c ocomment -n "__fish_ocomment_using_subcommand fix" -l dialect -d 'Force this dialect of the selected language' -r -f -a "standard\t'The default lexical rules of the language'
 jsx\t'JavaScript with JSX elements'
@@ -561,7 +564,8 @@ alloy\t'Alloy models'
 smtlib\t'SMT-LIB scripts and SyGuS problems'
 pvs\t'PVS theories and embedded proof scripts'
 acl2\t'ACL2 books and Common Lisp sources'
-metamath\t'Metamath databases with delimited comments'"
+metamath\t'Metamath databases with delimited comments'
+mizar\t'Mizar articles'"
 complete -c ocomment -n "__fish_ocomment_using_subcommand diff" -l stdin-filename -d 'Select language and settings by path for strip or `-` in check, diff, and scan' -r -F
 complete -c ocomment -n "__fish_ocomment_using_subcommand diff" -l dialect -d 'Force this dialect of the selected language' -r -f -a "standard\t'The default lexical rules of the language'
 jsx\t'JavaScript with JSX elements'
@@ -714,7 +718,8 @@ alloy\t'Alloy models'
 smtlib\t'SMT-LIB scripts and SyGuS problems'
 pvs\t'PVS theories and embedded proof scripts'
 acl2\t'ACL2 books and Common Lisp sources'
-metamath\t'Metamath databases with delimited comments'"
+metamath\t'Metamath databases with delimited comments'
+mizar\t'Mizar articles'"
 complete -c ocomment -n "__fish_ocomment_using_subcommand scan" -l stdin-filename -d 'Select language and settings by path for strip or `-` in check, diff, and scan' -r -F
 complete -c ocomment -n "__fish_ocomment_using_subcommand scan" -l dialect -d 'Force this dialect of the selected language' -r -f -a "standard\t'The default lexical rules of the language'
 jsx\t'JavaScript with JSX elements'
@@ -866,7 +871,8 @@ alloy\t'Alloy models'
 smtlib\t'SMT-LIB scripts and SyGuS problems'
 pvs\t'PVS theories and embedded proof scripts'
 acl2\t'ACL2 books and Common Lisp sources'
-metamath\t'Metamath databases with delimited comments'"
+metamath\t'Metamath databases with delimited comments'
+mizar\t'Mizar articles'"
 complete -c ocomment -n "__fish_ocomment_using_subcommand strip" -l stdin-filename -d 'Select language and settings by path for strip or `-` in check, diff, and scan' -r -F
 complete -c ocomment -n "__fish_ocomment_using_subcommand strip" -l dialect -d 'Force this dialect of the selected language' -r -f -a "standard\t'The default lexical rules of the language'
 jsx\t'JavaScript with JSX elements'
@@ -1016,7 +1022,8 @@ alloy\t'Alloy models'
 smtlib\t'SMT-LIB scripts and SyGuS problems'
 pvs\t'PVS theories and embedded proof scripts'
 acl2\t'ACL2 books and Common Lisp sources'
-metamath\t'Metamath databases with delimited comments'"
+metamath\t'Metamath databases with delimited comments'
+mizar\t'Mizar articles'"
 complete -c ocomment -n "__fish_ocomment_using_subcommand lsp" -l stdin-filename -d 'Select language and settings by path for strip or `-` in check, diff, and scan' -r -F
 complete -c ocomment -n "__fish_ocomment_using_subcommand lsp" -l dialect -d 'Force this dialect of the selected language' -r -f -a "standard\t'The default lexical rules of the language'
 jsx\t'JavaScript with JSX elements'
@@ -1166,7 +1173,8 @@ alloy\t'Alloy models'
 smtlib\t'SMT-LIB scripts and SyGuS problems'
 pvs\t'PVS theories and embedded proof scripts'
 acl2\t'ACL2 books and Common Lisp sources'
-metamath\t'Metamath databases with delimited comments'"
+metamath\t'Metamath databases with delimited comments'
+mizar\t'Mizar articles'"
 complete -c ocomment -n "__fish_ocomment_using_subcommand init" -l stdin-filename -d 'Select language and settings by path for strip or `-` in check, diff, and scan' -r -F
 complete -c ocomment -n "__fish_ocomment_using_subcommand init" -l dialect -d 'Force this dialect of the selected language' -r -f -a "standard\t'The default lexical rules of the language'
 jsx\t'JavaScript with JSX elements'
@@ -1320,7 +1328,8 @@ alloy\t'Alloy models'
 smtlib\t'SMT-LIB scripts and SyGuS problems'
 pvs\t'PVS theories and embedded proof scripts'
 acl2\t'ACL2 books and Common Lisp sources'
-metamath\t'Metamath databases with delimited comments'"
+metamath\t'Metamath databases with delimited comments'
+mizar\t'Mizar articles'"
 complete -c ocomment -n "__fish_ocomment_using_subcommand config" -l stdin-filename -d 'Select language and settings by path for strip or `-` in check, diff, and scan' -r -F
 complete -c ocomment -n "__fish_ocomment_using_subcommand config" -l dialect -d 'Force this dialect of the selected language' -r -f -a "standard\t'The default lexical rules of the language'
 jsx\t'JavaScript with JSX elements'
@@ -1470,7 +1479,8 @@ alloy\t'Alloy models'
 smtlib\t'SMT-LIB scripts and SyGuS problems'
 pvs\t'PVS theories and embedded proof scripts'
 acl2\t'ACL2 books and Common Lisp sources'
-metamath\t'Metamath databases with delimited comments'"
+metamath\t'Metamath databases with delimited comments'
+mizar\t'Mizar articles'"
 complete -c ocomment -n "__fish_ocomment_using_subcommand languages" -l stdin-filename -d 'Select language and settings by path for strip or `-` in check, diff, and scan' -r -F
 complete -c ocomment -n "__fish_ocomment_using_subcommand languages" -l dialect -d 'Force this dialect of the selected language' -r -f -a "standard\t'The default lexical rules of the language'
 jsx\t'JavaScript with JSX elements'
@@ -1620,7 +1630,8 @@ alloy\t'Alloy models'
 smtlib\t'SMT-LIB scripts and SyGuS problems'
 pvs\t'PVS theories and embedded proof scripts'
 acl2\t'ACL2 books and Common Lisp sources'
-metamath\t'Metamath databases with delimited comments'"
+metamath\t'Metamath databases with delimited comments'
+mizar\t'Mizar articles'"
 complete -c ocomment -n "__fish_ocomment_using_subcommand profiles" -l stdin-filename -d 'Select language and settings by path for strip or `-` in check, diff, and scan' -r -F
 complete -c ocomment -n "__fish_ocomment_using_subcommand profiles" -l dialect -d 'Force this dialect of the selected language' -r -f -a "standard\t'The default lexical rules of the language'
 jsx\t'JavaScript with JSX elements'
@@ -1770,7 +1781,8 @@ alloy\t'Alloy models'
 smtlib\t'SMT-LIB scripts and SyGuS problems'
 pvs\t'PVS theories and embedded proof scripts'
 acl2\t'ACL2 books and Common Lisp sources'
-metamath\t'Metamath databases with delimited comments'"
+metamath\t'Metamath databases with delimited comments'
+mizar\t'Mizar articles'"
 complete -c ocomment -n "__fish_ocomment_using_subcommand plugin; and not __fish_seen_subcommand_from add remove list update verify new help" -l stdin-filename -d 'Select language and settings by path for strip or `-` in check, diff, and scan' -r -F
 complete -c ocomment -n "__fish_ocomment_using_subcommand plugin; and not __fish_seen_subcommand_from add remove list update verify new help" -l dialect -d 'Force this dialect of the selected language' -r -f -a "standard\t'The default lexical rules of the language'
 jsx\t'JavaScript with JSX elements'
@@ -1930,7 +1942,8 @@ alloy\t'Alloy models'
 smtlib\t'SMT-LIB scripts and SyGuS problems'
 pvs\t'PVS theories and embedded proof scripts'
 acl2\t'ACL2 books and Common Lisp sources'
-metamath\t'Metamath databases with delimited comments'"
+metamath\t'Metamath databases with delimited comments'
+mizar\t'Mizar articles'"
 complete -c ocomment -n "__fish_ocomment_using_subcommand plugin; and __fish_seen_subcommand_from add" -l stdin-filename -d 'Select language and settings by path for strip or `-` in check, diff, and scan' -r -F
 complete -c ocomment -n "__fish_ocomment_using_subcommand plugin; and __fish_seen_subcommand_from add" -l dialect -d 'Force this dialect of the selected language' -r -f -a "standard\t'The default lexical rules of the language'
 jsx\t'JavaScript with JSX elements'
@@ -2080,7 +2093,8 @@ alloy\t'Alloy models'
 smtlib\t'SMT-LIB scripts and SyGuS problems'
 pvs\t'PVS theories and embedded proof scripts'
 acl2\t'ACL2 books and Common Lisp sources'
-metamath\t'Metamath databases with delimited comments'"
+metamath\t'Metamath databases with delimited comments'
+mizar\t'Mizar articles'"
 complete -c ocomment -n "__fish_ocomment_using_subcommand plugin; and __fish_seen_subcommand_from remove" -l stdin-filename -d 'Select language and settings by path for strip or `-` in check, diff, and scan' -r -F
 complete -c ocomment -n "__fish_ocomment_using_subcommand plugin; and __fish_seen_subcommand_from remove" -l dialect -d 'Force this dialect of the selected language' -r -f -a "standard\t'The default lexical rules of the language'
 jsx\t'JavaScript with JSX elements'
@@ -2230,7 +2244,8 @@ alloy\t'Alloy models'
 smtlib\t'SMT-LIB scripts and SyGuS problems'
 pvs\t'PVS theories and embedded proof scripts'
 acl2\t'ACL2 books and Common Lisp sources'
-metamath\t'Metamath databases with delimited comments'"
+metamath\t'Metamath databases with delimited comments'
+mizar\t'Mizar articles'"
 complete -c ocomment -n "__fish_ocomment_using_subcommand plugin; and __fish_seen_subcommand_from list" -l stdin-filename -d 'Select language and settings by path for strip or `-` in check, diff, and scan' -r -F
 complete -c ocomment -n "__fish_ocomment_using_subcommand plugin; and __fish_seen_subcommand_from list" -l dialect -d 'Force this dialect of the selected language' -r -f -a "standard\t'The default lexical rules of the language'
 jsx\t'JavaScript with JSX elements'
@@ -2380,7 +2395,8 @@ alloy\t'Alloy models'
 smtlib\t'SMT-LIB scripts and SyGuS problems'
 pvs\t'PVS theories and embedded proof scripts'
 acl2\t'ACL2 books and Common Lisp sources'
-metamath\t'Metamath databases with delimited comments'"
+metamath\t'Metamath databases with delimited comments'
+mizar\t'Mizar articles'"
 complete -c ocomment -n "__fish_ocomment_using_subcommand plugin; and __fish_seen_subcommand_from update" -l stdin-filename -d 'Select language and settings by path for strip or `-` in check, diff, and scan' -r -F
 complete -c ocomment -n "__fish_ocomment_using_subcommand plugin; and __fish_seen_subcommand_from update" -l dialect -d 'Force this dialect of the selected language' -r -f -a "standard\t'The default lexical rules of the language'
 jsx\t'JavaScript with JSX elements'
@@ -2530,7 +2546,8 @@ alloy\t'Alloy models'
 smtlib\t'SMT-LIB scripts and SyGuS problems'
 pvs\t'PVS theories and embedded proof scripts'
 acl2\t'ACL2 books and Common Lisp sources'
-metamath\t'Metamath databases with delimited comments'"
+metamath\t'Metamath databases with delimited comments'
+mizar\t'Mizar articles'"
 complete -c ocomment -n "__fish_ocomment_using_subcommand plugin; and __fish_seen_subcommand_from verify" -l stdin-filename -d 'Select language and settings by path for strip or `-` in check, diff, and scan' -r -F
 complete -c ocomment -n "__fish_ocomment_using_subcommand plugin; and __fish_seen_subcommand_from verify" -l dialect -d 'Force this dialect of the selected language' -r -f -a "standard\t'The default lexical rules of the language'
 jsx\t'JavaScript with JSX elements'
@@ -2680,7 +2697,8 @@ alloy\t'Alloy models'
 smtlib\t'SMT-LIB scripts and SyGuS problems'
 pvs\t'PVS theories and embedded proof scripts'
 acl2\t'ACL2 books and Common Lisp sources'
-metamath\t'Metamath databases with delimited comments'"
+metamath\t'Metamath databases with delimited comments'
+mizar\t'Mizar articles'"
 complete -c ocomment -n "__fish_ocomment_using_subcommand plugin; and __fish_seen_subcommand_from new" -l stdin-filename -d 'Select language and settings by path for strip or `-` in check, diff, and scan' -r -F
 complete -c ocomment -n "__fish_ocomment_using_subcommand plugin; and __fish_seen_subcommand_from new" -l dialect -d 'Force this dialect of the selected language' -r -f -a "standard\t'The default lexical rules of the language'
 jsx\t'JavaScript with JSX elements'
@@ -2837,7 +2855,8 @@ alloy\t'Alloy models'
 smtlib\t'SMT-LIB scripts and SyGuS problems'
 pvs\t'PVS theories and embedded proof scripts'
 acl2\t'ACL2 books and Common Lisp sources'
-metamath\t'Metamath databases with delimited comments'"
+metamath\t'Metamath databases with delimited comments'
+mizar\t'Mizar articles'"
 complete -c ocomment -n "__fish_ocomment_using_subcommand completions" -l stdin-filename -d 'Select language and settings by path for strip or `-` in check, diff, and scan' -r -F
 complete -c ocomment -n "__fish_ocomment_using_subcommand completions" -l dialect -d 'Force this dialect of the selected language' -r -f -a "standard\t'The default lexical rules of the language'
 jsx\t'JavaScript with JSX elements'
@@ -2988,7 +3007,8 @@ alloy\t'Alloy models'
 smtlib\t'SMT-LIB scripts and SyGuS problems'
 pvs\t'PVS theories and embedded proof scripts'
 acl2\t'ACL2 books and Common Lisp sources'
-metamath\t'Metamath databases with delimited comments'"
+metamath\t'Metamath databases with delimited comments'
+mizar\t'Mizar articles'"
 complete -c ocomment -n "__fish_ocomment_using_subcommand coverage" -l stdin-filename -d 'Select language and settings by path for strip or `-` in check, diff, and scan' -r -F
 complete -c ocomment -n "__fish_ocomment_using_subcommand coverage" -l dialect -d 'Force this dialect of the selected language' -r -f -a "standard\t'The default lexical rules of the language'
 jsx\t'JavaScript with JSX elements'
@@ -3141,7 +3161,8 @@ alloy\t'Alloy models'
 smtlib\t'SMT-LIB scripts and SyGuS problems'
 pvs\t'PVS theories and embedded proof scripts'
 acl2\t'ACL2 books and Common Lisp sources'
-metamath\t'Metamath databases with delimited comments'"
+metamath\t'Metamath databases with delimited comments'
+mizar\t'Mizar articles'"
 complete -c ocomment -n "__fish_ocomment_using_subcommand tags" -l stdin-filename -d 'Select language and settings by path for strip or `-` in check, diff, and scan' -r -F
 complete -c ocomment -n "__fish_ocomment_using_subcommand tags" -l dialect -d 'Force this dialect of the selected language' -r -f -a "standard\t'The default lexical rules of the language'
 jsx\t'JavaScript with JSX elements'
@@ -3294,7 +3315,8 @@ alloy\t'Alloy models'
 smtlib\t'SMT-LIB scripts and SyGuS problems'
 pvs\t'PVS theories and embedded proof scripts'
 acl2\t'ACL2 books and Common Lisp sources'
-metamath\t'Metamath databases with delimited comments'"
+metamath\t'Metamath databases with delimited comments'
+mizar\t'Mizar articles'"
 complete -c ocomment -n "__fish_ocomment_using_subcommand ratchet" -l stdin-filename -d 'Select language and settings by path for strip or `-` in check, diff, and scan' -r -F
 complete -c ocomment -n "__fish_ocomment_using_subcommand ratchet" -l dialect -d 'Force this dialect of the selected language' -r -f -a "standard\t'The default lexical rules of the language'
 jsx\t'JavaScript with JSX elements'
@@ -3447,7 +3469,8 @@ alloy\t'Alloy models'
 smtlib\t'SMT-LIB scripts and SyGuS problems'
 pvs\t'PVS theories and embedded proof scripts'
 acl2\t'ACL2 books and Common Lisp sources'
-metamath\t'Metamath databases with delimited comments'"
+metamath\t'Metamath databases with delimited comments'
+mizar\t'Mizar articles'"
 complete -c ocomment -n "__fish_ocomment_using_subcommand hook" -l stdin-filename -d 'Select language and settings by path for strip or `-` in check, diff, and scan' -r -F
 complete -c ocomment -n "__fish_ocomment_using_subcommand hook" -l dialect -d 'Force this dialect of the selected language' -r -f -a "standard\t'The default lexical rules of the language'
 jsx\t'JavaScript with JSX elements'
@@ -3597,7 +3620,8 @@ alloy\t'Alloy models'
 smtlib\t'SMT-LIB scripts and SyGuS problems'
 pvs\t'PVS theories and embedded proof scripts'
 acl2\t'ACL2 books and Common Lisp sources'
-metamath\t'Metamath databases with delimited comments'"
+metamath\t'Metamath databases with delimited comments'
+mizar\t'Mizar articles'"
 complete -c ocomment -n "__fish_ocomment_using_subcommand selftest" -l stdin-filename -d 'Select language and settings by path for strip or `-` in check, diff, and scan' -r -F
 complete -c ocomment -n "__fish_ocomment_using_subcommand selftest" -l dialect -d 'Force this dialect of the selected language' -r -f -a "standard\t'The default lexical rules of the language'
 jsx\t'JavaScript with JSX elements'
@@ -3747,7 +3771,8 @@ alloy\t'Alloy models'
 smtlib\t'SMT-LIB scripts and SyGuS problems'
 pvs\t'PVS theories and embedded proof scripts'
 acl2\t'ACL2 books and Common Lisp sources'
-metamath\t'Metamath databases with delimited comments'"
+metamath\t'Metamath databases with delimited comments'
+mizar\t'Mizar articles'"
 complete -c ocomment -n "__fish_ocomment_using_subcommand doctor" -l stdin-filename -d 'Select language and settings by path for strip or `-` in check, diff, and scan' -r -F
 complete -c ocomment -n "__fish_ocomment_using_subcommand doctor" -l dialect -d 'Force this dialect of the selected language' -r -f -a "standard\t'The default lexical rules of the language'
 jsx\t'JavaScript with JSX elements'
@@ -3897,7 +3922,8 @@ alloy\t'Alloy models'
 smtlib\t'SMT-LIB scripts and SyGuS problems'
 pvs\t'PVS theories and embedded proof scripts'
 acl2\t'ACL2 books and Common Lisp sources'
-metamath\t'Metamath databases with delimited comments'"
+metamath\t'Metamath databases with delimited comments'
+mizar\t'Mizar articles'"
 complete -c ocomment -n "__fish_ocomment_using_subcommand man" -l stdin-filename -d 'Select language and settings by path for strip or `-` in check, diff, and scan' -r -F
 complete -c ocomment -n "__fish_ocomment_using_subcommand man" -l dialect -d 'Force this dialect of the selected language' -r -f -a "standard\t'The default lexical rules of the language'
 jsx\t'JavaScript with JSX elements'

@@ -475,6 +475,7 @@
         "pvs",
         "acl2",
         "metamath",
+        "mizar",
         "unknown"
       ]
     },

@@ -134,6 +134,7 @@ let scan source lang emit =
   let begins_line i = match lang, at i with
     | (Lean | Agda | Idris | Alloy), '-' -> has i "--"
     | Pvs, '%' | (Smtlib | Acl2), ';' -> true
+    | Mizar, ':' -> has i "::"
     | Idris, '|' -> has i "|||"
     | (Fstar | Dafny | Boogie | Viper | Quint | Alloy), '/' -> has i "//"
     | Tla, '\\' -> has i "\\*"

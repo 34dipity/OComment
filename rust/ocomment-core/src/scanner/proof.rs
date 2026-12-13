@@ -161,6 +161,7 @@ fn line_body(lang: Language, raw: &[u8]) -> Option<&[u8]> {
         (Lean | Agda | Idris | Alloy, b'-') => raw.strip_prefix(b"--"),
         (Tla, b'\\') => raw.strip_prefix(b"\\*"),
         (Pvs, b'%') | (Smtlib | Acl2, b';') => Some(&raw[1..]),
+        (Mizar, b':') => raw.strip_prefix(b"::"),
         (Idris, b'|') => raw.strip_prefix(b"|||"),
         (Fstar | Dafny | Boogie | Viper | Quint | Alloy, b'/') => raw.strip_prefix(b"//"),
         _ => None,
