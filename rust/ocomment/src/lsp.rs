@@ -1315,7 +1315,7 @@ fn language_from_lsp(id: &str, uri: &Url, source: &[u8]) -> (Language, Dialect) 
                 .filter(|found| {
                     matches!(
                         found.dialect,
-                        Dialect::AgdaMarkdown | Dialect::IdrisMarkdown
+                        Dialect::AgdaMarkdown | Dialect::IdrisMarkdown | Dialect::CryptolMarkdown
                     )
                 })
                 .map(|found| (found.language, found.dialect))
@@ -1588,6 +1588,8 @@ mod tests {
     struct EditorLanguageRow {
         name: String,
         editor_ids: Vec<String>,
+        #[serde(default)]
+        extension_dialects: std::collections::BTreeMap<String, String>,
     }
 
     #[test]
@@ -1612,16 +1614,24 @@ mod tests {
 
     #[test]
     fn compound_literate_names_resolve_markdown_documents() {
-        for (file, lang, dialect) in [
-            ("Proof.lagda.md", Language::Agda, "agda-markdown"),
-            ("Proof.idr.md", Language::Idris, "idris-markdown"),
-            ("Proof.lidr.markdown", Language::Idris, "idris-markdown"),
-            ("Proof.md", Language::Markdown, "standard"),
-        ] {
-            let uri = Url::parse(&format!("file:///tmp/{file}")).unwrap();
-            let (language, mode) = language_from_lsp("markdown", &uri, b"");
-            assert_eq!((language, mode.as_str()), (lang, dialect));
-            assert_eq!(language_from_lsp("rust", &uri, b"").0, Language::Rust);
+        let table: EditorLanguageTable =
+            toml::from_str(include_str!("../assets/languages.toml")).unwrap();
+        let ordinary = Url::parse("file:///tmp/Proof.md").unwrap();
+        assert_eq!(
+            language_from_lsp("markdown", &ordinary, b""),
+            (Language::Markdown, Dialect::Standard)
+        );
+        for entry in table.languages {
+            for (suffix, dialect) in entry.extension_dialects {
+                if !suffix.ends_with(".md") && !suffix.ends_with(".markdown") {
+                    continue;
+                }
+                let uri = Url::parse(&format!("file:///tmp/Proof.{suffix}")).unwrap();
+                let (language, mode) = language_from_lsp("markdown", &uri, b"");
+                assert_eq!(language.as_str(), entry.name, "{suffix}");
+                assert_eq!(mode.as_str(), dialect, "{suffix}");
+                assert_eq!(language_from_lsp("rust", &uri, b"").0, Language::Rust);
+            }
         }
     }
 
