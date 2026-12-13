@@ -198,6 +198,7 @@ macro_rules! automation_languages {
             | $crate::Language::Protobuf
             | $crate::Language::Rego
             | $crate::Language::Hcl
+            | $crate::Language::Nix
     };
 }
 

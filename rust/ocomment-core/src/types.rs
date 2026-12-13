@@ -230,6 +230,8 @@ pub enum Language {
     Rego,
     /// Terraform, OpenTofu, Terragrunt, and HCL configuration.
     Hcl,
+    /// Nix expressions and derivations.
+    Nix,
     /// No built-in scanner, and the default.
     ///
     /// Scanning it yields no comments and one `unknown-language` error diagnostic.
@@ -393,12 +395,13 @@ impl Language {
             | Self::Protobuf
             | Self::Rego
             | Self::Hcl
+            | Self::Nix
             | Self::Unknown => &[Dialect::Standard],
         }
     }
 
     /// Every CLI-visible language; `Unknown` is deliberately excluded.
-    pub const ALL: [Self; 90] = [
+    pub const ALL: [Self; 91] = [
         Self::Rust,
         Self::Ocaml,
         Self::C,
@@ -489,6 +492,7 @@ impl Language {
         Self::Protobuf,
         Self::Rego,
         Self::Hcl,
+        Self::Nix,
     ];
 
     /// The canonical name, identical to the serde representation.
@@ -584,6 +588,7 @@ impl Language {
             Self::Protobuf => "protobuf",
             Self::Rego => "rego",
             Self::Hcl => "hcl",
+            Self::Nix => "nix",
             Self::Unknown => "unknown",
         }
     }
@@ -633,6 +638,7 @@ impl Language {
             | Self::Gn
             | Self::Opam
             | Self::Fish
+            | Self::Nix
             | Self::Unknown => &[],
             Self::Lean => &["lean4"],
             Self::Rocq => &["coq"],

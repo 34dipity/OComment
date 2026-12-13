@@ -50,7 +50,9 @@ impl Scanner<'_> {
                 self.add_comment(start, i, CommentKind::Block);
                 continue;
             }
-            if matches!(lang, Language::Protobuf | Language::Hcl) && starts(bytes, i, b"/*") {
+            if matches!(lang, Language::Protobuf | Language::Nix | Language::Hcl)
+                && starts(bytes, i, b"/*")
+            {
                 i = block(bytes, i, b"/*", b"*/", false)?;
                 self.add_comment(start, i, CommentKind::Block);
                 continue;
@@ -105,7 +107,7 @@ fn starts_line(bytes: &[u8], i: usize, lang: Language) -> bool {
         || (bytes[i] == b'#'
             && matches!(
                 lang,
-                Cmake | Hcl | Meson | Gn | Starlark | Just | Gitconfig | Opam | Rego
+                Cmake | Hcl | Nix | Meson | Gn | Starlark | Just | Gitconfig | Opam | Rego
             ))
 }
 
@@ -140,6 +142,9 @@ fn string_end(lang: Language, bytes: &[u8], i: usize) -> Option<End> {
         }
         (Hcl, b'"') => Some(template(lang, bytes, i, 1, 0)),
         (Hcl, b'<') if starts(bytes, i, b"<<") => Some(hcl_body(bytes, i, 0)),
+        (Nix, b'"') => Some(template(lang, bytes, i, 1, 0)),
+        (Nix, b'\'') if starts(bytes, i, b"''") => Some(template(lang, bytes, i, 2, 0)),
+        (Nix, b'a'..=b'z' | b'A'..=b'Z' | b'_') => Some(Ok(nix_name(bytes, i))),
         (Cmake, b'\\') => Some(Ok(i + 2)),
         (Cmake, b'[') => bracket(bytes, i),
         (Cmake | Gn | Gitconfig | Nushell | Rego, b'"') => Some(escaped_quote(bytes, i)),
@@ -318,15 +323,29 @@ fn template(lang: Language, bytes: &[u8], start: usize, width: usize, depth: usi
     let close = &bytes[start..start + width];
     let mut i = start + width;
     while let Some(&b) = bytes.get(i) {
+        if lang == Language::Nix && close == b"''" {
+            if starts(bytes, i, b"'''") || starts(bytes, i, b"''$") {
+                i += 3;
+                continue;
+            }
+            if starts(bytes, i, b"''\\") {
+                i += 4;
+                continue;
+            }
+        }
+        if lang == Language::Nix && starts(bytes, i, b"$$") {
+            i += 2;
+            continue;
+        }
         if starts(bytes, i, close) {
             return Ok(i + width);
         }
-        if b == b'\\' && (close != b"`" || bytes.get(i + 1) == Some(&b'{')) {
+        if b == b'\\' && close != b"''" && (close != b"`" || bytes.get(i + 1) == Some(&b'{')) {
             i += 2;
         } else if lang == Language::Hcl && (starts(bytes, i, b"$${") || starts(bytes, i, b"%%{")) {
             i += 3;
-        } else if lang == Language::Hcl
-            && matches!(b, b'$' | b'%')
+        } else if ((lang == Language::Hcl && matches!(b, b'$' | b'%'))
+            || (lang == Language::Nix && b == b'$'))
             && bytes.get(i + 1) == Some(&b'{')
         {
             i = expression(lang, bytes, i + 1, depth)?;
@@ -367,11 +386,19 @@ fn expression(lang: Language, bytes: &[u8], at: usize, depth: usize) -> End {
                 i = hcl_body(bytes, i, depth + 1)?;
                 continue;
             }
-            (Language::Hcl, b'"') => {
+            (Language::Nix, b'a'..=b'z' | b'A'..=b'Z' | b'_') => {
+                i = nix_name(bytes, i);
+                continue;
+            }
+            (Language::Nix, b'\'') if starts(bytes, i, b"''") => {
+                i = template(lang, bytes, i, 2, depth + 1)?;
+                continue;
+            }
+            (Language::Hcl | Language::Nix, b'"') => {
                 i = template(lang, bytes, i, 1, depth + 1)?;
                 continue;
             }
-            (Language::Hcl, b'/') if starts(bytes, i, b"/*") => {
+            (Language::Hcl | Language::Nix, b'/') if starts(bytes, i, b"/*") => {
                 i = block(bytes, i, b"/*", b"*/", false)?;
                 continue;
             }
@@ -379,7 +406,7 @@ fn expression(lang: Language, bytes: &[u8], at: usize, depth: usize) -> End {
                 i = line_end(bytes, i);
                 continue;
             }
-            (Language::Hcl | Language::Rego, b'#') => {
+            (Language::Hcl | Language::Nix | Language::Rego, b'#') => {
                 i = line_end(bytes, i);
                 continue;
             }
@@ -417,4 +444,14 @@ fn hcl_body(bytes: &[u8], start: usize, depth: usize) -> End {
         }
     }
     Err(Unclosed::Heredoc(start))
+}
+
+fn nix_name(bytes: &[u8], mut i: usize) -> usize {
+    while bytes
+        .get(i)
+        .is_some_and(|b| b.is_ascii_alphanumeric() || matches!(b, b'_' | b'-' | b'\''))
+    {
+        i += 1;
+    }
+    i
 }

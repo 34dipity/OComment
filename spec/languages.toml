@@ -691,3 +691,10 @@ name = "hcl"
 editor_ids = ["hcl", "terraform", "terraform-vars", "opentofu"]
 extensions = ["hcl", "tf", "tfvars", "tofu"]
 dialects = ["standard"]
+
+[[languages]]
+name = "nix"
+editor_ids = ["nix"]
+extensions = ["nix"]
+dialects = ["standard"]
+shebangs = ["nix-shell"]

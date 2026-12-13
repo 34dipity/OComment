@@ -33,7 +33,13 @@ enum Spelling {
     NumericVersion,
 }
 
-const SHEBANGS: [(&str, Language, Dialect, Spelling); 28] = [
+const SHEBANGS: [(&str, Language, Dialect, Spelling); 29] = [
+    (
+        "nix-shell",
+        Language::Nix,
+        Dialect::Standard,
+        Spelling::Exact,
+    ),
     ("nu", Language::Nushell, Dialect::Standard, Spelling::Exact),
     ("fish", Language::Fish, Dialect::Standard, Spelling::Exact),
     ("just", Language::Just, Dialect::Standard, Spelling::Exact),
@@ -463,6 +469,7 @@ pub fn detect_language(path: Option<&Path>, source: &[u8]) -> Option<Detection> 
             "proto" | "proto3" => Some((Language::Protobuf, Dialect::Standard)),
             "rego" => Some((Language::Rego, Dialect::Standard)),
             "hcl" | "tf" | "tfvars" | "tofu" => Some((Language::Hcl, Dialect::Standard)),
+            "nix" => Some((Language::Nix, Dialect::Standard)),
             "scss" => Some((Language::Css, Dialect::Scss)),
             "sass" => Some((Language::Css, Dialect::Sass)),
             _ => None,

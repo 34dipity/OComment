@@ -293,7 +293,8 @@
         "nushell",
         "protobuf",
         "rego",
-        "hcl"
+        "hcl",
+        "nix"
       ]
     },
     "kind": {

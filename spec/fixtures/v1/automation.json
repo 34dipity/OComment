@@ -2834,6 +2834,117 @@
         ],
         "output_utf8": "  text = <<OUT\nHello\n${join(\"\", [\n    <<INNER\nOUT\n# data"
       }
+    },
+    {
+      "id": "nix-literal-and-comment",
+      "language": "nix",
+      "operation": "transform",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "let text = ''\n  # data\n  ${\"/* data */\"}\n''; in \"${if ok then \"#\" else \"b\"}\" # trim\n",
+      "note": "Nix indented strings and nested interpolations shield literal markers.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 77,
+            "end": 83,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "let text = ''\n  # data\n  ${\"/* data */\"}\n''; in \"${if ok then \"#\" else \"b\"}\" \n"
+      }
+    },
+    {
+      "id": "nix-escaped-strings",
+      "language": "nix",
+      "operation": "scan",
+      "note": "Doubled dollars and escaped quotes do not end a string.",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "let s = ''\\ ''$a # data ''' # more ''${ # still '' ; in \"$${ # data\" # trim\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 69,
+            "end": 75,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "nix-identifiers",
+      "language": "nix",
+      "operation": "scan",
+      "note": "Apostrophes may continue an identifier.",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "let foo'' = 1; in \"${builtins.toString foo''}\" # trim\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 47,
+            "end": 53,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "nix-inline-block",
+      "language": "nix",
+      "operation": "scan",
+      "note": "Inline blocks separate expressions.",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "let x = /* trim */ 1; in x\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 8,
+            "end": 18,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "nix-incomplete",
+      "language": "nix",
+      "operation": "transform",
+      "options": {
+        "layout": "compact"
+      },
+      "source_utf8": "let a = ''# data\n",
+      "note": "An unclosed region prevents speculative edits.",
+      "expect": {
+        "valid": false,
+        "comments": [],
+        "diagnostics": [
+          {
+            "code": "unterminated-string",
+            "start": 8,
+            "end": 17
+          }
+        ],
+        "output_utf8": "let a = ''# data\n"
+      }
     }
   ]
 }

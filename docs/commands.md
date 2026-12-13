@@ -205,6 +205,7 @@ Policy:
           - protobuf:      Protocol Buffers definitions
           - rego:          Rego policies and metadata
           - hcl:           Terraform, OpenTofu, Terragrunt, and HCL configuration
+          - nix:           Nix expressions and derivations
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -539,6 +540,7 @@ Policy:
           - protobuf:      Protocol Buffers definitions
           - rego:          Rego policies and metadata
           - hcl:           Terraform, OpenTofu, Terragrunt, and HCL configuration
+          - nix:           Nix expressions and derivations
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -860,6 +862,7 @@ Policy:
           - protobuf:      Protocol Buffers definitions
           - rego:          Rego policies and metadata
           - hcl:           Terraform, OpenTofu, Terragrunt, and HCL configuration
+          - nix:           Nix expressions and derivations
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -1168,6 +1171,7 @@ Policy:
           - protobuf:      Protocol Buffers definitions
           - rego:          Rego policies and metadata
           - hcl:           Terraform, OpenTofu, Terragrunt, and HCL configuration
+          - nix:           Nix expressions and derivations
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -1476,6 +1480,7 @@ Policy:
           - protobuf:      Protocol Buffers definitions
           - rego:          Rego policies and metadata
           - hcl:           Terraform, OpenTofu, Terragrunt, and HCL configuration
+          - nix:           Nix expressions and derivations
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -1771,6 +1776,7 @@ Policy:
           - protobuf:      Protocol Buffers definitions
           - rego:          Rego policies and metadata
           - hcl:           Terraform, OpenTofu, Terragrunt, and HCL configuration
+          - nix:           Nix expressions and derivations
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -2066,6 +2072,7 @@ Policy:
           - protobuf:      Protocol Buffers definitions
           - rego:          Rego policies and metadata
           - hcl:           Terraform, OpenTofu, Terragrunt, and HCL configuration
+          - nix:           Nix expressions and derivations
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -2384,6 +2391,7 @@ Policy:
           - protobuf:      Protocol Buffers definitions
           - rego:          Rego policies and metadata
           - hcl:           Terraform, OpenTofu, Terragrunt, and HCL configuration
+          - nix:           Nix expressions and derivations
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -2686,6 +2694,7 @@ Policy:
           - protobuf:      Protocol Buffers definitions
           - rego:          Rego policies and metadata
           - hcl:           Terraform, OpenTofu, Terragrunt, and HCL configuration
+          - nix:           Nix expressions and derivations
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -2981,6 +2990,7 @@ Policy:
           - protobuf:      Protocol Buffers definitions
           - rego:          Rego policies and metadata
           - hcl:           Terraform, OpenTofu, Terragrunt, and HCL configuration
+          - nix:           Nix expressions and derivations
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -3276,6 +3286,7 @@ Policy:
           - protobuf:      Protocol Buffers definitions
           - rego:          Rego policies and metadata
           - hcl:           Terraform, OpenTofu, Terragrunt, and HCL configuration
+          - nix:           Nix expressions and derivations
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -3580,6 +3591,7 @@ Policy:
           - protobuf:      Protocol Buffers definitions
           - rego:          Rego policies and metadata
           - hcl:           Terraform, OpenTofu, Terragrunt, and HCL configuration
+          - nix:           Nix expressions and derivations
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -3888,6 +3900,7 @@ Policy:
           - protobuf:      Protocol Buffers definitions
           - rego:          Rego policies and metadata
           - hcl:           Terraform, OpenTofu, Terragrunt, and HCL configuration
+          - nix:           Nix expressions and derivations
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -4187,6 +4200,7 @@ Policy:
           - protobuf:      Protocol Buffers definitions
           - rego:          Rego policies and metadata
           - hcl:           Terraform, OpenTofu, Terragrunt, and HCL configuration
+          - nix:           Nix expressions and derivations
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -4482,6 +4496,7 @@ Policy:
           - protobuf:      Protocol Buffers definitions
           - rego:          Rego policies and metadata
           - hcl:           Terraform, OpenTofu, Terragrunt, and HCL configuration
+          - nix:           Nix expressions and derivations
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -4781,6 +4796,7 @@ Policy:
           - protobuf:      Protocol Buffers definitions
           - rego:          Rego policies and metadata
           - hcl:           Terraform, OpenTofu, Terragrunt, and HCL configuration
+          - nix:           Nix expressions and derivations
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -5080,6 +5096,7 @@ Policy:
           - protobuf:      Protocol Buffers definitions
           - rego:          Rego policies and metadata
           - hcl:           Terraform, OpenTofu, Terragrunt, and HCL configuration
+          - nix:           Nix expressions and derivations
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -5379,6 +5396,7 @@ Policy:
           - protobuf:      Protocol Buffers definitions
           - rego:          Rego policies and metadata
           - hcl:           Terraform, OpenTofu, Terragrunt, and HCL configuration
+          - nix:           Nix expressions and derivations
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -5680,6 +5698,7 @@ Policy:
           - protobuf:      Protocol Buffers definitions
           - rego:          Rego policies and metadata
           - hcl:           Terraform, OpenTofu, Terragrunt, and HCL configuration
+          - nix:           Nix expressions and derivations
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -5988,6 +6007,7 @@ Policy:
           - protobuf:      Protocol Buffers definitions
           - rego:          Rego policies and metadata
           - hcl:           Terraform, OpenTofu, Terragrunt, and HCL configuration
+          - nix:           Nix expressions and derivations
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -6296,6 +6316,7 @@ Policy:
           - protobuf:      Protocol Buffers definitions
           - rego:          Rego policies and metadata
           - hcl:           Terraform, OpenTofu, Terragrunt, and HCL configuration
+          - nix:           Nix expressions and derivations
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -6607,6 +6628,7 @@ Policy:
           - protobuf:      Protocol Buffers definitions
           - rego:          Rego policies and metadata
           - hcl:           Terraform, OpenTofu, Terragrunt, and HCL configuration
+          - nix:           Nix expressions and derivations
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -6909,6 +6931,7 @@ Policy:
           - protobuf:      Protocol Buffers definitions
           - rego:          Rego policies and metadata
           - hcl:           Terraform, OpenTofu, Terragrunt, and HCL configuration
+          - nix:           Nix expressions and derivations
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -7204,6 +7227,7 @@ Policy:
           - protobuf:      Protocol Buffers definitions
           - rego:          Rego policies and metadata
           - hcl:           Terraform, OpenTofu, Terragrunt, and HCL configuration
+          - nix:           Nix expressions and derivations
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -7499,6 +7523,7 @@ Policy:
           - protobuf:      Protocol Buffers definitions
           - rego:          Rego policies and metadata
           - hcl:           Terraform, OpenTofu, Terragrunt, and HCL configuration
+          - nix:           Nix expressions and derivations
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -7794,6 +7819,7 @@ Policy:
           - protobuf:      Protocol Buffers definitions
           - rego:          Rego policies and metadata
           - hcl:           Terraform, OpenTofu, Terragrunt, and HCL configuration
+          - nix:           Nix expressions and derivations
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan

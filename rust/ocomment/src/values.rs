@@ -218,6 +218,7 @@ value_enum_wrapper!(LanguageArg, Language, |value| match value {
     Language::Protobuf => "Protocol Buffers definitions",
     Language::Rego => "Rego policies and metadata",
     Language::Hcl => "Terraform, OpenTofu, Terragrunt, and HCL configuration",
+    Language::Nix => "Nix expressions and derivations",
     Language::Unknown => "An undetected language",
 });
 

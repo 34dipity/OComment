@@ -516,6 +516,7 @@
         "protobuf",
         "rego",
         "hcl",
+        "nix",
         "unknown"
       ]
     },
