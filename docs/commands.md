@@ -172,6 +172,7 @@ Policy:
           - ada:           Ada programs, SPARK contracts, and GPR projects
           - systemverilog: SystemVerilog and Verilog hardware descriptions
           - cryptol:       Cryptol specifications
+          - saw:           SAWScript verification scripts
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -473,6 +474,7 @@ Policy:
           - ada:           Ada programs, SPARK contracts, and GPR projects
           - systemverilog: SystemVerilog and Verilog hardware descriptions
           - cryptol:       Cryptol specifications
+          - saw:           SAWScript verification scripts
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -761,6 +763,7 @@ Policy:
           - ada:           Ada programs, SPARK contracts, and GPR projects
           - systemverilog: SystemVerilog and Verilog hardware descriptions
           - cryptol:       Cryptol specifications
+          - saw:           SAWScript verification scripts
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -1036,6 +1039,7 @@ Policy:
           - ada:           Ada programs, SPARK contracts, and GPR projects
           - systemverilog: SystemVerilog and Verilog hardware descriptions
           - cryptol:       Cryptol specifications
+          - saw:           SAWScript verification scripts
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -1311,6 +1315,7 @@ Policy:
           - ada:           Ada programs, SPARK contracts, and GPR projects
           - systemverilog: SystemVerilog and Verilog hardware descriptions
           - cryptol:       Cryptol specifications
+          - saw:           SAWScript verification scripts
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -1573,6 +1578,7 @@ Policy:
           - ada:           Ada programs, SPARK contracts, and GPR projects
           - systemverilog: SystemVerilog and Verilog hardware descriptions
           - cryptol:       Cryptol specifications
+          - saw:           SAWScript verification scripts
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -1835,6 +1841,7 @@ Policy:
           - ada:           Ada programs, SPARK contracts, and GPR projects
           - systemverilog: SystemVerilog and Verilog hardware descriptions
           - cryptol:       Cryptol specifications
+          - saw:           SAWScript verification scripts
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -2120,6 +2127,7 @@ Policy:
           - ada:           Ada programs, SPARK contracts, and GPR projects
           - systemverilog: SystemVerilog and Verilog hardware descriptions
           - cryptol:       Cryptol specifications
+          - saw:           SAWScript verification scripts
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -2389,6 +2397,7 @@ Policy:
           - ada:           Ada programs, SPARK contracts, and GPR projects
           - systemverilog: SystemVerilog and Verilog hardware descriptions
           - cryptol:       Cryptol specifications
+          - saw:           SAWScript verification scripts
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -2651,6 +2660,7 @@ Policy:
           - ada:           Ada programs, SPARK contracts, and GPR projects
           - systemverilog: SystemVerilog and Verilog hardware descriptions
           - cryptol:       Cryptol specifications
+          - saw:           SAWScript verification scripts
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -2913,6 +2923,7 @@ Policy:
           - ada:           Ada programs, SPARK contracts, and GPR projects
           - systemverilog: SystemVerilog and Verilog hardware descriptions
           - cryptol:       Cryptol specifications
+          - saw:           SAWScript verification scripts
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -3184,6 +3195,7 @@ Policy:
           - ada:           Ada programs, SPARK contracts, and GPR projects
           - systemverilog: SystemVerilog and Verilog hardware descriptions
           - cryptol:       Cryptol specifications
+          - saw:           SAWScript verification scripts
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -3459,6 +3471,7 @@ Policy:
           - ada:           Ada programs, SPARK contracts, and GPR projects
           - systemverilog: SystemVerilog and Verilog hardware descriptions
           - cryptol:       Cryptol specifications
+          - saw:           SAWScript verification scripts
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -3725,6 +3738,7 @@ Policy:
           - ada:           Ada programs, SPARK contracts, and GPR projects
           - systemverilog: SystemVerilog and Verilog hardware descriptions
           - cryptol:       Cryptol specifications
+          - saw:           SAWScript verification scripts
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -3987,6 +4001,7 @@ Policy:
           - ada:           Ada programs, SPARK contracts, and GPR projects
           - systemverilog: SystemVerilog and Verilog hardware descriptions
           - cryptol:       Cryptol specifications
+          - saw:           SAWScript verification scripts
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -4253,6 +4268,7 @@ Policy:
           - ada:           Ada programs, SPARK contracts, and GPR projects
           - systemverilog: SystemVerilog and Verilog hardware descriptions
           - cryptol:       Cryptol specifications
+          - saw:           SAWScript verification scripts
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -4519,6 +4535,7 @@ Policy:
           - ada:           Ada programs, SPARK contracts, and GPR projects
           - systemverilog: SystemVerilog and Verilog hardware descriptions
           - cryptol:       Cryptol specifications
+          - saw:           SAWScript verification scripts
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -4785,6 +4802,7 @@ Policy:
           - ada:           Ada programs, SPARK contracts, and GPR projects
           - systemverilog: SystemVerilog and Verilog hardware descriptions
           - cryptol:       Cryptol specifications
+          - saw:           SAWScript verification scripts
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -5053,6 +5071,7 @@ Policy:
           - ada:           Ada programs, SPARK contracts, and GPR projects
           - systemverilog: SystemVerilog and Verilog hardware descriptions
           - cryptol:       Cryptol specifications
+          - saw:           SAWScript verification scripts
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -5328,6 +5347,7 @@ Policy:
           - ada:           Ada programs, SPARK contracts, and GPR projects
           - systemverilog: SystemVerilog and Verilog hardware descriptions
           - cryptol:       Cryptol specifications
+          - saw:           SAWScript verification scripts
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -5603,6 +5623,7 @@ Policy:
           - ada:           Ada programs, SPARK contracts, and GPR projects
           - systemverilog: SystemVerilog and Verilog hardware descriptions
           - cryptol:       Cryptol specifications
+          - saw:           SAWScript verification scripts
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -5881,6 +5902,7 @@ Policy:
           - ada:           Ada programs, SPARK contracts, and GPR projects
           - systemverilog: SystemVerilog and Verilog hardware descriptions
           - cryptol:       Cryptol specifications
+          - saw:           SAWScript verification scripts
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -6150,6 +6172,7 @@ Policy:
           - ada:           Ada programs, SPARK contracts, and GPR projects
           - systemverilog: SystemVerilog and Verilog hardware descriptions
           - cryptol:       Cryptol specifications
+          - saw:           SAWScript verification scripts
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -6412,6 +6435,7 @@ Policy:
           - ada:           Ada programs, SPARK contracts, and GPR projects
           - systemverilog: SystemVerilog and Verilog hardware descriptions
           - cryptol:       Cryptol specifications
+          - saw:           SAWScript verification scripts
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -6674,6 +6698,7 @@ Policy:
           - ada:           Ada programs, SPARK contracts, and GPR projects
           - systemverilog: SystemVerilog and Verilog hardware descriptions
           - cryptol:       Cryptol specifications
+          - saw:           SAWScript verification scripts
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -6936,6 +6961,7 @@ Policy:
           - ada:           Ada programs, SPARK contracts, and GPR projects
           - systemverilog: SystemVerilog and Verilog hardware descriptions
           - cryptol:       Cryptol specifications
+          - saw:           SAWScript verification scripts
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan

@@ -160,6 +160,7 @@ macro_rules! proof_languages {
             | $crate::Language::Ada
             | $crate::Language::Systemverilog
             | $crate::Language::Cryptol
+            | $crate::Language::Saw
     };
 }
 

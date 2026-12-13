@@ -182,6 +182,7 @@ value_enum_wrapper!(LanguageArg, Language, |value| match value {
     Language::Ada => "Ada programs, SPARK contracts, and GPR projects",
     Language::Systemverilog => "SystemVerilog and Verilog hardware descriptions",
     Language::Cryptol => "Cryptol specifications",
+    Language::Saw => "SAWScript verification scripts",
     Language::Unknown => "An undetected language",
 });
 

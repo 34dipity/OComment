@@ -164,6 +164,8 @@ pub enum Language {
     Systemverilog,
     /// Cryptol specifications.
     Cryptol,
+    /// SAWScript verification scripts.
+    Saw,
     /// No built-in scanner, and the default.
     ///
     /// Scanning it yields no comments and one `unknown-language` error diagnostic.
@@ -277,12 +279,13 @@ impl Language {
             | Self::Promela
             | Self::Ada
             | Self::Systemverilog
+            | Self::Saw
             | Self::Unknown => &[Dialect::Standard],
         }
     }
 
     /// Every CLI-visible language; `Unknown` is deliberately excluded.
-    pub const ALL: [Self; 57] = [
+    pub const ALL: [Self; 58] = [
         Self::Rust,
         Self::Ocaml,
         Self::C,
@@ -340,6 +343,7 @@ impl Language {
         Self::Ada,
         Self::Systemverilog,
         Self::Cryptol,
+        Self::Saw,
     ];
 
     /// The canonical name, identical to the serde representation.
@@ -402,6 +406,7 @@ impl Language {
             Self::Ada => "ada",
             Self::Systemverilog => "systemverilog",
             Self::Cryptol => "cryptol",
+            Self::Saw => "saw",
             Self::Unknown => "unknown",
         }
     }
@@ -454,6 +459,7 @@ impl Language {
             Self::Promela => &["spin"],
             Self::Ada => &["spark"],
             Self::Systemverilog => &["verilog"],
+            Self::Saw => &["sawscript"],
             Self::Cpp => &["c++", "cxx"],
             Self::Go => &["golang"],
             Self::JavaScript => &["js", "jsx", "ecmascript"],

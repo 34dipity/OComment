@@ -102,7 +102,7 @@ fn delimiters(lang: Language) -> Option<(&'static [u8], &'static [u8], bool)> {
         Some((b"{-", b"-}", true))
     } else if matches!(lang, Rocq | Isabelle | Sml | Fstar | Whyml | Tla) {
         Some((b"(*", b"*)", true))
-    } else if matches!(lang, Dafny | Boogie | Cryptol) {
+    } else if matches!(lang, Dafny | Boogie | Cryptol | Saw) {
         Some((b"/*", b"*/", true))
     } else if matches!(lang, Viper | Quint | Alloy | Tptp | Promela | Systemverilog) {
         Some((b"/*", b"*/", false))
@@ -173,7 +173,8 @@ fn line_body(lang: Language, raw: &[u8]) -> Option<&[u8]> {
         }
         (Idris, b'|') => raw.strip_prefix(b"|||"),
         (
-            Fstar | Dafny | Boogie | Viper | Quint | Alloy | Promela | Systemverilog | Cryptol,
+            Fstar | Dafny | Boogie | Viper | Quint | Alloy | Promela | Systemverilog | Cryptol
+            | Saw,
             b'/',
         ) => raw.strip_prefix(b"//"),
         _ => None,
@@ -327,10 +328,10 @@ fn opaque(bytes: &[u8], i: usize, lang: Language) -> Option<End> {
         (Isabelle, b'"' | b'`')
         | (
             Agda | Sml | Fstar | Whyml | Dafny | Boogie | Tla | Alloy | Pvs | Nusmv | Promela
-            | Systemverilog | Cryptol,
+            | Systemverilog | Cryptol | Saw,
             b'"',
         ) => Some(escaped_quote(bytes, i)),
-        (Lean | Agda | Idris | Fstar | Dafny | Promela | Ada | Cryptol, b'\'') => {
+        (Lean | Agda | Idris | Fstar | Dafny | Promela | Ada | Cryptol | Saw, b'\'') => {
             super::haskell::character_end(bytes, i).map(Ok)
         }
         (Sml, _) => [("``", "``"), ("`", "`"), ("‘", "’"), ("“", "”")]

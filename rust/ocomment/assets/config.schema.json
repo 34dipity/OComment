@@ -260,7 +260,8 @@
         "promela",
         "ada",
         "systemverilog",
-        "cryptol"
+        "cryptol",
+        "saw"
       ]
     },
     "kind": {

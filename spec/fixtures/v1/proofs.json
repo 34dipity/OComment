@@ -4719,6 +4719,91 @@
         ],
         "output_utf8": "Text\n```cryptol\nx = 1 // keep\n"
       }
+    },
+    {
+      "id": "saw-literal-and-comment",
+      "language": "saw",
+      "operation": "transform",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "let x = {{ \"/* data */\" }}; // trim\n",
+      "note": "Embedded Cryptol remains in the SAWScript expression.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 28,
+            "end": 35,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "let x = {{ \"/* data */\" }}; \n"
+      }
+    },
+    {
+      "id": "saw-block-comment",
+      "language": "saw",
+      "operation": "scan",
+      "note": "An inner delimiter closes the inner block.",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "/* trim /* nested */ here */\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 28,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "saw-test-driver",
+      "language": "saw",
+      "operation": "scan",
+      "note": "The test driver consumes a command in the comment.",
+      "options": {
+        "policy": "all",
+        "layout": "lines"
+      },
+      "source_utf8": "// RUN: check %s\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 16,
+            "kind": "load-bearing",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "language": "saw",
+      "id": "saw-quoted-markers",
+      "source_utf8": "print \"/* // */\";\n",
+      "options": {
+        "layout": "compact",
+        "policy": "all"
+      },
+      "operation": "transform",
+      "note": "A quoted marker is text.",
+      "expect": {
+        "valid": true,
+        "comments": [],
+        "diagnostics": [],
+        "output_utf8": "print \"/* // */\";\n"
+      }
     }
   ]
 }
