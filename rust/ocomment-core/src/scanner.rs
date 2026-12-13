@@ -1006,7 +1006,7 @@ impl<'a> Scanner<'a> {
         }
     }
 
-    fn sass_silent_comment_end(&self, start: usize) -> usize {
+    fn sass_silent_comment_end(&mut self, start: usize) -> usize {
         let bytes = self.source;
         let line_start = line_start(bytes, start);
         if bytes[line_start..start]
@@ -1031,14 +1031,16 @@ impl<'a> Scanner<'a> {
             }
             let blank = content == finish || matches!(bytes.get(content), Some(b'\r' | b'\n'));
             if !blank && sass_indent_width(&bytes[next..content]) <= base_indent {
-                break;
+                self.consult(Reach(content + 1));
+                return included_end;
             }
             included_end = finish;
             if finish >= bytes.len() {
-                break;
+                return finish;
             }
             next = consume_newline(bytes, finish);
         }
+        self.consult(Reach(next + 1));
         included_end
     }
 

@@ -649,6 +649,42 @@ mod tests {
     }
 
     #[test]
+    fn sass_silent_comments_depend_on_the_following_indentation() {
+        let options = ScanOptions {
+            dialect: crate::Dialect::Sass,
+            ..ScanOptions::default()
+        };
+        for (source, at, insertion) in [
+            (&b"//note   \nlet x = 1;\n"[..], 10, &b"\n-- "[..]),
+            (b"// note\n.a\n", 8, b"  "),
+            (b"// note\n", 8, b"  color: red"),
+            (b"  // note\r\n  .a\r\n", 13, b"\t"),
+            (b"// note\n  color: red\n", 21, b"  width: 1px"),
+            (b"// note\n\n", 9, b"  .a"),
+        ] {
+            let mut document =
+                IncrementalDocument::new(source.to_vec(), Language::Css, options.clone(), 1);
+            document
+                .apply_changes(
+                    &[DocumentChange {
+                        span: ByteSpan::new(at, at),
+                        replacement: insertion.to_vec(),
+                    }],
+                    2,
+                )
+                .unwrap();
+            let fresh = IncrementalDocument::new(
+                document.source().to_vec(),
+                Language::Css,
+                options.clone(),
+                2,
+            );
+            assert_eq!(document.safe_checkpoints(), fresh.safe_checkpoints());
+            assert_eq!(document.report(), fresh.report());
+        }
+    }
+
+    #[test]
     fn a_rescan_never_demotes_a_second_line_python_encoding_declaration() {
         let source = b"value = 1\n# coding: latin-1\ntail = 2\n".to_vec();
         let mut document =
