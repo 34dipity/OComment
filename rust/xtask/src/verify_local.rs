@@ -311,23 +311,7 @@ impl Sandbox {
                 .args(["/root/verify-ghc", "rust/target/debug/ocomment"]),
         )?;
         let text = std::str::from_utf8(&output.stdout)?;
-        for module in [
-            "Layout.hs",
-            "Symbols.hs",
-            "Strings.hs",
-            "Quotation.hs",
-            "Bindings.hs",
-            "Bird.lhs",
-            "Latex.lhs",
-        ] {
-            for layout in ["lines", "columns", "compact"] {
-                let expected = format!("Checked {module} ({layout})");
-                ensure!(
-                    text.lines().filter(|line| *line == expected).count() == 1,
-                    "missing or duplicate GHC result for {module} ({layout})"
-                );
-            }
-        }
+        ghc_results(text)?;
         print!("{text}");
         Ok(())
     }
@@ -468,6 +452,27 @@ impl Sandbox {
         println!("Completed 4096 incremental fuzz inputs");
         Ok(())
     }
+}
+
+fn ghc_results(text: &str) -> Result<()> {
+    for module in [
+        "Layout.hs",
+        "Symbols.hs",
+        "Strings.hs",
+        "Quotation.hs",
+        "Bindings.hs",
+        "Bird.lhs",
+        "Latex.lhs",
+    ] {
+        for layout in ["lines", "columns", "compact"] {
+            let expected = format!("Checked {module} ({layout})");
+            ensure!(
+                text.lines().filter(|line| *line == expected).count() == 1,
+                "missing or duplicate GHC result for {module} ({layout})"
+            );
+        }
+    }
+    Ok(())
 }
 
 fn test_results(output: &str, required: &[&str]) -> Result<()> {
