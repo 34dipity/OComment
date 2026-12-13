@@ -78,7 +78,7 @@ let scan source lang emit =
     | _ ->
       match region with
       | Some (left, right, nested) when has i left ->
-        let last = block source i left right ~nested ~quoted:(lang = Rocq) in
+        let last = block source i left right ~nested ~quoted:(lang = Rocq) ~idris:(lang = Idris) in
         emit (block_kind source lang i last) i last;
         last
       | _ when lang = Agda -> agda_name_end source i

@@ -51,10 +51,11 @@ impl Scanner<'_> {
                 Language::Lean if rest.starts_with(b"/-") => {
                     block(bytes, start, b"/-", b"-/", true)?
                 }
-                Language::Agda | Language::Idris if rest.starts_with(b"{-") => {
+                Language::Agda if rest.starts_with(b"{-") => {
                     block(bytes, start, b"{-", b"-}", true)?
                 }
-                Language::Rocq if rest.starts_with(b"(*") => rocq_comment(bytes, start)?,
+                Language::Rocq if rest.starts_with(b"(*") => quoted_comment(bytes, start, lang)?,
+                Language::Idris if rest.starts_with(b"{-") => quoted_comment(bytes, start, lang)?,
                 Language::Agda => {
                     i = agda_name_end(bytes, i);
                     continue;
@@ -175,21 +176,41 @@ fn opaque(bytes: &[u8], i: usize, lang: Language) -> Option<End> {
     }
 }
 
-fn rocq_comment(bytes: &[u8], start: usize) -> End {
+fn quoted_comment(bytes: &[u8], start: usize, lang: Language) -> End {
+    let idris = lang == Language::Idris;
+    let (open, close) = if idris {
+        (b"{-", b"-}")
+    } else {
+        (b"(*", b"*)")
+    };
     let mut depth = 1;
     let mut i = start + 2;
     while i < bytes.len() {
-        if starts(bytes, i, b"(*") {
+        if starts(bytes, i, open) {
             depth += 1;
             i += 2;
-        } else if starts(bytes, i, b"*)") {
+        } else if starts(bytes, i, close) {
             i += 2;
             depth -= 1;
             if depth == 0 {
                 return Ok(i);
             }
         } else if bytes[i] == b'"' {
-            i = repeated_quote(bytes, i).map_err(|_| Unclosed::Block(start))?;
+            i = if idris {
+                escaped_quote(bytes, i)
+            } else {
+                repeated_quote(bytes, i)
+            }
+            .map_err(|_| Unclosed::Block(start))?;
+        } else if idris && bytes[i] == b'\'' {
+            i = super::haskell::character_end(bytes, i).unwrap_or(i + 1);
+        } else if idris && starts(bytes, i, b"--") {
+            i += bytes[i..].iter().take_while(|&&b| b == b'-').count();
+            if bytes.get(i) == Some(&b'}') {
+                i -= 1;
+            } else {
+                i = line_end(bytes, i);
+            }
         } else {
             i += 1;
         }

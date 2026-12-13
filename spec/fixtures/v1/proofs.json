@@ -751,6 +751,28 @@
         ],
         "diagnostics": []
       }
+    },
+    {
+      "id": "idris-quoted-block-closer",
+      "language": "idris",
+      "operation": "scan",
+      "note": "A string or a line comment inside an Idris block can contain a closing delimiter.",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "x = 1 {- \"a -}\" {- nested -} -- -}\nrest -}\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 6,
+            "end": 42,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
     }
   ]
 }

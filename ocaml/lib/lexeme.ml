@@ -96,15 +96,21 @@ let repeated_quote source first =
     else i + 1
   in step (first + 1)
 
-let block ?(nested=true) ?(quoted=false) source first left right =
+let block ?(nested=true) ?(quoted=false) ?(idris=false) source first left right =
   let rec skip level i =
     if i >= Bytes.length source then fail Comment first
     else if starts source i right then
       let after = i + String.length right in
       if level = 1 then after else skip (level - 1) after
     else if nested && starts source i left then skip (level + 1) (i + String.length left)
-    else if quoted && Bytes.get source i = '"' then
-      let after = try repeated_quote source i with Unclosed _ -> fail Comment first in
+    else if idris && starts source i "--" then
+      let after = advance source ((=) '-') i in
+      skip level (if starts source after "}" then after - 1 else line_end source after)
+    else if idris && Bytes.get source i = '\'' then
+      skip level (Option.value (character source i) ~default:(i + 1))
+    else if (quoted || idris) && Bytes.get source i = '"' then
+      let read = if idris then escaped_quote else repeated_quote in
+      let after = try read source i with Unclosed _ -> fail Comment first in
       skip level after
     else skip level (i + 1)
   in skip 1 (first + String.length left)
