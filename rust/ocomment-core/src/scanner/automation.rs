@@ -67,7 +67,8 @@ impl Scanner<'_> {
 
 fn starts_line(bytes: &[u8], i: usize, lang: Language) -> bool {
     use Language::*;
-    bytes[i] == b'#' && matches!(lang, Cmake | Meson | Gn | Starlark | Just)
+    (lang == Gitconfig && bytes[i] == b';')
+        || (bytes[i] == b'#' && matches!(lang, Cmake | Meson | Gn | Starlark | Just | Gitconfig))
 }
 
 fn string_end(lang: Language, bytes: &[u8], i: usize) -> Option<End> {
@@ -87,9 +88,10 @@ fn string_end(lang: Language, bytes: &[u8], i: usize) -> Option<End> {
             let n = if starts(bytes, i, &[q; 3]) { 3 } else { 1 };
             Some(raw(bytes, i, i + n, &bytes[i..i + n]))
         }
+        (Gitconfig, b'\\') => Some(Ok(i + 2)),
         (Cmake, b'\\') => Some(Ok(i + 2)),
         (Cmake, b'[') => bracket(bytes, i),
-        (Cmake | Gn, b'"') => Some(escaped_quote(bytes, i)),
+        (Cmake | Gn | Gitconfig, b'"') => Some(escaped_quote(bytes, i)),
         _ => None,
     }
 }

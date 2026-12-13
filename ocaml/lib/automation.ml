@@ -23,9 +23,10 @@ let literal source lang i =
       let triple = String.make 3 q in
       let close = if starts source i triple then triple else String.make 1 q in
       through source i (i + String.length close) close
+  | Gitconfig, '\\' -> i + 2
   | Cmake, '\\' -> i + 2
   | Cmake, '[' -> Option.value (bracket source i) ~default:(i + 1)
-  | (Cmake | Gn), '"' -> escaped_quote source i
+  | (Cmake | Gn | Gitconfig), '"' -> escaped_quote source i
   | _ -> i + 1
 
 let rec recipe_after source last =
@@ -52,6 +53,7 @@ let script source lang emit =
   let step i = match lang, at i with
     | (Meson | Gn | Starlark | Just), '#' -> line i
     | Just, (' ' | '\t') when line_start source i -> line_end source i
+    | Gitconfig, (';' | '#') -> line i
     | Cmake, '#' ->
       (match (try bracket source (i + 1) with Unclosed _ -> fail Comment i) with
        | Some finish -> emit Block i finish; finish

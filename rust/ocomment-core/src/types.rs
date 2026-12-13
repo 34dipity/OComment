@@ -212,6 +212,8 @@ pub enum Language {
     Starlark,
     /// Just recipes and expressions.
     Just,
+    /// Git configuration and submodule files.
+    Gitconfig,
     /// No built-in scanner, and the default.
     ///
     /// Scanning it yields no comments and one `unknown-language` error diagnostic.
@@ -239,6 +241,7 @@ impl Language {
                 | Self::Dockerfile
                 | Self::Makefile
                 | Self::Just
+                | Self::Gitconfig
         )
     }
 
@@ -363,12 +366,13 @@ impl Language {
             | Self::Gn
             | Self::Starlark
             | Self::Just
+            | Self::Gitconfig
             | Self::Unknown => &[Dialect::Standard],
         }
     }
 
     /// Every CLI-visible language; `Unknown` is deliberately excluded.
-    pub const ALL: [Self; 81] = [
+    pub const ALL: [Self; 82] = [
         Self::Rust,
         Self::Ocaml,
         Self::C,
@@ -450,6 +454,7 @@ impl Language {
         Self::Gn,
         Self::Starlark,
         Self::Just,
+        Self::Gitconfig,
     ];
 
     /// The canonical name, identical to the serde representation.
@@ -536,6 +541,7 @@ impl Language {
             Self::Gn => "gn",
             Self::Starlark => "starlark",
             Self::Just => "just",
+            Self::Gitconfig => "gitconfig",
             Self::Unknown => "unknown",
         }
     }
@@ -612,6 +618,7 @@ impl Language {
             Self::Makefile => &["make", "gnumake"],
             Self::Starlark => &["bazel", "buck", "tilt"],
             Self::Just => &["justfile"],
+            Self::Gitconfig => &["gitmodules"],
             Self::Cpp => &["c++", "cxx"],
             Self::Go => &["golang"],
             Self::JavaScript => &["js", "jsx", "ecmascript"],

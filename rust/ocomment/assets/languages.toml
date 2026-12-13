@@ -627,3 +627,11 @@ dialects = ["standard"]
 reserved_names = ["justfile", ".justfile"]
 shebangs = ["just"]
 notes = "Also recognizes justfile with an unclaimed suffix."
+
+[[languages]]
+name = "gitconfig"
+editor_ids = ["gitconfig"]
+extensions = ["gitconfig"]
+dialects = ["standard"]
+reserved_names = [".gitconfig", ".gitmodules"]
+notes = "The scanner preserves hashes and semicolons in double quotes."

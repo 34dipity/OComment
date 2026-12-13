@@ -208,6 +208,7 @@ value_enum_wrapper!(LanguageArg, Language, |value| match value {
     Language::Gn => "GN build descriptions",
     Language::Starlark => "Bazel, Buck, and Tilt build definitions",
     Language::Just => "Just recipes and expressions",
+    Language::Gitconfig => "Git configuration and submodule files",
     Language::Unknown => "An undetected language",
 });
 

@@ -284,7 +284,8 @@
         "meson",
         "gn",
         "starlark",
-        "just"
+        "just",
+        "gitconfig"
       ]
     },
     "kind": {

@@ -452,6 +452,7 @@ pub fn detect_language(path: Option<&Path>, source: &[u8]) -> Option<Detection> 
             "gn" | "gni" => Some((Language::Gn, Dialect::Standard)),
             "bzl" | "star" | "bazel" | "buck" => Some((Language::Starlark, Dialect::Standard)),
             "just" => Some((Language::Just, Dialect::Standard)),
+            "gitconfig" => Some((Language::Gitconfig, Dialect::Standard)),
             "scss" => Some((Language::Css, Dialect::Scss)),
             "sass" => Some((Language::Css, Dialect::Sass)),
             _ => None,
@@ -513,6 +514,7 @@ pub fn detect_language(path: Option<&Path>, source: &[u8]) -> Option<Detection> 
                 Some((Language::Starlark, Dialect::Standard))
             }
             "justfile" | ".justfile" => Some((Language::Just, Dialect::Standard)),
+            ".gitconfig" | ".gitmodules" => Some((Language::Gitconfig, Dialect::Standard)),
             "sconstruct" | "sconscript" | "wscript" => Some((Language::Python, Dialect::Standard)),
             "cargo.lock" | "pipfile" | "poetry.lock" | "uv.lock" | "pdm.lock" => {
                 Some((Language::Toml, Dialect::Standard))

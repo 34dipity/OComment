@@ -507,6 +507,7 @@
         "gn",
         "starlark",
         "just",
+        "gitconfig",
         "unknown"
       ]
     },

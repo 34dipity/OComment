@@ -1483,6 +1483,101 @@
         ],
         "diagnostics": []
       }
+    },
+    {
+      "id": "gitconfig-quoted-url",
+      "language": "gitconfig",
+      "operation": "transform",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "[remote \"upstream\"]\n  url = \"https://example.test/#tag;v\" ; trim\n# trim\n",
+      "note": "Git reads both comment markers as data inside quotes.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 58,
+            "end": 64,
+            "kind": "line",
+            "action": "remove"
+          },
+          {
+            "start": 65,
+            "end": 71,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "[remote \"upstream\"]\n  url = \"https://example.test/#tag;v\" \n\n"
+      }
+    },
+    {
+      "id": "gitconfig-escaped",
+      "language": "gitconfig",
+      "operation": "scan",
+      "note": "An escaped quote in an unquoted value stays literal.",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "val = a\\\"b # trim\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 11,
+            "end": 17,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "gitconfig-continuation",
+      "language": "gitconfig",
+      "operation": "scan",
+      "note": "A continued quoted string can contain comment markers.",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "val = \"alpha\\\n# value\" ; trim\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 23,
+            "end": 29,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "gitconfig-unterminated",
+      "language": "gitconfig",
+      "operation": "transform",
+      "options": {
+        "layout": "compact"
+      },
+      "source_utf8": "key = \"abc # data",
+      "note": "An unclosed region prevents speculative edits.",
+      "expect": {
+        "valid": false,
+        "comments": [],
+        "diagnostics": [
+          {
+            "code": "unterminated-string",
+            "start": 6,
+            "end": 17
+          }
+        ],
+        "output_utf8": "key = \"abc # data"
+      }
     }
   ]
 }

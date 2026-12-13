@@ -189,6 +189,7 @@ macro_rules! automation_languages {
             | $crate::Language::Gn
             | $crate::Language::Starlark
             | $crate::Language::Just
+            | $crate::Language::Gitconfig
     };
 }
 

@@ -7164,6 +7164,28 @@ fn a_hash_inside_a_pattern_is_not_a_comment() {
 }
 
 #[test]
+fn submodule_urls_keep_fragments_and_semicolons() {
+    let directory = repository();
+    let root = directory.path();
+    let source = "[submodule \"tools\"]\n\turl = \"https://example.test/a#b;c\" ; remove\n";
+    let expected = source.replace("; remove", "");
+    fs::write(root.join(".gitmodules"), source).unwrap();
+    let fixed = run(root, &["fix", ".gitmodules"]);
+    assert!(fixed.status.success(), "{fixed:?}");
+    assert_eq!(
+        fs::read_to_string(root.join(".gitmodules")).unwrap(),
+        expected
+    );
+    let stripped = run_stdin(
+        root,
+        &["strip", "--stdin-filename", ".gitmodules"],
+        source.as_bytes(),
+    );
+    assert!(stripped.status.success(), "{stripped:?}");
+    assert_eq!(stripped.stdout, expected.as_bytes());
+}
+
+#[test]
 fn a_go_module_file_is_read_and_its_markers_are_kept_by_strength() {
     let directory = tempfile::tempdir().unwrap();
     let path = directory.path();
