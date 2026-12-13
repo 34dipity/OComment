@@ -47,10 +47,10 @@ All notable changes to OComment will be documented here. The project follows
   a page's own paragraphs, which are not comments, and `docs/` is where the rule
   was first proved on something other than a comment.
 
-- Haskell has a built-in scanner for scripts, modules, signatures and literate source.
-  GHC pragmas, script metadata and Haddock documentation survive the default policy.
+- Haskell has a built-in scanner for scripts, modules, signatures, and literate source.
+  GHC pragmas, script metadata, and Haddock documentation survive the default policy.
   Reports and Rust enums have changed as described in the [migration guide](docs/configuration.md#migrating-from-the-bundled-haskell-profile).
-- The Gleam profile distinguishes ordinary, item and module comments.
+- The Gleam profile distinguishes ordinary, item, and module comments.
 
 ### Fixed
 

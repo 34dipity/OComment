@@ -140,7 +140,7 @@ All three published hooks use `types: [text]` without a `files` filter.
 Pre-commit selects the text files and OComment's own detector decides which ones it understands.
 That keeps reserved names such as `Dockerfile` and extensionless shebang scripts on the same path as an ordinary CLI run.
 `tools/check_hooks.py` runs [pre-commit validate-manifest](https://pre-commit.com/#pre-commit-validate-manifest) and checks the three entries, text selection, and serial writes.
-The hook tests run pre-commit against the debug build in a temporary Git repository.
+The hook tests run pre-commit with the debug build in a temporary Git repository.
 
 ```sh
 mise x -- cargo build --manifest-path rust/Cargo.toml --locked -p ocomment
