@@ -130,7 +130,17 @@ PERL_STRUCTURE = [
     "$x", "@y", "%h", "# not", "#c", "\\", "(" , ")", "{", "}", "[", "]",
 ]
 
-PROOF_STRUCTURE = ["«", "»", 'r##"', '"##', "/-", "-/", "#eval ", "def name := "]
+PROOF_STRUCTURE = [
+    "/-", "-/", "/-!", "/--", "#guard_msgs", "«", "»", "‹", "›", "\\<open>", "\\<close>",
+    "s!\"", "r##\"", "\"##", "(*", "*)", "|||", "\\*", "(* --algorithm", "%{", "}%", "(;", ";)",
+    "#|", "|#", "$( ", " $)", "::", "--#", "{-@", "/*@", "//@", "module", "```agda\n",
+    "```idris\n", "#+begin_src agda2\n", "#+end_src\n", "::\n  ", "/\\", "%:step:", "%{{",
+    "}}%", "(*<*)", "{*", "*}", "-- psl ", "assert always", "c ind ", "c p show ",
+    "p cnf 2 1\n", "#eval ", "def name := ", "{|", "|}", "\\*}", "(*&", "(*^", "-- vunit: ",
+    "// vunit_pragma ", "#META ", "%:", "c p weight ", "\\agda{", "```cryptol\n",
+    ".. sourcecode:: cryptol\n", "{{", "}}", "$t ", "--% ", "#lang-", "|->", "\\\"", "%%",
+    "-- fair", "##\"", "==>",
+]
 
 AWKWARD_BYTES = [
     "\x00", "\x7f", "﻿", " ", " ", " ", "é", "中",
