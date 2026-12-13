@@ -940,6 +940,144 @@
         ],
         "diagnostics": []
       }
+    },
+    {
+      "id": "groovy-tool-tier",
+      "language": "groovy",
+      "operation": "transform",
+      "options": {
+        "policy": "all",
+        "layout": "lines"
+      },
+      "source_utf8": "// groovylint-disable LineLength\n",
+      "note": "A linter instruction can be removed with the all policy.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 32,
+            "kind": "directive",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "\n"
+      }
+    },
+    {
+      "id": "groovy-lint-enable",
+      "language": "groovy",
+      "operation": "scan",
+      "note": "Groovy lint instructions apply to a line, block, or file.",
+      "options": {
+        "policy": "conservative",
+        "layout": "lines"
+      },
+      "source_utf8": "/*groovylint-enable*/\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 21,
+            "kind": "directive",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "groovy-lint-disable",
+      "language": "groovy",
+      "operation": "scan",
+      "note": "Groovy lint instructions apply to a line, block, or file.",
+      "options": {
+        "policy": "conservative",
+        "layout": "lines"
+      },
+      "source_utf8": "/* groovylint-disable NoDef */\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 30,
+            "kind": "directive",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "groovy-lint-next-line",
+      "language": "groovy",
+      "operation": "scan",
+      "note": "Groovy lint instructions apply to a line, block, or file.",
+      "options": {
+        "policy": "conservative",
+        "layout": "lines"
+      },
+      "source_utf8": "// groovylint-disable-next-line NoDef\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 37,
+            "kind": "directive",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "groovy-lint-line",
+      "language": "groovy",
+      "operation": "scan",
+      "note": "Groovy lint instructions apply to a line, block, or file.",
+      "options": {
+        "policy": "conservative",
+        "layout": "lines"
+      },
+      "source_utf8": "// groovylint-disable-line\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 26,
+            "kind": "directive",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "groovy-lint-note",
+      "language": "groovy",
+      "operation": "scan",
+      "note": "A longer word does not control the linter.",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "// groovylint-disabled note\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 27,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
     }
   ]
 }

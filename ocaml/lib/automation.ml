@@ -392,6 +392,10 @@ let instruction lang raw =
       ["tfsec:ignore:"; "terrascan:skip="; "checkov:skip="; "trivy:ignore:"] -> Some Directive
   | Nix when String.starts_with ~prefix:"#!" raw && first_word (String.trim (String.sub raw 2 (String.length raw-2))) = "nix-shell" -> Some LoadBearing
   | Bicep -> Option.map (fun _ -> LoadBearing) (bicep_pragma (Bytes.of_string raw) 0)
+  | Groovy ->
+      let n = String.length raw in
+      let body = if n >= 4 && String.starts_with ~prefix:"/*" raw && String.ends_with ~suffix:"*/" raw then String.trim (String.sub raw 2 (n-4)) else header raw in
+      if List.mem (first_word body) ["groovylint-disable";"groovylint-enable";"groovylint-disable-line";"groovylint-disable-next-line"] then Some Directive else None
   | Cmake ->
     let body = header raw in
     let word = if String.starts_with ~prefix:"#[[" raw then

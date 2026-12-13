@@ -48,6 +48,14 @@ class Sample:
 
 
 SAMPLES: dict[str, Sample] = {
+    "groovylint": Sample(
+        "groovy",
+        None,
+        f"{SLOT}\n// control\n",
+        "// groovylint-disable-next-line LineLength",
+        "// note about groovylint-disable-next-line",
+        KEPT_AS_DIRECTIVE,
+    ),
     "#restore-diagnostics": Sample(
         "bicep",
         None,

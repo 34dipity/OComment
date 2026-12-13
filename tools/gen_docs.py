@@ -26,6 +26,7 @@ DEFAULT_BINARIES = (
 )
 
 PROTECTED_SAMPLES: dict[str, tuple[str, str | None, bytes]] = {
+    "groovylint": ("groovy", None, b"// groovylint-disable-next-line LineLength\n"),
     "#restore-diagnostics": ("bicep", None, b"#restore-diagnostics no-unused-vars\n"),
     "#disable-diagnostics": ("bicep", None, b"#disable-diagnostics no-unused-vars\n"),
     "#disable-next-line": ("bicep", None, b"#disable-next-line no-unused-vars\n"),

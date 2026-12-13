@@ -224,6 +224,12 @@ pub(super) fn instruction(lang: Language, raw: &[u8]) -> Option<(&'static str, C
         .or_else(|| raw.strip_prefix(b"#"))
         .unwrap_or(raw)
         .trim_ascii();
+    let body = if lang == Groovy && raw.starts_with(b"/*") && raw.ends_with(b"*/") && raw.len() >= 4
+    {
+        raw[2..raw.len() - 2].trim_ascii()
+    } else {
+        body
+    };
     let body = if lang == Cmake && raw.starts_with(b"#[[") {
         body.strip_prefix(b"[[").unwrap_or(body).trim_ascii_start()
     } else {
@@ -251,6 +257,13 @@ pub(super) fn instruction(lang: Language, raw: &[u8]) -> Option<(&'static str, C
             Some(("nix-shell", LoadBearing))
         }
         (Bicep, _) => bicep_pragma(raw).map(|name| (name, LoadBearing)),
+        (
+            Groovy,
+            b"groovylint-enable"
+            | b"groovylint-disable"
+            | b"groovylint-disable-next-line"
+            | b"groovylint-disable-line",
+        ) => Some(("groovylint", Directive)),
         (Cmake, b"cmake-format:" | b"cmf:") => Some(("cmake-format:", Directive)),
         _ => None,
     }

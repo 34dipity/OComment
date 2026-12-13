@@ -1,6 +1,7 @@
 version = 1
 
 protected = [
+  "groovylint",
   "tfsec:ignore",
   "terrascan:skip",
   "tflint-ignore",
@@ -182,7 +183,7 @@ java = ["$non-nls", "checkstyle:"]
 lua = ["---@diagnostic", "luacheck:", "selene:", "stylua:", "luacov:"]
 perl = ["no critic", "use critic"]
 haskell = []
-groovy = []
+groovy = ["groovylint"]
 bicep = []
 cue = []
 jsonnet = []
