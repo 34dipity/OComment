@@ -202,6 +202,64 @@
         ],
         "output_utf8": "def x := r#\" -- input\n/- not code -/"
       }
+    },
+    {
+      "id": "lean-guard-messages-word-boundary",
+      "language": "lean",
+      "operation": "transform",
+      "options": {
+        "policy": "all",
+        "layout": "columns"
+      },
+      "source_utf8": "/-- doc -/\n#guard_msgs_extra\n",
+      "note": "A longer command name does not turn documentation into a test expectation.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 10,
+            "kind": "doc-block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "          \n#guard_msgs_extra\n"
+      }
+    },
+    {
+      "id": "lean-nested-doc-and-identifier",
+      "language": "lean",
+      "operation": "scan",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "/-! Module -/\n/-- Notes /- inner -/ -/\ndef «x--y» := \"x -- y\" /- trim /- nested -/ here -/\n",
+      "note": "Quoted names and nested documentation keep their boundaries.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 13,
+            "kind": "doc-block",
+            "action": "keep"
+          },
+          {
+            "start": 14,
+            "end": 38,
+            "kind": "doc-block",
+            "action": "keep"
+          },
+          {
+            "start": 64,
+            "end": 92,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
     }
   ]
 }

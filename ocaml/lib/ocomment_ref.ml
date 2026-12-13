@@ -5175,7 +5175,12 @@ let scan_proof source language options accumulator =
     end else if starts source index "/-" then
       (match nested 1 (index + 2) with
        | None -> add_error accumulator "unterminated-comment" "unterminated block comment" index (Bytes.length source)
-       | Some last -> add_comment accumulator source language options Block index last; loop last)
+       | Some last ->
+           let kind =
+             if starts source index "/--" || starts source index "/-!" then DocBlock
+             else Block in
+           add_comment accumulator source language options kind index last;
+           loop last)
     else if starts source index "«" then loop (Lexeme.lean_identifier source index)
     else if Bytes.get source index = 'r' then
       loop (Option.value (Lexeme.lean_raw source index) ~default:(index + 1))

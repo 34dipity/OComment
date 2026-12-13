@@ -30,7 +30,11 @@ impl Scanner<'_> {
                 i = self.quoted_or_error(i, true, "quoted literal");
             } else if starts(bytes, i, b"/-") {
                 let end = block(bytes, i, b"/-", b"-/", true)?;
-                self.add_comment(i, end, CommentKind::Block);
+                let kind = match bytes.get(i + 2) {
+                    Some(b'-' | b'!') => CommentKind::DocBlock,
+                    _ => CommentKind::Block,
+                };
+                self.add_comment(i, end, kind);
                 i = end;
             } else if starts(bytes, i, b"--") {
                 let end = line_end(bytes, i);
