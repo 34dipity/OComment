@@ -142,6 +142,20 @@ PROOF_STRUCTURE = [
     "-- fair", "##\"", "==>",
 ]
 
+BUILD_STRUCTURE = [
+    "{{/*", "*/}}", "{#", "#}", "{% raw %}", "{% endraw %}", "<#", "#>", "@'\n", "\n'@",
+    "#Requires ", "# METADATA\n# ", "# syntax=", "RUN <<EOF\n", "\nEOF\n", "#[=[",
+    ".RECIPEPREFIX =", "\t# ", "define ", "endef\n", "<![CDATA[", "]]>", "$(shell ", "//=",
+    "<<-E\n", "=~ /", "@(\"DATA\"/L)", "\n | - DATA\n", "[remote \"upstream\"]", "-- note\n",
+    "; trim\n", "<#.SYNOPSIS",
+]
+
+OPAM_STRUCTURE = [
+    "opam-version: \"2.0\"", "description: \"\"\"\n# Title\n", "\"\"\"",
+    "homepage: \"https://x/#y\"", "(* outer (* inner *) end *)",
+    "synopsis: \"package \\\"#1\\\"\"",
+]
+
 AWKWARD_BYTES = [
     "\x00", "\x7f", "﻿", " ", " ", " ", "é", "中",
 ]
@@ -170,6 +184,8 @@ TOKENS = (
     + PERL_STRUCTURE
     + HASKELL_STRUCTURE
     + PROOF_STRUCTURE
+    + BUILD_STRUCTURE
+    + OPAM_STRUCTURE
     + AWKWARD_BYTES
 )
 
