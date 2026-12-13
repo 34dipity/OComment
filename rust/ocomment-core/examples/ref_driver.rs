@@ -4,6 +4,7 @@
 //! It is not an example of how to use the library;
 //! `strip.rs` is.
 
+use base64::{Engine as _, engine::general_purpose::STANDARD};
 use ocomment_core::{
     ByteSpan, CommentKind, DeclarativeProfile, Dialect, Edit, Language, Layout, Policy,
     ScanOptions, TransformOptions, apply_edits, scan, scan_profile, transform, transform_profile,
@@ -249,59 +250,10 @@ fn option_strings(value: &Value, name: &str) -> Result<Vec<String>, String> {
     option_list(value, name)
 }
 
-const TABLE: &[u8; 64] = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
-
 fn encode(bytes: &[u8]) -> String {
-    let mut output = String::with_capacity(bytes.len().div_ceil(3) * 4);
-    for chunk in bytes.chunks(3) {
-        let a = chunk[0];
-        let b = *chunk.get(1).unwrap_or(&0);
-        let c = *chunk.get(2).unwrap_or(&0);
-        output.push(TABLE[(a >> 2) as usize] as char);
-        output.push(TABLE[(((a & 3) << 4) | (b >> 4)) as usize] as char);
-        output.push(if chunk.len() > 1 {
-            TABLE[(((b & 15) << 2) | (c >> 6)) as usize] as char
-        } else {
-            '='
-        });
-        output.push(if chunk.len() > 2 {
-            TABLE[(c & 63) as usize] as char
-        } else {
-            '='
-        });
-    }
-    output
+    STANDARD.encode(bytes)
 }
 
 fn decode(text: &str) -> Result<Vec<u8>, String> {
-    let cleaned: Vec<_> = text
-        .bytes()
-        .filter(|byte| !byte.is_ascii_whitespace())
-        .collect();
-    if cleaned.len() % 4 != 0 {
-        return Err("invalid base64 length".into());
-    }
-    let mut output = Vec::with_capacity(cleaned.len() / 4 * 3);
-    for chunk in cleaned.chunks(4) {
-        let a = decode_byte(chunk[0])?;
-        let b = decode_byte(chunk[1])?;
-        output.push((a << 2) | (b >> 4));
-        if chunk[2] != b'=' {
-            let c = decode_byte(chunk[2])?;
-            output.push((b << 4) | (c >> 2));
-            if chunk[3] != b'=' {
-                let d = decode_byte(chunk[3])?;
-                output.push((c << 6) | d);
-            }
-        }
-    }
-    Ok(output)
-}
-
-fn decode_byte(byte: u8) -> Result<u8, String> {
-    TABLE
-        .iter()
-        .position(|candidate| *candidate == byte)
-        .map(|index| index as u8)
-        .ok_or_else(|| "invalid base64 byte".into())
+    STANDARD.decode(text).map_err(|error| error.to_string())
 }

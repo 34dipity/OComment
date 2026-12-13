@@ -518,37 +518,9 @@ fn expected_output(case_id: &str, expect: &Value) -> Option<Vec<u8>> {
     }
 }
 
-/// Standard base64 with padding; the corpus carries binary sources this way.
-fn decode_base64(text: &str) -> Result<Vec<u8>, String> {
-    const TABLE: &[u8; 64] = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
-    let cleaned: Vec<_> = text
-        .bytes()
-        .filter(|byte| !byte.is_ascii_whitespace())
-        .collect();
-    if cleaned.len() % 4 != 0 {
-        return Err("has a length that is not a multiple of four".into());
-    }
-    let value = |byte: u8| {
-        TABLE
-            .iter()
-            .position(|candidate| *candidate == byte)
-            .map(|index| u8::try_from(index).expect("base64 index fits"))
-            .ok_or_else(|| format!("has the invalid byte {byte:#04x}"))
-    };
-    let mut output = Vec::with_capacity(cleaned.len() / 4 * 3);
-    for chunk in cleaned.chunks(4) {
-        let a = value(chunk[0])?;
-        let b = value(chunk[1])?;
-        output.push((a << 2) | (b >> 4));
-        if chunk[2] != b'=' {
-            let c = value(chunk[2])?;
-            output.push((b << 4) | (c >> 2));
-            if chunk[3] != b'=' {
-                output.push((c << 6) | value(chunk[3])?);
-            }
-        }
-    }
-    Ok(output)
+fn decode_base64(text: &str) -> Result<Vec<u8>, base64::DecodeError> {
+    use base64::Engine as _;
+    base64::engine::general_purpose::STANDARD.decode(text)
 }
 
 #[test]

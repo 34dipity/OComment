@@ -13,6 +13,7 @@
 
 use crate::output::{Detail, OutputFormat, Verbosity, note, stdout, wrote};
 use anyhow::{Context, Result};
+use base64::{Engine as _, engine::general_purpose::STANDARD};
 use ocomment_core::{
     DeclarativeProfile, Disposition, Language, Layout, ScanReport, TransformOptions, scan,
     scan_profile, transform, transform_profile,
@@ -193,7 +194,7 @@ fn source_bytes(case: &Value) -> Result<Vec<u8>> {
         .get("source_base64")
         .and_then(Value::as_str)
         .context("a case carries neither `source_utf8` nor `source_base64`")?;
-    decode_base64(encoded)
+    STANDARD.decode(encoded).context("invalid source_base64")
 }
 
 /// The options a case asks for; `layout` belongs to the transformation and `dialect` may sit beside `language` rather than inside `options`.
@@ -276,7 +277,11 @@ fn compare(outcome: &Outcome, expect: &Value) -> Option<String> {
             }
         }
     }
-    if let Some(wanted) = expected_output(expect)
+    let wanted = match expected_output(expect) {
+        Ok(value) => value,
+        Err(error) => return Some(format!("invalid output_base64: {error}")),
+    };
+    if let Some(wanted) = wanted
         && let Some(output) = outcome.output.as_ref()
         && *output != wanted
     {
@@ -290,38 +295,17 @@ fn compare(outcome: &Outcome, expect: &Value) -> Option<String> {
 }
 
 /// The output bytes an expectation pins, if it pins any.
-fn expected_output(expect: &Value) -> Option<Vec<u8>> {
+fn expected_output(expect: &Value) -> Result<Option<Vec<u8>>> {
     if let Some(text) = expect.get("output_utf8").and_then(Value::as_str) {
-        return Some(text.as_bytes().to_vec());
+        return Ok(Some(text.as_bytes().to_vec()));
     }
     expect
         .get("output_base64")
-        .and_then(Value::as_str)
-        .and_then(|text| decode_base64(text).ok())
-}
-
-/// Standard base64, which is how the corpus carries bytes that are not UTF-8.
-fn decode_base64(text: &str) -> Result<Vec<u8>> {
-    const ALPHABET: &[u8] = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
-    let mut bytes = Vec::new();
-    let mut accumulator = 0u32;
-    let mut bits = 0u32;
-    for byte in text.bytes().filter(|byte| !byte.is_ascii_whitespace()) {
-        if byte == b'=' {
-            break;
-        }
-        let value = ALPHABET
-            .iter()
-            .position(|candidate| *candidate == byte)
-            .with_context(|| format!("not base64: {:?}", byte as char))?;
-        accumulator = (accumulator << 6) | value as u32;
-        bits += 6;
-        if bits >= 8 {
-            bits -= 8;
-            bytes.push(u8::try_from((accumulator >> bits) & 0xff).expect("one byte"));
-        }
-    }
-    Ok(bytes)
+        .map(|encoded| {
+            let text = encoded.as_str().context("expected a string")?;
+            Ok(STANDARD.decode(text)?)
+        })
+        .transpose()
 }
 
 /// Say what the run found, in the shape the format asks for.
@@ -387,4 +371,20 @@ fn report(
         note(&mut summary, verbosity, Detail::Normal, &line)?;
     }
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn invalid_base64_fails_both_sides_of_an_expectation() {
+        let malformed = "YQ==Yg==";
+        assert!(source_bytes(&json!({"source_base64": malformed})).is_err());
+        let outcome = Outcome {
+            report: None,
+            output: Some(b"a".to_vec()),
+        };
+        assert!(compare(&outcome, &json!({"output_base64": malformed})).is_some());
+    }
 }
