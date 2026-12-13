@@ -116,6 +116,7 @@ is the only way to give one up.
 
 | Marker | Language | Written as | Kind | Kept because |
 | --- | --- | --- | --- | --- |
+| `#Requires` | `powershell` | `#Requires -Version 7.0` | `load-bearing` | required by the language or its build |
 | `#restore-diagnostics` | `bicep` | `#restore-diagnostics no-unused-vars` | `load-bearing` | required by the language or its build |
 | `#disable-diagnostics` | `bicep` | `#disable-diagnostics no-unused-vars` | `load-bearing` | required by the language or its build |
 | `#disable-next-line` | `bicep` | `#disable-next-line no-unused-vars` | `load-bearing` | required by the language or its build |

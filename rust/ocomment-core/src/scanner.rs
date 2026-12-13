@@ -11,6 +11,7 @@ mod automation;
 pub(crate) mod haskell;
 pub(crate) mod literate;
 mod manifests;
+mod powershell;
 mod proof;
 pub(crate) use proof::hardware_source;
 mod regions;

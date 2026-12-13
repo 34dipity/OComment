@@ -1,0 +1,50 @@
+open Syntax
+open Lexeme
+
+let boundary source i =
+  i = byte_order_mark_width source ||
+  i > 0 && (let c = Bytes.get source (i-1) in ascii_whitespace c || String.contains ";|(){}[],'\"" c)
+
+let heredoc source first =
+  let eol = line_end source (first+2) in
+  if String.trim (slice source (first+2) eol) <> "" then fail Here first;
+  let marker = String.make 1 (Bytes.get source (first + 1)) ^ "@" in
+  let rec search i =
+    if i >= Bytes.length source then fail Here first
+    else if starts source i marker then i + 2
+    else search (consume_newline source (line_end source i))
+  in search (consume_newline source eol)
+
+let expandable source first =
+  let rec loop i =
+    if i >= Bytes.length source then fail Literal first;
+    match Bytes.get source i with
+    | '`' -> loop (i+2)
+    | '"' when starts source i "\"\"" -> loop (i+2)
+    | '"' -> i+1
+    | _ -> loop (i+1)
+  in loop (first+1)
+
+let literal source i =
+  match Bytes.get source i with
+  | '`' -> i+2
+  | '\'' -> repeated_quote source i
+  | '"' -> expandable source i
+  | '@' when boundary source i && (starts source i "@'" || starts source i "@\"") -> heredoc source i
+  | _ -> i+1
+
+let scan source emit =
+  let start = byte_order_mark_width source in
+  let rec walk i =
+    if i < Bytes.length source then begin
+      if starts source i "#" && boundary source i then begin
+        let last = line_end source i in
+        emit Line i last;
+        walk last
+      end else walk (literal source i)
+    end in
+  if starts source start "#!" then begin
+    let last = line_end source start in
+    emit Shebang start last;
+    walk last
+  end else walk start

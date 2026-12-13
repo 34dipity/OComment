@@ -731,3 +731,10 @@ dialects = ["standard"]
 reserved_names = ["Jenkinsfile"]
 shebangs = ["groovy"]
 notes = "Also recognizes Jenkinsfile with an unclaimed suffix."
+
+[[languages]]
+name = "powershell"
+editor_ids = ["powershell"]
+extensions = ["ps1", "psm1", "psd1"]
+dialects = ["standard"]
+shebangs = ["pwsh", "powershell"]

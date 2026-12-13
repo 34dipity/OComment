@@ -22,7 +22,12 @@ impl Scanner<'_> {
         ) {
             return self.scan_manifest();
         }
-        if let Err(error) = self.script_tokens() {
+        let result = if self.language == Language::Powershell {
+            self.scan_powershell()
+        } else {
+            self.script_tokens()
+        };
+        if let Err(error) = result {
             self.report_unclosed(error);
         }
     }
@@ -264,6 +269,9 @@ pub(super) fn instruction(lang: Language, raw: &[u8]) -> Option<(&'static str, C
             | b"groovylint-disable-next-line"
             | b"groovylint-disable-line",
         ) => Some(("groovylint", Directive)),
+        (Powershell, _) if first_word(raw).eq_ignore_ascii_case(b"#requires") => {
+            Some(("#Requires", LoadBearing))
+        }
         (Cmake, b"cmake-format:" | b"cmf:") => Some(("cmake-format:", Directive)),
         _ => None,
     }

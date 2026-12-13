@@ -396,6 +396,7 @@ let instruction lang raw =
       let n = String.length raw in
       let body = if n >= 4 && String.starts_with ~prefix:"/*" raw && String.ends_with ~suffix:"*/" raw then String.trim (String.sub raw 2 (n-4)) else header raw in
       if List.mem (first_word body) ["groovylint-disable";"groovylint-enable";"groovylint-disable-line";"groovylint-disable-next-line"] then Some Directive else None
+  | Powershell when String.lowercase_ascii (first_word raw) = "#requires" -> Some LoadBearing
   | Cmake ->
     let body = header raw in
     let word = if String.starts_with ~prefix:"#[[" raw then

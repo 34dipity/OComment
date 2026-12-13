@@ -48,6 +48,14 @@ class Sample:
 
 
 SAMPLES: dict[str, Sample] = {
+    "#Requires": Sample(
+        "powershell",
+        None,
+        f"{SLOT}\n# control\n",
+        "#Requires -Version 7.0",
+        "# note about Requires",
+        KEPT_AS_LOAD_BEARING,
+    ),
     "groovylint": Sample(
         "groovy",
         None,

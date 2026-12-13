@@ -33,7 +33,19 @@ enum Spelling {
     NumericVersion,
 }
 
-const SHEBANGS: [(&str, Language, Dialect, Spelling); 30] = [
+const SHEBANGS: [(&str, Language, Dialect, Spelling); 32] = [
+    (
+        "pwsh",
+        Language::Powershell,
+        Dialect::Standard,
+        Spelling::Exact,
+    ),
+    (
+        "powershell",
+        Language::Powershell,
+        Dialect::Standard,
+        Spelling::Exact,
+    ),
     (
         "groovy",
         Language::Groovy,
@@ -483,6 +495,7 @@ pub fn detect_language(path: Option<&Path>, source: &[u8]) -> Option<Detection> 
             "groovy" | "gvy" | "gy" | "gsh" | "gradle" | "jenkinsfile" => {
                 Some((Language::Groovy, Dialect::Standard))
             }
+            "ps1" | "psm1" | "psd1" => Some((Language::Powershell, Dialect::Standard)),
             "scss" => Some((Language::Css, Dialect::Scss)),
             "sass" => Some((Language::Css, Dialect::Sass)),
             _ => None,

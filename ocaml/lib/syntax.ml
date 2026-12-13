@@ -8,7 +8,7 @@ type language =
   | Proverif | Tamarin | Prism | Bmethod | Vhdl | Dimacs | Cabal | Ninja | Properties | Ini
   | Batch | Dockerfile | Makefile | Cmake | Meson | Gn | Starlark | Just | Gitconfig | Opam
   | Dotenv | Earthly | Fish | Nushell | Protobuf | Rego | Hcl | Nix | Dhall | Jsonnet | Cue
-  | Bicep | Groovy | Unknown
+  | Bicep | Groovy | Powershell | Unknown
 
 type policy = RemoveNothing | Conservative | Standard | All
 

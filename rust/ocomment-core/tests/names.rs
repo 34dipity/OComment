@@ -65,7 +65,7 @@ macro_rules! check_stable_names {
 #[test]
 fn language_names_are_stable() {
     let seen = check_stable_names!(Language);
-    assert_eq!(Language::ALL.len(), 96);
+    assert_eq!(Language::ALL.len(), 97);
     assert!(
         !seen.contains("unknown"),
         "Unknown must stay out of the parseable set"
@@ -287,6 +287,9 @@ fn language_aliases_are_pinned() {
         ("jenkinsfile", Language::Groovy),
         ("jenkins", Language::Groovy),
         ("gradle", Language::Groovy),
+        ("powershell", Language::Powershell),
+        ("pwsh", Language::Powershell),
+        ("ps1", Language::Powershell),
         ("githubactionsworkflow", Language::Yaml),
         ("githubactions", Language::Yaml),
         ("gitlabci", Language::Yaml),

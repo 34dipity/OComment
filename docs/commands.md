@@ -211,6 +211,7 @@ Policy:
           - cue:           CUE configuration and constraints
           - bicep:         Bicep deployments and parameters
           - groovy:        Groovy scripts, Jenkins pipelines, and Gradle builds
+          - powershell:    PowerShell scripts, modules, and data files
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -551,6 +552,7 @@ Policy:
           - cue:           CUE configuration and constraints
           - bicep:         Bicep deployments and parameters
           - groovy:        Groovy scripts, Jenkins pipelines, and Gradle builds
+          - powershell:    PowerShell scripts, modules, and data files
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -878,6 +880,7 @@ Policy:
           - cue:           CUE configuration and constraints
           - bicep:         Bicep deployments and parameters
           - groovy:        Groovy scripts, Jenkins pipelines, and Gradle builds
+          - powershell:    PowerShell scripts, modules, and data files
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -1192,6 +1195,7 @@ Policy:
           - cue:           CUE configuration and constraints
           - bicep:         Bicep deployments and parameters
           - groovy:        Groovy scripts, Jenkins pipelines, and Gradle builds
+          - powershell:    PowerShell scripts, modules, and data files
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -1506,6 +1510,7 @@ Policy:
           - cue:           CUE configuration and constraints
           - bicep:         Bicep deployments and parameters
           - groovy:        Groovy scripts, Jenkins pipelines, and Gradle builds
+          - powershell:    PowerShell scripts, modules, and data files
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -1807,6 +1812,7 @@ Policy:
           - cue:           CUE configuration and constraints
           - bicep:         Bicep deployments and parameters
           - groovy:        Groovy scripts, Jenkins pipelines, and Gradle builds
+          - powershell:    PowerShell scripts, modules, and data files
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -2108,6 +2114,7 @@ Policy:
           - cue:           CUE configuration and constraints
           - bicep:         Bicep deployments and parameters
           - groovy:        Groovy scripts, Jenkins pipelines, and Gradle builds
+          - powershell:    PowerShell scripts, modules, and data files
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -2432,6 +2439,7 @@ Policy:
           - cue:           CUE configuration and constraints
           - bicep:         Bicep deployments and parameters
           - groovy:        Groovy scripts, Jenkins pipelines, and Gradle builds
+          - powershell:    PowerShell scripts, modules, and data files
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -2740,6 +2748,7 @@ Policy:
           - cue:           CUE configuration and constraints
           - bicep:         Bicep deployments and parameters
           - groovy:        Groovy scripts, Jenkins pipelines, and Gradle builds
+          - powershell:    PowerShell scripts, modules, and data files
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -3041,6 +3050,7 @@ Policy:
           - cue:           CUE configuration and constraints
           - bicep:         Bicep deployments and parameters
           - groovy:        Groovy scripts, Jenkins pipelines, and Gradle builds
+          - powershell:    PowerShell scripts, modules, and data files
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -3342,6 +3352,7 @@ Policy:
           - cue:           CUE configuration and constraints
           - bicep:         Bicep deployments and parameters
           - groovy:        Groovy scripts, Jenkins pipelines, and Gradle builds
+          - powershell:    PowerShell scripts, modules, and data files
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -3652,6 +3663,7 @@ Policy:
           - cue:           CUE configuration and constraints
           - bicep:         Bicep deployments and parameters
           - groovy:        Groovy scripts, Jenkins pipelines, and Gradle builds
+          - powershell:    PowerShell scripts, modules, and data files
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -3966,6 +3978,7 @@ Policy:
           - cue:           CUE configuration and constraints
           - bicep:         Bicep deployments and parameters
           - groovy:        Groovy scripts, Jenkins pipelines, and Gradle builds
+          - powershell:    PowerShell scripts, modules, and data files
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -4271,6 +4284,7 @@ Policy:
           - cue:           CUE configuration and constraints
           - bicep:         Bicep deployments and parameters
           - groovy:        Groovy scripts, Jenkins pipelines, and Gradle builds
+          - powershell:    PowerShell scripts, modules, and data files
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -4572,6 +4586,7 @@ Policy:
           - cue:           CUE configuration and constraints
           - bicep:         Bicep deployments and parameters
           - groovy:        Groovy scripts, Jenkins pipelines, and Gradle builds
+          - powershell:    PowerShell scripts, modules, and data files
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -4877,6 +4892,7 @@ Policy:
           - cue:           CUE configuration and constraints
           - bicep:         Bicep deployments and parameters
           - groovy:        Groovy scripts, Jenkins pipelines, and Gradle builds
+          - powershell:    PowerShell scripts, modules, and data files
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -5182,6 +5198,7 @@ Policy:
           - cue:           CUE configuration and constraints
           - bicep:         Bicep deployments and parameters
           - groovy:        Groovy scripts, Jenkins pipelines, and Gradle builds
+          - powershell:    PowerShell scripts, modules, and data files
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -5487,6 +5504,7 @@ Policy:
           - cue:           CUE configuration and constraints
           - bicep:         Bicep deployments and parameters
           - groovy:        Groovy scripts, Jenkins pipelines, and Gradle builds
+          - powershell:    PowerShell scripts, modules, and data files
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -5794,6 +5812,7 @@ Policy:
           - cue:           CUE configuration and constraints
           - bicep:         Bicep deployments and parameters
           - groovy:        Groovy scripts, Jenkins pipelines, and Gradle builds
+          - powershell:    PowerShell scripts, modules, and data files
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -6108,6 +6127,7 @@ Policy:
           - cue:           CUE configuration and constraints
           - bicep:         Bicep deployments and parameters
           - groovy:        Groovy scripts, Jenkins pipelines, and Gradle builds
+          - powershell:    PowerShell scripts, modules, and data files
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -6422,6 +6442,7 @@ Policy:
           - cue:           CUE configuration and constraints
           - bicep:         Bicep deployments and parameters
           - groovy:        Groovy scripts, Jenkins pipelines, and Gradle builds
+          - powershell:    PowerShell scripts, modules, and data files
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -6739,6 +6760,7 @@ Policy:
           - cue:           CUE configuration and constraints
           - bicep:         Bicep deployments and parameters
           - groovy:        Groovy scripts, Jenkins pipelines, and Gradle builds
+          - powershell:    PowerShell scripts, modules, and data files
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -7047,6 +7069,7 @@ Policy:
           - cue:           CUE configuration and constraints
           - bicep:         Bicep deployments and parameters
           - groovy:        Groovy scripts, Jenkins pipelines, and Gradle builds
+          - powershell:    PowerShell scripts, modules, and data files
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -7348,6 +7371,7 @@ Policy:
           - cue:           CUE configuration and constraints
           - bicep:         Bicep deployments and parameters
           - groovy:        Groovy scripts, Jenkins pipelines, and Gradle builds
+          - powershell:    PowerShell scripts, modules, and data files
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -7649,6 +7673,7 @@ Policy:
           - cue:           CUE configuration and constraints
           - bicep:         Bicep deployments and parameters
           - groovy:        Groovy scripts, Jenkins pipelines, and Gradle builds
+          - powershell:    PowerShell scripts, modules, and data files
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -7950,6 +7975,7 @@ Policy:
           - cue:           CUE configuration and constraints
           - bicep:         Bicep deployments and parameters
           - groovy:        Groovy scripts, Jenkins pipelines, and Gradle builds
+          - powershell:    PowerShell scripts, modules, and data files
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan

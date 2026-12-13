@@ -242,6 +242,8 @@ pub enum Language {
     Bicep,
     /// Groovy scripts, Jenkins pipelines, and Gradle builds.
     Groovy,
+    /// PowerShell scripts, modules, and data files.
+    Powershell,
     /// No built-in scanner, and the default.
     ///
     /// Scanning it yields no comments and one `unknown-language` error diagnostic.
@@ -272,6 +274,7 @@ impl Language {
                 | Self::Gitconfig
                 | Self::Dotenv
                 | Self::Earthly
+                | Self::Powershell
         )
     }
 
@@ -411,12 +414,13 @@ impl Language {
             | Self::Cue
             | Self::Bicep
             | Self::Groovy
+            | Self::Powershell
             | Self::Unknown => &[Dialect::Standard],
         }
     }
 
     /// Every CLI-visible language; `Unknown` is deliberately excluded.
-    pub const ALL: [Self; 96] = [
+    pub const ALL: [Self; 97] = [
         Self::Rust,
         Self::Ocaml,
         Self::C,
@@ -513,6 +517,7 @@ impl Language {
         Self::Cue,
         Self::Bicep,
         Self::Groovy,
+        Self::Powershell,
     ];
 
     /// The canonical name, identical to the serde representation.
@@ -614,6 +619,7 @@ impl Language {
             Self::Cue => "cue",
             Self::Bicep => "bicep",
             Self::Groovy => "groovy",
+            Self::Powershell => "powershell",
             Self::Unknown => "unknown",
         }
     }
@@ -712,6 +718,7 @@ impl Language {
                 "terraformvars",
             ],
             Self::Groovy => &["jenkinsfile", "jenkins", "gradle"],
+            Self::Powershell => &["pwsh", "ps1"],
             Self::Cpp => &["c++", "cxx"],
             Self::Go => &["golang"],
             Self::JavaScript => &["js", "jsx", "ecmascript"],

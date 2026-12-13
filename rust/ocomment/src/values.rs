@@ -31,6 +31,7 @@ fn possible_value(
         "properties" => &["java-properties"],
         "makefile" => &["gnu-make"],
         "hcl" => &["open-tofu", "terraform-vars"],
+        "powershell" => &["power-shell"],
         _ => &[],
     };
     let spellings = aliases.iter().chain(extra);
@@ -224,6 +225,7 @@ value_enum_wrapper!(LanguageArg, Language, |value| match value {
     Language::Cue => "CUE configuration and constraints",
     Language::Bicep => "Bicep deployments and parameters",
     Language::Groovy => "Groovy scripts, Jenkins pipelines, and Gradle builds",
+    Language::Powershell => "PowerShell scripts, modules, and data files",
     Language::Unknown => "An undetected language",
 });
 
@@ -328,6 +330,7 @@ mod tests {
             "gnu-make",
             "open-tofu",
             "terraform-vars",
+            "power-shell",
             "liquid-haskell",
         ] {
             let expected = spelling.parse::<Language>().unwrap();

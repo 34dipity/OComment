@@ -31,6 +31,7 @@ protected = [
 ]
 
 load_bearing = [
+  "#Requires",
   "#restore-diagnostics",
   "#disable-diagnostics",
   "#disable-next-line",
@@ -96,6 +97,7 @@ zig = []
 php = []
 perl = []
 haskell = ["{-@", "{-#", "GHC line marker", "cabal:", "project:", "stack"]
+powershell = ["#Requires"]
 groovy = []
 bicep = ["#restore-diagnostics", "#disable-diagnostics", "#disable-next-line"]
 cue = []
@@ -183,6 +185,7 @@ java = ["$non-nls", "checkstyle:"]
 lua = ["---@diagnostic", "luacheck:", "selene:", "stylua:", "luacov:"]
 perl = ["no critic", "use critic"]
 haskell = []
+powershell = []
 groovy = ["groovylint"]
 bicep = []
 cue = []

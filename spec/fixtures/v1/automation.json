@@ -4071,6 +4071,191 @@
         ],
         "output_utf8": "def x = $/text\n// value\n"
       }
+    },
+    {
+      "id": "powershell-literal-and-comment",
+      "language": "powershell",
+      "operation": "transform",
+      "options": {
+        "layout": "lines",
+        "policy": "all"
+      },
+      "source_utf8": "#Requires -Version 7.0\n$x = @'\n# text\n'@\nWrite-Host \"# data\" # trim\n",
+      "note": "A here-string can contain comment lines and the runtime reads the version requirement.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 22,
+            "kind": "load-bearing",
+            "action": "keep"
+          },
+          {
+            "start": 61,
+            "end": 67,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "#Requires -Version 7.0\n$x = @'\n# text\n'@\nWrite-Host \"# data\" \n"
+      }
+    },
+    {
+      "id": "powershell-incomplete-body",
+      "language": "powershell",
+      "operation": "transform",
+      "options": {
+        "layout": "compact"
+      },
+      "source_utf8": "$s = @\"\n# text\n",
+      "note": "An unclosed region prevents speculative edits.",
+      "expect": {
+        "valid": false,
+        "comments": [],
+        "diagnostics": [
+          {
+            "code": "unterminated-heredoc",
+            "start": 5,
+            "end": 15
+          }
+        ],
+        "output_utf8": "$s = @\"\n# text\n"
+      }
+    },
+    {
+      "id": "powershell-argument",
+      "language": "powershell",
+      "operation": "scan",
+      "note": "A literal or argument may contain a hash.",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "Write-Output foo#bar # trim\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 21,
+            "end": 27,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "powershell-escaped",
+      "language": "powershell",
+      "operation": "scan",
+      "note": "A literal or argument may contain a hash.",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "Write-Output `#hash # trim\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 20,
+            "end": 26,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "powershell-doubled",
+      "language": "powershell",
+      "operation": "scan",
+      "note": "A literal or argument may contain a hash.",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "$x = 'a''# data' # trim\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 17,
+            "end": 23,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "powershell-here",
+      "language": "powershell",
+      "operation": "scan",
+      "note": "A literal or argument may contain a hash.",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "$s = @\"\r\n# text\r\n\"@ # trim\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 20,
+            "end": 26,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "powershell-requires-case",
+      "language": "powershell",
+      "operation": "scan",
+      "note": "The runtime reads a case-insensitive requirement.",
+      "options": {
+        "policy": "all",
+        "layout": "lines"
+      },
+      "source_utf8": "#requires -Version 7\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 20,
+            "kind": "load-bearing",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "powershell-prose",
+      "language": "powershell",
+      "operation": "scan",
+      "note": "A space after the hash makes this ordinary text.",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "# Requires -Version 7\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 21,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
     }
   ]
 }

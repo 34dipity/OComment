@@ -299,7 +299,8 @@
         "jsonnet",
         "cue",
         "bicep",
-        "groovy"
+        "groovy",
+        "powershell"
       ]
     },
     "kind": {
