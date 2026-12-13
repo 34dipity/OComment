@@ -689,10 +689,12 @@ fn proof_protection_names_the_reason_in_context() {
         (Language::Abella, "%:case-1: body", "Abella clause"),
         (Language::Bmethod, "/*@label x */", "ProB pragma"),
         (Language::Vhdl, "-- pragma translate on", "synthesis"),
+        (Language::Vhdl, "-- psl assert always\n--   ready;", "PSL"),
     ] {
         let input = source.as_bytes();
         let report = scan(input, lang, options.clone());
-        assert_eq!(report.comments.len(), 1, "{source}");
+        let count = if name == "PSL" { 2 } else { 1 };
+        assert_eq!(report.comments.len(), count, "{source}");
         for comment in &report.comments {
             let raw = &input[comment.span.start..comment.span.end];
             assert_eq!(

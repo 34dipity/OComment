@@ -987,6 +987,114 @@
         ],
         "diagnostics": []
       }
+    },
+    {
+      "id": "vhdl-assertion",
+      "language": "vhdl",
+      "operation": "transform",
+      "options": {
+        "policy": "all",
+        "layout": "lines"
+      },
+      "source_utf8": "-- psl assert always\n--   signal_ok;\n-- trim\n",
+      "note": "A property specification can span several comment lines.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 20,
+            "kind": "load-bearing",
+            "action": "keep"
+          },
+          {
+            "start": 21,
+            "end": 36,
+            "kind": "load-bearing",
+            "action": "keep"
+          },
+          {
+            "start": 37,
+            "end": 44,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "-- psl assert always\n--   signal_ok;\n\n"
+      }
+    },
+    {
+      "id": "vhdl-psl-braces",
+      "language": "vhdl",
+      "operation": "transform",
+      "note": "A semicolon inside a sequence does not end the property.",
+      "options": {
+        "layout": "lines",
+        "policy": "all"
+      },
+      "source_utf8": "-- PSL cover {send;\r\n\t-- receive};\r\n-- trim\r\n",
+      "expect": {
+        "comments": [
+          {
+            "start": 0,
+            "end": 19,
+            "kind": "load-bearing",
+            "action": "keep"
+          },
+          {
+            "start": 22,
+            "end": 34,
+            "kind": "load-bearing",
+            "action": "keep"
+          },
+          {
+            "start": 36,
+            "end": 43,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "valid": true,
+        "diagnostics": [],
+        "output_utf8": "-- PSL cover {send;\r\n\t-- receive};\r\n\r\n"
+      }
+    },
+    {
+      "id": "vhdl-psl-quoted",
+      "language": "vhdl",
+      "operation": "transform",
+      "note": "A semicolon inside a string cannot end a property.",
+      "options": {
+        "layout": "lines",
+        "policy": "all"
+      },
+      "source_utf8": "-- psl assert always ready report \"a;b\"\r\n  -- severity error;\r\n-- trim\r\n",
+      "expect": {
+        "comments": [
+          {
+            "start": 0,
+            "end": 39,
+            "kind": "load-bearing",
+            "action": "keep"
+          },
+          {
+            "start": 43,
+            "end": 61,
+            "kind": "load-bearing",
+            "action": "keep"
+          },
+          {
+            "start": 63,
+            "end": 70,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "valid": true,
+        "diagnostics": [],
+        "output_utf8": "-- psl assert always ready report \"a;b\"\r\n  -- severity error;\r\n\r\n"
+      }
     }
   ]
 }

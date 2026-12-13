@@ -21,6 +21,7 @@ protected = [
 ]
 
 load_bearing = [
+  "PSL",
   "ProB pragma",
   "Abella clause",
   "synthesis",
@@ -73,7 +74,7 @@ zig = []
 php = []
 perl = []
 haskell = ["{-@", "{-#", "GHC line marker", "cabal:", "project:", "stack"]
-vhdl = ["synthesis", "proof test"]
+vhdl = ["PSL", "synthesis", "proof test"]
 bmethod = ["ProB pragma", "proof test"]
 prism = ["proof test"]
 tamarin = ["proof test"]

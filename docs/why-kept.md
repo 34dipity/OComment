@@ -116,6 +116,7 @@ is the only way to give one up.
 
 | Marker | Language | Written as | Kind | Kept because |
 | --- | --- | --- | --- | --- |
+| `PSL` | `vhdl` | `-- psl assert always ready;` | `load-bearing` | required by the language or its build |
 | `ProB pragma` | `bmethod` | `/*@symbolic */` | `load-bearing` | required by the language or its build |
 | `Abella clause` | `abella` | `%:step:` | `load-bearing` | required by the language or its build |
 | `synthesis` | `systemverilog` | `// synthesis translate_off` | `load-bearing` | required by the language or its build |

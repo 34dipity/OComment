@@ -25,6 +25,7 @@ impl Scanner<'_> {
         let bytes = projection
             .as_ref()
             .map_or(self.source, |p| p.bytes.as_slice());
+        let mut psl = Psl::default();
         let mut i = byte_order_mark_width(bytes);
         if starts(bytes, i, b"#!") {
             let end = line_end(bytes, i);
@@ -58,7 +59,9 @@ impl Scanner<'_> {
                         && raw.starts_with(b"///"))
                 {
                     CommentKind::DocLine
-                } else if protected_name(lang, raw).is_some() {
+                } else if (lang == Language::Vhdl && psl.includes(bytes, start, i))
+                    || protected_name(lang, raw).is_some()
+                {
                     CommentKind::LoadBearing
                 } else {
                     CommentKind::Line
@@ -192,6 +195,49 @@ fn line_body(lang: Language, raw: &[u8]) -> Option<&[u8]> {
             b'/',
         ) => raw.strip_prefix(b"//"),
         _ => None,
+    }
+}
+
+#[derive(Default)]
+struct Psl {
+    continuation: Option<usize>,
+    braces: usize,
+}
+
+impl Psl {
+    fn includes(&mut self, bytes: &[u8], start: usize, end: usize) -> bool {
+        let body = &bytes[start + 2..end];
+        if self.continuation != Some(start) {
+            if !first_word(body).eq_ignore_ascii_case(b"psl") {
+                return false;
+            }
+            self.braces = 0;
+        }
+        let mut string = false;
+        let mut complete = false;
+        for &b in body {
+            match b {
+                b'"' => string = !string,
+                _ if string => {}
+                b'{' => self.braces += 1,
+                b'}' => self.braces = self.braces.saturating_sub(1),
+                b';' if self.braces == 0 => complete = true,
+                _ if !b.is_ascii_whitespace() => complete = false,
+                _ => {}
+            }
+        }
+        self.continuation = if complete || end == bytes.len() {
+            None
+        } else {
+            let pos = super::consume_newline(bytes, end);
+            Some(
+                pos + bytes[pos..]
+                    .iter()
+                    .take_while(|b| matches!(b, b' ' | b'\t'))
+                    .count(),
+            )
+        };
+        true
     }
 }
 

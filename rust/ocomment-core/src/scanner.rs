@@ -5948,7 +5948,9 @@ fn explain_kept_or_removed(
             | CommentKind::OptimizerHint
             | CommentKind::VersionComment
             | CommentKind::LoadBearing => DispositionExplanation::KeptLoadBearing {
-                name: directive_name_of(raw, language),
+                name: directive_name_of(raw, language).or_else(|| {
+                    (language == Language::Vhdl && raw.starts_with(b"--")).then_some("PSL")
+                }),
             },
         };
     }

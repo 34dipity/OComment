@@ -159,7 +159,30 @@ let dedukti_pragma source first =
     else finish (i + 1) in
   if builtin then first + 1 else finish (first + 1)
 
+let psl_scanner source =
+  let next = ref None and level = ref 0 in
+  fun first last ->
+    let resume = !next = Some first in
+    let body = slice source (first + 2) last in
+    if not resume && String.lowercase_ascii (first_word body) <> "psl" then false
+    else begin
+      if not resume then level := 0;
+      let quoted = ref false and ended = ref false in
+      String.iter (function
+        | '"' -> quoted := not !quoted
+        | _ when !quoted -> ()
+        | '{' -> incr level
+        | '}' -> level := max 0 (!level - 1)
+        | ';' when !level = 0 -> ended := true
+        | c -> if not (ascii_whitespace c) then ended := false) body;
+      next := (if !ended || last = Bytes.length source then None
+        else Some (advance source (function '\t' | ' ' -> true | _ -> false)
+          (consume_newline source last)));
+      true
+    end
+
 let scan source lang emit =
+  let psl = psl_scanner source in
   let size = Bytes.length source and at = Bytes.get source and has = starts source in
   let first = byte_order_mark_width source in
   let first = if has first "#!" then begin
@@ -237,7 +260,9 @@ let scan source lang emit =
       stop
     | _ when begins_line i ->
       let last = line_end source i in
-      emit (line_kind lang (slice source i last)) i last;
+      let kind = if lang = Vhdl && psl i last then LoadBearing
+        else line_kind lang (slice source i last) in
+      emit kind i last;
       last
     | _ ->
       match region with

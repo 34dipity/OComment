@@ -48,6 +48,14 @@ class Sample:
 
 
 SAMPLES: dict[str, Sample] = {
+    "PSL": Sample(
+        "vhdl",
+        None,
+        f"{SLOT}\n-- control\n",
+        "-- psl assert always ready;",
+        "-- note about psl",
+        KEPT_AS_LOAD_BEARING,
+    ),
     "ProB pragma": Sample(
         "bmethod",
         None,
