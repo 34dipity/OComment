@@ -322,7 +322,7 @@ Use `Language::dialects()` to list the dialects available for a single language.
 When serializing `ScanReport` directly with Serde, a fenced comment can carry an `embedded_layout` language name.
 The reader also accepts the previous `embedded_haskell` flag so that `plan_report` can preserve binding columns when loading a stored report.
 Use the same source bytes that produced the report.
-The CLI publishes its own [result schema](../spec/result.schema.json).
+The CLI publishes its own [result schema](https://github.com/P4suta/OComment/blob/main/spec/result.schema.json).
 
 The workspace follows semantic versioning, and every crate in it is released at the same version by the same tag.
 The minimum supported Rust version is 1.88, and a dedicated CI job builds the workspace against exactly that toolchain on every pull request, so a dependency that quietly raises it fails the build rather than a user's install.
