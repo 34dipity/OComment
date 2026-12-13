@@ -12,21 +12,26 @@ let bracket source at =
 let line_start source i =
   i = byte_order_mark_width source || (i > 0 && String.contains "\r\n" (Bytes.get source (i - 1)))
 
-let earth_doc_block source first last =
+let puppet_doc_tag line =
+  String.length line > 0 && String.get line 0 = '#' &&
+  List.mem (first_word (String.sub line 1 (String.length line -1))) ["@summary"; "@api"; "@author"; "@example"; "@param"; "@option"; "@raise"; "@return"; "@see"; "@since"; "@deprecated"; "@note"; "@private"; "@type"; "@yield"]
+
+let doc_block lang source first last =
   let rec line_only i =
     if line_start source i then true
     else i > 0 && String.contains " \t" (Bytes.get source (i - 1)) && line_only (i - 1) in
-  let rec group finish =
-    if finish >= Bytes.length source then finish, false else
+  let rec group tagged finish =
+    if finish >= Bytes.length source then finish, tagged else
     let start = consume_newline source finish in
     let stop = line_end source start in
     let text = String.trim (slice source start stop) in
-    if String.starts_with ~prefix:"#" text then group stop
+    if String.starts_with ~prefix:"#" text then group (tagged || lang = Puppet && puppet_doc_tag text) stop
+    else if lang = Puppet then finish, tagged
     else
       let word = first_word text in
       finish, (String.ends_with ~suffix:":" word ||
                (word <> "" && word <> "VERSION" && word.[0] >= 'A' && word.[0] <= 'Z')) in
-  if line_only first then group last else last, false
+  if line_only first then group (lang = Puppet && puppet_doc_tag (slice source first last)) last else last, false
 
 let argument_start ?escape source i separators =
   let rec escaped pos ch =
@@ -349,15 +354,15 @@ let rec recipe_after source last =
 let script source lang emit =
   let at = Bytes.get source and has = starts source in
   let annotation = ref None in
-  let earth_group = ref (0, false) in
+  let doc_group = ref (0, false) in
   let line i =
     let last = line_end source i in
-    if lang = Earthly && i >= fst !earth_group then earth_group := earth_doc_block source i last;
+    if (lang = Earthly || lang = Puppet) && i >= fst !doc_group then doc_group := doc_block lang source i last;
     let kind = if lang = Rego && line_start source i &&
          (!annotation = Some i || String.trim (slice source (i + 1) last) = "METADATA") then begin
         annotation := Some (consume_newline source last);
         LoadBearing
-      end else if snd !earth_group || (lang = Just && line_start source i && recipe_after source last)
+      end else if snd !doc_group || (lang = Just && line_start source i && recipe_after source last)
       then DocLine else Line in
     emit kind i last;
     last in

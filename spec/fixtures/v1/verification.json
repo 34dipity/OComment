@@ -1851,6 +1851,63 @@
         ],
         "output_utf8": "$x = @()\n# value\n"
       }
+    },
+    {
+      "id": "puppet-string-docs",
+      "language": "puppet",
+      "operation": "scan",
+      "note": "Puppet Strings reads contiguous tagged documentation.",
+      "options": {
+        "policy": "conservative",
+        "layout": "lines"
+      },
+      "source_utf8": "# Manage files.\n# @param path The file.\n#   More text.\nclass files(String $path) {}\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 15,
+            "kind": "doc-line",
+            "action": "keep"
+          },
+          {
+            "start": 16,
+            "end": 39,
+            "kind": "doc-line",
+            "action": "keep"
+          },
+          {
+            "start": 40,
+            "end": 54,
+            "kind": "doc-line",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "puppet-not-tag",
+      "language": "puppet",
+      "operation": "scan",
+      "note": "A trailing note is not attached to a declaration.",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "$x = 1 # @summary text\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 7,
+            "end": 22,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
     }
   ]
 }

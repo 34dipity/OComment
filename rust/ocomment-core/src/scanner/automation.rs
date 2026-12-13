@@ -41,7 +41,7 @@ impl Scanner<'_> {
             self.add_comment(i, end, CommentKind::Shebang);
             i = end;
         }
-        let mut earth_group = (0, false);
+        let mut doc_group = (0, false);
         let mut rego_annotation = None;
         let mut heredocs = Vec::new();
         while i < bytes.len() {
@@ -113,8 +113,8 @@ impl Scanner<'_> {
                 self.add_comment(start, i, CommentKind::Block);
             } else if starts_line(bytes, i, lang) {
                 i = line_end(bytes, i);
-                if lang == Language::Earthly && start >= earth_group.0 {
-                    earth_group = earth_doc_block(bytes, start, i);
+                if matches!(lang, Language::Earthly | Language::Puppet) && start >= doc_group.0 {
+                    doc_group = doc_block(lang, bytes, start, i);
                 }
                 let kind = if lang == Language::Rego
                     && line_start(bytes, start)
@@ -123,7 +123,7 @@ impl Scanner<'_> {
                 {
                     rego_annotation = Some(super::consume_newline(bytes, i));
                     CommentKind::LoadBearing
-                } else if earth_group.1
+                } else if doc_group.1
                     || (lang == Language::Just && line_start(bytes, start) && just_doc(bytes, i))
                 {
                     CommentKind::DocLine
@@ -346,7 +346,28 @@ fn just_doc(bytes: &[u8], end: usize) -> bool {
     false
 }
 
-fn earth_doc_block(bytes: &[u8], start: usize, mut end: usize) -> (usize, bool) {
+fn puppet_doc_tag(text: &[u8]) -> bool {
+    matches!(
+        first_word(text),
+        b"@summary"
+            | b"@api"
+            | b"@author"
+            | b"@example"
+            | b"@param"
+            | b"@option"
+            | b"@raise"
+            | b"@return"
+            | b"@see"
+            | b"@since"
+            | b"@deprecated"
+            | b"@note"
+            | b"@private"
+            | b"@type"
+            | b"@yield"
+    )
+}
+
+fn doc_block(lang: Language, bytes: &[u8], start: usize, mut end: usize) -> (usize, bool) {
     let mut before = start;
     while before > 0 && matches!(bytes[before - 1], b' ' | b'\t') {
         before -= 1;
@@ -354,11 +375,18 @@ fn earth_doc_block(bytes: &[u8], start: usize, mut end: usize) -> (usize, bool) 
     if !line_start(bytes, before) {
         return (end, false);
     }
+    let mut tagged = lang == Language::Puppet && puppet_doc_tag(&bytes[start + 1..end]);
     while end < bytes.len() {
         let next = super::consume_newline(bytes, end);
         let finish = line_end(bytes, next);
         let text = bytes[next..finish].trim_ascii_start();
-        if !text.starts_with(b"#") {
+        if lang == Language::Puppet {
+            if let Some(body) = text.strip_prefix(b"#") {
+                tagged |= puppet_doc_tag(body);
+            } else {
+                return (end, tagged);
+            }
+        } else if !text.starts_with(b"#") {
             let word = first_word(text);
             return (
                 end,
@@ -368,7 +396,7 @@ fn earth_doc_block(bytes: &[u8], start: usize, mut end: usize) -> (usize, bool) 
         }
         end = finish;
     }
-    (end, false)
+    (end, tagged)
 }
 
 fn argument_start(bytes: &[u8], i: usize, separators: &[u8], escape: Option<u8>) -> bool {
