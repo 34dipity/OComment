@@ -1,6 +1,7 @@
 use crate::{
     Action, ByteSpan, Comment, CommentKind, Edit, ExternalSpanError, Language, Layout,
     PreparedScanner, ScanReport, SourceMap, TransformOptions, TransformPlan, TransformResult,
+    apply_edits,
     scanner::{
         disposition, keep_yaml_structural_trails, lines_a_removal_must_swallow, scan,
         unicode_line_terminator_width,
@@ -349,54 +350,6 @@ fn rewrite_edit(comment: &Comment) -> Option<Edit> {
         span: comment.span,
         replacement: comment.disposition().replacement()?.to_vec(),
     })
-}
-
-/// Apply sorted, non-overlapping half-open edits.
-///
-/// The bytes outside the edited spans are copied through untouched, which is what makes a transformation byte-preserving: a BOM, CRLF line endings, a missing final newline, and bytes that are not UTF-8 at all all survive.
-///
-/// # Panics
-///
-/// Panics if an edit has `start > end`, starts before its predecessor ends, or reaches past the end of `source`.
-/// The edits of a [`TransformResult`] always satisfy that contract; edits assembled by hand have to be sorted first.
-///
-/// # Examples
-///
-/// ```
-/// use ocomment_core::{ByteSpan, Edit, Language, TransformOptions, apply_edits, transform};
-///
-/// let edits = [Edit {
-///     span: ByteSpan::new(3, 8),
-///     replacement: b"there".to_vec(),
-/// }];
-/// assert_eq!(apply_edits(b"hi world", &edits), b"hi there");
-///
-/// // Re-applying a transformation's own edits reproduces its output.
-/// let source = b"let x = 1; // note\n";
-/// let result = transform(source, Language::Rust, TransformOptions::default());
-/// assert_eq!(apply_edits(source, &result.edits), result.output);
-/// ```
-pub fn apply_edits(source: &[u8], edits: &[Edit]) -> Vec<u8> {
-    let mut cursor = 0;
-    let output_len = edits.iter().fold(source.len(), |length, edit| {
-        length
-            .saturating_sub(edit.span.len())
-            .saturating_add(edit.replacement.len())
-    });
-    let mut output = Vec::with_capacity(output_len);
-    for edit in edits {
-        assert!(
-            edit.span.start <= edit.span.end,
-            "edit has an inverted span"
-        );
-        assert!(edit.span.start >= cursor, "edits overlap or are not sorted");
-        assert!(edit.span.end <= source.len(), "edit is outside the source");
-        output.extend_from_slice(&source[cursor..edit.span.start]);
-        output.extend_from_slice(&edit.replacement);
-        cursor = edit.span.end;
-    }
-    output.extend_from_slice(&source[cursor..]);
-    output
 }
 
 fn haskell_edits(source: &[u8], comments: &[Comment], layout: Layout) -> Vec<Edit> {

@@ -235,39 +235,17 @@ impl IncrementalDocument {
                 current: self.version,
             });
         }
-        let earliest = changes
-            .first()
-            .map_or(self.source.len(), |change| change.span.start);
-        let mut cursor = 0usize;
-        for change in changes {
-            if change.span.start > change.span.end
-                || change.span.start < cursor
-                || change.span.end > self.source.len()
-            {
-                return Err(IncrementalError::InvalidSpan);
-            }
-            cursor = change.span.end;
-        }
-        if changes.is_empty() {
+        let Some(first) = changes.first() else {
             self.version = version;
             self.last_rescan = ByteSpan::new(self.source.len(), self.source.len());
             return Ok(&self.report);
-        }
-        let output_len = changes.iter().fold(self.source.len(), |length, change| {
-            length
-                .saturating_sub(change.span.len())
-                .saturating_add(change.replacement.len())
-        });
-        let mut next = Vec::with_capacity(output_len);
-        cursor = 0;
-        for change in changes {
-            next.extend_from_slice(&self.source[cursor..change.span.start]);
-            next.extend_from_slice(&change.replacement);
-            cursor = change.span.end;
-        }
-        let old_tail_start = cursor;
-        let new_tail_start = next.len();
-        next.extend_from_slice(&self.source[cursor..]);
+        };
+        let earliest = first.span.start;
+        let (next, old_tail_start, new_tail_start) =
+            crate::edits::apply_batch(&self.source, changes, |change| {
+                (change.span, &change.replacement)
+            })
+            .map_err(|_| IncrementalError::InvalidSpan)?;
         let can_reuse = self.report.valid;
         let safe_start = if !can_reuse {
             0

@@ -133,6 +133,7 @@
 mod action_pins;
 mod biome_rules;
 mod detect;
+mod edits;
 mod haskell_rules;
 mod incremental;
 mod keep_blocks;
@@ -148,6 +149,7 @@ mod types;
 pub mod lexical_pool;
 
 pub use detect::{Detection, detect_language, shebang_interpreters};
+pub use edits::{ByteSpan, Edit, SourceMap, SourceMapSegment, apply_edits};
 pub use incremental::{DocumentChange, IncrementalDocument, IncrementalError, PositionEncoding};
 pub use profile::{
     BlockDelimiter, DeclarativeProfile, LineDelimiter, ProfileError, ProtectedPattern,
@@ -158,7 +160,5 @@ pub use scanner::{
     explain_disposition, explain_disposition_with, scan,
 };
 pub use style::{Markers, restyle};
-pub use transform::{
-    apply_edits, plan_report, plan_rewrites, transform, transform_plan, transform_spans,
-};
+pub use transform::{plan_report, plan_rewrites, transform, transform_plan, transform_spans};
 pub use types::*;
