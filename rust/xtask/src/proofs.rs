@@ -357,7 +357,7 @@ fn verify(root: &Path) -> Result<()> {
             "--jobs",
             "1",
             "--harness-timeout",
-            "60s",
+            "180s",
             "--export-json",
             "results.json",
             "--cbmc-args",

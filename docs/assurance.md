@@ -10,22 +10,22 @@ Style rules still apply to kept comments.
 The [proof inventory](https://github.com/P4suta/OComment/blob/main/proofs/inventory.toml) imports byte-for-byte snapshots of the actual Rust decision modules and proof admission function.
 It checks these bounded properties with Kani 0.68.0, pinned in [the proof tool configuration](https://github.com/P4suta/OComment/blob/main/proofs/mise.toml).
 
-| Property | Input domain |
-| --- | --- |
-| Adjacency means whitespace containing exactly one logical line ending | Every byte sequence of length 0 through 16, including LF, CRLF, and CR |
-| A member inherits the earliest configured match from exactly its connected run | Every sequence of 0 through 8 members, arbitrary join flags, and optional machine-sized pattern indices |
-| Proof admission requires all six evidence facts | Every combination of the six Boolean facts |
+Kani checks adjacency for gaps of 0 to 16 bytes.
+A gap must contain only whitespace and exactly one logical line ending.
+The scanner counts `LF`, `CRLF`, and `CR` as one ending each.
+For blocks of 0 to 8 members, each member inherits the earliest configured match from its connected run.
+The checks vary every join flag and optional machine-sized pattern index.
+The admission harness checks all combinations of the six conditions for accepting proof results.
 
 Each nonempty block harness requires reachable kept and removed outcomes for its selected member.
 The empty block has one possible outcome and requires its own reachable empty witness.
 The adjacency and admission harnesses each require reachable acceptance and refusal witnesses.
-Every declared contract assertion must report success even when compiler-generated library assertions are proven unreachable.
+Kani must confirm every contract assertion even if the compiler introduces unreachable library assertions.
 Separate block harnesses cover each length from 0 through 8 while keeping member data and the selected index arbitrary.
 Each nonempty case checks an arbitrary member, so it covers every index without repeating the specification for each index in one execution.
 Unwind bounds are 17 for at most 16 gap bytes and the member count plus one for each block case, with unwinding assertions enabled.
 Six separate rejecting probes assert specific false claims about boundaries, propagation, and admission.
 The gate requires their named assertion failures rather than accepting an arbitrary panic, solver error, or unwinding failure.
-These probes test the proof boundary; they are separate from the positive proofs.
 
 ## Haskell operators and edits
 
@@ -50,26 +50,24 @@ Four probes reject operator removal, overlapping edits, a byte kept inside a del
 The classifier recognizes the four headers in [Biome's suppression syntax](https://biomejs.dev/analyzer/suppressions/).
 Each header must begin a comment-content line and end at whitespace or the end of that line.
 A block comment can put decorative stars before the header.
-A line comment cannot use those stars to hide a prose prefix.
+In a line comment, a prose prefix still disqualifies the header.
 The existing comment normalization folds case before this decision.
 Biome validates suppression categories, arguments, and range placement.
 OComment classifies the header without duplicating those validations.
 The common classifier also handles comments from a declared GraphQL profile.
 This change adds no built-in GraphQL scanner.
 
-| Property | Input domain |
-| --- | --- |
-| Exactly four keywords have the specified suppression identity and name | Every byte sequence of length 0 through 24, including invalid UTF-8 and longer words sharing a marker prefix |
+The keyword check covers every byte sequence up to 24 bytes, including invalid UTF-8 and longer words that share a marker prefix.
 
 The keyword harness uses an unwind bound of 25 with unwinding assertions enabled.
 It requires a reachable witness for each of the four identities and for rejection.
-Two additional rejecting probes assert false claims about a longer word and an unknown keyword.
+Two probes check rejection of a longer word and an unknown keyword.
 The proof imports the production keyword decision after token extraction.
 Comment-line splitting, Unicode whitespace, and decorative-star handling use the standard library in the scanner adapter.
 Native tests and the independent reference check those adapter semantics, language entry points, policies, and incremental edits.
 The keyword proof supplies no formal verification of that adapter.
 
-## TSX generic-arrow lookahead
+## Generic arrow functions in TypeScript
 
 The scanner uses the [TypeScript 5.9.3 lookahead rule](https://github.com/microsoft/TypeScript/blob/v5.9.3/src/compiler/parser.ts#L5341) to distinguish a generic arrow head from JSX.
 After an optional leading `const` and a parameter name, a comma or equals token selects type parameters.
@@ -79,13 +77,13 @@ Those three tokens can belong to JSX attributes.
 The source-bound goal proof covers all seven states of the production `AfterName` type.
 It requires both lexical goals to be reachable and checks two separate false-claim probes.
 The goal proof covers the decision after token extraction.
-An additional source-bound proof checks the Unicode escape decoder against an independent hexadecimal scalar specification for every byte prefix of length 0 through 12.
+A second proof compares the Unicode escape decoder with an independent hexadecimal scalar specification for every byte prefix up to 12 bytes.
 It checks fixed-width and braced escapes, leading zeros, consumed width, malformed input, surrogate rejection, and the Unicode scalar limit.
 Its unwind bound is 13, and separate false-claim probes require rejection of a surrogate and an out-of-range value.
 The scalar syntax follows the [ECMAScript lexical grammar](https://tc39.es/ecma262/multipage/ecmascript-language-lexical-grammar.html#prod-UnicodeEscapeSequence).
 This bounded decoder proof supplies no proof of Unicode identifier membership or of arbitrarily long escapes.
 Tokenization, Unicode trivia, identifier classification, and full syntax validity remain separate integration checks.
-The Rust and OCaml scanners implement token extraction independently.
+The Rust and OCaml scanners identify tokens independently.
 An editor unit test also passes the shared regression sources to the locked TypeScript compiler with diagnostic reporting enabled.
 It checks both accepted sources and rejected syntax through that independent parser.
 
@@ -98,20 +96,23 @@ Version-like metadata also supports `pin`, `tag=`, and a following explanation.
 The classification recognizes syntax without resolving the reference or checking that it names the pinned commit.
 It uses YAML token context rather than filenames, so an identical annotated `uses:` line in another YAML file has the same classification.
 
-| Property | Input domain |
-| --- | --- |
-| Full pin identity requires exactly 40 or 64 hexadecimal bytes | Every byte sequence of length 0 through 65 |
-| Bare annotations satisfy the declared Git reference grammar | Every byte sequence of length 0 through 24 |
-| Metadata contains a bare reference or a version-like annotation | Every byte sequence of length 0 through 24 |
-| Annotation admission requires its own uses context, digest, and metadata | Eight line forms with arbitrary whitespace-free 40- or 64-byte digest tokens and annotation bodies of length 0 through 24 |
+Kani checks every byte sequence up to 65 bytes for a 40-byte or 64-byte hexadecimal digest.
+It checks the Git reference grammar and the numeric part of version tokens for inputs up to 24 bytes.
+The metadata check uses every trimmed payload up to 24 bytes.
+It checks the spans passed to the reference and version predicates and tries every combination of their results.
 
-The context forms include plain and sequence entries, quoted values and keys, a subpath, another key, and a missing YAML separator.
-The digest token excludes the bytes named by Rust's `u8::is_ascii_whitespace` and still admits non-hexadecimal bytes.
-The pin proof independently covers whitespace and every other byte at its stated bound.
-The context proof requires reachable kept outcomes at both digest widths, an invalid metadata witness in a valid context, and valid metadata in a rejected context.
-Four rejecting probes check a short pin, a non-hexadecimal pin, a different key, and missing context.
-Unwind bounds are 66 for pins, 25 for annotation payloads, and 129 for constructed context forms.
-The adapter's general YAML tokenization and unbounded line forms remain outside these finite claims.
+Eight line forms cover plain and sequence entries, quoted values and keys, a subpath, another key, and a missing separator.
+The prefix proof checks the key, path, and closing quote required by each form.
+The context proof checks where the action name, digest, and annotation begin and end.
+It covers up to 26 bytes before the first `@`, either digest width, and up to 24 bytes after `# `.
+The last digest byte must fall outside `u8::is_ascii_whitespace` so trimming preserves the token boundary.
+The separate digest check covers all byte values.
+
+The context proof uses both results of each predicate.
+It requires a kept outcome at each width and rejection for an invalid pin, annotation, or context.
+Four probes call the full decision with a short pin, a nonhexadecimal pin, a different key, and missing context.
+The unwind bounds are 66 for pins, 25 for metadata, 28 for context, and 129 for the probes.
+General YAML tokenization and unbounded line forms lie outside the proof.
 Native tests compare bare reference decisions with the real Git checker and compare incremental edits with fresh scans.
 The independent OCaml reader and shared transformation fixtures check quoted and block scalars, ordinary controls, BOM, line endings, policies, and metadata explanations.
 
@@ -120,7 +121,7 @@ The independent OCaml reader and shared transformation fixtures check quoted and
 The normal `cargo xtask preflight` and pull-request Rust job run `cargo xtask proofs --check`.
 This validates the inventory, input paths, pinned verifier, and harness syntax and formatting without running Kani.
 
-On the documented Linux verification runner:
+Run the proof suite on the Linux verification runner with the pinned toolchain.
 
 ```sh
 mise trust --quiet proofs/mise.toml
@@ -128,22 +129,24 @@ mise -C proofs x rust cargo:kani-verifier -- cargo kani setup
 mise -C proofs x rust cargo:kani-verifier -- cargo run --locked --manifest-path ../rust/Cargo.toml -p xtask -- proofs
 ```
 
-Owner machines use their bounded container runner for Kani.
+Run Kani inside a bounded Linux container for local verification.
 The release metadata job runs the same project command before packaging can begin.
 `cargo xtask release-check` also runs it after preflight.
-The gate requires every declared harness, completed structured results, Kani 0.68.0 with CBMC 6.11.0, the x86_64 GNU Linux verification target, successful contract assertions and covers, and unchanged inputs.
-It prints input SHA-256 digests and retains source snapshots and structured results under `rust/target/assurance/`.
-It never reuses an earlier success receipt.
-The per-harness 60-second stop is a resource safeguard and leaves unfinished work inconclusive.
+The gate requires Kani 0.68.0 with `CBMC 6.11.0` on `x86_64-unknown-linux-gnu`.
+Every declared harness must finish with the expected assertions and coverage witnesses.
+The gate checks input hashes and writes source snapshots and results under `rust/target/assurance/`.
+A timeout after 180 seconds per harness fails the run.
+Each invocation starts from fresh results.
 
 ## Limits and complementary checks
 
-These are finite proofs of the imported Rust functions, not an unbounded proof of the scanner or a proof of OCaml.
+The proofs cover the imported Rust functions within the stated bounds.
 They trust Kani, its compiler and solver, the lexical token boundaries, comment normalization, and the regular expression adapter.
-They assume the local toolchain and filesystem are trusted during the check.
+They also assume a trusted local toolchain and filesystem.
 The receipt parser and filesystem adapter have ordinary success and refusal tests.
 The independent OCaml implementation, recorded differential fixtures, explanation tests, and full-versus-incremental comparisons check observable integration behavior.
 The block fixtures cover matching at the first, middle, and last member, separation by blank lines, code and comment kind, line ending variants, style precedence, and declared language profiles.
-No passing test or differential comparison is counted as a formal proof.
-Changing these pure decisions requires updating the inventory and affected harnesses; expanding the promised domain requires expanding the bounds or adding an unbounded argument.
+The gate counts only completed proofs.
+When a pure decision changes, update its inventory entry and harnesses.
+Expand the bounds or supply an unbounded argument before extending a claim.
 The [decision record](adr/verify-comment-block-decisions.md) explains the verification boundary.

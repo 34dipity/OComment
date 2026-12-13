@@ -215,16 +215,37 @@ covers = 2
 assertions = ["action references follow the bounded Git name specification"]
 
 [[harnesses]]
-name = "action_annotations_up_to_24_bytes_require_metadata"
+name = "action_versions_up_to_24_bytes_require_a_numeric_prefix"
 kind = "proof"
 covers = 2
-assertions = ["action annotations require a ref or version metadata"]
+assertions = ["version tokens have numeric metadata"]
+
+[[harnesses]]
+name = "action_annotations_up_to_24_bytes_require_metadata"
+kind = "proof"
+covers = 3
+assertions = [
+  "reference spans the trimmed input",
+  "version spans the first metadata word",
+  "action annotations require a ref or version metadata",
+]
+
+[[harnesses]]
+name = "action_prefixes_require_valid_keys_paths_and_quotes"
+kind = "proof"
+covers = 4
+assertions = ["uses identifies the reference quote"]
 
 [[harnesses]]
 name = "action_context_forms_require_their_pin_and_annotation"
 kind = "proof"
-covers = 4
-assertions = ["action context keeps exactly its pin metadata"]
+covers = 5
+assertions = [
+  "target starts at the key and ends before the digest",
+  "pin covers the digest",
+  "metadata begins after the hash",
+  "action context keeps exactly its pin metadata",
+]
 
 [[harnesses]]
 name = "reject_action_metadata_without_uses"

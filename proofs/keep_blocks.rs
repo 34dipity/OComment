@@ -415,85 +415,66 @@ fn specified_pin(bytes: &[u8]) -> bool {
 }
 
 fn specified_action_ref(bytes: &[u8]) -> bool {
-    if bytes.is_empty()
-        || bytes == b"@"
-        || matches!(bytes.first(), Some(b'.' | b'/'))
-        || matches!(bytes.last(), Some(b'.' | b'/'))
-        || bytes.ends_with(b".lock")
-    {
-        return false;
+    let mut valid = !bytes.is_empty() && bytes != b"@";
+    for i in 0..bytes.len() {
+        let here = bytes[i];
+        valid &=
+            here > b' ' && !matches!(here, 127 | b'~' | b'^' | b':' | b'?' | b'*' | b'[' | b'\\');
+        if here == b'.' || here == b'/' {
+            valid &= i != 0 && i + 1 != bytes.len();
+        }
+        if i + 1 < bytes.len() {
+            valid &= !matches!(
+                (here, bytes[i + 1]),
+                (b'.', b'.') | (b'@', b'{') | (b'/', b'/') | (b'/', b'.')
+            );
+        }
+        if i + 5 <= bytes.len() && (i + 5 == bytes.len() || bytes[i + 5] == b'/') {
+            valid &= !(here == b'.'
+                && bytes[i + 1] == b'l'
+                && bytes[i + 2] == b'o'
+                && bytes[i + 3] == b'c'
+                && bytes[i + 4] == b'k');
+        }
     }
-    let forbidden_byte = bytes.iter().any(|byte| {
-        *byte <= b' '
-            || matches!(
-                byte,
-                b'\x7f' | b'~' | b'^' | b':' | b'?' | b'*' | b'[' | b'\\'
-            )
-    });
-    let forbidden_pair = bytes
-        .windows(2)
-        .any(|pair| matches!(pair, b".." | b"@{" | b"//" | b"/."));
-    let bad_component_end = bytes.windows(b".lock/".len()).any(|part| part == b".lock/");
-    !forbidden_byte && !forbidden_pair && !bad_component_end
+    valid
 }
 
 fn specified_version(bytes: &[u8]) -> bool {
-    if !specified_action_ref(bytes) {
-        return false;
+    let mut allowed = true;
+    let mut after_separator = true;
+    let mut after_v = false;
+    let mut numeric = false;
+    for &ch in bytes {
+        numeric |= (after_separator || after_v) && ch.is_ascii_digit();
+        after_v = after_separator && ch == b'v';
+        after_separator = allowed && matches!(ch, b'-' | b'/');
+        allowed &= ch.is_ascii_alphanumeric() || matches!(ch, b'_' | b'-');
     }
-    let first_nonword = bytes
-        .iter()
-        .position(|byte| !matches!(byte, b'a'..=b'z' | b'A'..=b'Z' | b'0'..=b'9' | b'_' | b'-'))
-        .unwrap_or(bytes.len());
-    for start in 0..bytes.len() {
-        if start > 0 {
-            if !matches!(bytes[start - 1], b'-' | b'/') || start - 1 > first_nonword {
-                continue;
-            }
-        }
-        let first = if bytes.get(start) == Some(&b'v') {
-            start + 1
-        } else {
-            start
-        };
-        if bytes
-            .get(first)
-            .is_some_and(|byte| matches!(byte, b'0'..=b'9'))
-        {
-            return true;
-        }
-    }
-    false
+    numeric && specified_action_ref(bytes)
 }
 
-fn specified_annotation(bytes: &[u8]) -> bool {
-    let body = bytes.trim_ascii();
-    if specified_action_ref(body) {
-        return true;
+fn specified_parts(text: &[u8]) -> (&[u8], &[u8]) {
+    let mut position = 0;
+    if text.starts_with(b"pin") && text.get(3).is_some_and(u8::is_ascii_whitespace) {
+        position = 3;
+    } else if text.starts_with(b"tag") {
+        let mut i = 3;
+        while i < text.len() && text[i].is_ascii_whitespace() {
+            i += 1;
+        }
+        if text.get(i) == Some(&b'=') {
+            position = i + 1;
+        }
     }
-    let mut words = body
-        .split(u8::is_ascii_whitespace)
-        .filter(|word| !word.is_empty());
-    let first = words.next().unwrap_or_default();
-    let version = if first == b"pin" {
-        words.next().unwrap_or_default()
-    } else if first == b"tag" {
-        let next = words.next().unwrap_or_default();
-        if next == b"=" {
-            words.next().unwrap_or_default()
-        } else {
-            next.strip_prefix(b"=").unwrap_or_default()
-        }
-    } else if let Some(value) = first.strip_prefix(b"tag=") {
-        if value.is_empty() {
-            words.next().unwrap_or_default()
-        } else {
-            value
-        }
-    } else {
-        first
-    };
-    specified_version(version)
+    while position < text.len() && text[position].is_ascii_whitespace() {
+        position += 1;
+    }
+    let mut end = position;
+    while end < text.len() && !text[end].is_ascii_whitespace() {
+        end += 1;
+    }
+    (text, &text[position..end])
 }
 
 #[kani::proof]
@@ -533,24 +514,63 @@ fn action_refs_up_to_24_bytes_follow_git_ref_rules() {
 
 #[kani::proof]
 #[kani::unwind(25)]
-fn action_annotations_up_to_24_bytes_require_metadata() {
+fn action_versions_up_to_24_bytes_require_a_numeric_prefix() {
     let bytes: [u8; MODEL_REF_BOUND] = kani::any();
     let length: usize = kani::any();
     kani::assume(length <= bytes.len());
     let input = &bytes[..length];
-    let actual = pins::is_annotation(input);
+    let actual = pins::is_version_token(input);
     assert_eq!(
         actual,
-        specified_annotation(input),
-        "action annotations require a ref or version metadata"
+        specified_version(input),
+        "version tokens have numeric metadata"
     );
     kani::cover!(actual);
     kani::cover!(!actual);
 }
 
 #[kani::proof]
-#[kani::unwind(129)]
-fn action_context_forms_require_their_pin_and_annotation() {
+#[kani::unwind(25)]
+fn action_annotations_up_to_24_bytes_require_metadata() {
+    let bytes: [u8; MODEL_REF_BOUND] = kani::any();
+    let length: usize = kani::any();
+    kani::assume(length <= bytes.len());
+    let input = &bytes[..length];
+    kani::assume(!input.first().is_some_and(u8::is_ascii_whitespace));
+    kani::assume(!input.last().is_some_and(u8::is_ascii_whitespace));
+    let (body, version) = specified_parts(input);
+    let valid_reference: bool = kani::any();
+    let valid_version: bool = kani::any();
+    let actual = pins::accepts_metadata(
+        input,
+        |candidate| {
+            assert!(
+                candidate.as_ptr() == body.as_ptr() && candidate.len() == body.len(),
+                "reference spans the trimmed input"
+            );
+            valid_reference
+        },
+        |candidate| {
+            assert!(
+                candidate.as_ptr() == version.as_ptr() && candidate.len() == version.len(),
+                "version spans the first metadata word"
+            );
+            valid_version
+        },
+    );
+    assert_eq!(
+        actual,
+        valid_reference || valid_version,
+        "action annotations require a ref or version metadata"
+    );
+    kani::cover!(actual && valid_reference);
+    kani::cover!(actual && !valid_reference);
+    kani::cover!(!actual);
+}
+
+#[kani::proof]
+#[kani::unwind(28)]
+fn action_prefixes_require_valid_keys_paths_and_quotes() {
     let forms: [(&[u8], &[u8], bool); 8] = [
         (b"uses: owner/repo@", b" ", true),
         (b"  - uses: owner/repo@", b" ", true),
@@ -564,28 +584,79 @@ fn action_context_forms_require_their_pin_and_annotation() {
     let form: usize = kani::any();
     kani::assume(form < forms.len());
     let (before, after, context) = forms[form];
-    let digest: [u8; MODEL_SHA256_WIDTH] = kani::any();
+    let actual = pins::action_quote(&before[..before.len() - 1]);
+    let expected = context.then_some(&after[..after.len() - 1]);
+    assert_eq!(actual, expected, "uses identifies the reference quote");
+    kani::cover!(actual.is_none());
+    kani::cover!(actual == Some(&b""[..]));
+    kani::cover!(actual == Some(&b"\""[..]));
+    kani::cover!(actual == Some(&b"'"[..]));
+}
+
+#[kani::proof]
+#[kani::unwind(28)]
+fn action_context_forms_require_their_pin_and_annotation() {
+    let mut prefix: [u8; 96] = kani::any();
+    let at = usize::from(kani::any::<u8>());
+    kani::assume(at <= 26);
+    for index in 0..at {
+        kani::assume(prefix[index] != b'@');
+    }
+    prefix[at] = b'@';
     let long: bool = kani::any();
-    let digest = &digest[..if long {
+    let width = if long {
         MODEL_SHA256_WIDTH
     } else {
         MODEL_SHA1_WIDTH
-    }];
-    kani::assume(digest.iter().all(|byte| !byte.is_ascii_whitespace()));
-    let mut prefix = [b' '; 128];
-    let pin_end = before.len() + digest.len();
-    let end = pin_end + after.len();
-    prefix[..before.len()].copy_from_slice(before);
-    prefix[before.len()..pin_end].copy_from_slice(digest);
-    prefix[pin_end..end].copy_from_slice(after);
-    let body: [u8; MODEL_REF_BOUND] = kani::any();
+    };
+    let pin_end = at + 1 + width;
+    kani::assume(!prefix[pin_end - 1].is_ascii_whitespace());
+    let quote: &[u8] = if kani::any() {
+        b""
+    } else if kani::any() {
+        b"'"
+    } else {
+        b"\""
+    };
+    if !quote.is_empty() {
+        prefix[pin_end] = quote[0];
+    }
+    let end = pin_end + quote.len() + 1;
+    prefix[end - 1] = b' ';
+    let context: bool = kani::any();
     let length: usize = kani::any();
-    kani::assume(length <= body.len());
-    let mut raw = [b' '; MODEL_REF_BOUND + 2];
+    kani::assume(length <= MODEL_REF_BOUND);
+    let mut raw: [u8; MODEL_REF_BOUND + 2] = kani::any();
     raw[0] = b'#';
-    raw[2..length + 2].copy_from_slice(&body[..length]);
-    let actual = pins::annotation(&prefix[..end], &raw[..length + 2]);
-    let metadata = specified_pin(digest) && specified_annotation(&body[..length]);
+    raw[1] = b' ';
+    let valid_body: bool = kani::any();
+    let valid_pin: bool = kani::any();
+    let (action, tail) = pins::split_target(&prefix[..end]).unwrap();
+    assert!(
+        action.as_ptr() == prefix.as_ptr() && action.len() == at,
+        "target starts at the key and ends before the digest"
+    );
+    let quote = context.then_some(quote);
+    let actual = pins::accepts_context(
+        quote,
+        tail,
+        &raw[..length + 2],
+        |candidate| {
+            assert!(
+                candidate.as_ptr() == prefix[at + 1..].as_ptr() && candidate.len() == width,
+                "pin covers the digest"
+            );
+            valid_pin
+        },
+        |candidate| {
+            assert!(
+                candidate.as_ptr() == raw[1..].as_ptr() && candidate.len() == length + 1,
+                "metadata begins after the hash"
+            );
+            valid_body
+        },
+    );
+    let metadata = valid_pin && valid_body;
     let expected = context && metadata;
     assert_eq!(
         actual, expected,
@@ -593,7 +664,8 @@ fn action_context_forms_require_their_pin_and_annotation() {
     );
     kani::cover!(actual && !long);
     kani::cover!(actual && long);
-    kani::cover!(!actual && context && !metadata);
+    kani::cover!(!actual && context && valid_pin && !valid_body);
+    kani::cover!(!actual && context && !valid_pin && valid_body);
     kani::cover!(!actual && !context && metadata);
 }
 

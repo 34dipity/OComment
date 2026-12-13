@@ -32,21 +32,26 @@ pub(crate) fn is_reference(bytes: &[u8]) -> bool {
     true
 }
 
-fn numeric_start(bytes: &[u8]) -> bool {
-    let value = bytes.strip_prefix(b"v").unwrap_or(bytes);
-    value.first().is_some_and(u8::is_ascii_digit)
+fn numeric_start(bytes: &[u8], index: usize) -> bool {
+    let start = if bytes.get(index) == Some(&b'v') {
+        index + 1
+    } else {
+        index
+    };
+    bytes.get(start).is_some_and(u8::is_ascii_digit)
 }
 
-fn is_version_token(bytes: &[u8]) -> bool {
+pub(crate) fn is_version_token(bytes: &[u8]) -> bool {
     if !is_reference(bytes) {
         return false;
     }
-    if numeric_start(bytes) {
+    if numeric_start(bytes, 0) {
         return true;
     }
     let mut prefix = true;
-    for (index, &byte) in bytes.iter().enumerate() {
-        if prefix && matches!(byte, b'-' | b'/') && numeric_start(&bytes[index + 1..]) {
+    for index in 0..bytes.len() {
+        let byte = bytes[index];
+        if prefix && matches!(byte, b'-' | b'/') && numeric_start(bytes, index + 1) {
             return true;
         }
         prefix &= byte.is_ascii_alphanumeric() || matches!(byte, b'_' | b'-');
@@ -55,8 +60,15 @@ fn is_version_token(bytes: &[u8]) -> bool {
 }
 
 pub(crate) fn is_annotation(bytes: &[u8]) -> bool {
-    let body = bytes.trim_ascii();
-    if is_reference(body) {
+    accepts_metadata(bytes.trim_ascii(), is_reference, is_version_token)
+}
+
+pub(crate) fn accepts_metadata(
+    body: &[u8],
+    reference: impl FnOnce(&[u8]) -> bool,
+    version_token: impl FnOnce(&[u8]) -> bool,
+) -> bool {
+    if reference(body) {
         return true;
     }
     let version = if let Some(rest) = body.strip_prefix(b"pin")
@@ -74,13 +86,11 @@ pub(crate) fn is_annotation(bytes: &[u8]) -> bool {
         .iter()
         .position(u8::is_ascii_whitespace)
         .unwrap_or(version.len());
-    is_version_token(&version[..end])
+    version_token(&version[..end])
 }
 
-struct PinnedAction;
-
-fn uses_pin(bytes: &[u8]) -> Option<PinnedAction> {
-    let bytes = bytes.trim_ascii();
+pub(crate) fn action_quote(bytes: &[u8]) -> Option<&[u8]> {
+    let bytes = bytes.trim_ascii_start();
     let bytes = if let Some(rest) = bytes.strip_prefix(b"-") {
         if !rest.first().is_some_and(u8::is_ascii_whitespace) {
             return None;
@@ -103,47 +113,52 @@ fn uses_pin(bytes: &[u8]) -> Option<PinnedAction> {
     {
         return None;
     }
-    let value = value.trim_ascii();
-    let value = match value.first()? {
-        quote @ (b'\'' | b'"') => {
-            if value.len() < 2 || value.last() != Some(quote) {
+    let value = value.trim_ascii_start();
+    let (action, quote) = match value.first()? {
+        b'\'' | b'"' => (&value[1..], &value[..1]),
+        _ => (value, &value[..0]),
+    };
+    let mut slash = false;
+    let mut start = 0;
+    for index in 0..=action.len() {
+        if index == action.len() || action[index] == b'/' {
+            if matches!(&action[start..index], b"" | b"." | b"..") {
                 return None;
             }
-            &value[1..value.len() - 1]
+            if index < action.len() {
+                slash = true;
+                start = index + 1;
+            }
+        } else if !(action[index].is_ascii_alphanumeric()
+            || matches!(action[index], b'_' | b'-' | b'.'))
+        {
+            return None;
         }
-        _ => value,
-    };
-    let at = value.iter().rposition(|byte| *byte == b'@')?;
-    if !is_pin(&value[at + 1..]) {
-        return None;
     }
-    let action = &value[..at];
-    if !action
-        .iter()
-        .all(|byte| byte.is_ascii_alphanumeric() || matches!(byte, b'_' | b'-' | b'.' | b'/'))
-    {
-        return None;
-    }
-    let mut parts = action.split(|byte| *byte == b'/');
-    let owner = parts.next()?;
-    let repository = parts.next()?;
-    if owner.is_empty()
-        || repository.is_empty()
-        || matches!(owner, b"." | b"..")
-        || matches!(repository, b"." | b"..")
-        || parts.any(|part| part.is_empty() || matches!(part, b"." | b".."))
-    {
-        return None;
-    }
-    Some(PinnedAction)
+    slash.then_some(quote)
+}
+
+pub(crate) fn split_target(bytes: &[u8]) -> Option<(&[u8], &[u8])> {
+    let at = bytes.iter().position(|byte| *byte == b'@')?;
+    Some((&bytes[..at], bytes[at + 1..].trim_ascii_end()))
 }
 
 pub(crate) fn annotation(prefix: &[u8], raw: &[u8]) -> bool {
-    let Some(PinnedAction) = uses_pin(prefix) else {
+    let Some((action, tail)) = split_target(prefix) else {
         return false;
     };
-    let Some(body) = raw.strip_prefix(b"#") else {
+    accepts_context(action_quote(action), tail, raw, is_pin, is_annotation)
+}
+
+pub(crate) fn accepts_context(
+    quote: Option<&[u8]>,
+    tail: &[u8],
+    raw: &[u8],
+    pin: impl FnOnce(&[u8]) -> bool,
+    metadata: impl FnOnce(&[u8]) -> bool,
+) -> bool {
+    let Some(digest) = quote.and_then(|suffix| tail.strip_suffix(suffix)) else {
         return false;
     };
-    is_annotation(body)
+    pin(digest) && raw.strip_prefix(b"#").is_some_and(metadata)
 }
