@@ -618,3 +618,11 @@ editor_ids = ["starlark", "bazel"]
 extensions = ["bzl", "star", "bazel", "buck"]
 dialects = ["standard"]
 reserved_names = ["BUILD", "WORKSPACE", "BUCK", "TARGETS", "Tiltfile"]
+
+[[languages]]
+name = "just"
+editor_ids = ["just", "justfile"]
+extensions = ["just"]
+dialects = ["standard"]
+reserved_names = ["justfile", ".justfile"]
+shebangs = ["just"]

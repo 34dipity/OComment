@@ -188,6 +188,7 @@ macro_rules! automation_languages {
             | $crate::Language::Meson
             | $crate::Language::Gn
             | $crate::Language::Starlark
+            | $crate::Language::Just
     };
 }
 

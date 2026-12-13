@@ -36,6 +36,10 @@ impl Scanner<'_> {
         while i < bytes.len() {
             let start = i;
             let b = bytes[i];
+            if lang == Language::Just && matches!(b, b' ' | b'\t') && line_start(bytes, i) {
+                i = line_end(bytes, i);
+                continue;
+            }
             if lang == Language::Cmake
                 && b == b'#'
                 && let Some(end) = bracket(bytes, i + 1)
@@ -57,7 +61,7 @@ impl Scanner<'_> {
 
 fn starts_line(bytes: &[u8], i: usize, lang: Language) -> bool {
     use Language::*;
-    bytes[i] == b'#' && matches!(lang, Cmake | Meson | Gn | Starlark)
+    bytes[i] == b'#' && matches!(lang, Cmake | Meson | Gn | Starlark | Just)
 }
 
 fn string_end(lang: Language, bytes: &[u8], i: usize) -> Option<End> {
@@ -65,13 +69,17 @@ fn string_end(lang: Language, bytes: &[u8], i: usize) -> Option<End> {
     match (lang, bytes[i]) {
         (Meson, b'\'') if starts(bytes, i, b"'''") => Some(raw(bytes, i, i + 3, b"'''")),
         (Meson, b'\'') => Some(escaped_quote(bytes, i)),
-        (Starlark, b'\'' | b'"') => {
+        (Starlark, b'\'' | b'"') | (Just, b'"') => {
             let triple = [bytes[i]; 3];
             Some(if starts(bytes, i, &triple) {
                 escaped_region(bytes, i, &triple)
             } else {
                 escaped_quote(bytes, i)
             })
+        }
+        (Just, q @ (b'\'' | b'`')) => {
+            let n = if starts(bytes, i, &[q; 3]) { 3 } else { 1 };
+            Some(raw(bytes, i, i + n, &bytes[i..i + n]))
         }
         (Cmake, b'\\') => Some(Ok(i + 2)),
         (Cmake, b'[') => bracket(bytes, i),
@@ -115,4 +123,8 @@ pub(super) fn instruction(lang: Language, raw: &[u8]) -> Option<(&'static str, C
         (Cmake, b"cmake-format:" | b"cmf:") => Some(("cmake-format:", Directive)),
         _ => None,
     }
+}
+
+fn line_start(bytes: &[u8], i: usize) -> bool {
+    i == byte_order_mark_width(bytes) || (i > 0 && matches!(bytes[i - 1], b'\r' | b'\n'))
 }

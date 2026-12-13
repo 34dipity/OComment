@@ -207,6 +207,7 @@ value_enum_wrapper!(LanguageArg, Language, |value| match value {
     Language::Meson => "Meson builds and option declarations",
     Language::Gn => "GN build descriptions",
     Language::Starlark => "Bazel, Buck, and Tilt build definitions",
+    Language::Just => "Just recipes and expressions",
     Language::Unknown => "An undetected language",
 });
 

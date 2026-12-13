@@ -9,13 +9,20 @@ let bracket source at =
       Some (through source at (last + 1) ("]" ^ String.make (last - at - 1) '=' ^ "]"))
     else None
 
+let line_start source i =
+  i = byte_order_mark_width source || (i > 0 && String.contains "\r\n" (Bytes.get source (i - 1)))
+
 let literal source lang i =
   match lang, Bytes.get source i with
   | Meson, '\'' when starts source i "'''" -> through source i (i + 3) "'''"
   | Meson, '\'' -> escaped_quote source i
-  | Starlark, (('\'' | '"') as q) ->
+  | Starlark, (('\'' | '"') as q) | Just, ('"' as q) ->
       let triple = String.make 3 q in
       if starts source i triple then escaped_region source i triple else escaped_quote source i
+  | Just, (('\'' | '`') as q) ->
+      let triple = String.make 3 q in
+      let close = if starts source i triple then triple else String.make 1 q in
+      through source i (i + String.length close) close
   | Cmake, '\\' -> i + 2
   | Cmake, '[' -> Option.value (bracket source i) ~default:(i + 1)
   | (Cmake | Gn), '"' -> escaped_quote source i
@@ -28,7 +35,8 @@ let script source lang emit =
     emit Line i last;
     last in
   let step i = match lang, at i with
-    | (Meson | Gn | Starlark), '#' -> line i
+    | (Meson | Gn | Starlark | Just), '#' -> line i
+    | Just, (' ' | '\t') when line_start source i -> line_end source i
     | Cmake, '#' ->
       (match (try bracket source (i + 1) with Unclosed _ -> fail Comment i) with
        | Some finish -> emit Block i finish; finish

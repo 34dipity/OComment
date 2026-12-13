@@ -102,7 +102,8 @@ makefile\:"Makefiles with continued lines and recipe bodies"
 cmake\:"CMake lists, scripts, and bracket arguments"
 meson\:"Meson builds and option declarations"
 gn\:"GN build descriptions"
-starlark\:"Bazel, Buck, and Tilt build definitions"))' \
+starlark\:"Bazel, Buck, and Tilt build definitions"
+just\:"Just recipes and expressions"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -299,7 +300,8 @@ makefile\:"Makefiles with continued lines and recipe bodies"
 cmake\:"CMake lists, scripts, and bracket arguments"
 meson\:"Meson builds and option declarations"
 gn\:"GN build descriptions"
-starlark\:"Bazel, Buck, and Tilt build definitions"))' \
+starlark\:"Bazel, Buck, and Tilt build definitions"
+just\:"Just recipes and expressions"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -489,7 +491,8 @@ makefile\:"Makefiles with continued lines and recipe bodies"
 cmake\:"CMake lists, scripts, and bracket arguments"
 meson\:"Meson builds and option declarations"
 gn\:"GN build descriptions"
-starlark\:"Bazel, Buck, and Tilt build definitions"))' \
+starlark\:"Bazel, Buck, and Tilt build definitions"
+just\:"Just recipes and expressions"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -683,7 +686,8 @@ makefile\:"Makefiles with continued lines and recipe bodies"
 cmake\:"CMake lists, scripts, and bracket arguments"
 meson\:"Meson builds and option declarations"
 gn\:"GN build descriptions"
-starlark\:"Bazel, Buck, and Tilt build definitions"))' \
+starlark\:"Bazel, Buck, and Tilt build definitions"
+just\:"Just recipes and expressions"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -873,7 +877,8 @@ makefile\:"Makefiles with continued lines and recipe bodies"
 cmake\:"CMake lists, scripts, and bracket arguments"
 meson\:"Meson builds and option declarations"
 gn\:"GN build descriptions"
-starlark\:"Bazel, Buck, and Tilt build definitions"))' \
+starlark\:"Bazel, Buck, and Tilt build definitions"
+just\:"Just recipes and expressions"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -1062,7 +1067,8 @@ makefile\:"Makefiles with continued lines and recipe bodies"
 cmake\:"CMake lists, scripts, and bracket arguments"
 meson\:"Meson builds and option declarations"
 gn\:"GN build descriptions"
-starlark\:"Bazel, Buck, and Tilt build definitions"))' \
+starlark\:"Bazel, Buck, and Tilt build definitions"
+just\:"Just recipes and expressions"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -1248,7 +1254,8 @@ makefile\:"Makefiles with continued lines and recipe bodies"
 cmake\:"CMake lists, scripts, and bracket arguments"
 meson\:"Meson builds and option declarations"
 gn\:"GN build descriptions"
-starlark\:"Bazel, Buck, and Tilt build definitions"))' \
+starlark\:"Bazel, Buck, and Tilt build definitions"
+just\:"Just recipes and expressions"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -1434,7 +1441,8 @@ makefile\:"Makefiles with continued lines and recipe bodies"
 cmake\:"CMake lists, scripts, and bracket arguments"
 meson\:"Meson builds and option declarations"
 gn\:"GN build descriptions"
-starlark\:"Bazel, Buck, and Tilt build definitions"))' \
+starlark\:"Bazel, Buck, and Tilt build definitions"
+just\:"Just recipes and expressions"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -1625,7 +1633,8 @@ makefile\:"Makefiles with continued lines and recipe bodies"
 cmake\:"CMake lists, scripts, and bracket arguments"
 meson\:"Meson builds and option declarations"
 gn\:"GN build descriptions"
-starlark\:"Bazel, Buck, and Tilt build definitions"))' \
+starlark\:"Bazel, Buck, and Tilt build definitions"
+just\:"Just recipes and expressions"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -1812,7 +1821,8 @@ makefile\:"Makefiles with continued lines and recipe bodies"
 cmake\:"CMake lists, scripts, and bracket arguments"
 meson\:"Meson builds and option declarations"
 gn\:"GN build descriptions"
-starlark\:"Bazel, Buck, and Tilt build definitions"))' \
+starlark\:"Bazel, Buck, and Tilt build definitions"
+just\:"Just recipes and expressions"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -1998,7 +2008,8 @@ makefile\:"Makefiles with continued lines and recipe bodies"
 cmake\:"CMake lists, scripts, and bracket arguments"
 meson\:"Meson builds and option declarations"
 gn\:"GN build descriptions"
-starlark\:"Bazel, Buck, and Tilt build definitions"))' \
+starlark\:"Bazel, Buck, and Tilt build definitions"
+just\:"Just recipes and expressions"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -2184,7 +2195,8 @@ makefile\:"Makefiles with continued lines and recipe bodies"
 cmake\:"CMake lists, scripts, and bracket arguments"
 meson\:"Meson builds and option declarations"
 gn\:"GN build descriptions"
-starlark\:"Bazel, Buck, and Tilt build definitions"))' \
+starlark\:"Bazel, Buck, and Tilt build definitions"
+just\:"Just recipes and expressions"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -2381,7 +2393,8 @@ makefile\:"Makefiles with continued lines and recipe bodies"
 cmake\:"CMake lists, scripts, and bracket arguments"
 meson\:"Meson builds and option declarations"
 gn\:"GN build descriptions"
-starlark\:"Bazel, Buck, and Tilt build definitions"))' \
+starlark\:"Bazel, Buck, and Tilt build definitions"
+just\:"Just recipes and expressions"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -2568,7 +2581,8 @@ makefile\:"Makefiles with continued lines and recipe bodies"
 cmake\:"CMake lists, scripts, and bracket arguments"
 meson\:"Meson builds and option declarations"
 gn\:"GN build descriptions"
-starlark\:"Bazel, Buck, and Tilt build definitions"))' \
+starlark\:"Bazel, Buck, and Tilt build definitions"
+just\:"Just recipes and expressions"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -2755,7 +2769,8 @@ makefile\:"Makefiles with continued lines and recipe bodies"
 cmake\:"CMake lists, scripts, and bracket arguments"
 meson\:"Meson builds and option declarations"
 gn\:"GN build descriptions"
-starlark\:"Bazel, Buck, and Tilt build definitions"))' \
+starlark\:"Bazel, Buck, and Tilt build definitions"
+just\:"Just recipes and expressions"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -2941,7 +2956,8 @@ makefile\:"Makefiles with continued lines and recipe bodies"
 cmake\:"CMake lists, scripts, and bracket arguments"
 meson\:"Meson builds and option declarations"
 gn\:"GN build descriptions"
-starlark\:"Bazel, Buck, and Tilt build definitions"))' \
+starlark\:"Bazel, Buck, and Tilt build definitions"
+just\:"Just recipes and expressions"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -3128,7 +3144,8 @@ makefile\:"Makefiles with continued lines and recipe bodies"
 cmake\:"CMake lists, scripts, and bracket arguments"
 meson\:"Meson builds and option declarations"
 gn\:"GN build descriptions"
-starlark\:"Bazel, Buck, and Tilt build definitions"))' \
+starlark\:"Bazel, Buck, and Tilt build definitions"
+just\:"Just recipes and expressions"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -3315,7 +3332,8 @@ makefile\:"Makefiles with continued lines and recipe bodies"
 cmake\:"CMake lists, scripts, and bracket arguments"
 meson\:"Meson builds and option declarations"
 gn\:"GN build descriptions"
-starlark\:"Bazel, Buck, and Tilt build definitions"))' \
+starlark\:"Bazel, Buck, and Tilt build definitions"
+just\:"Just recipes and expressions"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -3550,7 +3568,8 @@ makefile\:"Makefiles with continued lines and recipe bodies"
 cmake\:"CMake lists, scripts, and bracket arguments"
 meson\:"Meson builds and option declarations"
 gn\:"GN build descriptions"
-starlark\:"Bazel, Buck, and Tilt build definitions"))' \
+starlark\:"Bazel, Buck, and Tilt build definitions"
+just\:"Just recipes and expressions"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -3738,7 +3757,8 @@ makefile\:"Makefiles with continued lines and recipe bodies"
 cmake\:"CMake lists, scripts, and bracket arguments"
 meson\:"Meson builds and option declarations"
 gn\:"GN build descriptions"
-starlark\:"Bazel, Buck, and Tilt build definitions"))' \
+starlark\:"Bazel, Buck, and Tilt build definitions"
+just\:"Just recipes and expressions"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -3928,7 +3948,8 @@ makefile\:"Makefiles with continued lines and recipe bodies"
 cmake\:"CMake lists, scripts, and bracket arguments"
 meson\:"Meson builds and option declarations"
 gn\:"GN build descriptions"
-starlark\:"Bazel, Buck, and Tilt build definitions"))' \
+starlark\:"Bazel, Buck, and Tilt build definitions"
+just\:"Just recipes and expressions"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -4118,7 +4139,8 @@ makefile\:"Makefiles with continued lines and recipe bodies"
 cmake\:"CMake lists, scripts, and bracket arguments"
 meson\:"Meson builds and option declarations"
 gn\:"GN build descriptions"
-starlark\:"Bazel, Buck, and Tilt build definitions"))' \
+starlark\:"Bazel, Buck, and Tilt build definitions"
+just\:"Just recipes and expressions"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -4308,7 +4330,8 @@ makefile\:"Makefiles with continued lines and recipe bodies"
 cmake\:"CMake lists, scripts, and bracket arguments"
 meson\:"Meson builds and option declarations"
 gn\:"GN build descriptions"
-starlark\:"Bazel, Buck, and Tilt build definitions"))' \
+starlark\:"Bazel, Buck, and Tilt build definitions"
+just\:"Just recipes and expressions"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -4495,7 +4518,8 @@ makefile\:"Makefiles with continued lines and recipe bodies"
 cmake\:"CMake lists, scripts, and bracket arguments"
 meson\:"Meson builds and option declarations"
 gn\:"GN build descriptions"
-starlark\:"Bazel, Buck, and Tilt build definitions"))' \
+starlark\:"Bazel, Buck, and Tilt build definitions"
+just\:"Just recipes and expressions"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -4681,7 +4705,8 @@ makefile\:"Makefiles with continued lines and recipe bodies"
 cmake\:"CMake lists, scripts, and bracket arguments"
 meson\:"Meson builds and option declarations"
 gn\:"GN build descriptions"
-starlark\:"Bazel, Buck, and Tilt build definitions"))' \
+starlark\:"Bazel, Buck, and Tilt build definitions"
+just\:"Just recipes and expressions"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -4867,7 +4892,8 @@ makefile\:"Makefiles with continued lines and recipe bodies"
 cmake\:"CMake lists, scripts, and bracket arguments"
 meson\:"Meson builds and option declarations"
 gn\:"GN build descriptions"
-starlark\:"Bazel, Buck, and Tilt build definitions"))' \
+starlark\:"Bazel, Buck, and Tilt build definitions"
+just\:"Just recipes and expressions"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"

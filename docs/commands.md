@@ -195,6 +195,7 @@ Policy:
           - meson:         Meson builds and option declarations
           - gn:            GN build descriptions
           - starlark:      Bazel, Buck, and Tilt build definitions
+          - just:          Just recipes and expressions
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -519,6 +520,7 @@ Policy:
           - meson:         Meson builds and option declarations
           - gn:            GN build descriptions
           - starlark:      Bazel, Buck, and Tilt build definitions
+          - just:          Just recipes and expressions
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -830,6 +832,7 @@ Policy:
           - meson:         Meson builds and option declarations
           - gn:            GN build descriptions
           - starlark:      Bazel, Buck, and Tilt build definitions
+          - just:          Just recipes and expressions
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -1128,6 +1131,7 @@ Policy:
           - meson:         Meson builds and option declarations
           - gn:            GN build descriptions
           - starlark:      Bazel, Buck, and Tilt build definitions
+          - just:          Just recipes and expressions
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -1426,6 +1430,7 @@ Policy:
           - meson:         Meson builds and option declarations
           - gn:            GN build descriptions
           - starlark:      Bazel, Buck, and Tilt build definitions
+          - just:          Just recipes and expressions
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -1711,6 +1716,7 @@ Policy:
           - meson:         Meson builds and option declarations
           - gn:            GN build descriptions
           - starlark:      Bazel, Buck, and Tilt build definitions
+          - just:          Just recipes and expressions
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -1996,6 +2002,7 @@ Policy:
           - meson:         Meson builds and option declarations
           - gn:            GN build descriptions
           - starlark:      Bazel, Buck, and Tilt build definitions
+          - just:          Just recipes and expressions
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -2304,6 +2311,7 @@ Policy:
           - meson:         Meson builds and option declarations
           - gn:            GN build descriptions
           - starlark:      Bazel, Buck, and Tilt build definitions
+          - just:          Just recipes and expressions
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -2596,6 +2604,7 @@ Policy:
           - meson:         Meson builds and option declarations
           - gn:            GN build descriptions
           - starlark:      Bazel, Buck, and Tilt build definitions
+          - just:          Just recipes and expressions
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -2881,6 +2890,7 @@ Policy:
           - meson:         Meson builds and option declarations
           - gn:            GN build descriptions
           - starlark:      Bazel, Buck, and Tilt build definitions
+          - just:          Just recipes and expressions
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -3166,6 +3176,7 @@ Policy:
           - meson:         Meson builds and option declarations
           - gn:            GN build descriptions
           - starlark:      Bazel, Buck, and Tilt build definitions
+          - just:          Just recipes and expressions
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -3460,6 +3471,7 @@ Policy:
           - meson:         Meson builds and option declarations
           - gn:            GN build descriptions
           - starlark:      Bazel, Buck, and Tilt build definitions
+          - just:          Just recipes and expressions
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -3758,6 +3770,7 @@ Policy:
           - meson:         Meson builds and option declarations
           - gn:            GN build descriptions
           - starlark:      Bazel, Buck, and Tilt build definitions
+          - just:          Just recipes and expressions
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -4047,6 +4060,7 @@ Policy:
           - meson:         Meson builds and option declarations
           - gn:            GN build descriptions
           - starlark:      Bazel, Buck, and Tilt build definitions
+          - just:          Just recipes and expressions
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -4332,6 +4346,7 @@ Policy:
           - meson:         Meson builds and option declarations
           - gn:            GN build descriptions
           - starlark:      Bazel, Buck, and Tilt build definitions
+          - just:          Just recipes and expressions
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -4621,6 +4636,7 @@ Policy:
           - meson:         Meson builds and option declarations
           - gn:            GN build descriptions
           - starlark:      Bazel, Buck, and Tilt build definitions
+          - just:          Just recipes and expressions
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -4910,6 +4926,7 @@ Policy:
           - meson:         Meson builds and option declarations
           - gn:            GN build descriptions
           - starlark:      Bazel, Buck, and Tilt build definitions
+          - just:          Just recipes and expressions
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -5199,6 +5216,7 @@ Policy:
           - meson:         Meson builds and option declarations
           - gn:            GN build descriptions
           - starlark:      Bazel, Buck, and Tilt build definitions
+          - just:          Just recipes and expressions
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -5490,6 +5508,7 @@ Policy:
           - meson:         Meson builds and option declarations
           - gn:            GN build descriptions
           - starlark:      Bazel, Buck, and Tilt build definitions
+          - just:          Just recipes and expressions
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -5788,6 +5807,7 @@ Policy:
           - meson:         Meson builds and option declarations
           - gn:            GN build descriptions
           - starlark:      Bazel, Buck, and Tilt build definitions
+          - just:          Just recipes and expressions
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -6086,6 +6106,7 @@ Policy:
           - meson:         Meson builds and option declarations
           - gn:            GN build descriptions
           - starlark:      Bazel, Buck, and Tilt build definitions
+          - just:          Just recipes and expressions
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -6387,6 +6408,7 @@ Policy:
           - meson:         Meson builds and option declarations
           - gn:            GN build descriptions
           - starlark:      Bazel, Buck, and Tilt build definitions
+          - just:          Just recipes and expressions
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -6679,6 +6701,7 @@ Policy:
           - meson:         Meson builds and option declarations
           - gn:            GN build descriptions
           - starlark:      Bazel, Buck, and Tilt build definitions
+          - just:          Just recipes and expressions
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -6964,6 +6987,7 @@ Policy:
           - meson:         Meson builds and option declarations
           - gn:            GN build descriptions
           - starlark:      Bazel, Buck, and Tilt build definitions
+          - just:          Just recipes and expressions
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -7249,6 +7273,7 @@ Policy:
           - meson:         Meson builds and option declarations
           - gn:            GN build descriptions
           - starlark:      Bazel, Buck, and Tilt build definitions
+          - just:          Just recipes and expressions
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -7534,6 +7559,7 @@ Policy:
           - meson:         Meson builds and option declarations
           - gn:            GN build descriptions
           - starlark:      Bazel, Buck, and Tilt build definitions
+          - just:          Just recipes and expressions
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan

@@ -506,6 +506,7 @@
         "meson",
         "gn",
         "starlark",
+        "just",
         "unknown"
       ]
     },

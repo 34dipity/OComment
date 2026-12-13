@@ -33,7 +33,8 @@ enum Spelling {
     NumericVersion,
 }
 
-const SHEBANGS: [(&str, Language, Dialect, Spelling); 25] = [
+const SHEBANGS: [(&str, Language, Dialect, Spelling); 26] = [
+    ("just", Language::Just, Dialect::Standard, Spelling::Exact),
     (
         "idris2",
         Language::Idris,
@@ -450,6 +451,7 @@ pub fn detect_language(path: Option<&Path>, source: &[u8]) -> Option<Detection> 
             "meson" => Some((Language::Meson, Dialect::Standard)),
             "gn" | "gni" => Some((Language::Gn, Dialect::Standard)),
             "bzl" | "star" | "bazel" | "buck" => Some((Language::Starlark, Dialect::Standard)),
+            "just" => Some((Language::Just, Dialect::Standard)),
             "scss" => Some((Language::Css, Dialect::Scss)),
             "sass" => Some((Language::Css, Dialect::Sass)),
             _ => None,
@@ -510,6 +512,7 @@ pub fn detect_language(path: Option<&Path>, source: &[u8]) -> Option<Detection> 
             "build" | "workspace" | "buck" | "targets" | "tiltfile" => {
                 Some((Language::Starlark, Dialect::Standard))
             }
+            "justfile" | ".justfile" => Some((Language::Just, Dialect::Standard)),
             "sconstruct" | "sconscript" | "wscript" => Some((Language::Python, Dialect::Standard)),
             "cargo.lock" | "pipfile" | "poetry.lock" | "uv.lock" | "pdm.lock" => {
                 Some((Language::Toml, Dialect::Standard))

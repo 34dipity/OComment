@@ -283,7 +283,8 @@
         "cmake",
         "meson",
         "gn",
-        "starlark"
+        "starlark",
+        "just"
       ]
     },
     "kind": {

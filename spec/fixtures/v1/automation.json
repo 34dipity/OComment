@@ -1326,6 +1326,112 @@
         ],
         "diagnostics": []
       }
+    },
+    {
+      "id": "just-literal-and-comment",
+      "language": "just",
+      "operation": "transform",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "# trim\nmessage := '''\n# data\n'''\nrun:\n    # inside the recipe\n    echo \"{{message}}\"\n",
+      "note": "Indented recipe text and multiline strings are outside Just comments.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 6,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "\nmessage := '''\n# data\n'''\nrun:\n    # inside the recipe\n    echo \"{{message}}\"\n"
+      }
+    },
+    {
+      "id": "just-single-raw",
+      "language": "just",
+      "operation": "scan",
+      "note": "Single-quoted strings do not process backslashes.",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "marker := 'C:\\' # trim\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 16,
+            "end": 22,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "just-interpreted",
+      "language": "just",
+      "operation": "scan",
+      "note": "Double-quoted strings support escapes and indentation.",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "marker := \"\"\"x \\\"# y\n# literal\"\"\" # trim\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 34,
+            "end": 40,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "language": "just",
+      "id": "just-backticks",
+      "source_utf8": "name := `printf '# literal'`\ncheck:\n    echo '# literal'\n",
+      "options": {
+        "layout": "compact",
+        "policy": "all"
+      },
+      "operation": "transform",
+      "note": "The command interpreter owns backticks and recipe lines.",
+      "expect": {
+        "valid": true,
+        "comments": [],
+        "diagnostics": [],
+        "output_utf8": "name := `printf '# literal'`\ncheck:\n    echo '# literal'\n"
+      }
+    },
+    {
+      "id": "just-incomplete",
+      "language": "just",
+      "operation": "transform",
+      "options": {
+        "layout": "compact"
+      },
+      "source_utf8": "value := '''\n# literal\n",
+      "note": "An unclosed region prevents speculative edits.",
+      "expect": {
+        "valid": false,
+        "comments": [],
+        "diagnostics": [
+          {
+            "code": "unterminated-string",
+            "start": 9,
+            "end": 23
+          }
+        ],
+        "output_utf8": "value := '''\n# literal\n"
+      }
     }
   ]
 }

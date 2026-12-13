@@ -210,6 +210,8 @@ pub enum Language {
     Gn,
     /// Bazel, Buck, and Tilt build definitions.
     Starlark,
+    /// Just recipes and expressions.
+    Just,
     /// No built-in scanner, and the default.
     ///
     /// Scanning it yields no comments and one `unknown-language` error diagnostic.
@@ -236,6 +238,7 @@ impl Language {
                 | Self::Batch
                 | Self::Dockerfile
                 | Self::Makefile
+                | Self::Just
         )
     }
 
@@ -359,12 +362,13 @@ impl Language {
             | Self::Meson
             | Self::Gn
             | Self::Starlark
+            | Self::Just
             | Self::Unknown => &[Dialect::Standard],
         }
     }
 
     /// Every CLI-visible language; `Unknown` is deliberately excluded.
-    pub const ALL: [Self; 80] = [
+    pub const ALL: [Self; 81] = [
         Self::Rust,
         Self::Ocaml,
         Self::C,
@@ -445,6 +449,7 @@ impl Language {
         Self::Meson,
         Self::Gn,
         Self::Starlark,
+        Self::Just,
     ];
 
     /// The canonical name, identical to the serde representation.
@@ -530,6 +535,7 @@ impl Language {
             Self::Meson => "meson",
             Self::Gn => "gn",
             Self::Starlark => "starlark",
+            Self::Just => "just",
             Self::Unknown => "unknown",
         }
     }
@@ -605,6 +611,7 @@ impl Language {
             Self::Dockerfile => &["docker", "containerfile"],
             Self::Makefile => &["make", "gnumake"],
             Self::Starlark => &["bazel", "buck", "tilt"],
+            Self::Just => &["justfile"],
             Self::Cpp => &["c++", "cxx"],
             Self::Go => &["golang"],
             Self::JavaScript => &["js", "jsx", "ecmascript"],
