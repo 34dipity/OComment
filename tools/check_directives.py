@@ -48,6 +48,14 @@ class Sample:
 
 
 SAMPLES: dict[str, Sample] = {
+    "ACSL": Sample(
+        "c",
+        None,
+        f"{SLOT}\n// control\n",
+        "//@ requires n > 0;",
+        "// note about requires",
+        KEPT_AS_LOAD_BEARING,
+    ),
     "shebang": Sample(
         "shell",
         None,

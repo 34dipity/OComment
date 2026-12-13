@@ -5807,7 +5807,17 @@ fn first_match(set: &RegexSet, raw: &[u8], sources: &[String]) -> Option<(usize,
     Some((index, pattern))
 }
 
+fn specification_name(raw: &[u8], language: Language) -> Option<&'static str> {
+    if !raw.starts_with(b"//@") && !raw.starts_with(b"/*@") {
+        return None;
+    }
+    matches!(language, Language::C | Language::Cpp).then_some("ACSL")
+}
+
 fn directive_name_of(raw: &[u8], language: Language) -> Option<&'static str> {
+    if let Some(name) = specification_name(raw, language) {
+        return Some(name);
+    }
     if language == Language::Haskell
         && let Some(name) = haskell::directive(raw)
     {
@@ -6091,6 +6101,9 @@ pub(crate) fn classify_comment(
     }
     if raw.starts_with(b"/*!") && language == Language::Sql {
         return CommentKind::VersionComment;
+    }
+    if specification_name(raw, language).is_some() {
+        return CommentKind::LoadBearing;
     }
     if language == Language::Haskell && lexical == CommentKind::LoadBearing {
         return lexical;

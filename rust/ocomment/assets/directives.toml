@@ -20,6 +20,7 @@ protected = [
 ]
 
 load_bearing = [
+  "ACSL",
   "go:", "+build", "triple-slash-reference", "syntax=",
   "frozen_string_literal:", "warn_indent:", "shareable_constant_value:",
   "@dart", "swift-tools-version:", "//> using",
@@ -43,8 +44,8 @@ sql = ["optimizer-hint", "version-comment"]
 
 rust = []
 ocaml = []
-c = []
-cpp = []
+c = ["ACSL"]
+cpp = ["ACSL"]
 java = []
 kotlin = []
 csharp = []

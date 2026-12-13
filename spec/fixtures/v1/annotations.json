@@ -1,0 +1,69 @@
+{
+  "version": 1,
+  "cases": [
+    {
+      "id": "c-contract",
+      "language": "c",
+      "operation": "scan",
+      "options": {
+        "policy": "all",
+        "layout": "compact"
+      },
+      "source_utf8": "int value;\n//@ requires n > 0;\n/*@ ensures \\result >= 0; */\n// note\n",
+      "note": "ACSL contracts must reach the verifier.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 11,
+            "end": 30,
+            "kind": "load-bearing",
+            "action": "keep"
+          },
+          {
+            "start": 31,
+            "end": 59,
+            "kind": "load-bearing",
+            "action": "keep"
+          },
+          {
+            "start": 60,
+            "end": 67,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "cpp-contract",
+      "language": "cpp",
+      "operation": "scan",
+      "options": {
+        "policy": "all",
+        "layout": "compact"
+      },
+      "source_utf8": "/*@ invariant n >= 0; */\n// note\n",
+      "note": "The annotation opener must be adjacent to the comment marker.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 24,
+            "kind": "load-bearing",
+            "action": "keep"
+          },
+          {
+            "start": 25,
+            "end": 32,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    }
+  ]
+}
