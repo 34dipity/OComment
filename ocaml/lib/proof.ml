@@ -56,7 +56,7 @@ let scan source lang emit =
   end else first in
   let region = match lang with
     | Lean -> Some ("/-", "-/", true)
-    | Agda -> Some ("{-", "-}", true)
+    | Agda | Idris -> Some ("{-", "-}", true)
     | Rocq -> Some ("(*", "*)", true)
     | _ -> None in
   let token i =
@@ -64,10 +64,14 @@ let scan source lang emit =
     | Lean, 'r' -> Option.value (lean_raw source i) ~default:(i + 1)
     | Lean, _ when has i "«" -> lean_identifier source i
     | Lean, '"' -> lean_string source i
-    | Agda, '"' -> escaped_quote source i
-    | (Lean | Agda), '\'' -> Option.value (character source i) ~default:(i + 1)
+    | (Agda | Idris), '"' -> escaped_quote source i
+    | (Lean | Agda | Idris), '\'' -> Option.value (character source i) ~default:(i + 1)
     | Rocq, '"' -> repeated_quote source i
-    | (Lean | Agda), _ when has i "--" ->
+    | Idris, '|' when has i "|||" ->
+      let last = line_end source i in
+      emit DocLine i last;
+      last
+    | (Lean | Agda | Idris), _ when has i "--" ->
       let last = line_end source i in
       emit (line_kind (slice source i last)) i last;
       last

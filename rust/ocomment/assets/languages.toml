@@ -312,3 +312,10 @@ name = "agda"
 editor_ids = ["agda"]
 extensions = ["agda"]
 dialects = ["standard"]
+
+[[languages]]
+name = "idris"
+editor_ids = ["idris", "idris2"]
+extensions = ["idr", "ipkg"]
+dialects = ["standard"]
+shebangs = ["idris2", "idris"]

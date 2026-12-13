@@ -237,7 +237,8 @@
         "haskell",
         "lean",
         "rocq",
-        "agda"
+        "agda",
+        "idris"
       ]
     },
     "kind": {

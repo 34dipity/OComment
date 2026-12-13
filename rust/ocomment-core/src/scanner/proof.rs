@@ -30,7 +30,14 @@ impl Scanner<'_> {
                 i = end?;
                 continue;
             }
-            if matches!(lang, Language::Lean | Language::Agda) && rest.starts_with(b"--") {
+            if lang == Language::Idris && rest.starts_with(b"|||") {
+                i = line_end(bytes, i);
+                self.add_comment(start, i, CommentKind::DocLine);
+                continue;
+            }
+            if matches!(lang, Language::Lean | Language::Agda | Language::Idris)
+                && rest.starts_with(b"--")
+            {
                 i = line_end(bytes, i);
                 let kind = if line_instruction(&bytes[start + 2..i]).is_some() {
                     CommentKind::LoadBearing
@@ -44,7 +51,7 @@ impl Scanner<'_> {
                 Language::Lean if rest.starts_with(b"/-") => {
                     block(bytes, start, b"/-", b"-/", true)?
                 }
-                Language::Agda if rest.starts_with(b"{-") => {
+                Language::Agda | Language::Idris if rest.starts_with(b"{-") => {
                     block(bytes, start, b"{-", b"-}", true)?
                 }
                 Language::Rocq if rest.starts_with(b"(*") => rocq_comment(bytes, start)?,
@@ -161,8 +168,8 @@ fn opaque(bytes: &[u8], i: usize, lang: Language) -> Option<End> {
         (Lean, b'r') => hash_string(bytes, i, 1, b'"'),
         (Lean, _) if s.starts_with("«".as_bytes()) => Some(lean_identifier(bytes, i)),
         (Lean, b'"') => Some(lean_string(bytes, i, 0)),
-        (Agda, b'"') => Some(escaped_quote(bytes, i)),
-        (Lean | Agda, b'\'') => super::haskell::character_end(bytes, i).map(Ok),
+        (Agda | Idris, b'"') => Some(escaped_quote(bytes, i)),
+        (Lean | Agda | Idris, b'\'') => super::haskell::character_end(bytes, i).map(Ok),
         (Rocq, b'"') => Some(repeated_quote(bytes, i)),
         _ => None,
     }

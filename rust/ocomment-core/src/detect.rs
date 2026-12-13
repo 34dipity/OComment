@@ -33,7 +33,14 @@ enum Spelling {
     NumericVersion,
 }
 
-const SHEBANGS: [(&str, Language, Dialect, Spelling); 23] = [
+const SHEBANGS: [(&str, Language, Dialect, Spelling); 25] = [
+    (
+        "idris2",
+        Language::Idris,
+        Dialect::Standard,
+        Spelling::Exact,
+    ),
+    ("idris", Language::Idris, Dialect::Standard, Spelling::Exact),
     ("lean", Language::Lean, Dialect::Standard, Spelling::Exact),
     (
         "python",
@@ -379,6 +386,7 @@ pub fn detect_language(path: Option<&Path>, source: &[u8]) -> Option<Detection> 
             "lean" => Some((Language::Lean, Dialect::Standard)),
             "v" | "coq" | "rocq" => Some((Language::Rocq, Dialect::Standard)),
             "agda" => Some((Language::Agda, Dialect::Standard)),
+            "idr" | "ipkg" => Some((Language::Idris, Dialect::Standard)),
             "scss" => Some((Language::Css, Dialect::Scss)),
             "sass" => Some((Language::Css, Dialect::Sass)),
             _ => None,

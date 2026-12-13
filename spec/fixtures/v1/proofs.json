@@ -677,6 +677,80 @@
         ],
         "diagnostics": []
       }
+    },
+    {
+      "id": "idris-literal-and-comment",
+      "language": "idris",
+      "operation": "transform",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "||| Example\nf' = \"-- not a comment\" -- trim\n",
+      "note": "A triple bar begins Idris documentation.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 11,
+            "kind": "doc-line",
+            "action": "keep"
+          },
+          {
+            "start": 36,
+            "end": 43,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "||| Example\nf' = \"-- not a comment\" \n"
+      }
+    },
+    {
+      "id": "idris-test-command",
+      "language": "idris",
+      "operation": "scan",
+      "note": "A test command survives the all policy.",
+      "options": {
+        "policy": "all",
+        "layout": "lines"
+      },
+      "source_utf8": "-- RUN: idris2 --check %s\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 25,
+            "kind": "load-bearing",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "idris-pragma",
+      "language": "idris",
+      "operation": "scan",
+      "note": "Idris uses a percent sign for a pragma and accepts a hash inside a block comment.",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "%default total\n{-# plain note #-}\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 15,
+            "end": 33,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
     }
   ]
 }

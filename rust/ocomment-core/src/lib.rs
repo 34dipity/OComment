@@ -134,7 +134,10 @@
 
 macro_rules! proof_languages {
     () => {
-        $crate::Language::Lean | $crate::Language::Rocq | $crate::Language::Agda
+        $crate::Language::Lean
+            | $crate::Language::Rocq
+            | $crate::Language::Agda
+            | $crate::Language::Idris
     };
 }
 

@@ -1309,6 +1309,7 @@ fn language_from_lsp(id: &str, uri: &Url, source: &[u8]) -> (Language, Dialect) 
         "gitlab-ci" => (Language::Yaml, Dialect::Standard),
         "azure-pipelines" => (Language::Yaml, Dialect::Standard),
         "ansible" => (Language::Yaml, Dialect::Standard),
+        "idris2" => (Language::Idris, Dialect::Standard),
         "lean4" => (Language::Lean, Dialect::Standard),
         "coq" => (Language::Rocq, Dialect::Standard),
         id => id

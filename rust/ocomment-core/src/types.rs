@@ -118,6 +118,8 @@ pub enum Language {
     Rocq,
     /// Agda modules and pragmas.
     Agda,
+    /// Idris modules and packages.
+    Idris,
     /// No built-in scanner, and the default.
     ///
     /// Scanning it yields no comments and one `unknown-language` error diagnostic.
@@ -128,7 +130,7 @@ pub enum Language {
 
 impl Language {
     pub(crate) const fn preserves_layout(self) -> bool {
-        matches!(self, Self::Haskell | Self::Lean | Self::Agda)
+        matches!(self, Self::Haskell | Self::Lean | Self::Agda | Self::Idris)
     }
 
     /// The dialects supported by this scanner, including the default.
@@ -185,12 +187,13 @@ impl Language {
             | Self::Lean
             | Self::Rocq
             | Self::Agda
+            | Self::Idris
             | Self::Unknown => &[Dialect::Standard],
         }
     }
 
     /// Every CLI-visible language; `Unknown` is deliberately excluded.
-    pub const ALL: [Self; 34] = [
+    pub const ALL: [Self; 35] = [
         Self::Rust,
         Self::Ocaml,
         Self::C,
@@ -225,6 +228,7 @@ impl Language {
         Self::Lean,
         Self::Rocq,
         Self::Agda,
+        Self::Idris,
     ];
 
     /// The canonical name, identical to the serde representation.
@@ -264,6 +268,7 @@ impl Language {
             Self::Lean => "lean",
             Self::Rocq => "rocq",
             Self::Agda => "agda",
+            Self::Idris => "idris",
             Self::Unknown => "unknown",
         }
     }
@@ -293,6 +298,7 @@ impl Language {
             | Self::Unknown => &[],
             Self::Lean => &["lean4"],
             Self::Rocq => &["coq"],
+            Self::Idris => &["idris2"],
             Self::Cpp => &["c++", "cxx"],
             Self::Go => &["golang"],
             Self::JavaScript => &["js", "jsx", "ecmascript"],

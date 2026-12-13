@@ -460,6 +460,7 @@
         "lean",
         "rocq",
         "agda",
+        "idris",
         "unknown"
       ]
     },
