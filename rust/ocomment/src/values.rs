@@ -22,7 +22,6 @@ fn possible_value(
 
 macro_rules! value_enum_wrapper {
     ($name:ident, $inner:ty, $help:expr) => {
-        #[doc = concat!("A `clap::ValueEnum` view of [`", stringify!($inner), "`].")]
         #[derive(Clone, Copy, Debug, Eq, PartialEq)]
         pub struct $name(pub $inner);
 
