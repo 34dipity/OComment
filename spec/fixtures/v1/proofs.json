@@ -4827,6 +4827,68 @@
         "diagnostics": [],
         "output_utf8": "let x = {{ a            + b }};\n"
       }
+    },
+    {
+      "id": "dedukti-literal-and-comment",
+      "language": "dedukti",
+      "operation": "transform",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "def T : Type. (; note (; inner ;) ;)\n",
+      "note": "Dedukti uses nested semicolon blocks.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 14,
+            "end": 36,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "def T : Type. \n"
+      }
+    },
+    {
+      "language": "dedukti",
+      "id": "dedukti-escaped-name",
+      "source_utf8": "def {| (; name ;) |} : Type.\n#PRINT \"(; text ;)\".\n",
+      "options": {
+        "layout": "compact",
+        "policy": "all"
+      },
+      "operation": "transform",
+      "note": "Escaped identifiers and strings can contain comment markers.",
+      "expect": {
+        "valid": true,
+        "comments": [],
+        "diagnostics": [],
+        "output_utf8": "def {| (; name ;) |} : Type.\n#PRINT \"(; text ;)\".\n"
+      }
+    },
+    {
+      "id": "dedukti-open-comment",
+      "language": "dedukti",
+      "operation": "transform",
+      "options": {
+        "layout": "compact"
+      },
+      "source_utf8": "(; incomplete\n",
+      "note": "An unclosed region prevents speculative edits.",
+      "expect": {
+        "valid": false,
+        "comments": [],
+        "diagnostics": [
+          {
+            "code": "unterminated-comment",
+            "start": 0,
+            "end": 14
+          }
+        ],
+        "output_utf8": "(; incomplete\n"
+      }
     }
   ]
 }

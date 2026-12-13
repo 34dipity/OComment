@@ -166,6 +166,8 @@ pub enum Language {
     Cryptol,
     /// SAWScript verification scripts.
     Saw,
+    /// Dedukti signatures and rewrite rules.
+    Dedukti,
     /// No built-in scanner, and the default.
     ///
     /// Scanning it yields no comments and one `unknown-language` error diagnostic.
@@ -286,12 +288,13 @@ impl Language {
             | Self::Ada
             | Self::Systemverilog
             | Self::Saw
+            | Self::Dedukti
             | Self::Unknown => &[Dialect::Standard],
         }
     }
 
     /// Every CLI-visible language; `Unknown` is deliberately excluded.
-    pub const ALL: [Self; 58] = [
+    pub const ALL: [Self; 59] = [
         Self::Rust,
         Self::Ocaml,
         Self::C,
@@ -350,6 +353,7 @@ impl Language {
         Self::Systemverilog,
         Self::Cryptol,
         Self::Saw,
+        Self::Dedukti,
     ];
 
     /// The canonical name, identical to the serde representation.
@@ -413,6 +417,7 @@ impl Language {
             Self::Systemverilog => "systemverilog",
             Self::Cryptol => "cryptol",
             Self::Saw => "saw",
+            Self::Dedukti => "dedukti",
             Self::Unknown => "unknown",
         }
     }
@@ -448,6 +453,7 @@ impl Language {
             | Self::Mizar
             | Self::Tptp
             | Self::Cryptol
+            | Self::Dedukti
             | Self::Unknown => &[],
             Self::Lean => &["lean4"],
             Self::Rocq => &["coq"],

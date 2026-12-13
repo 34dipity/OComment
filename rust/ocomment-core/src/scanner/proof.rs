@@ -108,6 +108,8 @@ fn delimiters(lang: Language) -> Option<(&'static [u8], &'static [u8], bool)> {
         Some((b"/*", b"*/", false))
     } else if lang == Acl2 {
         Some((b"#|", b"|#", true))
+    } else if lang == Dedukti {
+        Some((b"(;", b";)", true))
     } else if lang == Twelf {
         Some((b"%{", b"}%", true))
     } else {
@@ -311,6 +313,7 @@ fn opaque(bytes: &[u8], i: usize, lang: Language) -> Option<End> {
     match (lang, s[0]) {
         (Tptp, b'\'' | b'"') => Some(escaped_quote(bytes, i)),
         (Systemverilog, b'\\') => Some(Ok(super::regions::token_end(bytes, i))),
+        (Dedukti, _) if s.starts_with(b"{|") => Some(super::regions::raw(bytes, i, i + 2, b"|}")),
         (Twelf, _) if s.starts_with(b"%.") => Some(Ok(bytes.len())),
         (Viper | Quint, b'"') => Some(super::regions::raw(bytes, i, i + 1, b"\"")),
         (Dafny, _) if s.starts_with(b"@\"") => Some(repeated_quote(bytes, i + 1)),
@@ -328,7 +331,7 @@ fn opaque(bytes: &[u8], i: usize, lang: Language) -> Option<End> {
         (Isabelle, b'"' | b'`')
         | (
             Agda | Sml | Fstar | Whyml | Dafny | Boogie | Tla | Alloy | Pvs | Nusmv | Promela
-            | Systemverilog | Cryptol | Saw,
+            | Systemverilog | Cryptol | Saw | Dedukti,
             b'"',
         ) => Some(escaped_quote(bytes, i)),
         (Lean | Agda | Idris | Fstar | Dafny | Promela | Ada | Cryptol | Saw, b'\'') => {

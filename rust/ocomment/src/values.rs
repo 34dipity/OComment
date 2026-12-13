@@ -183,6 +183,7 @@ value_enum_wrapper!(LanguageArg, Language, |value| match value {
     Language::Systemverilog => "SystemVerilog and Verilog hardware descriptions",
     Language::Cryptol => "Cryptol specifications",
     Language::Saw => "SAWScript verification scripts",
+    Language::Dedukti => "Dedukti signatures and rewrite rules",
     Language::Unknown => "An undetected language",
 });
 

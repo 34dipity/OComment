@@ -463,3 +463,9 @@ name = "saw"
 editor_ids = ["saw", "sawscript"]
 extensions = ["saw"]
 dialects = ["standard"]
+
+[[languages]]
+name = "dedukti"
+editor_ids = ["dedukti"]
+extensions = ["dk"]
+dialects = ["standard"]

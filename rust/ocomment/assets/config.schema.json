@@ -261,7 +261,8 @@
         "ada",
         "systemverilog",
         "cryptol",
-        "saw"
+        "saw",
+        "dedukti"
       ]
     },
     "kind": {

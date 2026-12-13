@@ -159,12 +159,14 @@ let scan source lang emit =
     | Dafny | Boogie | Cryptol | Saw -> Some ("/*", "*/", true)
     | Viper | Quint | Alloy | Tptp | Promela | Systemverilog -> Some ("/*", "*/", false)
     | Acl2 -> Some ("#|", "|#", true)
+    | Dedukti -> Some ("(;", ";)", true)
     | Twelf -> Some ("%{", "}%", true)
     | _ -> None in
   let token i =
     match lang, at i with
     | Tptp, ('\'' | '"') -> escaped_quote source i
     | Systemverilog, '\\' -> advance source (fun ch -> not (ascii_whitespace ch)) i
+    | Dedukti, _ when has i "{|" -> through source i (i + 2) "|}"
     | Twelf, _ when has i "%." -> size
     | (Viper | Quint), '"' -> through source i (i + 1) "\""
     | Dafny, _ when has i "@\"" -> repeated_quote source (i + 1)
@@ -183,7 +185,7 @@ let scan source lang emit =
     | Isabelle, _ when has i "‹" || has i "\\<open>" -> cartouche source i
     | Isabelle, ('"' | '`')
     | (Agda | Sml | Fstar | Whyml | Dafny | Boogie | Tla | Alloy
-      | Pvs | Nusmv | Promela | Systemverilog | Cryptol | Saw), '"' ->
+      | Pvs | Nusmv | Promela | Systemverilog | Cryptol | Saw | Dedukti), '"' ->
       escaped_quote source i
     | (Lean | Agda | Idris | Fstar | Dafny | Promela | Ada | Cryptol | Saw), '\'' ->
       Option.value (character source i) ~default:(i + 1)

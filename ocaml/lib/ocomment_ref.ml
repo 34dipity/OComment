@@ -210,6 +210,7 @@ let language_of_string value =
   | "systemverilog" | "verilog" -> Ok Systemverilog
   | "cryptol" -> Ok Cryptol
   | "saw" | "sawscript" -> Ok Saw
+  | "dedukti" -> Ok Dedukti
   | _ -> Error ("unsupported language `" ^ key ^ "`")
 
 let string_of_language = function
@@ -253,6 +254,7 @@ let string_of_language = function
   | Systemverilog -> "systemverilog"
   | Cryptol -> "cryptol"
   | Saw -> "saw"
+  | Dedukti -> "dedukti"
   | Unknown -> "unknown"
 
 let string_of_comment_kind = function
@@ -857,7 +859,7 @@ let intrinsic_kind language lexical =
   match language with
   | Haskell | Lean | Rocq | Agda | Idris | Isabelle | Sml | Fstar | Whyml | Dafny
   | Boogie | Viper | Tla | Quint | Alloy | Smtlib | Pvs | Acl2 | Metamath | Mizar
-  | Twelf | Tptp | Nusmv | Promela | Ada | Systemverilog | Cryptol | Saw ->
+  | Twelf | Tptp | Nusmv | Promela | Ada | Systemverilog | Cryptol | Saw | Dedukti ->
     lexical = LoadBearing || lexical = DocLine || lexical = DocBlock
   | _ -> false
 
@@ -5302,7 +5304,8 @@ let scan_markdown source language options accumulator =
         | Haskell -> scan_haskell child_source embedded options child
         | Lean | Rocq | Agda | Idris | Isabelle | Sml | Fstar | Whyml | Dafny | Boogie
         | Viper | Tla | Quint | Alloy | Smtlib | Pvs | Acl2 | Metamath | Mizar
-        | Twelf | Tptp | Nusmv | Promela | Ada | Systemverilog | Cryptol | Saw -> scan_proof child_source embedded options child
+        | Twelf | Tptp | Nusmv | Promela | Ada | Systemverilog | Cryptol | Saw
+        | Dedukti -> scan_proof child_source embedded options child
         | Html | Markdown | Vue | Svelte | Unknown -> ());
        let place span =
          let span = mapped_span mapping span in
@@ -6864,7 +6867,7 @@ let reads_a_preamble = function
   | Swift | CSharp | Scala | Vue | Svelte | Markdown | Perl | Haskell | Lean | Rocq
   | Agda | Idris | Isabelle | Sml | Fstar | Whyml | Dafny | Boogie | Viper | Tla
   | Quint | Alloy | Smtlib | Pvs | Acl2 | Metamath | Mizar | Twelf | Tptp | Nusmv
-  | Promela | Ada | Systemverilog | Cryptol | Saw | Unknown -> false
+  | Promela | Ada | Systemverilog | Cryptol | Saw | Dedukti | Unknown -> false
 
 let safe_to_reflow source language (run : comment list) =
   match run with
@@ -7082,7 +7085,7 @@ and scan source language options =
   | Haskell -> scan_haskell source language options accumulator
   | Lean | Rocq | Agda | Idris | Isabelle | Sml | Fstar | Whyml | Dafny | Boogie | Viper
   | Tla | Quint | Alloy | Smtlib | Pvs | Acl2 | Metamath | Mizar | Twelf | Tptp
-  | Nusmv | Promela | Ada | Systemverilog | Cryptol | Saw -> scan_proof source language options accumulator
+  | Nusmv | Promela | Ada | Systemverilog | Cryptol | Saw | Dedukti -> scan_proof source language options accumulator
   | R -> scan_r source language options accumulator
   | Html -> scan_html source language options accumulator
   | Unknown -> add_error accumulator "unknown-language" "a language is required" 0 0);

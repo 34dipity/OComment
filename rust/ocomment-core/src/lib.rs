@@ -161,6 +161,7 @@ macro_rules! proof_languages {
             | $crate::Language::Systemverilog
             | $crate::Language::Cryptol
             | $crate::Language::Saw
+            | $crate::Language::Dedukti
     };
 }
 

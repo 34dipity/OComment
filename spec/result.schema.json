@@ -484,6 +484,7 @@
         "systemverilog",
         "cryptol",
         "saw",
+        "dedukti",
         "unknown"
       ]
     },

@@ -173,6 +173,7 @@ Policy:
           - systemverilog: SystemVerilog and Verilog hardware descriptions
           - cryptol:       Cryptol specifications
           - saw:           SAWScript verification scripts
+          - dedukti:       Dedukti signatures and rewrite rules
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -475,6 +476,7 @@ Policy:
           - systemverilog: SystemVerilog and Verilog hardware descriptions
           - cryptol:       Cryptol specifications
           - saw:           SAWScript verification scripts
+          - dedukti:       Dedukti signatures and rewrite rules
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -764,6 +766,7 @@ Policy:
           - systemverilog: SystemVerilog and Verilog hardware descriptions
           - cryptol:       Cryptol specifications
           - saw:           SAWScript verification scripts
+          - dedukti:       Dedukti signatures and rewrite rules
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -1040,6 +1043,7 @@ Policy:
           - systemverilog: SystemVerilog and Verilog hardware descriptions
           - cryptol:       Cryptol specifications
           - saw:           SAWScript verification scripts
+          - dedukti:       Dedukti signatures and rewrite rules
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -1316,6 +1320,7 @@ Policy:
           - systemverilog: SystemVerilog and Verilog hardware descriptions
           - cryptol:       Cryptol specifications
           - saw:           SAWScript verification scripts
+          - dedukti:       Dedukti signatures and rewrite rules
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -1579,6 +1584,7 @@ Policy:
           - systemverilog: SystemVerilog and Verilog hardware descriptions
           - cryptol:       Cryptol specifications
           - saw:           SAWScript verification scripts
+          - dedukti:       Dedukti signatures and rewrite rules
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -1842,6 +1848,7 @@ Policy:
           - systemverilog: SystemVerilog and Verilog hardware descriptions
           - cryptol:       Cryptol specifications
           - saw:           SAWScript verification scripts
+          - dedukti:       Dedukti signatures and rewrite rules
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -2128,6 +2135,7 @@ Policy:
           - systemverilog: SystemVerilog and Verilog hardware descriptions
           - cryptol:       Cryptol specifications
           - saw:           SAWScript verification scripts
+          - dedukti:       Dedukti signatures and rewrite rules
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -2398,6 +2406,7 @@ Policy:
           - systemverilog: SystemVerilog and Verilog hardware descriptions
           - cryptol:       Cryptol specifications
           - saw:           SAWScript verification scripts
+          - dedukti:       Dedukti signatures and rewrite rules
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -2661,6 +2670,7 @@ Policy:
           - systemverilog: SystemVerilog and Verilog hardware descriptions
           - cryptol:       Cryptol specifications
           - saw:           SAWScript verification scripts
+          - dedukti:       Dedukti signatures and rewrite rules
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -2924,6 +2934,7 @@ Policy:
           - systemverilog: SystemVerilog and Verilog hardware descriptions
           - cryptol:       Cryptol specifications
           - saw:           SAWScript verification scripts
+          - dedukti:       Dedukti signatures and rewrite rules
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -3196,6 +3207,7 @@ Policy:
           - systemverilog: SystemVerilog and Verilog hardware descriptions
           - cryptol:       Cryptol specifications
           - saw:           SAWScript verification scripts
+          - dedukti:       Dedukti signatures and rewrite rules
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -3472,6 +3484,7 @@ Policy:
           - systemverilog: SystemVerilog and Verilog hardware descriptions
           - cryptol:       Cryptol specifications
           - saw:           SAWScript verification scripts
+          - dedukti:       Dedukti signatures and rewrite rules
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -3739,6 +3752,7 @@ Policy:
           - systemverilog: SystemVerilog and Verilog hardware descriptions
           - cryptol:       Cryptol specifications
           - saw:           SAWScript verification scripts
+          - dedukti:       Dedukti signatures and rewrite rules
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -4002,6 +4016,7 @@ Policy:
           - systemverilog: SystemVerilog and Verilog hardware descriptions
           - cryptol:       Cryptol specifications
           - saw:           SAWScript verification scripts
+          - dedukti:       Dedukti signatures and rewrite rules
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -4269,6 +4284,7 @@ Policy:
           - systemverilog: SystemVerilog and Verilog hardware descriptions
           - cryptol:       Cryptol specifications
           - saw:           SAWScript verification scripts
+          - dedukti:       Dedukti signatures and rewrite rules
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -4536,6 +4552,7 @@ Policy:
           - systemverilog: SystemVerilog and Verilog hardware descriptions
           - cryptol:       Cryptol specifications
           - saw:           SAWScript verification scripts
+          - dedukti:       Dedukti signatures and rewrite rules
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -4803,6 +4820,7 @@ Policy:
           - systemverilog: SystemVerilog and Verilog hardware descriptions
           - cryptol:       Cryptol specifications
           - saw:           SAWScript verification scripts
+          - dedukti:       Dedukti signatures and rewrite rules
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -5072,6 +5090,7 @@ Policy:
           - systemverilog: SystemVerilog and Verilog hardware descriptions
           - cryptol:       Cryptol specifications
           - saw:           SAWScript verification scripts
+          - dedukti:       Dedukti signatures and rewrite rules
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -5348,6 +5367,7 @@ Policy:
           - systemverilog: SystemVerilog and Verilog hardware descriptions
           - cryptol:       Cryptol specifications
           - saw:           SAWScript verification scripts
+          - dedukti:       Dedukti signatures and rewrite rules
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -5624,6 +5644,7 @@ Policy:
           - systemverilog: SystemVerilog and Verilog hardware descriptions
           - cryptol:       Cryptol specifications
           - saw:           SAWScript verification scripts
+          - dedukti:       Dedukti signatures and rewrite rules
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -5903,6 +5924,7 @@ Policy:
           - systemverilog: SystemVerilog and Verilog hardware descriptions
           - cryptol:       Cryptol specifications
           - saw:           SAWScript verification scripts
+          - dedukti:       Dedukti signatures and rewrite rules
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -6173,6 +6195,7 @@ Policy:
           - systemverilog: SystemVerilog and Verilog hardware descriptions
           - cryptol:       Cryptol specifications
           - saw:           SAWScript verification scripts
+          - dedukti:       Dedukti signatures and rewrite rules
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -6436,6 +6459,7 @@ Policy:
           - systemverilog: SystemVerilog and Verilog hardware descriptions
           - cryptol:       Cryptol specifications
           - saw:           SAWScript verification scripts
+          - dedukti:       Dedukti signatures and rewrite rules
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -6699,6 +6723,7 @@ Policy:
           - systemverilog: SystemVerilog and Verilog hardware descriptions
           - cryptol:       Cryptol specifications
           - saw:           SAWScript verification scripts
+          - dedukti:       Dedukti signatures and rewrite rules
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -6962,6 +6987,7 @@ Policy:
           - systemverilog: SystemVerilog and Verilog hardware descriptions
           - cryptol:       Cryptol specifications
           - saw:           SAWScript verification scripts
+          - dedukti:       Dedukti signatures and rewrite rules
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
