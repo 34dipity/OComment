@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Fuzz the Rust engine against the OCaml reference over the differential protocol.
+r"""Fuzz the Rust engine against the OCaml reference over the differential protocol.
 
 `tools/differential.py` asks the two implementations the questions
 `spec/fixtures/v1` already knows to ask. This asks them questions nobody thought
@@ -88,9 +88,13 @@ import base64
 import json
 import pathlib
 import random
-import subprocess
 import sys
 import tomllib
+
+if __package__:
+    from .differential import run
+else:
+    from differential import run
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 RUST = ROOT / "rust/target/debug/examples/ref_driver"
@@ -306,28 +310,14 @@ def random_options(rng, dialects):
     return options
 
 
-def run(executable, requests):
-    """Feed a batch to one implementation and parse the responses."""
-    payload = "".join(json.dumps(item, separators=(",", ":")) + "\n" for item in requests)
-    completed = subprocess.run(
-        [str(executable)], input=payload, text=True, capture_output=True, check=True
-    )
-    return [json.loads(line) for line in completed.stdout.splitlines()]
-
-
 def compare(requests):
     """Every request of the batch whose two responses differ, as
     `(request, rust, ocaml)`."""
     rust = run(RUST, requests)
     ocaml = run(OCAML, requests)
-    if not len(rust) == len(ocaml) == len(requests):
-        raise SystemExit(
-            f"response count {len(rust)} (rust) vs {len(ocaml)} (ocaml) "
-            f"for {len(requests)} request(s)"
-        )
     return [
         (item, left, right)
-        for item, left, right in zip(requests, rust, ocaml)
+        for item, left, right in zip(requests, rust, ocaml, strict=True)
         if left != right
     ]
 

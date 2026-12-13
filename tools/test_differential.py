@@ -2,7 +2,7 @@ import json
 import unittest
 from unittest.mock import patch
 
-from tools import differential
+from tools import differential, fuzz_differential
 
 
 class Protocol(unittest.TestCase):
@@ -33,3 +33,9 @@ class Protocol(unittest.TestCase):
                         json.dumps({"id": key, "ok": {}}) + "\n" for key in ids
                     )
                     differential.run("driver", requests)
+
+    def test_fuzz_rejects_the_same_invalid_replies_from_both_drivers(self) -> None:
+        with patch.object(differential.subprocess, "run") as driver:
+            driver.return_value.stdout = json.dumps({"id": "a"})
+            with self.assertRaisesRegex(SystemExit, "one outcome"):
+                fuzz_differential.compare([{"id": "a"}])
