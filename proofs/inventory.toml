@@ -270,3 +270,22 @@ assertions = ["edit spans are ordered and in bounds"]
 name = "reject_overlapping_edits"
 kind = "counterexample"
 assertion = "probe: accepting overlapping edits"
+
+[[harnesses]]
+name = "at_most_one_edit_preserves_untouched_bytes_up_to_eight"
+kind = "proof"
+covers = 4
+assertions = [
+  "without edits every byte is unchanged",
+  "edited length includes every replacement",
+  "edits preserve every byte outside their spans",
+]
+
+[[harnesses]]
+name = "two_edits_preserve_untouched_bytes_up_to_eight"
+kind = "proof"
+covers = 4
+assertions = [
+  "edited length includes every replacement",
+  "edits preserve every byte outside their spans",
+]

@@ -718,3 +718,79 @@ fn bounded_index(maximum: usize) -> usize {
     kani::assume(index <= maximum);
     index
 }
+
+fn bounded_edit(length: usize) -> edits::Edit {
+    let start = bounded_index(length);
+    let end = bounded_index(length);
+    kani::assume(start <= end);
+    let replacement: [u8; 4] = kani::any();
+    edits::Edit {
+        span: edits::ByteSpan::new(start, end),
+        replacement: replacement[..bounded_index(replacement.len())].to_vec(),
+    }
+}
+
+fn edit_batch(length: usize) -> [edits::Edit; 2] {
+    let batch = [bounded_edit(length), bounded_edit(length)];
+    kani::assume(batch[0].span.end <= batch[1].span.start);
+    batch
+}
+
+fn expected_position(original: usize, changes: &[edits::Edit]) -> Option<usize> {
+    let mut position = original;
+    for edit in changes {
+        if original >= edit.span.end {
+            position -= edit.span.end - edit.span.start;
+            position += edit.replacement.len();
+        } else if original >= edit.span.start {
+            return None;
+        }
+    }
+    Some(position)
+}
+
+fn preserve_bytes(source: &[u8], changes: &[edits::Edit]) -> usize {
+    let actual = edits::apply_edits(source, changes);
+    let index = bounded_index(source.len());
+    assert_eq!(
+        Some(actual.len()),
+        expected_position(source.len(), changes),
+        "edited length includes every replacement"
+    );
+    if let Some(position) = expected_position(index, changes)
+        && index < source.len()
+    {
+        assert_eq!(
+            actual[position], source[index],
+            "edits preserve every byte outside their spans"
+        );
+        kani::cover!(position > index);
+        kani::cover!(position < index);
+    }
+    actual.len()
+}
+
+#[kani::proof]
+#[kani::unwind(9)]
+fn at_most_one_edit_preserves_untouched_bytes_up_to_eight() {
+    let bytes: [u8; 8] = kani::any();
+    let source = &bytes[..bounded_index(bytes.len())];
+    assert_eq!(
+        edits::apply_edits(source, &[]),
+        source,
+        "without edits every byte is unchanged"
+    );
+    let length = preserve_bytes(source, &[bounded_edit(source.len())]);
+    kani::cover!(length == 0);
+    kani::cover!(length == 12);
+}
+
+#[kani::proof]
+#[kani::unwind(6)]
+fn two_edits_preserve_untouched_bytes_up_to_eight() {
+    let bytes: [u8; 8] = kani::any();
+    let source = &bytes[..bounded_index(bytes.len())];
+    let length = preserve_bytes(source, &edit_batch(source.len()));
+    kani::cover!(length == 0);
+    kani::cover!(length == 16);
+}
