@@ -86,7 +86,8 @@ lambdapi\:"Lambdapi modules and proof scripts"
 abella\:"Abella proofs and theorem declarations"
 beluga\:"Beluga and Harpoon proofs"
 easycrypt\:"EasyCrypt theories"
-proverif\:"ProVerif source and library files"))' \
+proverif\:"ProVerif source and library files"
+tamarin\:"Tamarin theory files"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -267,7 +268,8 @@ lambdapi\:"Lambdapi modules and proof scripts"
 abella\:"Abella proofs and theorem declarations"
 beluga\:"Beluga and Harpoon proofs"
 easycrypt\:"EasyCrypt theories"
-proverif\:"ProVerif source and library files"))' \
+proverif\:"ProVerif source and library files"
+tamarin\:"Tamarin theory files"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -441,7 +443,8 @@ lambdapi\:"Lambdapi modules and proof scripts"
 abella\:"Abella proofs and theorem declarations"
 beluga\:"Beluga and Harpoon proofs"
 easycrypt\:"EasyCrypt theories"
-proverif\:"ProVerif source and library files"))' \
+proverif\:"ProVerif source and library files"
+tamarin\:"Tamarin theory files"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -619,7 +622,8 @@ lambdapi\:"Lambdapi modules and proof scripts"
 abella\:"Abella proofs and theorem declarations"
 beluga\:"Beluga and Harpoon proofs"
 easycrypt\:"EasyCrypt theories"
-proverif\:"ProVerif source and library files"))' \
+proverif\:"ProVerif source and library files"
+tamarin\:"Tamarin theory files"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -793,7 +797,8 @@ lambdapi\:"Lambdapi modules and proof scripts"
 abella\:"Abella proofs and theorem declarations"
 beluga\:"Beluga and Harpoon proofs"
 easycrypt\:"EasyCrypt theories"
-proverif\:"ProVerif source and library files"))' \
+proverif\:"ProVerif source and library files"
+tamarin\:"Tamarin theory files"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -966,7 +971,8 @@ lambdapi\:"Lambdapi modules and proof scripts"
 abella\:"Abella proofs and theorem declarations"
 beluga\:"Beluga and Harpoon proofs"
 easycrypt\:"EasyCrypt theories"
-proverif\:"ProVerif source and library files"))' \
+proverif\:"ProVerif source and library files"
+tamarin\:"Tamarin theory files"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -1136,7 +1142,8 @@ lambdapi\:"Lambdapi modules and proof scripts"
 abella\:"Abella proofs and theorem declarations"
 beluga\:"Beluga and Harpoon proofs"
 easycrypt\:"EasyCrypt theories"
-proverif\:"ProVerif source and library files"))' \
+proverif\:"ProVerif source and library files"
+tamarin\:"Tamarin theory files"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -1306,7 +1313,8 @@ lambdapi\:"Lambdapi modules and proof scripts"
 abella\:"Abella proofs and theorem declarations"
 beluga\:"Beluga and Harpoon proofs"
 easycrypt\:"EasyCrypt theories"
-proverif\:"ProVerif source and library files"))' \
+proverif\:"ProVerif source and library files"
+tamarin\:"Tamarin theory files"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -1481,7 +1489,8 @@ lambdapi\:"Lambdapi modules and proof scripts"
 abella\:"Abella proofs and theorem declarations"
 beluga\:"Beluga and Harpoon proofs"
 easycrypt\:"EasyCrypt theories"
-proverif\:"ProVerif source and library files"))' \
+proverif\:"ProVerif source and library files"
+tamarin\:"Tamarin theory files"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -1652,7 +1661,8 @@ lambdapi\:"Lambdapi modules and proof scripts"
 abella\:"Abella proofs and theorem declarations"
 beluga\:"Beluga and Harpoon proofs"
 easycrypt\:"EasyCrypt theories"
-proverif\:"ProVerif source and library files"))' \
+proverif\:"ProVerif source and library files"
+tamarin\:"Tamarin theory files"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -1822,7 +1832,8 @@ lambdapi\:"Lambdapi modules and proof scripts"
 abella\:"Abella proofs and theorem declarations"
 beluga\:"Beluga and Harpoon proofs"
 easycrypt\:"EasyCrypt theories"
-proverif\:"ProVerif source and library files"))' \
+proverif\:"ProVerif source and library files"
+tamarin\:"Tamarin theory files"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -1992,7 +2003,8 @@ lambdapi\:"Lambdapi modules and proof scripts"
 abella\:"Abella proofs and theorem declarations"
 beluga\:"Beluga and Harpoon proofs"
 easycrypt\:"EasyCrypt theories"
-proverif\:"ProVerif source and library files"))' \
+proverif\:"ProVerif source and library files"
+tamarin\:"Tamarin theory files"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -2173,7 +2185,8 @@ lambdapi\:"Lambdapi modules and proof scripts"
 abella\:"Abella proofs and theorem declarations"
 beluga\:"Beluga and Harpoon proofs"
 easycrypt\:"EasyCrypt theories"
-proverif\:"ProVerif source and library files"))' \
+proverif\:"ProVerif source and library files"
+tamarin\:"Tamarin theory files"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -2344,7 +2357,8 @@ lambdapi\:"Lambdapi modules and proof scripts"
 abella\:"Abella proofs and theorem declarations"
 beluga\:"Beluga and Harpoon proofs"
 easycrypt\:"EasyCrypt theories"
-proverif\:"ProVerif source and library files"))' \
+proverif\:"ProVerif source and library files"
+tamarin\:"Tamarin theory files"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -2515,7 +2529,8 @@ lambdapi\:"Lambdapi modules and proof scripts"
 abella\:"Abella proofs and theorem declarations"
 beluga\:"Beluga and Harpoon proofs"
 easycrypt\:"EasyCrypt theories"
-proverif\:"ProVerif source and library files"))' \
+proverif\:"ProVerif source and library files"
+tamarin\:"Tamarin theory files"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -2685,7 +2700,8 @@ lambdapi\:"Lambdapi modules and proof scripts"
 abella\:"Abella proofs and theorem declarations"
 beluga\:"Beluga and Harpoon proofs"
 easycrypt\:"EasyCrypt theories"
-proverif\:"ProVerif source and library files"))' \
+proverif\:"ProVerif source and library files"
+tamarin\:"Tamarin theory files"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -2856,7 +2872,8 @@ lambdapi\:"Lambdapi modules and proof scripts"
 abella\:"Abella proofs and theorem declarations"
 beluga\:"Beluga and Harpoon proofs"
 easycrypt\:"EasyCrypt theories"
-proverif\:"ProVerif source and library files"))' \
+proverif\:"ProVerif source and library files"
+tamarin\:"Tamarin theory files"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -3027,7 +3044,8 @@ lambdapi\:"Lambdapi modules and proof scripts"
 abella\:"Abella proofs and theorem declarations"
 beluga\:"Beluga and Harpoon proofs"
 easycrypt\:"EasyCrypt theories"
-proverif\:"ProVerif source and library files"))' \
+proverif\:"ProVerif source and library files"
+tamarin\:"Tamarin theory files"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -3246,7 +3264,8 @@ lambdapi\:"Lambdapi modules and proof scripts"
 abella\:"Abella proofs and theorem declarations"
 beluga\:"Beluga and Harpoon proofs"
 easycrypt\:"EasyCrypt theories"
-proverif\:"ProVerif source and library files"))' \
+proverif\:"ProVerif source and library files"
+tamarin\:"Tamarin theory files"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -3418,7 +3437,8 @@ lambdapi\:"Lambdapi modules and proof scripts"
 abella\:"Abella proofs and theorem declarations"
 beluga\:"Beluga and Harpoon proofs"
 easycrypt\:"EasyCrypt theories"
-proverif\:"ProVerif source and library files"))' \
+proverif\:"ProVerif source and library files"
+tamarin\:"Tamarin theory files"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -3592,7 +3612,8 @@ lambdapi\:"Lambdapi modules and proof scripts"
 abella\:"Abella proofs and theorem declarations"
 beluga\:"Beluga and Harpoon proofs"
 easycrypt\:"EasyCrypt theories"
-proverif\:"ProVerif source and library files"))' \
+proverif\:"ProVerif source and library files"
+tamarin\:"Tamarin theory files"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -3766,7 +3787,8 @@ lambdapi\:"Lambdapi modules and proof scripts"
 abella\:"Abella proofs and theorem declarations"
 beluga\:"Beluga and Harpoon proofs"
 easycrypt\:"EasyCrypt theories"
-proverif\:"ProVerif source and library files"))' \
+proverif\:"ProVerif source and library files"
+tamarin\:"Tamarin theory files"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -3940,7 +3962,8 @@ lambdapi\:"Lambdapi modules and proof scripts"
 abella\:"Abella proofs and theorem declarations"
 beluga\:"Beluga and Harpoon proofs"
 easycrypt\:"EasyCrypt theories"
-proverif\:"ProVerif source and library files"))' \
+proverif\:"ProVerif source and library files"
+tamarin\:"Tamarin theory files"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -4111,7 +4134,8 @@ lambdapi\:"Lambdapi modules and proof scripts"
 abella\:"Abella proofs and theorem declarations"
 beluga\:"Beluga and Harpoon proofs"
 easycrypt\:"EasyCrypt theories"
-proverif\:"ProVerif source and library files"))' \
+proverif\:"ProVerif source and library files"
+tamarin\:"Tamarin theory files"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -4281,7 +4305,8 @@ lambdapi\:"Lambdapi modules and proof scripts"
 abella\:"Abella proofs and theorem declarations"
 beluga\:"Beluga and Harpoon proofs"
 easycrypt\:"EasyCrypt theories"
-proverif\:"ProVerif source and library files"))' \
+proverif\:"ProVerif source and library files"
+tamarin\:"Tamarin theory files"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -4451,7 +4476,8 @@ lambdapi\:"Lambdapi modules and proof scripts"
 abella\:"Abella proofs and theorem declarations"
 beluga\:"Beluga and Harpoon proofs"
 easycrypt\:"EasyCrypt theories"
-proverif\:"ProVerif source and library files"))' \
+proverif\:"ProVerif source and library files"
+tamarin\:"Tamarin theory files"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"

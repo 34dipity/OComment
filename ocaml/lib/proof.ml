@@ -175,7 +175,7 @@ let scan source lang emit =
         || at (i + 1) = '%' || at (i + 1) = '\011'
     | Idris, '|' -> has i "|||"
     | (Fstar | Dafny | Boogie | Viper | Quint | Alloy | Promela | Systemverilog
-      | Cryptol | Saw | Lambdapi), '/' -> has i "//"
+      | Cryptol | Saw | Lambdapi | Tamarin), '/' -> has i "//"
     | Tla, '\\' -> has i "\\*"
     | _ -> false in
   let region = match lang with
@@ -183,7 +183,8 @@ let scan source lang emit =
     | Agda | Idris -> Some ("{-", "-}", true)
     | Rocq | Isabelle | Sml | Fstar | Whyml | Tla | Easycrypt
       | Proverif -> Some ("(*", "*)", true)
-    | Dafny | Boogie | Cryptol | Saw | Lambdapi | Abella -> Some ("/*", "*/", true)
+    | Dafny | Boogie | Cryptol | Saw | Lambdapi | Abella
+      | Tamarin -> Some ("/*", "*/", true)
     | Viper | Quint | Alloy | Tptp | Promela | Systemverilog -> Some ("/*", "*/", false)
     | Acl2 -> Some ("#|", "|#", true)
     | Dedukti -> Some ("(;", ";)", true)
@@ -191,7 +192,7 @@ let scan source lang emit =
     | _ -> None in
   let token i =
     match lang, at i with
-    | Tptp, ('\'' | '"') -> escaped_quote source i
+    | (Tptp | Tamarin), ('\'' | '"') -> escaped_quote source i
     | Systemverilog, '\\' -> advance source (fun ch -> not (ascii_whitespace ch)) i
     | Dedukti, '#' -> dedukti_pragma source i
     | (Dedukti | Lambdapi), _ when has i "{|" -> through source i (i + 2) "|}"
@@ -210,7 +211,7 @@ let scan source lang emit =
     | Sml, _ when has i "‘" -> through source i (i + String.length "‘") "’"
     | Sml, _ when has i "``" -> through source i (i + String.length "``") "``"
     | Sml, _ when has i "`" -> through source i (i + String.length "`") "`"
-    | Isabelle, _ when has i "{*" -> through source i (i + 2) "*}"
+    | (Isabelle | Tamarin), _ when has i "{*" -> through source i (i + 2) "*}"
     | Isabelle, _ when has i "‹" || has i "\\<open>" -> cartouche source i
     | Isabelle, ('"' | '`')
     | (Agda | Sml | Fstar | Whyml | Dafny | Boogie | Tla | Alloy

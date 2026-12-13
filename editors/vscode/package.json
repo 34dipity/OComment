@@ -1,7 +1,7 @@
 {
   "name": "ocomment",
   "displayName": "OComment",
-  "description": "Fast, byte-preserving comment checker and remover for 64 languages.",
+  "description": "Fast, byte-preserving comment checker and remover for 65 languages.",
   "version": "0.1.0",
   "publisher": "P4suta",
   "license": "MIT",
@@ -132,6 +132,8 @@
     "onLanguage:beluga",
     "onLanguage:easycrypt",
     "onLanguage:proverif",
+    "onLanguage:tamarin",
+    "onLanguage:spthy",
     "workspaceContains:**/.ocomment.toml"
   ],
   "contributes": {
@@ -257,7 +259,9 @@
             "abella",
             "beluga",
             "easycrypt",
-            "proverif"
+            "proverif",
+            "tamarin",
+            "spthy"
           ],
           "description": "Language identifiers the server is attached to.",
           "scope": "window"

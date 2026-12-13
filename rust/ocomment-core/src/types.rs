@@ -178,6 +178,8 @@ pub enum Language {
     Easycrypt,
     /// ProVerif source and library files.
     Proverif,
+    /// Tamarin theory files.
+    Tamarin,
     /// No built-in scanner, and the default.
     ///
     /// Scanning it yields no comments and one `unknown-language` error diagnostic.
@@ -304,12 +306,13 @@ impl Language {
             | Self::Beluga
             | Self::Easycrypt
             | Self::Proverif
+            | Self::Tamarin
             | Self::Unknown => &[Dialect::Standard],
         }
     }
 
     /// Every CLI-visible language; `Unknown` is deliberately excluded.
-    pub const ALL: [Self; 64] = [
+    pub const ALL: [Self; 65] = [
         Self::Rust,
         Self::Ocaml,
         Self::C,
@@ -374,6 +377,7 @@ impl Language {
         Self::Beluga,
         Self::Easycrypt,
         Self::Proverif,
+        Self::Tamarin,
     ];
 
     /// The canonical name, identical to the serde representation.
@@ -443,6 +447,7 @@ impl Language {
             Self::Beluga => "beluga",
             Self::Easycrypt => "easycrypt",
             Self::Proverif => "proverif",
+            Self::Tamarin => "tamarin",
             Self::Unknown => "unknown",
         }
     }
@@ -502,6 +507,7 @@ impl Language {
             Self::Systemverilog => &["verilog"],
             Self::Saw => &["sawscript"],
             Self::Beluga => &["harpoon"],
+            Self::Tamarin => &["spthy"],
             Self::Cpp => &["c++", "cxx"],
             Self::Go => &["golang"],
             Self::JavaScript => &["js", "jsx", "ecmascript"],

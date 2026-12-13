@@ -167,6 +167,7 @@ macro_rules! proof_languages {
             | $crate::Language::Beluga
             | $crate::Language::Easycrypt
             | $crate::Language::Proverif
+            | $crate::Language::Tamarin
     };
 }
 

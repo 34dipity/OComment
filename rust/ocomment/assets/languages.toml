@@ -499,3 +499,9 @@ name = "proverif"
 editor_ids = ["proverif"]
 extensions = ["pv", "pvl", "pcv"]
 dialects = ["standard"]
+
+[[languages]]
+name = "tamarin"
+editor_ids = ["tamarin", "spthy"]
+extensions = ["spthy"]
+dialects = ["standard"]

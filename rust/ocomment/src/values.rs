@@ -189,6 +189,7 @@ value_enum_wrapper!(LanguageArg, Language, |value| match value {
     Language::Beluga => "Beluga and Harpoon proofs",
     Language::Easycrypt => "EasyCrypt theories",
     Language::Proverif => "ProVerif source and library files",
+    Language::Tamarin => "Tamarin theory files",
     Language::Unknown => "An undetected language",
 });
 

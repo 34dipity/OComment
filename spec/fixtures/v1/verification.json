@@ -427,6 +427,113 @@
         "diagnostics": [],
         "output_utf8": "fun term'(bitstring): bitstring.\n"
       }
+    },
+    {
+      "id": "tamarin-literal-and-comment",
+      "language": "tamarin",
+      "operation": "transform",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "lemma check: \"Ex #i. P('a') @i\" /* outer /* inner */ done */\n",
+      "note": "Tamarin allows nested blocks outside quoted formulas.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 32,
+            "end": 60,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "lemma check: \"Ex #i. P('a') @i\" \n"
+      }
+    },
+    {
+      "id": "tamarin-formal-text",
+      "language": "tamarin",
+      "operation": "scan",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "text{* // kept *}\n// trim\n",
+      "note": "Formal text is an opaque part of a theory.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 18,
+            "end": 25,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "tamarin-test-driver",
+      "language": "tamarin",
+      "operation": "scan",
+      "note": "The test driver consumes a command in the comment.",
+      "options": {
+        "policy": "all",
+        "layout": "lines"
+      },
+      "source_utf8": "// RUN: check %s\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 16,
+            "kind": "load-bearing",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "tamarin-open-text",
+      "language": "tamarin",
+      "operation": "transform",
+      "options": {
+        "layout": "compact"
+      },
+      "source_utf8": "section{* // data\n",
+      "note": "An unclosed region prevents speculative edits.",
+      "expect": {
+        "valid": false,
+        "comments": [],
+        "diagnostics": [
+          {
+            "code": "unterminated-string",
+            "start": 7,
+            "end": 18
+          }
+        ],
+        "output_utf8": "section{* // data\n"
+      }
+    },
+    {
+      "language": "tamarin",
+      "id": "tamarin-constant",
+      "source_utf8": "rule R: [ In('http://example') ] --> [ Out('yes') ]\n",
+      "options": {
+        "layout": "compact",
+        "policy": "all"
+      },
+      "operation": "transform",
+      "note": "A quoted constant may contain slashes.",
+      "expect": {
+        "valid": true,
+        "comments": [],
+        "diagnostics": [],
+        "output_utf8": "rule R: [ In('http://example') ] --> [ Out('yes') ]\n"
+      }
     }
   ]
 }

@@ -107,7 +107,10 @@ fn delimiters(lang: Language) -> Option<(&'static [u8], &'static [u8], bool)> {
         Rocq | Isabelle | Sml | Fstar | Whyml | Tla | Easycrypt | Proverif
     ) {
         Some((b"(*", b"*)", true))
-    } else if matches!(lang, Dafny | Boogie | Cryptol | Saw | Lambdapi | Abella) {
+    } else if matches!(
+        lang,
+        Dafny | Boogie | Cryptol | Saw | Lambdapi | Abella | Tamarin
+    ) {
         Some((b"/*", b"*/", true))
     } else if matches!(lang, Viper | Quint | Alloy | Tptp | Promela | Systemverilog) {
         Some((b"/*", b"*/", false))
@@ -182,7 +185,7 @@ fn line_body(lang: Language, raw: &[u8]) -> Option<&[u8]> {
         (Idris, b'|') => raw.strip_prefix(b"|||"),
         (
             Fstar | Dafny | Boogie | Viper | Quint | Alloy | Promela | Systemverilog | Cryptol
-            | Saw | Lambdapi,
+            | Saw | Lambdapi | Tamarin,
             b'/',
         ) => raw.strip_prefix(b"//"),
         _ => None,
@@ -366,7 +369,7 @@ fn opaque(bytes: &[u8], i: usize, lang: Language) -> Option<End> {
     use Language::*;
     let s = &bytes[i..];
     match (lang, s[0]) {
-        (Tptp, b'\'' | b'"') => Some(escaped_quote(bytes, i)),
+        (Tptp | Tamarin, b'\'' | b'"') => Some(escaped_quote(bytes, i)),
         (Systemverilog, b'\\') => Some(Ok(super::regions::token_end(bytes, i))),
         (Dedukti, b'#') => dedukti_pragma(bytes, i),
         (Dedukti | Lambdapi, _) if s.starts_with(b"{|") => {
@@ -385,7 +388,9 @@ fn opaque(bytes: &[u8], i: usize, lang: Language) -> Option<End> {
         (Lean, _) if s.starts_with("«".as_bytes()) => Some(lean_identifier(bytes, i)),
         (Lean, b'"') => Some(lean_string(bytes, i, 0)),
         (Idris, b'"' | b'#') => Some(idris_string(bytes, i, 0)),
-        (Isabelle, _) if s.starts_with(b"{*") => Some(super::regions::raw(bytes, i, i + 2, b"*}")),
+        (Isabelle | Tamarin, _) if s.starts_with(b"{*") => {
+            Some(super::regions::raw(bytes, i, i + 2, b"*}"))
+        }
         (Isabelle, _) if s.starts_with("‹".as_bytes()) || s.starts_with(b"\\<open>") => {
             Some(cartouche(bytes, i))
         }
