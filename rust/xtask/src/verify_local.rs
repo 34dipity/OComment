@@ -477,6 +477,8 @@ const GHC_MODULES: &[&str] = &[
     "Layout.hs",
     "Symbols.hs",
     "Strings.hs",
+    "Adjacent.hs",
+    "External.hs",
     "Quotation.hs",
     "Brackets.hs",
     "Bindings.hs",
@@ -652,6 +654,8 @@ mod tests {
     fn ghc_checks_each_sample_in_every_layout_once() {
         let mut output = String::new();
         assert!(GHC_MODULES.contains(&"Brackets.hs"));
+        assert!(GHC_MODULES.contains(&"Adjacent.hs"));
+        assert!(GHC_MODULES.contains(&"External.hs"));
         for sample in GHC_MODULES {
             for layout in ["lines", "columns", "compact"] {
                 output.push_str(&format!("Checked {sample} ({layout})\n"));

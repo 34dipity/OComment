@@ -67,6 +67,19 @@ samples =
       , "f' '\"' = \"-- string\""
       , "f' _ = \"\\\\\""
       ], ["{-# LANGUAGE LambdaCase #-}", "{-# INLINE f #-}", "-- data"])
+  , ("Adjacent.hs", unlines
+      [ "{-# LANGUAGE NoMultilineStrings #-}"
+      , "module Adjacent where"
+      , "value = const \"\"\"\""
+      , "next = const \"\"\"-- literal\""
+      , "after = \"ok\" -- remove"
+      ], ["-- literal"])
+  , ("External.hs", unlines
+      [ "module External where"
+      , "value = const \"\"\"\""
+      , "next = const \"\"\"-- literal\""
+      , "after = \"ok\" -- remove"
+      ], ["-- literal"])
   , ("Strings.hs", unlines
       [ "{-# LANGUAGE MultilineStrings #-}"
       , "module Strings where"
@@ -135,12 +148,14 @@ samples =
       ], ["Prose -- intact", "\\begin{code}", "\\end{code}", "More -- prose"])
   ]
 
-check :: ParserOpts -> FilePath -> (FilePath, String, [String]) -> IO ()
-check opts binary (name, source, protected) = do
-  let typecheck = callProcess "ghc" ["-v0", "-fforce-recomp", "-fno-code", name]
+check :: [(ParserOpts, [String])] -> FilePath -> (FilePath, String, [String]) -> IO ()
+check modes binary (name, source, protected) = do
+  let typecheck = forM_ modes $ \(_, flags) ->
+        callProcess "ghc" (["-v0", "-fforce-recomp", "-fno-code", name] ++ flags)
+      streams = traverse (\(opts, _) -> lexFile opts name) modes
   writeFile name source
   typecheck
-  before <- lexFile opts name
+  before <- streams
   let dialect = if ".lhs" `isInfixOf` name then "literate-haskell" else "standard"
   forM_ ["lines", "columns", "compact"] $ \mode -> do
     result <- readProcess binary ["strip", "--config", "check.toml", "--policy", "conservative", "--language", "haskell", "--dialect", dialect, "--layout", mode] source
@@ -148,7 +163,7 @@ check opts binary (name, source, protected) = do
     when ("-- remove" `isInfixOf` result || "{- remove -}" `isInfixOf` result || any (\part -> not (part `isInfixOf` result)) protected)
          (fail (label ++ " changed protected text or left an ordinary comment"))
     writeFile name result
-    after <- lexFile opts name
+    after <- streams
     unless (before == after) (fail (label ++ " changed tokens or layout\n" ++ show (before, after)))
     typecheck
     putStrLn ("Checked " ++ label)
@@ -174,7 +189,8 @@ main = do
   [lib] <- lines <$> readProcess "ghc" ["--print-libdir"] ""
   runGhc (Just lib) $ do
     flags <- getSessionDynFlags
-    let base = foldl xopt_set flags [LambdaCase, MultilineStrings]
+    let base = xopt_set flags LambdaCase
+    let multiline = initParserOpts (xopt_set base MultilineStrings)
     let opts = initParserOpts base
     let quoted = initParserOpts (foldl xopt_set base [QuasiQuotes, TemplateHaskellQuotes])
     let scratch = "ghc-layout-check"
@@ -189,5 +205,10 @@ main = do
           , "  where reject = const (fail \"expression only\")"
           ]
         negativeControl opts
-        forM_ samples $ \sample@(_, source, _) ->
-          check (if "QuasiQuotes" `isInfixOf` source then quoted else opts) binary sample
+        forM_ samples $ \sample@(name, source, _) -> do
+          let modes
+                | name == "External.hs" = [(opts, ["-XNoMultilineStrings"]), (multiline, ["-XMultilineStrings"])]
+                | name == "Strings.hs" = [(multiline, [])]
+                | "QuasiQuotes" `isInfixOf` source = [(quoted, [])]
+                | otherwise = [(opts, [])]
+          check modes binary sample
