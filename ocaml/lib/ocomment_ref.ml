@@ -5129,7 +5129,15 @@ let scan_perl source language options accumulator =
   loop 0 (Some true)
 
 let scan_proof source language options accumulator =
-  try Proof.scan source language (add_comment accumulator source language options)
+  try
+    let code, mask =
+      if not (Literate.applies language options.dialect) then source, Bytes.empty
+      else match Literate.project source options.dialect with
+        | Ok view -> view
+        | Error first -> Lexeme.fail Lexeme.Uncertain first in
+    Proof.scan code language (fun kind first last ->
+      let literate_gaps = Literate.gaps mask first last in
+      add_comment ~literate_gaps accumulator source language options kind first last)
   with Lexeme.Unclosed (why, start) ->
     let code, message = Lexeme.reason why in
     add_error accumulator code message start (Bytes.length source)
@@ -7757,7 +7765,7 @@ let transform_profile source profile options =
 
 let transform_spans source language spans options =
   let mask =
-    if language <> Haskell || options.scan.dialect <> LiterateHaskell then Bytes.empty
+    if not (Literate.applies language options.scan.dialect) then Bytes.empty
     else match Literate.project source options.scan.dialect with
       | Ok (_, mask) -> mask
       | Error _ -> Bytes.make (Bytes.length source) '\001' in

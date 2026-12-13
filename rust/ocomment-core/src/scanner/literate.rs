@@ -1,4 +1,6 @@
-use super::{ByteSpan, Comment, byte_order_mark_width, consume_newline, line_end};
+use super::{
+    ByteSpan, Comment, Dialect, Language, byte_order_mark_width, consume_newline, line_end,
+};
 
 pub(super) struct Literate {
     pub(super) bytes: Vec<u8>,
@@ -22,8 +24,15 @@ impl Literate {
     }
 }
 
-pub(crate) fn project_literate_spans(source: &[u8], comments: &mut [Comment]) {
-    let projection = unlit(source);
+pub(crate) fn applies(language: Language, dialect: Dialect) -> bool {
+    matches!(
+        (language, dialect),
+        (Language::Haskell, Dialect::LiterateHaskell) | (Language::Idris, Dialect::LiterateIdris)
+    )
+}
+
+pub(crate) fn project_literate_spans(source: &[u8], comments: &mut [Comment], dialect: Dialect) {
+    let projection = unlit(source, dialect);
     for comment in comments {
         let span = comment.span;
         comment.literate_gaps = match &projection {
@@ -33,15 +42,25 @@ pub(crate) fn project_literate_spans(source: &[u8], comments: &mut [Comment]) {
     }
 }
 
-pub(super) fn unlit(source: &[u8]) -> Result<Literate, usize> {
+pub(super) fn unlit(source: &[u8], dialect: Dialect) -> Result<Literate, usize> {
     let mut bytes = source.to_vec();
     let mut gaps = Vec::new();
     let mut begin = None;
     let mut pos = byte_order_mark_width(source);
     while pos < source.len() {
-        let end = super::haskell::ghc_line_end(source, pos);
+        let end = if dialect == Dialect::LiterateHaskell {
+            super::haskell::ghc_line_end(source, pos)
+        } else {
+            line_end(source, pos)
+        };
         let line = &source[pos..end];
-        let until = if line.starts_with(b"\\begin{code}") {
+        let until = if dialect == Dialect::LiterateIdris {
+            if matches!(line.first(), Some(b'>' | b'<')) {
+                pos + 1
+            } else {
+                end
+            }
+        } else if line.starts_with(b"\\begin{code}") {
             if begin.is_some() {
                 return Err(pos);
             }

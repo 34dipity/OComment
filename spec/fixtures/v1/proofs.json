@@ -860,6 +860,114 @@
           }
         ]
       }
+    },
+    {
+      "id": "idris-bird",
+      "language": "idris",
+      "operation": "transform",
+      "options": {
+        "layout": "compact",
+        "dialect": "literate-idris"
+      },
+      "source_utf8": "Title -- prose\n\n> f = 1 -- trim\n\nText -- prose\n",
+      "note": "Bird tracks identify Idris code.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 24,
+            "end": 31,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "Title -- prose\n\n> f = 1 \n\nText -- prose\n"
+      }
+    },
+    {
+      "id": "idris-bird-hidden",
+      "language": "idris",
+      "operation": "scan",
+      "note": "Idris also checks hidden Bird tracks.",
+      "options": {
+        "layout": "lines",
+        "dialect": "literate-idris"
+      },
+      "source_utf8": "Title -- keep\n< f = 1 -- discard\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 22,
+            "end": 32,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "idris-external-literate-bird",
+      "language": "idris",
+      "operation": "transform-spans",
+      "options": {
+        "dialect": "literate-idris",
+        "layout": "compact"
+      },
+      "spans": [
+        {
+          "start": 6,
+          "end": 33,
+          "kind": "block"
+        }
+      ],
+      "source_utf8": "> f = {- a\n\nProse -- keep\n\n> b -} 1\n",
+      "note": "External spans must preserve Bird markers and the prose inside a multiline comment.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 6,
+            "end": 33,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "> f =     \n\nProse -- keep\n\n>      1\n"
+      }
+    },
+    {
+      "id": "idris-external-partial-prose",
+      "language": "idris",
+      "operation": "transform-spans",
+      "options": {
+        "dialect": "literate-idris"
+      },
+      "spans": [
+        {
+          "start": 2,
+          "end": 10,
+          "kind": "block"
+        }
+      ],
+      "source_utf8": "Text -- stay intact\n> x = 1\n",
+      "note": "An external range can start and end inside prose.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 2,
+            "end": 10,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "Text -- stay intact\n> x = 1\n"
+      }
     }
   ]
 }

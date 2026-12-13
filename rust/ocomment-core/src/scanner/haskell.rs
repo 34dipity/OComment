@@ -33,7 +33,7 @@ impl Scanner<'_> {
     pub(super) fn scan_haskell(&mut self) {
         let source = self.source;
         let projection = if self.options.dialect == Dialect::LiterateHaskell {
-            match unlit(source) {
+            match unlit(source, self.options.dialect) {
                 Ok(code) => Some(code),
                 Err(start) => {
                     self.error(
@@ -747,7 +747,7 @@ fn quasiquote_body(bytes: &[u8], start: usize) -> Option<usize> {
 }
 
 pub(super) fn projected_code(source: &[u8]) -> Option<Vec<u8>> {
-    let mut code = unlit(source).ok()?.bytes;
+    let mut code = unlit(source, Dialect::LiterateHaskell).ok()?.bytes;
     code[..byte_order_mark_width(source)].fill(b' ');
     for (i, byte) in code.iter_mut().enumerate() {
         if *byte == b'\r' && source.get(i + 1) != Some(&b'\n') {

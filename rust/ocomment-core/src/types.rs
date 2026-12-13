@@ -118,7 +118,7 @@ pub enum Language {
     Rocq,
     /// Agda modules and pragmas.
     Agda,
-    /// Idris modules and packages.
+    /// Idris modules, packages, and Bird-style literate sources.
     Idris,
     /// No built-in scanner, and the default.
     ///
@@ -147,6 +147,7 @@ impl Language {
             ],
             Self::Css => &[Dialect::Standard, Dialect::Scss, Dialect::Sass],
             Self::Haskell => &[Dialect::Standard, Dialect::LiterateHaskell],
+            Self::Idris => &[Dialect::Standard, Dialect::LiterateIdris],
             Self::Shell => &[
                 Dialect::Standard,
                 Dialect::PosixSh,
@@ -187,7 +188,6 @@ impl Language {
             | Self::Lean
             | Self::Rocq
             | Self::Agda
-            | Self::Idris
             | Self::Unknown => &[Dialect::Standard],
         }
     }
@@ -409,11 +409,13 @@ pub enum Dialect {
     Sass,
     /// Bird tracks and LaTeX code blocks in literate Haskell.
     LiterateHaskell,
+    /// Idris code in visible and hidden Bird tracks.
+    LiterateIdris,
 }
 
 impl Dialect {
     /// Every CLI-visible dialect.
-    pub const ALL: [Self; 19] = [
+    pub const ALL: [Self; 20] = [
         Self::Standard,
         Self::Jsx,
         Self::Tsx,
@@ -433,6 +435,7 @@ impl Dialect {
         Self::Scss,
         Self::Sass,
         Self::LiterateHaskell,
+        Self::LiterateIdris,
     ];
 
     /// The canonical name, identical to the serde representation.
@@ -457,6 +460,7 @@ impl Dialect {
             Self::Scss => "scss",
             Self::Sass => "sass",
             Self::LiterateHaskell => "literate-haskell",
+            Self::LiterateIdris => "literate-idris",
         }
     }
 
@@ -473,7 +477,8 @@ impl Dialect {
             | Self::Oracle
             | Self::Scss
             | Self::Sass
-            | Self::LiterateHaskell => &[],
+            | Self::LiterateHaskell
+            | Self::LiterateIdris => &[],
             Self::ObjectiveC => &["objc"],
             Self::ObjectiveCpp => &["objective-c++", "objcpp"],
             Self::GnuC => &["gnuc"],

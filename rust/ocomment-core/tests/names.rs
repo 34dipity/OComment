@@ -79,7 +79,7 @@ fn language_names_are_stable() {
 #[test]
 fn dialect_names_are_stable() {
     check_stable_names!(Dialect);
-    assert_eq!(Dialect::ALL.len(), 19);
+    assert_eq!(Dialect::ALL.len(), 20);
 }
 
 #[test]
@@ -254,6 +254,7 @@ fn dialect_aliases_are_pinned() {
         ("scss", Dialect::Scss),
         ("sass", Dialect::Sass),
         ("literate-haskell", Dialect::LiterateHaskell),
+        ("literate-idris", Dialect::LiterateIdris),
     ];
     for (text, expected) in cases {
         assert_eq!(Dialect::from_str(text), Ok(expected), "`{text}`");

@@ -1289,27 +1289,32 @@ fn unchanged_result(source: &[u8], language: Language) -> TransformResult {
 }
 
 fn language_from_lsp(id: &str, uri: &Url, source: &[u8]) -> (Language, Dialect) {
+    let with_dialect = |language| {
+        (
+            language,
+            detected_dialect(uri, source, language).unwrap_or(Dialect::Standard),
+        )
+    };
     match id.to_ascii_lowercase().as_str() {
         "javascriptreact" => (Language::JavaScript, Dialect::Jsx),
         "typescriptreact" => (Language::TypeScript, Dialect::Tsx),
         "objective-c" => (Language::C, Dialect::ObjectiveC),
         "objective-cpp" => (Language::Cpp, Dialect::ObjectiveCpp),
         "literate haskell" => (Language::Haskell, Dialect::LiterateHaskell),
-        "haskell" => (
-            Language::Haskell,
-            detected_dialect(uri, source, Language::Haskell).unwrap_or(Dialect::Standard),
-        ),
+        "haskell" => with_dialect(Language::Haskell),
         "cuda-cpp" => (Language::Cpp, Dialect::Cuda),
-        "shellscript" => (
-            Language::Shell,
-            detected_dialect(uri, source, Language::Shell).unwrap_or(Dialect::Standard),
-        ),
+        "shellscript" => with_dialect(Language::Shell),
         "github-actions-workflow" => (Language::Yaml, Dialect::Standard),
         "github-actions" => (Language::Yaml, Dialect::Standard),
         "gitlab-ci" => (Language::Yaml, Dialect::Standard),
         "azure-pipelines" => (Language::Yaml, Dialect::Standard),
         "ansible" => (Language::Yaml, Dialect::Standard),
-        "idris2" => (Language::Idris, Dialect::Standard),
+        "idris" => with_dialect(Language::Idris),
+        "idris2" => with_dialect(Language::Idris),
+        "literate idris" => (
+            Language::Idris,
+            detected_dialect(uri, source, Language::Idris).unwrap_or(Dialect::LiterateIdris),
+        ),
         "lean4" => (Language::Lean, Dialect::Standard),
         "coq" => (Language::Rocq, Dialect::Standard),
         id => id

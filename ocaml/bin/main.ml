@@ -75,6 +75,7 @@ let dialect_of_string = function
   | "postgresql" -> PostgreSql | "mysql" -> MySql | "sqlite" -> Sqlite
   | "t-sql" -> TSql | "oracle" -> Oracle | "scss" -> Scss | "sass" -> Sass
   | "literate-haskell" -> LiterateHaskell
+  | "literate-idris" -> LiterateIdris
   | value -> failwith ("unknown dialect `" ^ value ^ "`")
 
 let strings name json =

@@ -1,5 +1,5 @@
 use super::{
-    CommentKind, Language, Scanner, byte_order_mark_width, line_end,
+    CommentKind, Language, Scanner, byte_order_mark_width, line_end, literate,
     regions::{
         End, Unclosed, block, escaped_quote, first_word, hash_string, lean_identifier, lean_string,
         repeated_quote,
@@ -16,7 +16,15 @@ impl Scanner<'_> {
 
     fn proof_tokens(&mut self) -> Result<(), Unclosed> {
         let lang = self.language;
-        let bytes = self.source;
+        let dialect = self.options.dialect;
+        let projection = if literate::applies(lang, dialect) {
+            Some(literate::unlit(self.source, dialect).map_err(Unclosed::Region)?)
+        } else {
+            None
+        };
+        let bytes = projection
+            .as_ref()
+            .map_or(self.source, |p| p.bytes.as_slice());
         let mut i = byte_order_mark_width(bytes);
         if starts(bytes, i, b"#!") {
             let end = line_end(bytes, i);
@@ -65,6 +73,11 @@ impl Scanner<'_> {
             };
             let kind = block_kind(lang, &bytes[start..i], &bytes[i..]);
             self.add_comment(start, i, kind);
+            if let Some(view) = &projection
+                && let Some(comment) = self.comments.last_mut()
+            {
+                comment.literate_gaps = view.gaps_in(start, i);
+            }
         }
         Ok(())
     }

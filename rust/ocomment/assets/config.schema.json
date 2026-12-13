@@ -364,7 +364,8 @@
         "oracle",
         "scss",
         "sass",
-        "literate-haskell"
+        "literate-haskell",
+        "literate-idris"
       ]
     },
     "nonEmptyStrings": {

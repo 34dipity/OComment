@@ -80,7 +80,7 @@ code --install-extension ocomment.vsix
 This local build is a client only: it launches the `ocomment` binary, which has to be installed separately and on `PATH`, or named by `ocomment.path`.
 The extension's version and any future publication are independent of CLI tags.
 
-It attaches to 49 language identifiers by default.
+It attaches to 50 language identifiers by default.
 To limit the extension to a subset, remove identifiers from the following list in your workspace settings.
 
 ```json
@@ -94,8 +94,8 @@ To limit the extension to a subset, remove identifiers from the following list i
     "zig", "r", "dart", "swift", "csharp",
     "scala", "vue", "svelte", "markdown", "perl",
     "haskell", "literate haskell", "lean4", "lean", "coq",
-    "rocq", "agda", "idris", "idris2", "github-actions-workflow",
-    "github-actions", "gitlab-ci", "azure-pipelines", "ansible"
+    "rocq", "agda", "idris", "idris2", "literate idris",
+    "github-actions-workflow", "github-actions", "gitlab-ci", "azure-pipelines", "ansible"
   ]
 }
 ```

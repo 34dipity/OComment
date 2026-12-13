@@ -387,6 +387,7 @@ pub fn detect_language(path: Option<&Path>, source: &[u8]) -> Option<Detection> 
             "v" | "coq" | "rocq" => Some((Language::Rocq, Dialect::Standard)),
             "agda" => Some((Language::Agda, Dialect::Standard)),
             "idr" | "ipkg" => Some((Language::Idris, Dialect::Standard)),
+            "lidr" => Some((Language::Idris, Dialect::LiterateIdris)),
             "scss" => Some((Language::Css, Dialect::Scss)),
             "sass" => Some((Language::Css, Dialect::Sass)),
             _ => None,

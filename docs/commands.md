@@ -149,7 +149,7 @@ Policy:
           - lean:       Lean proofs, programs, and Lake build definitions
           - rocq:       Rocq and Coq vernacular files
           - agda:       Agda modules and pragmas
-          - idris:      Idris modules and packages
+          - idris:      Idris modules, packages, and Bird-style literate sources
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -177,6 +177,7 @@ Policy:
           - scss:             SCSS
           - sass:             The indentation-based Sass syntax
           - literate-haskell: Haskell code in Bird tracks or LaTeX code blocks
+          - literate-idris:   Idris code in visible and hidden Bird tracks
 
       --keep-kind <KIND>
           Comma-separated comment kinds to protect on top of the policy
@@ -414,7 +415,7 @@ Policy:
           - lean:       Lean proofs, programs, and Lake build definitions
           - rocq:       Rocq and Coq vernacular files
           - agda:       Agda modules and pragmas
-          - idris:      Idris modules and packages
+          - idris:      Idris modules, packages, and Bird-style literate sources
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -442,6 +443,7 @@ Policy:
           - scss:             SCSS
           - sass:             The indentation-based Sass syntax
           - literate-haskell: Haskell code in Bird tracks or LaTeX code blocks
+          - literate-idris:   Idris code in visible and hidden Bird tracks
 
       --keep-kind <KIND>
           Comma-separated comment kinds to protect on top of the policy
@@ -666,7 +668,7 @@ Policy:
           - lean:       Lean proofs, programs, and Lake build definitions
           - rocq:       Rocq and Coq vernacular files
           - agda:       Agda modules and pragmas
-          - idris:      Idris modules and packages
+          - idris:      Idris modules, packages, and Bird-style literate sources
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -694,6 +696,7 @@ Policy:
           - scss:             SCSS
           - sass:             The indentation-based Sass syntax
           - literate-haskell: Haskell code in Bird tracks or LaTeX code blocks
+          - literate-idris:   Idris code in visible and hidden Bird tracks
 
       --keep-kind <KIND>
           Comma-separated comment kinds to protect on top of the policy
@@ -905,7 +908,7 @@ Policy:
           - lean:       Lean proofs, programs, and Lake build definitions
           - rocq:       Rocq and Coq vernacular files
           - agda:       Agda modules and pragmas
-          - idris:      Idris modules and packages
+          - idris:      Idris modules, packages, and Bird-style literate sources
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -933,6 +936,7 @@ Policy:
           - scss:             SCSS
           - sass:             The indentation-based Sass syntax
           - literate-haskell: Haskell code in Bird tracks or LaTeX code blocks
+          - literate-idris:   Idris code in visible and hidden Bird tracks
 
       --keep-kind <KIND>
           Comma-separated comment kinds to protect on top of the policy
@@ -1144,7 +1148,7 @@ Policy:
           - lean:       Lean proofs, programs, and Lake build definitions
           - rocq:       Rocq and Coq vernacular files
           - agda:       Agda modules and pragmas
-          - idris:      Idris modules and packages
+          - idris:      Idris modules, packages, and Bird-style literate sources
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -1172,6 +1176,7 @@ Policy:
           - scss:             SCSS
           - sass:             The indentation-based Sass syntax
           - literate-haskell: Haskell code in Bird tracks or LaTeX code blocks
+          - literate-idris:   Idris code in visible and hidden Bird tracks
 
       --keep-kind <KIND>
           Comma-separated comment kinds to protect on top of the policy
@@ -1370,7 +1375,7 @@ Policy:
           - lean:       Lean proofs, programs, and Lake build definitions
           - rocq:       Rocq and Coq vernacular files
           - agda:       Agda modules and pragmas
-          - idris:      Idris modules and packages
+          - idris:      Idris modules, packages, and Bird-style literate sources
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -1398,6 +1403,7 @@ Policy:
           - scss:             SCSS
           - sass:             The indentation-based Sass syntax
           - literate-haskell: Haskell code in Bird tracks or LaTeX code blocks
+          - literate-idris:   Idris code in visible and hidden Bird tracks
 
       --keep-kind <KIND>
           Comma-separated comment kinds to protect on top of the policy
@@ -1596,7 +1602,7 @@ Policy:
           - lean:       Lean proofs, programs, and Lake build definitions
           - rocq:       Rocq and Coq vernacular files
           - agda:       Agda modules and pragmas
-          - idris:      Idris modules and packages
+          - idris:      Idris modules, packages, and Bird-style literate sources
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -1624,6 +1630,7 @@ Policy:
           - scss:             SCSS
           - sass:             The indentation-based Sass syntax
           - literate-haskell: Haskell code in Bird tracks or LaTeX code blocks
+          - literate-idris:   Idris code in visible and hidden Bird tracks
 
       --keep-kind <KIND>
           Comma-separated comment kinds to protect on top of the policy
@@ -1845,7 +1852,7 @@ Policy:
           - lean:       Lean proofs, programs, and Lake build definitions
           - rocq:       Rocq and Coq vernacular files
           - agda:       Agda modules and pragmas
-          - idris:      Idris modules and packages
+          - idris:      Idris modules, packages, and Bird-style literate sources
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -1873,6 +1880,7 @@ Policy:
           - scss:             SCSS
           - sass:             The indentation-based Sass syntax
           - literate-haskell: Haskell code in Bird tracks or LaTeX code blocks
+          - literate-idris:   Idris code in visible and hidden Bird tracks
 
       --keep-kind <KIND>
           Comma-separated comment kinds to protect on top of the policy
@@ -2078,7 +2086,7 @@ Policy:
           - lean:       Lean proofs, programs, and Lake build definitions
           - rocq:       Rocq and Coq vernacular files
           - agda:       Agda modules and pragmas
-          - idris:      Idris modules and packages
+          - idris:      Idris modules, packages, and Bird-style literate sources
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -2106,6 +2114,7 @@ Policy:
           - scss:             SCSS
           - sass:             The indentation-based Sass syntax
           - literate-haskell: Haskell code in Bird tracks or LaTeX code blocks
+          - literate-idris:   Idris code in visible and hidden Bird tracks
 
       --keep-kind <KIND>
           Comma-separated comment kinds to protect on top of the policy
@@ -2304,7 +2313,7 @@ Policy:
           - lean:       Lean proofs, programs, and Lake build definitions
           - rocq:       Rocq and Coq vernacular files
           - agda:       Agda modules and pragmas
-          - idris:      Idris modules and packages
+          - idris:      Idris modules, packages, and Bird-style literate sources
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -2332,6 +2341,7 @@ Policy:
           - scss:             SCSS
           - sass:             The indentation-based Sass syntax
           - literate-haskell: Haskell code in Bird tracks or LaTeX code blocks
+          - literate-idris:   Idris code in visible and hidden Bird tracks
 
       --keep-kind <KIND>
           Comma-separated comment kinds to protect on top of the policy
@@ -2530,7 +2540,7 @@ Policy:
           - lean:       Lean proofs, programs, and Lake build definitions
           - rocq:       Rocq and Coq vernacular files
           - agda:       Agda modules and pragmas
-          - idris:      Idris modules and packages
+          - idris:      Idris modules, packages, and Bird-style literate sources
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -2558,6 +2568,7 @@ Policy:
           - scss:             SCSS
           - sass:             The indentation-based Sass syntax
           - literate-haskell: Haskell code in Bird tracks or LaTeX code blocks
+          - literate-idris:   Idris code in visible and hidden Bird tracks
 
       --keep-kind <KIND>
           Comma-separated comment kinds to protect on top of the policy
@@ -2765,7 +2776,7 @@ Policy:
           - lean:       Lean proofs, programs, and Lake build definitions
           - rocq:       Rocq and Coq vernacular files
           - agda:       Agda modules and pragmas
-          - idris:      Idris modules and packages
+          - idris:      Idris modules, packages, and Bird-style literate sources
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -2793,6 +2804,7 @@ Policy:
           - scss:             SCSS
           - sass:             The indentation-based Sass syntax
           - literate-haskell: Haskell code in Bird tracks or LaTeX code blocks
+          - literate-idris:   Idris code in visible and hidden Bird tracks
 
       --keep-kind <KIND>
           Comma-separated comment kinds to protect on top of the policy
@@ -3004,7 +3016,7 @@ Policy:
           - lean:       Lean proofs, programs, and Lake build definitions
           - rocq:       Rocq and Coq vernacular files
           - agda:       Agda modules and pragmas
-          - idris:      Idris modules and packages
+          - idris:      Idris modules, packages, and Bird-style literate sources
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -3032,6 +3044,7 @@ Policy:
           - scss:             SCSS
           - sass:             The indentation-based Sass syntax
           - literate-haskell: Haskell code in Bird tracks or LaTeX code blocks
+          - literate-idris:   Idris code in visible and hidden Bird tracks
 
       --keep-kind <KIND>
           Comma-separated comment kinds to protect on top of the policy
@@ -3234,7 +3247,7 @@ Policy:
           - lean:       Lean proofs, programs, and Lake build definitions
           - rocq:       Rocq and Coq vernacular files
           - agda:       Agda modules and pragmas
-          - idris:      Idris modules and packages
+          - idris:      Idris modules, packages, and Bird-style literate sources
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -3262,6 +3275,7 @@ Policy:
           - scss:             SCSS
           - sass:             The indentation-based Sass syntax
           - literate-haskell: Haskell code in Bird tracks or LaTeX code blocks
+          - literate-idris:   Idris code in visible and hidden Bird tracks
 
       --keep-kind <KIND>
           Comma-separated comment kinds to protect on top of the policy
@@ -3460,7 +3474,7 @@ Policy:
           - lean:       Lean proofs, programs, and Lake build definitions
           - rocq:       Rocq and Coq vernacular files
           - agda:       Agda modules and pragmas
-          - idris:      Idris modules and packages
+          - idris:      Idris modules, packages, and Bird-style literate sources
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -3488,6 +3502,7 @@ Policy:
           - scss:             SCSS
           - sass:             The indentation-based Sass syntax
           - literate-haskell: Haskell code in Bird tracks or LaTeX code blocks
+          - literate-idris:   Idris code in visible and hidden Bird tracks
 
       --keep-kind <KIND>
           Comma-separated comment kinds to protect on top of the policy
@@ -3690,7 +3705,7 @@ Policy:
           - lean:       Lean proofs, programs, and Lake build definitions
           - rocq:       Rocq and Coq vernacular files
           - agda:       Agda modules and pragmas
-          - idris:      Idris modules and packages
+          - idris:      Idris modules, packages, and Bird-style literate sources
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -3718,6 +3733,7 @@ Policy:
           - scss:             SCSS
           - sass:             The indentation-based Sass syntax
           - literate-haskell: Haskell code in Bird tracks or LaTeX code blocks
+          - literate-idris:   Idris code in visible and hidden Bird tracks
 
       --keep-kind <KIND>
           Comma-separated comment kinds to protect on top of the policy
@@ -3920,7 +3936,7 @@ Policy:
           - lean:       Lean proofs, programs, and Lake build definitions
           - rocq:       Rocq and Coq vernacular files
           - agda:       Agda modules and pragmas
-          - idris:      Idris modules and packages
+          - idris:      Idris modules, packages, and Bird-style literate sources
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -3948,6 +3964,7 @@ Policy:
           - scss:             SCSS
           - sass:             The indentation-based Sass syntax
           - literate-haskell: Haskell code in Bird tracks or LaTeX code blocks
+          - literate-idris:   Idris code in visible and hidden Bird tracks
 
       --keep-kind <KIND>
           Comma-separated comment kinds to protect on top of the policy
@@ -4150,7 +4167,7 @@ Policy:
           - lean:       Lean proofs, programs, and Lake build definitions
           - rocq:       Rocq and Coq vernacular files
           - agda:       Agda modules and pragmas
-          - idris:      Idris modules and packages
+          - idris:      Idris modules, packages, and Bird-style literate sources
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -4178,6 +4195,7 @@ Policy:
           - scss:             SCSS
           - sass:             The indentation-based Sass syntax
           - literate-haskell: Haskell code in Bird tracks or LaTeX code blocks
+          - literate-idris:   Idris code in visible and hidden Bird tracks
 
       --keep-kind <KIND>
           Comma-separated comment kinds to protect on top of the policy
@@ -4382,7 +4400,7 @@ Policy:
           - lean:       Lean proofs, programs, and Lake build definitions
           - rocq:       Rocq and Coq vernacular files
           - agda:       Agda modules and pragmas
-          - idris:      Idris modules and packages
+          - idris:      Idris modules, packages, and Bird-style literate sources
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -4410,6 +4428,7 @@ Policy:
           - scss:             SCSS
           - sass:             The indentation-based Sass syntax
           - literate-haskell: Haskell code in Bird tracks or LaTeX code blocks
+          - literate-idris:   Idris code in visible and hidden Bird tracks
 
       --keep-kind <KIND>
           Comma-separated comment kinds to protect on top of the policy
@@ -4621,7 +4640,7 @@ Policy:
           - lean:       Lean proofs, programs, and Lake build definitions
           - rocq:       Rocq and Coq vernacular files
           - agda:       Agda modules and pragmas
-          - idris:      Idris modules and packages
+          - idris:      Idris modules, packages, and Bird-style literate sources
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -4649,6 +4668,7 @@ Policy:
           - scss:             SCSS
           - sass:             The indentation-based Sass syntax
           - literate-haskell: Haskell code in Bird tracks or LaTeX code blocks
+          - literate-idris:   Idris code in visible and hidden Bird tracks
 
       --keep-kind <KIND>
           Comma-separated comment kinds to protect on top of the policy
@@ -4860,7 +4880,7 @@ Policy:
           - lean:       Lean proofs, programs, and Lake build definitions
           - rocq:       Rocq and Coq vernacular files
           - agda:       Agda modules and pragmas
-          - idris:      Idris modules and packages
+          - idris:      Idris modules, packages, and Bird-style literate sources
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -4888,6 +4908,7 @@ Policy:
           - scss:             SCSS
           - sass:             The indentation-based Sass syntax
           - literate-haskell: Haskell code in Bird tracks or LaTeX code blocks
+          - literate-idris:   Idris code in visible and hidden Bird tracks
 
       --keep-kind <KIND>
           Comma-separated comment kinds to protect on top of the policy
@@ -5102,7 +5123,7 @@ Policy:
           - lean:       Lean proofs, programs, and Lake build definitions
           - rocq:       Rocq and Coq vernacular files
           - agda:       Agda modules and pragmas
-          - idris:      Idris modules and packages
+          - idris:      Idris modules, packages, and Bird-style literate sources
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -5130,6 +5151,7 @@ Policy:
           - scss:             SCSS
           - sass:             The indentation-based Sass syntax
           - literate-haskell: Haskell code in Bird tracks or LaTeX code blocks
+          - literate-idris:   Idris code in visible and hidden Bird tracks
 
       --keep-kind <KIND>
           Comma-separated comment kinds to protect on top of the policy
@@ -5335,7 +5357,7 @@ Policy:
           - lean:       Lean proofs, programs, and Lake build definitions
           - rocq:       Rocq and Coq vernacular files
           - agda:       Agda modules and pragmas
-          - idris:      Idris modules and packages
+          - idris:      Idris modules, packages, and Bird-style literate sources
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -5363,6 +5385,7 @@ Policy:
           - scss:             SCSS
           - sass:             The indentation-based Sass syntax
           - literate-haskell: Haskell code in Bird tracks or LaTeX code blocks
+          - literate-idris:   Idris code in visible and hidden Bird tracks
 
       --keep-kind <KIND>
           Comma-separated comment kinds to protect on top of the policy
@@ -5561,7 +5584,7 @@ Policy:
           - lean:       Lean proofs, programs, and Lake build definitions
           - rocq:       Rocq and Coq vernacular files
           - agda:       Agda modules and pragmas
-          - idris:      Idris modules and packages
+          - idris:      Idris modules, packages, and Bird-style literate sources
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -5589,6 +5612,7 @@ Policy:
           - scss:             SCSS
           - sass:             The indentation-based Sass syntax
           - literate-haskell: Haskell code in Bird tracks or LaTeX code blocks
+          - literate-idris:   Idris code in visible and hidden Bird tracks
 
       --keep-kind <KIND>
           Comma-separated comment kinds to protect on top of the policy
@@ -5787,7 +5811,7 @@ Policy:
           - lean:       Lean proofs, programs, and Lake build definitions
           - rocq:       Rocq and Coq vernacular files
           - agda:       Agda modules and pragmas
-          - idris:      Idris modules and packages
+          - idris:      Idris modules, packages, and Bird-style literate sources
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -5815,6 +5839,7 @@ Policy:
           - scss:             SCSS
           - sass:             The indentation-based Sass syntax
           - literate-haskell: Haskell code in Bird tracks or LaTeX code blocks
+          - literate-idris:   Idris code in visible and hidden Bird tracks
 
       --keep-kind <KIND>
           Comma-separated comment kinds to protect on top of the policy
@@ -6013,7 +6038,7 @@ Policy:
           - lean:       Lean proofs, programs, and Lake build definitions
           - rocq:       Rocq and Coq vernacular files
           - agda:       Agda modules and pragmas
-          - idris:      Idris modules and packages
+          - idris:      Idris modules, packages, and Bird-style literate sources
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -6041,6 +6066,7 @@ Policy:
           - scss:             SCSS
           - sass:             The indentation-based Sass syntax
           - literate-haskell: Haskell code in Bird tracks or LaTeX code blocks
+          - literate-idris:   Idris code in visible and hidden Bird tracks
 
       --keep-kind <KIND>
           Comma-separated comment kinds to protect on top of the policy
