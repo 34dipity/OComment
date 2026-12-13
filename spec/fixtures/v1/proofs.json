@@ -4804,6 +4804,29 @@
         "diagnostics": [],
         "output_utf8": "print \"/* // */\";\n"
       }
+    },
+    {
+      "id": "saw-cryptol-column",
+      "language": "saw",
+      "operation": "transform",
+      "note": "A comment in a Cryptol block occupies its original columns.",
+      "options": {
+        "layout": "compact"
+      },
+      "source_utf8": "let x = {{ a /* trim */ + b }};\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 13,
+            "end": 23,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "let x = {{ a            + b }};\n"
+      }
     }
   ]
 }

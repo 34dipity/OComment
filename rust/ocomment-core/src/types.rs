@@ -178,7 +178,13 @@ impl Language {
     pub(crate) const fn preserves_layout(self) -> bool {
         matches!(
             self,
-            Self::Haskell | Self::Lean | Self::Agda | Self::Idris | Self::Fstar | Self::Cryptol
+            Self::Haskell
+                | Self::Lean
+                | Self::Agda
+                | Self::Idris
+                | Self::Fstar
+                | Self::Cryptol
+                | Self::Saw
         )
     }
 

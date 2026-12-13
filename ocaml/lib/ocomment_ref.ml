@@ -5191,7 +5191,7 @@ let scan_proof source language options accumulator =
     add_error accumulator code message start (Bytes.length source)
 
 let preserves_layout = function
-  | Haskell | Lean | Agda | Idris | Fstar | Cryptol -> true
+  | Haskell | Lean | Agda | Idris | Fstar | Cryptol | Saw -> true
   | _ -> false
 
 let scan_markdown source language options accumulator =
