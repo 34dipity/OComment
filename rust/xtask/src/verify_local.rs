@@ -1,6 +1,8 @@
 mod mutations;
 
 use anyhow::{Context, Result, bail, ensure};
+use cap_fs_ext::{DirExt, FollowSymlinks, OpenOptionsFollowExt};
+use cap_std::fs::{Dir, OpenOptions};
 use std::{
     ffi::OsStr,
     fs,
@@ -87,6 +89,29 @@ fn capture(command: &mut Command) -> Result<Output> {
     Ok(output)
 }
 
+fn tracked_file(root: &Dir, path: &Path) -> Result<fs::File> {
+    let mut parts = path.components();
+    let Some(Component::Normal(name)) = parts.next_back() else {
+        bail!("missing file name");
+    };
+    let mut parent = root.try_clone()?;
+    for part in parts {
+        let Component::Normal(directory) = part else {
+            bail!("expected a relative path");
+        };
+        parent = parent.open_dir_nofollow(directory)?;
+    }
+    ensure!(
+        parent.symlink_metadata(name)?.is_file(),
+        "expected a regular file"
+    );
+    let mut options = OpenOptions::new();
+    options.read(true).follow(FollowSymlinks::No);
+    let source = parent.open_with(name, &options)?.into_std();
+    ensure!(source.metadata()?.is_file(), "expected a regular file");
+    Ok(source)
+}
+
 fn snapshot(root: &Path, destination: &Path) -> Result<()> {
     let mut git = Command::new("git");
     for key in super::GIT_REPOSITORY_ENVIRONMENT {
@@ -95,21 +120,15 @@ fn snapshot(root: &Path, destination: &Path) -> Result<()> {
     let files = capture(git.current_dir(root).args(["ls-files", "--cached", "-z"]))?;
     let paths = std::str::from_utf8(&files.stdout)?.split_terminator('\0');
     ensure!(!files.stdout.is_empty(), "no tracked sources");
+    let root = Dir::open_ambient_dir(root, cap_std::ambient_authority())?;
     for name in paths {
         let path = Path::new(name);
-        ensure!(
-            path.components()
-                .all(|part| matches!(part, Component::Normal(_))),
-            "invalid path {name}"
-        );
-        let source = root.join(path);
-        ensure!(
-            source.symlink_metadata()?.is_file(),
-            "expected a regular file at {name}"
-        );
+        let mut source = tracked_file(&root, path).with_context(|| format!("open {name}"))?;
         let copy = destination.join(path);
         fs::create_dir_all(copy.parent().context("path has no parent")?)?;
-        fs::copy(source, copy).with_context(|| format!("snapshot {name}"))?;
+        let mut output = fs::File::create_new(copy)?;
+        std::io::copy(&mut source, &mut output).with_context(|| format!("snapshot {name}"))?;
+        output.set_permissions(source.metadata()?.permissions())?;
     }
     Ok(())
 }
@@ -561,6 +580,52 @@ pub(crate) fn run(root: &Path, args: &[String]) -> Result<()> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    fn tracked_directory() -> Result<tempfile::TempDir> {
+        let root = tempfile::tempdir()?;
+        let git = |args: &[&str]| {
+            let mut command = Command::new("git");
+            for key in super::super::GIT_REPOSITORY_ENVIRONMENT {
+                command.env_remove(key);
+            }
+            capture(command.current_dir(root.path()).args(args))
+        };
+        git(&["init", "--quiet"])?;
+        fs::create_dir_all(root.path().join("src/nested"))?;
+        fs::write(root.path().join("src/nested/file"), b"index")?;
+        git(&["add", "--force", "--", "src/nested/file"])?;
+        Ok(root)
+    }
+
+    #[test]
+    fn snapshot_reads_working_bytes_for_tracked_paths_only() -> Result<()> {
+        let root = tracked_directory()?;
+        let destination = tempfile::tempdir()?;
+        let name = "src/nested/file";
+        fs::write(root.path().join(name), b"working")?;
+        fs::write(root.path().join("untracked"), b"extra")?;
+        snapshot(root.path(), destination.path())?;
+        assert_eq!(fs::read(destination.path().join(name))?, b"working");
+        assert!(!destination.path().join("untracked").exists());
+        Ok(())
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn snapshot_rejects_links_at_every_depth() -> Result<()> {
+        for name in ["src/nested/file", "src/nested", "src"] {
+            let root = tracked_directory()?;
+            let outside = tempfile::tempdir()?;
+            let destination = tempfile::tempdir()?;
+            let source = root.path().join(name);
+            let target = outside.path().join("target");
+            fs::rename(&source, &target)?;
+            std::os::unix::fs::symlink(&target, &source)?;
+            assert!(snapshot(root.path(), destination.path()).is_err(), "{name}");
+            assert!(!destination.path().join("src/nested/file").exists());
+        }
+        Ok(())
+    }
 
     #[test]
     fn only_the_complete_selection_counts_as_local_verification() {
