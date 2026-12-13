@@ -195,6 +195,7 @@ macro_rules! automation_languages {
             | $crate::Language::Earthly
             | $crate::Language::Fish
             | $crate::Language::Nushell
+            | $crate::Language::Protobuf
     };
 }
 

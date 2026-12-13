@@ -513,6 +513,7 @@
         "earthly",
         "fish",
         "nushell",
+        "protobuf",
         "unknown"
       ]
     },

@@ -93,7 +93,7 @@ let literal source lang i =
       through source i (i + String.length close) close
   | (Gitconfig | Earthly | Fish), '\\' -> i + 2
   | Fish, '"' -> shell_string source lang i
-  | Earthly, ('\'' | '"') | Fish, '\'' -> escaped_quote source i
+  | (Earthly | Protobuf), ('\'' | '"') | Fish, '\'' -> escaped_quote source i
   | Nushell, '$' when starts source i "$\"" || starts source i "$'" -> shell_string source lang (i + 1)
   | Nushell, _ -> nu_literal source i
   | Cmake, '\\' -> i + 2
@@ -137,6 +137,11 @@ let script source lang emit =
     | Earthly, '#' when line_start source i || (i > 0 && ascii_whitespace (at (i - 1))) -> line i
     | Fish, '#' when argument_start ~escape:'\\' source i ";|(&" -> line i
     | Nushell, '#' when argument_start source i ";|({[" -> line i
+    | Protobuf, '/' when has i "/*" ->
+        let last = block ~nested:false source i "/*" "*/" in
+        emit Block i last;
+        last
+    | Protobuf, '/' when has i "//" -> line i
     | Cmake, '#' ->
       (match (try bracket source (i + 1) with Unclosed _ -> fail Comment i) with
        | Some finish -> emit Block i finish; finish

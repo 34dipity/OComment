@@ -224,6 +224,8 @@ pub enum Language {
     Fish,
     /// Nushell pipelines and scripts.
     Nushell,
+    /// Protocol Buffers definitions.
+    Protobuf,
     /// No built-in scanner, and the default.
     ///
     /// Scanning it yields no comments and one `unknown-language` error diagnostic.
@@ -384,12 +386,13 @@ impl Language {
             | Self::Earthly
             | Self::Fish
             | Self::Nushell
+            | Self::Protobuf
             | Self::Unknown => &[Dialect::Standard],
         }
     }
 
     /// Every CLI-visible language; `Unknown` is deliberately excluded.
-    pub const ALL: [Self; 87] = [
+    pub const ALL: [Self; 88] = [
         Self::Rust,
         Self::Ocaml,
         Self::C,
@@ -477,6 +480,7 @@ impl Language {
         Self::Earthly,
         Self::Fish,
         Self::Nushell,
+        Self::Protobuf,
     ];
 
     /// The canonical name, identical to the serde representation.
@@ -569,6 +573,7 @@ impl Language {
             Self::Earthly => "earthly",
             Self::Fish => "fish",
             Self::Nushell => "nushell",
+            Self::Protobuf => "protobuf",
             Self::Unknown => "unknown",
         }
     }
@@ -651,6 +656,7 @@ impl Language {
             Self::Dotenv => &["env"],
             Self::Earthly => &["earthfile"],
             Self::Nushell => &["nu"],
+            Self::Protobuf => &["proto", "proto3"],
             Self::Cpp => &["c++", "cxx"],
             Self::Go => &["golang"],
             Self::JavaScript => &["js", "jsx", "ecmascript"],

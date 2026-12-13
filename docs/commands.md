@@ -202,6 +202,7 @@ Policy:
           - earthly:       Earthly build recipes
           - fish:          fish shell scripts
           - nushell:       Nushell pipelines and scripts
+          - protobuf:      Protocol Buffers definitions
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -533,6 +534,7 @@ Policy:
           - earthly:       Earthly build recipes
           - fish:          fish shell scripts
           - nushell:       Nushell pipelines and scripts
+          - protobuf:      Protocol Buffers definitions
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -851,6 +853,7 @@ Policy:
           - earthly:       Earthly build recipes
           - fish:          fish shell scripts
           - nushell:       Nushell pipelines and scripts
+          - protobuf:      Protocol Buffers definitions
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -1156,6 +1159,7 @@ Policy:
           - earthly:       Earthly build recipes
           - fish:          fish shell scripts
           - nushell:       Nushell pipelines and scripts
+          - protobuf:      Protocol Buffers definitions
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -1461,6 +1465,7 @@ Policy:
           - earthly:       Earthly build recipes
           - fish:          fish shell scripts
           - nushell:       Nushell pipelines and scripts
+          - protobuf:      Protocol Buffers definitions
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -1753,6 +1758,7 @@ Policy:
           - earthly:       Earthly build recipes
           - fish:          fish shell scripts
           - nushell:       Nushell pipelines and scripts
+          - protobuf:      Protocol Buffers definitions
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -2045,6 +2051,7 @@ Policy:
           - earthly:       Earthly build recipes
           - fish:          fish shell scripts
           - nushell:       Nushell pipelines and scripts
+          - protobuf:      Protocol Buffers definitions
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -2360,6 +2367,7 @@ Policy:
           - earthly:       Earthly build recipes
           - fish:          fish shell scripts
           - nushell:       Nushell pipelines and scripts
+          - protobuf:      Protocol Buffers definitions
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -2659,6 +2667,7 @@ Policy:
           - earthly:       Earthly build recipes
           - fish:          fish shell scripts
           - nushell:       Nushell pipelines and scripts
+          - protobuf:      Protocol Buffers definitions
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -2951,6 +2960,7 @@ Policy:
           - earthly:       Earthly build recipes
           - fish:          fish shell scripts
           - nushell:       Nushell pipelines and scripts
+          - protobuf:      Protocol Buffers definitions
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -3243,6 +3253,7 @@ Policy:
           - earthly:       Earthly build recipes
           - fish:          fish shell scripts
           - nushell:       Nushell pipelines and scripts
+          - protobuf:      Protocol Buffers definitions
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -3544,6 +3555,7 @@ Policy:
           - earthly:       Earthly build recipes
           - fish:          fish shell scripts
           - nushell:       Nushell pipelines and scripts
+          - protobuf:      Protocol Buffers definitions
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -3849,6 +3861,7 @@ Policy:
           - earthly:       Earthly build recipes
           - fish:          fish shell scripts
           - nushell:       Nushell pipelines and scripts
+          - protobuf:      Protocol Buffers definitions
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -4145,6 +4158,7 @@ Policy:
           - earthly:       Earthly build recipes
           - fish:          fish shell scripts
           - nushell:       Nushell pipelines and scripts
+          - protobuf:      Protocol Buffers definitions
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -4437,6 +4451,7 @@ Policy:
           - earthly:       Earthly build recipes
           - fish:          fish shell scripts
           - nushell:       Nushell pipelines and scripts
+          - protobuf:      Protocol Buffers definitions
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -4733,6 +4748,7 @@ Policy:
           - earthly:       Earthly build recipes
           - fish:          fish shell scripts
           - nushell:       Nushell pipelines and scripts
+          - protobuf:      Protocol Buffers definitions
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -5029,6 +5045,7 @@ Policy:
           - earthly:       Earthly build recipes
           - fish:          fish shell scripts
           - nushell:       Nushell pipelines and scripts
+          - protobuf:      Protocol Buffers definitions
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -5325,6 +5342,7 @@ Policy:
           - earthly:       Earthly build recipes
           - fish:          fish shell scripts
           - nushell:       Nushell pipelines and scripts
+          - protobuf:      Protocol Buffers definitions
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -5623,6 +5641,7 @@ Policy:
           - earthly:       Earthly build recipes
           - fish:          fish shell scripts
           - nushell:       Nushell pipelines and scripts
+          - protobuf:      Protocol Buffers definitions
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -5928,6 +5947,7 @@ Policy:
           - earthly:       Earthly build recipes
           - fish:          fish shell scripts
           - nushell:       Nushell pipelines and scripts
+          - protobuf:      Protocol Buffers definitions
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -6233,6 +6253,7 @@ Policy:
           - earthly:       Earthly build recipes
           - fish:          fish shell scripts
           - nushell:       Nushell pipelines and scripts
+          - protobuf:      Protocol Buffers definitions
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -6541,6 +6562,7 @@ Policy:
           - earthly:       Earthly build recipes
           - fish:          fish shell scripts
           - nushell:       Nushell pipelines and scripts
+          - protobuf:      Protocol Buffers definitions
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -6840,6 +6862,7 @@ Policy:
           - earthly:       Earthly build recipes
           - fish:          fish shell scripts
           - nushell:       Nushell pipelines and scripts
+          - protobuf:      Protocol Buffers definitions
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -7132,6 +7155,7 @@ Policy:
           - earthly:       Earthly build recipes
           - fish:          fish shell scripts
           - nushell:       Nushell pipelines and scripts
+          - protobuf:      Protocol Buffers definitions
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -7424,6 +7448,7 @@ Policy:
           - earthly:       Earthly build recipes
           - fish:          fish shell scripts
           - nushell:       Nushell pipelines and scripts
+          - protobuf:      Protocol Buffers definitions
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -7716,6 +7741,7 @@ Policy:
           - earthly:       Earthly build recipes
           - fish:          fish shell scripts
           - nushell:       Nushell pipelines and scripts
+          - protobuf:      Protocol Buffers definitions
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan

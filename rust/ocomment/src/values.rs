@@ -214,6 +214,7 @@ value_enum_wrapper!(LanguageArg, Language, |value| match value {
     Language::Earthly => "Earthly build recipes",
     Language::Fish => "fish shell scripts",
     Language::Nushell => "Nushell pipelines and scripts",
+    Language::Protobuf => "Protocol Buffers definitions",
     Language::Unknown => "An undetected language",
 });
 

@@ -8,7 +8,7 @@ No packaged extension release is currently distributed.
 
 ### Added
 
-- The VS Code extension recognizes 124 language identifiers.
+- The VS Code extension recognizes 127 language identifiers.
 
 ## 0.1.0
 

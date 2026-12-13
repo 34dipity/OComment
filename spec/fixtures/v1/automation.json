@@ -2353,6 +2353,117 @@
         ],
         "output_utf8": "print $\"result (2 + 1\n# unfinished"
       }
+    },
+    {
+      "id": "protobuf-literal-and-comment",
+      "language": "protobuf",
+      "operation": "transform",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "syntax = \"proto3\";\noption java_package = \"a//b\"; // trim\n",
+      "note": "Protocol Buffer options may contain literal slashes.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 49,
+            "end": 56,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "syntax = \"proto3\";\noption java_package = \"a//b\"; \n"
+      }
+    },
+    {
+      "id": "proto-block",
+      "language": "protobuf",
+      "operation": "scan",
+      "note": "Block comments may appear between fields.",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "message A { /* trim */ string id = 1; }\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 12,
+            "end": 22,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "proto-string",
+      "language": "protobuf",
+      "operation": "scan",
+      "note": "A single-quoted option can contain literal block markers.",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "option java_package = 'a\\' /* data */'; // trim\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 40,
+            "end": 47,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "proto-unclosed-block",
+      "language": "protobuf",
+      "operation": "transform",
+      "options": {
+        "layout": "compact"
+      },
+      "source_utf8": "syntax = \"proto3\";\n/* x\n",
+      "note": "An unclosed region prevents speculative edits.",
+      "expect": {
+        "valid": false,
+        "comments": [],
+        "diagnostics": [
+          {
+            "code": "unterminated-comment",
+            "start": 19,
+            "end": 24
+          }
+        ],
+        "output_utf8": "syntax = \"proto3\";\n/* x\n"
+      }
+    },
+    {
+      "id": "proto-unclosed-string",
+      "language": "protobuf",
+      "operation": "transform",
+      "options": {
+        "layout": "compact"
+      },
+      "source_utf8": "syntax = \"proto3\n// x\n",
+      "note": "An unclosed region prevents speculative edits.",
+      "expect": {
+        "valid": false,
+        "comments": [],
+        "diagnostics": [
+          {
+            "code": "unterminated-string",
+            "start": 9,
+            "end": 22
+          }
+        ],
+        "output_utf8": "syntax = \"proto3\n// x\n"
+      }
     }
   ]
 }

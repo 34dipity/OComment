@@ -1356,6 +1356,8 @@ fn language_from_lsp(id: &str, uri: &Url, source: &[u8]) -> (Language, Dialect) 
         "env" => (Language::Dotenv, Dialect::Standard),
         "earthfile" => (Language::Earthly, Dialect::Standard),
         "nu" => (Language::Nushell, Dialect::Standard),
+        "proto3" => (Language::Protobuf, Dialect::Standard),
+        "proto" => (Language::Protobuf, Dialect::Standard),
         id => id
             .parse()
             .map(|language| (language, Dialect::Standard))

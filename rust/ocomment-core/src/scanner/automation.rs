@@ -49,6 +49,11 @@ impl Scanner<'_> {
                 self.add_comment(start, i, CommentKind::Block);
                 continue;
             }
+            if matches!(lang, Language::Protobuf) && starts(bytes, i, b"/*") {
+                i = block(bytes, i, b"/*", b"*/", false)?;
+                self.add_comment(start, i, CommentKind::Block);
+                continue;
+            }
             if lang == Language::Cmake
                 && b == b'#'
                 && let Some(end) = bracket(bytes, i + 1)
@@ -80,7 +85,8 @@ impl Scanner<'_> {
 
 fn starts_line(bytes: &[u8], i: usize, lang: Language) -> bool {
     use Language::*;
-    (lang == Nushell && bytes[i] == b'#' && argument_start(bytes, i, b";|({[", None))
+    (matches!(lang, Protobuf) && starts(bytes, i, b"//"))
+        || (lang == Nushell && bytes[i] == b'#' && argument_start(bytes, i, b";|({[", None))
         || (lang == Fish && bytes[i] == b'#' && argument_start(bytes, i, b";|(&", Some(b'\\')))
         || (lang == Earthly
             && bytes[i] == b'#'
@@ -117,7 +123,7 @@ fn string_end(lang: Language, bytes: &[u8], i: usize) -> Option<End> {
         (Nushell, b'$') if matches!(bytes.get(i + 1), Some(b'\'' | b'"')) => {
             Some(shell_string(lang, bytes, i + 1, 0))
         }
-        (Earthly, b'\'' | b'"') | (Fish, b'\'') => Some(escaped_quote(bytes, i)),
+        (Earthly | Protobuf, b'\'' | b'"') | (Fish, b'\'') => Some(escaped_quote(bytes, i)),
         (Nushell, b'r') if starts(bytes, i, b"r#") => hash_string(bytes, i, 1, b'\''),
         (Nushell, q @ (b'\'' | b'`')) => Some(raw(bytes, i, i + 1, &[q])),
         (Cmake, b'\\') => Some(Ok(i + 2)),

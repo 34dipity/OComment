@@ -672,3 +672,9 @@ editor_ids = ["nushell", "nu"]
 extensions = ["nu"]
 dialects = ["standard"]
 shebangs = ["nu"]
+
+[[languages]]
+name = "protobuf"
+editor_ids = ["proto3", "proto", "protobuf"]
+extensions = ["proto", "proto3"]
+dialects = ["standard"]
