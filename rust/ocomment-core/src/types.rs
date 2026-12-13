@@ -168,6 +168,8 @@ pub enum Language {
     Saw,
     /// Dedukti signatures and rewrite rules.
     Dedukti,
+    /// Lambdapi modules and proof scripts.
+    Lambdapi,
     /// No built-in scanner, and the default.
     ///
     /// Scanning it yields no comments and one `unknown-language` error diagnostic.
@@ -289,12 +291,13 @@ impl Language {
             | Self::Systemverilog
             | Self::Saw
             | Self::Dedukti
+            | Self::Lambdapi
             | Self::Unknown => &[Dialect::Standard],
         }
     }
 
     /// Every CLI-visible language; `Unknown` is deliberately excluded.
-    pub const ALL: [Self; 59] = [
+    pub const ALL: [Self; 60] = [
         Self::Rust,
         Self::Ocaml,
         Self::C,
@@ -354,6 +357,7 @@ impl Language {
         Self::Cryptol,
         Self::Saw,
         Self::Dedukti,
+        Self::Lambdapi,
     ];
 
     /// The canonical name, identical to the serde representation.
@@ -418,6 +422,7 @@ impl Language {
             Self::Cryptol => "cryptol",
             Self::Saw => "saw",
             Self::Dedukti => "dedukti",
+            Self::Lambdapi => "lambdapi",
             Self::Unknown => "unknown",
         }
     }
@@ -454,6 +459,7 @@ impl Language {
             | Self::Tptp
             | Self::Cryptol
             | Self::Dedukti
+            | Self::Lambdapi
             | Self::Unknown => &[],
             Self::Lean => &["lean4"],
             Self::Rocq => &["coq"],

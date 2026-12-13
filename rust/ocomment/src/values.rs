@@ -184,6 +184,7 @@ value_enum_wrapper!(LanguageArg, Language, |value| match value {
     Language::Cryptol => "Cryptol specifications",
     Language::Saw => "SAWScript verification scripts",
     Language::Dedukti => "Dedukti signatures and rewrite rules",
+    Language::Lambdapi => "Lambdapi modules and proof scripts",
     Language::Unknown => "An undetected language",
 });
 

@@ -4933,6 +4933,113 @@
         ],
         "output_utf8": "#META (; command ;)\n"
       }
+    },
+    {
+      "id": "lambdapi-literal-and-comment",
+      "language": "lambdapi",
+      "operation": "transform",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "symbol a : TYPE; // trim\n",
+      "note": "A Lambdapi command ends before a slash comment.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 17,
+            "end": 24,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "symbol a : TYPE; \n"
+      }
+    },
+    {
+      "id": "lambdapi-block-comment",
+      "language": "lambdapi",
+      "operation": "scan",
+      "note": "An inner delimiter closes the inner block.",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "/* trim /* nested */ here */\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 28,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "lambdapi-test-driver",
+      "language": "lambdapi",
+      "operation": "scan",
+      "note": "The test driver consumes a command in the comment.",
+      "options": {
+        "policy": "all",
+        "layout": "lines"
+      },
+      "source_utf8": "// RUN: check %s\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 16,
+            "kind": "load-bearing",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "language": "lambdapi",
+      "id": "lambdapi-identifier",
+      "source_utf8": "symbol {| // name /* token */ |} : TYPE;\nbuiltin \"/* text */\" ≔ f;\n",
+      "options": {
+        "layout": "compact",
+        "policy": "all"
+      },
+      "operation": "transform",
+      "note": "An escaped identifier and a string may contain delimiters.",
+      "expect": {
+        "valid": true,
+        "comments": [],
+        "diagnostics": [],
+        "output_utf8": "symbol {| // name /* token */ |} : TYPE;\nbuiltin \"/* text */\" ≔ f;\n"
+      }
+    },
+    {
+      "id": "lambdapi-open-name",
+      "language": "lambdapi",
+      "operation": "transform",
+      "options": {
+        "layout": "compact"
+      },
+      "source_utf8": "symbol {| // raw\n",
+      "note": "An unclosed region prevents speculative edits.",
+      "expect": {
+        "valid": false,
+        "comments": [],
+        "diagnostics": [
+          {
+            "code": "unterminated-string",
+            "start": 7,
+            "end": 17
+          }
+        ],
+        "output_utf8": "symbol {| // raw\n"
+      }
     }
   ]
 }

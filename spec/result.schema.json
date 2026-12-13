@@ -485,6 +485,7 @@
         "cryptol",
         "saw",
         "dedukti",
+        "lambdapi",
         "unknown"
       ]
     },

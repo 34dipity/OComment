@@ -262,7 +262,8 @@
         "systemverilog",
         "cryptol",
         "saw",
-        "dedukti"
+        "dedukti",
+        "lambdapi"
       ]
     },
     "kind": {

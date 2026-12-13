@@ -162,6 +162,7 @@ macro_rules! proof_languages {
             | $crate::Language::Cryptol
             | $crate::Language::Saw
             | $crate::Language::Dedukti
+            | $crate::Language::Lambdapi
     };
 }
 

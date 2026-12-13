@@ -160,14 +160,14 @@ let scan source lang emit =
         || at (i + 1) = '%' || at (i + 1) = '\011'
     | Idris, '|' -> has i "|||"
     | (Fstar | Dafny | Boogie | Viper | Quint | Alloy | Promela | Systemverilog
-      | Cryptol | Saw), '/' -> has i "//"
+      | Cryptol | Saw | Lambdapi), '/' -> has i "//"
     | Tla, '\\' -> has i "\\*"
     | _ -> false in
   let region = match lang with
     | Lean -> Some ("/-", "-/", true)
     | Agda | Idris -> Some ("{-", "-}", true)
     | Rocq | Isabelle | Sml | Fstar | Whyml | Tla -> Some ("(*", "*)", true)
-    | Dafny | Boogie | Cryptol | Saw -> Some ("/*", "*/", true)
+    | Dafny | Boogie | Cryptol | Saw | Lambdapi -> Some ("/*", "*/", true)
     | Viper | Quint | Alloy | Tptp | Promela | Systemverilog -> Some ("/*", "*/", false)
     | Acl2 -> Some ("#|", "|#", true)
     | Dedukti -> Some ("(;", ";)", true)
@@ -178,9 +178,9 @@ let scan source lang emit =
     | Tptp, ('\'' | '"') -> escaped_quote source i
     | Systemverilog, '\\' -> advance source (fun ch -> not (ascii_whitespace ch)) i
     | Dedukti, '#' -> dedukti_pragma source i
-    | Dedukti, _ when has i "{|" -> through source i (i + 2) "|}"
+    | (Dedukti | Lambdapi), _ when has i "{|" -> through source i (i + 2) "|}"
     | Twelf, _ when has i "%." -> size
-    | (Viper | Quint), '"' -> through source i (i + 1) "\""
+    | (Viper | Quint | Lambdapi), '"' -> through source i (i + 1) "\""
     | Dafny, _ when has i "@\"" -> repeated_quote source (i + 1)
     | Whyml, _ when has i "(*)" -> i + 3
     | Fstar, _ when has i "#lang-" -> size
