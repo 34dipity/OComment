@@ -8,6 +8,7 @@ use std::cmp::Ordering;
 use std::sync::LazyLock;
 
 pub(crate) mod haskell;
+pub(crate) mod literate;
 mod proof;
 mod regions;
 

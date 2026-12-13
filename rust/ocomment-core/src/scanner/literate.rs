@@ -1,0 +1,71 @@
+use super::{ByteSpan, Comment, byte_order_mark_width, consume_newline, line_end};
+
+pub(super) struct Literate {
+    pub(super) bytes: Vec<u8>,
+    gaps: Vec<ByteSpan>,
+}
+
+impl Literate {
+    pub(super) fn gaps_in(&self, start: usize, end: usize) -> Option<Box<[ByteSpan]>> {
+        let first = self.gaps.partition_point(|gap| gap.end <= start);
+        let mut gaps = self.gaps[first..]
+            .iter()
+            .take_while(|gap| gap.start < end)
+            .peekable();
+        gaps.peek()?;
+        Some(
+            gaps.map(|gap| {
+                ByteSpan::new(gap.start.saturating_sub(start), gap.end.min(end) - start)
+            })
+            .collect(),
+        )
+    }
+}
+
+pub(crate) fn project_literate_spans(source: &[u8], comments: &mut [Comment]) {
+    let projection = unlit(source);
+    for comment in comments {
+        let span = comment.span;
+        comment.literate_gaps = match &projection {
+            Ok(code) => code.gaps_in(span.start, span.end),
+            Err(_) => Some(Box::new([ByteSpan::new(0, span.end - span.start)])),
+        };
+    }
+}
+
+pub(super) fn unlit(source: &[u8]) -> Result<Literate, usize> {
+    let mut bytes = source.to_vec();
+    let mut gaps = Vec::new();
+    let mut begin = None;
+    let mut pos = byte_order_mark_width(source);
+    while pos < source.len() {
+        let end = super::haskell::ghc_line_end(source, pos);
+        let line = &source[pos..end];
+        let until = if line.starts_with(b"\\begin{code}") {
+            if begin.is_some() {
+                return Err(pos);
+            }
+            begin = Some(pos);
+            end
+        } else if line.starts_with(b"\\end{code}") {
+            begin.take().ok_or(pos)?;
+            end
+        } else if begin.is_some() {
+            pos
+        } else if line.starts_with(b">") {
+            pos + 1
+        } else {
+            end
+        };
+        if until > pos {
+            bytes[pos..until].fill(b' ');
+            gaps.push(ByteSpan::new(pos, until));
+        }
+        pos = consume_newline(source, end);
+    }
+    if let Some(start) = begin {
+        Err(start)
+    } else {
+        Ok(Literate { bytes, gaps })
+    }
+}

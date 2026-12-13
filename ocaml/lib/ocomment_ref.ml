@@ -4442,38 +4442,6 @@ let vue_style_language lang =
   | Some "sass" -> Some (Css, Sass)
   | Some _ -> None
 
-let ghc_line_end code start =
-  match Bytes.index_from_opt code start '\n' with
-  | Some i when i > start && Bytes.get code (i - 1) = '\r' -> i - 1
-  | Some i -> i
-  | None -> Bytes.length code
-
-let haskell_code source dialect =
-  if dialect <> LiterateHaskell then Ok (source, Bytes.empty)
-  else
-    let code = Bytes.copy source and mask = Bytes.make (Bytes.length source) '\000' in
-    let hide start finish =
-      Bytes.fill code start (finish - start) ' ';
-      Bytes.fill mask start (finish - start) '\001' in
-    let rec lines pos latex =
-      if pos >= Bytes.length source then
-        match latex with None -> Ok (code, mask) | Some start -> Error start
-      else
-        let finish = ghc_line_end source pos in
-        let next = consume_newline source finish in
-        if starts source pos "\\begin{code}" then
-          if Option.is_some latex then Error pos
-          else (hide pos finish; lines next (Some pos))
-        else if starts source pos "\\end{code}" then
-          if Option.is_none latex then Error pos
-          else (hide pos finish; lines next None)
-        else begin
-          if Option.is_none latex then
-            hide pos (if Bytes.get source pos = '>' then pos + 1 else finish);
-          lines next latex
-        end
-    in lines (byte_order_mark_width source) None
-
 let haskell_symbol_width code index =
   let byte = Bytes.get code index in
   if Char.code byte < 128 then
@@ -4485,17 +4453,6 @@ let haskell_symbol_width code index =
     | `Pc | `Pd | `Ps | `Pe | `Pi | `Pf | `Po | `Sm | `Sc | `Sk | `So ->
       Uchar.utf_decode_length decoded
     | _ -> 0
-
-let haskell_gaps mask start finish =
-  let hidden i = Bytes.get mask i = '\001' in
-  let rec gaps acc i =
-    if i >= finish then List.rev acc
-    else if not (hidden i) then gaps acc (i + 1)
-    else
-      let rec next j = if j < finish && hidden j then next (j + 1) else j in
-      let j = next (i + 1) in
-      gaps ({ start = i - start; finish = j - start } :: acc) j in
-  if Bytes.length mask = 0 then [] else gaps [] start
 
 let unquote_flag inner =
   let len = String.length inner in
@@ -4561,13 +4518,13 @@ let haskell_line_marker source start finish =
 let scan_haskell_mode source language options ending ambiguous multiline_strings mode accumulator =
   let size = Bytes.length source in
   let error code message start = add_error accumulator code message start size in
-  match haskell_code source options.dialect with
+  match Literate.project source options.dialect with
   | Error start ->
     error "lexical-ambiguity" "unmatched literate Haskell code delimiter" start
   | Ok (code, mask) ->
     let at = Bytes.get code and has = starts code in
     let add kind start finish =
-      let literate_gaps = haskell_gaps mask start finish in
+      let literate_gaps = Literate.gaps mask start finish in
       add_comment ~literate_gaps accumulator source language options kind start finish in
     let rec skip predicate i =
       if i < size && predicate (at i) then skip predicate (i + 1) else i in
@@ -4748,7 +4705,7 @@ let scan_haskell_mode source language options ending ambiguous multiline_strings
         if dashes && after >= pos + 2 then begin
           let finish = match ending with
             | `Report -> skip (function '\n' | '\r' | '\012' -> false | _ -> true) after
-            | `Ghc -> ghc_line_end code after in
+            | `Ghc -> Literate.ghc_line_end code after in
           let token = kind false header continuing pos after finish in
           add token pos finish;
           if token = DocLine && finish < size then
@@ -4849,7 +4806,7 @@ let scan_haskell source language options accumulator =
     accumulator.diagnostics_rev <- ghc.diagnostics_rev
   end;
   if accumulator.diagnostics_rev = [] then
-    match haskell_code source options.dialect with
+    match Literate.project source options.dialect with
     | Error _ -> ()
     | Ok (code, _) ->
       match haskell_splices code with
@@ -6560,7 +6517,7 @@ let apply_allow_rules source options (comments : comment list) : comment list =
   let rules = options.allow in
   let code =
     if options.keep_regex = [] && rules.trailing <> Some false && rules.max_lines = None then source
-    else match haskell_code source options.dialect with
+    else match Literate.project source options.dialect with
       | Ok (visible, _) ->
         if options.dialect = LiterateHaskell then begin
           Bytes.fill visible 0 (byte_order_mark_width source) ' ';
@@ -7801,7 +7758,7 @@ let transform_profile source profile options =
 let transform_spans source language spans options =
   let mask =
     if language <> Haskell || options.scan.dialect <> LiterateHaskell then Bytes.empty
-    else match haskell_code source options.scan.dialect with
+    else match Literate.project source options.scan.dialect with
       | Ok (_, mask) -> mask
       | Error _ -> Bytes.make (Bytes.length source) '\001' in
   let rec validate cursor index comments = function
@@ -7820,7 +7777,7 @@ let transform_spans source language spans options =
            (String.starts_with ~prefix:"{-" raw &&
             haskell_line_marker source span.start span.finish))
           then LoadBearing else kind in
-        let literate_gaps = haskell_gaps mask span.start span.finish in
+        let literate_gaps = Literate.gaps mask span.start span.finish in
         let comment = { span; kind; disposition = disposition options.scan kind raw; shape = None; kept_by_regex = None; literate_gaps; embedded_layout = None } in
         validate span.finish (index + 1) (comment :: comments) tail
   in

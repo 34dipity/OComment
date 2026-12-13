@@ -195,7 +195,7 @@ fn external_report(
     if language == Language::Haskell
         && prepared.options().dialect == crate::Dialect::LiterateHaskell
     {
-        crate::scanner::haskell::project_literate_spans(source, &mut comments);
+        crate::scanner::literate::project_literate_spans(source, &mut comments);
     }
     keep_yaml_structural_trails(source, language, &mut comments);
     Ok(ScanReport {
