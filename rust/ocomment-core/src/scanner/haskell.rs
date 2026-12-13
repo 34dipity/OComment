@@ -373,6 +373,10 @@ pub(crate) fn project_literate_spans(source: &[u8], comments: &mut [Comment]) {
     }
 }
 
+pub(super) fn projected_code(source: &[u8]) -> Option<Vec<u8>> {
+    unlit(source).ok().map(|code| code.bytes)
+}
+
 fn unlit(source: &[u8]) -> Result<Literate, usize> {
     let mut bytes = source.to_vec();
     let mut gaps = Vec::new();

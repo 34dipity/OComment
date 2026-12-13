@@ -1165,6 +1165,72 @@
         "diagnostics": [],
         "output_utf8": "a = 1     \r\nb = 2     \nc = 3     \rd = 4\n"
       }
+    },
+    {
+      "id": "haskell-bird-standalone",
+      "language": "haskell",
+      "operation": "transform",
+      "options": {
+        "dialect": "literate-haskell",
+        "layout": "compact",
+        "allow": {
+          "tags": [
+            "NOTE"
+          ],
+          "trailing": false
+        }
+      },
+      "source_utf8": "> -- NOTE: retain\r\n> value = 1 -- NOTE: trailing\r\n",
+      "note": "A Bird marker is outside the code that decides whether a comment trails a binding.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 2,
+            "end": 17,
+            "kind": "line",
+            "action": "keep"
+          },
+          {
+            "start": 31,
+            "end": 48,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "> -- NOTE: retain\r\n> value = 1 \r\n"
+      }
+    },
+    {
+      "id": "haskell-bird-tex-operator",
+      "language": "haskell",
+      "operation": "transform",
+      "options": {
+        "dialect": "literate-haskell",
+        "layout": "compact",
+        "allow": {
+          "tags": [
+            "NOTE"
+          ],
+          "trailing": false
+        }
+      },
+      "source_utf8": "\\begin{code}\nvalue = 1\n> -- NOTE: operator\n\\end{code}\n",
+      "note": "Inside a TeX code block a greater-than symbol remains code.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 25,
+            "end": 42,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "\\begin{code}\nvalue = 1\n> \n\\end{code}\n"
+      }
     }
   ]
 }

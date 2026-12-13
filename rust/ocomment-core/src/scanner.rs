@@ -262,13 +262,20 @@ pub(crate) fn apply_allow_rules(
         }
     }
 
+    let projected = if options.dialect == Dialect::LiterateHaskell && rules.trailing == Some(false)
+    {
+        haskell::projected_code(source)
+    } else {
+        None
+    };
+    let code = projected.as_deref().unwrap_or(source);
     if rules.trailing == Some(false) {
         for comment in comments.iter_mut() {
             /* NOTE: `== Keep` rather than "not a removal".
              * The style rules run after this one and can leave a comment neither removed nor as written, and a rule that asked the negative question would have started reaching those the day they arrived. */
             if comment.action() == Action::Keep
                 && reachable(source, comment, options, patterns)
-                && has_code_before_it(source, comment.span.start)
+                && has_code_before_it(code, comment.span.start)
             {
                 decide(comment, ShapeRule::Trailing);
             }

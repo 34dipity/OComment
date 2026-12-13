@@ -6933,11 +6933,16 @@ let apply_allow_rules source options (comments : comment list) : comment list =
         | None -> comment
     in
     let comments = if tags = [] then comments else List.map tagged comments in
+    let code =
+      if rules.trailing <> Some false then source
+      else match haskell_code source options.dialect with
+        | Ok (visible, _) -> visible
+        | Error _ -> source in
     let untrailing comment =
       if rules.trailing = Some false
          && comment.disposition <> Remove
          && reachable source options comment
-         && has_code_before_it source comment.span.start
+         && has_code_before_it code comment.span.start
       then decide comment Trailing
       else comment
     in
