@@ -448,6 +448,8 @@ A `[profiles.<name>]` entry in your configuration wins over the shipped profile 
 
 OComment now detects `.hs`, `.hs-boot`, `.hsig` and scripts with a `runghc` or `runhaskell` shebang as `haskell`.
 The `.lhs` and `.lhs-boot` extensions select the `literate-haskell` dialect.
+Selecting `--language haskell` keeps the dialect inferred from the filename.
+Use `--dialect standard` to read a literate file as plain Haskell.
 Use `ocomment strip --language haskell --dialect literate-haskell` for literate source on standard input.
 OComment runs without GHC.
 

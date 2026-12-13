@@ -1223,6 +1223,60 @@ fn haskell_fix_keeps_ghc_pragmas_and_whole_operators() {
 }
 
 #[test]
+fn selecting_haskell_keeps_the_literate_dialect_unless_the_dialect_is_forced() {
+    let directory = repository();
+    let root = directory.path();
+    fs::write(
+        root.join(".ocomment.toml"),
+        r#"version = 1
+[profiles.project]
+extensions = ["lhs", "lhs-boot"]
+line_comments = [{ start = ";;" }]
+[[overrides]]
+paths = ["Configured.lhs"]
+language = "haskell"
+"#,
+    )
+    .unwrap();
+    let input = b"Title -- prose\n\n> f = 1 -- remove\n";
+    let expected = b"Title -- prose\n\n> f = 1 \n";
+    for (name, selection) in [
+        ("Explicit.lhs", &["--language", "haskell"][..]),
+        ("Boot.lhs-boot", &["--language", "haskell"][..]),
+        ("Configured.lhs", &[][..]),
+    ] {
+        let path = root.join(name);
+        fs::write(&path, input).unwrap();
+        git(root, &["add", name]);
+        let mut args = vec!["fix", name];
+        args.extend_from_slice(selection);
+        let output = run(root, &args);
+        assert!(output.status.success(), "{output:?}");
+        assert_eq!(fs::read(&path).unwrap(), expected, "{name}");
+        args.extend(["--staged", "--index-only"]);
+        let staged = run(root, &args);
+        assert_eq!(staged.status.code(), Some(1), "{staged:?}");
+        assert_eq!(git(root, &["show", &format!(":{name}")]), expected);
+    }
+    let standard = run(
+        root,
+        &[
+            "fix",
+            "--language",
+            "haskell",
+            "--dialect",
+            "standard",
+            "Explicit.lhs",
+        ],
+    );
+    assert!(standard.status.success(), "{standard:?}");
+    assert_eq!(
+        fs::read(root.join("Explicit.lhs")).unwrap(),
+        b"Title \n\n> f = 1 \n"
+    );
+}
+
+#[test]
 fn haskell_tidy_preserves_haddock_and_literate_structure() {
     let directory = repository();
     let root = directory.path();

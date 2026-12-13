@@ -516,6 +516,13 @@ impl ResolvedConfig {
             chosen_language = value;
             chosen_dialect = Dialect::Standard;
         }
+        if chosen_language == Language::Haskell
+            && chosen_dialect == Dialect::Standard
+            && let Some(found) = ocomment_core::detect_language(Some(path), &[])
+            && found.language == chosen_language
+        {
+            chosen_dialect = found.dialect;
+        }
         let mut policy = self.config.policy.mode;
         let mut layout = self.config.policy.layout;
         let mut keep = self.config.policy.keep_kind.clone();
