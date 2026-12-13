@@ -16,5 +16,5 @@
 # Blank lines and `#` lines are ignored; every other line is a name and a
 # decimal count separated by white space.
 
-cases 663
-expectations 663
+cases 666
+expectations 666

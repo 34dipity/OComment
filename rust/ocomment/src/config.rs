@@ -875,6 +875,7 @@ pub fn supported_dialects(language: Language) -> &'static [Dialect] {
             Dialect::Cuda,
         ],
         Language::Css => &[Dialect::Standard, Dialect::Scss, Dialect::Sass],
+        Language::Haskell => &[Dialect::Standard, Dialect::LiterateHaskell],
         Language::Shell => &[
             Dialect::Standard,
             Dialect::PosixSh,
@@ -912,7 +913,6 @@ pub fn supported_dialects(language: Language) -> &'static [Dialect] {
         | Language::Svelte
         | Language::Markdown
         | Language::Perl
-        | Language::Haskell
         | Language::Unknown => &[Dialect::Standard],
     }
 }

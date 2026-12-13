@@ -11,7 +11,7 @@ type policy = RemoveNothing | Conservative | Standard | All
 type dialect =
   | Standard | Jsx | Tsx | ObjectiveC | ObjectiveCpp | GnuC | GnuCpp | Cuda
   | PosixSh | Bash53 | Zsh | PostgreSql | MySql | Sqlite | TSql | Oracle | Scss
-  | Sass
+  | Sass | LiterateHaskell
 
 type byte_span = { start : int; finish : int }
 
@@ -44,7 +44,8 @@ type shape_rule = Tagged of string | Trailing | TooLong of int * int
 
 type comment =
   { span : byte_span; kind : comment_kind; disposition : disposition;
-    shape : shape_rule option; kept_by_regex : (int * string) option }
+    shape : shape_rule option; kept_by_regex : (int * string) option;
+    literate_gaps : byte_span list }
 type layout = Lines | Columns | Compact
 
 (** How a comment that survives is written.

@@ -1,5 +1,5 @@
 use super::{
-    ByteSpan, CommentKind, Scanner, block_end, byte_order_mark_width, consume_newline,
+    ByteSpan, CommentKind, Dialect, Scanner, block_end, byte_order_mark_width, consume_newline,
     find_subslice, line_end, starts,
 };
 use crate::{haskell_rules, transform::utf8_character};
@@ -7,8 +7,24 @@ use std::sync::LazyLock;
 
 impl Scanner<'_> {
     pub(super) fn scan_haskell(&mut self) {
-        let bytes = self.source;
-        let mut pos = byte_order_mark_width(bytes);
+        let source = self.source;
+        let projection = if self.options.dialect == Dialect::LiterateHaskell {
+            match unlit(source) {
+                Ok(code) => Some(code),
+                Err(start) => {
+                    self.error(
+                        "lexical-ambiguity",
+                        "unmatched literate Haskell code delimiter",
+                        ByteSpan::new(start, source.len()),
+                    );
+                    return;
+                }
+            }
+        } else {
+            None
+        };
+        let bytes = projection.as_ref().map_or(source, |p| p.bytes.as_slice());
+        let mut pos = byte_order_mark_width(source);
         let mut header = true;
         let mut continuation = None;
         if starts(bytes, pos, b"#!") {
@@ -46,6 +62,11 @@ impl Scanner<'_> {
                     CommentKind::Block
                 };
                 self.add_comment(start, end, kind);
+                if let Some(code) = &projection
+                    && let Some(comment) = self.comments.last_mut()
+                {
+                    comment.literate_gaps = code.gaps_in(start, end);
+                }
                 pos = end;
                 continue;
             }
@@ -234,4 +255,61 @@ fn quasiquote_body(bytes: &[u8], start: usize) -> Option<usize> {
         pos += 1;
     }
     (bytes.get(pos) == Some(&b'|') && bytes.get(pos + 1) != Some(&b'|')).then_some(pos + 1)
+}
+
+struct Literate {
+    bytes: Vec<u8>,
+    gaps: Vec<ByteSpan>,
+}
+
+impl Literate {
+    fn gaps_in(&self, start: usize, end: usize) -> Option<Box<[ByteSpan]>> {
+        let first = self.gaps.partition_point(|gap| gap.end <= start);
+        let mut gaps = self.gaps[first..]
+            .iter()
+            .take_while(|gap| gap.start < end)
+            .peekable();
+        gaps.peek()?;
+        Some(
+            gaps.map(|gap| ByteSpan::new(gap.start - start, gap.end - start))
+                .collect(),
+        )
+    }
+}
+
+fn unlit(source: &[u8]) -> Result<Literate, usize> {
+    let mut bytes = source.to_vec();
+    let mut gaps = Vec::new();
+    let mut begin = None;
+    let mut pos = byte_order_mark_width(source);
+    while pos < source.len() {
+        let end = line_end(source, pos);
+        let line = &source[pos..end];
+        let until = if line.starts_with(b"\\begin{code}") {
+            if begin.is_some() {
+                return Err(pos);
+            }
+            begin = Some(pos);
+            end
+        } else if line.starts_with(b"\\end{code}") {
+            begin.take().ok_or(pos)?;
+            end
+        } else if begin.is_some() {
+            pos
+        } else if line.starts_with(b">") {
+            pos + 1
+        } else {
+            end
+        };
+        if until > pos {
+            bytes[pos..until].fill(b' ');
+            gaps.push(ByteSpan::new(pos, until));
+        }
+        pos = consume_newline(source, end);
+    }
+    if let Some(start) = begin {
+        Err(start)
+    } else {
+        Ok(Literate { bytes, gaps })
+    }
 }

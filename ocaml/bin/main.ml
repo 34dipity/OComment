@@ -31,6 +31,8 @@ let comment_json (comment : comment) =
   `Assoc (["span", span_json comment.span; "kind", `String (string_of_comment_kind comment.kind);
     "disposition", disposition_json comment.disposition]
     @ (match comment.shape with None -> [] | Some rule -> ["shape", shape_json rule])
+    @ (match comment.literate_gaps with [] -> [] | gaps ->
+        ["literate_gaps", `List (List.map span_json gaps)])
     @ inherited)
 
 (* NOTE: Absent when nothing rewrote a run, exactly as the Rust field is skipped when the list is empty, so the two encodings stay comparable. *)
@@ -72,6 +74,7 @@ let dialect_of_string = function
   | "posix-sh" -> PosixSh | "bash53" -> Bash53 | "zsh" -> Zsh
   | "postgresql" -> PostgreSql | "mysql" -> MySql | "sqlite" -> Sqlite
   | "t-sql" -> TSql | "oracle" -> Oracle | "scss" -> Scss | "sass" -> Sass
+  | "literate-haskell" -> LiterateHaskell
   | value -> failwith ("unknown dialect `" ^ value ^ "`")
 
 let strings name json =

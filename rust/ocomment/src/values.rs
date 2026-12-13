@@ -171,6 +171,7 @@ value_enum_wrapper!(DialectArg, Dialect, |value| match value {
     Dialect::Oracle => "Oracle SQL and PL/SQL",
     Dialect::Scss => "SCSS",
     Dialect::Sass => "The indentation-based Sass syntax",
+    Dialect::LiterateHaskell => "Haskell code in Bird tracks or LaTeX code blocks",
 });
 
 value_enum_wrapper!(CommentKindArg, CommentKind, |value| match value {

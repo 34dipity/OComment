@@ -377,6 +377,82 @@
         "diagnostics": [],
         "output_utf8": "f = let         x = 1\r\n                y = 2\r\n    in x+y\r\n"
       }
+    },
+    {
+      "id": "haskell-literate-bird",
+      "language": "haskell",
+      "operation": "transform",
+      "options": {
+        "dialect": "literate-haskell",
+        "layout": "compact"
+      },
+      "source_utf8": "Title -- prose\n\n> f = {- one\n>       two -} 2 -- remove\n\nText {- raw -}\n",
+      "note": "Bird tracks and prose survive deletion of a multiline block.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 22,
+            "end": 43,
+            "kind": "block",
+            "action": "remove"
+          },
+          {
+            "start": 46,
+            "end": 55,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "Title -- prose\n\n> f =       \n>              2 \n\nText {- raw -}\n"
+      }
+    },
+    {
+      "id": "haskell-literate-latex",
+      "language": "haskell",
+      "operation": "transform",
+      "options": {
+        "dialect": "literate-haskell"
+      },
+      "source_utf8": "Text -- prose\r\n\\begin{code}\r\nx = \"--\" -- remove\r\n\\end{code}\r\n{- text -}\r\n",
+      "note": "Only the code environment contains Haskell.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 38,
+            "end": 47,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "Text -- prose\r\n\\begin{code}\r\nx = \"--\" \r\n\\end{code}\r\n{- text -}\r\n"
+      }
+    },
+    {
+      "id": "haskell-unclosed-literate-code",
+      "language": "haskell",
+      "operation": "transform",
+      "options": {
+        "dialect": "literate-haskell",
+        "force_invalid": true
+      },
+      "source_utf8": "Text\n\\begin{code}\nx = 1 -- keep\n",
+      "note": "An unmatched code boundary leaves the environment untouched even in forced mode.",
+      "expect": {
+        "valid": false,
+        "comments": [],
+        "diagnostics": [
+          {
+            "code": "lexical-ambiguity",
+            "start": 5,
+            "end": 32
+          }
+        ],
+        "output_utf8": "Text\n\\begin{code}\nx = 1 -- keep\n"
+      }
     }
   ]
 }

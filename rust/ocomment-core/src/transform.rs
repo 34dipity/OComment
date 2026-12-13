@@ -412,7 +412,13 @@ fn haskell_edits(source: &[u8], comments: &[Comment], layout: Layout) -> Vec<Edi
         }
         let span = comment.span;
         let pad = layout == Layout::Columns || source[span.start..span.end].starts_with(b"{-");
-        push_haskell_edit(source, span.start, span.end, pad, &mut edits);
+        let mut from = span.start;
+        for gap in comment.literate_gaps.as_deref().unwrap_or_default() {
+            let to = span.start + gap.start;
+            push_haskell_edit(source, from, to, pad, &mut edits);
+            from = span.start + gap.end;
+        }
+        push_haskell_edit(source, from, span.end, pad, &mut edits);
     }
     edits
 }

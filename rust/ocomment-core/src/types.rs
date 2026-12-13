@@ -353,11 +353,13 @@ pub enum Dialect {
     /// The indentation-based Sass syntax.
     /// Silent comments also own their more-deeply-indented body lines.
     Sass,
+    /// Bird tracks and LaTeX code blocks in literate Haskell.
+    LiterateHaskell,
 }
 
 impl Dialect {
     /// Every CLI-visible dialect.
-    pub const ALL: [Self; 18] = [
+    pub const ALL: [Self; 19] = [
         Self::Standard,
         Self::Jsx,
         Self::Tsx,
@@ -376,6 +378,7 @@ impl Dialect {
         Self::Oracle,
         Self::Scss,
         Self::Sass,
+        Self::LiterateHaskell,
     ];
 
     /// The canonical name, identical to the serde representation.
@@ -399,6 +402,7 @@ impl Dialect {
             Self::Oracle => "oracle",
             Self::Scss => "scss",
             Self::Sass => "sass",
+            Self::LiterateHaskell => "literate-haskell",
         }
     }
 
@@ -414,7 +418,8 @@ impl Dialect {
             | Self::Sqlite
             | Self::Oracle
             | Self::Scss
-            | Self::Sass => &[],
+            | Self::Sass
+            | Self::LiterateHaskell => &[],
             Self::ObjectiveC => &["objc"],
             Self::ObjectiveCpp => &["objective-c++", "objcpp"],
             Self::GnuC => &["gnuc"],
@@ -1077,6 +1082,9 @@ pub struct Comment {
     shape: Option<ShapeRule>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     kept_by_regex: Option<RegexKeep>,
+    /// Non-code bytes inside a literate block, relative to the comment start.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub(crate) literate_gaps: Option<Box<[ByteSpan]>>,
 }
 
 impl Comment {
@@ -1090,6 +1098,7 @@ impl Comment {
             disposition,
             shape: None,
             kept_by_regex: None,
+            literate_gaps: None,
         }
     }
 

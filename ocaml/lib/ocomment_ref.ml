@@ -14,7 +14,7 @@ type policy = RemoveNothing | Conservative | Standard | All
 type dialect =
   | Standard | Jsx | Tsx | ObjectiveC | ObjectiveCpp | GnuC | GnuCpp | Cuda
   | PosixSh | Bash53 | Zsh | PostgreSql | MySql | Sqlite | TSql | Oracle | Scss
-  | Sass
+  | Sass | LiterateHaskell
 
 type byte_span = { start : int; finish : int }
 
@@ -83,7 +83,8 @@ let subject_to_style = function
 
 type comment =
   { span : byte_span; kind : comment_kind; disposition : disposition;
-    shape : shape_rule option; kept_by_regex : (int * string) option }
+    shape : shape_rule option; kept_by_regex : (int * string) option;
+    literate_gaps : byte_span list }
 
 (** The verdict a shape rule reaches, which is fixed per rule.
    Both fields of a comment a rule settled are written from this one value, so they cannot drift apart. *)
@@ -988,13 +989,13 @@ type accumulator = {
   mutable yaml_blocks_rev : yaml_block_scalar list;
 }
 
-let add_comment accumulator source language options lexical start finish =
+let add_comment ?(literate_gaps = []) accumulator source language options lexical start finish =
   let start = max 0 (min start (Bytes.length source)) in
   let finish = max start (min finish (Bytes.length source)) in
   let kind = classify source language lexical start finish in
   let raw = Bytes.sub_string source start (finish - start) in
   let kind, decided = claim options kind raw in
-  accumulator.comments_rev <- { span = { start; finish }; kind; disposition = decided; shape = None; kept_by_regex = None } :: accumulator.comments_rev
+  accumulator.comments_rev <- { span = { start; finish }; kind; disposition = decided; shape = None; kept_by_regex = None; literate_gaps } :: accumulator.comments_rev
 
 let add_error accumulator code message start finish =
   accumulator.diagnostics_rev <- { code; message; severity = Error; span = { start; finish } } :: accumulator.diagnostics_rev
@@ -5200,6 +5201,32 @@ let vue_style_language lang =
    An HTML comment is a comment, a fenced code block is scanned as the language its info string names, over its lines with the opener's indentation taken off each, and a code span or indented block is opaque.
    Every construct is recognised at its own start and read forward, so no decision depends on a byte behind a restart. *)
 
+let haskell_code source dialect =
+  if dialect <> LiterateHaskell then Ok (source, Bytes.empty)
+  else
+    let code = Bytes.copy source and mask = Bytes.make (Bytes.length source) '\000' in
+    let hide start finish =
+      Bytes.fill code start (finish - start) ' ';
+      Bytes.fill mask start (finish - start) '\001' in
+    let rec lines pos latex =
+      if pos >= Bytes.length source then
+        match latex with None -> Ok (code, mask) | Some start -> Error start
+      else
+        let finish = line_end source pos in
+        let next = consume_newline source finish in
+        if starts source pos "\\begin{code}" then
+          if Option.is_some latex then Error pos
+          else (hide pos finish; lines next (Some pos))
+        else if starts source pos "\\end{code}" then
+          if Option.is_none latex then Error pos
+          else (hide pos finish; lines next None)
+        else begin
+          if Option.is_none latex then
+            hide pos (if Bytes.get source pos = '>' then pos + 1 else finish);
+          lines next latex
+        end
+    in lines (byte_order_mark_width source) None
+
 let haskell_symbol_width code index =
   let byte = Bytes.get code index in
   if Char.code byte < 128 then
@@ -5212,11 +5239,25 @@ let haskell_symbol_width code index =
       Uchar.utf_decode_length decoded
     | _ -> 0
 
-let scan_haskell code language options accumulator =
-  let size = Bytes.length code in
+let scan_haskell source language options accumulator =
+  let size = Bytes.length source in
   let error code message start = add_error accumulator code message start size in
+  match haskell_code source options.dialect with
+  | Error start ->
+    error "lexical-ambiguity" "unmatched literate Haskell code delimiter" start
+  | Ok (code, mask) ->
     let at = Bytes.get code and has = starts code in
-    let add = add_comment accumulator code language options in
+    let add kind start finish =
+      let hidden i = Bytes.get mask i = '\001' in
+      let rec gaps acc i =
+        if i >= finish then List.rev acc
+        else if not (hidden i) then gaps acc (i + 1)
+        else
+          let rec next j = if j < finish && hidden j then next (j + 1) else j in
+          let j = next (i + 1) in
+          gaps ({ start = i - start; finish = j - start } :: acc) j in
+      let literate_gaps = if Bytes.length mask = 0 then [] else gaps [] start in
+      add_comment ~literate_gaps accumulator source language options kind start finish in
     let rec skip predicate i =
       if i < size && predicate (at i) then skip predicate (i + 1) else i in
     let alnum = function '0'..'9' | 'a'..'z' | 'A'..'Z' -> true | _ -> false in
@@ -5311,7 +5352,7 @@ let scan_haskell code language options accumulator =
           else scan header false finish
         end else scan false false (max (pos + 1) after)
     in
-    let first = byte_order_mark_width code in
+    let first = byte_order_mark_width source in
     if has first "#!" then begin
       let finish = line_end code first in
       add Shebang first finish;
@@ -7468,7 +7509,7 @@ let profile_comment source profile options start finish kind =
   let kind = classify source Unknown kind start finish in
   let raw = Bytes.sub_string source start (finish - start) in
   match List.find_opt (fun item -> contains raw item.pattern) profile.protected_patterns with
-  | None -> { span = { start; finish }; kind; disposition = disposition options kind raw; shape = None; kept_by_regex = None }
+  | None -> { span = { start; finish }; kind; disposition = disposition options kind raw; shape = None; kept_by_regex = None; literate_gaps = [] }
   | Some protected ->
     let kind = match protected.tier with
       | Tool -> Directive
@@ -7476,7 +7517,7 @@ let profile_comment source profile options start finish kind =
     let selected = disposition options kind raw in
     let disposition = match selected with
       | Keep _ | Rewrite _ -> Keep protected.reason | Remove -> Remove in
-    { span = { start; finish }; kind; disposition; shape = None; kept_by_regex = None }
+    { span = { start; finish }; kind; disposition; shape = None; kept_by_regex = None; literate_gaps = [] }
 
 let scan_profile source profile options =
   match validate_profile profile with
@@ -8145,7 +8186,11 @@ let haskell_edits source options comments =
         else
           let replacement = if pad then blank start finish else Bytes.empty in
           { span = { start; finish }; replacement } :: edits in
-      segment edits comment.span.start comment.span.finish in
+      let base = comment.span.start in
+      let edits, last = List.fold_left (fun (edits, first) (gap : byte_span) ->
+          segment edits first (base + gap.start), base + gap.finish)
+          (edits, base) comment.literate_gaps in
+      segment edits last comment.span.finish in
   List.rev (List.fold_left add [] comments)
 
 let transform_report source report options =
@@ -8239,7 +8284,7 @@ let transform_spans source language spans options =
       else if index > 0 && span.start < cursor then
         Result.Error (Printf.sprintf "external comment #%d is out of order or overlaps its predecessor" index)
       else let raw = Bytes.sub_string source span.start (span.finish - span.start) in
-        let comment = { span; kind; disposition = disposition options.scan kind raw; shape = None; kept_by_regex = None } in
+        let comment = { span; kind; disposition = disposition options.scan kind raw; shape = None; kept_by_regex = None; literate_gaps = [] } in
         validate span.finish (index + 1) (comment :: comments) tail
   in
   match validate 0 0 [] spans with
