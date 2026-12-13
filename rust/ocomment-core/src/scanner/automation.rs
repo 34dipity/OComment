@@ -1,3 +1,4 @@
+use super::regions::block;
 use super::regions::escaped_region;
 use super::{
     CommentKind, Language, Scanner, byte_order_mark_width, line_end,
@@ -40,6 +41,11 @@ impl Scanner<'_> {
                 i = line_end(bytes, i);
                 continue;
             }
+            if lang == Language::Opam && starts(bytes, i, b"(*") {
+                i = block(bytes, i, b"(*", b"*)", true)?;
+                self.add_comment(start, i, CommentKind::Block);
+                continue;
+            }
             if lang == Language::Cmake
                 && b == b'#'
                 && let Some(end) = bracket(bytes, i + 1)
@@ -68,7 +74,11 @@ impl Scanner<'_> {
 fn starts_line(bytes: &[u8], i: usize, lang: Language) -> bool {
     use Language::*;
     (lang == Gitconfig && bytes[i] == b';')
-        || (bytes[i] == b'#' && matches!(lang, Cmake | Meson | Gn | Starlark | Just | Gitconfig))
+        || (bytes[i] == b'#'
+            && matches!(
+                lang,
+                Cmake | Meson | Gn | Starlark | Just | Gitconfig | Opam
+            ))
 }
 
 fn string_end(lang: Language, bytes: &[u8], i: usize) -> Option<End> {
@@ -76,7 +86,7 @@ fn string_end(lang: Language, bytes: &[u8], i: usize) -> Option<End> {
     match (lang, bytes[i]) {
         (Meson, b'\'') if starts(bytes, i, b"'''") => Some(raw(bytes, i, i + 3, b"'''")),
         (Meson, b'\'') => Some(escaped_quote(bytes, i)),
-        (Starlark, b'\'' | b'"') | (Just, b'"') => {
+        (Starlark, b'\'' | b'"') | (Just | Opam, b'"') => {
             let triple = [bytes[i]; 3];
             Some(if starts(bytes, i, &triple) {
                 escaped_region(bytes, i, &triple)

@@ -16,7 +16,7 @@ let literal source lang i =
   match lang, Bytes.get source i with
   | Meson, '\'' when starts source i "'''" -> through source i (i + 3) "'''"
   | Meson, '\'' -> escaped_quote source i
-  | Starlark, (('\'' | '"') as q) | Just, ('"' as q) ->
+  | Starlark, (('\'' | '"') as q) | (Just | Opam), ('"' as q) ->
       let triple = String.make 3 q in
       if starts source i triple then escaped_region source i triple else escaped_quote source i
   | Just, (('\'' | '`') as q) ->
@@ -54,6 +54,11 @@ let script source lang emit =
     | (Meson | Gn | Starlark | Just), '#' -> line i
     | Just, (' ' | '\t') when line_start source i -> line_end source i
     | Gitconfig, (';' | '#') -> line i
+    | Opam, '(' when has i "(*" ->
+        let finish = block source i "(*" "*)" in
+        emit Block i finish;
+        finish
+    | Opam, '#' -> line i
     | Cmake, '#' ->
       (match (try bracket source (i + 1) with Unclosed _ -> fail Comment i) with
        | Some finish -> emit Block i finish; finish

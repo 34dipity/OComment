@@ -1544,6 +1544,124 @@
         ],
         "diagnostics": []
       }
+    },
+    {
+      "id": "opam-fields-and-nesting",
+      "language": "opam",
+      "operation": "transform",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "opam-version: \"2.0\"\nhomepage: \"https://example.test/pkg#build\" # trim\ndescription: \"\"\"\n# Header with \"quotes\"\n(* literal *)\n\"\"\"\n(* outer (* inner *) end *)\n",
+      "note": "An opam URL and a multiline description can both contain hashes.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 63,
+            "end": 69,
+            "kind": "line",
+            "action": "remove"
+          },
+          {
+            "start": 128,
+            "end": 155,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "opam-version: \"2.0\"\nhomepage: \"https://example.test/pkg#build\" \ndescription: \"\"\"\n# Header with \"quotes\"\n(* literal *)\n\"\"\"\n\n"
+      }
+    },
+    {
+      "id": "opam-unclosed-description",
+      "language": "opam",
+      "operation": "transform",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "description: \"\"\"\n# Title\n",
+      "note": "A triple quote needs a matching end before edits are safe.",
+      "expect": {
+        "valid": false,
+        "comments": [],
+        "diagnostics": [
+          {
+            "code": "unterminated-string",
+            "start": 13,
+            "end": 25
+          }
+        ],
+        "output_utf8": "description: \"\"\"\n# Title\n"
+      }
+    },
+    {
+      "id": "opam-escaped-quote",
+      "language": "opam",
+      "operation": "transform",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "synopsis: \"keep \\\" # words\" # trim\n",
+      "note": "An escaped quote leaves the enclosing string open.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 28,
+            "end": 34,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "synopsis: \"keep \\\" # words\" \n"
+      }
+    },
+    {
+      "id": "opam-unclosed-block",
+      "language": "opam",
+      "operation": "transform",
+      "options": {
+        "layout": "compact"
+      },
+      "source_utf8": "(* one (* nested *)\n# test\n",
+      "note": "An unclosed region prevents speculative edits.",
+      "expect": {
+        "valid": false,
+        "comments": [],
+        "diagnostics": [
+          {
+            "code": "unterminated-comment",
+            "start": 0,
+            "end": 27
+          }
+        ],
+        "output_utf8": "(* one (* nested *)\n# test\n"
+      }
+    },
+    {
+      "id": "opam-triple-escapes",
+      "language": "opam",
+      "operation": "scan",
+      "note": "Escapes can precede quotes in a triple-quoted description.",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "description: \"\"\"\\\"\"\"# text\"\"\" # trim\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 30,
+            "end": 36,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
     }
   ]
 }

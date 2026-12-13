@@ -285,7 +285,8 @@
         "gn",
         "starlark",
         "just",
-        "gitconfig"
+        "gitconfig",
+        "opam"
       ]
     },
     "kind": {

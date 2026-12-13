@@ -7186,6 +7186,21 @@ fn submodule_urls_keep_fragments_and_semicolons() {
 }
 
 #[test]
+fn opam_descriptions_keep_embedded_hashes() {
+    let root = tempfile::tempdir().unwrap();
+    let source =
+        "opam-version: \"2.0\"\ndescription: \"\"\"\n# Markdown\n(* literal *)\n\"\"\"\n# trim\n";
+    let expected = source.replace("# trim", "");
+    for name in ["sample.opam", "sample.opam.locked", "opam", "opam.locked"] {
+        let path = root.path().join(name);
+        fs::write(&path, source).unwrap();
+        let fixed = run(root.path(), &["fix", name]);
+        assert!(fixed.status.success(), "{fixed:?}");
+        assert_eq!(fs::read_to_string(&path).unwrap(), expected);
+    }
+}
+
+#[test]
 fn a_go_module_file_is_read_and_its_markers_are_kept_by_strength() {
     let directory = tempfile::tempdir().unwrap();
     let path = directory.path();

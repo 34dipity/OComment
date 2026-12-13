@@ -197,6 +197,7 @@ Policy:
           - starlark:      Bazel, Buck, and Tilt build definitions
           - just:          Just recipes and expressions
           - gitconfig:     Git configuration and submodule files
+          - opam:          opam packages with triple-quoted fields and nested comments
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -523,6 +524,7 @@ Policy:
           - starlark:      Bazel, Buck, and Tilt build definitions
           - just:          Just recipes and expressions
           - gitconfig:     Git configuration and submodule files
+          - opam:          opam packages with triple-quoted fields and nested comments
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -836,6 +838,7 @@ Policy:
           - starlark:      Bazel, Buck, and Tilt build definitions
           - just:          Just recipes and expressions
           - gitconfig:     Git configuration and submodule files
+          - opam:          opam packages with triple-quoted fields and nested comments
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -1136,6 +1139,7 @@ Policy:
           - starlark:      Bazel, Buck, and Tilt build definitions
           - just:          Just recipes and expressions
           - gitconfig:     Git configuration and submodule files
+          - opam:          opam packages with triple-quoted fields and nested comments
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -1436,6 +1440,7 @@ Policy:
           - starlark:      Bazel, Buck, and Tilt build definitions
           - just:          Just recipes and expressions
           - gitconfig:     Git configuration and submodule files
+          - opam:          opam packages with triple-quoted fields and nested comments
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -1723,6 +1728,7 @@ Policy:
           - starlark:      Bazel, Buck, and Tilt build definitions
           - just:          Just recipes and expressions
           - gitconfig:     Git configuration and submodule files
+          - opam:          opam packages with triple-quoted fields and nested comments
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -2010,6 +2016,7 @@ Policy:
           - starlark:      Bazel, Buck, and Tilt build definitions
           - just:          Just recipes and expressions
           - gitconfig:     Git configuration and submodule files
+          - opam:          opam packages with triple-quoted fields and nested comments
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -2320,6 +2327,7 @@ Policy:
           - starlark:      Bazel, Buck, and Tilt build definitions
           - just:          Just recipes and expressions
           - gitconfig:     Git configuration and submodule files
+          - opam:          opam packages with triple-quoted fields and nested comments
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -2614,6 +2622,7 @@ Policy:
           - starlark:      Bazel, Buck, and Tilt build definitions
           - just:          Just recipes and expressions
           - gitconfig:     Git configuration and submodule files
+          - opam:          opam packages with triple-quoted fields and nested comments
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -2901,6 +2910,7 @@ Policy:
           - starlark:      Bazel, Buck, and Tilt build definitions
           - just:          Just recipes and expressions
           - gitconfig:     Git configuration and submodule files
+          - opam:          opam packages with triple-quoted fields and nested comments
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -3188,6 +3198,7 @@ Policy:
           - starlark:      Bazel, Buck, and Tilt build definitions
           - just:          Just recipes and expressions
           - gitconfig:     Git configuration and submodule files
+          - opam:          opam packages with triple-quoted fields and nested comments
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -3484,6 +3495,7 @@ Policy:
           - starlark:      Bazel, Buck, and Tilt build definitions
           - just:          Just recipes and expressions
           - gitconfig:     Git configuration and submodule files
+          - opam:          opam packages with triple-quoted fields and nested comments
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -3784,6 +3796,7 @@ Policy:
           - starlark:      Bazel, Buck, and Tilt build definitions
           - just:          Just recipes and expressions
           - gitconfig:     Git configuration and submodule files
+          - opam:          opam packages with triple-quoted fields and nested comments
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -4075,6 +4088,7 @@ Policy:
           - starlark:      Bazel, Buck, and Tilt build definitions
           - just:          Just recipes and expressions
           - gitconfig:     Git configuration and submodule files
+          - opam:          opam packages with triple-quoted fields and nested comments
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -4362,6 +4376,7 @@ Policy:
           - starlark:      Bazel, Buck, and Tilt build definitions
           - just:          Just recipes and expressions
           - gitconfig:     Git configuration and submodule files
+          - opam:          opam packages with triple-quoted fields and nested comments
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -4653,6 +4668,7 @@ Policy:
           - starlark:      Bazel, Buck, and Tilt build definitions
           - just:          Just recipes and expressions
           - gitconfig:     Git configuration and submodule files
+          - opam:          opam packages with triple-quoted fields and nested comments
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -4944,6 +4960,7 @@ Policy:
           - starlark:      Bazel, Buck, and Tilt build definitions
           - just:          Just recipes and expressions
           - gitconfig:     Git configuration and submodule files
+          - opam:          opam packages with triple-quoted fields and nested comments
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -5235,6 +5252,7 @@ Policy:
           - starlark:      Bazel, Buck, and Tilt build definitions
           - just:          Just recipes and expressions
           - gitconfig:     Git configuration and submodule files
+          - opam:          opam packages with triple-quoted fields and nested comments
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -5528,6 +5546,7 @@ Policy:
           - starlark:      Bazel, Buck, and Tilt build definitions
           - just:          Just recipes and expressions
           - gitconfig:     Git configuration and submodule files
+          - opam:          opam packages with triple-quoted fields and nested comments
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -5828,6 +5847,7 @@ Policy:
           - starlark:      Bazel, Buck, and Tilt build definitions
           - just:          Just recipes and expressions
           - gitconfig:     Git configuration and submodule files
+          - opam:          opam packages with triple-quoted fields and nested comments
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -6128,6 +6148,7 @@ Policy:
           - starlark:      Bazel, Buck, and Tilt build definitions
           - just:          Just recipes and expressions
           - gitconfig:     Git configuration and submodule files
+          - opam:          opam packages with triple-quoted fields and nested comments
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -6431,6 +6452,7 @@ Policy:
           - starlark:      Bazel, Buck, and Tilt build definitions
           - just:          Just recipes and expressions
           - gitconfig:     Git configuration and submodule files
+          - opam:          opam packages with triple-quoted fields and nested comments
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -6725,6 +6747,7 @@ Policy:
           - starlark:      Bazel, Buck, and Tilt build definitions
           - just:          Just recipes and expressions
           - gitconfig:     Git configuration and submodule files
+          - opam:          opam packages with triple-quoted fields and nested comments
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -7012,6 +7035,7 @@ Policy:
           - starlark:      Bazel, Buck, and Tilt build definitions
           - just:          Just recipes and expressions
           - gitconfig:     Git configuration and submodule files
+          - opam:          opam packages with triple-quoted fields and nested comments
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -7299,6 +7323,7 @@ Policy:
           - starlark:      Bazel, Buck, and Tilt build definitions
           - just:          Just recipes and expressions
           - gitconfig:     Git configuration and submodule files
+          - opam:          opam packages with triple-quoted fields and nested comments
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -7586,6 +7611,7 @@ Policy:
           - starlark:      Bazel, Buck, and Tilt build definitions
           - just:          Just recipes and expressions
           - gitconfig:     Git configuration and submodule files
+          - opam:          opam packages with triple-quoted fields and nested comments
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan

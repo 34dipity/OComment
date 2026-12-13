@@ -17,11 +17,6 @@ filenames = [
 ]
 line_comments = [{ start = "#", requires_line_start = true, kind = "line" }]
 
-[profiles.hash-anywhere]
-name = "hash-anywhere"
-extensions = ["opam"]
-line_comments = [{ start = "#", kind = "line" }]
-
 [profiles.dune]
 name = "dune"
 filenames = ["dune", "dune-project", "dune-workspace"]

@@ -635,3 +635,11 @@ extensions = ["gitconfig"]
 dialects = ["standard"]
 reserved_names = [".gitconfig", ".gitmodules"]
 notes = "The scanner preserves hashes and semicolons in double quotes."
+
+[[languages]]
+name = "opam"
+editor_ids = ["opam"]
+extensions = ["opam", "opam.locked"]
+dialects = ["standard"]
+reserved_names = ["opam", "opam.locked"]
+notes = "Quoted strings and triple-quoted descriptions can contain hashes and comment delimiters."

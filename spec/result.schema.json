@@ -508,6 +508,7 @@
         "starlark",
         "just",
         "gitconfig",
+        "opam",
         "unknown"
       ]
     },

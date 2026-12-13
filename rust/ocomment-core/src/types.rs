@@ -214,6 +214,8 @@ pub enum Language {
     Just,
     /// Git configuration and submodule files.
     Gitconfig,
+    /// opam packages with quoted fields and nested block comments.
+    Opam,
     /// No built-in scanner, and the default.
     ///
     /// Scanning it yields no comments and one `unknown-language` error diagnostic.
@@ -367,12 +369,13 @@ impl Language {
             | Self::Starlark
             | Self::Just
             | Self::Gitconfig
+            | Self::Opam
             | Self::Unknown => &[Dialect::Standard],
         }
     }
 
     /// Every CLI-visible language; `Unknown` is deliberately excluded.
-    pub const ALL: [Self; 82] = [
+    pub const ALL: [Self; 83] = [
         Self::Rust,
         Self::Ocaml,
         Self::C,
@@ -455,6 +458,7 @@ impl Language {
         Self::Starlark,
         Self::Just,
         Self::Gitconfig,
+        Self::Opam,
     ];
 
     /// The canonical name, identical to the serde representation.
@@ -542,6 +546,7 @@ impl Language {
             Self::Starlark => "starlark",
             Self::Just => "just",
             Self::Gitconfig => "gitconfig",
+            Self::Opam => "opam",
             Self::Unknown => "unknown",
         }
     }
@@ -589,6 +594,7 @@ impl Language {
             | Self::Cmake
             | Self::Meson
             | Self::Gn
+            | Self::Opam
             | Self::Unknown => &[],
             Self::Lean => &["lean4"],
             Self::Rocq => &["coq"],

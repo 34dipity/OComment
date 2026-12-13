@@ -190,6 +190,7 @@ macro_rules! automation_languages {
             | $crate::Language::Starlark
             | $crate::Language::Just
             | $crate::Language::Gitconfig
+            | $crate::Language::Opam
     };
 }
 

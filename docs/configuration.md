@@ -425,7 +425,6 @@ keep_kind = ["line"]
   Anywhere else it belongs to the pattern —
   `file#name` names a file with one in it, `\#literal` is how a pattern that starts with one is written, and a `#` after the pattern is still the pattern.
   Reading any of those as a comment wrote a shorter pattern back, so a default `fix` quietly stopped ignoring what the line named.
-- **`hash-anywhere`** reads comments in `.opam` files.
 - **`dune`** is a Lisp: `;` opens a line comment, `"..."` is a string with backslash escapes so a `;` inside one is text, and `#|...|#` nests.
 - **`go-module`** is `go.mod` and `go.work`: `//` to end of line, no block comment, no string form a `//` could hide inside.
   Two markers in them are kept, at the strength each has earned.
