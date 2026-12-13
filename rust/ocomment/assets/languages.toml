@@ -352,3 +352,9 @@ name = "dafny"
 editor_ids = ["dafny"]
 extensions = ["dfy"]
 dialects = ["standard"]
+
+[[languages]]
+name = "boogie"
+editor_ids = ["boogie"]
+extensions = ["bpl"]
+dialects = ["standard"]

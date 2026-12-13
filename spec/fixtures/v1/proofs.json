@@ -2292,6 +2292,74 @@
         ],
         "diagnostics": []
       }
+    },
+    {
+      "id": "boogie-literal-and-comment",
+      "language": "boogie",
+      "operation": "transform",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "axiom {:msg \"// data\"} true; // trim\n",
+      "note": "Boogie attributes can contain literal slashes.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 29,
+            "end": 36,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "axiom {:msg \"// data\"} true; \n"
+      }
+    },
+    {
+      "id": "boogie-block-comment",
+      "language": "boogie",
+      "operation": "scan",
+      "note": "An inner delimiter closes the inner block.",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "/* trim /* nested */ here */\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 28,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "boogie-test-driver",
+      "language": "boogie",
+      "operation": "scan",
+      "note": "The test driver consumes a command in the comment.",
+      "options": {
+        "policy": "all",
+        "layout": "lines"
+      },
+      "source_utf8": "// RUN: check %s\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 16,
+            "kind": "load-bearing",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": []
+      }
     }
   ]
 }

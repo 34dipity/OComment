@@ -65,7 +65,7 @@ macro_rules! check_stable_names {
 #[test]
 fn language_names_are_stable() {
     let seen = check_stable_names!(Language);
-    assert_eq!(Language::ALL.len(), 40);
+    assert_eq!(Language::ALL.len(), 41);
     assert!(
         !seen.contains("unknown"),
         "Unknown must stay out of the parseable set"
@@ -180,6 +180,7 @@ fn language_aliases_are_pinned() {
         ("whyml", Language::Whyml),
         ("why3", Language::Whyml),
         ("dafny", Language::Dafny),
+        ("boogie", Language::Boogie),
         ("githubactionsworkflow", Language::Yaml),
         ("githubactions", Language::Yaml),
         ("gitlabci", Language::Yaml),

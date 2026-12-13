@@ -130,6 +130,8 @@ pub enum Language {
     Whyml,
     /// Dafny programs and specifications.
     Dafny,
+    /// Boogie verification programs.
+    Boogie,
     /// No built-in scanner, and the default.
     ///
     /// Scanning it yields no comments and one `unknown-language` error diagnostic.
@@ -221,12 +223,13 @@ impl Language {
             | Self::Fstar
             | Self::Whyml
             | Self::Dafny
+            | Self::Boogie
             | Self::Unknown => &[Dialect::Standard],
         }
     }
 
     /// Every CLI-visible language; `Unknown` is deliberately excluded.
-    pub const ALL: [Self; 40] = [
+    pub const ALL: [Self; 41] = [
         Self::Rust,
         Self::Ocaml,
         Self::C,
@@ -267,6 +270,7 @@ impl Language {
         Self::Fstar,
         Self::Whyml,
         Self::Dafny,
+        Self::Boogie,
     ];
 
     /// The canonical name, identical to the serde representation.
@@ -312,6 +316,7 @@ impl Language {
             Self::Fstar => "fstar",
             Self::Whyml => "whyml",
             Self::Dafny => "dafny",
+            Self::Boogie => "boogie",
             Self::Unknown => "unknown",
         }
     }
@@ -339,6 +344,7 @@ impl Language {
             | Self::Perl
             | Self::Agda
             | Self::Dafny
+            | Self::Boogie
             | Self::Unknown => &[],
             Self::Lean => &["lean4"],
             Self::Rocq => &["coq"],

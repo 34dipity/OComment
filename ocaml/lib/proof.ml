@@ -107,13 +107,13 @@ let scan source lang emit =
   let begins_line i = match lang, at i with
     | (Lean | Agda | Idris), '-' -> has i "--"
     | Idris, '|' -> has i "|||"
-    | (Fstar | Dafny), '/' -> has i "//"
+    | (Fstar | Dafny | Boogie), '/' -> has i "//"
     | _ -> false in
   let region = match lang with
     | Lean -> Some ("/-", "-/", true)
     | Agda | Idris -> Some ("{-", "-}", true)
     | Rocq | Isabelle | Sml | Fstar | Whyml -> Some ("(*", "*)", true)
-    | Dafny -> Some ("/*", "*/", true)
+    | Dafny | Boogie -> Some ("/*", "*/", true)
     | _ -> None in
   let token i =
     match lang, at i with
@@ -131,7 +131,7 @@ let scan source lang emit =
     | Sml, _ when has i "`" -> through source i (i + String.length "`") "`"
     | Isabelle, _ when has i "{*" -> through source i (i + 2) "*}"
     | Isabelle, _ when has i "‹" || has i "\\<open>" -> cartouche source i
-    | Isabelle, ('"' | '`') | (Agda | Sml | Fstar | Whyml | Dafny), '"' -> escaped_quote source i
+    | Isabelle, ('"' | '`') | (Agda | Sml | Fstar | Whyml | Dafny | Boogie), '"' -> escaped_quote source i
     | (Lean | Agda | Idris | Fstar | Dafny), '\'' -> Option.value (character source i) ~default:(i + 1)
     | Rocq, '"' -> repeated_quote source i
     | _ when begins_line i ->

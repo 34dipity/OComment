@@ -466,6 +466,7 @@
         "fstar",
         "whyml",
         "dafny",
+        "boogie",
         "unknown"
       ]
     },

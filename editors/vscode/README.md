@@ -52,7 +52,7 @@ The status bar shows how many removable comments the open files hold; clicking i
 | `ocomment.enable` | `true` | Run the server at all. |
 | `ocomment.path` | `""` | The `ocomment` executable. Empty means the first one on `PATH`; a relative path is resolved against the workspace, and a leading `~` is expanded. |
 | `ocomment.extraArgs` | `[]` | Extra arguments after `lsp`, such as `["--config", "tools/ocomment.toml"]`. |
-| `ocomment.languages` | [59 language identifiers](https://github.com/P4suta/OComment/blob/main/docs/editors.md#vs-code) | Choose which languages the server checks. |
+| `ocomment.languages` | [60 language identifiers](https://github.com/P4suta/OComment/blob/main/docs/editors.md#vs-code) | Choose which languages the server checks. |
 | `ocomment.trace.server` | `"off"` | Log the traffic to the output channel. |
 
 Everything else — which comments count as removable, which are protected, per directory overrides — is decided by `.ocomment.toml`, not by these settings.

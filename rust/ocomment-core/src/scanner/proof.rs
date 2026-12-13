@@ -90,7 +90,7 @@ fn delimiters(lang: Language) -> Option<(&'static [u8], &'static [u8], bool)> {
         Some((b"{-", b"-}", true))
     } else if matches!(lang, Rocq | Isabelle | Sml | Fstar | Whyml) {
         Some((b"(*", b"*)", true))
-    } else if matches!(lang, Dafny) {
+    } else if matches!(lang, Dafny | Boogie) {
         Some((b"/*", b"*/", true))
     } else {
         None
@@ -144,7 +144,7 @@ fn line_body(lang: Language, raw: &[u8]) -> Option<&[u8]> {
     match (lang, raw.first()?) {
         (Lean | Agda | Idris, b'-') => raw.strip_prefix(b"--"),
         (Idris, b'|') => raw.strip_prefix(b"|||"),
-        (Fstar | Dafny, b'/') => raw.strip_prefix(b"//"),
+        (Fstar | Dafny | Boogie, b'/') => raw.strip_prefix(b"//"),
         _ => None,
     }
 }
@@ -220,7 +220,7 @@ fn opaque(bytes: &[u8], i: usize, lang: Language) -> Option<End> {
         (Isabelle, _) if s.starts_with("‹".as_bytes()) || s.starts_with(b"\\<open>") => {
             Some(cartouche(bytes, i))
         }
-        (Isabelle, b'"' | b'`') | (Agda | Sml | Fstar | Whyml | Dafny, b'"') => {
+        (Isabelle, b'"' | b'`') | (Agda | Sml | Fstar | Whyml | Dafny | Boogie, b'"') => {
             Some(escaped_quote(bytes, i))
         }
         (Lean | Agda | Idris | Fstar | Dafny, b'\'') => {
