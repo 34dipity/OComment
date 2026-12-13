@@ -30,6 +30,7 @@ let block_kind source lang first last =
   | Lean when starts_raw "/--" || starts_raw "/-!" -> DocBlock
   | Agda when starts_raw "{-#" -> LoadBearing
   | Agda when starts_raw "{- |" -> DocBlock
+  | Isabelle when raw = "(*<*)" || raw = "(*>*)" -> LoadBearing
   | Rocq when List.mem raw
       ["(* begin hide *)"; "(* end hide *)"; "(* begin show *)"; "(* end show *)"] -> LoadBearing
   | Rocq when starts_raw "(**" && not (starts_raw "(***") -> DocBlock

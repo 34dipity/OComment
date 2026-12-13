@@ -1683,6 +1683,52 @@
         ],
         "diagnostics": []
       }
+    },
+    {
+      "id": "isabelle-hide",
+      "language": "isabelle",
+      "operation": "scan",
+      "note": "Isabelle uses the marker to select document text.",
+      "options": {
+        "policy": "all",
+        "layout": "lines"
+      },
+      "source_utf8": "(*<*)\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 5,
+            "kind": "load-bearing",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "isabelle-show",
+      "language": "isabelle",
+      "operation": "scan",
+      "note": "Isabelle uses the marker to select document text.",
+      "options": {
+        "policy": "all",
+        "layout": "lines"
+      },
+      "source_utf8": "(*>*)\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 5,
+            "kind": "load-bearing",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": []
+      }
     }
   ]
 }

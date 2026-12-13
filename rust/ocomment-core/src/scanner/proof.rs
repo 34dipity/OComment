@@ -152,6 +152,8 @@ fn block_instruction(lang: Language, raw: &[u8]) -> Option<&'static str> {
         Some("#guard_msgs")
     } else if lang == Agda && raw.starts_with(b"{-#") {
         Some("{-#")
+    } else if lang == Isabelle && matches!(raw, b"(*<*)" | b"(*>*)") {
+        Some("Isabelle document")
     } else if lang == Rocq
         && matches!(
             raw,
