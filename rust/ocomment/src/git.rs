@@ -851,6 +851,32 @@ mod tests {
     }
 
     #[test]
+    fn mapped_edits_can_touch_but_must_not_overlap() {
+        let context = b"abcdefghijklmnopqrstuvwxyz0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+        let repeated = context.repeat(2);
+        let edit = |start| Edit {
+            span: ByteSpan::new(start, start + 2),
+            replacement: Vec::new(),
+        };
+        let mapped = |offset| {
+            map_edits_uniquely(
+                &repeated,
+                context,
+                &[edit(26), edit(context.len() + offset)],
+            )
+        };
+        assert_eq!(
+            mapped(28).unwrap(),
+            [&context[..26], &context[30..]].concat()
+        );
+        assert_eq!(
+            mapped(29).unwrap(),
+            [&context[..26], &context[28..29], &context[31..]].concat()
+        );
+        assert_eq!(mapped(27).unwrap_err().to_string(), "mapped edits overlap");
+    }
+
+    #[test]
     fn unique_context_mapping_preserves_unstaged_prefix() {
         let index = b"a\nlet x; /* remove */\nz\n";
         let working = b"unstaged\na\nlet x; /* remove */\nz\n";
