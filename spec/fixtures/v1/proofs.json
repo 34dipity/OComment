@@ -4097,6 +4097,29 @@
         ],
         "diagnostics": []
       }
+    },
+    {
+      "id": "ada-libadalang-inline",
+      "language": "ada",
+      "operation": "scan",
+      "note": "Libadalang tests read expressions in comments.",
+      "options": {
+        "policy": "all",
+        "layout": "lines"
+      },
+      "source_utf8": "--% node.kind_name\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 18,
+            "kind": "load-bearing",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": []
+      }
     }
   ]
 }

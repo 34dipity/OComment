@@ -26,6 +26,7 @@ DEFAULT_BINARIES = (
 )
 
 PROTECTED_SAMPLES: dict[str, tuple[str, str | None, bytes]] = {
+    "Libadalang test": ("ada", None, b"--% node.kind_name\n"),
     "SPARK": ("ada", None, b"--# global in A;\n"),
     "TPTP command": ("tptp", None, b"%$ set options\n"),
     "Metamath command": ("metamath", None, b"$( $t htmldef \"x\" as \"x\"; $)\n"),

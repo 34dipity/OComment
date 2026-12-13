@@ -116,6 +116,7 @@ is the only way to give one up.
 
 | Marker | Language | Written as | Kind | Kept because |
 | --- | --- | --- | --- | --- |
+| `Libadalang test` | `ada` | `--% node.kind_name` | `load-bearing` | required by the language or its build |
 | `SPARK` | `ada` | `--# global in A;` | `load-bearing` | required by the language or its build |
 | `TPTP command` | `tptp` | `%$ set options` | `load-bearing` | required by the language or its build |
 | `Metamath command` | `metamath` | `$( $t htmldef "x" as "x"; $)` | `load-bearing` | required by the language or its build |

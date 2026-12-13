@@ -48,6 +48,14 @@ class Sample:
 
 
 SAMPLES: dict[str, Sample] = {
+    "Libadalang test": Sample(
+        "ada",
+        None,
+        f"{SLOT}\n-- control\n",
+        "--% node.kind_name",
+        "-- note about node.kind_name",
+        KEPT_AS_LOAD_BEARING,
+    ),
     "SPARK": Sample(
         "ada",
         None,

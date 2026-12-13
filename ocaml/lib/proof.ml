@@ -7,7 +7,7 @@ let line_kind lang raw =
   let text = String.sub raw width (String.length raw - width) in
   if (lang = Idris && begins "|||") || (List.mem lang [Fstar; Dafny; Quint] && begins "///") then DocLine
   else if lang = Tptp && begins "%$" then LoadBearing
-  else if lang = Ada && begins "--#" then LoadBearing
+  else if lang = Ada && (begins "--#" || begins "--%") then LoadBearing
   else if lang = Pvs && begins "%|-" then LoadBearing
   else if lang = Smtlib && List.exists (fun prefix -> String.starts_with ~prefix (String.trim text))
       ["COMMAND-LINE:"; "DISABLE-TESTER:"; "ERROR-SCRUBBER:"; "EXIT:";

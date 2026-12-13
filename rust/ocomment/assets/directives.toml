@@ -21,6 +21,7 @@ protected = [
 ]
 
 load_bearing = [
+  "Libadalang test",
   "SPARK",
   "TPTP command",
   "Metamath command",
@@ -69,7 +70,7 @@ zig = []
 php = []
 perl = []
 haskell = ["{-@", "{-#", "GHC line marker", "cabal:", "project:", "stack"]
-ada = ["SPARK", "proof test"]
+ada = ["Libadalang test", "SPARK", "proof test"]
 promela = ["proof test"]
 nusmv = ["proof test"]
 tptp = ["TPTP command", "proof test"]

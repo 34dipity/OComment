@@ -198,6 +198,9 @@ fn line_instruction(lang: Language, tail: &[u8]) -> Option<&'static str> {
     if lang == Language::Tptp && tail.starts_with(b"$") {
         return Some("TPTP command");
     }
+    if lang == Language::Ada && tail.starts_with(b"%") {
+        return Some("Libadalang test");
+    }
     if lang == Language::Ada && tail.starts_with(b"#") {
         return Some("SPARK");
     }
