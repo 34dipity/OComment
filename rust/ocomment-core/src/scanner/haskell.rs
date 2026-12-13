@@ -260,7 +260,9 @@ fn string_end(bytes: &[u8], start: usize) -> Option<usize> {
             b'"' if starts(bytes, pos, &bytes[start..start + quotes]) => return Some(pos + quotes),
             b'\\' => {
                 pos += 1;
-                if bytes.get(pos)?.is_ascii_whitespace() {
+                if *bytes.get(pos)? == b'^' && matches!(bytes.get(pos + 1), Some(b'@'..=b'_')) {
+                    pos += 1;
+                } else if bytes[pos].is_ascii_whitespace() {
                     while bytes.get(pos).is_some_and(u8::is_ascii_whitespace) {
                         pos += 1;
                     }

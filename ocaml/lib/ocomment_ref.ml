@@ -5280,6 +5280,8 @@ let scan_haskell_mode source language options ambiguous quotes accumulator =
         if i >= size then None
         else if has i delimiter then Some (i + width)
         else match at i with
+          | '\\' when i + 2 < size && at (i + 1) = '^' && at (i + 2) >= '@' && at (i + 2) <= '_' ->
+            read (i + 3)
           | '\\' when i + 1 < size && ascii_whitespace (at (i + 1)) ->
             let after = skip ascii_whitespace (i + 1) in
             if has after "\\" then read (after + 1) else None

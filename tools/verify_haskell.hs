@@ -68,6 +68,7 @@ samples =
   , ("Strings.hs", unlines
       [ "{-# LANGUAGE MultilineStrings #-}"
       , "module Strings where"
+      , "control = \"\\^\\\\\" -- literal text\" -- remove"
       , "text = \"\"\""
       , "  -- inside"
       , "  \" {- inside -}"

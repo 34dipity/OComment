@@ -719,6 +719,26 @@
         "diagnostics": [],
         "output_utf8": "module Exp where\nimport Language.Haskell.TH\npayload :: Q Exp\npayload = [e| \"|]\" ++ \"-- text\" |]\n\n"
       }
+    },
+    {
+      "id": "haskell-control-escape",
+      "language": "haskell",
+      "operation": "transform",
+      "source_utf8": "control = \"\\^\\\\\" -- literal text\" -- remove\n",
+      "note": "A control escape can consume a backslash before an escaped quotation mark.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 34,
+            "end": 43,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "control = \"\\^\\\\\" -- literal text\" \n"
+      }
     }
   ]
 }
