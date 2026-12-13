@@ -52,7 +52,11 @@ impl Scanner<'_> {
             }
             if matches!(
                 lang,
-                Language::Protobuf | Language::Jsonnet | Language::Nix | Language::Hcl
+                Language::Protobuf
+                    | Language::Bicep
+                    | Language::Jsonnet
+                    | Language::Nix
+                    | Language::Hcl
             ) && starts(bytes, i, b"/*")
             {
                 i = block(bytes, i, b"/*", b"*/", false)?;
@@ -110,7 +114,8 @@ impl Scanner<'_> {
 
 fn starts_line(bytes: &[u8], i: usize, lang: Language) -> bool {
     use Language::*;
-    (matches!(lang, Protobuf | Cue | Jsonnet | Hcl) && starts(bytes, i, b"//"))
+    (matches!(lang, Protobuf | Bicep | Cue | Jsonnet | Hcl) && starts(bytes, i, b"//"))
+        || (lang == Bicep && bytes[i] == b'#' && first_word(&bytes[i..]) == b"#disable-next-line")
         || (lang == Dhall && starts(bytes, i, b"--"))
         || (lang == Nushell && bytes[i] == b'#' && argument_start(bytes, i, b";|({[", None))
         || (lang == Fish && bytes[i] == b'#' && argument_start(bytes, i, b";|(&", Some(b'\\')))
@@ -180,6 +185,8 @@ fn string_end(lang: Language, bytes: &[u8], i: usize) -> Option<End> {
         }
         (Jsonnet, b'|') if starts(bytes, i, b"|||") => Some(jsonnet_block(bytes, i)),
         (Cue, b'#' | b'\'' | b'"') => Some(cue_string(bytes, i, 0)),
+        (Bicep, b'\'') if starts(bytes, i, b"'''") => Some(raw(bytes, i, i + 3, b"'''")),
+        (Bicep, b'\'') => Some(template(lang, bytes, i, 1, 0)),
         (Cmake, b'\\') => Some(Ok(i + 2)),
         (Cmake, b'[') => bracket(bytes, i),
         (Cmake | Gn | Gitconfig | Nushell | Rego, b'"') => Some(escaped_quote(bytes, i)),
@@ -232,6 +239,9 @@ pub(super) fn instruction(lang: Language, raw: &[u8]) -> Option<(&'static str, C
                 .is_some_and(|r| first_word(r.trim_ascii_start()) == b"nix-shell") =>
         {
             Some(("nix-shell", LoadBearing))
+        }
+        (Bicep, b"disable-next-line") if raw.starts_with(b"#") => {
+            Some(("#disable-next-line", LoadBearing))
         }
         (Cmake, b"cmake-format:" | b"cmf:") => Some(("cmake-format:", Directive)),
         _ => None,
@@ -397,7 +407,7 @@ fn template(lang: Language, bytes: &[u8], start: usize, width: usize, depth: usi
         } else if lang == Language::Hcl && (starts(bytes, i, b"$${") || starts(bytes, i, b"%%{")) {
             i += 3;
         } else if ((lang == Language::Hcl && matches!(b, b'$' | b'%'))
-            || (matches!(lang, Language::Nix | Language::Dhall) && b == b'$'))
+            || (matches!(lang, Language::Nix | Language::Dhall | Language::Bicep) && b == b'$'))
             && bytes.get(i + 1) == Some(&b'{')
         {
             i = expression(lang, bytes, i + 1, depth)?;
@@ -458,6 +468,14 @@ fn expression(lang: Language, bytes: &[u8], at: usize, depth: usize) -> End {
                 i = nix_name(bytes, i);
                 continue;
             }
+            (Language::Bicep, b'\'') if starts(bytes, i, b"'''") => {
+                i = raw(bytes, i, i + 3, b"'''")?;
+                continue;
+            }
+            (Language::Bicep, b'\'') => {
+                i = template(lang, bytes, i, 1, depth + 1)?;
+                continue;
+            }
             (Language::Nix | Language::Dhall, b'\'') if starts(bytes, i, b"''") => {
                 i = template(lang, bytes, i, 2, depth + 1)?;
                 continue;
@@ -466,11 +484,11 @@ fn expression(lang: Language, bytes: &[u8], at: usize, depth: usize) -> End {
                 i = template(lang, bytes, i, 1, depth + 1)?;
                 continue;
             }
-            (Language::Hcl | Language::Nix, b'/') if starts(bytes, i, b"/*") => {
+            (Language::Hcl | Language::Nix | Language::Bicep, b'/') if starts(bytes, i, b"/*") => {
                 i = block(bytes, i, b"/*", b"*/", false)?;
                 continue;
             }
-            (Language::Hcl, b'/') if starts(bytes, i, b"//") => {
+            (Language::Hcl | Language::Bicep, b'/') if starts(bytes, i, b"//") => {
                 i = line_end(bytes, i);
                 continue;
             }

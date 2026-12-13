@@ -48,6 +48,14 @@ class Sample:
 
 
 SAMPLES: dict[str, Sample] = {
+    "#disable-next-line": Sample(
+        "bicep",
+        None,
+        f"{SLOT}\n// control\n",
+        "#disable-next-line no-unused-vars",
+        "// note about disable-next-line",
+        KEPT_AS_LOAD_BEARING,
+    ),
     "nix-shell": Sample(
         "nix",
         None,

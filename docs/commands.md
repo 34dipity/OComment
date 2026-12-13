@@ -209,6 +209,7 @@ Policy:
           - dhall:         Dhall configuration expressions
           - jsonnet:       Jsonnet templates and libraries
           - cue:           CUE configuration and constraints
+          - bicep:         Bicep deployments and parameters
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -547,6 +548,7 @@ Policy:
           - dhall:         Dhall configuration expressions
           - jsonnet:       Jsonnet templates and libraries
           - cue:           CUE configuration and constraints
+          - bicep:         Bicep deployments and parameters
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -872,6 +874,7 @@ Policy:
           - dhall:         Dhall configuration expressions
           - jsonnet:       Jsonnet templates and libraries
           - cue:           CUE configuration and constraints
+          - bicep:         Bicep deployments and parameters
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -1184,6 +1187,7 @@ Policy:
           - dhall:         Dhall configuration expressions
           - jsonnet:       Jsonnet templates and libraries
           - cue:           CUE configuration and constraints
+          - bicep:         Bicep deployments and parameters
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -1496,6 +1500,7 @@ Policy:
           - dhall:         Dhall configuration expressions
           - jsonnet:       Jsonnet templates and libraries
           - cue:           CUE configuration and constraints
+          - bicep:         Bicep deployments and parameters
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -1795,6 +1800,7 @@ Policy:
           - dhall:         Dhall configuration expressions
           - jsonnet:       Jsonnet templates and libraries
           - cue:           CUE configuration and constraints
+          - bicep:         Bicep deployments and parameters
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -2094,6 +2100,7 @@ Policy:
           - dhall:         Dhall configuration expressions
           - jsonnet:       Jsonnet templates and libraries
           - cue:           CUE configuration and constraints
+          - bicep:         Bicep deployments and parameters
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -2416,6 +2423,7 @@ Policy:
           - dhall:         Dhall configuration expressions
           - jsonnet:       Jsonnet templates and libraries
           - cue:           CUE configuration and constraints
+          - bicep:         Bicep deployments and parameters
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -2722,6 +2730,7 @@ Policy:
           - dhall:         Dhall configuration expressions
           - jsonnet:       Jsonnet templates and libraries
           - cue:           CUE configuration and constraints
+          - bicep:         Bicep deployments and parameters
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -3021,6 +3030,7 @@ Policy:
           - dhall:         Dhall configuration expressions
           - jsonnet:       Jsonnet templates and libraries
           - cue:           CUE configuration and constraints
+          - bicep:         Bicep deployments and parameters
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -3320,6 +3330,7 @@ Policy:
           - dhall:         Dhall configuration expressions
           - jsonnet:       Jsonnet templates and libraries
           - cue:           CUE configuration and constraints
+          - bicep:         Bicep deployments and parameters
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -3628,6 +3639,7 @@ Policy:
           - dhall:         Dhall configuration expressions
           - jsonnet:       Jsonnet templates and libraries
           - cue:           CUE configuration and constraints
+          - bicep:         Bicep deployments and parameters
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -3940,6 +3952,7 @@ Policy:
           - dhall:         Dhall configuration expressions
           - jsonnet:       Jsonnet templates and libraries
           - cue:           CUE configuration and constraints
+          - bicep:         Bicep deployments and parameters
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -4243,6 +4256,7 @@ Policy:
           - dhall:         Dhall configuration expressions
           - jsonnet:       Jsonnet templates and libraries
           - cue:           CUE configuration and constraints
+          - bicep:         Bicep deployments and parameters
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -4542,6 +4556,7 @@ Policy:
           - dhall:         Dhall configuration expressions
           - jsonnet:       Jsonnet templates and libraries
           - cue:           CUE configuration and constraints
+          - bicep:         Bicep deployments and parameters
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -4845,6 +4860,7 @@ Policy:
           - dhall:         Dhall configuration expressions
           - jsonnet:       Jsonnet templates and libraries
           - cue:           CUE configuration and constraints
+          - bicep:         Bicep deployments and parameters
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -5148,6 +5164,7 @@ Policy:
           - dhall:         Dhall configuration expressions
           - jsonnet:       Jsonnet templates and libraries
           - cue:           CUE configuration and constraints
+          - bicep:         Bicep deployments and parameters
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -5451,6 +5468,7 @@ Policy:
           - dhall:         Dhall configuration expressions
           - jsonnet:       Jsonnet templates and libraries
           - cue:           CUE configuration and constraints
+          - bicep:         Bicep deployments and parameters
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -5756,6 +5774,7 @@ Policy:
           - dhall:         Dhall configuration expressions
           - jsonnet:       Jsonnet templates and libraries
           - cue:           CUE configuration and constraints
+          - bicep:         Bicep deployments and parameters
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -6068,6 +6087,7 @@ Policy:
           - dhall:         Dhall configuration expressions
           - jsonnet:       Jsonnet templates and libraries
           - cue:           CUE configuration and constraints
+          - bicep:         Bicep deployments and parameters
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -6380,6 +6400,7 @@ Policy:
           - dhall:         Dhall configuration expressions
           - jsonnet:       Jsonnet templates and libraries
           - cue:           CUE configuration and constraints
+          - bicep:         Bicep deployments and parameters
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -6695,6 +6716,7 @@ Policy:
           - dhall:         Dhall configuration expressions
           - jsonnet:       Jsonnet templates and libraries
           - cue:           CUE configuration and constraints
+          - bicep:         Bicep deployments and parameters
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -7001,6 +7023,7 @@ Policy:
           - dhall:         Dhall configuration expressions
           - jsonnet:       Jsonnet templates and libraries
           - cue:           CUE configuration and constraints
+          - bicep:         Bicep deployments and parameters
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -7300,6 +7323,7 @@ Policy:
           - dhall:         Dhall configuration expressions
           - jsonnet:       Jsonnet templates and libraries
           - cue:           CUE configuration and constraints
+          - bicep:         Bicep deployments and parameters
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -7599,6 +7623,7 @@ Policy:
           - dhall:         Dhall configuration expressions
           - jsonnet:       Jsonnet templates and libraries
           - cue:           CUE configuration and constraints
+          - bicep:         Bicep deployments and parameters
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -7898,6 +7923,7 @@ Policy:
           - dhall:         Dhall configuration expressions
           - jsonnet:       Jsonnet templates and libraries
           - cue:           CUE configuration and constraints
+          - bicep:         Bicep deployments and parameters
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan

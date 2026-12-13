@@ -100,7 +100,7 @@ let template source lang first width =
         | '\\', _ when close <> "''" && (close <> "`" || has i "\\{") -> read (i + 2)
         | _, Hcl when has i "$${" || has i "%%{" -> read (i + 3)
         | _, Hcl when has i "${" || has i "%{" -> read (term depth (i + 1))
-        | '$', (Nix | Dhall) when has i "${" -> read (term depth (i+1))
+        | '$', (Nix | Dhall | Bicep) when has i "${" -> read (term depth (i+1))
         | '{', Rego -> read (term depth i)
         | _ -> read (i + 1)
     in read (start + width)
@@ -119,10 +119,12 @@ let template source lang first width =
       | '`', Rego -> loop level (through source i (i + 1) "`")
       | '<', Hcl when has i "<<" -> loop level (heredoc (depth + 1) i)
       | ('a'..'z' | 'A'..'Z' | '_'), Nix -> loop level (nix_name source i)
+      | '\'', Bicep when has i "'''" -> loop level (through source i (i+3) "'''")
+      | '\'', Bicep -> loop level (quoted (depth + 1) i 1)
       | '\'', (Nix | Dhall) when has i "''" -> loop level (quoted (depth + 1) i 2)
       | '"', (Hcl | Nix | Dhall) -> loop level (quoted (depth + 1) i 1)
-      | '/', (Hcl | Nix) when has i "/*" -> loop level (block ~nested:false source i "/*" "*/")
-      | '/', Hcl when has i "//" -> loop level (line_end source i)
+      | '/', (Hcl | Nix | Bicep) when has i "/*" -> loop level (block ~nested:false source i "/*" "*/")
+      | '/', (Hcl | Bicep) when has i "//" -> loop level (line_end source i)
       | '#', (Hcl | Nix | Rego) -> loop level (line_end source i)
       | _ -> loop level (i + 1)
     in loop 1 (begin_at + 1)
@@ -225,6 +227,8 @@ let literal source lang i =
   | Jsonnet, '@' when starts source i "@'" || starts source i "@\"" -> repeated_quote source (i+1)
   | Jsonnet, '|' when starts source i "|||" -> jsonnet_block source i
   | Cue, ('#'|'\''|'"') -> cue source i
+  | Bicep, '\'' when starts source i "'''" -> through source i (i+3) "'''"
+  | Bicep, '\'' -> template source lang i 1
   | Cmake, '\\' -> i + 2
   | Cmake, '[' -> Option.value (bracket source i) ~default:(i + 1)
   | (Cmake | Gn | Gitconfig | Rego), '"' -> escaped_quote source i
@@ -271,18 +275,19 @@ let script source lang emit =
     | Earthly, '#' when line_start source i || (i > 0 && ascii_whitespace (at (i - 1))) -> line i
     | Fish, '#' when argument_start ~escape:'\\' source i ";|(&" -> line i
     | Nushell, '#' when argument_start source i ";|({[" -> line i
-    | (Protobuf | Hcl | Nix | Jsonnet), '/' when has i "/*" ->
+    | (Protobuf | Hcl | Nix | Jsonnet | Bicep), '/' when has i "/*" ->
         let last = block ~nested:false source i "/*" "*/" in
         let doc = lang = Nix && has i "/**" && not (String.contains "*/" (at (i + 3))) in
         emit (if doc then DocBlock else Block) i last;
         last
-    | (Protobuf | Hcl | Jsonnet | Cue), '/' when has i "//" -> line i
+    | (Protobuf | Hcl | Jsonnet | Cue | Bicep), '/' when has i "//" -> line i
     | (Hcl | Rego), '#' -> line i
     | Dhall, '-' when has i "--" -> line i
     | Dhall, '{' when has i "{-" ->
         let last = block source i "{-" "-}" in
         emit Block i last;
         last
+    | Bicep, '#' when has i "#disable-next-line" && (i + 18 = Bytes.length source || ascii_whitespace (at (i + 18))) -> line i
     | Cmake, '#' ->
       (match (try bracket source (i + 1) with Unclosed _ -> fail Comment i) with
        | Some finish -> emit Block i finish; finish
@@ -314,6 +319,7 @@ let instruction lang raw =
   | Hcl when List.exists (fun prefix -> String.starts_with ~prefix (header raw))
       ["tfsec:ignore:"; "terrascan:skip="; "checkov:skip="; "trivy:ignore:"] -> Some Directive
   | Nix when String.starts_with ~prefix:"#!" raw && first_word (String.trim (String.sub raw 2 (String.length raw-2))) = "nix-shell" -> Some LoadBearing
+  | Bicep when first_word raw = "#disable-next-line" -> Some LoadBearing
   | Cmake ->
     let body = header raw in
     let word = if String.starts_with ~prefix:"#[[" raw then

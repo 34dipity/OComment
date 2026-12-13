@@ -473,6 +473,7 @@ pub fn detect_language(path: Option<&Path>, source: &[u8]) -> Option<Detection> 
             "dhall" => Some((Language::Dhall, Dialect::Standard)),
             "jsonnet" | "libsonnet" => Some((Language::Jsonnet, Dialect::Standard)),
             "cue" => Some((Language::Cue, Dialect::Standard)),
+            "bicep" | "bicepparam" => Some((Language::Bicep, Dialect::Standard)),
             "scss" => Some((Language::Css, Dialect::Scss)),
             "sass" => Some((Language::Css, Dialect::Sass)),
             _ => None,

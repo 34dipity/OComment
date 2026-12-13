@@ -3560,6 +3560,119 @@
         "diagnostics": [],
         "output_utf8": "/* no */\n"
       }
+    },
+    {
+      "id": "bicep-literal-and-comment",
+      "language": "bicep",
+      "operation": "transform",
+      "options": {
+        "layout": "lines",
+        "policy": "all"
+      },
+      "source_utf8": "#disable-next-line no-unused-vars\nvar text = '''\n// data\n''' // trim\n",
+      "note": "Bicep directives and multiline strings keep their content.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 33,
+            "kind": "load-bearing",
+            "action": "keep"
+          },
+          {
+            "start": 61,
+            "end": 68,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "#disable-next-line no-unused-vars\nvar text = '''\n// data\n''' \n"
+      }
+    },
+    {
+      "id": "bicep-interpolation",
+      "language": "bicep",
+      "operation": "scan",
+      "note": "An interpolation can contain another string.",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "var x = '${toLower('A // B')}' // trim\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 31,
+            "end": 38,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "bicep-block",
+      "language": "bicep",
+      "operation": "scan",
+      "note": "A block separates tokens.",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "var x = /* trim */ 'value'\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 8,
+            "end": 18,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "bicep-incomplete",
+      "language": "bicep",
+      "operation": "transform",
+      "options": {
+        "layout": "compact"
+      },
+      "source_utf8": "var x = '''\n// data\n",
+      "note": "An unclosed region prevents speculative edits.",
+      "expect": {
+        "valid": false,
+        "comments": [],
+        "diagnostics": [
+          {
+            "code": "unterminated-string",
+            "start": 8,
+            "end": 20
+          }
+        ],
+        "output_utf8": "var x = '''\n// data\n"
+      }
+    },
+    {
+      "language": "bicep",
+      "id": "bicep-not-pragma",
+      "source_utf8": "#disable-next-lines\n",
+      "options": {
+        "layout": "compact",
+        "policy": "all"
+      },
+      "operation": "transform",
+      "note": "An unrecognized prefix is not a comment.",
+      "expect": {
+        "valid": true,
+        "comments": [],
+        "diagnostics": [],
+        "output_utf8": "#disable-next-lines\n"
+      }
     }
   ]
 }

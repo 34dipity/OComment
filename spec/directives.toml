@@ -30,6 +30,7 @@ protected = [
 ]
 
 load_bearing = [
+  "#disable-next-line",
   "nix-shell",
   "Rego metadata",
   "keep",
@@ -92,6 +93,7 @@ zig = []
 php = []
 perl = []
 haskell = ["{-@", "{-#", "GHC line marker", "cabal:", "project:", "stack"]
+bicep = ["#disable-next-line"]
 cue = []
 jsonnet = []
 dhall = []
@@ -177,6 +179,7 @@ java = ["$non-nls", "checkstyle:"]
 lua = ["---@diagnostic", "luacheck:", "selene:", "stylua:", "luacov:"]
 perl = ["no critic", "use critic"]
 haskell = []
+bicep = []
 cue = []
 jsonnet = []
 dhall = []

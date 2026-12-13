@@ -222,7 +222,7 @@ _ocomment() {
                     return 0
                     ;;
                 --language)
-                    COMPREPLY=($(compgen -W "rust ocaml c cpp go java javascript typescript python shell html css jsonc sql kotlin toml lua yaml php ruby zig r dart swift csharp scala vue svelte markdown perl haskell lean rocq agda idris isabelle sml fstar whyml dafny boogie viper tla quint alloy smtlib pvs acl2 metamath mizar twelf tptp nusmv promela ada systemverilog cryptol saw dedukti lambdapi abella beluga easycrypt proverif tamarin prism bmethod vhdl dimacs cabal ninja properties ini batch dockerfile makefile cmake meson gn starlark just gitconfig opam dotenv earthly fish nushell protobuf rego hcl nix dhall jsonnet cue" -- "${cur}"))
+                    COMPREPLY=($(compgen -W "rust ocaml c cpp go java javascript typescript python shell html css jsonc sql kotlin toml lua yaml php ruby zig r dart swift csharp scala vue svelte markdown perl haskell lean rocq agda idris isabelle sml fstar whyml dafny boogie viper tla quint alloy smtlib pvs acl2 metamath mizar twelf tptp nusmv promela ada systemverilog cryptol saw dedukti lambdapi abella beluga easycrypt proverif tamarin prism bmethod vhdl dimacs cabal ninja properties ini batch dockerfile makefile cmake meson gn starlark just gitconfig opam dotenv earthly fish nushell protobuf rego hcl nix dhall jsonnet cue bicep" -- "${cur}"))
                     return 0
                     ;;
                 --stdin-filename)
@@ -312,7 +312,7 @@ _ocomment() {
                     return 0
                     ;;
                 --language)
-                    COMPREPLY=($(compgen -W "rust ocaml c cpp go java javascript typescript python shell html css jsonc sql kotlin toml lua yaml php ruby zig r dart swift csharp scala vue svelte markdown perl haskell lean rocq agda idris isabelle sml fstar whyml dafny boogie viper tla quint alloy smtlib pvs acl2 metamath mizar twelf tptp nusmv promela ada systemverilog cryptol saw dedukti lambdapi abella beluga easycrypt proverif tamarin prism bmethod vhdl dimacs cabal ninja properties ini batch dockerfile makefile cmake meson gn starlark just gitconfig opam dotenv earthly fish nushell protobuf rego hcl nix dhall jsonnet cue" -- "${cur}"))
+                    COMPREPLY=($(compgen -W "rust ocaml c cpp go java javascript typescript python shell html css jsonc sql kotlin toml lua yaml php ruby zig r dart swift csharp scala vue svelte markdown perl haskell lean rocq agda idris isabelle sml fstar whyml dafny boogie viper tla quint alloy smtlib pvs acl2 metamath mizar twelf tptp nusmv promela ada systemverilog cryptol saw dedukti lambdapi abella beluga easycrypt proverif tamarin prism bmethod vhdl dimacs cabal ninja properties ini batch dockerfile makefile cmake meson gn starlark just gitconfig opam dotenv earthly fish nushell protobuf rego hcl nix dhall jsonnet cue bicep" -- "${cur}"))
                     return 0
                     ;;
                 --stdin-filename)
@@ -398,7 +398,7 @@ _ocomment() {
                     return 0
                     ;;
                 --language)
-                    COMPREPLY=($(compgen -W "rust ocaml c cpp go java javascript typescript python shell html css jsonc sql kotlin toml lua yaml php ruby zig r dart swift csharp scala vue svelte markdown perl haskell lean rocq agda idris isabelle sml fstar whyml dafny boogie viper tla quint alloy smtlib pvs acl2 metamath mizar twelf tptp nusmv promela ada systemverilog cryptol saw dedukti lambdapi abella beluga easycrypt proverif tamarin prism bmethod vhdl dimacs cabal ninja properties ini batch dockerfile makefile cmake meson gn starlark just gitconfig opam dotenv earthly fish nushell protobuf rego hcl nix dhall jsonnet cue" -- "${cur}"))
+                    COMPREPLY=($(compgen -W "rust ocaml c cpp go java javascript typescript python shell html css jsonc sql kotlin toml lua yaml php ruby zig r dart swift csharp scala vue svelte markdown perl haskell lean rocq agda idris isabelle sml fstar whyml dafny boogie viper tla quint alloy smtlib pvs acl2 metamath mizar twelf tptp nusmv promela ada systemverilog cryptol saw dedukti lambdapi abella beluga easycrypt proverif tamarin prism bmethod vhdl dimacs cabal ninja properties ini batch dockerfile makefile cmake meson gn starlark just gitconfig opam dotenv earthly fish nushell protobuf rego hcl nix dhall jsonnet cue bicep" -- "${cur}"))
                     return 0
                     ;;
                 --stdin-filename)
@@ -484,7 +484,7 @@ _ocomment() {
                     return 0
                     ;;
                 --language)
-                    COMPREPLY=($(compgen -W "rust ocaml c cpp go java javascript typescript python shell html css jsonc sql kotlin toml lua yaml php ruby zig r dart swift csharp scala vue svelte markdown perl haskell lean rocq agda idris isabelle sml fstar whyml dafny boogie viper tla quint alloy smtlib pvs acl2 metamath mizar twelf tptp nusmv promela ada systemverilog cryptol saw dedukti lambdapi abella beluga easycrypt proverif tamarin prism bmethod vhdl dimacs cabal ninja properties ini batch dockerfile makefile cmake meson gn starlark just gitconfig opam dotenv earthly fish nushell protobuf rego hcl nix dhall jsonnet cue" -- "${cur}"))
+                    COMPREPLY=($(compgen -W "rust ocaml c cpp go java javascript typescript python shell html css jsonc sql kotlin toml lua yaml php ruby zig r dart swift csharp scala vue svelte markdown perl haskell lean rocq agda idris isabelle sml fstar whyml dafny boogie viper tla quint alloy smtlib pvs acl2 metamath mizar twelf tptp nusmv promela ada systemverilog cryptol saw dedukti lambdapi abella beluga easycrypt proverif tamarin prism bmethod vhdl dimacs cabal ninja properties ini batch dockerfile makefile cmake meson gn starlark just gitconfig opam dotenv earthly fish nushell protobuf rego hcl nix dhall jsonnet cue bicep" -- "${cur}"))
                     return 0
                     ;;
                 --stdin-filename)
@@ -574,7 +574,7 @@ _ocomment() {
                     return 0
                     ;;
                 --language)
-                    COMPREPLY=($(compgen -W "rust ocaml c cpp go java javascript typescript python shell html css jsonc sql kotlin toml lua yaml php ruby zig r dart swift csharp scala vue svelte markdown perl haskell lean rocq agda idris isabelle sml fstar whyml dafny boogie viper tla quint alloy smtlib pvs acl2 metamath mizar twelf tptp nusmv promela ada systemverilog cryptol saw dedukti lambdapi abella beluga easycrypt proverif tamarin prism bmethod vhdl dimacs cabal ninja properties ini batch dockerfile makefile cmake meson gn starlark just gitconfig opam dotenv earthly fish nushell protobuf rego hcl nix dhall jsonnet cue" -- "${cur}"))
+                    COMPREPLY=($(compgen -W "rust ocaml c cpp go java javascript typescript python shell html css jsonc sql kotlin toml lua yaml php ruby zig r dart swift csharp scala vue svelte markdown perl haskell lean rocq agda idris isabelle sml fstar whyml dafny boogie viper tla quint alloy smtlib pvs acl2 metamath mizar twelf tptp nusmv promela ada systemverilog cryptol saw dedukti lambdapi abella beluga easycrypt proverif tamarin prism bmethod vhdl dimacs cabal ninja properties ini batch dockerfile makefile cmake meson gn starlark just gitconfig opam dotenv earthly fish nushell protobuf rego hcl nix dhall jsonnet cue bicep" -- "${cur}"))
                     return 0
                     ;;
                 --stdin-filename)
@@ -664,7 +664,7 @@ _ocomment() {
                     return 0
                     ;;
                 --language)
-                    COMPREPLY=($(compgen -W "rust ocaml c cpp go java javascript typescript python shell html css jsonc sql kotlin toml lua yaml php ruby zig r dart swift csharp scala vue svelte markdown perl haskell lean rocq agda idris isabelle sml fstar whyml dafny boogie viper tla quint alloy smtlib pvs acl2 metamath mizar twelf tptp nusmv promela ada systemverilog cryptol saw dedukti lambdapi abella beluga easycrypt proverif tamarin prism bmethod vhdl dimacs cabal ninja properties ini batch dockerfile makefile cmake meson gn starlark just gitconfig opam dotenv earthly fish nushell protobuf rego hcl nix dhall jsonnet cue" -- "${cur}"))
+                    COMPREPLY=($(compgen -W "rust ocaml c cpp go java javascript typescript python shell html css jsonc sql kotlin toml lua yaml php ruby zig r dart swift csharp scala vue svelte markdown perl haskell lean rocq agda idris isabelle sml fstar whyml dafny boogie viper tla quint alloy smtlib pvs acl2 metamath mizar twelf tptp nusmv promela ada systemverilog cryptol saw dedukti lambdapi abella beluga easycrypt proverif tamarin prism bmethod vhdl dimacs cabal ninja properties ini batch dockerfile makefile cmake meson gn starlark just gitconfig opam dotenv earthly fish nushell protobuf rego hcl nix dhall jsonnet cue bicep" -- "${cur}"))
                     return 0
                     ;;
                 --stdin-filename)
@@ -750,7 +750,7 @@ _ocomment() {
                     return 0
                     ;;
                 --language)
-                    COMPREPLY=($(compgen -W "rust ocaml c cpp go java javascript typescript python shell html css jsonc sql kotlin toml lua yaml php ruby zig r dart swift csharp scala vue svelte markdown perl haskell lean rocq agda idris isabelle sml fstar whyml dafny boogie viper tla quint alloy smtlib pvs acl2 metamath mizar twelf tptp nusmv promela ada systemverilog cryptol saw dedukti lambdapi abella beluga easycrypt proverif tamarin prism bmethod vhdl dimacs cabal ninja properties ini batch dockerfile makefile cmake meson gn starlark just gitconfig opam dotenv earthly fish nushell protobuf rego hcl nix dhall jsonnet cue" -- "${cur}"))
+                    COMPREPLY=($(compgen -W "rust ocaml c cpp go java javascript typescript python shell html css jsonc sql kotlin toml lua yaml php ruby zig r dart swift csharp scala vue svelte markdown perl haskell lean rocq agda idris isabelle sml fstar whyml dafny boogie viper tla quint alloy smtlib pvs acl2 metamath mizar twelf tptp nusmv promela ada systemverilog cryptol saw dedukti lambdapi abella beluga easycrypt proverif tamarin prism bmethod vhdl dimacs cabal ninja properties ini batch dockerfile makefile cmake meson gn starlark just gitconfig opam dotenv earthly fish nushell protobuf rego hcl nix dhall jsonnet cue bicep" -- "${cur}"))
                     return 0
                     ;;
                 --stdin-filename)
@@ -840,7 +840,7 @@ _ocomment() {
                     return 0
                     ;;
                 --language)
-                    COMPREPLY=($(compgen -W "rust ocaml c cpp go java javascript typescript python shell html css jsonc sql kotlin toml lua yaml php ruby zig r dart swift csharp scala vue svelte markdown perl haskell lean rocq agda idris isabelle sml fstar whyml dafny boogie viper tla quint alloy smtlib pvs acl2 metamath mizar twelf tptp nusmv promela ada systemverilog cryptol saw dedukti lambdapi abella beluga easycrypt proverif tamarin prism bmethod vhdl dimacs cabal ninja properties ini batch dockerfile makefile cmake meson gn starlark just gitconfig opam dotenv earthly fish nushell protobuf rego hcl nix dhall jsonnet cue" -- "${cur}"))
+                    COMPREPLY=($(compgen -W "rust ocaml c cpp go java javascript typescript python shell html css jsonc sql kotlin toml lua yaml php ruby zig r dart swift csharp scala vue svelte markdown perl haskell lean rocq agda idris isabelle sml fstar whyml dafny boogie viper tla quint alloy smtlib pvs acl2 metamath mizar twelf tptp nusmv promela ada systemverilog cryptol saw dedukti lambdapi abella beluga easycrypt proverif tamarin prism bmethod vhdl dimacs cabal ninja properties ini batch dockerfile makefile cmake meson gn starlark just gitconfig opam dotenv earthly fish nushell protobuf rego hcl nix dhall jsonnet cue bicep" -- "${cur}"))
                     return 0
                     ;;
                 --stdin-filename)
@@ -1304,7 +1304,7 @@ _ocomment() {
                     return 0
                     ;;
                 --language)
-                    COMPREPLY=($(compgen -W "rust ocaml c cpp go java javascript typescript python shell html css jsonc sql kotlin toml lua yaml php ruby zig r dart swift csharp scala vue svelte markdown perl haskell lean rocq agda idris isabelle sml fstar whyml dafny boogie viper tla quint alloy smtlib pvs acl2 metamath mizar twelf tptp nusmv promela ada systemverilog cryptol saw dedukti lambdapi abella beluga easycrypt proverif tamarin prism bmethod vhdl dimacs cabal ninja properties ini batch dockerfile makefile cmake meson gn starlark just gitconfig opam dotenv earthly fish nushell protobuf rego hcl nix dhall jsonnet cue" -- "${cur}"))
+                    COMPREPLY=($(compgen -W "rust ocaml c cpp go java javascript typescript python shell html css jsonc sql kotlin toml lua yaml php ruby zig r dart swift csharp scala vue svelte markdown perl haskell lean rocq agda idris isabelle sml fstar whyml dafny boogie viper tla quint alloy smtlib pvs acl2 metamath mizar twelf tptp nusmv promela ada systemverilog cryptol saw dedukti lambdapi abella beluga easycrypt proverif tamarin prism bmethod vhdl dimacs cabal ninja properties ini batch dockerfile makefile cmake meson gn starlark just gitconfig opam dotenv earthly fish nushell protobuf rego hcl nix dhall jsonnet cue bicep" -- "${cur}"))
                     return 0
                     ;;
                 --stdin-filename)
@@ -1390,7 +1390,7 @@ _ocomment() {
                     return 0
                     ;;
                 --language)
-                    COMPREPLY=($(compgen -W "rust ocaml c cpp go java javascript typescript python shell html css jsonc sql kotlin toml lua yaml php ruby zig r dart swift csharp scala vue svelte markdown perl haskell lean rocq agda idris isabelle sml fstar whyml dafny boogie viper tla quint alloy smtlib pvs acl2 metamath mizar twelf tptp nusmv promela ada systemverilog cryptol saw dedukti lambdapi abella beluga easycrypt proverif tamarin prism bmethod vhdl dimacs cabal ninja properties ini batch dockerfile makefile cmake meson gn starlark just gitconfig opam dotenv earthly fish nushell protobuf rego hcl nix dhall jsonnet cue" -- "${cur}"))
+                    COMPREPLY=($(compgen -W "rust ocaml c cpp go java javascript typescript python shell html css jsonc sql kotlin toml lua yaml php ruby zig r dart swift csharp scala vue svelte markdown perl haskell lean rocq agda idris isabelle sml fstar whyml dafny boogie viper tla quint alloy smtlib pvs acl2 metamath mizar twelf tptp nusmv promela ada systemverilog cryptol saw dedukti lambdapi abella beluga easycrypt proverif tamarin prism bmethod vhdl dimacs cabal ninja properties ini batch dockerfile makefile cmake meson gn starlark just gitconfig opam dotenv earthly fish nushell protobuf rego hcl nix dhall jsonnet cue bicep" -- "${cur}"))
                     return 0
                     ;;
                 --stdin-filename)
@@ -1476,7 +1476,7 @@ _ocomment() {
                     return 0
                     ;;
                 --language)
-                    COMPREPLY=($(compgen -W "rust ocaml c cpp go java javascript typescript python shell html css jsonc sql kotlin toml lua yaml php ruby zig r dart swift csharp scala vue svelte markdown perl haskell lean rocq agda idris isabelle sml fstar whyml dafny boogie viper tla quint alloy smtlib pvs acl2 metamath mizar twelf tptp nusmv promela ada systemverilog cryptol saw dedukti lambdapi abella beluga easycrypt proverif tamarin prism bmethod vhdl dimacs cabal ninja properties ini batch dockerfile makefile cmake meson gn starlark just gitconfig opam dotenv earthly fish nushell protobuf rego hcl nix dhall jsonnet cue" -- "${cur}"))
+                    COMPREPLY=($(compgen -W "rust ocaml c cpp go java javascript typescript python shell html css jsonc sql kotlin toml lua yaml php ruby zig r dart swift csharp scala vue svelte markdown perl haskell lean rocq agda idris isabelle sml fstar whyml dafny boogie viper tla quint alloy smtlib pvs acl2 metamath mizar twelf tptp nusmv promela ada systemverilog cryptol saw dedukti lambdapi abella beluga easycrypt proverif tamarin prism bmethod vhdl dimacs cabal ninja properties ini batch dockerfile makefile cmake meson gn starlark just gitconfig opam dotenv earthly fish nushell protobuf rego hcl nix dhall jsonnet cue bicep" -- "${cur}"))
                     return 0
                     ;;
                 --stdin-filename)
@@ -1562,7 +1562,7 @@ _ocomment() {
                     return 0
                     ;;
                 --language)
-                    COMPREPLY=($(compgen -W "rust ocaml c cpp go java javascript typescript python shell html css jsonc sql kotlin toml lua yaml php ruby zig r dart swift csharp scala vue svelte markdown perl haskell lean rocq agda idris isabelle sml fstar whyml dafny boogie viper tla quint alloy smtlib pvs acl2 metamath mizar twelf tptp nusmv promela ada systemverilog cryptol saw dedukti lambdapi abella beluga easycrypt proverif tamarin prism bmethod vhdl dimacs cabal ninja properties ini batch dockerfile makefile cmake meson gn starlark just gitconfig opam dotenv earthly fish nushell protobuf rego hcl nix dhall jsonnet cue" -- "${cur}"))
+                    COMPREPLY=($(compgen -W "rust ocaml c cpp go java javascript typescript python shell html css jsonc sql kotlin toml lua yaml php ruby zig r dart swift csharp scala vue svelte markdown perl haskell lean rocq agda idris isabelle sml fstar whyml dafny boogie viper tla quint alloy smtlib pvs acl2 metamath mizar twelf tptp nusmv promela ada systemverilog cryptol saw dedukti lambdapi abella beluga easycrypt proverif tamarin prism bmethod vhdl dimacs cabal ninja properties ini batch dockerfile makefile cmake meson gn starlark just gitconfig opam dotenv earthly fish nushell protobuf rego hcl nix dhall jsonnet cue bicep" -- "${cur}"))
                     return 0
                     ;;
                 --stdin-filename)
@@ -1648,7 +1648,7 @@ _ocomment() {
                     return 0
                     ;;
                 --language)
-                    COMPREPLY=($(compgen -W "rust ocaml c cpp go java javascript typescript python shell html css jsonc sql kotlin toml lua yaml php ruby zig r dart swift csharp scala vue svelte markdown perl haskell lean rocq agda idris isabelle sml fstar whyml dafny boogie viper tla quint alloy smtlib pvs acl2 metamath mizar twelf tptp nusmv promela ada systemverilog cryptol saw dedukti lambdapi abella beluga easycrypt proverif tamarin prism bmethod vhdl dimacs cabal ninja properties ini batch dockerfile makefile cmake meson gn starlark just gitconfig opam dotenv earthly fish nushell protobuf rego hcl nix dhall jsonnet cue" -- "${cur}"))
+                    COMPREPLY=($(compgen -W "rust ocaml c cpp go java javascript typescript python shell html css jsonc sql kotlin toml lua yaml php ruby zig r dart swift csharp scala vue svelte markdown perl haskell lean rocq agda idris isabelle sml fstar whyml dafny boogie viper tla quint alloy smtlib pvs acl2 metamath mizar twelf tptp nusmv promela ada systemverilog cryptol saw dedukti lambdapi abella beluga easycrypt proverif tamarin prism bmethod vhdl dimacs cabal ninja properties ini batch dockerfile makefile cmake meson gn starlark just gitconfig opam dotenv earthly fish nushell protobuf rego hcl nix dhall jsonnet cue bicep" -- "${cur}"))
                     return 0
                     ;;
                 --stdin-filename)
@@ -1734,7 +1734,7 @@ _ocomment() {
                     return 0
                     ;;
                 --language)
-                    COMPREPLY=($(compgen -W "rust ocaml c cpp go java javascript typescript python shell html css jsonc sql kotlin toml lua yaml php ruby zig r dart swift csharp scala vue svelte markdown perl haskell lean rocq agda idris isabelle sml fstar whyml dafny boogie viper tla quint alloy smtlib pvs acl2 metamath mizar twelf tptp nusmv promela ada systemverilog cryptol saw dedukti lambdapi abella beluga easycrypt proverif tamarin prism bmethod vhdl dimacs cabal ninja properties ini batch dockerfile makefile cmake meson gn starlark just gitconfig opam dotenv earthly fish nushell protobuf rego hcl nix dhall jsonnet cue" -- "${cur}"))
+                    COMPREPLY=($(compgen -W "rust ocaml c cpp go java javascript typescript python shell html css jsonc sql kotlin toml lua yaml php ruby zig r dart swift csharp scala vue svelte markdown perl haskell lean rocq agda idris isabelle sml fstar whyml dafny boogie viper tla quint alloy smtlib pvs acl2 metamath mizar twelf tptp nusmv promela ada systemverilog cryptol saw dedukti lambdapi abella beluga easycrypt proverif tamarin prism bmethod vhdl dimacs cabal ninja properties ini batch dockerfile makefile cmake meson gn starlark just gitconfig opam dotenv earthly fish nushell protobuf rego hcl nix dhall jsonnet cue bicep" -- "${cur}"))
                     return 0
                     ;;
                 --stdin-filename)
@@ -1832,7 +1832,7 @@ _ocomment() {
                     return 0
                     ;;
                 --language)
-                    COMPREPLY=($(compgen -W "rust ocaml c cpp go java javascript typescript python shell html css jsonc sql kotlin toml lua yaml php ruby zig r dart swift csharp scala vue svelte markdown perl haskell lean rocq agda idris isabelle sml fstar whyml dafny boogie viper tla quint alloy smtlib pvs acl2 metamath mizar twelf tptp nusmv promela ada systemverilog cryptol saw dedukti lambdapi abella beluga easycrypt proverif tamarin prism bmethod vhdl dimacs cabal ninja properties ini batch dockerfile makefile cmake meson gn starlark just gitconfig opam dotenv earthly fish nushell protobuf rego hcl nix dhall jsonnet cue" -- "${cur}"))
+                    COMPREPLY=($(compgen -W "rust ocaml c cpp go java javascript typescript python shell html css jsonc sql kotlin toml lua yaml php ruby zig r dart swift csharp scala vue svelte markdown perl haskell lean rocq agda idris isabelle sml fstar whyml dafny boogie viper tla quint alloy smtlib pvs acl2 metamath mizar twelf tptp nusmv promela ada systemverilog cryptol saw dedukti lambdapi abella beluga easycrypt proverif tamarin prism bmethod vhdl dimacs cabal ninja properties ini batch dockerfile makefile cmake meson gn starlark just gitconfig opam dotenv earthly fish nushell protobuf rego hcl nix dhall jsonnet cue bicep" -- "${cur}"))
                     return 0
                     ;;
                 --stdin-filename)
@@ -2030,7 +2030,7 @@ _ocomment() {
                     return 0
                     ;;
                 --language)
-                    COMPREPLY=($(compgen -W "rust ocaml c cpp go java javascript typescript python shell html css jsonc sql kotlin toml lua yaml php ruby zig r dart swift csharp scala vue svelte markdown perl haskell lean rocq agda idris isabelle sml fstar whyml dafny boogie viper tla quint alloy smtlib pvs acl2 metamath mizar twelf tptp nusmv promela ada systemverilog cryptol saw dedukti lambdapi abella beluga easycrypt proverif tamarin prism bmethod vhdl dimacs cabal ninja properties ini batch dockerfile makefile cmake meson gn starlark just gitconfig opam dotenv earthly fish nushell protobuf rego hcl nix dhall jsonnet cue" -- "${cur}"))
+                    COMPREPLY=($(compgen -W "rust ocaml c cpp go java javascript typescript python shell html css jsonc sql kotlin toml lua yaml php ruby zig r dart swift csharp scala vue svelte markdown perl haskell lean rocq agda idris isabelle sml fstar whyml dafny boogie viper tla quint alloy smtlib pvs acl2 metamath mizar twelf tptp nusmv promela ada systemverilog cryptol saw dedukti lambdapi abella beluga easycrypt proverif tamarin prism bmethod vhdl dimacs cabal ninja properties ini batch dockerfile makefile cmake meson gn starlark just gitconfig opam dotenv earthly fish nushell protobuf rego hcl nix dhall jsonnet cue bicep" -- "${cur}"))
                     return 0
                     ;;
                 --stdin-filename)
@@ -2116,7 +2116,7 @@ _ocomment() {
                     return 0
                     ;;
                 --language)
-                    COMPREPLY=($(compgen -W "rust ocaml c cpp go java javascript typescript python shell html css jsonc sql kotlin toml lua yaml php ruby zig r dart swift csharp scala vue svelte markdown perl haskell lean rocq agda idris isabelle sml fstar whyml dafny boogie viper tla quint alloy smtlib pvs acl2 metamath mizar twelf tptp nusmv promela ada systemverilog cryptol saw dedukti lambdapi abella beluga easycrypt proverif tamarin prism bmethod vhdl dimacs cabal ninja properties ini batch dockerfile makefile cmake meson gn starlark just gitconfig opam dotenv earthly fish nushell protobuf rego hcl nix dhall jsonnet cue" -- "${cur}"))
+                    COMPREPLY=($(compgen -W "rust ocaml c cpp go java javascript typescript python shell html css jsonc sql kotlin toml lua yaml php ruby zig r dart swift csharp scala vue svelte markdown perl haskell lean rocq agda idris isabelle sml fstar whyml dafny boogie viper tla quint alloy smtlib pvs acl2 metamath mizar twelf tptp nusmv promela ada systemverilog cryptol saw dedukti lambdapi abella beluga easycrypt proverif tamarin prism bmethod vhdl dimacs cabal ninja properties ini batch dockerfile makefile cmake meson gn starlark just gitconfig opam dotenv earthly fish nushell protobuf rego hcl nix dhall jsonnet cue bicep" -- "${cur}"))
                     return 0
                     ;;
                 --stdin-filename)
@@ -2202,7 +2202,7 @@ _ocomment() {
                     return 0
                     ;;
                 --language)
-                    COMPREPLY=($(compgen -W "rust ocaml c cpp go java javascript typescript python shell html css jsonc sql kotlin toml lua yaml php ruby zig r dart swift csharp scala vue svelte markdown perl haskell lean rocq agda idris isabelle sml fstar whyml dafny boogie viper tla quint alloy smtlib pvs acl2 metamath mizar twelf tptp nusmv promela ada systemverilog cryptol saw dedukti lambdapi abella beluga easycrypt proverif tamarin prism bmethod vhdl dimacs cabal ninja properties ini batch dockerfile makefile cmake meson gn starlark just gitconfig opam dotenv earthly fish nushell protobuf rego hcl nix dhall jsonnet cue" -- "${cur}"))
+                    COMPREPLY=($(compgen -W "rust ocaml c cpp go java javascript typescript python shell html css jsonc sql kotlin toml lua yaml php ruby zig r dart swift csharp scala vue svelte markdown perl haskell lean rocq agda idris isabelle sml fstar whyml dafny boogie viper tla quint alloy smtlib pvs acl2 metamath mizar twelf tptp nusmv promela ada systemverilog cryptol saw dedukti lambdapi abella beluga easycrypt proverif tamarin prism bmethod vhdl dimacs cabal ninja properties ini batch dockerfile makefile cmake meson gn starlark just gitconfig opam dotenv earthly fish nushell protobuf rego hcl nix dhall jsonnet cue bicep" -- "${cur}"))
                     return 0
                     ;;
                 --stdin-filename)
@@ -2288,7 +2288,7 @@ _ocomment() {
                     return 0
                     ;;
                 --language)
-                    COMPREPLY=($(compgen -W "rust ocaml c cpp go java javascript typescript python shell html css jsonc sql kotlin toml lua yaml php ruby zig r dart swift csharp scala vue svelte markdown perl haskell lean rocq agda idris isabelle sml fstar whyml dafny boogie viper tla quint alloy smtlib pvs acl2 metamath mizar twelf tptp nusmv promela ada systemverilog cryptol saw dedukti lambdapi abella beluga easycrypt proverif tamarin prism bmethod vhdl dimacs cabal ninja properties ini batch dockerfile makefile cmake meson gn starlark just gitconfig opam dotenv earthly fish nushell protobuf rego hcl nix dhall jsonnet cue" -- "${cur}"))
+                    COMPREPLY=($(compgen -W "rust ocaml c cpp go java javascript typescript python shell html css jsonc sql kotlin toml lua yaml php ruby zig r dart swift csharp scala vue svelte markdown perl haskell lean rocq agda idris isabelle sml fstar whyml dafny boogie viper tla quint alloy smtlib pvs acl2 metamath mizar twelf tptp nusmv promela ada systemverilog cryptol saw dedukti lambdapi abella beluga easycrypt proverif tamarin prism bmethod vhdl dimacs cabal ninja properties ini batch dockerfile makefile cmake meson gn starlark just gitconfig opam dotenv earthly fish nushell protobuf rego hcl nix dhall jsonnet cue bicep" -- "${cur}"))
                     return 0
                     ;;
                 --stdin-filename)
@@ -2374,7 +2374,7 @@ _ocomment() {
                     return 0
                     ;;
                 --language)
-                    COMPREPLY=($(compgen -W "rust ocaml c cpp go java javascript typescript python shell html css jsonc sql kotlin toml lua yaml php ruby zig r dart swift csharp scala vue svelte markdown perl haskell lean rocq agda idris isabelle sml fstar whyml dafny boogie viper tla quint alloy smtlib pvs acl2 metamath mizar twelf tptp nusmv promela ada systemverilog cryptol saw dedukti lambdapi abella beluga easycrypt proverif tamarin prism bmethod vhdl dimacs cabal ninja properties ini batch dockerfile makefile cmake meson gn starlark just gitconfig opam dotenv earthly fish nushell protobuf rego hcl nix dhall jsonnet cue" -- "${cur}"))
+                    COMPREPLY=($(compgen -W "rust ocaml c cpp go java javascript typescript python shell html css jsonc sql kotlin toml lua yaml php ruby zig r dart swift csharp scala vue svelte markdown perl haskell lean rocq agda idris isabelle sml fstar whyml dafny boogie viper tla quint alloy smtlib pvs acl2 metamath mizar twelf tptp nusmv promela ada systemverilog cryptol saw dedukti lambdapi abella beluga easycrypt proverif tamarin prism bmethod vhdl dimacs cabal ninja properties ini batch dockerfile makefile cmake meson gn starlark just gitconfig opam dotenv earthly fish nushell protobuf rego hcl nix dhall jsonnet cue bicep" -- "${cur}"))
                     return 0
                     ;;
                 --stdin-filename)
@@ -2460,7 +2460,7 @@ _ocomment() {
                     return 0
                     ;;
                 --language)
-                    COMPREPLY=($(compgen -W "rust ocaml c cpp go java javascript typescript python shell html css jsonc sql kotlin toml lua yaml php ruby zig r dart swift csharp scala vue svelte markdown perl haskell lean rocq agda idris isabelle sml fstar whyml dafny boogie viper tla quint alloy smtlib pvs acl2 metamath mizar twelf tptp nusmv promela ada systemverilog cryptol saw dedukti lambdapi abella beluga easycrypt proverif tamarin prism bmethod vhdl dimacs cabal ninja properties ini batch dockerfile makefile cmake meson gn starlark just gitconfig opam dotenv earthly fish nushell protobuf rego hcl nix dhall jsonnet cue" -- "${cur}"))
+                    COMPREPLY=($(compgen -W "rust ocaml c cpp go java javascript typescript python shell html css jsonc sql kotlin toml lua yaml php ruby zig r dart swift csharp scala vue svelte markdown perl haskell lean rocq agda idris isabelle sml fstar whyml dafny boogie viper tla quint alloy smtlib pvs acl2 metamath mizar twelf tptp nusmv promela ada systemverilog cryptol saw dedukti lambdapi abella beluga easycrypt proverif tamarin prism bmethod vhdl dimacs cabal ninja properties ini batch dockerfile makefile cmake meson gn starlark just gitconfig opam dotenv earthly fish nushell protobuf rego hcl nix dhall jsonnet cue bicep" -- "${cur}"))
                     return 0
                     ;;
                 --stdin-filename)
@@ -2550,7 +2550,7 @@ _ocomment() {
                     return 0
                     ;;
                 --language)
-                    COMPREPLY=($(compgen -W "rust ocaml c cpp go java javascript typescript python shell html css jsonc sql kotlin toml lua yaml php ruby zig r dart swift csharp scala vue svelte markdown perl haskell lean rocq agda idris isabelle sml fstar whyml dafny boogie viper tla quint alloy smtlib pvs acl2 metamath mizar twelf tptp nusmv promela ada systemverilog cryptol saw dedukti lambdapi abella beluga easycrypt proverif tamarin prism bmethod vhdl dimacs cabal ninja properties ini batch dockerfile makefile cmake meson gn starlark just gitconfig opam dotenv earthly fish nushell protobuf rego hcl nix dhall jsonnet cue" -- "${cur}"))
+                    COMPREPLY=($(compgen -W "rust ocaml c cpp go java javascript typescript python shell html css jsonc sql kotlin toml lua yaml php ruby zig r dart swift csharp scala vue svelte markdown perl haskell lean rocq agda idris isabelle sml fstar whyml dafny boogie viper tla quint alloy smtlib pvs acl2 metamath mizar twelf tptp nusmv promela ada systemverilog cryptol saw dedukti lambdapi abella beluga easycrypt proverif tamarin prism bmethod vhdl dimacs cabal ninja properties ini batch dockerfile makefile cmake meson gn starlark just gitconfig opam dotenv earthly fish nushell protobuf rego hcl nix dhall jsonnet cue bicep" -- "${cur}"))
                     return 0
                     ;;
                 --stdin-filename)
@@ -2640,7 +2640,7 @@ _ocomment() {
                     return 0
                     ;;
                 --language)
-                    COMPREPLY=($(compgen -W "rust ocaml c cpp go java javascript typescript python shell html css jsonc sql kotlin toml lua yaml php ruby zig r dart swift csharp scala vue svelte markdown perl haskell lean rocq agda idris isabelle sml fstar whyml dafny boogie viper tla quint alloy smtlib pvs acl2 metamath mizar twelf tptp nusmv promela ada systemverilog cryptol saw dedukti lambdapi abella beluga easycrypt proverif tamarin prism bmethod vhdl dimacs cabal ninja properties ini batch dockerfile makefile cmake meson gn starlark just gitconfig opam dotenv earthly fish nushell protobuf rego hcl nix dhall jsonnet cue" -- "${cur}"))
+                    COMPREPLY=($(compgen -W "rust ocaml c cpp go java javascript typescript python shell html css jsonc sql kotlin toml lua yaml php ruby zig r dart swift csharp scala vue svelte markdown perl haskell lean rocq agda idris isabelle sml fstar whyml dafny boogie viper tla quint alloy smtlib pvs acl2 metamath mizar twelf tptp nusmv promela ada systemverilog cryptol saw dedukti lambdapi abella beluga easycrypt proverif tamarin prism bmethod vhdl dimacs cabal ninja properties ini batch dockerfile makefile cmake meson gn starlark just gitconfig opam dotenv earthly fish nushell protobuf rego hcl nix dhall jsonnet cue bicep" -- "${cur}"))
                     return 0
                     ;;
                 --stdin-filename)
@@ -2726,7 +2726,7 @@ _ocomment() {
                     return 0
                     ;;
                 --language)
-                    COMPREPLY=($(compgen -W "rust ocaml c cpp go java javascript typescript python shell html css jsonc sql kotlin toml lua yaml php ruby zig r dart swift csharp scala vue svelte markdown perl haskell lean rocq agda idris isabelle sml fstar whyml dafny boogie viper tla quint alloy smtlib pvs acl2 metamath mizar twelf tptp nusmv promela ada systemverilog cryptol saw dedukti lambdapi abella beluga easycrypt proverif tamarin prism bmethod vhdl dimacs cabal ninja properties ini batch dockerfile makefile cmake meson gn starlark just gitconfig opam dotenv earthly fish nushell protobuf rego hcl nix dhall jsonnet cue" -- "${cur}"))
+                    COMPREPLY=($(compgen -W "rust ocaml c cpp go java javascript typescript python shell html css jsonc sql kotlin toml lua yaml php ruby zig r dart swift csharp scala vue svelte markdown perl haskell lean rocq agda idris isabelle sml fstar whyml dafny boogie viper tla quint alloy smtlib pvs acl2 metamath mizar twelf tptp nusmv promela ada systemverilog cryptol saw dedukti lambdapi abella beluga easycrypt proverif tamarin prism bmethod vhdl dimacs cabal ninja properties ini batch dockerfile makefile cmake meson gn starlark just gitconfig opam dotenv earthly fish nushell protobuf rego hcl nix dhall jsonnet cue bicep" -- "${cur}"))
                     return 0
                     ;;
                 --stdin-filename)
@@ -2812,7 +2812,7 @@ _ocomment() {
                     return 0
                     ;;
                 --language)
-                    COMPREPLY=($(compgen -W "rust ocaml c cpp go java javascript typescript python shell html css jsonc sql kotlin toml lua yaml php ruby zig r dart swift csharp scala vue svelte markdown perl haskell lean rocq agda idris isabelle sml fstar whyml dafny boogie viper tla quint alloy smtlib pvs acl2 metamath mizar twelf tptp nusmv promela ada systemverilog cryptol saw dedukti lambdapi abella beluga easycrypt proverif tamarin prism bmethod vhdl dimacs cabal ninja properties ini batch dockerfile makefile cmake meson gn starlark just gitconfig opam dotenv earthly fish nushell protobuf rego hcl nix dhall jsonnet cue" -- "${cur}"))
+                    COMPREPLY=($(compgen -W "rust ocaml c cpp go java javascript typescript python shell html css jsonc sql kotlin toml lua yaml php ruby zig r dart swift csharp scala vue svelte markdown perl haskell lean rocq agda idris isabelle sml fstar whyml dafny boogie viper tla quint alloy smtlib pvs acl2 metamath mizar twelf tptp nusmv promela ada systemverilog cryptol saw dedukti lambdapi abella beluga easycrypt proverif tamarin prism bmethod vhdl dimacs cabal ninja properties ini batch dockerfile makefile cmake meson gn starlark just gitconfig opam dotenv earthly fish nushell protobuf rego hcl nix dhall jsonnet cue bicep" -- "${cur}"))
                     return 0
                     ;;
                 --stdin-filename)
@@ -2902,7 +2902,7 @@ _ocomment() {
                     return 0
                     ;;
                 --language)
-                    COMPREPLY=($(compgen -W "rust ocaml c cpp go java javascript typescript python shell html css jsonc sql kotlin toml lua yaml php ruby zig r dart swift csharp scala vue svelte markdown perl haskell lean rocq agda idris isabelle sml fstar whyml dafny boogie viper tla quint alloy smtlib pvs acl2 metamath mizar twelf tptp nusmv promela ada systemverilog cryptol saw dedukti lambdapi abella beluga easycrypt proverif tamarin prism bmethod vhdl dimacs cabal ninja properties ini batch dockerfile makefile cmake meson gn starlark just gitconfig opam dotenv earthly fish nushell protobuf rego hcl nix dhall jsonnet cue" -- "${cur}"))
+                    COMPREPLY=($(compgen -W "rust ocaml c cpp go java javascript typescript python shell html css jsonc sql kotlin toml lua yaml php ruby zig r dart swift csharp scala vue svelte markdown perl haskell lean rocq agda idris isabelle sml fstar whyml dafny boogie viper tla quint alloy smtlib pvs acl2 metamath mizar twelf tptp nusmv promela ada systemverilog cryptol saw dedukti lambdapi abella beluga easycrypt proverif tamarin prism bmethod vhdl dimacs cabal ninja properties ini batch dockerfile makefile cmake meson gn starlark just gitconfig opam dotenv earthly fish nushell protobuf rego hcl nix dhall jsonnet cue bicep" -- "${cur}"))
                     return 0
                     ;;
                 --stdin-filename)

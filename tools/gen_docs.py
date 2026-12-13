@@ -26,6 +26,7 @@ DEFAULT_BINARIES = (
 )
 
 PROTECTED_SAMPLES: dict[str, tuple[str, str | None, bytes]] = {
+    "#disable-next-line": ("bicep", None, b"#disable-next-line no-unused-vars\n"),
     "nix-shell": ("nix", None, b"let x = 1;\n#! nix-shell -i bash -p git\n"),
     "tfsec:ignore": ("hcl", None, b"# tfsec:ignore:example\n"),
     "terrascan:skip": ("hcl", None, b"# terrascan:skip=example\n"),

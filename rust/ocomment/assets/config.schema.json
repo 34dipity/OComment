@@ -297,7 +297,8 @@
         "nix",
         "dhall",
         "jsonnet",
-        "cue"
+        "cue",
+        "bicep"
       ]
     },
     "kind": {

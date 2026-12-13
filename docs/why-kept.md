@@ -116,6 +116,7 @@ is the only way to give one up.
 
 | Marker | Language | Written as | Kind | Kept because |
 | --- | --- | --- | --- | --- |
+| `#disable-next-line` | `bicep` | `#disable-next-line no-unused-vars` | `load-bearing` | required by the language or its build |
 | `nix-shell` | `nix` | `#! nix-shell -i bash -p git` | `load-bearing` | required by the language or its build |
 | `Rego metadata` | `rego` | `# METADATA` | `load-bearing` | required by the language or its build |
 | `keep` | `starlark` | `# keep` | `load-bearing` | required by the language or its build |

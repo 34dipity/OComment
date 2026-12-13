@@ -716,3 +716,9 @@ name = "cue"
 editor_ids = ["cue"]
 extensions = ["cue"]
 dialects = ["standard"]
+
+[[languages]]
+name = "bicep"
+editor_ids = ["bicep"]
+extensions = ["bicep", "bicepparam"]
+dialects = ["standard"]
