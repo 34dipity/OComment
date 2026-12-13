@@ -2945,6 +2945,73 @@
         ],
         "output_utf8": "let a = ''# data\n"
       }
+    },
+    {
+      "id": "nix-docs",
+      "language": "nix",
+      "operation": "scan",
+      "note": "The default policy retains documentation.",
+      "options": {
+        "policy": "conservative",
+        "layout": "lines"
+      },
+      "source_utf8": "/** documentation */\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 20,
+            "kind": "doc-block",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "nix-empty",
+      "language": "nix",
+      "operation": "scan",
+      "note": "An ordinary block is not a documentation comment.",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "/**/\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 4,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "nix-stars",
+      "language": "nix",
+      "operation": "scan",
+      "note": "An ordinary block is not a documentation comment.",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "/*** regular */\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 15,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
     }
   ]
 }

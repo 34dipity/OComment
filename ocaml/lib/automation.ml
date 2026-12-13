@@ -206,7 +206,8 @@ let script source lang emit =
     | Nushell, '#' when argument_start source i ";|({[" -> line i
     | (Protobuf | Hcl | Nix), '/' when has i "/*" ->
         let last = block ~nested:false source i "/*" "*/" in
-        emit Block i last;
+        let doc = lang = Nix && has i "/**" && not (String.contains "*/" (at (i + 3))) in
+        emit (if doc then DocBlock else Block) i last;
         last
     | (Protobuf | Hcl), '/' when has i "//" -> line i
     | (Hcl | Rego), '#' -> line i

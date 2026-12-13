@@ -54,7 +54,15 @@ impl Scanner<'_> {
                 && starts(bytes, i, b"/*")
             {
                 i = block(bytes, i, b"/*", b"*/", false)?;
-                self.add_comment(start, i, CommentKind::Block);
+                let kind = if lang == Language::Nix
+                    && starts(bytes, start, b"/**")
+                    && !matches!(bytes.get(start + 3), Some(b'/' | b'*'))
+                {
+                    CommentKind::DocBlock
+                } else {
+                    CommentKind::Block
+                };
+                self.add_comment(start, i, kind);
                 continue;
             }
             if lang == Language::Cmake
