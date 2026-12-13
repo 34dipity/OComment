@@ -1361,6 +1361,8 @@ fn language_from_lsp(id: &str, uri: &Url, source: &[u8]) -> (Language, Dialect) 
         "terraform" => (Language::Hcl, Dialect::Standard),
         "terraform-vars" => (Language::Hcl, Dialect::Standard),
         "opentofu" => (Language::Hcl, Dialect::Standard),
+        "jenkinsfile" => (Language::Groovy, Dialect::Standard),
+        "gradle" => (Language::Groovy, Dialect::Standard),
         id => id
             .parse()
             .map(|language| (language, Dialect::Standard))

@@ -53,6 +53,7 @@ impl Scanner<'_> {
             if matches!(
                 lang,
                 Language::Protobuf
+                    | Language::Groovy
                     | Language::Bicep
                     | Language::Jsonnet
                     | Language::Nix
@@ -60,7 +61,7 @@ impl Scanner<'_> {
             ) && starts(bytes, i, b"/*")
             {
                 i = block(bytes, i, b"/*", b"*/", false)?;
-                let kind = if lang == Language::Nix
+                let kind = if matches!(lang, Language::Nix | Language::Groovy)
                     && starts(bytes, start, b"/**")
                     && !matches!(bytes.get(start + 3), Some(b'/' | b'*'))
                 {
@@ -122,7 +123,7 @@ impl Scanner<'_> {
 
 fn starts_line(bytes: &[u8], i: usize, lang: Language) -> bool {
     use Language::*;
-    (matches!(lang, Protobuf | Bicep | Cue | Jsonnet | Hcl) && starts(bytes, i, b"//"))
+    (matches!(lang, Protobuf | Groovy | Bicep | Cue | Jsonnet | Hcl) && starts(bytes, i, b"//"))
         || (lang == Dhall && starts(bytes, i, b"--"))
         || (lang == Nushell && bytes[i] == b'#' && argument_start(bytes, i, b";|({[", None))
         || (lang == Fish && bytes[i] == b'#' && argument_start(bytes, i, b";|(&", Some(b'\\')))
@@ -193,6 +194,7 @@ fn string_end(lang: Language, bytes: &[u8], i: usize) -> Option<End> {
         (Jsonnet, b'|') if starts(bytes, i, b"|||") => Some(jsonnet_block(bytes, i)),
         (Cue, b'#' | b'\'' | b'"') => Some(cue_string(bytes, i, 0)),
         (Bicep, b'\'' | b'$') => Some(bicep_string(bytes, i, 0)),
+        (Groovy, b'"' | b'\'') => Some(groovy_quote(bytes, i, 0)),
         (Cmake, b'\\') => Some(Ok(i + 2)),
         (Cmake, b'[') => bracket(bytes, i),
         (Cmake | Gn | Gitconfig | Nushell | Rego, b'"') => Some(escaped_quote(bytes, i)),
@@ -411,7 +413,10 @@ fn template(lang: Language, bytes: &[u8], start: usize, width: usize, depth: usi
         } else if lang == Language::Hcl && (starts(bytes, i, b"$${") || starts(bytes, i, b"%%{")) {
             i += 3;
         } else if ((lang == Language::Hcl && matches!(b, b'$' | b'%'))
-            || (matches!(lang, Language::Nix | Language::Dhall | Language::Bicep) && b == b'$'))
+            || (matches!(
+                lang,
+                Language::Nix | Language::Dhall | Language::Bicep | Language::Groovy
+            ) && b == b'$'))
             && bytes.get(i + 1) == Some(&b'{')
         {
             i = expression(lang, bytes, i + 1, depth)?;
@@ -472,6 +477,10 @@ fn expression(lang: Language, bytes: &[u8], at: usize, depth: usize) -> End {
                 i = nix_name(bytes, i);
                 continue;
             }
+            (Language::Groovy, b'\'' | b'"') => {
+                i = groovy_quote(bytes, i, depth + 1)?;
+                continue;
+            }
             (Language::Bicep, b'\'' | b'$') => {
                 i = bicep_string(bytes, i, depth + 1)?;
                 continue;
@@ -484,11 +493,15 @@ fn expression(lang: Language, bytes: &[u8], at: usize, depth: usize) -> End {
                 i = template(lang, bytes, i, 1, depth + 1)?;
                 continue;
             }
-            (Language::Hcl | Language::Nix | Language::Bicep, b'/') if starts(bytes, i, b"/*") => {
+            (Language::Hcl | Language::Nix | Language::Bicep | Language::Groovy, b'/')
+                if starts(bytes, i, b"/*") =>
+            {
                 i = block(bytes, i, b"/*", b"*/", false)?;
                 continue;
             }
-            (Language::Hcl | Language::Bicep, b'/') if starts(bytes, i, b"//") => {
+            (Language::Hcl | Language::Bicep | Language::Groovy, b'/')
+                if starts(bytes, i, b"//") =>
+            {
                 i = line_end(bytes, i);
                 continue;
             }
@@ -727,4 +740,14 @@ fn bicep_string(bytes: &[u8], start: usize, depth: usize) -> End {
         }
     }
     Err(Unclosed::Literal(start))
+}
+
+fn groovy_quote(bytes: &[u8], i: usize, depth: usize) -> End {
+    let q = bytes[i];
+    let width = if starts(bytes, i, &[q; 3]) { 3 } else { 1 };
+    if q == b'"' {
+        template(Language::Groovy, bytes, i, width, depth)
+    } else {
+        escaped_region(bytes, i, &bytes[i..i + width])
+    }
 }

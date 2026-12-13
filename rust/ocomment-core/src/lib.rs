@@ -203,6 +203,7 @@ macro_rules! automation_languages {
             | $crate::Language::Jsonnet
             | $crate::Language::Cue
             | $crate::Language::Bicep
+            | $crate::Language::Groovy
     };
 }
 

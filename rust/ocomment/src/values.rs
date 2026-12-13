@@ -223,6 +223,7 @@ value_enum_wrapper!(LanguageArg, Language, |value| match value {
     Language::Jsonnet => "Jsonnet templates and libraries",
     Language::Cue => "CUE configuration and constraints",
     Language::Bicep => "Bicep deployments and parameters",
+    Language::Groovy => "Groovy scripts, Jenkins pipelines, and Gradle builds",
     Language::Unknown => "An undetected language",
 });
 

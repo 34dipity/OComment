@@ -3761,6 +3761,161 @@
         ],
         "output_utf8": "$'''a ${1 + 2\n"
       }
+    },
+    {
+      "id": "groovy-incomplete-literal",
+      "language": "groovy",
+      "operation": "transform",
+      "options": {
+        "layout": "compact"
+      },
+      "source_utf8": "def x = '''\n// data\n",
+      "note": "An unclosed region prevents speculative edits.",
+      "expect": {
+        "valid": false,
+        "comments": [],
+        "diagnostics": [
+          {
+            "code": "unterminated-string",
+            "start": 8,
+            "end": 20
+          }
+        ],
+        "output_utf8": "def x = '''\n// data\n"
+      }
+    },
+    {
+      "id": "groovy-single",
+      "language": "groovy",
+      "operation": "scan",
+      "note": "A pipeline may interpolate a quoted string inside a command.",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "def s = '''\n// text\n''' // trim\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 24,
+            "end": 31,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "groovy-double",
+      "language": "groovy",
+      "operation": "scan",
+      "note": "A pipeline may interpolate a quoted string inside a command.",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "def s = \"\"\"${\"// literal\"} /* data */\"\"\" // trim\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 41,
+            "end": 48,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "groovy-nested",
+      "language": "groovy",
+      "operation": "scan",
+      "note": "A pipeline may interpolate a quoted string inside a command.",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "def s = \"${join('/*', \"//\")}\" // trim\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 30,
+            "end": 37,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "groovy-api",
+      "language": "groovy",
+      "operation": "scan",
+      "note": "The default policy retains documentation.",
+      "options": {
+        "policy": "conservative",
+        "layout": "lines"
+      },
+      "source_utf8": "/** documentation */\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 20,
+            "kind": "doc-block",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "groovy-block",
+      "language": "groovy",
+      "operation": "scan",
+      "note": "Block comments separate tokens.",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "def x = /* trim */ 42",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 8,
+            "end": 18,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "groovy-hole",
+      "language": "groovy",
+      "operation": "transform",
+      "options": {
+        "layout": "compact"
+      },
+      "source_utf8": "def s = \"value ${1 + 2",
+      "note": "An unclosed region prevents speculative edits.",
+      "expect": {
+        "valid": false,
+        "comments": [],
+        "diagnostics": [
+          {
+            "code": "lexical-ambiguity",
+            "start": 16,
+            "end": 22
+          }
+        ],
+        "output_utf8": "def s = \"value ${1 + 2"
+      }
     }
   ]
 }

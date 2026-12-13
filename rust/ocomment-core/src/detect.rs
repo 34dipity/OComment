@@ -33,7 +33,13 @@ enum Spelling {
     NumericVersion,
 }
 
-const SHEBANGS: [(&str, Language, Dialect, Spelling); 29] = [
+const SHEBANGS: [(&str, Language, Dialect, Spelling); 30] = [
+    (
+        "groovy",
+        Language::Groovy,
+        Dialect::Standard,
+        Spelling::Exact,
+    ),
     (
         "nix-shell",
         Language::Nix,
@@ -474,6 +480,9 @@ pub fn detect_language(path: Option<&Path>, source: &[u8]) -> Option<Detection> 
             "jsonnet" | "libsonnet" => Some((Language::Jsonnet, Dialect::Standard)),
             "cue" => Some((Language::Cue, Dialect::Standard)),
             "bicep" | "bicepparam" => Some((Language::Bicep, Dialect::Standard)),
+            "groovy" | "gvy" | "gy" | "gsh" | "gradle" | "jenkinsfile" => {
+                Some((Language::Groovy, Dialect::Standard))
+            }
             "scss" => Some((Language::Css, Dialect::Scss)),
             "sass" => Some((Language::Css, Dialect::Sass)),
             _ => None,
@@ -539,6 +548,7 @@ pub fn detect_language(path: Option<&Path>, source: &[u8]) -> Option<Detection> 
             "opam" | "opam.locked" => Some((Language::Opam, Dialect::Standard)),
             ".env" => Some((Language::Dotenv, Dialect::Standard)),
             "earthfile" => Some((Language::Earthly, Dialect::Standard)),
+            "jenkinsfile" => Some((Language::Groovy, Dialect::Standard)),
             "sconstruct" | "sconscript" | "wscript" => Some((Language::Python, Dialect::Standard)),
             "module.bazel.lock" => Some((Language::Jsonc, Dialect::Standard)),
             "cargo.lock" | "pipfile" | "poetry.lock" | "uv.lock" | "pdm.lock" => {

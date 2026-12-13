@@ -722,3 +722,11 @@ name = "bicep"
 editor_ids = ["bicep"]
 extensions = ["bicep", "bicepparam"]
 dialects = ["standard"]
+
+[[languages]]
+name = "groovy"
+editor_ids = ["groovy", "jenkinsfile", "gradle"]
+extensions = ["groovy", "gvy", "gy", "gsh", "gradle", "jenkinsfile"]
+dialects = ["standard"]
+reserved_names = ["Jenkinsfile"]
+shebangs = ["groovy"]

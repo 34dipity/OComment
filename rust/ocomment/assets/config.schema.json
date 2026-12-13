@@ -298,7 +298,8 @@
         "dhall",
         "jsonnet",
         "cue",
-        "bicep"
+        "bicep",
+        "groovy"
       ]
     },
     "kind": {

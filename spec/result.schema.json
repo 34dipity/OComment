@@ -521,6 +521,7 @@
         "jsonnet",
         "cue",
         "bicep",
+        "groovy",
         "unknown"
       ]
     },
