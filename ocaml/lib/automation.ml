@@ -12,6 +12,22 @@ let bracket source at =
 let line_start source i =
   i = byte_order_mark_width source || (i > 0 && String.contains "\r\n" (Bytes.get source (i - 1)))
 
+let earth_doc_block source first last =
+  let rec line_only i =
+    if line_start source i then true
+    else i > 0 && String.contains " \t" (Bytes.get source (i - 1)) && line_only (i - 1) in
+  let rec group finish =
+    if finish >= Bytes.length source then finish, false else
+    let start = consume_newline source finish in
+    let stop = line_end source start in
+    let text = String.trim (slice source start stop) in
+    if String.starts_with ~prefix:"#" text then group stop
+    else
+      let word = first_word text in
+      finish, (String.ends_with ~suffix:":" word ||
+               (word <> "" && word <> "VERSION" && word.[0] >= 'A' && word.[0] <= 'Z')) in
+  if line_only first then group last else last, false
+
 let literal source lang i =
   match lang, Bytes.get source i with
   | Meson, '\'' when starts source i "'''" -> through source i (i + 3) "'''"
@@ -46,9 +62,12 @@ let rec recipe_after source last =
 
 let script source lang emit =
   let at = Bytes.get source and has = starts source in
+  let earth_group = ref (0, false) in
   let line i =
     let last = line_end source i in
-    let kind = if lang = Just && line_start source i && recipe_after source last then DocLine else Line in
+    if lang = Earthly && i >= fst !earth_group then earth_group := earth_doc_block source i last;
+    let kind = if snd !earth_group || (lang = Just && line_start source i && recipe_after source last)
+      then DocLine else Line in
     emit kind i last;
     last in
   let step i = match lang, at i with

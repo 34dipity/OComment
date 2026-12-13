@@ -35,6 +35,7 @@ impl Scanner<'_> {
             self.add_comment(i, end, CommentKind::Shebang);
             i = end;
         }
+        let mut earth_group = (0, false);
         while i < bytes.len() {
             let start = i;
             let b = bytes[i];
@@ -55,12 +56,16 @@ impl Scanner<'_> {
                 self.add_comment(start, i, CommentKind::Block);
             } else if starts_line(bytes, i, lang) {
                 i = line_end(bytes, i);
-                let kind =
-                    if lang == Language::Just && line_start(bytes, start) && just_doc(bytes, i) {
-                        CommentKind::DocLine
-                    } else {
-                        CommentKind::Line
-                    };
+                if lang == Language::Earthly && start >= earth_group.0 {
+                    earth_group = earth_doc_block(bytes, start, i);
+                }
+                let kind = if earth_group.1
+                    || (lang == Language::Just && line_start(bytes, start) && just_doc(bytes, i))
+                {
+                    CommentKind::DocLine
+                } else {
+                    CommentKind::Line
+                };
                 self.add_comment(start, i, kind);
             } else if let Some(end) = string_end(lang, bytes, i) {
                 i = end?;
@@ -176,4 +181,29 @@ fn just_doc(bytes: &[u8], end: usize) -> bool {
             .is_some_and(|at| line.get(at + 1) != Some(&b'='));
     }
     false
+}
+
+fn earth_doc_block(bytes: &[u8], start: usize, mut end: usize) -> (usize, bool) {
+    let mut before = start;
+    while before > 0 && matches!(bytes[before - 1], b' ' | b'\t') {
+        before -= 1;
+    }
+    if !line_start(bytes, before) {
+        return (end, false);
+    }
+    while end < bytes.len() {
+        let next = super::consume_newline(bytes, end);
+        let finish = line_end(bytes, next);
+        let text = bytes[next..finish].trim_ascii_start();
+        if !text.starts_with(b"#") {
+            let word = first_word(text);
+            return (
+                end,
+                word.ends_with(b":")
+                    || (word != b"VERSION" && word.first().is_some_and(u8::is_ascii_uppercase)),
+            );
+        }
+        end = finish;
+    }
+    (end, false)
 }

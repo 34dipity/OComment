@@ -1873,6 +1873,86 @@
         ],
         "output_utf8": "build:\n    RUN echo 'foo\n# data"
       }
+    },
+    {
+      "id": "earthly-target-doc",
+      "language": "earthly",
+      "operation": "transform",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "VERSION 0.8\n# trim\nbuild:\n    RUN echo hello # value\n",
+      "note": "Earthly associates the preceding comment with the target and drops the trailing comment from the command.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 12,
+            "end": 18,
+            "kind": "doc-line",
+            "action": "keep"
+          },
+          {
+            "start": 45,
+            "end": 52,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "VERSION 0.8\n# trim\nbuild:\n    RUN echo hello \n"
+      }
+    },
+    {
+      "id": "earthly-command-doc",
+      "language": "earthly",
+      "operation": "scan",
+      "note": "Command documentation can span consecutive comment lines.",
+      "options": {
+        "policy": "conservative",
+        "layout": "lines"
+      },
+      "source_utf8": "    # MSG describes a value.\n    # Continued text.\n    ARG MSG=hello\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 4,
+            "end": 28,
+            "kind": "doc-line",
+            "action": "keep"
+          },
+          {
+            "start": 33,
+            "end": 50,
+            "kind": "doc-line",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "earthly-detached",
+      "language": "earthly",
+      "operation": "scan",
+      "note": "A blank line breaks a documentation block.",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "# note\n\nFROM alpine\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 6,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
     }
   ]
 }
