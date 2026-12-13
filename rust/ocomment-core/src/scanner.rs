@@ -5845,6 +5845,10 @@ impl<'a> Scanner<'a> {
                         index = end;
                         continue;
                     }
+                    /* INVARIANT: An append can close a tag whose braced attribute hid an earlier `>`. */
+                    let mut reach = Reach::default();
+                    reach.end_of(bytes);
+                    self.consult(reach);
                 }
             }
             if matches!(bytes[index], b'\r' | b'\n') {

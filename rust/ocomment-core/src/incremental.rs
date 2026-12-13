@@ -803,16 +803,19 @@ mod tests {
     /// A tag's attributes can hold `<` of their own — `<div a="<b>"` reads the second `<` as text inside the first tag's quotes — so a walk back to the nearest `<` alone stands inside the outer tag once the edit supplies its `>`; every `<` before the offset has to close.
     #[test]
     fn an_edit_that_closes_a_tag_withdraws_the_checkpoints_inside_it() {
-        let source = b"<div a=\"<b>\"\nline2\n".to_vec();
-        assert_eq!(source.len(), 19);
+        check_closed_tag(b"<E { >\n", b"}>");
+        check_closed_tag(b"<div a=\"<b>\"\nline2\n", b">");
+    }
+
+    fn check_closed_tag(source: &[u8], suffix: &[u8]) {
+        let end = source.len();
         let mut document =
-            IncrementalDocument::new(source, Language::Vue, ScanOptions::default(), 1);
-        /* NOTE: the span is the document's end, and the replacement is the `>` the outer tag had been missing, which closes the tag across both checkpoints the unclosed tag had let stand. */
+            IncrementalDocument::new(source.to_vec(), Language::Vue, ScanOptions::default(), 1);
         document
             .apply_changes(
                 &[DocumentChange {
-                    span: ByteSpan::new(19, 19),
-                    replacement: b">".to_vec(),
+                    span: ByteSpan::new(end, end),
+                    replacement: suffix.to_vec(),
                 }],
                 2,
             )
