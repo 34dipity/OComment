@@ -2005,6 +2005,50 @@
         ],
         "diagnostics": []
       }
+    },
+    {
+      "id": "fstar-extension-blob",
+      "language": "fstar",
+      "operation": "scan",
+      "note": "An extension parser owns the fenced region.",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "```pulse\n// data\n``` // discard\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 21,
+            "end": 31,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "fstar-open-extension",
+      "language": "fstar",
+      "operation": "transform",
+      "options": {
+        "layout": "compact"
+      },
+      "source_utf8": "```pulse\n// data\n",
+      "note": "An unclosed region prevents speculative edits.",
+      "expect": {
+        "valid": false,
+        "comments": [],
+        "diagnostics": [
+          {
+            "code": "unterminated-string",
+            "start": 0,
+            "end": 17
+          }
+        ],
+        "output_utf8": "```pulse\n// data\n"
+      }
     }
   ]
 }

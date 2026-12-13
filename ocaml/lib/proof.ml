@@ -115,6 +115,7 @@ let scan source lang emit =
     | _ -> None in
   let token i =
     match lang, at i with
+    | Fstar, _ when has i "```" -> through source i (i + 3) "```"
     | Lean, 'r' -> Option.value (lean_raw source i) ~default:(i + 1)
     | Lean, _ when has i "«" -> lean_identifier source i
     | Lean, '"' -> lean_string source i
