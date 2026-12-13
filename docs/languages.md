@@ -535,16 +535,10 @@ All layouts preserve [binding columns](https://www.haskell.org/onlinereport/hask
 Haddock continuations belong to the preceding documentation comment.
 In [literate source](https://www.haskell.org/onlinereport/literate.html), only Bird tracks and LaTeX code blocks are scanned.
 
-Perl is scanned conservatively: a `#` runs to the end of its
-line, a POD block is opaque, and every quote word — the single
-and double quotes and backticks, `q`, `qq`, `qw`, `qx`, `m`,
-`s`, `tr` and `y` with delimiters of their own, and the
-here-documents — hides a `#` written inside it. A `/` directly
-after a closing parenthesis, bracket or brace is reported as
-lexically ambiguous: perl reads `f() /a#b/` as a regular
-expression and `(2) / 2` as a division, and only the parse
-context tells which, so the file is called invalid and nothing
-is edited.
+Perl comments begin with `#` outside literals, quote operators, here-documents, and POD blocks.
+OComment recognizes the [defined-or operator](https://perldoc.perl.org/perlop#Logical-Defined-Or) in `$steps[0] // q{# fallback}` and preserves the hash in the quoted value.
+A single slash after a closing parenthesis, bracket, or brace can start a regular expression or denote division.
+OComment reports ambiguous inputs such as `f() /a#b/` and `(2) / 2` and leaves the file unchanged by default.
 
 YAML is scanned lexically, and `valid` is a lexical answer: the
 shapes a YAML *parser* rejects are not all shapes a lexer can see.
