@@ -794,3 +794,143 @@ fn two_edits_preserve_untouched_bytes_up_to_eight() {
     kani::cover!(length == 0);
     kani::cover!(length == 16);
 }
+
+#[kani::proof]
+#[kani::unwind(4)]
+fn unchanged_sections_round_trip() {
+    use edits::{ByteSpan, SourceMap, SourceMapSegment};
+    let before = bounded_index(8);
+    let after = bounded_index(16);
+    let length = bounded_index(8);
+    let offset = bounded_index(length);
+    let original = before + offset;
+    let output = after + offset;
+    let map = SourceMap {
+        segments: vec![
+            SourceMapSegment {
+                original: ByteSpan::new(0, before),
+                output: ByteSpan::new(0, after),
+                exact: false,
+            },
+            SourceMapSegment {
+                original: ByteSpan::new(before, before + length),
+                output: ByteSpan::new(after, after + length),
+                exact: true,
+            },
+            SourceMapSegment {
+                original: ByteSpan::new(before + length, before + length + 1),
+                output: ByteSpan::new(after + length, after + length + 1),
+                exact: false,
+            },
+        ],
+    };
+    assert_eq!(
+        map.original_to_output(original),
+        Some(output),
+        "unchanged input offsets include the edit delta"
+    );
+    assert_eq!(
+        map.output_to_original(output),
+        Some(original),
+        "unchanged output offsets recover their original position"
+    );
+    kani::cover!(offset < length && before > after);
+    kani::cover!(offset < length && before < after);
+    kani::cover!(offset < length && before == after);
+    kani::cover!(offset == length);
+}
+
+#[kani::proof]
+#[kani::should_panic]
+#[kani::unwind(6)]
+fn reject_a_shifted_unchanged_byte() {
+    let change = edits::Edit {
+        span: edits::ByteSpan::new(0, 1),
+        replacement: vec![],
+    };
+    let actual = edits::apply_edits(b"abc", &[change]);
+    assert_eq!(actual[0], b'a', "probe: keeping a byte inside a deletion");
+}
+
+#[kani::proof]
+#[kani::should_panic]
+#[kani::unwind(6)]
+fn reject_unshifted_offsets_after_insertion() {
+    let change = edits::Edit {
+        span: edits::ByteSpan::new(0, 0),
+        replacement: vec![b'+'],
+    };
+    let map = edits::SourceMap::from_edits(1, &[change]);
+    assert_eq!(
+        map.output_to_original(1),
+        Some(1),
+        "probe: ignoring a preceding insertion"
+    );
+}
+
+#[kani::proof]
+#[kani::unwind(4)]
+fn unchanged_tails_round_trip_after_a_prefix_edit() {
+    let before = bounded_index(8);
+    let after = bounded_index(4);
+    let tail = bounded_index(8 - before);
+    let offset = bounded_index(tail);
+    let edit = edits::Edit {
+        span: edits::ByteSpan::new(0, before),
+        replacement: vec![0; after],
+    };
+    let map = edits::SourceMap::from_edits(before + tail, &[edit]);
+    let original = before + offset;
+    let output = after + offset;
+    assert_eq!(
+        map.original_to_output(original),
+        Some(output),
+        "prefix edits preserve relative input offsets"
+    );
+    assert_eq!(
+        map.output_to_original(output),
+        Some(original),
+        "prefix edits preserve relative output offsets"
+    );
+    kani::cover!(offset < tail && before > after);
+    kani::cover!(offset < tail && before < after);
+    kani::cover!(offset < tail && before == after);
+    kani::cover!(offset == tail);
+}
+
+#[kani::proof]
+#[kani::unwind(4)]
+fn edits_on_both_sides_preserve_middle_offsets() {
+    let before = 2;
+    let after = bounded_index(4);
+    let length = 5;
+    let offset = bounded_index(length);
+    let original = before + offset;
+    let output = after + offset;
+    let end = before + length;
+    let changes = [
+        edits::Edit {
+            span: edits::ByteSpan::new(0, before),
+            replacement: vec![0; after],
+        },
+        edits::Edit {
+            span: edits::ByteSpan::new(end, end + 1),
+            replacement: vec![0; 1],
+        },
+    ];
+    let map = edits::SourceMap::from_edits(end + 1, &changes);
+    assert_eq!(
+        map.original_to_output(original),
+        Some(output),
+        "middle input offsets include the first edit delta"
+    );
+    assert_eq!(
+        map.output_to_original(output),
+        Some(original),
+        "middle output offsets recover their input position"
+    );
+    kani::cover!(offset < length && before > after);
+    kani::cover!(offset < length && before < after);
+    kani::cover!(offset < length && before == after);
+    kani::cover!(offset == length);
+}

@@ -27,6 +27,24 @@ Six separate rejecting probes assert specific false claims about boundaries, pro
 The gate requires their named assertion failures rather than accepting an arbitrary panic, solver error, or unwinding failure.
 These probes test the proof boundary; they are separate from the positive proofs.
 
+## Haskell operators and edits
+
+The scanner groups adjacent operator symbols before deciding whether a run starts a line comment.
+Kani checks the ASCII symbol table for every byte and the dash rule for all runs up to 24 bytes.
+The witnesses include `<--`, `-->`, and `--⊕`.
+The GHC check covers token boundaries, Unicode classification in context, and layout.
+
+Kani checks span order and bounds for every machine-sized offset and length.
+For sources up to 8 bytes, Kani checks that bytes outside up to two edits survive at their shifted positions.
+Each replacement can contain up to 4 bytes.
+
+The position checks cover both directions and the end boundary.
+They exercise an exact segment up to 8 bytes long after at most 8 input and 16 output bytes.
+They also build maps from a prefix edit on sources up to 8 bytes and from two edits on an 8-byte source.
+The prefix replacement ranges from 0 to 4 bytes.
+The two edits replace `0..2` with 0 to 4 bytes and `7..8` with 1 byte.
+Four probes reject operator removal, overlapping edits, a byte kept inside a deletion, and an offset that ignores an insertion.
+
 ## Biome suppression headers
 
 The classifier recognizes the four headers in [Biome's suppression syntax](https://biomejs.dev/analyzer/suppressions/).

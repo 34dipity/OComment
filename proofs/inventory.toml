@@ -289,3 +289,40 @@ assertions = [
   "edited length includes every replacement",
   "edits preserve every byte outside their spans",
 ]
+
+[[harnesses]]
+name = "unchanged_tails_round_trip_after_a_prefix_edit"
+kind = "proof"
+covers = 4
+assertions = [
+  "prefix edits preserve relative input offsets",
+  "prefix edits preserve relative output offsets",
+]
+
+[[harnesses]]
+name = "unchanged_sections_round_trip"
+kind = "proof"
+covers = 4
+assertions = [
+  "unchanged input offsets include the edit delta",
+  "unchanged output offsets recover their original position",
+]
+
+[[harnesses]]
+name = "reject_a_shifted_unchanged_byte"
+kind = "counterexample"
+assertion = "probe: keeping a byte inside a deletion"
+
+[[harnesses]]
+name = "reject_unshifted_offsets_after_insertion"
+kind = "counterexample"
+assertion = "probe: ignoring a preceding insertion"
+
+[[harnesses]]
+name = "edits_on_both_sides_preserve_middle_offsets"
+kind = "proof"
+covers = 4
+assertions = [
+  "middle input offsets include the first edit delta",
+  "middle output offsets recover their input position",
+]
