@@ -25,7 +25,7 @@ fn command(attrs: &[Attribute]) -> bool {
 }
 
 #[derive(Default)]
-struct Docs(BTreeSet<usize>);
+struct Docs(BTreeSet<proc_macro2::LineColumn>);
 
 impl Docs {
     fn macro_docs(&mut self, tokens: proc_macro2::TokenStream) {
@@ -35,17 +35,17 @@ impl Docs {
         for token in tokens {
             match token {
                 TokenTree::Punct(p) if p.as_char() == '#' => {
-                    pound = Some(p.span().start().line);
+                    pound = Some(p.span().start());
                 }
                 TokenTree::Punct(p) if p.as_char() == '!' => {}
                 TokenTree::Group(group) => {
                     let mut body = group.stream().into_iter();
-                    if let Some(line) = pound.take()
+                    if let Some(start) = pound.take()
                         && group.delimiter() == Delimiter::Bracket
                         && matches!(body.next(), Some(TokenTree::Ident(name)) if name == "doc")
                         && matches!(body.next(), Some(TokenTree::Punct(p)) if p.as_char() == '=')
                     {
-                        self.0.insert(line);
+                        self.0.insert(start);
                     }
                     self.macro_docs(group.stream());
                 }
@@ -62,7 +62,7 @@ impl Visit<'_> for Docs {
 
     fn visit_attribute(&mut self, attr: &Attribute) {
         if attr.path().is_ident("doc") && matches!(attr.meta, Meta::NameValue(_)) {
-            self.0.insert(attr.pound_token.spans[0].start().line);
+            self.0.insert(attr.pound_token.spans[0].start());
         }
     }
 }
@@ -81,7 +81,7 @@ fn optional_lines(source: &str, library: bool, root: bool) -> Vec<usize> {
             return;
         }
         for attr in attributes {
-            docs.0.remove(&attr.pound_token.spans[0].start().line);
+            docs.0.remove(&attr.pound_token.spans[0].start());
         }
     };
     if root {
@@ -147,7 +147,7 @@ fn optional_lines(source: &str, library: bool, root: bool) -> Vec<usize> {
             }
         }
     }
-    docs.0.into_iter().collect()
+    docs.0.into_iter().map(|start| start.line).collect()
 }
 
 #[test]
@@ -173,4 +173,10 @@ inner! { #[doc = concat!("opt", "ional")] fn g() {} }
 const INPUT: &str = "#[doc = \"input\"]";
 }"##;
     assert_eq!(optional_lines(nested, true, false), [2, 3, 4]);
+}
+
+#[test]
+fn public_docs_do_not_exempt_private_docs_on_the_same_line() {
+    let source = r#"#[doc = "API"] pub fn api() {} #[doc = "extra"] fn f() {}"#;
+    assert_eq!(optional_lines(source, true, false), [1]);
 }
