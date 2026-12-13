@@ -4681,6 +4681,157 @@
         ],
         "diagnostics": []
       }
+    },
+    {
+      "id": "xml-literal-and-comment",
+      "language": "xml",
+      "operation": "transform",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "<project><![CDATA[<!-- not a comment -->]]><a key=\"x\"/></project> <!-- trim -->\n",
+      "note": "XML CDATA content is opaque.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 66,
+            "end": 79,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "<project><![CDATA[<!-- not a comment -->]]><a key=\"x\"/></project> \n"
+      }
+    },
+    {
+      "id": "xml-processing-instruction",
+      "language": "xml",
+      "operation": "scan",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "<?pi <!-- text -->?>\n<!-- ordinary -->\n<doc/>\n",
+      "note": "A processing instruction can contain a marker without starting a comment.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 21,
+            "end": 38,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "xml-incomplete-literal",
+      "language": "xml",
+      "operation": "transform",
+      "options": {
+        "layout": "compact"
+      },
+      "source_utf8": "<p><![CDATA[<!-- literal -->\n",
+      "note": "An unclosed region prevents speculative edits.",
+      "expect": {
+        "valid": false,
+        "comments": [],
+        "diagnostics": [
+          {
+            "code": "unterminated-string",
+            "start": 3,
+            "end": 29
+          }
+        ],
+        "output_utf8": "<p><![CDATA[<!-- literal -->\n"
+      }
+    },
+    {
+      "id": "xml-conditional",
+      "language": "xml",
+      "operation": "scan",
+      "note": "Build inputs can carry conditional sections.",
+      "options": {
+        "policy": "all",
+        "layout": "lines"
+      },
+      "source_utf8": "<!--[if IE]-->\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 14,
+            "kind": "load-bearing",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "language": "xml",
+      "id": "xml-declarations",
+      "source_utf8": "<!DOCTYPE x [<!ENTITY text \"<!-- literal -->\">]>\n<x>&text;</x>\n",
+      "options": {
+        "layout": "compact",
+        "policy": "all"
+      },
+      "operation": "transform",
+      "note": "Entity values are data.",
+      "expect": {
+        "valid": true,
+        "comments": [],
+        "diagnostics": [],
+        "output_utf8": "<!DOCTYPE x [<!ENTITY text \"<!-- literal -->\">]>\n<x>&text;</x>\n"
+      }
+    },
+    {
+      "id": "xml-open-comment",
+      "language": "xml",
+      "operation": "transform",
+      "options": {
+        "layout": "compact"
+      },
+      "source_utf8": "<doc><!-- note",
+      "note": "An unclosed region prevents speculative edits.",
+      "expect": {
+        "valid": false,
+        "comments": [],
+        "diagnostics": [
+          {
+            "code": "unterminated-comment",
+            "start": 5,
+            "end": 14
+          }
+        ],
+        "output_utf8": "<doc><!-- note"
+      }
+    },
+    {
+      "id": "xml-open-tag",
+      "language": "xml",
+      "operation": "transform",
+      "options": {
+        "layout": "compact"
+      },
+      "source_utf8": "<abc",
+      "note": "An unclosed region prevents speculative edits.",
+      "expect": {
+        "valid": false,
+        "comments": [],
+        "diagnostics": [
+          {
+            "code": "lexical-ambiguity",
+            "start": 0,
+            "end": 4
+          }
+        ],
+        "output_utf8": "<abc"
+      }
     }
   ]
 }

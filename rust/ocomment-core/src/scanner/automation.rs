@@ -24,6 +24,8 @@ impl Scanner<'_> {
         }
         let result = if self.language == Language::Powershell {
             self.scan_powershell()
+        } else if self.language == Language::Xml {
+            self.scan_xml()
         } else {
             self.script_tokens()
         };

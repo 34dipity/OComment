@@ -227,6 +227,7 @@ value_enum_wrapper!(LanguageArg, Language, |value| match value {
     Language::Groovy => "Groovy scripts, Jenkins pipelines, and Gradle builds",
     Language::Powershell => "PowerShell scripts, modules, and data files",
     Language::Puppet => "Puppet manifests with regular expressions and heredocs",
+    Language::Xml => "XML files including Maven, Ant, MSBuild, and NuGet projects",
     Language::Unknown => "An undetected language",
 });
 

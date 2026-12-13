@@ -250,6 +250,7 @@ let language_of_string value =
   | "groovy" | "jenkinsfile" | "jenkins" | "gradle" -> Ok Groovy
   | "powershell" | "pwsh" | "ps1" -> Ok Powershell
   | "puppet" -> Ok Puppet
+  | "xml" | "maven" | "msbuild" | "ant" -> Ok Xml
   | _ -> Error ("unsupported language `" ^ key ^ "`")
 
 let string_of_language = function
@@ -333,6 +334,7 @@ let string_of_language = function
   | Groovy -> "groovy"
   | Powershell -> "powershell"
   | Puppet -> "puppet"
+  | Xml -> "xml"
   | Unknown -> "unknown"
 
 let string_of_comment_kind = function
@@ -943,7 +945,7 @@ let intrinsic_kind language lexical =
   | Vhdl | Dimacs | Cabal | Ninja | Properties | Ini | Batch | Dockerfile | Makefile
   | Cmake | Meson | Gn | Starlark | Just | Gitconfig | Opam | Dotenv | Earthly | Fish
   | Nushell | Protobuf | Rego | Hcl | Nix | Dhall | Jsonnet | Cue | Bicep | Groovy
-  | Powershell | Puppet ->
+  | Powershell | Puppet | Xml ->
     lexical = LoadBearing || lexical = DocLine || lexical = DocBlock
   | _ -> false
 
@@ -5286,6 +5288,7 @@ let scan_automation source language options accumulator =
     | Dockerfile -> Manifest.container source emit
     | Batch | Cabal | Ini | Ninja | Properties -> Manifest.records source language emit
     | Powershell -> Powershell.scan source emit
+    | Xml -> Markup.xml source emit
     | _ -> Automation.script source language emit
   with Lexeme.Unclosed (why, start) ->
     let code, message = Lexeme.reason why in
@@ -5294,7 +5297,7 @@ let scan_automation source language options accumulator =
 let preserves_layout = function
   | Haskell | Lean | Agda | Idris | Fstar | Cryptol | Saw | Cabal | Ninja | Properties
   | Ini | Batch | Dockerfile | Makefile | Just | Gitconfig | Dotenv | Earthly
-  | Powershell | Puppet -> true
+  | Powershell | Puppet | Xml -> true
   | _ -> false
 
 let scan_markdown source language options accumulator =
@@ -5411,7 +5414,7 @@ let scan_markdown source language options accumulator =
         | Cabal | Ninja | Properties | Ini | Batch | Dockerfile | Makefile | Cmake
         | Meson | Gn | Starlark | Just | Gitconfig | Opam | Dotenv | Earthly | Fish
         | Nushell | Protobuf | Rego | Hcl | Nix | Dhall | Jsonnet | Cue | Bicep
-        | Groovy | Powershell | Puppet ->
+        | Groovy | Powershell | Puppet | Xml ->
           scan_automation child_source embedded options child
         | Html | Markdown | Vue | Svelte | Unknown -> ());
        let place span =
@@ -6979,7 +6982,7 @@ let reads_a_preamble = function
   | Ninja | Properties | Ini | Batch | Dockerfile | Makefile | Cmake | Meson | Gn
   | Starlark | Just | Gitconfig | Opam | Dotenv | Earthly | Fish | Nushell | Protobuf
   | Rego | Hcl | Nix | Dhall | Jsonnet | Cue | Bicep | Groovy | Powershell | Puppet
-  | Unknown -> false
+  | Xml | Unknown -> false
 
 let safe_to_reflow source language (run : comment list) =
   match run with
@@ -7202,7 +7205,7 @@ and scan source language options =
   | Cabal | Ninja | Properties | Ini | Batch | Dockerfile | Makefile | Cmake | Meson
   | Gn | Starlark | Just | Gitconfig | Opam | Dotenv | Earthly | Fish | Nushell
   | Protobuf | Rego | Hcl | Nix | Dhall | Jsonnet | Cue | Bicep | Groovy | Powershell
-  | Puppet ->
+  | Puppet | Xml ->
     scan_automation source language options accumulator
   | R -> scan_r source language options accumulator
   | Html -> scan_html source language options accumulator
@@ -7858,7 +7861,8 @@ let layout_edits source language options comments =
         if start >= finish then edits
         else
           let replacement =
-            if selected = Makefile then begin
+            if selected = Xml then Bytes.empty
+            else if selected = Makefile then begin
               let lines = Buffer.create 16 in
               for i = start to finish - 1 do
                 match Bytes.get source i with

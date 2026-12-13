@@ -33,6 +33,7 @@ protected = [
 ]
 
 load_bearing = [
+  "XML conditional",
   "PowerShell signature",
   "#Requires",
   "#restore-diagnostics",
@@ -100,6 +101,7 @@ zig = []
 php = []
 perl = []
 haskell = ["{-@", "{-#", "GHC line marker", "cabal:", "project:", "stack"]
+xml = ["XML conditional"]
 puppet = []
 powershell = ["PowerShell signature", "#Requires"]
 groovy = []
@@ -189,6 +191,7 @@ java = ["$non-nls", "checkstyle:"]
 lua = ["---@diagnostic", "luacheck:", "selene:", "stylua:", "luacov:"]
 perl = ["no critic", "use critic"]
 haskell = []
+xml = []
 puppet = ["lint:ignore"]
 powershell = ["#region"]
 groovy = ["groovylint"]

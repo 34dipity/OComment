@@ -246,6 +246,8 @@ pub enum Language {
     Powershell,
     /// Puppet manifests with regular expressions and heredocs.
     Puppet,
+    /// XML files including Maven, Ant, MSBuild, and NuGet projects.
+    Xml,
     /// No built-in scanner, and the default.
     ///
     /// Scanning it yields no comments and one `unknown-language` error diagnostic.
@@ -278,6 +280,7 @@ impl Language {
                 | Self::Earthly
                 | Self::Powershell
                 | Self::Puppet
+                | Self::Xml
         )
     }
 
@@ -419,12 +422,13 @@ impl Language {
             | Self::Groovy
             | Self::Powershell
             | Self::Puppet
+            | Self::Xml
             | Self::Unknown => &[Dialect::Standard],
         }
     }
 
     /// Every CLI-visible language; `Unknown` is deliberately excluded.
-    pub const ALL: [Self; 98] = [
+    pub const ALL: [Self; 99] = [
         Self::Rust,
         Self::Ocaml,
         Self::C,
@@ -523,6 +527,7 @@ impl Language {
         Self::Groovy,
         Self::Powershell,
         Self::Puppet,
+        Self::Xml,
     ];
 
     /// The canonical name, identical to the serde representation.
@@ -626,6 +631,7 @@ impl Language {
             Self::Groovy => "groovy",
             Self::Powershell => "powershell",
             Self::Puppet => "puppet",
+            Self::Xml => "xml",
             Self::Unknown => "unknown",
         }
     }
@@ -726,6 +732,7 @@ impl Language {
             ],
             Self::Groovy => &["jenkinsfile", "jenkins", "gradle"],
             Self::Powershell => &["pwsh", "ps1"],
+            Self::Xml => &["maven", "msbuild", "ant"],
             Self::Cpp => &["c++", "cxx"],
             Self::Go => &["golang"],
             Self::JavaScript => &["js", "jsx", "ecmascript"],

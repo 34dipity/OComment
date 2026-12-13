@@ -13,6 +13,7 @@ pub(crate) mod literate;
 mod manifests;
 mod powershell;
 mod proof;
+mod templates;
 pub(crate) use proof::hardware_source;
 mod regions;
 
@@ -5968,6 +5969,8 @@ fn explain_kept_or_removed(
             | CommentKind::LoadBearing => DispositionExplanation::KeptLoadBearing {
                 name: if language == Language::Rego {
                     Some("Rego metadata")
+                } else if language == Language::Xml {
+                    Some("XML conditional")
                 } else {
                     directive_name_of(raw, language).or_else(|| {
                         if language == Language::Powershell {

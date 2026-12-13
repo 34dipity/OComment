@@ -1908,6 +1908,75 @@
         ],
         "diagnostics": []
       }
+    },
+    {
+      "id": "xml-text-boundary-lines",
+      "language": "xml",
+      "operation": "transform",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "<x>a<!-- note\nmore -->b</x>\n",
+      "note": "Removing a comment must preserve the adjacent text without padding it.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 4,
+            "end": 22,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "<x>ab</x>\n"
+      }
+    },
+    {
+      "id": "xml-text-boundary-compact",
+      "language": "xml",
+      "operation": "transform",
+      "options": {
+        "layout": "compact"
+      },
+      "source_utf8": "<x>a<!-- note\nmore -->b</x>\n",
+      "note": "Removing a comment must preserve the adjacent text without padding it.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 4,
+            "end": 22,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "<x>ab</x>\n"
+      }
+    },
+    {
+      "id": "xml-text-boundary-columns",
+      "language": "xml",
+      "operation": "transform",
+      "options": {
+        "layout": "columns"
+      },
+      "source_utf8": "<x>a<!-- note\nmore -->b</x>\n",
+      "note": "Removing a comment must preserve the adjacent text without padding it.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 4,
+            "end": 22,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "<x>ab</x>\n"
+      }
     }
   ]
 }

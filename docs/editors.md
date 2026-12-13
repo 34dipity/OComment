@@ -80,7 +80,7 @@ code --install-extension ocomment.vsix
 This local build is a client only: it launches the `ocomment` binary, which has to be installed separately and on `PATH`, or named by `ocomment.path`.
 The extension's version and any future publication are independent of CLI tags.
 
-It attaches to 142 language identifiers by default.
+It attaches to 144 language identifiers by default.
 To limit the extension to a subset, remove identifiers from the following list in your workspace settings.
 
 ```json
@@ -106,15 +106,15 @@ To limit the extension to a subset, remove identifiers from the following list i
     "makefile", "cmake", "just", "justfile", "ninja",
     "meson", "starlark", "bazel", "groovy", "jenkinsfile",
     "gradle", "powershell", "bat", "hcl", "terraform",
-    "terraform-vars", "opentofu", "nix", "ini", "properties",
-    "java-properties", "dotenv", "env", "earthfile", "earthly",
-    "jsonnet", "cue", "dhall", "bicep", "rego",
-    "gn", "fish", "nushell", "nu", "proto3",
-    "proto", "protobuf", "github-actions-workflow", "github-actions", "gitlab-ci",
-    "azure-pipelines", "ansible", "abella", "beluga", "easycrypt",
-    "proverif", "tamarin", "spthy", "prism", "bmethod",
-    "vhdl", "dimacs", "cnf", "cabal", "gitconfig",
-    "puppet", "opam"
+    "terraform-vars", "opentofu", "nix", "xml", "xsl",
+    "ini", "properties", "java-properties", "dotenv", "env",
+    "earthfile", "earthly", "jsonnet", "cue", "dhall",
+    "bicep", "rego", "gn", "fish", "nushell",
+    "nu", "proto3", "proto", "protobuf", "github-actions-workflow",
+    "github-actions", "gitlab-ci", "azure-pipelines", "ansible", "abella",
+    "beluga", "easycrypt", "proverif", "tamarin", "spthy",
+    "prism", "bmethod", "vhdl", "dimacs", "cnf",
+    "cabal", "gitconfig", "puppet", "opam"
   ]
 }
 ```

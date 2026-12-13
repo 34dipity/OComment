@@ -213,6 +213,7 @@ Policy:
           - groovy:        Groovy scripts, Jenkins pipelines, and Gradle builds
           - powershell:    PowerShell scripts, modules, and data files
           - puppet:        Puppet manifests with regular expressions and heredocs
+          - xml:           XML files including Maven, Ant, MSBuild, and NuGet projects
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -555,6 +556,7 @@ Policy:
           - groovy:        Groovy scripts, Jenkins pipelines, and Gradle builds
           - powershell:    PowerShell scripts, modules, and data files
           - puppet:        Puppet manifests with regular expressions and heredocs
+          - xml:           XML files including Maven, Ant, MSBuild, and NuGet projects
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -884,6 +886,7 @@ Policy:
           - groovy:        Groovy scripts, Jenkins pipelines, and Gradle builds
           - powershell:    PowerShell scripts, modules, and data files
           - puppet:        Puppet manifests with regular expressions and heredocs
+          - xml:           XML files including Maven, Ant, MSBuild, and NuGet projects
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -1200,6 +1203,7 @@ Policy:
           - groovy:        Groovy scripts, Jenkins pipelines, and Gradle builds
           - powershell:    PowerShell scripts, modules, and data files
           - puppet:        Puppet manifests with regular expressions and heredocs
+          - xml:           XML files including Maven, Ant, MSBuild, and NuGet projects
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -1516,6 +1520,7 @@ Policy:
           - groovy:        Groovy scripts, Jenkins pipelines, and Gradle builds
           - powershell:    PowerShell scripts, modules, and data files
           - puppet:        Puppet manifests with regular expressions and heredocs
+          - xml:           XML files including Maven, Ant, MSBuild, and NuGet projects
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -1819,6 +1824,7 @@ Policy:
           - groovy:        Groovy scripts, Jenkins pipelines, and Gradle builds
           - powershell:    PowerShell scripts, modules, and data files
           - puppet:        Puppet manifests with regular expressions and heredocs
+          - xml:           XML files including Maven, Ant, MSBuild, and NuGet projects
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -2122,6 +2128,7 @@ Policy:
           - groovy:        Groovy scripts, Jenkins pipelines, and Gradle builds
           - powershell:    PowerShell scripts, modules, and data files
           - puppet:        Puppet manifests with regular expressions and heredocs
+          - xml:           XML files including Maven, Ant, MSBuild, and NuGet projects
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -2448,6 +2455,7 @@ Policy:
           - groovy:        Groovy scripts, Jenkins pipelines, and Gradle builds
           - powershell:    PowerShell scripts, modules, and data files
           - puppet:        Puppet manifests with regular expressions and heredocs
+          - xml:           XML files including Maven, Ant, MSBuild, and NuGet projects
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -2758,6 +2766,7 @@ Policy:
           - groovy:        Groovy scripts, Jenkins pipelines, and Gradle builds
           - powershell:    PowerShell scripts, modules, and data files
           - puppet:        Puppet manifests with regular expressions and heredocs
+          - xml:           XML files including Maven, Ant, MSBuild, and NuGet projects
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -3061,6 +3070,7 @@ Policy:
           - groovy:        Groovy scripts, Jenkins pipelines, and Gradle builds
           - powershell:    PowerShell scripts, modules, and data files
           - puppet:        Puppet manifests with regular expressions and heredocs
+          - xml:           XML files including Maven, Ant, MSBuild, and NuGet projects
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -3364,6 +3374,7 @@ Policy:
           - groovy:        Groovy scripts, Jenkins pipelines, and Gradle builds
           - powershell:    PowerShell scripts, modules, and data files
           - puppet:        Puppet manifests with regular expressions and heredocs
+          - xml:           XML files including Maven, Ant, MSBuild, and NuGet projects
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -3676,6 +3687,7 @@ Policy:
           - groovy:        Groovy scripts, Jenkins pipelines, and Gradle builds
           - powershell:    PowerShell scripts, modules, and data files
           - puppet:        Puppet manifests with regular expressions and heredocs
+          - xml:           XML files including Maven, Ant, MSBuild, and NuGet projects
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -3992,6 +4004,7 @@ Policy:
           - groovy:        Groovy scripts, Jenkins pipelines, and Gradle builds
           - powershell:    PowerShell scripts, modules, and data files
           - puppet:        Puppet manifests with regular expressions and heredocs
+          - xml:           XML files including Maven, Ant, MSBuild, and NuGet projects
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -4299,6 +4312,7 @@ Policy:
           - groovy:        Groovy scripts, Jenkins pipelines, and Gradle builds
           - powershell:    PowerShell scripts, modules, and data files
           - puppet:        Puppet manifests with regular expressions and heredocs
+          - xml:           XML files including Maven, Ant, MSBuild, and NuGet projects
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -4602,6 +4616,7 @@ Policy:
           - groovy:        Groovy scripts, Jenkins pipelines, and Gradle builds
           - powershell:    PowerShell scripts, modules, and data files
           - puppet:        Puppet manifests with regular expressions and heredocs
+          - xml:           XML files including Maven, Ant, MSBuild, and NuGet projects
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -4909,6 +4924,7 @@ Policy:
           - groovy:        Groovy scripts, Jenkins pipelines, and Gradle builds
           - powershell:    PowerShell scripts, modules, and data files
           - puppet:        Puppet manifests with regular expressions and heredocs
+          - xml:           XML files including Maven, Ant, MSBuild, and NuGet projects
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -5216,6 +5232,7 @@ Policy:
           - groovy:        Groovy scripts, Jenkins pipelines, and Gradle builds
           - powershell:    PowerShell scripts, modules, and data files
           - puppet:        Puppet manifests with regular expressions and heredocs
+          - xml:           XML files including Maven, Ant, MSBuild, and NuGet projects
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -5523,6 +5540,7 @@ Policy:
           - groovy:        Groovy scripts, Jenkins pipelines, and Gradle builds
           - powershell:    PowerShell scripts, modules, and data files
           - puppet:        Puppet manifests with regular expressions and heredocs
+          - xml:           XML files including Maven, Ant, MSBuild, and NuGet projects
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -5832,6 +5850,7 @@ Policy:
           - groovy:        Groovy scripts, Jenkins pipelines, and Gradle builds
           - powershell:    PowerShell scripts, modules, and data files
           - puppet:        Puppet manifests with regular expressions and heredocs
+          - xml:           XML files including Maven, Ant, MSBuild, and NuGet projects
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -6148,6 +6167,7 @@ Policy:
           - groovy:        Groovy scripts, Jenkins pipelines, and Gradle builds
           - powershell:    PowerShell scripts, modules, and data files
           - puppet:        Puppet manifests with regular expressions and heredocs
+          - xml:           XML files including Maven, Ant, MSBuild, and NuGet projects
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -6464,6 +6484,7 @@ Policy:
           - groovy:        Groovy scripts, Jenkins pipelines, and Gradle builds
           - powershell:    PowerShell scripts, modules, and data files
           - puppet:        Puppet manifests with regular expressions and heredocs
+          - xml:           XML files including Maven, Ant, MSBuild, and NuGet projects
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -6783,6 +6804,7 @@ Policy:
           - groovy:        Groovy scripts, Jenkins pipelines, and Gradle builds
           - powershell:    PowerShell scripts, modules, and data files
           - puppet:        Puppet manifests with regular expressions and heredocs
+          - xml:           XML files including Maven, Ant, MSBuild, and NuGet projects
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -7093,6 +7115,7 @@ Policy:
           - groovy:        Groovy scripts, Jenkins pipelines, and Gradle builds
           - powershell:    PowerShell scripts, modules, and data files
           - puppet:        Puppet manifests with regular expressions and heredocs
+          - xml:           XML files including Maven, Ant, MSBuild, and NuGet projects
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -7396,6 +7419,7 @@ Policy:
           - groovy:        Groovy scripts, Jenkins pipelines, and Gradle builds
           - powershell:    PowerShell scripts, modules, and data files
           - puppet:        Puppet manifests with regular expressions and heredocs
+          - xml:           XML files including Maven, Ant, MSBuild, and NuGet projects
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -7699,6 +7723,7 @@ Policy:
           - groovy:        Groovy scripts, Jenkins pipelines, and Gradle builds
           - powershell:    PowerShell scripts, modules, and data files
           - puppet:        Puppet manifests with regular expressions and heredocs
+          - xml:           XML files including Maven, Ant, MSBuild, and NuGet projects
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -8002,6 +8027,7 @@ Policy:
           - groovy:        Groovy scripts, Jenkins pipelines, and Gradle builds
           - powershell:    PowerShell scripts, modules, and data files
           - puppet:        Puppet manifests with regular expressions and heredocs
+          - xml:           XML files including Maven, Ant, MSBuild, and NuGet projects
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan

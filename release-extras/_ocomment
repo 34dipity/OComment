@@ -120,7 +120,8 @@ cue\:"CUE configuration and constraints"
 bicep\:"Bicep deployments and parameters"
 groovy\:"Groovy scripts, Jenkins pipelines, and Gradle builds"
 powershell\:"PowerShell scripts, modules, and data files"
-puppet\:"Puppet manifests with regular expressions and heredocs"))' \
+puppet\:"Puppet manifests with regular expressions and heredocs"
+xml\:"XML files including Maven, Ant, MSBuild, and NuGet projects"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -335,7 +336,8 @@ cue\:"CUE configuration and constraints"
 bicep\:"Bicep deployments and parameters"
 groovy\:"Groovy scripts, Jenkins pipelines, and Gradle builds"
 powershell\:"PowerShell scripts, modules, and data files"
-puppet\:"Puppet manifests with regular expressions and heredocs"))' \
+puppet\:"Puppet manifests with regular expressions and heredocs"
+xml\:"XML files including Maven, Ant, MSBuild, and NuGet projects"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -543,7 +545,8 @@ cue\:"CUE configuration and constraints"
 bicep\:"Bicep deployments and parameters"
 groovy\:"Groovy scripts, Jenkins pipelines, and Gradle builds"
 powershell\:"PowerShell scripts, modules, and data files"
-puppet\:"Puppet manifests with regular expressions and heredocs"))' \
+puppet\:"Puppet manifests with regular expressions and heredocs"
+xml\:"XML files including Maven, Ant, MSBuild, and NuGet projects"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -755,7 +758,8 @@ cue\:"CUE configuration and constraints"
 bicep\:"Bicep deployments and parameters"
 groovy\:"Groovy scripts, Jenkins pipelines, and Gradle builds"
 powershell\:"PowerShell scripts, modules, and data files"
-puppet\:"Puppet manifests with regular expressions and heredocs"))' \
+puppet\:"Puppet manifests with regular expressions and heredocs"
+xml\:"XML files including Maven, Ant, MSBuild, and NuGet projects"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -963,7 +967,8 @@ cue\:"CUE configuration and constraints"
 bicep\:"Bicep deployments and parameters"
 groovy\:"Groovy scripts, Jenkins pipelines, and Gradle builds"
 powershell\:"PowerShell scripts, modules, and data files"
-puppet\:"Puppet manifests with regular expressions and heredocs"))' \
+puppet\:"Puppet manifests with regular expressions and heredocs"
+xml\:"XML files including Maven, Ant, MSBuild, and NuGet projects"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -1170,7 +1175,8 @@ cue\:"CUE configuration and constraints"
 bicep\:"Bicep deployments and parameters"
 groovy\:"Groovy scripts, Jenkins pipelines, and Gradle builds"
 powershell\:"PowerShell scripts, modules, and data files"
-puppet\:"Puppet manifests with regular expressions and heredocs"))' \
+puppet\:"Puppet manifests with regular expressions and heredocs"
+xml\:"XML files including Maven, Ant, MSBuild, and NuGet projects"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -1374,7 +1380,8 @@ cue\:"CUE configuration and constraints"
 bicep\:"Bicep deployments and parameters"
 groovy\:"Groovy scripts, Jenkins pipelines, and Gradle builds"
 powershell\:"PowerShell scripts, modules, and data files"
-puppet\:"Puppet manifests with regular expressions and heredocs"))' \
+puppet\:"Puppet manifests with regular expressions and heredocs"
+xml\:"XML files including Maven, Ant, MSBuild, and NuGet projects"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -1578,7 +1585,8 @@ cue\:"CUE configuration and constraints"
 bicep\:"Bicep deployments and parameters"
 groovy\:"Groovy scripts, Jenkins pipelines, and Gradle builds"
 powershell\:"PowerShell scripts, modules, and data files"
-puppet\:"Puppet manifests with regular expressions and heredocs"))' \
+puppet\:"Puppet manifests with regular expressions and heredocs"
+xml\:"XML files including Maven, Ant, MSBuild, and NuGet projects"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -1787,7 +1795,8 @@ cue\:"CUE configuration and constraints"
 bicep\:"Bicep deployments and parameters"
 groovy\:"Groovy scripts, Jenkins pipelines, and Gradle builds"
 powershell\:"PowerShell scripts, modules, and data files"
-puppet\:"Puppet manifests with regular expressions and heredocs"))' \
+puppet\:"Puppet manifests with regular expressions and heredocs"
+xml\:"XML files including Maven, Ant, MSBuild, and NuGet projects"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -1992,7 +2001,8 @@ cue\:"CUE configuration and constraints"
 bicep\:"Bicep deployments and parameters"
 groovy\:"Groovy scripts, Jenkins pipelines, and Gradle builds"
 powershell\:"PowerShell scripts, modules, and data files"
-puppet\:"Puppet manifests with regular expressions and heredocs"))' \
+puppet\:"Puppet manifests with regular expressions and heredocs"
+xml\:"XML files including Maven, Ant, MSBuild, and NuGet projects"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -2196,7 +2206,8 @@ cue\:"CUE configuration and constraints"
 bicep\:"Bicep deployments and parameters"
 groovy\:"Groovy scripts, Jenkins pipelines, and Gradle builds"
 powershell\:"PowerShell scripts, modules, and data files"
-puppet\:"Puppet manifests with regular expressions and heredocs"))' \
+puppet\:"Puppet manifests with regular expressions and heredocs"
+xml\:"XML files including Maven, Ant, MSBuild, and NuGet projects"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -2400,7 +2411,8 @@ cue\:"CUE configuration and constraints"
 bicep\:"Bicep deployments and parameters"
 groovy\:"Groovy scripts, Jenkins pipelines, and Gradle builds"
 powershell\:"PowerShell scripts, modules, and data files"
-puppet\:"Puppet manifests with regular expressions and heredocs"))' \
+puppet\:"Puppet manifests with regular expressions and heredocs"
+xml\:"XML files including Maven, Ant, MSBuild, and NuGet projects"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -2615,7 +2627,8 @@ cue\:"CUE configuration and constraints"
 bicep\:"Bicep deployments and parameters"
 groovy\:"Groovy scripts, Jenkins pipelines, and Gradle builds"
 powershell\:"PowerShell scripts, modules, and data files"
-puppet\:"Puppet manifests with regular expressions and heredocs"))' \
+puppet\:"Puppet manifests with regular expressions and heredocs"
+xml\:"XML files including Maven, Ant, MSBuild, and NuGet projects"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -2820,7 +2833,8 @@ cue\:"CUE configuration and constraints"
 bicep\:"Bicep deployments and parameters"
 groovy\:"Groovy scripts, Jenkins pipelines, and Gradle builds"
 powershell\:"PowerShell scripts, modules, and data files"
-puppet\:"Puppet manifests with regular expressions and heredocs"))' \
+puppet\:"Puppet manifests with regular expressions and heredocs"
+xml\:"XML files including Maven, Ant, MSBuild, and NuGet projects"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -3025,7 +3039,8 @@ cue\:"CUE configuration and constraints"
 bicep\:"Bicep deployments and parameters"
 groovy\:"Groovy scripts, Jenkins pipelines, and Gradle builds"
 powershell\:"PowerShell scripts, modules, and data files"
-puppet\:"Puppet manifests with regular expressions and heredocs"))' \
+puppet\:"Puppet manifests with regular expressions and heredocs"
+xml\:"XML files including Maven, Ant, MSBuild, and NuGet projects"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -3229,7 +3244,8 @@ cue\:"CUE configuration and constraints"
 bicep\:"Bicep deployments and parameters"
 groovy\:"Groovy scripts, Jenkins pipelines, and Gradle builds"
 powershell\:"PowerShell scripts, modules, and data files"
-puppet\:"Puppet manifests with regular expressions and heredocs"))' \
+puppet\:"Puppet manifests with regular expressions and heredocs"
+xml\:"XML files including Maven, Ant, MSBuild, and NuGet projects"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -3434,7 +3450,8 @@ cue\:"CUE configuration and constraints"
 bicep\:"Bicep deployments and parameters"
 groovy\:"Groovy scripts, Jenkins pipelines, and Gradle builds"
 powershell\:"PowerShell scripts, modules, and data files"
-puppet\:"Puppet manifests with regular expressions and heredocs"))' \
+puppet\:"Puppet manifests with regular expressions and heredocs"
+xml\:"XML files including Maven, Ant, MSBuild, and NuGet projects"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -3639,7 +3656,8 @@ cue\:"CUE configuration and constraints"
 bicep\:"Bicep deployments and parameters"
 groovy\:"Groovy scripts, Jenkins pipelines, and Gradle builds"
 powershell\:"PowerShell scripts, modules, and data files"
-puppet\:"Puppet manifests with regular expressions and heredocs"))' \
+puppet\:"Puppet manifests with regular expressions and heredocs"
+xml\:"XML files including Maven, Ant, MSBuild, and NuGet projects"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -3892,7 +3910,8 @@ cue\:"CUE configuration and constraints"
 bicep\:"Bicep deployments and parameters"
 groovy\:"Groovy scripts, Jenkins pipelines, and Gradle builds"
 powershell\:"PowerShell scripts, modules, and data files"
-puppet\:"Puppet manifests with regular expressions and heredocs"))' \
+puppet\:"Puppet manifests with regular expressions and heredocs"
+xml\:"XML files including Maven, Ant, MSBuild, and NuGet projects"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -4098,7 +4117,8 @@ cue\:"CUE configuration and constraints"
 bicep\:"Bicep deployments and parameters"
 groovy\:"Groovy scripts, Jenkins pipelines, and Gradle builds"
 powershell\:"PowerShell scripts, modules, and data files"
-puppet\:"Puppet manifests with regular expressions and heredocs"))' \
+puppet\:"Puppet manifests with regular expressions and heredocs"
+xml\:"XML files including Maven, Ant, MSBuild, and NuGet projects"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -4306,7 +4326,8 @@ cue\:"CUE configuration and constraints"
 bicep\:"Bicep deployments and parameters"
 groovy\:"Groovy scripts, Jenkins pipelines, and Gradle builds"
 powershell\:"PowerShell scripts, modules, and data files"
-puppet\:"Puppet manifests with regular expressions and heredocs"))' \
+puppet\:"Puppet manifests with regular expressions and heredocs"
+xml\:"XML files including Maven, Ant, MSBuild, and NuGet projects"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -4514,7 +4535,8 @@ cue\:"CUE configuration and constraints"
 bicep\:"Bicep deployments and parameters"
 groovy\:"Groovy scripts, Jenkins pipelines, and Gradle builds"
 powershell\:"PowerShell scripts, modules, and data files"
-puppet\:"Puppet manifests with regular expressions and heredocs"))' \
+puppet\:"Puppet manifests with regular expressions and heredocs"
+xml\:"XML files including Maven, Ant, MSBuild, and NuGet projects"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -4722,7 +4744,8 @@ cue\:"CUE configuration and constraints"
 bicep\:"Bicep deployments and parameters"
 groovy\:"Groovy scripts, Jenkins pipelines, and Gradle builds"
 powershell\:"PowerShell scripts, modules, and data files"
-puppet\:"Puppet manifests with regular expressions and heredocs"))' \
+puppet\:"Puppet manifests with regular expressions and heredocs"
+xml\:"XML files including Maven, Ant, MSBuild, and NuGet projects"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -4927,7 +4950,8 @@ cue\:"CUE configuration and constraints"
 bicep\:"Bicep deployments and parameters"
 groovy\:"Groovy scripts, Jenkins pipelines, and Gradle builds"
 powershell\:"PowerShell scripts, modules, and data files"
-puppet\:"Puppet manifests with regular expressions and heredocs"))' \
+puppet\:"Puppet manifests with regular expressions and heredocs"
+xml\:"XML files including Maven, Ant, MSBuild, and NuGet projects"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -5131,7 +5155,8 @@ cue\:"CUE configuration and constraints"
 bicep\:"Bicep deployments and parameters"
 groovy\:"Groovy scripts, Jenkins pipelines, and Gradle builds"
 powershell\:"PowerShell scripts, modules, and data files"
-puppet\:"Puppet manifests with regular expressions and heredocs"))' \
+puppet\:"Puppet manifests with regular expressions and heredocs"
+xml\:"XML files including Maven, Ant, MSBuild, and NuGet projects"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -5335,7 +5360,8 @@ cue\:"CUE configuration and constraints"
 bicep\:"Bicep deployments and parameters"
 groovy\:"Groovy scripts, Jenkins pipelines, and Gradle builds"
 powershell\:"PowerShell scripts, modules, and data files"
-puppet\:"Puppet manifests with regular expressions and heredocs"))' \
+puppet\:"Puppet manifests with regular expressions and heredocs"
+xml\:"XML files including Maven, Ant, MSBuild, and NuGet projects"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"

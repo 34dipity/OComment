@@ -301,7 +301,8 @@
         "bicep",
         "groovy",
         "powershell",
-        "puppet"
+        "puppet",
+        "xml"
       ]
     },
     "kind": {

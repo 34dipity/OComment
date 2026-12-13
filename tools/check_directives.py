@@ -48,6 +48,14 @@ class Sample:
 
 
 SAMPLES: dict[str, Sample] = {
+    "XML conditional": Sample(
+        "xml",
+        None,
+        f"{SLOT}\n<!-- control -->\n",
+        "<!--[if IE]-->",
+        "<!-- note about if -->",
+        KEPT_AS_LOAD_BEARING,
+    ),
     "lint:ignore": Sample(
         "puppet",
         None,

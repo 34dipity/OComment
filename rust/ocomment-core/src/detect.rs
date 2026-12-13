@@ -497,6 +497,9 @@ pub fn detect_language(path: Option<&Path>, source: &[u8]) -> Option<Detection> 
             }
             "ps1" | "psm1" | "psd1" => Some((Language::Powershell, Dialect::Standard)),
             "pp" => Some((Language::Puppet, Dialect::Standard)),
+            "xml" | "pom" | "csproj" | "vcxproj" | "fsproj" | "vbproj" | "props" | "targets"
+            | "xaml" | "nuspec" | "resx" | "runsettings" | "wixproj" | "xslt" | "xsl" | "xsd"
+            | "plist" => Some((Language::Xml, Dialect::Standard)),
             "scss" => Some((Language::Css, Dialect::Scss)),
             "sass" => Some((Language::Css, Dialect::Sass)),
             _ => None,
@@ -563,6 +566,9 @@ pub fn detect_language(path: Option<&Path>, source: &[u8]) -> Option<Detection> 
             ".env" => Some((Language::Dotenv, Dialect::Standard)),
             "earthfile" => Some((Language::Earthly, Dialect::Standard)),
             "jenkinsfile" => Some((Language::Groovy, Dialect::Standard)),
+            "nuget.config" | "packages.config" | "app.config" | "web.config" => {
+                Some((Language::Xml, Dialect::Standard))
+            }
             "sconstruct" | "sconscript" | "wscript" => Some((Language::Python, Dialect::Standard)),
             "module.bazel.lock" => Some((Language::Jsonc, Dialect::Standard)),
             "cargo.lock" | "pipfile" | "poetry.lock" | "uv.lock" | "pdm.lock" => {

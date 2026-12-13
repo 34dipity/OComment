@@ -524,6 +524,7 @@
         "groovy",
         "powershell",
         "puppet",
+        "xml",
         "unknown"
       ]
     },

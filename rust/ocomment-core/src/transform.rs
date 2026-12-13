@@ -375,6 +375,13 @@ fn layout_edits(
         let span = comment.span;
         let raw = &source[span.start..span.end];
         let selected = comment.embedded_layout.unwrap_or(language);
+        if selected == Language::Xml {
+            edits.push(Edit {
+                span,
+                replacement: Vec::new(),
+            });
+            continue;
+        }
         if selected == Language::Makefile {
             edits.push(Edit {
                 span,

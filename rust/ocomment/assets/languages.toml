@@ -744,3 +744,28 @@ name = "puppet"
 editor_ids = ["puppet"]
 extensions = ["pp"]
 dialects = ["standard"]
+
+[[languages]]
+name = "xml"
+editor_ids = ["xml", "xsl"]
+extensions = [
+  "xml",
+  "pom",
+  "csproj",
+  "vcxproj",
+  "fsproj",
+  "vbproj",
+  "props",
+  "targets",
+  "xaml",
+  "nuspec",
+  "resx",
+  "runsettings",
+  "wixproj",
+  "xslt",
+  "xsl",
+  "xsd",
+  "plist",
+]
+dialects = ["standard"]
+reserved_names = ["NuGet.Config", "packages.config", "App.config", "Web.config"]
