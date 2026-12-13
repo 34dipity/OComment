@@ -5222,7 +5222,7 @@ let scan_haskell code language options accumulator =
     let alnum = function '0'..'9' | 'a'..'z' | 'A'..'Z' -> true | _ -> false in
     let identifier c = alnum c || c = '_' || c = '\'' in
     let quoted start =
-      let delimiter = "\"" in
+      let delimiter = if has start "\"\"\"" then "\"\"\"" else "\"" in
       let width = String.length delimiter in
       let rec read i =
         if i >= size then None

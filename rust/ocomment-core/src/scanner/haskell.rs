@@ -165,7 +165,11 @@ fn pragma_end(bytes: &[u8], start: usize) -> (usize, bool) {
 }
 
 fn string_end(bytes: &[u8], start: usize) -> Option<usize> {
-    let quotes = 1;
+    let quotes = if starts(bytes, start, b"\"\"\"") {
+        3
+    } else {
+        1
+    };
     let mut pos = start + quotes;
     while let Some(&byte) = bytes.get(pos) {
         match byte {

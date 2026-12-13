@@ -89,6 +89,26 @@
       }
     },
     {
+      "id": "haskell-multiline-string",
+      "language": "haskell",
+      "operation": "transform",
+      "source_utf8": "s = \"\"\"\n  \" -- text\n  {- also text -}\n  \"\"\" -- remove\n",
+      "note": "A multiline string can contain quotes and both comment openers.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 44,
+            "end": 53,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "s = \"\"\"\n  \" -- text\n  {- also text -}\n  \"\"\" \n"
+      }
+    },
+    {
       "id": "haskell-open-comment",
       "language": "haskell",
       "operation": "scan",
