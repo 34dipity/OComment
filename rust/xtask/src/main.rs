@@ -402,6 +402,11 @@ fn preflight(arguments: &[String]) -> Result<()> {
                 "dune",
                 ["build", "--root", "ocaml", "bin/main.exe"],
             )?;
+            sweep.step(
+                "Driver protocol",
+                &python,
+                ["-m", "unittest", "tools/test_drivers.py"],
+            )?;
             sweep.step("Differential", &python, ["tools/differential.py"])?;
         } else {
             sweep.skip("Differential", "there is no OCaml toolchain here");
@@ -461,6 +466,11 @@ fn differential(arguments: &[String]) -> Result<()> {
         "OCaml driver",
         "dune",
         ["build", "--root", "ocaml", "bin/main.exe"],
+    )?;
+    sweep.step(
+        "Driver protocol",
+        &python,
+        ["-m", "unittest", "tools/test_drivers.py"],
     )?;
     let mut compare = vec!["tools/differential.py".to_owned()];
     compare.extend(arguments.iter().cloned());
