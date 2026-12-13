@@ -133,11 +133,24 @@ fn snapshot(root: &Path, destination: &Path) -> Result<()> {
     Ok(())
 }
 
+const VOLUME_LABEL: &str = "io.github.p4suta.ocomment.verify-local";
+
 struct Volume(String);
 
 impl Volume {
-    fn new() -> Result<Self> {
-        let result = capture(Command::new("docker").args(["volume", "create"]))?;
+    fn create_command(run: &str) -> Command {
+        let mut command = Command::new("docker");
+        command.args([
+            "volume",
+            "create",
+            "--label",
+            &format!("{VOLUME_LABEL}={run}"),
+        ]);
+        command
+    }
+
+    fn new(run: &str) -> Result<Self> {
+        let result = capture(&mut Self::create_command(run))?;
         let id = std::str::from_utf8(&result.stdout)?.trim();
         ensure!(
             id.len() == 64 && id.bytes().all(|b| b.is_ascii_hexdigit()),
@@ -185,10 +198,15 @@ struct Sandbox {
 
 impl Sandbox {
     fn new(image: &'static str, source: &Path) -> Result<Self> {
+        let run = source
+            .file_name()
+            .and_then(OsStr::to_str)
+            .context("missing verification run name")?;
+        println!("Using verification volumes with label {VOLUME_LABEL}={run}");
         let sandbox = Self {
             image,
-            home: Volume::new()?,
-            rustup: Volume::new()?,
+            home: Volume::new(run)?,
+            rustup: Volume::new(run)?,
         };
         let mount = format!(
             "type=bind,source={},target=/snapshot,readonly",
@@ -686,6 +704,21 @@ mod tests {
         assert!(test_results(output, &["required"]).is_ok());
         assert!(test_results(output, &["other"]).is_err());
         assert!(test_results(output, &["ignored"]).is_err());
+    }
+
+    #[test]
+    fn interrupted_runs_can_be_identified_by_volume_label() {
+        let create = Volume::create_command("check123");
+        assert_eq!(create.get_program(), "docker");
+        assert_eq!(
+            create.get_args().collect::<Vec<_>>(),
+            [
+                "volume",
+                "create",
+                "--label",
+                "io.github.p4suta.ocomment.verify-local=check123"
+            ]
+        );
     }
 
     #[test]
