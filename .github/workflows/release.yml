@@ -205,15 +205,10 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     permissions:
-      # NOTE: Download artifacts produced by the build matrix.
       actions: read
-      # NOTE: Attach artifact attestations to uploaded assets.
       artifact-metadata: write
-      # NOTE: Publish build provenance attestations.
       attestations: write
-      # NOTE: Create the immutable GitHub release for the pushed tag.
       contents: write
-      # NOTE: Obtain keyless Sigstore identities for signing.
       id-token: write
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -291,15 +286,10 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     permissions:
-      # NOTE: Download the musl archives the build matrix produced.
       actions: read
-      # NOTE: Publish build provenance for the pushed image.
       attestations: write
-      # NOTE: Read the Dockerfile and the licences out of the tag.
       contents: read
-      # NOTE: Obtain keyless Sigstore identities for signing.
       id-token: write
-      # NOTE: Push the image into this repository's GHCR namespace.
       packages: write
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -310,9 +300,6 @@ jobs:
           pattern: ocomment-*-unknown-linux-musl
           path: musl
           merge-multiple: true
-      # NOTE: The image ships the binaries this release already built, smoke tested,
-      # NOTE: signed, and published as archives rather than a second compilation of the same tag.
-      # NOTE: `builder` below is the buildx named context the Dockerfile copies from, so this layout is the whole contract between them.
       - name: Lay the released musl binaries out as the `builder` context
         shell: bash
         run: |
@@ -325,7 +312,6 @@ jobs:
           }
           extract x86_64-unknown-linux-musl amd64
           extract aarch64-unknown-linux-musl arm64
-      # NOTE: GHCR rejects an uppercase path, and this repository has one.
       - name: Resolve the GHCR image name
         id: image
         shell: bash
@@ -383,7 +369,6 @@ jobs:
     timeout-minutes: 30
     permissions:
       contents: read
-      # NOTE: Exchange GitHub OIDC for a short-lived crates.io token.
       id-token: write
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -406,7 +391,6 @@ jobs:
     environment: release
     timeout-minutes: 10
     permissions:
-      # NOTE: Publish the already complete draft release.
       contents: write
     steps:
       - name: Publish the completed draft

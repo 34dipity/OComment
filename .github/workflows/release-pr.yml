@@ -19,9 +19,7 @@ jobs:
     outputs:
       release_branch: ${{ steps.synchronize.outputs.branch }}
     permissions:
-      # NOTE: Create and refresh the release-plz branch.
       contents: write
-      # NOTE: Create and refresh the draft Release PR.
       pull-requests: write
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -109,7 +107,6 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
-      # NOTE: Dispatch only; release preparation runs in the other job.
       actions: write
     steps:
       - name: Dispatch checks for the Release PR head
