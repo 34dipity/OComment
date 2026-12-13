@@ -220,6 +220,8 @@ pub enum Language {
     Dotenv,
     /// Earthly build recipes.
     Earthly,
+    /// fish shell scripts.
+    Fish,
     /// No built-in scanner, and the default.
     ///
     /// Scanning it yields no comments and one `unknown-language` error diagnostic.
@@ -378,12 +380,13 @@ impl Language {
             | Self::Opam
             | Self::Dotenv
             | Self::Earthly
+            | Self::Fish
             | Self::Unknown => &[Dialect::Standard],
         }
     }
 
     /// Every CLI-visible language; `Unknown` is deliberately excluded.
-    pub const ALL: [Self; 85] = [
+    pub const ALL: [Self; 86] = [
         Self::Rust,
         Self::Ocaml,
         Self::C,
@@ -469,6 +472,7 @@ impl Language {
         Self::Opam,
         Self::Dotenv,
         Self::Earthly,
+        Self::Fish,
     ];
 
     /// The canonical name, identical to the serde representation.
@@ -559,6 +563,7 @@ impl Language {
             Self::Opam => "opam",
             Self::Dotenv => "dotenv",
             Self::Earthly => "earthly",
+            Self::Fish => "fish",
             Self::Unknown => "unknown",
         }
     }
@@ -607,6 +612,7 @@ impl Language {
             | Self::Meson
             | Self::Gn
             | Self::Opam
+            | Self::Fish
             | Self::Unknown => &[],
             Self::Lean => &["lean4"],
             Self::Rocq => &["coq"],

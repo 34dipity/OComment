@@ -511,6 +511,7 @@
         "opam",
         "dotenv",
         "earthly",
+        "fish",
         "unknown"
       ]
     },

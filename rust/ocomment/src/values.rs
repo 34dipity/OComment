@@ -212,6 +212,7 @@ value_enum_wrapper!(LanguageArg, Language, |value| match value {
     Language::Opam => "opam packages with triple-quoted fields and nested comments",
     Language::Dotenv => "Environment files with quoted values",
     Language::Earthly => "Earthly build recipes",
+    Language::Fish => "fish shell scripts",
     Language::Unknown => "An undetected language",
 });
 

@@ -1953,6 +1953,112 @@
         ],
         "diagnostics": []
       }
+    },
+    {
+      "id": "fish-literal-and-comment",
+      "language": "fish",
+      "operation": "transform",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "echo 'a # b' \\#c # trim\n",
+      "note": "A fish escape protects a hash outside quotes.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 17,
+            "end": 23,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "echo 'a # b' \\#c \n"
+      }
+    },
+    {
+      "language": "fish",
+      "id": "fish-middle",
+      "source_utf8": "echo x=#abc a#b a\\ #b \\#data\n",
+      "options": {
+        "layout": "compact",
+        "policy": "all"
+      },
+      "operation": "transform",
+      "note": "Hashes following data or an escaped space remain in their arguments.",
+      "expect": {
+        "valid": true,
+        "comments": [],
+        "diagnostics": [],
+        "output_utf8": "echo x=#abc a#b a\\ #b \\#data\n"
+      }
+    },
+    {
+      "id": "fish-end",
+      "language": "fish",
+      "operation": "scan",
+      "note": "Command separators introduce token boundaries.",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "echo ok;# trim\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 8,
+            "end": 14,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "fish-double-escape",
+      "language": "fish",
+      "operation": "scan",
+      "note": "Escaped quotes inside each string remain literal.",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "echo 'a\\' # data' \"one \\\" # two\" # trim\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 33,
+            "end": 39,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "fish-unclosed",
+      "language": "fish",
+      "operation": "transform",
+      "options": {
+        "layout": "compact"
+      },
+      "source_utf8": "echo \"one\n# marker",
+      "note": "An unclosed region prevents speculative edits.",
+      "expect": {
+        "valid": false,
+        "comments": [],
+        "diagnostics": [
+          {
+            "code": "unterminated-string",
+            "start": 5,
+            "end": 18
+          }
+        ],
+        "output_utf8": "echo \"one\n# marker"
+      }
     }
   ]
 }

@@ -658,3 +658,10 @@ editor_ids = ["earthfile", "earthly"]
 extensions = ["earthfile"]
 dialects = ["standard"]
 reserved_names = ["Earthfile"]
+
+[[languages]]
+name = "fish"
+editor_ids = ["fish"]
+extensions = ["fish"]
+dialects = ["standard"]
+shebangs = ["fish"]

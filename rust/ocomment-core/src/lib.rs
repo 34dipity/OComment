@@ -193,6 +193,7 @@ macro_rules! automation_languages {
             | $crate::Language::Opam
             | $crate::Language::Dotenv
             | $crate::Language::Earthly
+            | $crate::Language::Fish
     };
 }
 

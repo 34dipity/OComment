@@ -288,7 +288,8 @@
         "gitconfig",
         "opam",
         "dotenv",
-        "earthly"
+        "earthly",
+        "fish"
       ]
     },
     "kind": {

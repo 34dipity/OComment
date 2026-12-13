@@ -28,6 +28,16 @@ let earth_doc_block source first last =
                (word <> "" && word <> "VERSION" && word.[0] >= 'A' && word.[0] <= 'Z')) in
   if line_only first then group last else last, false
 
+let argument_start ?escape source i separators =
+  let rec escaped pos ch =
+    if pos > 0 && Bytes.get source (pos - 1) = ch then escaped (pos - 1) ch else
+      (i - 1 - pos) mod 2 <> 0 in
+  line_start source i ||
+  (i > 0 &&
+   let before = Bytes.get source (i - 1) in
+   (ascii_whitespace before || String.contains separators before) &&
+   not (Option.fold ~none:false ~some:(escaped (i - 1)) escape))
+
 let literal source lang i =
   match lang, Bytes.get source i with
   | Meson, '\'' when starts source i "'''" -> through source i (i + 3) "'''"
@@ -39,8 +49,8 @@ let literal source lang i =
       let triple = String.make 3 q in
       let close = if starts source i triple then triple else String.make 1 q in
       through source i (i + String.length close) close
-  | (Gitconfig | Earthly), '\\' -> i + 2
-  | Earthly, ('\'' | '"') -> escaped_quote source i
+  | (Gitconfig | Earthly | Fish), '\\' -> i + 2
+  | (Earthly | Fish), ('\'' | '"') -> escaped_quote source i
   | Cmake, '\\' -> i + 2
   | Cmake, '[' -> Option.value (bracket source i) ~default:(i + 1)
   | (Cmake | Gn | Gitconfig), '"' -> escaped_quote source i
@@ -80,6 +90,7 @@ let script source lang emit =
         finish
     | Opam, '#' -> line i
     | Earthly, '#' when line_start source i || (i > 0 && ascii_whitespace (at (i - 1))) -> line i
+    | Fish, '#' when argument_start ~escape:'\\' source i ";|(&" -> line i
     | Cmake, '#' ->
       (match (try bracket source (i + 1) with Unclosed _ -> fail Comment i) with
        | Some finish -> emit Block i finish; finish

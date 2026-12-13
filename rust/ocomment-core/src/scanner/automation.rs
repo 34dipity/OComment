@@ -79,11 +79,12 @@ impl Scanner<'_> {
 
 fn starts_line(bytes: &[u8], i: usize, lang: Language) -> bool {
     use Language::*;
-    (lang == Earthly
-        && bytes[i] == b'#'
-        && (line_start(bytes, i)
-            || i.checked_sub(1)
-                .is_some_and(|j| bytes[j].is_ascii_whitespace())))
+    (lang == Fish && bytes[i] == b'#' && argument_start(bytes, i, b";|(&", Some(b'\\')))
+        || (lang == Earthly
+            && bytes[i] == b'#'
+            && (line_start(bytes, i)
+                || i.checked_sub(1)
+                    .is_some_and(|j| bytes[j].is_ascii_whitespace())))
         || (lang == Gitconfig && bytes[i] == b';')
         || (bytes[i] == b'#'
             && matches!(
@@ -109,8 +110,8 @@ fn string_end(lang: Language, bytes: &[u8], i: usize) -> Option<End> {
             let n = if starts(bytes, i, &[q; 3]) { 3 } else { 1 };
             Some(raw(bytes, i, i + n, &bytes[i..i + n]))
         }
-        (Gitconfig | Earthly, b'\\') => Some(Ok(i + 2)),
-        (Earthly, b'\'' | b'"') => Some(escaped_quote(bytes, i)),
+        (Gitconfig | Earthly | Fish, b'\\') => Some(Ok(i + 2)),
+        (Earthly | Fish, b'\'' | b'"') => Some(escaped_quote(bytes, i)),
         (Cmake, b'\\') => Some(Ok(i + 2)),
         (Cmake, b'[') => bracket(bytes, i),
         (Cmake | Gn | Gitconfig, b'"') => Some(escaped_quote(bytes, i)),
@@ -206,4 +207,15 @@ fn earth_doc_block(bytes: &[u8], start: usize, mut end: usize) -> (usize, bool) 
         end = finish;
     }
     (end, false)
+}
+
+fn argument_start(bytes: &[u8], i: usize, separators: &[u8], escape: Option<u8>) -> bool {
+    if line_start(bytes, i) {
+        return true;
+    }
+    let Some((last, head)) = bytes[..i].split_last() else {
+        return false;
+    };
+    (last.is_ascii_whitespace() || separators.contains(last))
+        && !escape.is_some_and(|b| head.iter().rev().take_while(|&&c| c == b).count() % 2 == 1)
 }
