@@ -665,3 +665,10 @@ editor_ids = ["fish"]
 extensions = ["fish"]
 dialects = ["standard"]
 shebangs = ["fish"]
+
+[[languages]]
+name = "nushell"
+editor_ids = ["nushell", "nu"]
+extensions = ["nu"]
+dialects = ["standard"]
+shebangs = ["nu"]

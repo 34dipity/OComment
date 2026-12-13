@@ -25,7 +25,7 @@ $ ocomment strip --language rust --dialect mysql
 ocomment: invalid effective language/dialect selection: unsupported dialect `mysql` for rust; supported: standard
 ```
 
-OComment has 86 built-in languages covering 207 file extensions and 33 named dialects.
+OComment has 87 built-in languages covering 208 file extensions and 33 named dialects.
 
 | Language | Extensions | Dialects |
 | --- | --- | --- |
@@ -115,6 +115,7 @@ OComment has 86 built-in languages covering 207 file extensions and 33 named dia
 | `dotenv` | `.env` | `standard` |
 | `earthly` | `.earthfile` | `standard` |
 | `fish` | `.fish` | `standard` |
+| `nushell` | `.nu` | `standard` |
 
 ## Detected without an extension
 
@@ -160,6 +161,7 @@ an interpreter-looking name.
 | `dotenv` | `.env` | — |
 | `earthly` | `Earthfile` | — |
 | `fish` | — | `fish` |
+| `nushell` | — | `nu` |
 
 ## Anything else
 

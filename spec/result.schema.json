@@ -512,6 +512,7 @@
         "dotenv",
         "earthly",
         "fish",
+        "nushell",
         "unknown"
       ]
     },

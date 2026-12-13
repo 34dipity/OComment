@@ -7,7 +7,7 @@ type language =
   | Ada | Systemverilog | Cryptol | Saw | Dedukti | Lambdapi | Abella | Beluga | Easycrypt
   | Proverif | Tamarin | Prism | Bmethod | Vhdl | Dimacs | Cabal | Ninja | Properties | Ini
   | Batch | Dockerfile | Makefile | Cmake | Meson | Gn | Starlark | Just | Gitconfig | Opam
-  | Dotenv | Earthly | Fish | Unknown
+  | Dotenv | Earthly | Fish | Nushell | Unknown
 
 type policy = RemoveNothing | Conservative | Standard | All
 

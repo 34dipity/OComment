@@ -213,6 +213,7 @@ value_enum_wrapper!(LanguageArg, Language, |value| match value {
     Language::Dotenv => "Environment files with quoted values",
     Language::Earthly => "Earthly build recipes",
     Language::Fish => "fish shell scripts",
+    Language::Nushell => "Nushell pipelines and scripts",
     Language::Unknown => "An undetected language",
 });
 

@@ -108,7 +108,8 @@ gitconfig\:"Git configuration and submodule files"
 opam\:"opam packages with triple-quoted fields and nested comments"
 dotenv\:"Environment files with quoted values"
 earthly\:"Earthly build recipes"
-fish\:"fish shell scripts"))' \
+fish\:"fish shell scripts"
+nushell\:"Nushell pipelines and scripts"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -311,7 +312,8 @@ gitconfig\:"Git configuration and submodule files"
 opam\:"opam packages with triple-quoted fields and nested comments"
 dotenv\:"Environment files with quoted values"
 earthly\:"Earthly build recipes"
-fish\:"fish shell scripts"))' \
+fish\:"fish shell scripts"
+nushell\:"Nushell pipelines and scripts"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -507,7 +509,8 @@ gitconfig\:"Git configuration and submodule files"
 opam\:"opam packages with triple-quoted fields and nested comments"
 dotenv\:"Environment files with quoted values"
 earthly\:"Earthly build recipes"
-fish\:"fish shell scripts"))' \
+fish\:"fish shell scripts"
+nushell\:"Nushell pipelines and scripts"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -707,7 +710,8 @@ gitconfig\:"Git configuration and submodule files"
 opam\:"opam packages with triple-quoted fields and nested comments"
 dotenv\:"Environment files with quoted values"
 earthly\:"Earthly build recipes"
-fish\:"fish shell scripts"))' \
+fish\:"fish shell scripts"
+nushell\:"Nushell pipelines and scripts"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -903,7 +907,8 @@ gitconfig\:"Git configuration and submodule files"
 opam\:"opam packages with triple-quoted fields and nested comments"
 dotenv\:"Environment files with quoted values"
 earthly\:"Earthly build recipes"
-fish\:"fish shell scripts"))' \
+fish\:"fish shell scripts"
+nushell\:"Nushell pipelines and scripts"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -1098,7 +1103,8 @@ gitconfig\:"Git configuration and submodule files"
 opam\:"opam packages with triple-quoted fields and nested comments"
 dotenv\:"Environment files with quoted values"
 earthly\:"Earthly build recipes"
-fish\:"fish shell scripts"))' \
+fish\:"fish shell scripts"
+nushell\:"Nushell pipelines and scripts"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -1290,7 +1296,8 @@ gitconfig\:"Git configuration and submodule files"
 opam\:"opam packages with triple-quoted fields and nested comments"
 dotenv\:"Environment files with quoted values"
 earthly\:"Earthly build recipes"
-fish\:"fish shell scripts"))' \
+fish\:"fish shell scripts"
+nushell\:"Nushell pipelines and scripts"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -1482,7 +1489,8 @@ gitconfig\:"Git configuration and submodule files"
 opam\:"opam packages with triple-quoted fields and nested comments"
 dotenv\:"Environment files with quoted values"
 earthly\:"Earthly build recipes"
-fish\:"fish shell scripts"))' \
+fish\:"fish shell scripts"
+nushell\:"Nushell pipelines and scripts"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -1679,7 +1687,8 @@ gitconfig\:"Git configuration and submodule files"
 opam\:"opam packages with triple-quoted fields and nested comments"
 dotenv\:"Environment files with quoted values"
 earthly\:"Earthly build recipes"
-fish\:"fish shell scripts"))' \
+fish\:"fish shell scripts"
+nushell\:"Nushell pipelines and scripts"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -1872,7 +1881,8 @@ gitconfig\:"Git configuration and submodule files"
 opam\:"opam packages with triple-quoted fields and nested comments"
 dotenv\:"Environment files with quoted values"
 earthly\:"Earthly build recipes"
-fish\:"fish shell scripts"))' \
+fish\:"fish shell scripts"
+nushell\:"Nushell pipelines and scripts"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -2064,7 +2074,8 @@ gitconfig\:"Git configuration and submodule files"
 opam\:"opam packages with triple-quoted fields and nested comments"
 dotenv\:"Environment files with quoted values"
 earthly\:"Earthly build recipes"
-fish\:"fish shell scripts"))' \
+fish\:"fish shell scripts"
+nushell\:"Nushell pipelines and scripts"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -2256,7 +2267,8 @@ gitconfig\:"Git configuration and submodule files"
 opam\:"opam packages with triple-quoted fields and nested comments"
 dotenv\:"Environment files with quoted values"
 earthly\:"Earthly build recipes"
-fish\:"fish shell scripts"))' \
+fish\:"fish shell scripts"
+nushell\:"Nushell pipelines and scripts"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -2459,7 +2471,8 @@ gitconfig\:"Git configuration and submodule files"
 opam\:"opam packages with triple-quoted fields and nested comments"
 dotenv\:"Environment files with quoted values"
 earthly\:"Earthly build recipes"
-fish\:"fish shell scripts"))' \
+fish\:"fish shell scripts"
+nushell\:"Nushell pipelines and scripts"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -2652,7 +2665,8 @@ gitconfig\:"Git configuration and submodule files"
 opam\:"opam packages with triple-quoted fields and nested comments"
 dotenv\:"Environment files with quoted values"
 earthly\:"Earthly build recipes"
-fish\:"fish shell scripts"))' \
+fish\:"fish shell scripts"
+nushell\:"Nushell pipelines and scripts"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -2845,7 +2859,8 @@ gitconfig\:"Git configuration and submodule files"
 opam\:"opam packages with triple-quoted fields and nested comments"
 dotenv\:"Environment files with quoted values"
 earthly\:"Earthly build recipes"
-fish\:"fish shell scripts"))' \
+fish\:"fish shell scripts"
+nushell\:"Nushell pipelines and scripts"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -3037,7 +3052,8 @@ gitconfig\:"Git configuration and submodule files"
 opam\:"opam packages with triple-quoted fields and nested comments"
 dotenv\:"Environment files with quoted values"
 earthly\:"Earthly build recipes"
-fish\:"fish shell scripts"))' \
+fish\:"fish shell scripts"
+nushell\:"Nushell pipelines and scripts"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -3230,7 +3246,8 @@ gitconfig\:"Git configuration and submodule files"
 opam\:"opam packages with triple-quoted fields and nested comments"
 dotenv\:"Environment files with quoted values"
 earthly\:"Earthly build recipes"
-fish\:"fish shell scripts"))' \
+fish\:"fish shell scripts"
+nushell\:"Nushell pipelines and scripts"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -3423,7 +3440,8 @@ gitconfig\:"Git configuration and submodule files"
 opam\:"opam packages with triple-quoted fields and nested comments"
 dotenv\:"Environment files with quoted values"
 earthly\:"Earthly build recipes"
-fish\:"fish shell scripts"))' \
+fish\:"fish shell scripts"
+nushell\:"Nushell pipelines and scripts"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -3664,7 +3682,8 @@ gitconfig\:"Git configuration and submodule files"
 opam\:"opam packages with triple-quoted fields and nested comments"
 dotenv\:"Environment files with quoted values"
 earthly\:"Earthly build recipes"
-fish\:"fish shell scripts"))' \
+fish\:"fish shell scripts"
+nushell\:"Nushell pipelines and scripts"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -3858,7 +3877,8 @@ gitconfig\:"Git configuration and submodule files"
 opam\:"opam packages with triple-quoted fields and nested comments"
 dotenv\:"Environment files with quoted values"
 earthly\:"Earthly build recipes"
-fish\:"fish shell scripts"))' \
+fish\:"fish shell scripts"
+nushell\:"Nushell pipelines and scripts"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -4054,7 +4074,8 @@ gitconfig\:"Git configuration and submodule files"
 opam\:"opam packages with triple-quoted fields and nested comments"
 dotenv\:"Environment files with quoted values"
 earthly\:"Earthly build recipes"
-fish\:"fish shell scripts"))' \
+fish\:"fish shell scripts"
+nushell\:"Nushell pipelines and scripts"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -4250,7 +4271,8 @@ gitconfig\:"Git configuration and submodule files"
 opam\:"opam packages with triple-quoted fields and nested comments"
 dotenv\:"Environment files with quoted values"
 earthly\:"Earthly build recipes"
-fish\:"fish shell scripts"))' \
+fish\:"fish shell scripts"
+nushell\:"Nushell pipelines and scripts"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -4446,7 +4468,8 @@ gitconfig\:"Git configuration and submodule files"
 opam\:"opam packages with triple-quoted fields and nested comments"
 dotenv\:"Environment files with quoted values"
 earthly\:"Earthly build recipes"
-fish\:"fish shell scripts"))' \
+fish\:"fish shell scripts"
+nushell\:"Nushell pipelines and scripts"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -4639,7 +4662,8 @@ gitconfig\:"Git configuration and submodule files"
 opam\:"opam packages with triple-quoted fields and nested comments"
 dotenv\:"Environment files with quoted values"
 earthly\:"Earthly build recipes"
-fish\:"fish shell scripts"))' \
+fish\:"fish shell scripts"
+nushell\:"Nushell pipelines and scripts"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -4831,7 +4855,8 @@ gitconfig\:"Git configuration and submodule files"
 opam\:"opam packages with triple-quoted fields and nested comments"
 dotenv\:"Environment files with quoted values"
 earthly\:"Earthly build recipes"
-fish\:"fish shell scripts"))' \
+fish\:"fish shell scripts"
+nushell\:"Nushell pipelines and scripts"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -5023,7 +5048,8 @@ gitconfig\:"Git configuration and submodule files"
 opam\:"opam packages with triple-quoted fields and nested comments"
 dotenv\:"Environment files with quoted values"
 earthly\:"Earthly build recipes"
-fish\:"fish shell scripts"))' \
+fish\:"fish shell scripts"
+nushell\:"Nushell pipelines and scripts"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"

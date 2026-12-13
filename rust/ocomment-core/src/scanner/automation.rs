@@ -1,5 +1,6 @@
 use super::regions::block;
 use super::regions::escaped_region;
+use super::regions::hash_string;
 use super::{
     CommentKind, Language, Scanner, byte_order_mark_width, line_end,
     regions::{End, Unclosed, escaped_quote, first_word, raw},
@@ -79,7 +80,8 @@ impl Scanner<'_> {
 
 fn starts_line(bytes: &[u8], i: usize, lang: Language) -> bool {
     use Language::*;
-    (lang == Fish && bytes[i] == b'#' && argument_start(bytes, i, b";|(&", Some(b'\\')))
+    (lang == Nushell && bytes[i] == b'#' && argument_start(bytes, i, b";|({[", None))
+        || (lang == Fish && bytes[i] == b'#' && argument_start(bytes, i, b";|(&", Some(b'\\')))
         || (lang == Earthly
             && bytes[i] == b'#'
             && (line_start(bytes, i)
@@ -113,9 +115,11 @@ fn string_end(lang: Language, bytes: &[u8], i: usize) -> Option<End> {
         (Gitconfig | Earthly | Fish, b'\\') => Some(Ok(i + 2)),
         (Fish, b'"') => Some(fish_string(bytes, i, 0)),
         (Earthly, b'\'' | b'"') | (Fish, b'\'') => Some(escaped_quote(bytes, i)),
+        (Nushell, b'r') if starts(bytes, i, b"r#") => hash_string(bytes, i, 1, b'\''),
+        (Nushell, q @ (b'\'' | b'`')) => Some(raw(bytes, i, i + 1, &[q])),
         (Cmake, b'\\') => Some(Ok(i + 2)),
         (Cmake, b'[') => bracket(bytes, i),
-        (Cmake | Gn | Gitconfig, b'"') => Some(escaped_quote(bytes, i)),
+        (Cmake | Gn | Gitconfig | Nushell, b'"') => Some(escaped_quote(bytes, i)),
         _ => None,
     }
 }

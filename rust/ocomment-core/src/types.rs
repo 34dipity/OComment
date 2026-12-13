@@ -222,6 +222,8 @@ pub enum Language {
     Earthly,
     /// fish shell scripts.
     Fish,
+    /// Nushell pipelines and scripts.
+    Nushell,
     /// No built-in scanner, and the default.
     ///
     /// Scanning it yields no comments and one `unknown-language` error diagnostic.
@@ -381,12 +383,13 @@ impl Language {
             | Self::Dotenv
             | Self::Earthly
             | Self::Fish
+            | Self::Nushell
             | Self::Unknown => &[Dialect::Standard],
         }
     }
 
     /// Every CLI-visible language; `Unknown` is deliberately excluded.
-    pub const ALL: [Self; 86] = [
+    pub const ALL: [Self; 87] = [
         Self::Rust,
         Self::Ocaml,
         Self::C,
@@ -473,6 +476,7 @@ impl Language {
         Self::Dotenv,
         Self::Earthly,
         Self::Fish,
+        Self::Nushell,
     ];
 
     /// The canonical name, identical to the serde representation.
@@ -564,6 +568,7 @@ impl Language {
             Self::Dotenv => "dotenv",
             Self::Earthly => "earthly",
             Self::Fish => "fish",
+            Self::Nushell => "nushell",
             Self::Unknown => "unknown",
         }
     }
@@ -645,6 +650,7 @@ impl Language {
             Self::Gitconfig => &["gitmodules"],
             Self::Dotenv => &["env"],
             Self::Earthly => &["earthfile"],
+            Self::Nushell => &["nu"],
             Self::Cpp => &["c++", "cxx"],
             Self::Go => &["golang"],
             Self::JavaScript => &["js", "jsx", "ecmascript"],

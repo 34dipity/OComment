@@ -78,9 +78,14 @@ let literal source lang i =
   | (Gitconfig | Earthly | Fish), '\\' -> i + 2
   | Fish, '"' -> fish_string source i
   | Earthly, ('\'' | '"') | Fish, '\'' -> escaped_quote source i
+  | Nushell, 'r' when starts source i "r#" ->
+      let pos = advance source ((=) '#') (i + 1) in
+      if starts source pos "'" then through source i (pos + 1) ("'" ^ String.make (pos - i - 1) '#')
+      else i + 1
+  | Nushell, (('\'' | '`') as q) -> through source i (i + 1) (String.make 1 q)
   | Cmake, '\\' -> i + 2
   | Cmake, '[' -> Option.value (bracket source i) ~default:(i + 1)
-  | (Cmake | Gn | Gitconfig), '"' -> escaped_quote source i
+  | (Cmake | Gn | Gitconfig | Nushell), '"' -> escaped_quote source i
   | _ -> i + 1
 
 let rec recipe_after source last =
@@ -118,6 +123,7 @@ let script source lang emit =
     | Opam, '#' -> line i
     | Earthly, '#' when line_start source i || (i > 0 && ascii_whitespace (at (i - 1))) -> line i
     | Fish, '#' when argument_start ~escape:'\\' source i ";|(&" -> line i
+    | Nushell, '#' when argument_start source i ";|({[" -> line i
     | Cmake, '#' ->
       (match (try bracket source (i + 1) with Unclosed _ -> fail Comment i) with
        | Some finish -> emit Block i finish; finish

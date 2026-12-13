@@ -40,7 +40,7 @@ test("every language the extension attaches to also activates it", () => {
 		"ocomment.languages"
 	].default as string[];
 	assert.deepEqual([...activated].sort(), [...configured].sort());
-	assert.equal(configured.length, 122);
+	assert.equal(configured.length, 124);
 	assert.ok(
 		manifest.activationEvents.includes("workspaceContains:**/.ocomment.toml"),
 	);

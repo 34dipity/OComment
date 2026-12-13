@@ -201,6 +201,7 @@ Policy:
           - dotenv:        Environment files with quoted values
           - earthly:       Earthly build recipes
           - fish:          fish shell scripts
+          - nushell:       Nushell pipelines and scripts
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -531,6 +532,7 @@ Policy:
           - dotenv:        Environment files with quoted values
           - earthly:       Earthly build recipes
           - fish:          fish shell scripts
+          - nushell:       Nushell pipelines and scripts
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -848,6 +850,7 @@ Policy:
           - dotenv:        Environment files with quoted values
           - earthly:       Earthly build recipes
           - fish:          fish shell scripts
+          - nushell:       Nushell pipelines and scripts
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -1152,6 +1155,7 @@ Policy:
           - dotenv:        Environment files with quoted values
           - earthly:       Earthly build recipes
           - fish:          fish shell scripts
+          - nushell:       Nushell pipelines and scripts
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -1456,6 +1460,7 @@ Policy:
           - dotenv:        Environment files with quoted values
           - earthly:       Earthly build recipes
           - fish:          fish shell scripts
+          - nushell:       Nushell pipelines and scripts
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -1747,6 +1752,7 @@ Policy:
           - dotenv:        Environment files with quoted values
           - earthly:       Earthly build recipes
           - fish:          fish shell scripts
+          - nushell:       Nushell pipelines and scripts
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -2038,6 +2044,7 @@ Policy:
           - dotenv:        Environment files with quoted values
           - earthly:       Earthly build recipes
           - fish:          fish shell scripts
+          - nushell:       Nushell pipelines and scripts
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -2352,6 +2359,7 @@ Policy:
           - dotenv:        Environment files with quoted values
           - earthly:       Earthly build recipes
           - fish:          fish shell scripts
+          - nushell:       Nushell pipelines and scripts
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -2650,6 +2658,7 @@ Policy:
           - dotenv:        Environment files with quoted values
           - earthly:       Earthly build recipes
           - fish:          fish shell scripts
+          - nushell:       Nushell pipelines and scripts
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -2941,6 +2950,7 @@ Policy:
           - dotenv:        Environment files with quoted values
           - earthly:       Earthly build recipes
           - fish:          fish shell scripts
+          - nushell:       Nushell pipelines and scripts
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -3232,6 +3242,7 @@ Policy:
           - dotenv:        Environment files with quoted values
           - earthly:       Earthly build recipes
           - fish:          fish shell scripts
+          - nushell:       Nushell pipelines and scripts
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -3532,6 +3543,7 @@ Policy:
           - dotenv:        Environment files with quoted values
           - earthly:       Earthly build recipes
           - fish:          fish shell scripts
+          - nushell:       Nushell pipelines and scripts
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -3836,6 +3848,7 @@ Policy:
           - dotenv:        Environment files with quoted values
           - earthly:       Earthly build recipes
           - fish:          fish shell scripts
+          - nushell:       Nushell pipelines and scripts
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -4131,6 +4144,7 @@ Policy:
           - dotenv:        Environment files with quoted values
           - earthly:       Earthly build recipes
           - fish:          fish shell scripts
+          - nushell:       Nushell pipelines and scripts
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -4422,6 +4436,7 @@ Policy:
           - dotenv:        Environment files with quoted values
           - earthly:       Earthly build recipes
           - fish:          fish shell scripts
+          - nushell:       Nushell pipelines and scripts
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -4717,6 +4732,7 @@ Policy:
           - dotenv:        Environment files with quoted values
           - earthly:       Earthly build recipes
           - fish:          fish shell scripts
+          - nushell:       Nushell pipelines and scripts
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -5012,6 +5028,7 @@ Policy:
           - dotenv:        Environment files with quoted values
           - earthly:       Earthly build recipes
           - fish:          fish shell scripts
+          - nushell:       Nushell pipelines and scripts
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -5307,6 +5324,7 @@ Policy:
           - dotenv:        Environment files with quoted values
           - earthly:       Earthly build recipes
           - fish:          fish shell scripts
+          - nushell:       Nushell pipelines and scripts
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -5604,6 +5622,7 @@ Policy:
           - dotenv:        Environment files with quoted values
           - earthly:       Earthly build recipes
           - fish:          fish shell scripts
+          - nushell:       Nushell pipelines and scripts
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -5908,6 +5927,7 @@ Policy:
           - dotenv:        Environment files with quoted values
           - earthly:       Earthly build recipes
           - fish:          fish shell scripts
+          - nushell:       Nushell pipelines and scripts
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -6212,6 +6232,7 @@ Policy:
           - dotenv:        Environment files with quoted values
           - earthly:       Earthly build recipes
           - fish:          fish shell scripts
+          - nushell:       Nushell pipelines and scripts
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -6519,6 +6540,7 @@ Policy:
           - dotenv:        Environment files with quoted values
           - earthly:       Earthly build recipes
           - fish:          fish shell scripts
+          - nushell:       Nushell pipelines and scripts
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -6817,6 +6839,7 @@ Policy:
           - dotenv:        Environment files with quoted values
           - earthly:       Earthly build recipes
           - fish:          fish shell scripts
+          - nushell:       Nushell pipelines and scripts
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -7108,6 +7131,7 @@ Policy:
           - dotenv:        Environment files with quoted values
           - earthly:       Earthly build recipes
           - fish:          fish shell scripts
+          - nushell:       Nushell pipelines and scripts
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -7399,6 +7423,7 @@ Policy:
           - dotenv:        Environment files with quoted values
           - earthly:       Earthly build recipes
           - fish:          fish shell scripts
+          - nushell:       Nushell pipelines and scripts
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -7690,6 +7715,7 @@ Policy:
           - dotenv:        Environment files with quoted values
           - earthly:       Earthly build recipes
           - fish:          fish shell scripts
+          - nushell:       Nushell pipelines and scripts
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan

@@ -2142,6 +2142,129 @@
         ],
         "output_utf8": "echo \"$(echo value\n# keep\n"
       }
+    },
+    {
+      "id": "nushell-literal-and-comment",
+      "language": "nushell",
+      "operation": "transform",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "let value = r#'a #b'# # trim\n",
+      "note": "A Nushell raw string spans its quoted value.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 22,
+            "end": 28,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "let value = r#'a #b'# \n"
+      }
+    },
+    {
+      "language": "nushell",
+      "id": "nu-bare",
+      "source_utf8": "print data,#value x=#abc x#fragment\n",
+      "options": {
+        "layout": "compact",
+        "policy": "all"
+      },
+      "operation": "transform",
+      "note": "Punctuation inside a bare word does not start a new token.",
+      "expect": {
+        "valid": true,
+        "comments": [],
+        "diagnostics": [],
+        "output_utf8": "print data,#value x=#abc x#fragment\n"
+      }
+    },
+    {
+      "id": "nu-hash-count",
+      "language": "nushell",
+      "operation": "scan",
+      "note": "Only the opening number of hashes closes a raw string.",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "print r##'raw ' # data'# extra'## # trim\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 34,
+            "end": 40,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "nu-quote",
+      "language": "nushell",
+      "operation": "scan",
+      "note": "Single-quoted strings treat a backslash literally.",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "print 'data\\' # trim\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 14,
+            "end": 20,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "language": "nushell",
+      "id": "nu-backtick",
+      "source_utf8": "print `a # path`\n",
+      "options": {
+        "layout": "compact",
+        "policy": "all"
+      },
+      "operation": "transform",
+      "note": "Backticks delimit a literal path.",
+      "expect": {
+        "valid": true,
+        "comments": [],
+        "diagnostics": [],
+        "output_utf8": "print `a # path`\n"
+      }
+    },
+    {
+      "id": "nu-raw-incomplete",
+      "language": "nushell",
+      "operation": "transform",
+      "options": {
+        "layout": "compact"
+      },
+      "source_utf8": "print r###'x'#\n# keep",
+      "note": "An unclosed region prevents speculative edits.",
+      "expect": {
+        "valid": false,
+        "comments": [],
+        "diagnostics": [
+          {
+            "code": "unterminated-string",
+            "start": 6,
+            "end": 21
+          }
+        ],
+        "output_utf8": "print r###'x'#\n# keep"
+      }
     }
   ]
 }
