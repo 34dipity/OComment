@@ -61,7 +61,8 @@ scala\t'Scala source and script files, whose block comments nest and whose XML l
 vue\t'Vue single-file components, whose templates are HTML with `{{ ... }}` code'
 svelte\t'Svelte components, whose templates are HTML with `{ ... }` code'
 markdown\t'Markdown documents, whose fenced code blocks are scanned as their named languages'
-perl\t'Perl scripts and modules, whose quote words and regexes hide a `#`'"
+perl\t'Perl scripts and modules, whose quote words and regexes hide a `#`'
+haskell\t'Haskell source, boot modules and signatures with protected GHC pragmas'"
 complete -c ocomment -n "__fish_ocomment_needs_command" -l dialect -d 'Force this dialect of the selected language' -r -f -a "standard\t'The default lexical rules of the language'
 jsx\t'JavaScript with JSX elements'
 tsx\t'TypeScript with JSX elements'
@@ -79,7 +80,8 @@ sqlite\t'SQLite'
 t-sql\t'Microsoft Transact-SQL'
 oracle\t'Oracle SQL and PL/SQL'
 scss\t'SCSS'
-sass\t'The indentation-based Sass syntax'"
+sass\t'The indentation-based Sass syntax'
+literate-haskell\t'Haskell code in Bird tracks or LaTeX code blocks'"
 complete -c ocomment -n "__fish_ocomment_needs_command" -l keep-kind -d 'Comma-separated comment kinds to protect on top of the policy' -r -f -a "line\t'An ordinary comment running to the end of the line'
 block\t'An ordinary delimited comment'
 doc-line\t'A documentation comment running to the end of the line'
@@ -201,7 +203,8 @@ scala\t'Scala source and script files, whose block comments nest and whose XML l
 vue\t'Vue single-file components, whose templates are HTML with `{{ ... }}` code'
 svelte\t'Svelte components, whose templates are HTML with `{ ... }` code'
 markdown\t'Markdown documents, whose fenced code blocks are scanned as their named languages'
-perl\t'Perl scripts and modules, whose quote words and regexes hide a `#`'"
+perl\t'Perl scripts and modules, whose quote words and regexes hide a `#`'
+haskell\t'Haskell source, boot modules and signatures with protected GHC pragmas'"
 complete -c ocomment -n "__fish_ocomment_using_subcommand check" -l dialect -d 'Force this dialect of the selected language' -r -f -a "standard\t'The default lexical rules of the language'
 jsx\t'JavaScript with JSX elements'
 tsx\t'TypeScript with JSX elements'
@@ -219,7 +222,8 @@ sqlite\t'SQLite'
 t-sql\t'Microsoft Transact-SQL'
 oracle\t'Oracle SQL and PL/SQL'
 scss\t'SCSS'
-sass\t'The indentation-based Sass syntax'"
+sass\t'The indentation-based Sass syntax'
+literate-haskell\t'Haskell code in Bird tracks or LaTeX code blocks'"
 complete -c ocomment -n "__fish_ocomment_using_subcommand check" -l keep-kind -d 'Comma-separated comment kinds to protect on top of the policy' -r -f -a "line\t'An ordinary comment running to the end of the line'
 block\t'An ordinary delimited comment'
 doc-line\t'A documentation comment running to the end of the line'
@@ -322,7 +326,8 @@ scala\t'Scala source and script files, whose block comments nest and whose XML l
 vue\t'Vue single-file components, whose templates are HTML with `{{ ... }}` code'
 svelte\t'Svelte components, whose templates are HTML with `{ ... }` code'
 markdown\t'Markdown documents, whose fenced code blocks are scanned as their named languages'
-perl\t'Perl scripts and modules, whose quote words and regexes hide a `#`'"
+perl\t'Perl scripts and modules, whose quote words and regexes hide a `#`'
+haskell\t'Haskell source, boot modules and signatures with protected GHC pragmas'"
 complete -c ocomment -n "__fish_ocomment_using_subcommand fix" -l dialect -d 'Force this dialect of the selected language' -r -f -a "standard\t'The default lexical rules of the language'
 jsx\t'JavaScript with JSX elements'
 tsx\t'TypeScript with JSX elements'
@@ -340,7 +345,8 @@ sqlite\t'SQLite'
 t-sql\t'Microsoft Transact-SQL'
 oracle\t'Oracle SQL and PL/SQL'
 scss\t'SCSS'
-sass\t'The indentation-based Sass syntax'"
+sass\t'The indentation-based Sass syntax'
+literate-haskell\t'Haskell code in Bird tracks or LaTeX code blocks'"
 complete -c ocomment -n "__fish_ocomment_using_subcommand fix" -l keep-kind -d 'Comma-separated comment kinds to protect on top of the policy' -r -f -a "line\t'An ordinary comment running to the end of the line'
 block\t'An ordinary delimited comment'
 doc-line\t'A documentation comment running to the end of the line'
@@ -446,7 +452,8 @@ scala\t'Scala source and script files, whose block comments nest and whose XML l
 vue\t'Vue single-file components, whose templates are HTML with `{{ ... }}` code'
 svelte\t'Svelte components, whose templates are HTML with `{ ... }` code'
 markdown\t'Markdown documents, whose fenced code blocks are scanned as their named languages'
-perl\t'Perl scripts and modules, whose quote words and regexes hide a `#`'"
+perl\t'Perl scripts and modules, whose quote words and regexes hide a `#`'
+haskell\t'Haskell source, boot modules and signatures with protected GHC pragmas'"
 complete -c ocomment -n "__fish_ocomment_using_subcommand diff" -l dialect -d 'Force this dialect of the selected language' -r -f -a "standard\t'The default lexical rules of the language'
 jsx\t'JavaScript with JSX elements'
 tsx\t'TypeScript with JSX elements'
@@ -464,7 +471,8 @@ sqlite\t'SQLite'
 t-sql\t'Microsoft Transact-SQL'
 oracle\t'Oracle SQL and PL/SQL'
 scss\t'SCSS'
-sass\t'The indentation-based Sass syntax'"
+sass\t'The indentation-based Sass syntax'
+literate-haskell\t'Haskell code in Bird tracks or LaTeX code blocks'"
 complete -c ocomment -n "__fish_ocomment_using_subcommand diff" -l keep-kind -d 'Comma-separated comment kinds to protect on top of the policy' -r -f -a "line\t'An ordinary comment running to the end of the line'
 block\t'An ordinary delimited comment'
 doc-line\t'A documentation comment running to the end of the line'
@@ -567,7 +575,8 @@ scala\t'Scala source and script files, whose block comments nest and whose XML l
 vue\t'Vue single-file components, whose templates are HTML with `{{ ... }}` code'
 svelte\t'Svelte components, whose templates are HTML with `{ ... }` code'
 markdown\t'Markdown documents, whose fenced code blocks are scanned as their named languages'
-perl\t'Perl scripts and modules, whose quote words and regexes hide a `#`'"
+perl\t'Perl scripts and modules, whose quote words and regexes hide a `#`'
+haskell\t'Haskell source, boot modules and signatures with protected GHC pragmas'"
 complete -c ocomment -n "__fish_ocomment_using_subcommand scan" -l dialect -d 'Force this dialect of the selected language' -r -f -a "standard\t'The default lexical rules of the language'
 jsx\t'JavaScript with JSX elements'
 tsx\t'TypeScript with JSX elements'
@@ -585,7 +594,8 @@ sqlite\t'SQLite'
 t-sql\t'Microsoft Transact-SQL'
 oracle\t'Oracle SQL and PL/SQL'
 scss\t'SCSS'
-sass\t'The indentation-based Sass syntax'"
+sass\t'The indentation-based Sass syntax'
+literate-haskell\t'Haskell code in Bird tracks or LaTeX code blocks'"
 complete -c ocomment -n "__fish_ocomment_using_subcommand scan" -l keep-kind -d 'Comma-separated comment kinds to protect on top of the policy' -r -f -a "line\t'An ordinary comment running to the end of the line'
 block\t'An ordinary delimited comment'
 doc-line\t'A documentation comment running to the end of the line'
@@ -687,7 +697,8 @@ scala\t'Scala source and script files, whose block comments nest and whose XML l
 vue\t'Vue single-file components, whose templates are HTML with `{{ ... }}` code'
 svelte\t'Svelte components, whose templates are HTML with `{ ... }` code'
 markdown\t'Markdown documents, whose fenced code blocks are scanned as their named languages'
-perl\t'Perl scripts and modules, whose quote words and regexes hide a `#`'"
+perl\t'Perl scripts and modules, whose quote words and regexes hide a `#`'
+haskell\t'Haskell source, boot modules and signatures with protected GHC pragmas'"
 complete -c ocomment -n "__fish_ocomment_using_subcommand strip" -l dialect -d 'Force this dialect of the selected language' -r -f -a "standard\t'The default lexical rules of the language'
 jsx\t'JavaScript with JSX elements'
 tsx\t'TypeScript with JSX elements'
@@ -705,7 +716,8 @@ sqlite\t'SQLite'
 t-sql\t'Microsoft Transact-SQL'
 oracle\t'Oracle SQL and PL/SQL'
 scss\t'SCSS'
-sass\t'The indentation-based Sass syntax'"
+sass\t'The indentation-based Sass syntax'
+literate-haskell\t'Haskell code in Bird tracks or LaTeX code blocks'"
 complete -c ocomment -n "__fish_ocomment_using_subcommand strip" -l keep-kind -d 'Comma-separated comment kinds to protect on top of the policy' -r -f -a "line\t'An ordinary comment running to the end of the line'
 block\t'An ordinary delimited comment'
 doc-line\t'A documentation comment running to the end of the line'
@@ -805,7 +817,8 @@ scala\t'Scala source and script files, whose block comments nest and whose XML l
 vue\t'Vue single-file components, whose templates are HTML with `{{ ... }}` code'
 svelte\t'Svelte components, whose templates are HTML with `{ ... }` code'
 markdown\t'Markdown documents, whose fenced code blocks are scanned as their named languages'
-perl\t'Perl scripts and modules, whose quote words and regexes hide a `#`'"
+perl\t'Perl scripts and modules, whose quote words and regexes hide a `#`'
+haskell\t'Haskell source, boot modules and signatures with protected GHC pragmas'"
 complete -c ocomment -n "__fish_ocomment_using_subcommand lsp" -l dialect -d 'Force this dialect of the selected language' -r -f -a "standard\t'The default lexical rules of the language'
 jsx\t'JavaScript with JSX elements'
 tsx\t'TypeScript with JSX elements'
@@ -823,7 +836,8 @@ sqlite\t'SQLite'
 t-sql\t'Microsoft Transact-SQL'
 oracle\t'Oracle SQL and PL/SQL'
 scss\t'SCSS'
-sass\t'The indentation-based Sass syntax'"
+sass\t'The indentation-based Sass syntax'
+literate-haskell\t'Haskell code in Bird tracks or LaTeX code blocks'"
 complete -c ocomment -n "__fish_ocomment_using_subcommand lsp" -l keep-kind -d 'Comma-separated comment kinds to protect on top of the policy' -r -f -a "line\t'An ordinary comment running to the end of the line'
 block\t'An ordinary delimited comment'
 doc-line\t'A documentation comment running to the end of the line'
@@ -923,7 +937,8 @@ scala\t'Scala source and script files, whose block comments nest and whose XML l
 vue\t'Vue single-file components, whose templates are HTML with `{{ ... }}` code'
 svelte\t'Svelte components, whose templates are HTML with `{ ... }` code'
 markdown\t'Markdown documents, whose fenced code blocks are scanned as their named languages'
-perl\t'Perl scripts and modules, whose quote words and regexes hide a `#`'"
+perl\t'Perl scripts and modules, whose quote words and regexes hide a `#`'
+haskell\t'Haskell source, boot modules and signatures with protected GHC pragmas'"
 complete -c ocomment -n "__fish_ocomment_using_subcommand init" -l dialect -d 'Force this dialect of the selected language' -r -f -a "standard\t'The default lexical rules of the language'
 jsx\t'JavaScript with JSX elements'
 tsx\t'TypeScript with JSX elements'
@@ -941,7 +956,8 @@ sqlite\t'SQLite'
 t-sql\t'Microsoft Transact-SQL'
 oracle\t'Oracle SQL and PL/SQL'
 scss\t'SCSS'
-sass\t'The indentation-based Sass syntax'"
+sass\t'The indentation-based Sass syntax'
+literate-haskell\t'Haskell code in Bird tracks or LaTeX code blocks'"
 complete -c ocomment -n "__fish_ocomment_using_subcommand init" -l keep-kind -d 'Comma-separated comment kinds to protect on top of the policy' -r -f -a "line\t'An ordinary comment running to the end of the line'
 block\t'An ordinary delimited comment'
 doc-line\t'A documentation comment running to the end of the line'
@@ -1045,7 +1061,8 @@ scala\t'Scala source and script files, whose block comments nest and whose XML l
 vue\t'Vue single-file components, whose templates are HTML with `{{ ... }}` code'
 svelte\t'Svelte components, whose templates are HTML with `{ ... }` code'
 markdown\t'Markdown documents, whose fenced code blocks are scanned as their named languages'
-perl\t'Perl scripts and modules, whose quote words and regexes hide a `#`'"
+perl\t'Perl scripts and modules, whose quote words and regexes hide a `#`'
+haskell\t'Haskell source, boot modules and signatures with protected GHC pragmas'"
 complete -c ocomment -n "__fish_ocomment_using_subcommand config" -l dialect -d 'Force this dialect of the selected language' -r -f -a "standard\t'The default lexical rules of the language'
 jsx\t'JavaScript with JSX elements'
 tsx\t'TypeScript with JSX elements'
@@ -1063,7 +1080,8 @@ sqlite\t'SQLite'
 t-sql\t'Microsoft Transact-SQL'
 oracle\t'Oracle SQL and PL/SQL'
 scss\t'SCSS'
-sass\t'The indentation-based Sass syntax'"
+sass\t'The indentation-based Sass syntax'
+literate-haskell\t'Haskell code in Bird tracks or LaTeX code blocks'"
 complete -c ocomment -n "__fish_ocomment_using_subcommand config" -l keep-kind -d 'Comma-separated comment kinds to protect on top of the policy' -r -f -a "line\t'An ordinary comment running to the end of the line'
 block\t'An ordinary delimited comment'
 doc-line\t'A documentation comment running to the end of the line'
@@ -1163,7 +1181,8 @@ scala\t'Scala source and script files, whose block comments nest and whose XML l
 vue\t'Vue single-file components, whose templates are HTML with `{{ ... }}` code'
 svelte\t'Svelte components, whose templates are HTML with `{ ... }` code'
 markdown\t'Markdown documents, whose fenced code blocks are scanned as their named languages'
-perl\t'Perl scripts and modules, whose quote words and regexes hide a `#`'"
+perl\t'Perl scripts and modules, whose quote words and regexes hide a `#`'
+haskell\t'Haskell source, boot modules and signatures with protected GHC pragmas'"
 complete -c ocomment -n "__fish_ocomment_using_subcommand languages" -l dialect -d 'Force this dialect of the selected language' -r -f -a "standard\t'The default lexical rules of the language'
 jsx\t'JavaScript with JSX elements'
 tsx\t'TypeScript with JSX elements'
@@ -1181,7 +1200,8 @@ sqlite\t'SQLite'
 t-sql\t'Microsoft Transact-SQL'
 oracle\t'Oracle SQL and PL/SQL'
 scss\t'SCSS'
-sass\t'The indentation-based Sass syntax'"
+sass\t'The indentation-based Sass syntax'
+literate-haskell\t'Haskell code in Bird tracks or LaTeX code blocks'"
 complete -c ocomment -n "__fish_ocomment_using_subcommand languages" -l keep-kind -d 'Comma-separated comment kinds to protect on top of the policy' -r -f -a "line\t'An ordinary comment running to the end of the line'
 block\t'An ordinary delimited comment'
 doc-line\t'A documentation comment running to the end of the line'
@@ -1281,7 +1301,8 @@ scala\t'Scala source and script files, whose block comments nest and whose XML l
 vue\t'Vue single-file components, whose templates are HTML with `{{ ... }}` code'
 svelte\t'Svelte components, whose templates are HTML with `{ ... }` code'
 markdown\t'Markdown documents, whose fenced code blocks are scanned as their named languages'
-perl\t'Perl scripts and modules, whose quote words and regexes hide a `#`'"
+perl\t'Perl scripts and modules, whose quote words and regexes hide a `#`'
+haskell\t'Haskell source, boot modules and signatures with protected GHC pragmas'"
 complete -c ocomment -n "__fish_ocomment_using_subcommand profiles" -l dialect -d 'Force this dialect of the selected language' -r -f -a "standard\t'The default lexical rules of the language'
 jsx\t'JavaScript with JSX elements'
 tsx\t'TypeScript with JSX elements'
@@ -1299,7 +1320,8 @@ sqlite\t'SQLite'
 t-sql\t'Microsoft Transact-SQL'
 oracle\t'Oracle SQL and PL/SQL'
 scss\t'SCSS'
-sass\t'The indentation-based Sass syntax'"
+sass\t'The indentation-based Sass syntax'
+literate-haskell\t'Haskell code in Bird tracks or LaTeX code blocks'"
 complete -c ocomment -n "__fish_ocomment_using_subcommand profiles" -l keep-kind -d 'Comma-separated comment kinds to protect on top of the policy' -r -f -a "line\t'An ordinary comment running to the end of the line'
 block\t'An ordinary delimited comment'
 doc-line\t'A documentation comment running to the end of the line'
@@ -1399,7 +1421,8 @@ scala\t'Scala source and script files, whose block comments nest and whose XML l
 vue\t'Vue single-file components, whose templates are HTML with `{{ ... }}` code'
 svelte\t'Svelte components, whose templates are HTML with `{ ... }` code'
 markdown\t'Markdown documents, whose fenced code blocks are scanned as their named languages'
-perl\t'Perl scripts and modules, whose quote words and regexes hide a `#`'"
+perl\t'Perl scripts and modules, whose quote words and regexes hide a `#`'
+haskell\t'Haskell source, boot modules and signatures with protected GHC pragmas'"
 complete -c ocomment -n "__fish_ocomment_using_subcommand plugin; and not __fish_seen_subcommand_from add remove list update verify new help" -l dialect -d 'Force this dialect of the selected language' -r -f -a "standard\t'The default lexical rules of the language'
 jsx\t'JavaScript with JSX elements'
 tsx\t'TypeScript with JSX elements'
@@ -1417,7 +1440,8 @@ sqlite\t'SQLite'
 t-sql\t'Microsoft Transact-SQL'
 oracle\t'Oracle SQL and PL/SQL'
 scss\t'SCSS'
-sass\t'The indentation-based Sass syntax'"
+sass\t'The indentation-based Sass syntax'
+literate-haskell\t'Haskell code in Bird tracks or LaTeX code blocks'"
 complete -c ocomment -n "__fish_ocomment_using_subcommand plugin; and not __fish_seen_subcommand_from add remove list update verify new help" -l keep-kind -d 'Comma-separated comment kinds to protect on top of the policy' -r -f -a "line\t'An ordinary comment running to the end of the line'
 block\t'An ordinary delimited comment'
 doc-line\t'A documentation comment running to the end of the line'
@@ -1527,7 +1551,8 @@ scala\t'Scala source and script files, whose block comments nest and whose XML l
 vue\t'Vue single-file components, whose templates are HTML with `{{ ... }}` code'
 svelte\t'Svelte components, whose templates are HTML with `{ ... }` code'
 markdown\t'Markdown documents, whose fenced code blocks are scanned as their named languages'
-perl\t'Perl scripts and modules, whose quote words and regexes hide a `#`'"
+perl\t'Perl scripts and modules, whose quote words and regexes hide a `#`'
+haskell\t'Haskell source, boot modules and signatures with protected GHC pragmas'"
 complete -c ocomment -n "__fish_ocomment_using_subcommand plugin; and __fish_seen_subcommand_from add" -l dialect -d 'Force this dialect of the selected language' -r -f -a "standard\t'The default lexical rules of the language'
 jsx\t'JavaScript with JSX elements'
 tsx\t'TypeScript with JSX elements'
@@ -1545,7 +1570,8 @@ sqlite\t'SQLite'
 t-sql\t'Microsoft Transact-SQL'
 oracle\t'Oracle SQL and PL/SQL'
 scss\t'SCSS'
-sass\t'The indentation-based Sass syntax'"
+sass\t'The indentation-based Sass syntax'
+literate-haskell\t'Haskell code in Bird tracks or LaTeX code blocks'"
 complete -c ocomment -n "__fish_ocomment_using_subcommand plugin; and __fish_seen_subcommand_from add" -l keep-kind -d 'Comma-separated comment kinds to protect on top of the policy' -r -f -a "line\t'An ordinary comment running to the end of the line'
 block\t'An ordinary delimited comment'
 doc-line\t'A documentation comment running to the end of the line'
@@ -1645,7 +1671,8 @@ scala\t'Scala source and script files, whose block comments nest and whose XML l
 vue\t'Vue single-file components, whose templates are HTML with `{{ ... }}` code'
 svelte\t'Svelte components, whose templates are HTML with `{ ... }` code'
 markdown\t'Markdown documents, whose fenced code blocks are scanned as their named languages'
-perl\t'Perl scripts and modules, whose quote words and regexes hide a `#`'"
+perl\t'Perl scripts and modules, whose quote words and regexes hide a `#`'
+haskell\t'Haskell source, boot modules and signatures with protected GHC pragmas'"
 complete -c ocomment -n "__fish_ocomment_using_subcommand plugin; and __fish_seen_subcommand_from remove" -l dialect -d 'Force this dialect of the selected language' -r -f -a "standard\t'The default lexical rules of the language'
 jsx\t'JavaScript with JSX elements'
 tsx\t'TypeScript with JSX elements'
@@ -1663,7 +1690,8 @@ sqlite\t'SQLite'
 t-sql\t'Microsoft Transact-SQL'
 oracle\t'Oracle SQL and PL/SQL'
 scss\t'SCSS'
-sass\t'The indentation-based Sass syntax'"
+sass\t'The indentation-based Sass syntax'
+literate-haskell\t'Haskell code in Bird tracks or LaTeX code blocks'"
 complete -c ocomment -n "__fish_ocomment_using_subcommand plugin; and __fish_seen_subcommand_from remove" -l keep-kind -d 'Comma-separated comment kinds to protect on top of the policy' -r -f -a "line\t'An ordinary comment running to the end of the line'
 block\t'An ordinary delimited comment'
 doc-line\t'A documentation comment running to the end of the line'
@@ -1763,7 +1791,8 @@ scala\t'Scala source and script files, whose block comments nest and whose XML l
 vue\t'Vue single-file components, whose templates are HTML with `{{ ... }}` code'
 svelte\t'Svelte components, whose templates are HTML with `{ ... }` code'
 markdown\t'Markdown documents, whose fenced code blocks are scanned as their named languages'
-perl\t'Perl scripts and modules, whose quote words and regexes hide a `#`'"
+perl\t'Perl scripts and modules, whose quote words and regexes hide a `#`'
+haskell\t'Haskell source, boot modules and signatures with protected GHC pragmas'"
 complete -c ocomment -n "__fish_ocomment_using_subcommand plugin; and __fish_seen_subcommand_from list" -l dialect -d 'Force this dialect of the selected language' -r -f -a "standard\t'The default lexical rules of the language'
 jsx\t'JavaScript with JSX elements'
 tsx\t'TypeScript with JSX elements'
@@ -1781,7 +1810,8 @@ sqlite\t'SQLite'
 t-sql\t'Microsoft Transact-SQL'
 oracle\t'Oracle SQL and PL/SQL'
 scss\t'SCSS'
-sass\t'The indentation-based Sass syntax'"
+sass\t'The indentation-based Sass syntax'
+literate-haskell\t'Haskell code in Bird tracks or LaTeX code blocks'"
 complete -c ocomment -n "__fish_ocomment_using_subcommand plugin; and __fish_seen_subcommand_from list" -l keep-kind -d 'Comma-separated comment kinds to protect on top of the policy' -r -f -a "line\t'An ordinary comment running to the end of the line'
 block\t'An ordinary delimited comment'
 doc-line\t'A documentation comment running to the end of the line'
@@ -1881,7 +1911,8 @@ scala\t'Scala source and script files, whose block comments nest and whose XML l
 vue\t'Vue single-file components, whose templates are HTML with `{{ ... }}` code'
 svelte\t'Svelte components, whose templates are HTML with `{ ... }` code'
 markdown\t'Markdown documents, whose fenced code blocks are scanned as their named languages'
-perl\t'Perl scripts and modules, whose quote words and regexes hide a `#`'"
+perl\t'Perl scripts and modules, whose quote words and regexes hide a `#`'
+haskell\t'Haskell source, boot modules and signatures with protected GHC pragmas'"
 complete -c ocomment -n "__fish_ocomment_using_subcommand plugin; and __fish_seen_subcommand_from update" -l dialect -d 'Force this dialect of the selected language' -r -f -a "standard\t'The default lexical rules of the language'
 jsx\t'JavaScript with JSX elements'
 tsx\t'TypeScript with JSX elements'
@@ -1899,7 +1930,8 @@ sqlite\t'SQLite'
 t-sql\t'Microsoft Transact-SQL'
 oracle\t'Oracle SQL and PL/SQL'
 scss\t'SCSS'
-sass\t'The indentation-based Sass syntax'"
+sass\t'The indentation-based Sass syntax'
+literate-haskell\t'Haskell code in Bird tracks or LaTeX code blocks'"
 complete -c ocomment -n "__fish_ocomment_using_subcommand plugin; and __fish_seen_subcommand_from update" -l keep-kind -d 'Comma-separated comment kinds to protect on top of the policy' -r -f -a "line\t'An ordinary comment running to the end of the line'
 block\t'An ordinary delimited comment'
 doc-line\t'A documentation comment running to the end of the line'
@@ -1999,7 +2031,8 @@ scala\t'Scala source and script files, whose block comments nest and whose XML l
 vue\t'Vue single-file components, whose templates are HTML with `{{ ... }}` code'
 svelte\t'Svelte components, whose templates are HTML with `{ ... }` code'
 markdown\t'Markdown documents, whose fenced code blocks are scanned as their named languages'
-perl\t'Perl scripts and modules, whose quote words and regexes hide a `#`'"
+perl\t'Perl scripts and modules, whose quote words and regexes hide a `#`'
+haskell\t'Haskell source, boot modules and signatures with protected GHC pragmas'"
 complete -c ocomment -n "__fish_ocomment_using_subcommand plugin; and __fish_seen_subcommand_from verify" -l dialect -d 'Force this dialect of the selected language' -r -f -a "standard\t'The default lexical rules of the language'
 jsx\t'JavaScript with JSX elements'
 tsx\t'TypeScript with JSX elements'
@@ -2017,7 +2050,8 @@ sqlite\t'SQLite'
 t-sql\t'Microsoft Transact-SQL'
 oracle\t'Oracle SQL and PL/SQL'
 scss\t'SCSS'
-sass\t'The indentation-based Sass syntax'"
+sass\t'The indentation-based Sass syntax'
+literate-haskell\t'Haskell code in Bird tracks or LaTeX code blocks'"
 complete -c ocomment -n "__fish_ocomment_using_subcommand plugin; and __fish_seen_subcommand_from verify" -l keep-kind -d 'Comma-separated comment kinds to protect on top of the policy' -r -f -a "line\t'An ordinary comment running to the end of the line'
 block\t'An ordinary delimited comment'
 doc-line\t'A documentation comment running to the end of the line'
@@ -2117,7 +2151,8 @@ scala\t'Scala source and script files, whose block comments nest and whose XML l
 vue\t'Vue single-file components, whose templates are HTML with `{{ ... }}` code'
 svelte\t'Svelte components, whose templates are HTML with `{ ... }` code'
 markdown\t'Markdown documents, whose fenced code blocks are scanned as their named languages'
-perl\t'Perl scripts and modules, whose quote words and regexes hide a `#`'"
+perl\t'Perl scripts and modules, whose quote words and regexes hide a `#`'
+haskell\t'Haskell source, boot modules and signatures with protected GHC pragmas'"
 complete -c ocomment -n "__fish_ocomment_using_subcommand plugin; and __fish_seen_subcommand_from new" -l dialect -d 'Force this dialect of the selected language' -r -f -a "standard\t'The default lexical rules of the language'
 jsx\t'JavaScript with JSX elements'
 tsx\t'TypeScript with JSX elements'
@@ -2135,7 +2170,8 @@ sqlite\t'SQLite'
 t-sql\t'Microsoft Transact-SQL'
 oracle\t'Oracle SQL and PL/SQL'
 scss\t'SCSS'
-sass\t'The indentation-based Sass syntax'"
+sass\t'The indentation-based Sass syntax'
+literate-haskell\t'Haskell code in Bird tracks or LaTeX code blocks'"
 complete -c ocomment -n "__fish_ocomment_using_subcommand plugin; and __fish_seen_subcommand_from new" -l keep-kind -d 'Comma-separated comment kinds to protect on top of the policy' -r -f -a "line\t'An ordinary comment running to the end of the line'
 block\t'An ordinary delimited comment'
 doc-line\t'A documentation comment running to the end of the line'
@@ -2242,7 +2278,8 @@ scala\t'Scala source and script files, whose block comments nest and whose XML l
 vue\t'Vue single-file components, whose templates are HTML with `{{ ... }}` code'
 svelte\t'Svelte components, whose templates are HTML with `{ ... }` code'
 markdown\t'Markdown documents, whose fenced code blocks are scanned as their named languages'
-perl\t'Perl scripts and modules, whose quote words and regexes hide a `#`'"
+perl\t'Perl scripts and modules, whose quote words and regexes hide a `#`'
+haskell\t'Haskell source, boot modules and signatures with protected GHC pragmas'"
 complete -c ocomment -n "__fish_ocomment_using_subcommand completions" -l dialect -d 'Force this dialect of the selected language' -r -f -a "standard\t'The default lexical rules of the language'
 jsx\t'JavaScript with JSX elements'
 tsx\t'TypeScript with JSX elements'
@@ -2260,7 +2297,8 @@ sqlite\t'SQLite'
 t-sql\t'Microsoft Transact-SQL'
 oracle\t'Oracle SQL and PL/SQL'
 scss\t'SCSS'
-sass\t'The indentation-based Sass syntax'"
+sass\t'The indentation-based Sass syntax'
+literate-haskell\t'Haskell code in Bird tracks or LaTeX code blocks'"
 complete -c ocomment -n "__fish_ocomment_using_subcommand completions" -l keep-kind -d 'Comma-separated comment kinds to protect on top of the policy' -r -f -a "line\t'An ordinary comment running to the end of the line'
 block\t'An ordinary delimited comment'
 doc-line\t'A documentation comment running to the end of the line'
@@ -2361,7 +2399,8 @@ scala\t'Scala source and script files, whose block comments nest and whose XML l
 vue\t'Vue single-file components, whose templates are HTML with `{{ ... }}` code'
 svelte\t'Svelte components, whose templates are HTML with `{ ... }` code'
 markdown\t'Markdown documents, whose fenced code blocks are scanned as their named languages'
-perl\t'Perl scripts and modules, whose quote words and regexes hide a `#`'"
+perl\t'Perl scripts and modules, whose quote words and regexes hide a `#`'
+haskell\t'Haskell source, boot modules and signatures with protected GHC pragmas'"
 complete -c ocomment -n "__fish_ocomment_using_subcommand coverage" -l dialect -d 'Force this dialect of the selected language' -r -f -a "standard\t'The default lexical rules of the language'
 jsx\t'JavaScript with JSX elements'
 tsx\t'TypeScript with JSX elements'
@@ -2379,7 +2418,8 @@ sqlite\t'SQLite'
 t-sql\t'Microsoft Transact-SQL'
 oracle\t'Oracle SQL and PL/SQL'
 scss\t'SCSS'
-sass\t'The indentation-based Sass syntax'"
+sass\t'The indentation-based Sass syntax'
+literate-haskell\t'Haskell code in Bird tracks or LaTeX code blocks'"
 complete -c ocomment -n "__fish_ocomment_using_subcommand coverage" -l keep-kind -d 'Comma-separated comment kinds to protect on top of the policy' -r -f -a "line\t'An ordinary comment running to the end of the line'
 block\t'An ordinary delimited comment'
 doc-line\t'A documentation comment running to the end of the line'
@@ -2482,7 +2522,8 @@ scala\t'Scala source and script files, whose block comments nest and whose XML l
 vue\t'Vue single-file components, whose templates are HTML with `{{ ... }}` code'
 svelte\t'Svelte components, whose templates are HTML with `{ ... }` code'
 markdown\t'Markdown documents, whose fenced code blocks are scanned as their named languages'
-perl\t'Perl scripts and modules, whose quote words and regexes hide a `#`'"
+perl\t'Perl scripts and modules, whose quote words and regexes hide a `#`'
+haskell\t'Haskell source, boot modules and signatures with protected GHC pragmas'"
 complete -c ocomment -n "__fish_ocomment_using_subcommand tags" -l dialect -d 'Force this dialect of the selected language' -r -f -a "standard\t'The default lexical rules of the language'
 jsx\t'JavaScript with JSX elements'
 tsx\t'TypeScript with JSX elements'
@@ -2500,7 +2541,8 @@ sqlite\t'SQLite'
 t-sql\t'Microsoft Transact-SQL'
 oracle\t'Oracle SQL and PL/SQL'
 scss\t'SCSS'
-sass\t'The indentation-based Sass syntax'"
+sass\t'The indentation-based Sass syntax'
+literate-haskell\t'Haskell code in Bird tracks or LaTeX code blocks'"
 complete -c ocomment -n "__fish_ocomment_using_subcommand tags" -l keep-kind -d 'Comma-separated comment kinds to protect on top of the policy' -r -f -a "line\t'An ordinary comment running to the end of the line'
 block\t'An ordinary delimited comment'
 doc-line\t'A documentation comment running to the end of the line'
@@ -2603,7 +2645,8 @@ scala\t'Scala source and script files, whose block comments nest and whose XML l
 vue\t'Vue single-file components, whose templates are HTML with `{{ ... }}` code'
 svelte\t'Svelte components, whose templates are HTML with `{ ... }` code'
 markdown\t'Markdown documents, whose fenced code blocks are scanned as their named languages'
-perl\t'Perl scripts and modules, whose quote words and regexes hide a `#`'"
+perl\t'Perl scripts and modules, whose quote words and regexes hide a `#`'
+haskell\t'Haskell source, boot modules and signatures with protected GHC pragmas'"
 complete -c ocomment -n "__fish_ocomment_using_subcommand ratchet" -l dialect -d 'Force this dialect of the selected language' -r -f -a "standard\t'The default lexical rules of the language'
 jsx\t'JavaScript with JSX elements'
 tsx\t'TypeScript with JSX elements'
@@ -2621,7 +2664,8 @@ sqlite\t'SQLite'
 t-sql\t'Microsoft Transact-SQL'
 oracle\t'Oracle SQL and PL/SQL'
 scss\t'SCSS'
-sass\t'The indentation-based Sass syntax'"
+sass\t'The indentation-based Sass syntax'
+literate-haskell\t'Haskell code in Bird tracks or LaTeX code blocks'"
 complete -c ocomment -n "__fish_ocomment_using_subcommand ratchet" -l keep-kind -d 'Comma-separated comment kinds to protect on top of the policy' -r -f -a "line\t'An ordinary comment running to the end of the line'
 block\t'An ordinary delimited comment'
 doc-line\t'A documentation comment running to the end of the line'
@@ -2724,7 +2768,8 @@ scala\t'Scala source and script files, whose block comments nest and whose XML l
 vue\t'Vue single-file components, whose templates are HTML with `{{ ... }}` code'
 svelte\t'Svelte components, whose templates are HTML with `{ ... }` code'
 markdown\t'Markdown documents, whose fenced code blocks are scanned as their named languages'
-perl\t'Perl scripts and modules, whose quote words and regexes hide a `#`'"
+perl\t'Perl scripts and modules, whose quote words and regexes hide a `#`'
+haskell\t'Haskell source, boot modules and signatures with protected GHC pragmas'"
 complete -c ocomment -n "__fish_ocomment_using_subcommand hook" -l dialect -d 'Force this dialect of the selected language' -r -f -a "standard\t'The default lexical rules of the language'
 jsx\t'JavaScript with JSX elements'
 tsx\t'TypeScript with JSX elements'
@@ -2742,7 +2787,8 @@ sqlite\t'SQLite'
 t-sql\t'Microsoft Transact-SQL'
 oracle\t'Oracle SQL and PL/SQL'
 scss\t'SCSS'
-sass\t'The indentation-based Sass syntax'"
+sass\t'The indentation-based Sass syntax'
+literate-haskell\t'Haskell code in Bird tracks or LaTeX code blocks'"
 complete -c ocomment -n "__fish_ocomment_using_subcommand hook" -l keep-kind -d 'Comma-separated comment kinds to protect on top of the policy' -r -f -a "line\t'An ordinary comment running to the end of the line'
 block\t'An ordinary delimited comment'
 doc-line\t'A documentation comment running to the end of the line'
@@ -2842,7 +2888,8 @@ scala\t'Scala source and script files, whose block comments nest and whose XML l
 vue\t'Vue single-file components, whose templates are HTML with `{{ ... }}` code'
 svelte\t'Svelte components, whose templates are HTML with `{ ... }` code'
 markdown\t'Markdown documents, whose fenced code blocks are scanned as their named languages'
-perl\t'Perl scripts and modules, whose quote words and regexes hide a `#`'"
+perl\t'Perl scripts and modules, whose quote words and regexes hide a `#`'
+haskell\t'Haskell source, boot modules and signatures with protected GHC pragmas'"
 complete -c ocomment -n "__fish_ocomment_using_subcommand selftest" -l dialect -d 'Force this dialect of the selected language' -r -f -a "standard\t'The default lexical rules of the language'
 jsx\t'JavaScript with JSX elements'
 tsx\t'TypeScript with JSX elements'
@@ -2860,7 +2907,8 @@ sqlite\t'SQLite'
 t-sql\t'Microsoft Transact-SQL'
 oracle\t'Oracle SQL and PL/SQL'
 scss\t'SCSS'
-sass\t'The indentation-based Sass syntax'"
+sass\t'The indentation-based Sass syntax'
+literate-haskell\t'Haskell code in Bird tracks or LaTeX code blocks'"
 complete -c ocomment -n "__fish_ocomment_using_subcommand selftest" -l keep-kind -d 'Comma-separated comment kinds to protect on top of the policy' -r -f -a "line\t'An ordinary comment running to the end of the line'
 block\t'An ordinary delimited comment'
 doc-line\t'A documentation comment running to the end of the line'
@@ -2960,7 +3008,8 @@ scala\t'Scala source and script files, whose block comments nest and whose XML l
 vue\t'Vue single-file components, whose templates are HTML with `{{ ... }}` code'
 svelte\t'Svelte components, whose templates are HTML with `{ ... }` code'
 markdown\t'Markdown documents, whose fenced code blocks are scanned as their named languages'
-perl\t'Perl scripts and modules, whose quote words and regexes hide a `#`'"
+perl\t'Perl scripts and modules, whose quote words and regexes hide a `#`'
+haskell\t'Haskell source, boot modules and signatures with protected GHC pragmas'"
 complete -c ocomment -n "__fish_ocomment_using_subcommand doctor" -l dialect -d 'Force this dialect of the selected language' -r -f -a "standard\t'The default lexical rules of the language'
 jsx\t'JavaScript with JSX elements'
 tsx\t'TypeScript with JSX elements'
@@ -2978,7 +3027,8 @@ sqlite\t'SQLite'
 t-sql\t'Microsoft Transact-SQL'
 oracle\t'Oracle SQL and PL/SQL'
 scss\t'SCSS'
-sass\t'The indentation-based Sass syntax'"
+sass\t'The indentation-based Sass syntax'
+literate-haskell\t'Haskell code in Bird tracks or LaTeX code blocks'"
 complete -c ocomment -n "__fish_ocomment_using_subcommand doctor" -l keep-kind -d 'Comma-separated comment kinds to protect on top of the policy' -r -f -a "line\t'An ordinary comment running to the end of the line'
 block\t'An ordinary delimited comment'
 doc-line\t'A documentation comment running to the end of the line'
@@ -3078,7 +3128,8 @@ scala\t'Scala source and script files, whose block comments nest and whose XML l
 vue\t'Vue single-file components, whose templates are HTML with `{{ ... }}` code'
 svelte\t'Svelte components, whose templates are HTML with `{ ... }` code'
 markdown\t'Markdown documents, whose fenced code blocks are scanned as their named languages'
-perl\t'Perl scripts and modules, whose quote words and regexes hide a `#`'"
+perl\t'Perl scripts and modules, whose quote words and regexes hide a `#`'
+haskell\t'Haskell source, boot modules and signatures with protected GHC pragmas'"
 complete -c ocomment -n "__fish_ocomment_using_subcommand man" -l dialect -d 'Force this dialect of the selected language' -r -f -a "standard\t'The default lexical rules of the language'
 jsx\t'JavaScript with JSX elements'
 tsx\t'TypeScript with JSX elements'
@@ -3096,7 +3147,8 @@ sqlite\t'SQLite'
 t-sql\t'Microsoft Transact-SQL'
 oracle\t'Oracle SQL and PL/SQL'
 scss\t'SCSS'
-sass\t'The indentation-based Sass syntax'"
+sass\t'The indentation-based Sass syntax'
+literate-haskell\t'Haskell code in Bird tracks or LaTeX code blocks'"
 complete -c ocomment -n "__fish_ocomment_using_subcommand man" -l keep-kind -d 'Comma-separated comment kinds to protect on top of the policy' -r -f -a "line\t'An ordinary comment running to the end of the line'
 block\t'An ordinary delimited comment'
 doc-line\t'A documentation comment running to the end of the line'

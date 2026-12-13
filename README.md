@@ -12,6 +12,7 @@ cargo install ocomment --locked
 
 ```sh
 ocomment check .
+ocomment strip --language haskell < Sample.hs
 ```
 
 ## Documentation

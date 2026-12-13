@@ -83,8 +83,8 @@ comment out of the column its kind lands in.
 | --- | --- | --- | --- | --- |
 | `line` | kept | removed | removed | removed |
 | `block` | kept | removed | removed | removed |
-| `doc-line` | kept | removed | removed | removed |
-| `doc-block` | kept | removed | removed | removed |
+| `doc-line` | kept | kept | removed | removed |
+| `doc-block` | kept | kept | removed | removed |
 | `license` | kept | kept | removed | removed |
 | `directive` | kept | kept | kept | removed |
 | `load-bearing` | kept | kept | kept | kept unless `--force-protected` |
@@ -126,6 +126,10 @@ is the only way to give one up.
 | `@dart` | `dart` | `// @dart = 2.12` | `load-bearing` | required by the language or its build |
 | `swift-tools-version:` | `swift` | `// swift-tools-version:5.9` | `load-bearing` | required by the language or its build |
 | `//> using` | `scala` | `//> using scala "3.3.0"` | `load-bearing` | required by the language or its build |
+| `{-#` | `haskell` | `{-# LANGUAGE LambdaCase #-}` | `load-bearing` | required by the language or its build |
+| `cabal:` | `haskell` | `{- cabal: build-depends: base -}` | `load-bearing` | required by the language or its build |
+| `project:` | `haskell` | `{- project: packages: . -}` | `load-bearing` | required by the language or its build |
+| `stack` | `haskell` | `-- stack script --snapshot lts-22.0` | `load-bearing` | required by the language or its build |
 | `optimizer-hint` | `oracle` | `/*+ index(t) */` | `optimizer-hint` | required by the language or its build |
 | `version-comment` | `mysql` | `/*!40101 SET NAMES utf8 */` | `version-comment` | required by the language or its build |
 | `webpack` | `javascript` | `/* webpackChunkName: "x" */` | `load-bearing` | required by the language or its build |

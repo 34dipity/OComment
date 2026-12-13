@@ -23,8 +23,7 @@ $ ocomment strip --language rust --dialect mysql
 ocomment: unsupported dialect `mysql` for rust; supported: standard
 ```
 
-OComment has 30 built-in languages covering
-79 file extensions and 18 named dialects.
+OComment has 31 built-in languages covering 84 file extensions and 19 named dialects.
 
 | Language | Extensions | Dialects |
 | --- | --- | --- |
@@ -58,6 +57,7 @@ OComment has 30 built-in languages covering
 | `svelte` | `.svelte` | `standard` |
 | `markdown` | `.md`, `.markdown`, `.rmd` | `standard` |
 | `perl` | `.pl`, `.pm`, `.t` | `standard` |
+| `haskell` | `.hs`, `.hs-boot`, `.hsig`, `.lhs` (`literate-haskell`), `.lhs-boot` (`literate-haskell`) | `standard`, `literate-haskell` |
 
 ## Detected without an extension
 
@@ -85,6 +85,7 @@ an interpreter-looking name.
 | `csharp` | — | `dotnet-script` |
 | `scala` | — | `scala-cli`, `scala` |
 | `perl` | — | `perl` |
+| `haskell` | — | `runghc`, `runhaskell` |
 
 ## Anything else
 
@@ -314,6 +315,12 @@ a fenced code block is scanned as the language its info string
 names — ```rust, `{r}` and `c++` all reach their scanners — and an
 inline code span or an indented code block is opaque, so a `//` or
 a `/*` inside one is code text, not a comment.
+
+Haskell reads each [operator](https://www.haskell.org/onlinereport/haskell2010/haskellch2.html) as a whole, so `<--` and `--⊕` remain code.
+GHC pragmas and Cabal and Stack headers are load-bearing.
+All layouts preserve [binding columns](https://www.haskell.org/onlinereport/haskell2010/haskellch10.html), tabs and line endings.
+Haddock continuations belong to the preceding documentation comment.
+In [literate source](https://www.haskell.org/onlinereport/literate.html), only Bird tracks and LaTeX code blocks are scanned.
 
 Perl is scanned conservatively: a `#` runs to the end of its
 line, a POD block is opaque, and every quote word — the single
