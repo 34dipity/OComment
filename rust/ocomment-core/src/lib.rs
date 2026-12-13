@@ -171,6 +171,7 @@ macro_rules! proof_languages {
             | $crate::Language::Prism
             | $crate::Language::Bmethod
             | $crate::Language::Vhdl
+            | $crate::Language::Dimacs
     };
 }
 

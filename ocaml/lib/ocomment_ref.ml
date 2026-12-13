@@ -220,6 +220,7 @@ let language_of_string value =
   | "prism" -> Ok Prism
   | "bmethod" | "prob" -> Ok Bmethod
   | "vhdl" | "vhdl2008" -> Ok Vhdl
+  | "dimacs" | "cnf" | "qdimacs" -> Ok Dimacs
   | _ -> Error ("unsupported language `" ^ key ^ "`")
 
 let string_of_language = function
@@ -273,6 +274,7 @@ let string_of_language = function
   | Prism -> "prism"
   | Bmethod -> "bmethod"
   | Vhdl -> "vhdl"
+  | Dimacs -> "dimacs"
   | Unknown -> "unknown"
 
 let string_of_comment_kind = function
@@ -879,7 +881,7 @@ let intrinsic_kind language lexical =
   | Boogie | Viper | Tla | Quint | Alloy | Smtlib | Pvs | Acl2 | Metamath | Mizar
   | Twelf | Tptp | Nusmv | Promela | Ada | Systemverilog | Cryptol | Saw | Dedukti
   | Lambdapi | Abella | Beluga | Easycrypt | Proverif | Tamarin | Prism | Bmethod
-  | Vhdl ->
+  | Vhdl | Dimacs ->
     lexical = LoadBearing || lexical = DocLine || lexical = DocBlock
   | _ -> false
 
@@ -5326,7 +5328,7 @@ let scan_markdown source language options accumulator =
         | Viper | Tla | Quint | Alloy | Smtlib | Pvs | Acl2 | Metamath | Mizar
         | Twelf | Tptp | Nusmv | Promela | Ada | Systemverilog | Cryptol | Saw
         | Dedukti | Lambdapi | Abella | Beluga | Easycrypt | Proverif | Tamarin
-        | Prism | Bmethod | Vhdl -> scan_proof child_source embedded options child
+        | Prism | Bmethod | Vhdl | Dimacs -> scan_proof child_source embedded options child
         | Html | Markdown | Vue | Svelte | Unknown -> ());
        let place span =
          let span = mapped_span mapping span in
@@ -6889,7 +6891,8 @@ let reads_a_preamble = function
   | Agda | Idris | Isabelle | Sml | Fstar | Whyml | Dafny | Boogie | Viper | Tla
   | Quint | Alloy | Smtlib | Pvs | Acl2 | Metamath | Mizar | Twelf | Tptp | Nusmv
   | Promela | Ada | Systemverilog | Cryptol | Saw | Dedukti | Lambdapi | Abella
-  | Beluga | Easycrypt | Proverif | Tamarin | Prism | Bmethod | Vhdl | Unknown -> false
+  | Beluga | Easycrypt | Proverif | Tamarin | Prism | Bmethod | Vhdl | Dimacs
+  | Unknown -> false
 
 let safe_to_reflow source language (run : comment list) =
   match run with
@@ -7108,7 +7111,7 @@ and scan source language options =
   | Lean | Rocq | Agda | Idris | Isabelle | Sml | Fstar | Whyml | Dafny | Boogie | Viper
   | Tla | Quint | Alloy | Smtlib | Pvs | Acl2 | Metamath | Mizar | Twelf | Tptp
   | Nusmv | Promela | Ada | Systemverilog | Cryptol | Saw | Dedukti | Lambdapi
-  | Abella | Beluga | Easycrypt | Proverif | Tamarin | Prism | Bmethod | Vhdl -> scan_proof source language options accumulator
+  | Abella | Beluga | Easycrypt | Proverif | Tamarin | Prism | Bmethod | Vhdl | Dimacs -> scan_proof source language options accumulator
   | R -> scan_r source language options accumulator
   | Html -> scan_html source language options accumulator
   | Unknown -> add_error accumulator "unknown-language" "a language is required" 0 0);

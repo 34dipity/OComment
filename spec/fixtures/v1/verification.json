@@ -1209,6 +1209,98 @@
         ],
         "diagnostics": []
       }
+    },
+    {
+      "id": "dimacs-clause-file",
+      "language": "dimacs",
+      "operation": "transform",
+      "options": {
+        "policy": "all",
+        "layout": "compact"
+      },
+      "source_utf8": "c note\np cnf 2 1\n1 -2 0\nc ind 1 0\n",
+      "note": "Independent support is an instruction to the model counter.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 6,
+            "kind": "line",
+            "action": "remove"
+          },
+          {
+            "start": 24,
+            "end": 33,
+            "kind": "load-bearing",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "p cnf 2 1\n1 -2 0\nc ind 1 0\n"
+      }
+    },
+    {
+      "id": "dimacs-prose",
+      "language": "dimacs",
+      "operation": "scan",
+      "note": "A comment can follow indentation.",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "p cnf 3 1\n1 -3 0\n   c indicator\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 20,
+            "end": 31,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "dimacs-tabbed",
+      "language": "dimacs",
+      "operation": "scan",
+      "note": "A tab can separate the independent support from its identifiers.",
+      "options": {
+        "policy": "all",
+        "layout": "lines"
+      },
+      "source_utf8": "c\tind\t2 0\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 9,
+            "kind": "load-bearing",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "language": "dimacs",
+      "id": "dimacs-no-inline",
+      "source_utf8": "p cnf 2 0\np c 1 2\n",
+      "options": {
+        "layout": "compact",
+        "policy": "all"
+      },
+      "operation": "transform",
+      "note": "An inline c does not start a comment.",
+      "expect": {
+        "valid": true,
+        "comments": [],
+        "diagnostics": [],
+        "output_utf8": "p cnf 2 0\np c 1 2\n"
+      }
     }
   ]
 }

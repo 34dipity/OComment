@@ -186,6 +186,8 @@ pub enum Language {
     Bmethod,
     /// VHDL with embedded property specifications.
     Vhdl,
+    /// DIMACS and quantified constraint files.
+    Dimacs,
     /// No built-in scanner, and the default.
     ///
     /// Scanning it yields no comments and one `unknown-language` error diagnostic.
@@ -316,12 +318,13 @@ impl Language {
             | Self::Prism
             | Self::Bmethod
             | Self::Vhdl
+            | Self::Dimacs
             | Self::Unknown => &[Dialect::Standard],
         }
     }
 
     /// Every CLI-visible language; `Unknown` is deliberately excluded.
-    pub const ALL: [Self; 68] = [
+    pub const ALL: [Self; 69] = [
         Self::Rust,
         Self::Ocaml,
         Self::C,
@@ -390,6 +393,7 @@ impl Language {
         Self::Prism,
         Self::Bmethod,
         Self::Vhdl,
+        Self::Dimacs,
     ];
 
     /// The canonical name, identical to the serde representation.
@@ -463,6 +467,7 @@ impl Language {
             Self::Prism => "prism",
             Self::Bmethod => "bmethod",
             Self::Vhdl => "vhdl",
+            Self::Dimacs => "dimacs",
             Self::Unknown => "unknown",
         }
     }
@@ -526,6 +531,7 @@ impl Language {
             Self::Tamarin => &["spthy"],
             Self::Bmethod => &["prob"],
             Self::Vhdl => &["vhdl2008"],
+            Self::Dimacs => &["cnf", "qdimacs"],
             Self::Cpp => &["c++", "cxx"],
             Self::Go => &["golang"],
             Self::JavaScript => &["js", "jsx", "ecmascript"],

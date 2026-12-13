@@ -48,6 +48,14 @@ class Sample:
 
 
 SAMPLES: dict[str, Sample] = {
+    "independent support": Sample(
+        "dimacs",
+        None,
+        f"{SLOT}\nc control\n",
+        "c ind 1 0",
+        "c an ind note",
+        KEPT_AS_LOAD_BEARING,
+    ),
     "VUnit": Sample(
         "vhdl",
         None,

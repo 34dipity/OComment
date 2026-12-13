@@ -35,6 +35,22 @@ impl Scanner<'_> {
         while i < bytes.len() {
             let start = i;
             let rest = &bytes[i..];
+            if lang == Language::Dimacs {
+                if bytes[i].is_ascii_whitespace() {
+                    i += 1;
+                    continue;
+                }
+                i = line_end(bytes, start);
+                if rest[0] == b'c' {
+                    let kind = if protected_name(lang, &bytes[start..i]).is_some() {
+                        CommentKind::LoadBearing
+                    } else {
+                        CommentKind::Line
+                    };
+                    self.add_comment(start, i, kind);
+                }
+                continue;
+            }
             if lang == Language::Metamath {
                 if bytes[i].is_ascii_whitespace() {
                     i += 1;
@@ -179,6 +195,7 @@ fn line_body(lang: Language, raw: &[u8]) -> Option<&[u8]> {
         (Lean | Agda | Idris | Alloy | Nusmv | Ada | Vhdl, b'-') => raw.strip_prefix(b"--"),
         (Tla, b'\\') => raw.strip_prefix(b"\\*"),
         (Pvs | Tptp | Abella, b'%') | (Smtlib | Acl2, b';') => Some(&raw[1..]),
+        (Dimacs, b'c') => Some(&raw[1..]),
         (Mizar, b':') => raw.strip_prefix(b"::"),
         (Beluga, b'%') if !raw.starts_with(b"%{") => Some(&raw[1..]),
         (Twelf, b'%')
@@ -298,6 +315,9 @@ fn abella_name(raw: &[u8]) -> Option<usize> {
 
 fn line_instruction(lang: Language, tail: &[u8]) -> Option<&'static str> {
     let body = tail.trim_ascii_start();
+    if lang == Language::Dimacs {
+        return (first_word(body) == b"ind").then_some("independent support");
+    }
     if matches!(lang, Language::Systemverilog | Language::Vhdl) && vunit(body) {
         return Some("VUnit");
     }

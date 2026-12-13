@@ -200,6 +200,20 @@ let psl_scanner source =
       true
     end
 
+let dimacs source emit =
+  let rec record pos =
+    let i = advance source ascii_whitespace pos in
+    if i < Bytes.length source then begin
+      let last = line_end source i in
+      if starts source i "c" then begin
+        let body = slice source (i + 1) last in
+        let protected = first_word body = "ind" in
+        emit (if protected then LoadBearing else Line) i last
+      end;
+      record last
+    end in
+  record
+
 let scan source lang emit =
   let psl = psl_scanner source in
   let size = Bytes.length source and at = Bytes.get source and has = starts source in
@@ -293,5 +307,6 @@ let scan source lang emit =
       | _ -> i + 1 in
   let rec walk i = if i < size then walk (token i) in
   match lang with
+  | Dimacs -> dimacs source emit first
   | Metamath -> metamath source emit first
   | _ -> walk first

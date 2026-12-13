@@ -1348,6 +1348,7 @@ fn language_from_lsp(id: &str, uri: &Url, source: &[u8]) -> (Language, Dialect) 
         "verilog" => (Language::Systemverilog, Dialect::Standard),
         "sawscript" => (Language::Saw, Dialect::Standard),
         "spthy" => (Language::Tamarin, Dialect::Standard),
+        "cnf" => (Language::Dimacs, Dialect::Standard),
         id => id
             .parse()
             .map(|language| (language, Dialect::Standard))

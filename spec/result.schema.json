@@ -494,6 +494,7 @@
         "prism",
         "bmethod",
         "vhdl",
+        "dimacs",
         "unknown"
       ]
     },

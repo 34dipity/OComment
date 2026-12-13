@@ -271,7 +271,8 @@
         "tamarin",
         "prism",
         "bmethod",
-        "vhdl"
+        "vhdl",
+        "dimacs"
       ]
     },
     "kind": {

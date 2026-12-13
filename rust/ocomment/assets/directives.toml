@@ -21,6 +21,7 @@ protected = [
 ]
 
 load_bearing = [
+  "independent support",
   "VUnit",
   "PSL",
   "ProB pragma",
@@ -75,6 +76,7 @@ zig = []
 php = []
 perl = []
 haskell = ["{-@", "{-#", "GHC line marker", "cabal:", "project:", "stack"]
+dimacs = ["independent support"]
 vhdl = ["VUnit", "PSL", "synthesis", "proof test"]
 bmethod = ["ProB pragma", "proof test"]
 prism = ["proof test"]
@@ -134,6 +136,7 @@ java = ["$non-nls", "checkstyle:"]
 lua = ["---@diagnostic", "luacheck:", "selene:", "stylua:", "luacov:"]
 perl = ["no critic", "use critic"]
 haskell = []
+dimacs = []
 vhdl = []
 bmethod = []
 prism = []

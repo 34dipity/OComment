@@ -438,6 +438,7 @@ pub fn detect_language(path: Option<&Path>, source: &[u8]) -> Option<Detection> 
             "prism" | "pctl" | "csl" => Some((Language::Prism, Dialect::Standard)),
             "mch" | "ref" | "imp" => Some((Language::Bmethod, Dialect::Standard)),
             "vhd" | "vhdl" | "vho" => Some((Language::Vhdl, Dialect::Standard)),
+            "dimacs" | "qdimacs" | "wcnf" => Some((Language::Dimacs, Dialect::Standard)),
             "scss" => Some((Language::Css, Dialect::Scss)),
             "sass" => Some((Language::Css, Dialect::Sass)),
             _ => None,

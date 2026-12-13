@@ -523,3 +523,9 @@ name = "vhdl"
 editor_ids = ["vhdl"]
 extensions = ["vhd", "vhdl", "vho"]
 dialects = ["standard"]
+
+[[languages]]
+name = "dimacs"
+editor_ids = ["dimacs", "cnf"]
+extensions = ["dimacs", "qdimacs", "wcnf"]
+dialects = ["standard"]
