@@ -29,7 +29,10 @@ pub(crate) fn applies(language: Language, dialect: Dialect) -> bool {
         (language, dialect),
         (Language::Haskell, Dialect::LiterateHaskell)
             | (Language::Idris, Dialect::LiterateIdris)
-            | (Language::Agda, Dialect::LiterateAgda)
+            | (
+                Language::Agda,
+                Dialect::LiterateAgda | Dialect::AgdaMarkdown
+            )
     )
 }
 
@@ -57,10 +60,20 @@ fn agda_tex_opens(line: &[u8]) -> bool {
     false
 }
 
+fn opening(line: &[u8]) -> Option<(&'static [u8], bool)> {
+    let width = line.iter().take_while(|&&b| b == b'`').count();
+    if width < 3 {
+        return None;
+    }
+    let tag = super::regions::first_word(&line[width..]);
+    Some((b"```", tag.is_empty() || tag == b"agda"))
+}
+
 pub(super) fn unlit(source: &[u8], dialect: Dialect) -> Result<Literate, usize> {
     let mut bytes = source.to_vec();
     let mut gaps = Vec::new();
     let mut begin = None;
+    let mut fence: Option<(&[u8], bool, usize)> = None;
     let mut pos = byte_order_mark_width(source);
     while pos < source.len() {
         let end = if dialect == Dialect::LiterateHaskell {
@@ -69,7 +82,22 @@ pub(super) fn unlit(source: &[u8], dialect: Dialect) -> Result<Literate, usize> 
             line_end(source, pos)
         };
         let line = &source[pos..end];
-        let until = if dialect == Dialect::LiterateAgda {
+        let until = if dialect == Dialect::AgdaMarkdown {
+            let text = line.trim_ascii();
+            if let Some((close, code, _)) = fence {
+                if text.starts_with(close) && text[close.len()..].iter().all(|b| *b == b'`') {
+                    fence = None;
+                    end
+                } else if code {
+                    pos
+                } else {
+                    end
+                }
+            } else {
+                fence = opening(text).map(|(close, code)| (close, code, pos));
+                end
+            }
+        } else if dialect == Dialect::LiterateAgda {
             if begin.is_some() {
                 let first = line
                     .iter()
@@ -115,7 +143,7 @@ pub(super) fn unlit(source: &[u8], dialect: Dialect) -> Result<Literate, usize> 
         }
         pos = consume_newline(source, end);
     }
-    if let Some(start) = begin {
+    if let Some(start) = begin.or_else(|| fence.map(|(_, _, start)| start)) {
         Err(start)
     } else {
         Ok(Literate { bytes, gaps })

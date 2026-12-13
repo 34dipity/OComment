@@ -1309,6 +1309,13 @@ fn language_from_lsp(id: &str, uri: &Url, source: &[u8]) -> (Language, Dialect) 
         "gitlab-ci" => (Language::Yaml, Dialect::Standard),
         "azure-pipelines" => (Language::Yaml, Dialect::Standard),
         "ansible" => (Language::Yaml, Dialect::Standard),
+        "markdown" => {
+            let path = uri.to_file_path().ok();
+            detect_language(path.as_deref(), source)
+                .filter(|found| found.dialect == Dialect::AgdaMarkdown)
+                .map(|found| (found.language, found.dialect))
+                .unwrap_or((Language::Markdown, Dialect::Standard))
+        }
         "agda" => with_dialect(Language::Agda),
         "literate agda" => (
             Language::Agda,
@@ -1561,6 +1568,19 @@ mod tests {
                     "the language for editor identifier `{id}`"
                 );
             }
+        }
+    }
+
+    #[test]
+    fn compound_literate_names_resolve_markdown_documents() {
+        for (file, lang, dialect) in [
+            ("Proof.lagda.md", Language::Agda, "agda-markdown"),
+            ("Proof.md", Language::Markdown, "standard"),
+        ] {
+            let uri = Url::parse(&format!("file:///tmp/{file}")).unwrap();
+            let (language, mode) = language_from_lsp("markdown", &uri, b"");
+            assert_eq!((language, mode.as_str()), (lang, dialect));
+            assert_eq!(language_from_lsp("rust", &uri, b"").0, Language::Rust);
         }
     }
 

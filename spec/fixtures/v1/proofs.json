@@ -1077,6 +1077,78 @@
         "diagnostics": [],
         "output_utf8": "\\begin{code}\nx = {- keep -} 1\n"
       }
+    },
+    {
+      "id": "agda-literate-markdown",
+      "language": "agda",
+      "operation": "transform",
+      "options": {
+        "layout": "compact",
+        "dialect": "agda-markdown"
+      },
+      "source_utf8": "Title -- prose\n```agda\nx = 1 -- trim\n```\n```text\n-- text\n```\n",
+      "note": "Agda code fences exclude prose and other languages.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 29,
+            "end": 36,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "Title -- prose\n```agda\nx = 1 \n```\n```text\n-- text\n```\n"
+      }
+    },
+    {
+      "id": "agda-backticks-only",
+      "language": "agda",
+      "operation": "transform",
+      "note": "Agda accepts backticks in Markdown and treats a tilde block as prose.",
+      "options": {
+        "layout": "lines",
+        "dialect": "agda-markdown"
+      },
+      "source_utf8": "~~~agda\nWords nobody can type check -- keep.\n~~~\n\n```agda\nmodule Other where\nopen import Agda.Builtin.Nat\nx : Nat\nx = 2 -- discard\n```\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 120,
+            "end": 130,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "~~~agda\nWords nobody can type check -- keep.\n~~~\n\n```agda\nmodule Other where\nopen import Agda.Builtin.Nat\nx : Nat\nx = 2 \n```\n"
+      }
+    },
+    {
+      "id": "agda-anonymous-code",
+      "language": "agda",
+      "operation": "transform",
+      "note": "Agda treats an unlabeled backtick fence as code by default.",
+      "options": {
+        "layout": "lines",
+        "dialect": "agda-markdown"
+      },
+      "source_utf8": "Title -- keep\n```\nx = 1 -- discard\n```\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 24,
+            "end": 34,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "Title -- keep\n```\nx = 1 \n```\n"
+      }
     }
   ]
 }

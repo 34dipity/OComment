@@ -389,6 +389,7 @@ pub fn detect_language(path: Option<&Path>, source: &[u8]) -> Option<Detection> 
             "idr" | "ipkg" => Some((Language::Idris, Dialect::Standard)),
             "lidr" => Some((Language::Idris, Dialect::LiterateIdris)),
             "lagda" | "lagda.tex" => Some((Language::Agda, Dialect::LiterateAgda)),
+            "lagda.md" => Some((Language::Agda, Dialect::AgdaMarkdown)),
             "scss" => Some((Language::Css, Dialect::Scss)),
             "sass" => Some((Language::Css, Dialect::Sass)),
             _ => None,

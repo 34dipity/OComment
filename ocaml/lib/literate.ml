@@ -4,7 +4,7 @@ open Lexeme
 let applies language dialect =
   match language, dialect with
   | Haskell, LiterateHaskell
-  | Agda, LiterateAgda
+  | Agda, (LiterateAgda | AgdaMarkdown)
   | Idris, LiterateIdris -> true
   | _ -> false
 
@@ -24,21 +24,40 @@ let ghc_line_end code start =
   | None -> Bytes.length code
 
 let project source dialect =
-  if not (List.mem dialect [LiterateHaskell; LiterateAgda; LiterateIdris]) then Ok (source, Bytes.empty)
+  if not (List.mem dialect [LiterateHaskell; LiterateAgda; LiterateIdris; AgdaMarkdown]) then Ok (source, Bytes.empty)
   else
     let code = Bytes.copy source and mask = Bytes.make (Bytes.length source) '\000' in
     let hide start finish =
       Bytes.fill code start (finish - start) ' ';
       Bytes.fill mask start (finish - start) '\001' in
+    let fence = ref None in
+    let markup pos finish =
+      let line = String.trim (slice source pos finish) in
+      let rec ticks i =
+        if i < String.length line && line.[i] = '`' then ticks (i + 1) else i in
+      let width = ticks 0 in
+      match !fence with
+      | Some _ when width >= 3 && width = String.length line ->
+        fence := None; hide pos finish
+      | Some (_, keep) -> if not keep then hide pos finish
+      | None ->
+        if width >= 3 then begin
+          let label = first_word (String.sub line width (String.length line - width)) in
+          fence := Some (pos, label = "" || label = "agda")
+        end;
+        hide pos finish in
     let rec lines pos latex =
       if pos >= Bytes.length source then
-        match latex with None -> Ok (code, mask) | Some start -> Error start
+        match latex, !fence with
+        | None, None -> Ok (code,mask)
+        | Some start, _ | _, Some (start,_) -> Error start
       else
         let finish =
           if dialect = LiterateHaskell then ghc_line_end source pos
           else line_end source pos in
         let next = consume_newline source finish in
-        if dialect = LiterateAgda then begin
+        if dialect = AgdaMarkdown then (markup pos finish; lines next None)
+        else if dialect = LiterateAgda then begin
           let first = advance source (function ' ' | '\t' -> true | _ -> false) pos in
           match latex with
           | None ->

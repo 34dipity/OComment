@@ -179,6 +179,7 @@ Policy:
           - literate-haskell: Haskell code in Bird tracks or LaTeX code blocks
           - literate-idris:   Idris code in visible and hidden Bird tracks
           - literate-agda:    Agda code in TeX environments
+          - agda-markdown:    Agda code in Markdown fences
 
       --keep-kind <KIND>
           Comma-separated comment kinds to protect on top of the policy
@@ -446,6 +447,7 @@ Policy:
           - literate-haskell: Haskell code in Bird tracks or LaTeX code blocks
           - literate-idris:   Idris code in visible and hidden Bird tracks
           - literate-agda:    Agda code in TeX environments
+          - agda-markdown:    Agda code in Markdown fences
 
       --keep-kind <KIND>
           Comma-separated comment kinds to protect on top of the policy
@@ -700,6 +702,7 @@ Policy:
           - literate-haskell: Haskell code in Bird tracks or LaTeX code blocks
           - literate-idris:   Idris code in visible and hidden Bird tracks
           - literate-agda:    Agda code in TeX environments
+          - agda-markdown:    Agda code in Markdown fences
 
       --keep-kind <KIND>
           Comma-separated comment kinds to protect on top of the policy
@@ -941,6 +944,7 @@ Policy:
           - literate-haskell: Haskell code in Bird tracks or LaTeX code blocks
           - literate-idris:   Idris code in visible and hidden Bird tracks
           - literate-agda:    Agda code in TeX environments
+          - agda-markdown:    Agda code in Markdown fences
 
       --keep-kind <KIND>
           Comma-separated comment kinds to protect on top of the policy
@@ -1182,6 +1186,7 @@ Policy:
           - literate-haskell: Haskell code in Bird tracks or LaTeX code blocks
           - literate-idris:   Idris code in visible and hidden Bird tracks
           - literate-agda:    Agda code in TeX environments
+          - agda-markdown:    Agda code in Markdown fences
 
       --keep-kind <KIND>
           Comma-separated comment kinds to protect on top of the policy
@@ -1410,6 +1415,7 @@ Policy:
           - literate-haskell: Haskell code in Bird tracks or LaTeX code blocks
           - literate-idris:   Idris code in visible and hidden Bird tracks
           - literate-agda:    Agda code in TeX environments
+          - agda-markdown:    Agda code in Markdown fences
 
       --keep-kind <KIND>
           Comma-separated comment kinds to protect on top of the policy
@@ -1638,6 +1644,7 @@ Policy:
           - literate-haskell: Haskell code in Bird tracks or LaTeX code blocks
           - literate-idris:   Idris code in visible and hidden Bird tracks
           - literate-agda:    Agda code in TeX environments
+          - agda-markdown:    Agda code in Markdown fences
 
       --keep-kind <KIND>
           Comma-separated comment kinds to protect on top of the policy
@@ -1889,6 +1896,7 @@ Policy:
           - literate-haskell: Haskell code in Bird tracks or LaTeX code blocks
           - literate-idris:   Idris code in visible and hidden Bird tracks
           - literate-agda:    Agda code in TeX environments
+          - agda-markdown:    Agda code in Markdown fences
 
       --keep-kind <KIND>
           Comma-separated comment kinds to protect on top of the policy
@@ -2124,6 +2132,7 @@ Policy:
           - literate-haskell: Haskell code in Bird tracks or LaTeX code blocks
           - literate-idris:   Idris code in visible and hidden Bird tracks
           - literate-agda:    Agda code in TeX environments
+          - agda-markdown:    Agda code in Markdown fences
 
       --keep-kind <KIND>
           Comma-separated comment kinds to protect on top of the policy
@@ -2352,6 +2361,7 @@ Policy:
           - literate-haskell: Haskell code in Bird tracks or LaTeX code blocks
           - literate-idris:   Idris code in visible and hidden Bird tracks
           - literate-agda:    Agda code in TeX environments
+          - agda-markdown:    Agda code in Markdown fences
 
       --keep-kind <KIND>
           Comma-separated comment kinds to protect on top of the policy
@@ -2580,6 +2590,7 @@ Policy:
           - literate-haskell: Haskell code in Bird tracks or LaTeX code blocks
           - literate-idris:   Idris code in visible and hidden Bird tracks
           - literate-agda:    Agda code in TeX environments
+          - agda-markdown:    Agda code in Markdown fences
 
       --keep-kind <KIND>
           Comma-separated comment kinds to protect on top of the policy
@@ -2817,6 +2828,7 @@ Policy:
           - literate-haskell: Haskell code in Bird tracks or LaTeX code blocks
           - literate-idris:   Idris code in visible and hidden Bird tracks
           - literate-agda:    Agda code in TeX environments
+          - agda-markdown:    Agda code in Markdown fences
 
       --keep-kind <KIND>
           Comma-separated comment kinds to protect on top of the policy
@@ -3058,6 +3070,7 @@ Policy:
           - literate-haskell: Haskell code in Bird tracks or LaTeX code blocks
           - literate-idris:   Idris code in visible and hidden Bird tracks
           - literate-agda:    Agda code in TeX environments
+          - agda-markdown:    Agda code in Markdown fences
 
       --keep-kind <KIND>
           Comma-separated comment kinds to protect on top of the policy
@@ -3290,6 +3303,7 @@ Policy:
           - literate-haskell: Haskell code in Bird tracks or LaTeX code blocks
           - literate-idris:   Idris code in visible and hidden Bird tracks
           - literate-agda:    Agda code in TeX environments
+          - agda-markdown:    Agda code in Markdown fences
 
       --keep-kind <KIND>
           Comma-separated comment kinds to protect on top of the policy
@@ -3518,6 +3532,7 @@ Policy:
           - literate-haskell: Haskell code in Bird tracks or LaTeX code blocks
           - literate-idris:   Idris code in visible and hidden Bird tracks
           - literate-agda:    Agda code in TeX environments
+          - agda-markdown:    Agda code in Markdown fences
 
       --keep-kind <KIND>
           Comma-separated comment kinds to protect on top of the policy
@@ -3750,6 +3765,7 @@ Policy:
           - literate-haskell: Haskell code in Bird tracks or LaTeX code blocks
           - literate-idris:   Idris code in visible and hidden Bird tracks
           - literate-agda:    Agda code in TeX environments
+          - agda-markdown:    Agda code in Markdown fences
 
       --keep-kind <KIND>
           Comma-separated comment kinds to protect on top of the policy
@@ -3982,6 +3998,7 @@ Policy:
           - literate-haskell: Haskell code in Bird tracks or LaTeX code blocks
           - literate-idris:   Idris code in visible and hidden Bird tracks
           - literate-agda:    Agda code in TeX environments
+          - agda-markdown:    Agda code in Markdown fences
 
       --keep-kind <KIND>
           Comma-separated comment kinds to protect on top of the policy
@@ -4214,6 +4231,7 @@ Policy:
           - literate-haskell: Haskell code in Bird tracks or LaTeX code blocks
           - literate-idris:   Idris code in visible and hidden Bird tracks
           - literate-agda:    Agda code in TeX environments
+          - agda-markdown:    Agda code in Markdown fences
 
       --keep-kind <KIND>
           Comma-separated comment kinds to protect on top of the policy
@@ -4448,6 +4466,7 @@ Policy:
           - literate-haskell: Haskell code in Bird tracks or LaTeX code blocks
           - literate-idris:   Idris code in visible and hidden Bird tracks
           - literate-agda:    Agda code in TeX environments
+          - agda-markdown:    Agda code in Markdown fences
 
       --keep-kind <KIND>
           Comma-separated comment kinds to protect on top of the policy
@@ -4689,6 +4708,7 @@ Policy:
           - literate-haskell: Haskell code in Bird tracks or LaTeX code blocks
           - literate-idris:   Idris code in visible and hidden Bird tracks
           - literate-agda:    Agda code in TeX environments
+          - agda-markdown:    Agda code in Markdown fences
 
       --keep-kind <KIND>
           Comma-separated comment kinds to protect on top of the policy
@@ -4930,6 +4950,7 @@ Policy:
           - literate-haskell: Haskell code in Bird tracks or LaTeX code blocks
           - literate-idris:   Idris code in visible and hidden Bird tracks
           - literate-agda:    Agda code in TeX environments
+          - agda-markdown:    Agda code in Markdown fences
 
       --keep-kind <KIND>
           Comma-separated comment kinds to protect on top of the policy
@@ -5174,6 +5195,7 @@ Policy:
           - literate-haskell: Haskell code in Bird tracks or LaTeX code blocks
           - literate-idris:   Idris code in visible and hidden Bird tracks
           - literate-agda:    Agda code in TeX environments
+          - agda-markdown:    Agda code in Markdown fences
 
       --keep-kind <KIND>
           Comma-separated comment kinds to protect on top of the policy
@@ -5409,6 +5431,7 @@ Policy:
           - literate-haskell: Haskell code in Bird tracks or LaTeX code blocks
           - literate-idris:   Idris code in visible and hidden Bird tracks
           - literate-agda:    Agda code in TeX environments
+          - agda-markdown:    Agda code in Markdown fences
 
       --keep-kind <KIND>
           Comma-separated comment kinds to protect on top of the policy
@@ -5637,6 +5660,7 @@ Policy:
           - literate-haskell: Haskell code in Bird tracks or LaTeX code blocks
           - literate-idris:   Idris code in visible and hidden Bird tracks
           - literate-agda:    Agda code in TeX environments
+          - agda-markdown:    Agda code in Markdown fences
 
       --keep-kind <KIND>
           Comma-separated comment kinds to protect on top of the policy
@@ -5865,6 +5889,7 @@ Policy:
           - literate-haskell: Haskell code in Bird tracks or LaTeX code blocks
           - literate-idris:   Idris code in visible and hidden Bird tracks
           - literate-agda:    Agda code in TeX environments
+          - agda-markdown:    Agda code in Markdown fences
 
       --keep-kind <KIND>
           Comma-separated comment kinds to protect on top of the policy
@@ -6093,6 +6118,7 @@ Policy:
           - literate-haskell: Haskell code in Bird tracks or LaTeX code blocks
           - literate-idris:   Idris code in visible and hidden Bird tracks
           - literate-agda:    Agda code in TeX environments
+          - agda-markdown:    Agda code in Markdown fences
 
       --keep-kind <KIND>
           Comma-separated comment kinds to protect on top of the policy

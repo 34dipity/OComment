@@ -366,7 +366,8 @@
         "sass",
         "literate-haskell",
         "literate-idris",
-        "literate-agda"
+        "literate-agda",
+        "agda-markdown"
       ]
     },
     "nonEmptyStrings": {
