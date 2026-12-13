@@ -1,0 +1,351 @@
+use anyhow::{Context, Result, bail, ensure};
+use std::{
+    fs,
+    path::{Component, Path},
+    process::{Command, Output},
+};
+
+const RUST: &str =
+    "rust:1.99.1-bookworm@sha256:e6f2cff35d0f309acf8433b4f05878ed77092602c5065cc81801177da0bb3a9c";
+const KANI: &str =
+    "rust:1.99.1-trixie@sha256:8a4e90c7946b74626488b1446f712c0fe0ed1a596cbd3d871684bc9c5433ae07";
+const GHC: &str =
+    "haskell:9.14.1@sha256:e3770f8543907dba34cde285d487f9967c2c59cc54427d9d6ba32d827fa55263";
+struct Suite {
+    name: &'static str,
+    image: &'static str,
+    run: fn(&Sandbox) -> Result<()>,
+}
+
+const SUITES: &[Suite] = &[
+    Suite {
+        name: "ghc",
+        image: RUST,
+        run: Sandbox::ghc,
+    },
+    Suite {
+        name: "proofs",
+        image: KANI,
+        run: Sandbox::proofs,
+    },
+];
+
+fn selection(args: &[String]) -> Result<&'static [Suite]> {
+    match args {
+        [] => Ok(SUITES),
+        [name] => SUITES
+            .iter()
+            .find(|suite| suite.name == name)
+            .map(std::slice::from_ref)
+            .with_context(|| format!("unknown verification suite {name:?}\n{}", super::USAGE)),
+        _ => bail!("select one suite or omit the suite to run all checks"),
+    }
+}
+
+fn capture(command: &mut Command) -> Result<Output> {
+    let output = command
+        .output()
+        .with_context(|| format!("start {command:?}"))?;
+    ensure!(
+        output.status.success(),
+        "{command:?} failed with {}\n{}{}",
+        output.status,
+        String::from_utf8_lossy(&output.stdout),
+        String::from_utf8_lossy(&output.stderr)
+    );
+    Ok(output)
+}
+
+fn snapshot(root: &Path, destination: &Path) -> Result<()> {
+    let mut git = Command::new("git");
+    for key in super::GIT_REPOSITORY_ENVIRONMENT {
+        git.env_remove(key);
+    }
+    let files = capture(git.current_dir(root).args(["ls-files", "--cached", "-z"]))?;
+    let paths = std::str::from_utf8(&files.stdout)?.split_terminator('\0');
+    ensure!(!files.stdout.is_empty(), "no tracked sources");
+    for name in paths {
+        let path = Path::new(name);
+        ensure!(
+            path.components()
+                .all(|part| matches!(part, Component::Normal(_))),
+            "invalid path {name}"
+        );
+        let source = root.join(path);
+        ensure!(
+            source.symlink_metadata()?.is_file(),
+            "expected a regular file at {name}"
+        );
+        let copy = destination.join(path);
+        fs::create_dir_all(copy.parent().context("path has no parent")?)?;
+        fs::copy(source, copy).with_context(|| format!("snapshot {name}"))?;
+    }
+    Ok(())
+}
+
+struct Volume(String);
+
+impl Volume {
+    fn new() -> Result<Self> {
+        let result = capture(Command::new("docker").args(["volume", "create"]))?;
+        let id = std::str::from_utf8(&result.stdout)?.trim();
+        ensure!(
+            id.len() == 64 && id.bytes().all(|b| b.is_ascii_hexdigit()),
+            "unexpected volume name"
+        );
+        Ok(Self(id.to_owned()))
+    }
+}
+
+impl Drop for Volume {
+    fn drop(&mut self) {
+        if let Err(error) = capture(Command::new("docker").args(["volume", "rm", &self.0])) {
+            eprintln!("Could not remove verification volume {}: {error:#}", self.0);
+        }
+    }
+}
+
+fn container(image: &str, network: bool) -> Vec<&'static str> {
+    let mut args = vec![
+        "run",
+        "--rm",
+        "--cpus",
+        "2",
+        "--memory",
+        "2048m",
+        "--memory-swap",
+        "2048m",
+        "--pids-limit",
+        "256",
+    ];
+    if image == KANI {
+        args.extend(["--platform", "linux/amd64"]);
+    }
+    if !network {
+        args.extend(["--network", "none", "-e", "CARGO_NET_OFFLINE=true"]);
+    }
+    args
+}
+
+struct Sandbox {
+    image: &'static str,
+    home: Volume,
+    rustup: Volume,
+}
+
+impl Sandbox {
+    fn new(image: &'static str, source: &Path) -> Result<Self> {
+        let sandbox = Self {
+            image,
+            home: Volume::new()?,
+            rustup: Volume::new()?,
+        };
+        let mount = format!(
+            "type=bind,source={},target=/snapshot,readonly",
+            source.display()
+        );
+        sandbox.execute(
+            image,
+            false,
+            &["--mount", &mount],
+            &["cp", "-a", "/snapshot/.", "."],
+        )?;
+        sandbox.prepare(&["rustup", "set", "auto-self-update", "disable"])?;
+        sandbox.prepare(&[
+            "cargo",
+            "fetch",
+            "--locked",
+            "--manifest-path",
+            "rust/Cargo.toml",
+        ])?;
+        Ok(sandbox)
+    }
+
+    fn command(&self, image: &str, network: bool, options: &[&str]) -> Command {
+        let mut docker = Command::new("docker");
+        docker
+            .args(container(image, network))
+            .arg("--volume")
+            .arg(format!("{}:/root", self.home.0))
+            .args(["--workdir", "/root/src"]);
+        if image != GHC {
+            docker
+                .arg("--volume")
+                .arg(format!("{}:/usr/local/rustup", self.rustup.0))
+                .args([
+                    "-e",
+                    "CARGO_HOME=/root/.cargo",
+                    "-e",
+                    "PATH=/root/.cargo/bin:/usr/local/cargo/bin:/usr/local/bin:/usr/bin:/bin",
+                    "-e",
+                    "CARGO_BUILD_JOBS=2",
+                    "-e",
+                    "CARGO_PROFILE_DEV_DEBUG=0",
+                    "-e",
+                    "CARGO_PROFILE_TEST_DEBUG=0",
+                    "-e",
+                    "RUST_TEST_THREADS=2",
+                ]);
+        }
+        docker
+            .args(options)
+            .args([image, "timeout", "-s", "KILL", "900s"]);
+        docker
+    }
+
+    fn execute(&self, image: &str, network: bool, options: &[&str], args: &[&str]) -> Result<()> {
+        let status = self.command(image, network, options).args(args).status()?;
+        ensure!(status.success(), "{args:?} failed with {status}");
+        Ok(())
+    }
+
+    fn prepare(&self, args: &[&str]) -> Result<()> {
+        self.execute(self.image, true, &[], args)
+    }
+
+    fn check(&self, args: &[&str]) -> Result<()> {
+        self.execute(self.image, false, &[], args)
+    }
+
+    fn read(&self, path: &str) -> Result<Vec<u8>> {
+        Ok(capture(
+            self.command(self.image, false, &[])
+                .args(["head", "-c", "67108864", path]),
+        )?
+        .stdout)
+    }
+
+    fn proofs(&self) -> Result<()> {
+        let version = super::proofs::verifier_version(&self.read(super::proofs::TOOL_CONFIG)?)?;
+        self.prepare(&["rustup", "component", "add", "rustfmt"])?;
+        self.prepare(&[
+            "cargo",
+            "install",
+            "--locked",
+            "--version",
+            &version,
+            "kani-verifier",
+        ])?;
+        self.prepare(&["cargo", "kani", "setup"])?;
+        self.check(&[
+            "cargo",
+            "build",
+            "--locked",
+            "--manifest-path",
+            "rust/Cargo.toml",
+            "-p",
+            "xtask",
+        ])?;
+        self.check(&["rust/target/debug/xtask", "proofs"])
+    }
+
+    fn ghc(&self) -> Result<()> {
+        self.check(&[
+            "cargo",
+            "build",
+            "--locked",
+            "--manifest-path",
+            "rust/Cargo.toml",
+            "-p",
+            "ocomment",
+        ])?;
+        self.execute(
+            GHC,
+            false,
+            &[],
+            &[
+                "ghc",
+                "-v0",
+                "-Wall",
+                "-Werror",
+                "-package",
+                "ghc",
+                "-outputdir",
+                "/root/ghc",
+                "-o",
+                "/root/verify-ghc",
+                "tools/verify_haskell.hs",
+            ],
+        )?;
+        let output = capture(
+            self.command(GHC, false, &[])
+                .args(["/root/verify-ghc", "rust/target/debug/ocomment"]),
+        )?;
+        let text = std::str::from_utf8(&output.stdout)?;
+        for module in [
+            "Layout.hs",
+            "Symbols.hs",
+            "Strings.hs",
+            "Quotation.hs",
+            "Bindings.hs",
+            "Bird.lhs",
+            "Latex.lhs",
+        ] {
+            for layout in ["lines", "columns", "compact"] {
+                let expected = format!("Checked {module} ({layout})");
+                ensure!(
+                    text.lines().filter(|line| *line == expected).count() == 1,
+                    "missing or duplicate GHC result for {module} ({layout})"
+                );
+            }
+        }
+        print!("{text}");
+        Ok(())
+    }
+}
+
+pub(crate) fn run(root: &Path, args: &[String]) -> Result<()> {
+    let suites = selection(args)?;
+    let source = tempfile::tempdir()?;
+    snapshot(root, source.path())?;
+    for group in suites.chunk_by(|a, b| a.image == b.image) {
+        let sandbox = Sandbox::new(group[0].image, source.path())?;
+        for suite in group {
+            println!("Running {}", suite.name);
+            (suite.run)(&sandbox)?;
+            println!("Passed {}", suite.name);
+        }
+    }
+    Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn only_the_complete_selection_counts_as_local_verification() {
+        let names = |args: &[String]| {
+            selection(args)
+                .unwrap()
+                .iter()
+                .map(|s| s.name)
+                .collect::<Vec<_>>()
+        };
+        assert_eq!(names(&[]), ["ghc", "proofs"]);
+        for suite in SUITES {
+            assert_eq!(names(&[suite.name.to_owned()]), [suite.name]);
+            assert!(super::super::USAGE.contains(suite.name));
+        }
+        assert!(selection(&["unused".to_owned()]).is_err());
+        assert!(selection(&["ghc".to_owned(), "other".to_owned()]).is_err());
+    }
+
+    #[test]
+    fn verification_runs_offline_with_limits() {
+        for image in [RUST, KANI, GHC] {
+            let flags = container(image, false);
+            for pair in [
+                ["--cpus", "2"],
+                ["--memory", "2048m"],
+                ["--memory-swap", "2048m"],
+                ["--pids-limit", "256"],
+                ["--network", "none"],
+            ] {
+                assert!(flags.windows(2).any(|args| args == pair));
+            }
+            assert!(flags.contains(&"--rm"));
+            assert!(image.contains("@sha256:"));
+        }
+    }
+}
