@@ -13,6 +13,7 @@ use std::{
 
 #[derive(Clone, Debug)]
 pub struct SourceFile {
+    input_name: Option<PathBuf>,
     pub path: PathBuf,
     pub source: Vec<u8>,
     pub language: Language,
@@ -24,6 +25,10 @@ pub struct SourceFile {
 }
 
 impl SourceFile {
+    pub fn selection_path(&self) -> &Path {
+        self.input_name.as_deref().unwrap_or(&self.path)
+    }
+
     fn has_reader(&self) -> bool {
         self.language != Language::Unknown || self.profile.is_some() || self.plugin.is_some()
     }
@@ -70,7 +75,7 @@ impl Discovery {
 pub const STDIN_PATH: &str = "<stdin>";
 
 pub const STDIN_LANGUAGE_HELP: &str = "cannot detect the language of standard input; \
-pass --language <LANGUAGE> (see `ocomment languages`)";
+pass --language <LANGUAGE> or --stdin-filename <PATH> (see `ocomment languages`)";
 
 pub const NO_LANGUAGE: &str =
     "no built-in language for this file (see `ocomment languages`; use --language to force)";
@@ -87,11 +92,17 @@ fn missing_path_reason() -> String {
     )
 }
 
+#[derive(Clone, Copy)]
+pub enum StdinUse {
+    Report,
+    Strip,
+}
+
 pub fn stdin_source(
     bytes: Vec<u8>,
     resolved: &ResolvedConfig,
-    forced_language: Option<Language>,
-    forced_dialect: Option<Dialect>,
+    filename: Option<&Path>,
+    purpose: StdinUse,
 ) -> Result<SourceFile, SkippedFile> {
     let skipped = |reason: &str, error: bool| SkippedFile {
         path: PathBuf::from(STDIN_PATH),
@@ -99,44 +110,37 @@ pub fn stdin_source(
         error,
         explicit: true,
     };
-    if bytes.iter().take(8192).any(|byte| *byte == 0) {
+    let filter = matches!(purpose, StdinUse::Report);
+    if filter && bytes.iter().take(8192).any(|byte| *byte == 0) {
         return Err(skipped("binary file (NUL byte)", false));
     }
-    let detection = forced_language
+    let detection = resolved
+        .cli_overrides
+        .language
         .map(|language| Detection {
             language,
-            dialect: forced_dialect.unwrap_or(Dialect::Standard),
+            dialect: resolved.cli_overrides.dialect.unwrap_or(Dialect::Standard),
             reason: "command-line",
         })
-        .or_else(|| detect_language(None, &bytes));
-    let Some(Detection {
-        language,
-        dialect,
-        reason: detection_reason,
-    }) = detection
-    else {
+        .or_else(|| match filename {
+            Some(path) => detect_for_path(path, &bytes, resolved),
+            None => detect_language(None, &bytes),
+        });
+    if filename.is_none() && detection.is_none() {
         return Err(skipped(STDIN_LANGUAGE_HELP, true));
-    };
-    let (language, options) = resolved
-        .for_path(
-            Path::new(STDIN_PATH),
-            language,
-            forced_dialect.unwrap_or(dialect),
-        )
-        .map_err(|error| skipped(&error.to_string(), true))?;
-    if forced_language.is_none() && !resolved.language_is_enabled(language) {
+    }
+    let path = filename.unwrap_or_else(|| Path::new(STDIN_PATH));
+    let mut file = route_source(path, bytes, resolved, detection)
+        .map_err(|error| skipped(&format!("{error:#}"), true))?;
+    if !file.has_reader() {
+        return Err(skipped(STDIN_LANGUAGE_HELP, true));
+    }
+    if filter && !resolved.language_is_enabled(file.language) {
         return Err(skipped("language disabled by configuration", false));
     }
-    Ok(SourceFile {
-        path: PathBuf::from(STDIN_PATH),
-        source: bytes,
-        language,
-        dialect: options.scan.dialect,
-        options,
-        profile: None,
-        plugin: None,
-        detection: detection_reason,
-    })
+    file.input_name = filename.map(Path::to_path_buf);
+    file.path = PathBuf::from(STDIN_PATH);
+    Ok(file)
 }
 
 pub const DEFAULT_TARGET: &str = ".";
@@ -495,6 +499,7 @@ fn route_source(
     };
     Ok(SourceFile {
         path: path.to_path_buf(),
+        input_name: None,
         source,
         language,
         dialect: options.scan.dialect,

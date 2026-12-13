@@ -73,6 +73,7 @@ impl Drop for TemporaryPath {
     }
 }
 
+#[derive(Default)]
 pub struct PluginHost {
     runtime: Option<PluginRuntime>,
 }

@@ -203,7 +203,7 @@ _ocomment() {
 
     case "${cmd}" in
         ocomment)
-            opts="-j -q -v -h -V --config --policy --layout --language --dialect --keep-kind --remove-kind --include-generated --deny-skipped --force-invalid --force-protected --format --color --hyperlinks --no-preview --annotation-level --explain --source-map --trace --progress --jobs --summary --quiet --verbose --help --version check fix diff scan strip lsp init config languages profiles plugin completions coverage tags ratchet hook selftest doctor man help"
+            opts="-j -q -v -h -V --config --policy --layout --language --stdin-filename --dialect --keep-kind --remove-kind --include-generated --deny-skipped --force-invalid --force-protected --format --color --hyperlinks --no-preview --annotation-level --explain --source-map --trace --progress --jobs --summary --quiet --verbose --help --version check fix diff scan strip lsp init config languages profiles plugin completions coverage tags ratchet hook selftest doctor man help"
             if [[ ${cur} == -* || ${COMP_CWORD} -eq 1 ]] ; then
                 COMPREPLY=( $(compgen -W "${opts}" -- "${cur}") )
                 return 0
@@ -223,6 +223,10 @@ _ocomment() {
                     ;;
                 --language)
                     COMPREPLY=($(compgen -W "rust ocaml c cpp go java javascript typescript python shell html css jsonc sql kotlin toml lua yaml php ruby zig r dart swift csharp scala vue svelte markdown perl haskell" -- "${cur}"))
+                    return 0
+                    ;;
+                --stdin-filename)
+                    COMPREPLY=($(compgen -f "${cur}"))
                     return 0
                     ;;
                 --dialect)
@@ -285,7 +289,7 @@ _ocomment() {
             return 0
             ;;
         ocomment__subcmd__check)
-            opts="-j -q -v -h --staged --index-only --base --config --policy --layout --language --dialect --keep-kind --remove-kind --include-generated --deny-skipped --force-invalid --force-protected --format --color --hyperlinks --no-preview --annotation-level --explain --source-map --trace --progress --jobs --summary --quiet --verbose --help"
+            opts="-j -q -v -h --staged --index-only --base --config --policy --layout --language --stdin-filename --dialect --keep-kind --remove-kind --include-generated --deny-skipped --force-invalid --force-protected --format --color --hyperlinks --no-preview --annotation-level --explain --source-map --trace --progress --jobs --summary --quiet --verbose --help"
             if [[ ${cur} == -* || ${COMP_CWORD} -eq 2 ]] ; then
                 COMPREPLY=( $(compgen -W "${opts}" -- "${cur}") )
                 return 0
@@ -309,6 +313,10 @@ _ocomment() {
                     ;;
                 --language)
                     COMPREPLY=($(compgen -W "rust ocaml c cpp go java javascript typescript python shell html css jsonc sql kotlin toml lua yaml php ruby zig r dart swift csharp scala vue svelte markdown perl haskell" -- "${cur}"))
+                    return 0
+                    ;;
+                --stdin-filename)
+                    COMPREPLY=($(compgen -f "${cur}"))
                     return 0
                     ;;
                 --dialect)
@@ -371,7 +379,7 @@ _ocomment() {
             return 0
             ;;
         ocomment__subcmd__completions)
-            opts="-j -q -v -h --config --policy --layout --language --dialect --keep-kind --remove-kind --include-generated --deny-skipped --force-invalid --force-protected --format --color --hyperlinks --no-preview --annotation-level --explain --source-map --trace --progress --jobs --summary --quiet --verbose --help bash elvish fish powershell zsh"
+            opts="-j -q -v -h --config --policy --layout --language --stdin-filename --dialect --keep-kind --remove-kind --include-generated --deny-skipped --force-invalid --force-protected --format --color --hyperlinks --no-preview --annotation-level --explain --source-map --trace --progress --jobs --summary --quiet --verbose --help bash elvish fish powershell zsh"
             if [[ ${cur} == -* || ${COMP_CWORD} -eq 2 ]] ; then
                 COMPREPLY=( $(compgen -W "${opts}" -- "${cur}") )
                 return 0
@@ -391,6 +399,10 @@ _ocomment() {
                     ;;
                 --language)
                     COMPREPLY=($(compgen -W "rust ocaml c cpp go java javascript typescript python shell html css jsonc sql kotlin toml lua yaml php ruby zig r dart swift csharp scala vue svelte markdown perl haskell" -- "${cur}"))
+                    return 0
+                    ;;
+                --stdin-filename)
+                    COMPREPLY=($(compgen -f "${cur}"))
                     return 0
                     ;;
                 --dialect)
@@ -453,7 +465,7 @@ _ocomment() {
             return 0
             ;;
         ocomment__subcmd__config)
-            opts="-j -q -v -h --config --policy --layout --language --dialect --keep-kind --remove-kind --include-generated --deny-skipped --force-invalid --force-protected --format --color --hyperlinks --no-preview --annotation-level --explain --source-map --trace --progress --jobs --summary --quiet --verbose --help show locate explain schema"
+            opts="-j -q -v -h --config --policy --layout --language --stdin-filename --dialect --keep-kind --remove-kind --include-generated --deny-skipped --force-invalid --force-protected --format --color --hyperlinks --no-preview --annotation-level --explain --source-map --trace --progress --jobs --summary --quiet --verbose --help show locate explain schema"
             if [[ ${cur} == -* || ${COMP_CWORD} -eq 2 ]] ; then
                 COMPREPLY=( $(compgen -W "${opts}" -- "${cur}") )
                 return 0
@@ -473,6 +485,10 @@ _ocomment() {
                     ;;
                 --language)
                     COMPREPLY=($(compgen -W "rust ocaml c cpp go java javascript typescript python shell html css jsonc sql kotlin toml lua yaml php ruby zig r dart swift csharp scala vue svelte markdown perl haskell" -- "${cur}"))
+                    return 0
+                    ;;
+                --stdin-filename)
+                    COMPREPLY=($(compgen -f "${cur}"))
                     return 0
                     ;;
                 --dialect)
@@ -535,7 +551,7 @@ _ocomment() {
             return 0
             ;;
         ocomment__subcmd__coverage)
-            opts="-j -q -v -h --staged --index-only --base --config --policy --layout --language --dialect --keep-kind --remove-kind --include-generated --deny-skipped --force-invalid --force-protected --format --color --hyperlinks --no-preview --annotation-level --explain --source-map --trace --progress --jobs --summary --quiet --verbose --help"
+            opts="-j -q -v -h --staged --index-only --base --config --policy --layout --language --stdin-filename --dialect --keep-kind --remove-kind --include-generated --deny-skipped --force-invalid --force-protected --format --color --hyperlinks --no-preview --annotation-level --explain --source-map --trace --progress --jobs --summary --quiet --verbose --help"
             if [[ ${cur} == -* || ${COMP_CWORD} -eq 2 ]] ; then
                 COMPREPLY=( $(compgen -W "${opts}" -- "${cur}") )
                 return 0
@@ -559,6 +575,10 @@ _ocomment() {
                     ;;
                 --language)
                     COMPREPLY=($(compgen -W "rust ocaml c cpp go java javascript typescript python shell html css jsonc sql kotlin toml lua yaml php ruby zig r dart swift csharp scala vue svelte markdown perl haskell" -- "${cur}"))
+                    return 0
+                    ;;
+                --stdin-filename)
+                    COMPREPLY=($(compgen -f "${cur}"))
                     return 0
                     ;;
                 --dialect)
@@ -621,7 +641,7 @@ _ocomment() {
             return 0
             ;;
         ocomment__subcmd__diff)
-            opts="-j -q -v -h --staged --index-only --base --config --policy --layout --language --dialect --keep-kind --remove-kind --include-generated --deny-skipped --force-invalid --force-protected --format --color --hyperlinks --no-preview --annotation-level --explain --source-map --trace --progress --jobs --summary --quiet --verbose --help"
+            opts="-j -q -v -h --staged --index-only --base --config --policy --layout --language --stdin-filename --dialect --keep-kind --remove-kind --include-generated --deny-skipped --force-invalid --force-protected --format --color --hyperlinks --no-preview --annotation-level --explain --source-map --trace --progress --jobs --summary --quiet --verbose --help"
             if [[ ${cur} == -* || ${COMP_CWORD} -eq 2 ]] ; then
                 COMPREPLY=( $(compgen -W "${opts}" -- "${cur}") )
                 return 0
@@ -645,6 +665,10 @@ _ocomment() {
                     ;;
                 --language)
                     COMPREPLY=($(compgen -W "rust ocaml c cpp go java javascript typescript python shell html css jsonc sql kotlin toml lua yaml php ruby zig r dart swift csharp scala vue svelte markdown perl haskell" -- "${cur}"))
+                    return 0
+                    ;;
+                --stdin-filename)
+                    COMPREPLY=($(compgen -f "${cur}"))
                     return 0
                     ;;
                 --dialect)
@@ -707,7 +731,7 @@ _ocomment() {
             return 0
             ;;
         ocomment__subcmd__doctor)
-            opts="-j -q -v -h --config --policy --layout --language --dialect --keep-kind --remove-kind --include-generated --deny-skipped --force-invalid --force-protected --format --color --hyperlinks --no-preview --annotation-level --explain --source-map --trace --progress --jobs --summary --quiet --verbose --help"
+            opts="-j -q -v -h --config --policy --layout --language --stdin-filename --dialect --keep-kind --remove-kind --include-generated --deny-skipped --force-invalid --force-protected --format --color --hyperlinks --no-preview --annotation-level --explain --source-map --trace --progress --jobs --summary --quiet --verbose --help"
             if [[ ${cur} == -* || ${COMP_CWORD} -eq 2 ]] ; then
                 COMPREPLY=( $(compgen -W "${opts}" -- "${cur}") )
                 return 0
@@ -727,6 +751,10 @@ _ocomment() {
                     ;;
                 --language)
                     COMPREPLY=($(compgen -W "rust ocaml c cpp go java javascript typescript python shell html css jsonc sql kotlin toml lua yaml php ruby zig r dart swift csharp scala vue svelte markdown perl haskell" -- "${cur}"))
+                    return 0
+                    ;;
+                --stdin-filename)
+                    COMPREPLY=($(compgen -f "${cur}"))
                     return 0
                     ;;
                 --dialect)
@@ -789,7 +817,7 @@ _ocomment() {
             return 0
             ;;
         ocomment__subcmd__fix)
-            opts="-i -j -q -v -h --staged --index-only --base --dry-run --tidy --interactive --config --policy --layout --language --dialect --keep-kind --remove-kind --include-generated --deny-skipped --force-invalid --force-protected --format --color --hyperlinks --no-preview --annotation-level --explain --source-map --trace --progress --jobs --summary --quiet --verbose --help"
+            opts="-i -j -q -v -h --staged --index-only --base --dry-run --tidy --interactive --config --policy --layout --language --stdin-filename --dialect --keep-kind --remove-kind --include-generated --deny-skipped --force-invalid --force-protected --format --color --hyperlinks --no-preview --annotation-level --explain --source-map --trace --progress --jobs --summary --quiet --verbose --help"
             if [[ ${cur} == -* || ${COMP_CWORD} -eq 2 ]] ; then
                 COMPREPLY=( $(compgen -W "${opts}" -- "${cur}") )
                 return 0
@@ -813,6 +841,10 @@ _ocomment() {
                     ;;
                 --language)
                     COMPREPLY=($(compgen -W "rust ocaml c cpp go java javascript typescript python shell html css jsonc sql kotlin toml lua yaml php ruby zig r dart swift csharp scala vue svelte markdown perl haskell" -- "${cur}"))
+                    return 0
+                    ;;
+                --stdin-filename)
+                    COMPREPLY=($(compgen -f "${cur}"))
                     return 0
                     ;;
                 --dialect)
@@ -1253,7 +1285,7 @@ _ocomment() {
             return 0
             ;;
         ocomment__subcmd__hook)
-            opts="-j -q -v -h --config --policy --layout --language --dialect --keep-kind --remove-kind --include-generated --deny-skipped --force-invalid --force-protected --format --color --hyperlinks --no-preview --annotation-level --explain --source-map --trace --progress --jobs --summary --quiet --verbose --help claude-code"
+            opts="-j -q -v -h --config --policy --layout --language --stdin-filename --dialect --keep-kind --remove-kind --include-generated --deny-skipped --force-invalid --force-protected --format --color --hyperlinks --no-preview --annotation-level --explain --source-map --trace --progress --jobs --summary --quiet --verbose --help claude-code"
             if [[ ${cur} == -* || ${COMP_CWORD} -eq 2 ]] ; then
                 COMPREPLY=( $(compgen -W "${opts}" -- "${cur}") )
                 return 0
@@ -1273,6 +1305,10 @@ _ocomment() {
                     ;;
                 --language)
                     COMPREPLY=($(compgen -W "rust ocaml c cpp go java javascript typescript python shell html css jsonc sql kotlin toml lua yaml php ruby zig r dart swift csharp scala vue svelte markdown perl haskell" -- "${cur}"))
+                    return 0
+                    ;;
+                --stdin-filename)
+                    COMPREPLY=($(compgen -f "${cur}"))
                     return 0
                     ;;
                 --dialect)
@@ -1335,7 +1371,7 @@ _ocomment() {
             return 0
             ;;
         ocomment__subcmd__init)
-            opts="-j -q -v -h --tidy --fix --force --stdout --config --policy --layout --language --dialect --keep-kind --remove-kind --include-generated --deny-skipped --force-invalid --force-protected --format --color --hyperlinks --no-preview --annotation-level --explain --source-map --trace --progress --jobs --summary --quiet --verbose --help config lefthook"
+            opts="-j -q -v -h --tidy --fix --force --stdout --config --policy --layout --language --stdin-filename --dialect --keep-kind --remove-kind --include-generated --deny-skipped --force-invalid --force-protected --format --color --hyperlinks --no-preview --annotation-level --explain --source-map --trace --progress --jobs --summary --quiet --verbose --help config lefthook"
             if [[ ${cur} == -* || ${COMP_CWORD} -eq 2 ]] ; then
                 COMPREPLY=( $(compgen -W "${opts}" -- "${cur}") )
                 return 0
@@ -1355,6 +1391,10 @@ _ocomment() {
                     ;;
                 --language)
                     COMPREPLY=($(compgen -W "rust ocaml c cpp go java javascript typescript python shell html css jsonc sql kotlin toml lua yaml php ruby zig r dart swift csharp scala vue svelte markdown perl haskell" -- "${cur}"))
+                    return 0
+                    ;;
+                --stdin-filename)
+                    COMPREPLY=($(compgen -f "${cur}"))
                     return 0
                     ;;
                 --dialect)
@@ -1417,7 +1457,7 @@ _ocomment() {
             return 0
             ;;
         ocomment__subcmd__languages)
-            opts="-j -q -v -h --config --policy --layout --language --dialect --keep-kind --remove-kind --include-generated --deny-skipped --force-invalid --force-protected --format --color --hyperlinks --no-preview --annotation-level --explain --source-map --trace --progress --jobs --summary --quiet --verbose --help"
+            opts="-j -q -v -h --config --policy --layout --language --stdin-filename --dialect --keep-kind --remove-kind --include-generated --deny-skipped --force-invalid --force-protected --format --color --hyperlinks --no-preview --annotation-level --explain --source-map --trace --progress --jobs --summary --quiet --verbose --help"
             if [[ ${cur} == -* || ${COMP_CWORD} -eq 2 ]] ; then
                 COMPREPLY=( $(compgen -W "${opts}" -- "${cur}") )
                 return 0
@@ -1437,6 +1477,10 @@ _ocomment() {
                     ;;
                 --language)
                     COMPREPLY=($(compgen -W "rust ocaml c cpp go java javascript typescript python shell html css jsonc sql kotlin toml lua yaml php ruby zig r dart swift csharp scala vue svelte markdown perl haskell" -- "${cur}"))
+                    return 0
+                    ;;
+                --stdin-filename)
+                    COMPREPLY=($(compgen -f "${cur}"))
                     return 0
                     ;;
                 --dialect)
@@ -1499,7 +1543,7 @@ _ocomment() {
             return 0
             ;;
         ocomment__subcmd__lsp)
-            opts="-j -q -v -h --config --policy --layout --language --dialect --keep-kind --remove-kind --include-generated --deny-skipped --force-invalid --force-protected --format --color --hyperlinks --no-preview --annotation-level --explain --source-map --trace --progress --jobs --summary --quiet --verbose --help"
+            opts="-j -q -v -h --config --policy --layout --language --stdin-filename --dialect --keep-kind --remove-kind --include-generated --deny-skipped --force-invalid --force-protected --format --color --hyperlinks --no-preview --annotation-level --explain --source-map --trace --progress --jobs --summary --quiet --verbose --help"
             if [[ ${cur} == -* || ${COMP_CWORD} -eq 2 ]] ; then
                 COMPREPLY=( $(compgen -W "${opts}" -- "${cur}") )
                 return 0
@@ -1519,6 +1563,10 @@ _ocomment() {
                     ;;
                 --language)
                     COMPREPLY=($(compgen -W "rust ocaml c cpp go java javascript typescript python shell html css jsonc sql kotlin toml lua yaml php ruby zig r dart swift csharp scala vue svelte markdown perl haskell" -- "${cur}"))
+                    return 0
+                    ;;
+                --stdin-filename)
+                    COMPREPLY=($(compgen -f "${cur}"))
                     return 0
                     ;;
                 --dialect)
@@ -1581,7 +1629,7 @@ _ocomment() {
             return 0
             ;;
         ocomment__subcmd__man)
-            opts="-j -q -v -h --config --policy --layout --language --dialect --keep-kind --remove-kind --include-generated --deny-skipped --force-invalid --force-protected --format --color --hyperlinks --no-preview --annotation-level --explain --source-map --trace --progress --jobs --summary --quiet --verbose --help"
+            opts="-j -q -v -h --config --policy --layout --language --stdin-filename --dialect --keep-kind --remove-kind --include-generated --deny-skipped --force-invalid --force-protected --format --color --hyperlinks --no-preview --annotation-level --explain --source-map --trace --progress --jobs --summary --quiet --verbose --help"
             if [[ ${cur} == -* || ${COMP_CWORD} -eq 2 ]] ; then
                 COMPREPLY=( $(compgen -W "${opts}" -- "${cur}") )
                 return 0
@@ -1601,6 +1649,10 @@ _ocomment() {
                     ;;
                 --language)
                     COMPREPLY=($(compgen -W "rust ocaml c cpp go java javascript typescript python shell html css jsonc sql kotlin toml lua yaml php ruby zig r dart swift csharp scala vue svelte markdown perl haskell" -- "${cur}"))
+                    return 0
+                    ;;
+                --stdin-filename)
+                    COMPREPLY=($(compgen -f "${cur}"))
                     return 0
                     ;;
                 --dialect)
@@ -1663,7 +1715,7 @@ _ocomment() {
             return 0
             ;;
         ocomment__subcmd__plugin)
-            opts="-j -q -v -h --config --policy --layout --language --dialect --keep-kind --remove-kind --include-generated --deny-skipped --force-invalid --force-protected --format --color --hyperlinks --no-preview --annotation-level --explain --source-map --trace --progress --jobs --summary --quiet --verbose --help add remove list update verify new help"
+            opts="-j -q -v -h --config --policy --layout --language --stdin-filename --dialect --keep-kind --remove-kind --include-generated --deny-skipped --force-invalid --force-protected --format --color --hyperlinks --no-preview --annotation-level --explain --source-map --trace --progress --jobs --summary --quiet --verbose --help add remove list update verify new help"
             if [[ ${cur} == -* || ${COMP_CWORD} -eq 2 ]] ; then
                 COMPREPLY=( $(compgen -W "${opts}" -- "${cur}") )
                 return 0
@@ -1683,6 +1735,10 @@ _ocomment() {
                     ;;
                 --language)
                     COMPREPLY=($(compgen -W "rust ocaml c cpp go java javascript typescript python shell html css jsonc sql kotlin toml lua yaml php ruby zig r dart swift csharp scala vue svelte markdown perl haskell" -- "${cur}"))
+                    return 0
+                    ;;
+                --stdin-filename)
+                    COMPREPLY=($(compgen -f "${cur}"))
                     return 0
                     ;;
                 --dialect)
@@ -1745,7 +1801,7 @@ _ocomment() {
             return 0
             ;;
         ocomment__subcmd__plugin__subcmd__add)
-            opts="-j -q -v -h --name --sha256 --identity --config --policy --layout --language --dialect --keep-kind --remove-kind --include-generated --deny-skipped --force-invalid --force-protected --format --color --hyperlinks --no-preview --annotation-level --explain --source-map --trace --progress --jobs --summary --quiet --verbose --help"
+            opts="-j -q -v -h --name --sha256 --identity --config --policy --layout --language --stdin-filename --dialect --keep-kind --remove-kind --include-generated --deny-skipped --force-invalid --force-protected --format --color --hyperlinks --no-preview --annotation-level --explain --source-map --trace --progress --jobs --summary --quiet --verbose --help"
             if [[ ${cur} == -* || ${COMP_CWORD} -eq 3 ]] ; then
                 COMPREPLY=( $(compgen -W "${opts}" -- "${cur}") )
                 return 0
@@ -1777,6 +1833,10 @@ _ocomment() {
                     ;;
                 --language)
                     COMPREPLY=($(compgen -W "rust ocaml c cpp go java javascript typescript python shell html css jsonc sql kotlin toml lua yaml php ruby zig r dart swift csharp scala vue svelte markdown perl haskell" -- "${cur}"))
+                    return 0
+                    ;;
+                --stdin-filename)
+                    COMPREPLY=($(compgen -f "${cur}"))
                     return 0
                     ;;
                 --dialect)
@@ -1951,7 +2011,7 @@ _ocomment() {
             return 0
             ;;
         ocomment__subcmd__plugin__subcmd__list)
-            opts="-j -q -v -h --config --policy --layout --language --dialect --keep-kind --remove-kind --include-generated --deny-skipped --force-invalid --force-protected --format --color --hyperlinks --no-preview --annotation-level --explain --source-map --trace --progress --jobs --summary --quiet --verbose --help"
+            opts="-j -q -v -h --config --policy --layout --language --stdin-filename --dialect --keep-kind --remove-kind --include-generated --deny-skipped --force-invalid --force-protected --format --color --hyperlinks --no-preview --annotation-level --explain --source-map --trace --progress --jobs --summary --quiet --verbose --help"
             if [[ ${cur} == -* || ${COMP_CWORD} -eq 3 ]] ; then
                 COMPREPLY=( $(compgen -W "${opts}" -- "${cur}") )
                 return 0
@@ -1971,6 +2031,10 @@ _ocomment() {
                     ;;
                 --language)
                     COMPREPLY=($(compgen -W "rust ocaml c cpp go java javascript typescript python shell html css jsonc sql kotlin toml lua yaml php ruby zig r dart swift csharp scala vue svelte markdown perl haskell" -- "${cur}"))
+                    return 0
+                    ;;
+                --stdin-filename)
+                    COMPREPLY=($(compgen -f "${cur}"))
                     return 0
                     ;;
                 --dialect)
@@ -2033,7 +2097,7 @@ _ocomment() {
             return 0
             ;;
         ocomment__subcmd__plugin__subcmd__new)
-            opts="-j -q -v -h --config --policy --layout --language --dialect --keep-kind --remove-kind --include-generated --deny-skipped --force-invalid --force-protected --format --color --hyperlinks --no-preview --annotation-level --explain --source-map --trace --progress --jobs --summary --quiet --verbose --help"
+            opts="-j -q -v -h --config --policy --layout --language --stdin-filename --dialect --keep-kind --remove-kind --include-generated --deny-skipped --force-invalid --force-protected --format --color --hyperlinks --no-preview --annotation-level --explain --source-map --trace --progress --jobs --summary --quiet --verbose --help"
             if [[ ${cur} == -* || ${COMP_CWORD} -eq 3 ]] ; then
                 COMPREPLY=( $(compgen -W "${opts}" -- "${cur}") )
                 return 0
@@ -2053,6 +2117,10 @@ _ocomment() {
                     ;;
                 --language)
                     COMPREPLY=($(compgen -W "rust ocaml c cpp go java javascript typescript python shell html css jsonc sql kotlin toml lua yaml php ruby zig r dart swift csharp scala vue svelte markdown perl haskell" -- "${cur}"))
+                    return 0
+                    ;;
+                --stdin-filename)
+                    COMPREPLY=($(compgen -f "${cur}"))
                     return 0
                     ;;
                 --dialect)
@@ -2115,7 +2183,7 @@ _ocomment() {
             return 0
             ;;
         ocomment__subcmd__plugin__subcmd__remove)
-            opts="-j -q -v -h --config --policy --layout --language --dialect --keep-kind --remove-kind --include-generated --deny-skipped --force-invalid --force-protected --format --color --hyperlinks --no-preview --annotation-level --explain --source-map --trace --progress --jobs --summary --quiet --verbose --help"
+            opts="-j -q -v -h --config --policy --layout --language --stdin-filename --dialect --keep-kind --remove-kind --include-generated --deny-skipped --force-invalid --force-protected --format --color --hyperlinks --no-preview --annotation-level --explain --source-map --trace --progress --jobs --summary --quiet --verbose --help"
             if [[ ${cur} == -* || ${COMP_CWORD} -eq 3 ]] ; then
                 COMPREPLY=( $(compgen -W "${opts}" -- "${cur}") )
                 return 0
@@ -2135,6 +2203,10 @@ _ocomment() {
                     ;;
                 --language)
                     COMPREPLY=($(compgen -W "rust ocaml c cpp go java javascript typescript python shell html css jsonc sql kotlin toml lua yaml php ruby zig r dart swift csharp scala vue svelte markdown perl haskell" -- "${cur}"))
+                    return 0
+                    ;;
+                --stdin-filename)
+                    COMPREPLY=($(compgen -f "${cur}"))
                     return 0
                     ;;
                 --dialect)
@@ -2197,7 +2269,7 @@ _ocomment() {
             return 0
             ;;
         ocomment__subcmd__plugin__subcmd__update)
-            opts="-j -q -v -h --config --policy --layout --language --dialect --keep-kind --remove-kind --include-generated --deny-skipped --force-invalid --force-protected --format --color --hyperlinks --no-preview --annotation-level --explain --source-map --trace --progress --jobs --summary --quiet --verbose --help"
+            opts="-j -q -v -h --config --policy --layout --language --stdin-filename --dialect --keep-kind --remove-kind --include-generated --deny-skipped --force-invalid --force-protected --format --color --hyperlinks --no-preview --annotation-level --explain --source-map --trace --progress --jobs --summary --quiet --verbose --help"
             if [[ ${cur} == -* || ${COMP_CWORD} -eq 3 ]] ; then
                 COMPREPLY=( $(compgen -W "${opts}" -- "${cur}") )
                 return 0
@@ -2217,6 +2289,10 @@ _ocomment() {
                     ;;
                 --language)
                     COMPREPLY=($(compgen -W "rust ocaml c cpp go java javascript typescript python shell html css jsonc sql kotlin toml lua yaml php ruby zig r dart swift csharp scala vue svelte markdown perl haskell" -- "${cur}"))
+                    return 0
+                    ;;
+                --stdin-filename)
+                    COMPREPLY=($(compgen -f "${cur}"))
                     return 0
                     ;;
                 --dialect)
@@ -2279,7 +2355,7 @@ _ocomment() {
             return 0
             ;;
         ocomment__subcmd__plugin__subcmd__verify)
-            opts="-j -q -v -h --config --policy --layout --language --dialect --keep-kind --remove-kind --include-generated --deny-skipped --force-invalid --force-protected --format --color --hyperlinks --no-preview --annotation-level --explain --source-map --trace --progress --jobs --summary --quiet --verbose --help"
+            opts="-j -q -v -h --config --policy --layout --language --stdin-filename --dialect --keep-kind --remove-kind --include-generated --deny-skipped --force-invalid --force-protected --format --color --hyperlinks --no-preview --annotation-level --explain --source-map --trace --progress --jobs --summary --quiet --verbose --help"
             if [[ ${cur} == -* || ${COMP_CWORD} -eq 3 ]] ; then
                 COMPREPLY=( $(compgen -W "${opts}" -- "${cur}") )
                 return 0
@@ -2299,6 +2375,10 @@ _ocomment() {
                     ;;
                 --language)
                     COMPREPLY=($(compgen -W "rust ocaml c cpp go java javascript typescript python shell html css jsonc sql kotlin toml lua yaml php ruby zig r dart swift csharp scala vue svelte markdown perl haskell" -- "${cur}"))
+                    return 0
+                    ;;
+                --stdin-filename)
+                    COMPREPLY=($(compgen -f "${cur}"))
                     return 0
                     ;;
                 --dialect)
@@ -2361,7 +2441,7 @@ _ocomment() {
             return 0
             ;;
         ocomment__subcmd__profiles)
-            opts="-j -q -v -h --config --policy --layout --language --dialect --keep-kind --remove-kind --include-generated --deny-skipped --force-invalid --force-protected --format --color --hyperlinks --no-preview --annotation-level --explain --source-map --trace --progress --jobs --summary --quiet --verbose --help"
+            opts="-j -q -v -h --config --policy --layout --language --stdin-filename --dialect --keep-kind --remove-kind --include-generated --deny-skipped --force-invalid --force-protected --format --color --hyperlinks --no-preview --annotation-level --explain --source-map --trace --progress --jobs --summary --quiet --verbose --help"
             if [[ ${cur} == -* || ${COMP_CWORD} -eq 2 ]] ; then
                 COMPREPLY=( $(compgen -W "${opts}" -- "${cur}") )
                 return 0
@@ -2381,6 +2461,10 @@ _ocomment() {
                     ;;
                 --language)
                     COMPREPLY=($(compgen -W "rust ocaml c cpp go java javascript typescript python shell html css jsonc sql kotlin toml lua yaml php ruby zig r dart swift csharp scala vue svelte markdown perl haskell" -- "${cur}"))
+                    return 0
+                    ;;
+                --stdin-filename)
+                    COMPREPLY=($(compgen -f "${cur}"))
                     return 0
                     ;;
                 --dialect)
@@ -2443,7 +2527,7 @@ _ocomment() {
             return 0
             ;;
         ocomment__subcmd__ratchet)
-            opts="-j -q -v -h --update --staged --index-only --base --config --policy --layout --language --dialect --keep-kind --remove-kind --include-generated --deny-skipped --force-invalid --force-protected --format --color --hyperlinks --no-preview --annotation-level --explain --source-map --trace --progress --jobs --summary --quiet --verbose --help"
+            opts="-j -q -v -h --update --staged --index-only --base --config --policy --layout --language --stdin-filename --dialect --keep-kind --remove-kind --include-generated --deny-skipped --force-invalid --force-protected --format --color --hyperlinks --no-preview --annotation-level --explain --source-map --trace --progress --jobs --summary --quiet --verbose --help"
             if [[ ${cur} == -* || ${COMP_CWORD} -eq 2 ]] ; then
                 COMPREPLY=( $(compgen -W "${opts}" -- "${cur}") )
                 return 0
@@ -2467,6 +2551,10 @@ _ocomment() {
                     ;;
                 --language)
                     COMPREPLY=($(compgen -W "rust ocaml c cpp go java javascript typescript python shell html css jsonc sql kotlin toml lua yaml php ruby zig r dart swift csharp scala vue svelte markdown perl haskell" -- "${cur}"))
+                    return 0
+                    ;;
+                --stdin-filename)
+                    COMPREPLY=($(compgen -f "${cur}"))
                     return 0
                     ;;
                 --dialect)
@@ -2529,7 +2617,7 @@ _ocomment() {
             return 0
             ;;
         ocomment__subcmd__scan)
-            opts="-j -q -v -h --staged --index-only --base --config --policy --layout --language --dialect --keep-kind --remove-kind --include-generated --deny-skipped --force-invalid --force-protected --format --color --hyperlinks --no-preview --annotation-level --explain --source-map --trace --progress --jobs --summary --quiet --verbose --help"
+            opts="-j -q -v -h --staged --index-only --base --config --policy --layout --language --stdin-filename --dialect --keep-kind --remove-kind --include-generated --deny-skipped --force-invalid --force-protected --format --color --hyperlinks --no-preview --annotation-level --explain --source-map --trace --progress --jobs --summary --quiet --verbose --help"
             if [[ ${cur} == -* || ${COMP_CWORD} -eq 2 ]] ; then
                 COMPREPLY=( $(compgen -W "${opts}" -- "${cur}") )
                 return 0
@@ -2553,6 +2641,10 @@ _ocomment() {
                     ;;
                 --language)
                     COMPREPLY=($(compgen -W "rust ocaml c cpp go java javascript typescript python shell html css jsonc sql kotlin toml lua yaml php ruby zig r dart swift csharp scala vue svelte markdown perl haskell" -- "${cur}"))
+                    return 0
+                    ;;
+                --stdin-filename)
+                    COMPREPLY=($(compgen -f "${cur}"))
                     return 0
                     ;;
                 --dialect)
@@ -2615,7 +2707,7 @@ _ocomment() {
             return 0
             ;;
         ocomment__subcmd__selftest)
-            opts="-j -q -v -h --config --policy --layout --language --dialect --keep-kind --remove-kind --include-generated --deny-skipped --force-invalid --force-protected --format --color --hyperlinks --no-preview --annotation-level --explain --source-map --trace --progress --jobs --summary --quiet --verbose --help"
+            opts="-j -q -v -h --config --policy --layout --language --stdin-filename --dialect --keep-kind --remove-kind --include-generated --deny-skipped --force-invalid --force-protected --format --color --hyperlinks --no-preview --annotation-level --explain --source-map --trace --progress --jobs --summary --quiet --verbose --help"
             if [[ ${cur} == -* || ${COMP_CWORD} -eq 2 ]] ; then
                 COMPREPLY=( $(compgen -W "${opts}" -- "${cur}") )
                 return 0
@@ -2635,6 +2727,10 @@ _ocomment() {
                     ;;
                 --language)
                     COMPREPLY=($(compgen -W "rust ocaml c cpp go java javascript typescript python shell html css jsonc sql kotlin toml lua yaml php ruby zig r dart swift csharp scala vue svelte markdown perl haskell" -- "${cur}"))
+                    return 0
+                    ;;
+                --stdin-filename)
+                    COMPREPLY=($(compgen -f "${cur}"))
                     return 0
                     ;;
                 --dialect)
@@ -2697,7 +2793,7 @@ _ocomment() {
             return 0
             ;;
         ocomment__subcmd__strip)
-            opts="-j -q -v -h --config --policy --layout --language --dialect --keep-kind --remove-kind --include-generated --deny-skipped --force-invalid --force-protected --format --color --hyperlinks --no-preview --annotation-level --explain --source-map --trace --progress --jobs --summary --quiet --verbose --help"
+            opts="-j -q -v -h --config --policy --layout --language --stdin-filename --dialect --keep-kind --remove-kind --include-generated --deny-skipped --force-invalid --force-protected --format --color --hyperlinks --no-preview --annotation-level --explain --source-map --trace --progress --jobs --summary --quiet --verbose --help"
             if [[ ${cur} == -* || ${COMP_CWORD} -eq 2 ]] ; then
                 COMPREPLY=( $(compgen -W "${opts}" -- "${cur}") )
                 return 0
@@ -2717,6 +2813,10 @@ _ocomment() {
                     ;;
                 --language)
                     COMPREPLY=($(compgen -W "rust ocaml c cpp go java javascript typescript python shell html css jsonc sql kotlin toml lua yaml php ruby zig r dart swift csharp scala vue svelte markdown perl haskell" -- "${cur}"))
+                    return 0
+                    ;;
+                --stdin-filename)
+                    COMPREPLY=($(compgen -f "${cur}"))
                     return 0
                     ;;
                 --dialect)
@@ -2779,7 +2879,7 @@ _ocomment() {
             return 0
             ;;
         ocomment__subcmd__tags)
-            opts="-j -q -v -h --staged --index-only --base --config --policy --layout --language --dialect --keep-kind --remove-kind --include-generated --deny-skipped --force-invalid --force-protected --format --color --hyperlinks --no-preview --annotation-level --explain --source-map --trace --progress --jobs --summary --quiet --verbose --help"
+            opts="-j -q -v -h --staged --index-only --base --config --policy --layout --language --stdin-filename --dialect --keep-kind --remove-kind --include-generated --deny-skipped --force-invalid --force-protected --format --color --hyperlinks --no-preview --annotation-level --explain --source-map --trace --progress --jobs --summary --quiet --verbose --help"
             if [[ ${cur} == -* || ${COMP_CWORD} -eq 2 ]] ; then
                 COMPREPLY=( $(compgen -W "${opts}" -- "${cur}") )
                 return 0
@@ -2803,6 +2903,10 @@ _ocomment() {
                     ;;
                 --language)
                     COMPREPLY=($(compgen -W "rust ocaml c cpp go java javascript typescript python shell html css jsonc sql kotlin toml lua yaml php ruby zig r dart swift csharp scala vue svelte markdown perl haskell" -- "${cur}"))
+                    return 0
+                    ;;
+                --stdin-filename)
+                    COMPREPLY=($(compgen -f "${cur}"))
                     return 0
                     ;;
                 --dialect)

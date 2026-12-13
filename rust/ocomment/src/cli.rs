@@ -12,7 +12,7 @@ use crate::{
 use anyhow::{Context, Result, bail, ensure};
 use clap::{Args, CommandFactory, Parser, Subcommand, ValueEnum};
 use clap_complete::{Shell, generate};
-use ocomment_core::{Action, CommentKind, Dialect, Language, PreparedScanner, transform};
+use ocomment_core::{Action, CommentKind, Dialect, Language, PreparedScanner};
 use rayon::prelude::*;
 use serde::{Deserialize, Serialize};
 use std::{
@@ -159,6 +159,9 @@ struct PolicyArgs {
         value_name = "LANGUAGE"
     )]
     language: Option<LanguageArg>,
+    /// Select language and settings by path for strip or `-` in check, diff, and scan.
+    #[arg(long, global = true, value_name = "PATH")]
+    stdin_filename: Option<PathBuf>,
     /// Force this dialect of the selected language.
     #[arg(
         long,
@@ -562,6 +565,24 @@ impl RunFlags {
 pub fn run() -> Result<u8> {
     let cli = Cli::parse();
     let common = cli.common;
+    if common.policy.stdin_filename.is_some() {
+        let input = match &cli.command {
+            None => cli
+                .paths
+                .iter()
+                .any(|path| path.as_os_str() == STDIN_ARGUMENT),
+            Some(Command::Check(args) | Command::Scan(args) | Command::Diff(args)) => args
+                .paths
+                .iter()
+                .any(|path| path.as_os_str() == STDIN_ARGUMENT),
+            Some(Command::Strip) => true,
+            _ => false,
+        };
+        ensure!(
+            input,
+            "--stdin-filename requires `-` with check, scan, or diff, or the strip command"
+        );
+    }
     if let Some(jobs) = common.output.jobs {
         rayon::ThreadPoolBuilder::new()
             .num_threads(jobs)
@@ -650,7 +671,7 @@ pub(crate) fn scan_bytes(
 ) -> Result<ocomment_core::ScanReport> {
     if let Some(name) = &file.plugin {
         let extension = file
-            .path
+            .selection_path()
             .extension()
             .and_then(|value| value.to_str())
             .unwrap_or("unknown")
@@ -659,7 +680,7 @@ pub(crate) fn scan_bytes(
             name,
             bytes,
             &extension,
-            &file.path,
+            file.selection_path(),
             &file.options,
             scanner,
         );
@@ -778,7 +799,7 @@ fn run_target(
         .map(|file| {
             let trace = if needs_explanations {
                 let (traced_language, traced_options, trace) =
-                    resolved.for_path_traced(&file.path, file.language, file.dialect)?;
+                    resolved.for_path_traced(file.selection_path(), file.language, file.dialect)?;
                 debug_assert_eq!(traced_language, file.language);
                 debug_assert_eq!(traced_options, file.options);
                 Some(trace)
@@ -1129,7 +1150,12 @@ fn read_targets(
         .lock()
         .read_to_end(&mut bytes)
         .context("cannot read standard input")?;
-    match files::stdin_source(bytes, resolved, common.language(), common.dialect()) {
+    match files::stdin_source(
+        bytes,
+        resolved,
+        common.policy.stdin_filename.as_deref(),
+        files::StdinUse::Report,
+    ) {
         Ok(file) => discovery.files.push(file),
         Err(skipped) if skipped.error => {
             let reason = skipped.reason;
@@ -1158,20 +1184,28 @@ fn run_strip(common: &CommonArgs) -> Result<u8> {
         .context("cannot read standard input")?;
     let mut resolved = config::load(common.config.as_deref())?;
     apply_cli_overrides(&mut resolved, common);
-    let detection = common
-        .language()
-        .map(|language| (language, common.dialect().unwrap_or(Dialect::Standard)))
-        .or_else(|| {
-            ocomment_core::detect_language(None, &source)
-                .map(|value| (value.language, value.dialect))
-        })
-        .context(files::STDIN_LANGUAGE_HELP)?;
-    let (language, options) = resolved.for_path(
-        std::path::Path::new(files::STDIN_PATH),
-        detection.0,
-        detection.1,
-    )?;
-    let result = transform(&source, language, options);
+    let file = files::stdin_source(
+        source,
+        &resolved,
+        common.policy.stdin_filename.as_deref(),
+        files::StdinUse::Strip,
+    )
+    .map_err(|skipped| anyhow::anyhow!(skipped.reason))?;
+    let scanner =
+        PreparedScanner::new(file.options.scan.clone()).context("cannot prepare comment policy")?;
+    let plugins = if file.plugin.is_some() {
+        plugin::PluginHost::load(&resolved.root, &resolved.config.plugins)?
+    } else {
+        plugin::PluginHost::default()
+    };
+    let report = scan_bytes(&file.source, &file, &scanner, &plugins)?;
+    let result = ocomment_core::plan_report(
+        &file.source,
+        report,
+        file.options.layout,
+        file.options.scan.force_invalid,
+    )
+    .finish(&file.source);
     let stderr = io::stderr();
     let mut report = stderr.lock();
     for diagnostic in &result.report.diagnostics {

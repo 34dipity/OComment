@@ -291,15 +291,17 @@ A dialect changes the lexical rules rather than the file type: `--dialect
 mysql` is still SQL, and only that dialect treats `/*!40101 ... */` as
 something the server executes rather than as a comment.
 
-A language is chosen from the file extension, and `--language` overrides that
-for a run — which is what `ocomment strip` needs, because standard input has no
-name. `--dialect` picks the dialect for the same run, and `[languages.<name>]
-dialect = "..."` in `.ocomment.toml` picks one for everybody working in the
-repository. An incompatible pair is an error rather than a silent fallback:
+Use `--language` to override detection and `--dialect` to choose a dialect.
+Set `dialect` under `[languages.<name>]` in `.ocomment.toml` for a project default.
+When reading standard input, pass a name such as `--stdin-filename Main.hs` to apply file detection and path overrides.
+Use the option with `strip` or with `-` in `check`, `scan`, or `diff`.
+OComment reads the bytes from standard input and keeps `<stdin>` in reports.
+
+OComment reports the available dialects when a selection is invalid.
 
 ```console
 $ ocomment strip --language rust --dialect mysql
-ocomment: unsupported dialect `mysql` for rust; supported: standard
+ocomment: invalid effective language/dialect selection: unsupported dialect `mysql` for rust; supported: standard
 ```
 """
 

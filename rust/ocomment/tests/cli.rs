@@ -4954,6 +4954,120 @@ fn a_run_of_only_named_skips_does_not_repeat_them() {
 }
 
 #[test]
+fn stdin_filename_selects_a_reader_without_opening_the_named_path() {
+    let directory = tempfile::tempdir().unwrap();
+    let root = directory.path();
+    fs::write(root.join("sample.rs"), b"let x = 1; // disk\n").unwrap();
+    for (name, input, output) in [
+        (
+            "sample.rs",
+            "let s = \"// data\"; // drop\n",
+            "let s = \"// data\"; \n",
+        ),
+        ("demo.py", "x = '# text' # drop\n", "x = '# text' \n"),
+    ] {
+        let stripped = run_stdin(root, &["strip", "--stdin-filename", name], input.as_bytes());
+        assert!(stripped.status.success(), "{name}: {stripped:?}");
+        assert_eq!(stripped.stdout, output.as_bytes());
+        for command in ["check", "diff", "scan"] {
+            let result = run_stdin(
+                root,
+                &[command, "--stdin-filename", name, "-"],
+                input.as_bytes(),
+            );
+            assert_eq!(
+                result.status.code(),
+                Some(if command == "scan" { 0 } else { 1 }),
+                "{result:?}"
+            );
+            let text = String::from_utf8(result.stdout).unwrap();
+            assert!(text.contains("<stdin>") && !text.contains("disk"), "{text}");
+        }
+    }
+    assert_eq!(
+        fs::read(root.join("sample.rs")).unwrap(),
+        b"let x = 1; // disk\n"
+    );
+    assert!(!root.join("demo.py").exists());
+}
+
+#[test]
+fn stdin_filename_obeys_profile_override_and_explicit_language_precedence() {
+    let directory = tempfile::tempdir().unwrap();
+    let root = directory.path();
+    fs::write(
+        root.join(".ocomment.toml"),
+        r#"version = 1
+[profiles.local]
+extensions = ["hs"]
+line_comments = [{ start = ";;" }]
+
+[[overrides]]
+paths = ["generated/**"]
+policy = "none"
+"#,
+    )
+    .unwrap();
+    let source = b"x = 1 ;; profile -- ordinary\n";
+    let strip = |args: &[&str]| {
+        let out = run_stdin(root, args, source);
+        assert!(out.status.success(), "{out:?}");
+        out.stdout
+    };
+    assert_eq!(strip(&["strip", "--stdin-filename", "x.hs"]), b"x = 1 \n");
+    assert_eq!(
+        strip(&["strip", "--stdin-filename", "x.hs", "--language", "haskell"]),
+        b"x = 1 ;; profile \n"
+    );
+    assert_eq!(
+        strip(&["strip", "--stdin-filename", "generated/x.hs"]),
+        source
+    );
+    let traced = run_stdin(
+        root,
+        &[
+            "check",
+            "--stdin-filename",
+            "generated/x.hs",
+            "--explain",
+            "-",
+        ],
+        source,
+    );
+    assert!(traced.status.success(), "{traced:?}");
+}
+
+#[test]
+fn stdin_filename_requires_standard_input_and_never_becomes_a_target() {
+    let directory = tempfile::tempdir().unwrap();
+    let root = directory.path();
+    let path = root.join("x.hs");
+    let before = b"x = 1 -- note\n";
+    fs::write(&path, before).unwrap();
+    for args in [
+        vec!["check", "--stdin-filename", "x.hs"],
+        vec!["fix", "--stdin-filename", "x.hs", "x.hs"],
+        vec!["check", "--base", "HEAD", "--stdin-filename", "x.hs", "-"],
+        vec!["scan", "--staged", "--stdin-filename", "x.hs", "-"],
+    ] {
+        let result = run_stdin(root, &args, before);
+        assert_eq!(result.status.code(), Some(2), "{args:?}: {result:?}");
+        let message = if args.contains(&"--base") {
+            "cannot read standard input with --base"
+        } else if args.contains(&"--staged") {
+            "cannot read standard input with --staged"
+        } else {
+            "--stdin-filename requires"
+        };
+        assert!(
+            String::from_utf8_lossy(&result.stderr).contains(message),
+            "{result:?}"
+        );
+    }
+    assert_eq!(fs::read(path).unwrap(), before);
+}
+
+#[test]
 fn a_dash_reads_standard_input_as_a_file() {
     let directory = tempfile::tempdir().unwrap();
     let output = run_stdin(
@@ -5011,7 +5125,7 @@ fn undetectable_standard_input_asks_for_a_language() {
     assert_eq!(
         String::from_utf8(output.stderr).unwrap(),
         "ocomment: cannot detect the language of standard input; \
-         pass --language <LANGUAGE> (see `ocomment languages`)\n"
+         pass --language <LANGUAGE> or --stdin-filename <PATH> (see `ocomment languages`)\n"
     );
 }
 
@@ -5019,7 +5133,7 @@ fn undetectable_standard_input_asks_for_a_language() {
 fn strip_and_check_agree_on_the_undetectable_input_message() {
     let directory = tempfile::tempdir().unwrap();
     let expected = "ocomment: cannot detect the language of standard input; \
-                    pass --language <LANGUAGE> (see `ocomment languages`)\n";
+                    pass --language <LANGUAGE> or --stdin-filename <PATH> (see `ocomment languages`)\n";
     for arguments in [
         vec!["strip"],
         vec!["check", "-"],
