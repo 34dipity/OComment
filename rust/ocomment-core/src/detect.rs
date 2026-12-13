@@ -426,6 +426,7 @@ pub fn detect_language(path: Option<&Path>, source: &[u8]) -> Option<Detection> 
             "cry" => Some((Language::Cryptol, Dialect::Standard)),
             "cry.tex" => Some((Language::Cryptol, Dialect::CryptolTex)),
             "cry.rst" => Some((Language::Cryptol, Dialect::CryptolRst)),
+            "cry.md" | "cry.markdown" => Some((Language::Cryptol, Dialect::CryptolMarkdown)),
             "scss" => Some((Language::Css, Dialect::Scss)),
             "sass" => Some((Language::Css, Dialect::Sass)),
             _ => None,

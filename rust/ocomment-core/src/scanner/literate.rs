@@ -28,7 +28,10 @@ pub(crate) fn applies(language: Language, dialect: Dialect) -> bool {
     matches!(
         (language, dialect),
         (Language::Haskell, Dialect::LiterateHaskell)
-            | (Language::Cryptol, Dialect::CryptolTex | Dialect::CryptolRst)
+            | (
+                Language::Cryptol,
+                Dialect::CryptolTex | Dialect::CryptolRst | Dialect::CryptolMarkdown
+            )
             | (
                 Language::Idris,
                 Dialect::LiterateIdris
@@ -151,7 +154,7 @@ impl CryptolRst {
                 false
             }
             Self::Code if text.is_empty() || text.starts_with(char::is_whitespace) => true,
-            _ => {
+            Self::Text | Self::Code => {
                 let mut words = text.split_whitespace();
                 *self = if words.next() == Some("..")
                     && matches!(words.next(), Some("sourcecode::" | "code-block::"))
@@ -168,10 +171,66 @@ impl CryptolRst {
     }
 }
 
+enum CryptolMarkdown {
+    Text,
+    AfterBlank,
+    Indented,
+    Fenced {
+        width: usize,
+        code: bool,
+        start: usize,
+    },
+}
+
+impl CryptolMarkdown {
+    fn includes(&mut self, line: &[u8], pos: usize) -> bool {
+        let spaces = line.iter().take_while(|&&b| b == b' ').count();
+        let rest = &line[spaces..];
+        let ticks = rest.iter().take_while(|&&b| b == b'`').count();
+        let info = &rest[ticks..];
+        let indented = spaces >= 4 || line.starts_with(b"\t");
+        match *self {
+            Self::Fenced { width, code, .. } => {
+                if ticks >= width && info.iter().all(|&b| b == b' ') {
+                    *self = Self::Text;
+                    return false;
+                }
+                code
+            }
+            Self::Indented if indented => true,
+            Self::Text | Self::AfterBlank | Self::Indented
+                if ticks >= 3 && !info.contains(&b'`') =>
+            {
+                let code =
+                    std::str::from_utf8(info).is_ok_and(|s| matches!(s.trim(), "" | "cryptol"));
+                *self = Self::Fenced {
+                    width: ticks,
+                    code,
+                    start: pos,
+                };
+                false
+            }
+            Self::AfterBlank if indented => {
+                *self = Self::Indented;
+                true
+            }
+            Self::Text | Self::AfterBlank | Self::Indented => {
+                *self = if std::str::from_utf8(line).is_ok_and(|s| s.trim().is_empty()) {
+                    Self::AfterBlank
+                } else {
+                    Self::Text
+                };
+                false
+            }
+        }
+    }
+}
+
 pub(super) fn unlit(source: &[u8], dialect: Dialect) -> Result<Literate, usize> {
     let mut bytes = source.to_vec();
     let mut gaps = Vec::new();
     let mut begin = None;
+    let mut markdown = CryptolMarkdown::AfterBlank;
     let mut cryptol_rst = CryptolRst::default();
     let mut rst_prefix: Option<&[u8]> = None;
     let mut fence: Option<(&[u8], bool, usize)> = None;
@@ -183,7 +242,13 @@ pub(super) fn unlit(source: &[u8], dialect: Dialect) -> Result<Literate, usize> 
             line_end(source, pos)
         };
         let line = &source[pos..end];
-        let until = if dialect == Dialect::CryptolRst {
+        let until = if dialect == Dialect::CryptolMarkdown {
+            if markdown.includes(line, pos) {
+                pos
+            } else {
+                end
+            }
+        } else if dialect == Dialect::CryptolRst {
             if cryptol_rst.includes(line) { pos } else { end }
         } else if dialect == Dialect::AgdaRst {
             let indent = line
@@ -283,6 +348,9 @@ pub(super) fn unlit(source: &[u8], dialect: Dialect) -> Result<Literate, usize> 
             gaps.push(ByteSpan::new(pos, until));
         }
         pos = consume_newline(source, end);
+    }
+    if let CryptolMarkdown::Fenced { start, .. } = markdown {
+        return Err(start);
     }
     if let Some(start) = begin.or_else(|| fence.map(|(_, _, start)| start)) {
         Err(start)

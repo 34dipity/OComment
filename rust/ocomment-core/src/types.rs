@@ -211,7 +211,12 @@ impl Language {
                 Dialect::AgdaRst,
                 Dialect::AgdaForester,
             ],
-            Self::Cryptol => &[Dialect::Standard, Dialect::CryptolTex, Dialect::CryptolRst],
+            Self::Cryptol => &[
+                Dialect::Standard,
+                Dialect::CryptolTex,
+                Dialect::CryptolRst,
+                Dialect::CryptolMarkdown,
+            ],
             Self::Shell => &[
                 Dialect::Standard,
                 Dialect::PosixSh,
@@ -585,11 +590,13 @@ pub enum Dialect {
     CryptolTex,
     /// Cryptol code in reStructuredText directives.
     CryptolRst,
+    /// Cryptol code in Markdown blocks.
+    CryptolMarkdown,
 }
 
 impl Dialect {
     /// Every CLI-visible dialect.
-    pub const ALL: [Self; 32] = [
+    pub const ALL: [Self; 33] = [
         Self::Standard,
         Self::Jsx,
         Self::Tsx,
@@ -622,6 +629,7 @@ impl Dialect {
         Self::AgdaForester,
         Self::CryptolTex,
         Self::CryptolRst,
+        Self::CryptolMarkdown,
     ];
 
     /// The canonical name, identical to the serde representation.
@@ -659,6 +667,7 @@ impl Dialect {
             Self::AgdaForester => "agda-forester",
             Self::CryptolTex => "cryptol-tex",
             Self::CryptolRst => "cryptol-rst",
+            Self::CryptolMarkdown => "cryptol-markdown",
         }
     }
 
@@ -688,7 +697,8 @@ impl Dialect {
             | Self::AgdaRst
             | Self::AgdaForester
             | Self::CryptolTex
-            | Self::CryptolRst => &[],
+            | Self::CryptolRst
+            | Self::CryptolMarkdown => &[],
             Self::ObjectiveC => &["objc"],
             Self::ObjectiveCpp => &["objective-c++", "objcpp"],
             Self::GnuC => &["gnuc"],

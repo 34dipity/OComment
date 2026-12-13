@@ -4,7 +4,7 @@ open Lexeme
 let applies language dialect =
   match language, dialect with
   | Haskell, LiterateHaskell
-  | Cryptol, (CryptolTex | CryptolRst)
+  | Cryptol, (CryptolTex | CryptolRst | CryptolMarkdown)
   | Agda, (LiterateAgda | AgdaMarkdown | AgdaTypst | AgdaOrg | AgdaRst | AgdaForester)
   | Idris, (LiterateIdris | IdrisMarkdown | IdrisTypst | IdrisOrg | IdrisTex) -> true
   | _ -> false
@@ -63,6 +63,31 @@ let project source dialect =
       Bytes.fill code start (finish - start) ' ';
       Bytes.fill mask start (finish - start) '\001' in
     let fence = ref None in
+    let markdown = ref `Blank in
+    let cryptol_markdown pos finish =
+      let line = slice source pos finish in
+      let after c start = advance source ((=) c) start in
+      let first = after ' ' pos in
+      let ticks = after '`' first in
+      let width = ticks - first in
+      let indented = first - pos >= 4 || starts source pos "\t" in
+      match !fence with
+      | Some (_, keep, closes) ->
+        if closes line then (fence := None; markdown := `Text; hide pos finish)
+        else if not keep then hide pos finish
+      | None when !markdown = `Code && indented -> ()
+      | None when width >= 3 && not (String.contains_from line (ticks - pos) '`') ->
+        let info = String.trim (normalize_space (slice source ticks finish)) in
+        let closes raw =
+          let text = String.trim raw in
+          String.for_all (function ' ' | '`' -> true | _ -> false) raw &&
+          String.length text >= width && String.for_all ((=) '`') text in
+        fence := Some (pos, info = "" || info = "cryptol", closes);
+        hide pos finish
+      | None when !markdown = `Blank && indented -> markdown := `Code
+      | None ->
+        markdown := (if String.trim (normalize_space line) = "" then `Blank else `Text);
+        hide pos finish in
     let markup pos finish =
       let text = String.trim (slice source pos finish) in
       let n = String.length text in
@@ -126,7 +151,8 @@ let project source dialect =
           if dialect = LiterateHaskell then ghc_line_end source pos
           else line_end source pos in
         let next = consume_newline source finish in
-        if dialect = CryptolRst then begin
+        if dialect = CryptolMarkdown then (cryptol_markdown pos finish; lines next None)
+        else if dialect = CryptolRst then begin
           let line = slice source pos finish in
           if not (include_rst line) then hide pos finish;
           lines next None

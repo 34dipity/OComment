@@ -205,6 +205,7 @@ value_enum_wrapper!(DialectArg, Dialect, |value| match value {
     Dialect::Scss => "SCSS",
     Dialect::Sass => "The indentation-based Sass syntax",
     Dialect::LiterateHaskell => "Haskell code in Bird tracks or LaTeX code blocks",
+    Dialect::CryptolMarkdown => "Cryptol code in Markdown blocks",
     Dialect::CryptolRst => "Cryptol code in reStructuredText directives",
     Dialect::CryptolTex => "Cryptol code in TeX environments",
     Dialect::AgdaForester => "Agda code in Forester documents",

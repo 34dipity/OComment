@@ -454,6 +454,6 @@ dialects = ["standard"]
 [[languages]]
 name = "cryptol"
 editor_ids = ["cryptol"]
-extensions = ["cry", "cry.tex", "cry.rst"]
-dialects = ["standard", "cryptol-tex", "cryptol-rst"]
-extension_dialects = { "cry.tex" = "cryptol-tex", "cry.rst" = "cryptol-rst" }
+extensions = ["cry", "cry.tex", "cry.rst", "cry.md", "cry.markdown"]
+dialects = ["standard", "cryptol-tex", "cryptol-rst", "cryptol-markdown"]
+extension_dialects = { "cry.tex" = "cryptol-tex", "cry.rst" = "cryptol-rst", "cry.md" = "cryptol-markdown", "cry.markdown" = "cryptol-markdown" }

@@ -4600,6 +4600,125 @@
         "diagnostics": [],
         "output_utf8": ".. \tsourcecode:: cryptol\n\n\tvalue = 2 \n.. code-block:: cryptol extra\n\n   // verbatim\n"
       }
+    },
+    {
+      "id": "cryptol-markdown-fence",
+      "language": "cryptol",
+      "operation": "transform",
+      "note": "A closing fence must reach the width of the opening fence.",
+      "options": {
+        "layout": "compact",
+        "dialect": "cryptol-markdown"
+      },
+      "source_utf8": "// prose\n```rust\n// other\n````\n  ```` cryptol\n```\nx = 1 // trim\n`````  \n// prose\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 56,
+            "end": 63,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "// prose\n```rust\n// other\n````\n  ```` cryptol\n```\nx = 1 \n`````  \n// prose\n"
+      }
+    },
+    {
+      "id": "cryptol-markdown-unlabelled",
+      "language": "cryptol",
+      "operation": "transform",
+      "note": "An unlabelled fenced block contains Cryptol.",
+      "options": {
+        "layout": "compact",
+        "dialect": "cryptol-markdown"
+      },
+      "source_utf8": "```\n// trim\n```\n    // prose\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 4,
+            "end": 11,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "```\n\n```\n    // prose\n"
+      }
+    },
+    {
+      "id": "cryptol-markdown-indented",
+      "language": "cryptol",
+      "operation": "transform",
+      "note": "An indented paragraph starts only after a blank line.",
+      "options": {
+        "layout": "compact",
+        "dialect": "cryptol-markdown"
+      },
+      "source_utf8": "Intro\n    // prose\n\n    x = 1\n\ty = x // trim\nBack // prose\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 37,
+            "end": 44,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "Intro\n    // prose\n\n    x = 1\n\ty = x \nBack // prose\n"
+      }
+    },
+    {
+      "id": "cryptol-markdown-at-start",
+      "language": "cryptol",
+      "operation": "transform",
+      "note": "Initial indentation starts a code paragraph.",
+      "options": {
+        "layout": "compact",
+        "dialect": "cryptol-markdown"
+      },
+      "source_utf8": "    // trim\nText\n    // literal\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 4,
+            "end": 11,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "    \nText\n    // literal\n"
+      }
+    },
+    {
+      "id": "cryptol-open-markdown",
+      "language": "cryptol",
+      "operation": "transform",
+      "options": {
+        "layout": "compact",
+        "dialect": "cryptol-markdown"
+      },
+      "source_utf8": "Text\n```cryptol\nx = 1 // keep\n",
+      "note": "An unclosed region prevents speculative edits.",
+      "expect": {
+        "valid": false,
+        "comments": [],
+        "diagnostics": [
+          {
+            "code": "lexical-ambiguity",
+            "start": 5,
+            "end": 30
+          }
+        ],
+        "output_utf8": "Text\n```cryptol\nx = 1 // keep\n"
+      }
     }
   ]
 }

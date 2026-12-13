@@ -399,7 +399,8 @@
         "agda-rst",
         "agda-forester",
         "cryptol-tex",
-        "cryptol-rst"
+        "cryptol-rst",
+        "cryptol-markdown"
       ]
     },
     "nonEmptyStrings": {
