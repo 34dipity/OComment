@@ -1364,6 +1364,7 @@ fn language_from_lsp(id: &str, uri: &Url, source: &[u8]) -> (Language, Dialect) 
         "jenkinsfile" => (Language::Groovy, Dialect::Standard),
         "gradle" => (Language::Groovy, Dialect::Standard),
         "xsl" => (Language::Xml, Dialect::Standard),
+        "jinja2" => (Language::Jinja, Dialect::Standard),
         id => id
             .parse()
             .map(|language| (language, Dialect::Standard))

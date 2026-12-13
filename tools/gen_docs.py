@@ -26,6 +26,7 @@ DEFAULT_BINARIES = (
 )
 
 PROTECTED_SAMPLES: dict[str, tuple[str, str | None, bytes]] = {
+    "Jinja whitespace control": ("jinja", None, b"{#- trim -#}\n"),
     "XML conditional": ("xml", None, b"<!--[if IE]-->\n"),
     "lint:ignore": ("puppet", None, b"# lint:ignore:140chars\n"),
     "#region": ("powershell", None, b"#region Helpers\n"),

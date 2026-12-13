@@ -525,6 +525,7 @@
         "powershell",
         "puppet",
         "xml",
+        "jinja",
         "unknown"
       ]
     },

@@ -500,6 +500,7 @@ pub fn detect_language(path: Option<&Path>, source: &[u8]) -> Option<Detection> 
             "xml" | "pom" | "csproj" | "vcxproj" | "fsproj" | "vbproj" | "props" | "targets"
             | "xaml" | "nuspec" | "resx" | "runsettings" | "wixproj" | "xslt" | "xsl" | "xsd"
             | "plist" => Some((Language::Xml, Dialect::Standard)),
+            "j2" | "jinja" | "jinja2" => Some((Language::Jinja, Dialect::Standard)),
             "scss" => Some((Language::Css, Dialect::Scss)),
             "sass" => Some((Language::Css, Dialect::Sass)),
             _ => None,

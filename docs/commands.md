@@ -214,6 +214,7 @@ Policy:
           - powershell:    PowerShell scripts, modules, and data files
           - puppet:        Puppet manifests with regular expressions and heredocs
           - xml:           XML files including Maven, Ant, MSBuild, and NuGet projects
+          - jinja:         Jinja templates with raw blocks
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -557,6 +558,7 @@ Policy:
           - powershell:    PowerShell scripts, modules, and data files
           - puppet:        Puppet manifests with regular expressions and heredocs
           - xml:           XML files including Maven, Ant, MSBuild, and NuGet projects
+          - jinja:         Jinja templates with raw blocks
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -887,6 +889,7 @@ Policy:
           - powershell:    PowerShell scripts, modules, and data files
           - puppet:        Puppet manifests with regular expressions and heredocs
           - xml:           XML files including Maven, Ant, MSBuild, and NuGet projects
+          - jinja:         Jinja templates with raw blocks
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -1204,6 +1207,7 @@ Policy:
           - powershell:    PowerShell scripts, modules, and data files
           - puppet:        Puppet manifests with regular expressions and heredocs
           - xml:           XML files including Maven, Ant, MSBuild, and NuGet projects
+          - jinja:         Jinja templates with raw blocks
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -1521,6 +1525,7 @@ Policy:
           - powershell:    PowerShell scripts, modules, and data files
           - puppet:        Puppet manifests with regular expressions and heredocs
           - xml:           XML files including Maven, Ant, MSBuild, and NuGet projects
+          - jinja:         Jinja templates with raw blocks
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -1825,6 +1830,7 @@ Policy:
           - powershell:    PowerShell scripts, modules, and data files
           - puppet:        Puppet manifests with regular expressions and heredocs
           - xml:           XML files including Maven, Ant, MSBuild, and NuGet projects
+          - jinja:         Jinja templates with raw blocks
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -2129,6 +2135,7 @@ Policy:
           - powershell:    PowerShell scripts, modules, and data files
           - puppet:        Puppet manifests with regular expressions and heredocs
           - xml:           XML files including Maven, Ant, MSBuild, and NuGet projects
+          - jinja:         Jinja templates with raw blocks
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -2456,6 +2463,7 @@ Policy:
           - powershell:    PowerShell scripts, modules, and data files
           - puppet:        Puppet manifests with regular expressions and heredocs
           - xml:           XML files including Maven, Ant, MSBuild, and NuGet projects
+          - jinja:         Jinja templates with raw blocks
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -2767,6 +2775,7 @@ Policy:
           - powershell:    PowerShell scripts, modules, and data files
           - puppet:        Puppet manifests with regular expressions and heredocs
           - xml:           XML files including Maven, Ant, MSBuild, and NuGet projects
+          - jinja:         Jinja templates with raw blocks
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -3071,6 +3080,7 @@ Policy:
           - powershell:    PowerShell scripts, modules, and data files
           - puppet:        Puppet manifests with regular expressions and heredocs
           - xml:           XML files including Maven, Ant, MSBuild, and NuGet projects
+          - jinja:         Jinja templates with raw blocks
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -3375,6 +3385,7 @@ Policy:
           - powershell:    PowerShell scripts, modules, and data files
           - puppet:        Puppet manifests with regular expressions and heredocs
           - xml:           XML files including Maven, Ant, MSBuild, and NuGet projects
+          - jinja:         Jinja templates with raw blocks
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -3688,6 +3699,7 @@ Policy:
           - powershell:    PowerShell scripts, modules, and data files
           - puppet:        Puppet manifests with regular expressions and heredocs
           - xml:           XML files including Maven, Ant, MSBuild, and NuGet projects
+          - jinja:         Jinja templates with raw blocks
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -4005,6 +4017,7 @@ Policy:
           - powershell:    PowerShell scripts, modules, and data files
           - puppet:        Puppet manifests with regular expressions and heredocs
           - xml:           XML files including Maven, Ant, MSBuild, and NuGet projects
+          - jinja:         Jinja templates with raw blocks
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -4313,6 +4326,7 @@ Policy:
           - powershell:    PowerShell scripts, modules, and data files
           - puppet:        Puppet manifests with regular expressions and heredocs
           - xml:           XML files including Maven, Ant, MSBuild, and NuGet projects
+          - jinja:         Jinja templates with raw blocks
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -4617,6 +4631,7 @@ Policy:
           - powershell:    PowerShell scripts, modules, and data files
           - puppet:        Puppet manifests with regular expressions and heredocs
           - xml:           XML files including Maven, Ant, MSBuild, and NuGet projects
+          - jinja:         Jinja templates with raw blocks
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -4925,6 +4940,7 @@ Policy:
           - powershell:    PowerShell scripts, modules, and data files
           - puppet:        Puppet manifests with regular expressions and heredocs
           - xml:           XML files including Maven, Ant, MSBuild, and NuGet projects
+          - jinja:         Jinja templates with raw blocks
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -5233,6 +5249,7 @@ Policy:
           - powershell:    PowerShell scripts, modules, and data files
           - puppet:        Puppet manifests with regular expressions and heredocs
           - xml:           XML files including Maven, Ant, MSBuild, and NuGet projects
+          - jinja:         Jinja templates with raw blocks
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -5541,6 +5558,7 @@ Policy:
           - powershell:    PowerShell scripts, modules, and data files
           - puppet:        Puppet manifests with regular expressions and heredocs
           - xml:           XML files including Maven, Ant, MSBuild, and NuGet projects
+          - jinja:         Jinja templates with raw blocks
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -5851,6 +5869,7 @@ Policy:
           - powershell:    PowerShell scripts, modules, and data files
           - puppet:        Puppet manifests with regular expressions and heredocs
           - xml:           XML files including Maven, Ant, MSBuild, and NuGet projects
+          - jinja:         Jinja templates with raw blocks
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -6168,6 +6187,7 @@ Policy:
           - powershell:    PowerShell scripts, modules, and data files
           - puppet:        Puppet manifests with regular expressions and heredocs
           - xml:           XML files including Maven, Ant, MSBuild, and NuGet projects
+          - jinja:         Jinja templates with raw blocks
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -6485,6 +6505,7 @@ Policy:
           - powershell:    PowerShell scripts, modules, and data files
           - puppet:        Puppet manifests with regular expressions and heredocs
           - xml:           XML files including Maven, Ant, MSBuild, and NuGet projects
+          - jinja:         Jinja templates with raw blocks
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -6805,6 +6826,7 @@ Policy:
           - powershell:    PowerShell scripts, modules, and data files
           - puppet:        Puppet manifests with regular expressions and heredocs
           - xml:           XML files including Maven, Ant, MSBuild, and NuGet projects
+          - jinja:         Jinja templates with raw blocks
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -7116,6 +7138,7 @@ Policy:
           - powershell:    PowerShell scripts, modules, and data files
           - puppet:        Puppet manifests with regular expressions and heredocs
           - xml:           XML files including Maven, Ant, MSBuild, and NuGet projects
+          - jinja:         Jinja templates with raw blocks
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -7420,6 +7443,7 @@ Policy:
           - powershell:    PowerShell scripts, modules, and data files
           - puppet:        Puppet manifests with regular expressions and heredocs
           - xml:           XML files including Maven, Ant, MSBuild, and NuGet projects
+          - jinja:         Jinja templates with raw blocks
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -7724,6 +7748,7 @@ Policy:
           - powershell:    PowerShell scripts, modules, and data files
           - puppet:        Puppet manifests with regular expressions and heredocs
           - xml:           XML files including Maven, Ant, MSBuild, and NuGet projects
+          - jinja:         Jinja templates with raw blocks
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -8028,6 +8053,7 @@ Policy:
           - powershell:    PowerShell scripts, modules, and data files
           - puppet:        Puppet manifests with regular expressions and heredocs
           - xml:           XML files including Maven, Ant, MSBuild, and NuGet projects
+          - jinja:         Jinja templates with raw blocks
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan

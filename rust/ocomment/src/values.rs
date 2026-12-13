@@ -228,6 +228,7 @@ value_enum_wrapper!(LanguageArg, Language, |value| match value {
     Language::Powershell => "PowerShell scripts, modules, and data files",
     Language::Puppet => "Puppet manifests with regular expressions and heredocs",
     Language::Xml => "XML files including Maven, Ant, MSBuild, and NuGet projects",
+    Language::Jinja => "Jinja templates with raw blocks",
     Language::Unknown => "An undetected language",
 });
 

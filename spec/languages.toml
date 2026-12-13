@@ -769,3 +769,9 @@ extensions = [
 ]
 dialects = ["standard"]
 reserved_names = ["NuGet.Config", "packages.config", "App.config", "Web.config"]
+
+[[languages]]
+name = "jinja"
+editor_ids = ["jinja", "jinja2"]
+extensions = ["j2", "jinja", "jinja2"]
+dialects = ["standard"]

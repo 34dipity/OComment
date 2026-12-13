@@ -33,6 +33,7 @@ protected = [
 ]
 
 load_bearing = [
+  "Jinja whitespace control",
   "XML conditional",
   "PowerShell signature",
   "#Requires",
@@ -101,6 +102,7 @@ zig = []
 php = []
 perl = []
 haskell = ["{-@", "{-#", "GHC line marker", "cabal:", "project:", "stack"]
+jinja = ["Jinja whitespace control"]
 xml = ["XML conditional"]
 puppet = []
 powershell = ["PowerShell signature", "#Requires"]
@@ -191,6 +193,7 @@ java = ["$non-nls", "checkstyle:"]
 lua = ["---@diagnostic", "luacheck:", "selene:", "stylua:", "luacov:"]
 perl = ["no critic", "use critic"]
 haskell = []
+jinja = []
 xml = []
 puppet = ["lint:ignore"]
 powershell = ["#region"]

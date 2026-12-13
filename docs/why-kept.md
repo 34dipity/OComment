@@ -116,6 +116,7 @@ is the only way to give one up.
 
 | Marker | Language | Written as | Kind | Kept because |
 | --- | --- | --- | --- | --- |
+| `Jinja whitespace control` | `jinja` | `{#- trim -#}` | `load-bearing` | required by the language or its build |
 | `XML conditional` | `xml` | `<!--[if IE]-->` | `load-bearing` | required by the language or its build |
 | `PowerShell signature` | `powershell` | `# SIG # Begin signature block\n# ZGF0YQ==\n# SIG # End signature block` | `load-bearing` | required by the language or its build |
 | `#Requires` | `powershell` | `#Requires -Version 7.0` | `load-bearing` | required by the language or its build |

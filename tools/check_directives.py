@@ -48,6 +48,14 @@ class Sample:
 
 
 SAMPLES: dict[str, Sample] = {
+    "Jinja whitespace control": Sample(
+        "jinja",
+        None,
+        f"{SLOT}\n{{# control #}}\n",
+        "{#- trim -#}",
+        "{# trim #}",
+        KEPT_AS_LOAD_BEARING,
+    ),
     "XML conditional": Sample(
         "xml",
         None,

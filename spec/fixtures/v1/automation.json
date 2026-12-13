@@ -4954,6 +4954,158 @@
         ],
         "output_utf8": "<x><!-- a ---></x>\n"
       }
+    },
+    {
+      "id": "jinja-literal-and-comment",
+      "language": "jinja",
+      "operation": "transform",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "{% raw %}{# text #}{% endraw %} {{ \"{# text #}\" }} {# trim #}\n",
+      "note": "Template raw blocks and expression strings protect literal delimiters.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 51,
+            "end": 61,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "{% raw %}{# text #}{% endraw %} {{ \"{# text #}\" }} \n"
+      }
+    },
+    {
+      "id": "jinja-trim-spaces",
+      "language": "jinja",
+      "operation": "scan",
+      "note": "The minus signs strip whitespace around the comment.",
+      "options": {
+        "policy": "all",
+        "layout": "lines"
+      },
+      "source_utf8": "{#- trim -#}\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 12,
+            "kind": "load-bearing",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "jinja-preserve-spaces",
+      "language": "jinja",
+      "operation": "scan",
+      "note": "Plus signs override whitespace settings.",
+      "options": {
+        "policy": "all",
+        "layout": "lines"
+      },
+      "source_utf8": "{#+ trim +#}\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 12,
+            "kind": "load-bearing",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "jinja-dict",
+      "language": "jinja",
+      "operation": "scan",
+      "note": "Dictionaries and strings do not terminate an expression.",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "{{ {\"x\": \"{# data #}\"}[\"x\"] }} {# trim #}\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 31,
+            "end": 41,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "language": "jinja",
+      "id": "jinja-raw-content",
+      "source_utf8": "{%- raw -%} {% broken {# data #} {% endraw %}\n",
+      "options": {
+        "layout": "compact",
+        "policy": "all"
+      },
+      "operation": "transform",
+      "note": "A raw section may contain incomplete template syntax.",
+      "expect": {
+        "valid": true,
+        "comments": [],
+        "diagnostics": [],
+        "output_utf8": "{%- raw -%} {% broken {# data #} {% endraw %}\n"
+      }
+    },
+    {
+      "id": "jinja-open-raw",
+      "language": "jinja",
+      "operation": "transform",
+      "options": {
+        "layout": "compact"
+      },
+      "source_utf8": "{% raw %} {# text #}\n",
+      "note": "An unclosed region prevents speculative edits.",
+      "expect": {
+        "valid": false,
+        "comments": [],
+        "diagnostics": [
+          {
+            "code": "lexical-ambiguity",
+            "start": 0,
+            "end": 21
+          }
+        ],
+        "output_utf8": "{% raw %} {# text #}\n"
+      }
+    },
+    {
+      "id": "jinja-open-comment",
+      "language": "jinja",
+      "operation": "transform",
+      "options": {
+        "layout": "compact"
+      },
+      "source_utf8": "x{# trim",
+      "note": "An unclosed region prevents speculative edits.",
+      "expect": {
+        "valid": false,
+        "comments": [],
+        "diagnostics": [
+          {
+            "code": "unterminated-comment",
+            "start": 1,
+            "end": 8
+          }
+        ],
+        "output_utf8": "x{# trim"
+      }
     }
   ]
 }

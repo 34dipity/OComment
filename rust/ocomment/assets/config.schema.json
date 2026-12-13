@@ -302,7 +302,8 @@
         "groovy",
         "powershell",
         "puppet",
-        "xml"
+        "xml",
+        "jinja"
       ]
     },
     "kind": {

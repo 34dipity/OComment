@@ -70,3 +70,90 @@ pub(super) fn xml_conditional(raw: &[u8]) -> bool {
     let body = raw.strip_prefix(b"<!--").unwrap_or(raw).trim_ascii_start();
     body.starts_with(b"#") || body.starts_with(b"[if") || body.starts_with(b"<![endif")
 }
+
+impl Scanner<'_> {
+    pub(super) fn scan_jinja(&mut self) -> Result<(), Unclosed> {
+        let source = self.source;
+        let mut i = byte_order_mark_width(source);
+        while i < source.len() {
+            let start = i;
+            if starts(source, i, b"{#") {
+                i = block(source, i, b"{#", b"#}", false)?;
+                let kind = if matches!(source.get(start + 2), Some(b'-' | b'+'))
+                    || matches!(source[i - 3], b'-' | b'+')
+                {
+                    CommentKind::LoadBearing
+                } else {
+                    CommentKind::Block
+                };
+                self.add_comment(start, i, kind);
+            } else if starts(source, i, b"{%") {
+                i = expression(source, i, b"%}")?;
+                if jinja_word(&source[start + 2..i - 2]) == b"raw" {
+                    i = endraw(source, start, i)?;
+                }
+            } else if starts(source, i, b"{{") {
+                i = expression(source, i, b"}}")?;
+            } else {
+                i += 1;
+            }
+        }
+        Ok(())
+    }
+}
+
+fn jinja_word(mut word: &[u8]) -> &[u8] {
+    let control = |b: &u8| b.is_ascii_whitespace() || matches!(b, b'-' | b'+');
+    while word.first().is_some_and(control) {
+        word = &word[1..];
+    }
+    while word.last().is_some_and(control) {
+        word = &word[..word.len() - 1];
+    }
+    word
+}
+
+fn endraw(source: &[u8], start: usize, mut i: usize) -> End {
+    let mut opening = None;
+    while i < source.len() {
+        if starts(source, i, b"{%") {
+            i += 2;
+            opening = Some(i);
+        } else if starts(source, i, b"%}") {
+            if opening
+                .take()
+                .is_some_and(|at| jinja_word(&source[at..i]) == b"endraw")
+            {
+                return Ok(i + 2);
+            }
+            i += 2;
+        } else {
+            i += 1;
+        }
+    }
+    Err(Unclosed::Region(start))
+}
+
+fn expression(source: &[u8], start: usize, close: &[u8]) -> End {
+    let mut i = start + 2;
+    let mut braces = 0usize;
+    while let Some(&b) = source.get(i) {
+        if braces == 0 && starts(source, i, close) {
+            return Ok(i + 2);
+        }
+        match b {
+            b'\'' | b'"' => i = super::regions::escaped_quote(source, i)?,
+            b'`' => i = raw(source, i, i + 1, b"`")?,
+            b'{' => {
+                braces += 1;
+                i += 1;
+            }
+            b'}' => {
+                braces = braces.saturating_sub(1);
+                i += 1;
+            }
+            _ => i += 1,
+        }
+    }
+    Err(Unclosed::Region(start))
+}
