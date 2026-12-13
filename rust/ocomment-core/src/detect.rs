@@ -396,6 +396,7 @@ pub fn detect_language(path: Option<&Path>, source: &[u8]) -> Option<Detection> 
             "lagda.typ" => Some((Language::Agda, Dialect::AgdaTypst)),
             "idr.typ" | "lidr.typ" => Some((Language::Idris, Dialect::IdrisTypst)),
             "lagda.org" => Some((Language::Agda, Dialect::AgdaOrg)),
+            "idr.org" | "lidr.org" => Some((Language::Idris, Dialect::IdrisOrg)),
             "scss" => Some((Language::Css, Dialect::Scss)),
             "sass" => Some((Language::Css, Dialect::Sass)),
             _ => None,

@@ -1341,6 +1341,54 @@
         "diagnostics": [],
         "output_utf8": "#+BEGIN_SRC agda2-foo\n-- keep\n#+END_SRC\n#+BEGIN_SRC agda2 :tangle yes\nx = 1 \n#+END_SRC\n"
       }
+    },
+    {
+      "id": "idris-org-source",
+      "language": "idris",
+      "operation": "transform",
+      "note": "Idris accepts the lowercase Org source delimiter.",
+      "options": {
+        "layout": "lines",
+        "dialect": "idris-org"
+      },
+      "source_utf8": "#+begin_src idris\nx = 1 -- discard\n#+end_src\n-- keep\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 24,
+            "end": 34,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "#+begin_src idris\nx = 1 \n#+end_src\n-- keep\n"
+      }
+    },
+    {
+      "id": "idris-org-hidden",
+      "language": "idris",
+      "operation": "transform",
+      "note": "The Idris compiler checks a hidden Org example.",
+      "options": {
+        "layout": "lines",
+        "dialect": "idris-org"
+      },
+      "source_utf8": "#+BEGIN_COMMENT idris\nx = 1 -- discard\n#+END_COMMENT\n-- keep\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 28,
+            "end": 38,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "#+BEGIN_COMMENT idris\nx = 1 \n#+END_COMMENT\n-- keep\n"
+      }
     }
   ]
 }

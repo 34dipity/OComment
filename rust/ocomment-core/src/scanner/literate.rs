@@ -30,7 +30,10 @@ pub(crate) fn applies(language: Language, dialect: Dialect) -> bool {
         (Language::Haskell, Dialect::LiterateHaskell)
             | (
                 Language::Idris,
-                Dialect::LiterateIdris | Dialect::IdrisMarkdown | Dialect::IdrisTypst
+                Dialect::LiterateIdris
+                    | Dialect::IdrisMarkdown
+                    | Dialect::IdrisTypst
+                    | Dialect::IdrisOrg
             )
             | (
                 Language::Agda,
@@ -67,6 +70,21 @@ fn agda_tex_opens(line: &[u8]) -> bool {
 }
 
 fn opening(line: &[u8], dialect: Dialect) -> Option<(&'static [u8], bool)> {
+    if dialect == Dialect::IdrisOrg {
+        let command = super::regions::first_word(line);
+        let close: &[u8] = if command.eq_ignore_ascii_case(b"#+begin_src") {
+            b"#+end_src"
+        } else if command.eq_ignore_ascii_case(b"#+begin_comment") {
+            b"#+end_comment"
+        } else {
+            return None;
+        };
+        let label = line[command.len()..].trim_ascii();
+        return Some((
+            close,
+            label.eq_ignore_ascii_case(b"idris") || label.eq_ignore_ascii_case(b"idris2"),
+        ));
+    }
     if dialect == Dialect::AgdaOrg {
         let directive = super::regions::first_word(line);
         if !directive.eq_ignore_ascii_case(b"#+begin_src") {
@@ -120,6 +138,7 @@ pub(super) fn unlit(source: &[u8], dialect: Dialect) -> Result<Literate, usize> 
                 | Dialect::AgdaTypst
                 | Dialect::IdrisTypst
                 | Dialect::AgdaOrg
+                | Dialect::IdrisOrg
         ) {
             let text = line.trim_ascii();
             if let Some((close, code, _)) = fence {
