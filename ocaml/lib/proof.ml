@@ -46,6 +46,23 @@ let agda_name_end source first =
       else consume last in
   max (first + 1) (consume first)
 
+let idris_string source first =
+  let at = advance source ((=) '#') first in
+  if not (starts source at "\"") then at
+  else
+    let multiple = starts source at "\"\"\"" &&
+      String.trim (slice source (at + 3) (line_end source (at + 3))) = "" in
+    let hashes = slice source first at in
+    let escape = "\\" ^ hashes in
+    let close = (if multiple then "\"\"\"" else "\"") ^ hashes in
+    let rec read i =
+      if i >= Bytes.length source then fail Literal first
+      else if starts source i close then i + String.length close
+      else if starts source i escape then read (i + String.length escape + 1)
+      else if not multiple && String.contains "\r\n" (Bytes.get source i) then fail Literal first
+      else read (i + 1)
+    in read (at + (if multiple then 3 else 1))
+
 let scan source lang emit =
   let size = Bytes.length source and at = Bytes.get source and has = starts source in
   let first = byte_order_mark_width source in
@@ -64,7 +81,8 @@ let scan source lang emit =
     | Lean, 'r' -> Option.value (lean_raw source i) ~default:(i + 1)
     | Lean, _ when has i "«" -> lean_identifier source i
     | Lean, '"' -> lean_string source i
-    | (Agda | Idris), '"' -> escaped_quote source i
+    | Idris, ('"' | '#') -> idris_string source i
+    | Agda, '"' -> escaped_quote source i
     | (Lean | Agda | Idris), '\'' -> Option.value (character source i) ~default:(i + 1)
     | Rocq, '"' -> repeated_quote source i
     | Idris, '|' when has i "|||" ->

@@ -169,11 +169,44 @@ fn opaque(bytes: &[u8], i: usize, lang: Language) -> Option<End> {
         (Lean, b'r') => hash_string(bytes, i, 1, b'"'),
         (Lean, _) if s.starts_with("«".as_bytes()) => Some(lean_identifier(bytes, i)),
         (Lean, b'"') => Some(lean_string(bytes, i, 0)),
-        (Agda | Idris, b'"') => Some(escaped_quote(bytes, i)),
+        (Idris, b'"' | b'#') => Some(idris_string(bytes, i)),
+        (Agda, b'"') => Some(escaped_quote(bytes, i)),
         (Lean | Agda | Idris, b'\'') => super::haskell::character_end(bytes, i).map(Ok),
         (Rocq, b'"') => Some(repeated_quote(bytes, i)),
         _ => None,
     }
+}
+
+fn idris_string(bytes: &[u8], start: usize) -> End {
+    let n = bytes[start..].iter().take_while(|&&b| b == b'#').count();
+    let at = start + n;
+    if bytes.get(at) != Some(&b'"') {
+        return Ok(at);
+    }
+    let width = if starts(bytes, at, b"\"\"\"")
+        && bytes[at + 3..line_end(bytes, at + 3)]
+            .trim_ascii()
+            .is_empty()
+    {
+        3
+    } else {
+        1
+    };
+    let hashes = &bytes[start..at];
+    let close = &bytes[at..at + width];
+    let mut i = at + width;
+    while let Some(&b) = bytes.get(i) {
+        if b == b'\\' && starts(bytes, i + 1, hashes) {
+            i += n + 2;
+        } else if starts(bytes, i, close) && starts(bytes, i + width, hashes) {
+            return Ok(i + width + n);
+        } else if width == 1 && matches!(b, b'\r' | b'\n') {
+            break;
+        } else {
+            i += 1;
+        }
+    }
+    Err(Unclosed::Literal(start))
 }
 
 fn quoted_comment(bytes: &[u8], start: usize, lang: Language) -> End {

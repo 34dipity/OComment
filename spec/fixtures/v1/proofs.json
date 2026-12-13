@@ -773,6 +773,50 @@
         ],
         "diagnostics": []
       }
+    },
+    {
+      "id": "idris-hash-string",
+      "language": "idris",
+      "operation": "scan",
+      "note": "The closing quote needs the opening number of hashes.",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "msg = ##\"an inner \" -- data\"## -- trim\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 31,
+            "end": 38,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "idris-multiline-string",
+      "language": "idris",
+      "operation": "scan",
+      "note": "A single quote cannot close a multiline string.",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "msg = \"\"\"\n  an inner \" -- data\n  \"\"\" -- trim\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 37,
+            "end": 44,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
     }
   ]
 }
