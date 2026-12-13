@@ -2472,6 +2472,117 @@
         ],
         "diagnostics": []
       }
+    },
+    {
+      "id": "tla-literal-and-comment",
+      "language": "tla",
+      "operation": "transform",
+      "options": {
+        "layout": "lines",
+        "policy": "all"
+      },
+      "source_utf8": "(* --algorithm Counter\nbegin x := 1; end algorithm; *)\ns == \"\\\\* data\" \\* trim\n",
+      "note": "The PlusCal translator reads algorithms inside TLA+ comments.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 54,
+            "kind": "load-bearing",
+            "action": "keep"
+          },
+          {
+            "start": 71,
+            "end": 78,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "(* --algorithm Counter\nbegin x := 1; end algorithm; *)\ns == \"\\\\* data\" \n"
+      }
+    },
+    {
+      "id": "tla-translation",
+      "language": "tla",
+      "operation": "scan",
+      "options": {
+        "policy": "all",
+        "layout": "lines"
+      },
+      "source_utf8": "\\* BEGIN TRANSLATION (chksum(pcal) = \"ab\")\n(* note (* inner *) *)\n\\* END TRANSLATION\n",
+      "note": "Translation markers protect generated specifications.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 42,
+            "kind": "load-bearing",
+            "action": "keep"
+          },
+          {
+            "start": 43,
+            "end": 65,
+            "kind": "block",
+            "action": "remove"
+          },
+          {
+            "start": 66,
+            "end": 84,
+            "kind": "load-bearing",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "tla-test-driver",
+      "language": "tla",
+      "operation": "scan",
+      "note": "The test driver consumes a command in the comment.",
+      "options": {
+        "policy": "all",
+        "layout": "lines"
+      },
+      "source_utf8": "\\* RUN: check %s\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 16,
+            "kind": "load-bearing",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "tla-fair-algorithm",
+      "language": "tla",
+      "operation": "scan",
+      "note": "An algorithm can follow introductory text inside a comment.",
+      "options": {
+        "policy": "all",
+        "layout": "lines"
+      },
+      "source_utf8": "(* Counter\n--fair algorithm C begin skip; end algorithm; *)\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 59,
+            "kind": "load-bearing",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": []
+      }
     }
   ]
 }

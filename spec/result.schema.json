@@ -468,6 +468,7 @@
         "dafny",
         "boogie",
         "viper",
+        "tla",
         "unknown"
       ]
     },

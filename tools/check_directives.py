@@ -48,6 +48,22 @@ class Sample:
 
 
 SAMPLES: dict[str, Sample] = {
+    "PlusCal": Sample(
+        "tla",
+        None,
+        f"{SLOT}\n\\* control\n",
+        "(* --algorithm Example begin skip; end algorithm; *)",
+        "(* note about algorithm *)",
+        KEPT_AS_LOAD_BEARING,
+    ),
+    "TLA+ translation": Sample(
+        "tla",
+        None,
+        f"{SLOT}\n\\* control\n",
+        "\\* BEGIN TRANSLATION",
+        "\\* note about BEGIN TRANSLATION",
+        KEPT_AS_LOAD_BEARING,
+    ),
     "#line": Sample(
         "sml",
         None,

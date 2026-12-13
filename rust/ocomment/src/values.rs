@@ -24,6 +24,7 @@ fn possible_value(
         "idris" => &["idris-2"],
         "sml" => &["standard-ml"],
         "whyml" => &["why-ml"],
+        "tla" => &["tla-plus"],
         _ => &[],
     };
     let spellings = aliases.iter().chain(extra);
@@ -163,6 +164,7 @@ value_enum_wrapper!(LanguageArg, Language, |value| match value {
     Language::Dafny => "Dafny programs and specifications",
     Language::Boogie => "Boogie verification programs",
     Language::Viper => "Viper verification programs",
+    Language::Tla => "TLA+ specifications with embedded PlusCal algorithms",
     Language::Unknown => "An undetected language",
 });
 
@@ -255,6 +257,7 @@ mod tests {
             "idris-2",
             "standard-ml",
             "why-ml",
+            "tla-plus",
             "liquid-haskell",
         ] {
             let expected = spelling.parse::<Language>().unwrap();

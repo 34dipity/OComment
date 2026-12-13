@@ -88,7 +88,7 @@ fn delimiters(lang: Language) -> Option<(&'static [u8], &'static [u8], bool)> {
         Some((b"/-", b"-/", true))
     } else if matches!(lang, Agda | Idris) {
         Some((b"{-", b"-}", true))
-    } else if matches!(lang, Rocq | Isabelle | Sml | Fstar | Whyml) {
+    } else if matches!(lang, Rocq | Isabelle | Sml | Fstar | Whyml | Tla) {
         Some((b"(*", b"*)", true))
     } else if matches!(lang, Dafny | Boogie) {
         Some((b"/*", b"*/", true))
@@ -145,15 +145,22 @@ fn line_body(lang: Language, raw: &[u8]) -> Option<&[u8]> {
     use Language::*;
     match (lang, raw.first()?) {
         (Lean | Agda | Idris, b'-') => raw.strip_prefix(b"--"),
+        (Tla, b'\\') => raw.strip_prefix(b"\\*"),
         (Idris, b'|') => raw.strip_prefix(b"|||"),
         (Fstar | Dafny | Boogie | Viper, b'/') => raw.strip_prefix(b"//"),
         _ => None,
     }
 }
 
-fn line_instruction(tail: &[u8]) -> Option<&'static str> {
+fn line_instruction(lang: Language, tail: &[u8]) -> Option<&'static str> {
+    let body = tail.trim_ascii_start();
+    if lang == Language::Tla
+        && (body.starts_with(b"BEGIN TRANSLATION") || body.starts_with(b"END TRANSLATION"))
+    {
+        return Some("TLA+ translation");
+    }
     matches!(
-        first_word(tail),
+        first_word(body),
         b"RUN:" | b"CHECK:" | b"CHECK-NEXT:" | b"CHECK-NOT:"
     )
     .then_some("proof test")
@@ -165,6 +172,12 @@ fn block_instruction(lang: Language, raw: &[u8]) -> Option<&'static str> {
         Some("#guard_msgs")
     } else if lang == Agda && raw.starts_with(b"{-#") {
         Some("{-#")
+    } else if lang == Tla
+        && [b"--algorithm".as_slice(), b"--fair"]
+            .iter()
+            .any(|word| super::find_subslice(raw, word).is_some())
+    {
+        Some("PlusCal")
     } else if lang == Sml && first_word(raw.get(2..)?) == b"#line" {
         Some("#line")
     } else if lang == Isabelle && matches!(raw, b"(*<*)" | b"(*>*)") {
@@ -183,7 +196,7 @@ fn block_instruction(lang: Language, raw: &[u8]) -> Option<&'static str> {
 
 pub(super) fn protected_name(lang: Language, raw: &[u8]) -> Option<&'static str> {
     if let Some(tail) = line_body(lang, raw) {
-        line_instruction(tail)
+        line_instruction(lang, tail)
     } else {
         block_instruction(lang, raw)
     }
@@ -223,7 +236,7 @@ fn opaque(bytes: &[u8], i: usize, lang: Language) -> Option<End> {
         (Isabelle, _) if s.starts_with("‹".as_bytes()) || s.starts_with(b"\\<open>") => {
             Some(cartouche(bytes, i))
         }
-        (Isabelle, b'"' | b'`') | (Agda | Sml | Fstar | Whyml | Dafny | Boogie, b'"') => {
+        (Isabelle, b'"' | b'`') | (Agda | Sml | Fstar | Whyml | Dafny | Boogie | Tla, b'"') => {
             Some(escaped_quote(bytes, i))
         }
         (Lean | Agda | Idris | Fstar | Dafny, b'\'') => {

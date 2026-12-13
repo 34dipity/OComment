@@ -245,7 +245,8 @@
         "whyml",
         "dafny",
         "boogie",
-        "viper"
+        "viper",
+        "tla"
       ]
     },
     "kind": {

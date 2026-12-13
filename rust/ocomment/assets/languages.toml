@@ -364,3 +364,9 @@ name = "viper"
 editor_ids = ["viper", "silver"]
 extensions = ["vpr"]
 dialects = ["standard"]
+
+[[languages]]
+name = "tla"
+editor_ids = ["tlaplus", "tla"]
+extensions = ["tla"]
+dialects = ["standard"]

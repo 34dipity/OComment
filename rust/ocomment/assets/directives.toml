@@ -21,6 +21,8 @@ protected = [
 ]
 
 load_bearing = [
+  "PlusCal",
+  "TLA+ translation",
   "#line",
   "Isabelle document",
   "Rocq visibility",
@@ -61,6 +63,7 @@ zig = []
 php = []
 perl = []
 haskell = ["{-@", "{-#", "GHC line marker", "cabal:", "project:", "stack"]
+tla = ["PlusCal", "TLA+ translation", "proof test"]
 viper = ["proof test"]
 boogie = ["proof test"]
 dafny = ["proof test"]
@@ -94,6 +97,7 @@ java = ["$non-nls", "checkstyle:"]
 lua = ["---@diagnostic", "luacheck:", "selene:", "stylua:", "luacov:"]
 perl = ["no critic", "use critic"]
 haskell = []
+tla = []
 viper = []
 boogie = []
 dafny = []

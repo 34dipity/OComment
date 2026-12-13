@@ -5,6 +5,8 @@ let line_kind lang raw =
   let begins prefix = String.starts_with ~prefix raw in
   let text = String.sub raw 2 (String.length raw - 2) in
   if (lang = Idris && begins "|||") || (List.mem lang [Fstar; Dafny] && begins "///") then DocLine
+  else if lang = Tla && List.exists (fun prefix -> String.starts_with ~prefix (String.trim text))
+      ["BEGIN TRANSLATION"; "END TRANSLATION"] then LoadBearing
   else if List.mem (first_word text) ["RUN:"; "CHECK:"; "CHECK-NEXT:"; "CHECK-NOT:"]
   then LoadBearing
   else Line
@@ -32,6 +34,8 @@ let block_kind source lang first last =
   | Lean when starts_raw "/--" || starts_raw "/-!" -> DocBlock
   | Agda when starts_raw "{-#" -> LoadBearing
   | Agda when starts_raw "{- |" -> DocBlock
+  | Tla when List.exists (fun marker -> Option.is_some (seek (Bytes.of_string raw) marker 0))
+      ["--algorithm"; "--fair"] -> LoadBearing
   | Sml when first_word (String.sub raw 2 (String.length raw - 2)) = "#line" -> LoadBearing
   | Isabelle when raw = "(*<*)" || raw = "(*>*)" -> LoadBearing
   | Rocq when List.mem raw
@@ -108,11 +112,12 @@ let scan source lang emit =
     | (Lean | Agda | Idris), '-' -> has i "--"
     | Idris, '|' -> has i "|||"
     | (Fstar | Dafny | Boogie | Viper), '/' -> has i "//"
+    | Tla, '\\' -> has i "\\*"
     | _ -> false in
   let region = match lang with
     | Lean -> Some ("/-", "-/", true)
     | Agda | Idris -> Some ("{-", "-}", true)
-    | Rocq | Isabelle | Sml | Fstar | Whyml -> Some ("(*", "*)", true)
+    | Rocq | Isabelle | Sml | Fstar | Whyml | Tla -> Some ("(*", "*)", true)
     | Dafny | Boogie -> Some ("/*", "*/", true)
     | Viper -> Some ("/*", "*/", false)
     | _ -> None in
@@ -133,7 +138,8 @@ let scan source lang emit =
     | Sml, _ when has i "`" -> through source i (i + String.length "`") "`"
     | Isabelle, _ when has i "{*" -> through source i (i + 2) "*}"
     | Isabelle, _ when has i "‹" || has i "\\<open>" -> cartouche source i
-    | Isabelle, ('"' | '`') | (Agda | Sml | Fstar | Whyml | Dafny | Boogie), '"' -> escaped_quote source i
+    | Isabelle, ('"' | '`') | (Agda | Sml | Fstar | Whyml | Dafny | Boogie | Tla), '"' ->
+      escaped_quote source i
     | (Lean | Agda | Idris | Fstar | Dafny), '\'' -> Option.value (character source i) ~default:(i + 1)
     | Rocq, '"' -> repeated_quote source i
     | _ when begins_line i ->

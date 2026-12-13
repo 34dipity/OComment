@@ -671,6 +671,8 @@ fn proof_protection_names_the_reason_in_context() {
         ),
         (Language::Lean, "-- RUN: lean %s", "proof test"),
         (Language::Agda, "{-# OPTIONS --safe #-}", "{-#"),
+        (Language::Tla, "(* --algorithm Example *)", "PlusCal"),
+        (Language::Tla, "\\* BEGIN TRANSLATION", "TLA+ translation"),
     ] {
         let input = source.as_bytes();
         let report = scan(input, lang, options.clone());

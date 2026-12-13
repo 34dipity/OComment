@@ -116,6 +116,8 @@ is the only way to give one up.
 
 | Marker | Language | Written as | Kind | Kept because |
 | --- | --- | --- | --- | --- |
+| `PlusCal` | `tla` | `(* --algorithm Example begin skip; end algorithm; *)` | `load-bearing` | required by the language or its build |
+| `TLA+ translation` | `tla` | `\* BEGIN TRANSLATION` | `load-bearing` | required by the language or its build |
 | `#line` | `sml` | `(*#line 20.1 "file.sml"*)` | `load-bearing` | required by the language or its build |
 | `Isabelle document` | `isabelle` | `(*<*)` | `load-bearing` | required by the language or its build |
 | `Rocq visibility` | `rocq` | `(* begin hide *)` | `load-bearing` | required by the language or its build |

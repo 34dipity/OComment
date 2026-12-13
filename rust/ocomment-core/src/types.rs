@@ -134,6 +134,8 @@ pub enum Language {
     Boogie,
     /// Viper verification programs.
     Viper,
+    /// TLA+ specifications with embedded PlusCal algorithms.
+    Tla,
     /// No built-in scanner, and the default.
     ///
     /// Scanning it yields no comments and one `unknown-language` error diagnostic.
@@ -227,12 +229,13 @@ impl Language {
             | Self::Dafny
             | Self::Boogie
             | Self::Viper
+            | Self::Tla
             | Self::Unknown => &[Dialect::Standard],
         }
     }
 
     /// Every CLI-visible language; `Unknown` is deliberately excluded.
-    pub const ALL: [Self; 42] = [
+    pub const ALL: [Self; 43] = [
         Self::Rust,
         Self::Ocaml,
         Self::C,
@@ -275,6 +278,7 @@ impl Language {
         Self::Dafny,
         Self::Boogie,
         Self::Viper,
+        Self::Tla,
     ];
 
     /// The canonical name, identical to the serde representation.
@@ -322,6 +326,7 @@ impl Language {
             Self::Dafny => "dafny",
             Self::Boogie => "boogie",
             Self::Viper => "viper",
+            Self::Tla => "tla",
             Self::Unknown => "unknown",
         }
     }
@@ -359,6 +364,7 @@ impl Language {
             Self::Fstar => &["f*"],
             Self::Whyml => &["why3"],
             Self::Viper => &["silver"],
+            Self::Tla => &["tlaplus", "tla+", "pluscal"],
             Self::Cpp => &["c++", "cxx"],
             Self::Go => &["golang"],
             Self::JavaScript => &["js", "jsx", "ecmascript"],
