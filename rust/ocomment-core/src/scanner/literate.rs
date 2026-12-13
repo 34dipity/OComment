@@ -30,7 +30,7 @@ pub(crate) fn applies(language: Language, dialect: Dialect) -> bool {
         (Language::Haskell, Dialect::LiterateHaskell)
             | (
                 Language::Idris,
-                Dialect::LiterateIdris | Dialect::IdrisMarkdown
+                Dialect::LiterateIdris | Dialect::IdrisMarkdown | Dialect::IdrisTypst
             )
             | (
                 Language::Agda,
@@ -67,6 +67,9 @@ fn opening(line: &[u8], dialect: Dialect) -> Option<(&'static [u8], bool)> {
     if dialect == Dialect::IdrisMarkdown && line == b"<!-- idris" {
         return Some((b"-->", true));
     }
+    if dialect == Dialect::IdrisTypst && line == b"/* idris" {
+        return Some((b"*/", true));
+    }
     let mark = *line.first()?;
     let close: &[u8] = match mark {
         b'`' => b"```",
@@ -78,7 +81,7 @@ fn opening(line: &[u8], dialect: Dialect) -> Option<(&'static [u8], bool)> {
         return None;
     }
     let tag = super::regions::first_word(&line[width..]);
-    let code = if dialect == Dialect::IdrisMarkdown {
+    let code = if matches!(dialect, Dialect::IdrisMarkdown | Dialect::IdrisTypst) {
         matches!(tag, b"idris" | b"idris2")
     } else {
         tag.is_empty() || tag == b"agda"
@@ -101,7 +104,10 @@ pub(super) fn unlit(source: &[u8], dialect: Dialect) -> Result<Literate, usize> 
         let line = &source[pos..end];
         let until = if matches!(
             dialect,
-            Dialect::AgdaMarkdown | Dialect::IdrisMarkdown | Dialect::AgdaTypst
+            Dialect::AgdaMarkdown
+                | Dialect::IdrisMarkdown
+                | Dialect::AgdaTypst
+                | Dialect::IdrisTypst
         ) {
             let text = line.trim_ascii();
             if let Some((close, code, _)) = fence {

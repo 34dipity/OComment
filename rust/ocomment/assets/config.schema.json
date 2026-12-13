@@ -369,7 +369,8 @@
         "literate-agda",
         "agda-markdown",
         "idris-markdown",
-        "agda-typst"
+        "agda-typst",
+        "idris-typst"
       ]
     },
     "nonEmptyStrings": {

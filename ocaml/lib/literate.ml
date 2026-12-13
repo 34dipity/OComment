@@ -5,7 +5,7 @@ let applies language dialect =
   match language, dialect with
   | Haskell, LiterateHaskell
   | Agda, (LiterateAgda | AgdaMarkdown | AgdaTypst)
-  | Idris, (LiterateIdris | IdrisMarkdown) -> true
+  | Idris, (LiterateIdris | IdrisMarkdown | IdrisTypst) -> true
   | _ -> false
 
 let agda_tex_opens line =
@@ -35,16 +35,17 @@ let project source dialect =
     let markup pos finish =
       let text = String.trim (slice source pos finish) in
       let n = String.length text in
-      let idris = dialect = IdrisMarkdown in
+      let idris = dialect = IdrisMarkdown || dialect = IdrisTypst in
       let rec count i = if i < n && text.[i] = text.[0] then count (i + 1) else i in
       let width = count 0 in
-      let ticks = width >= 3 && (text.[0] = '`' || (idris && text.[0] = '~')) in
+      let ticks = width >= 3 && (text.[0] = '`' || (dialect = IdrisMarkdown && text.[0] = '~')) in
       match !fence with
       | Some (_, _, ends) when ends text ->
         fence := None; hide pos finish
       | Some (_, keep, _) -> if not keep then hide pos finish
       | None ->
-        if idris && text = "<!-- idris" then fence := Some (pos, true, (=) "-->")
+        if dialect = IdrisTypst && text = "/* idris" then fence := Some (pos, true, (=) "*/")
+        else if dialect = IdrisMarkdown && text = "<!-- idris" then fence := Some (pos, true, (=) "-->")
         else if ticks then begin
           let label = first_word (String.sub text width (n - width)) in
           let keep = if idris then label = "idris" || label = "idris2"
@@ -63,7 +64,7 @@ let project source dialect =
           if dialect = LiterateHaskell then ghc_line_end source pos
           else line_end source pos in
         let next = consume_newline source finish in
-        if List.mem dialect [AgdaMarkdown; IdrisMarkdown; AgdaTypst] then (markup pos finish; lines next None)
+        if List.mem dialect [AgdaMarkdown; IdrisMarkdown; AgdaTypst; IdrisTypst] then (markup pos finish; lines next None)
         else if dialect = LiterateAgda then begin
           let first = advance source (function ' ' | '\t' -> true | _ -> false) pos in
           match latex with

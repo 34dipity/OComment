@@ -151,6 +151,7 @@ impl Language {
                 Dialect::Standard,
                 Dialect::LiterateIdris,
                 Dialect::IdrisMarkdown,
+                Dialect::IdrisTypst,
             ],
             Self::Agda => &[
                 Dialect::Standard,
@@ -428,11 +429,13 @@ pub enum Dialect {
     IdrisMarkdown,
     /// Agda code in Typst fences.
     AgdaTypst,
+    /// Idris code in Typst blocks.
+    IdrisTypst,
 }
 
 impl Dialect {
     /// Every CLI-visible dialect.
-    pub const ALL: [Self; 24] = [
+    pub const ALL: [Self; 25] = [
         Self::Standard,
         Self::Jsx,
         Self::Tsx,
@@ -457,6 +460,7 @@ impl Dialect {
         Self::AgdaMarkdown,
         Self::IdrisMarkdown,
         Self::AgdaTypst,
+        Self::IdrisTypst,
     ];
 
     /// The canonical name, identical to the serde representation.
@@ -486,6 +490,7 @@ impl Dialect {
             Self::AgdaMarkdown => "agda-markdown",
             Self::IdrisMarkdown => "idris-markdown",
             Self::AgdaTypst => "agda-typst",
+            Self::IdrisTypst => "idris-typst",
         }
     }
 
@@ -507,7 +512,8 @@ impl Dialect {
             | Self::LiterateAgda
             | Self::AgdaMarkdown
             | Self::IdrisMarkdown
-            | Self::AgdaTypst => &[],
+            | Self::AgdaTypst
+            | Self::IdrisTypst => &[],
             Self::ObjectiveC => &["objc"],
             Self::ObjectiveCpp => &["objective-c++", "objcpp"],
             Self::GnuC => &["gnuc"],

@@ -1245,6 +1245,54 @@
         "diagnostics": [],
         "output_utf8": "Chapter -- keep\n```agda\nx = 1 \n```\n"
       }
+    },
+    {
+      "id": "idris-typst-hidden",
+      "language": "idris",
+      "operation": "transform",
+      "note": "An Idris block comment in Typst can contain hidden source.",
+      "options": {
+        "layout": "lines",
+        "dialect": "idris-typst"
+      },
+      "source_utf8": "Title -- keep\n/* idris\nx = 1 -- discard\n*/\nText -- keep\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 29,
+            "end": 39,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "Title -- keep\n/* idris\nx = 1 \n*/\nText -- keep\n"
+      }
+    },
+    {
+      "id": "idris-typst-visible",
+      "language": "idris",
+      "operation": "transform",
+      "note": "A labeled Typst fence delimits visible code.",
+      "options": {
+        "layout": "lines",
+        "dialect": "idris-typst"
+      },
+      "source_utf8": "```idris\nx = 1 -- discard\n```\nText -- keep\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 15,
+            "end": 25,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "```idris\nx = 1 \n```\nText -- keep\n"
+      }
     }
   ]
 }
