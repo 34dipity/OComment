@@ -106,6 +106,19 @@ fn run(directory: &Path, arguments: &[&str]) -> Output {
         .unwrap()
 }
 
+#[test]
+fn early_argument_errors_survive_a_large_stdin_write() {
+    let root = tempfile::tempdir().unwrap();
+    let output = run_stdin(
+        root.path(),
+        &["strip", "--invalid-argument"],
+        &vec![b'x'; 2 * 1024 * 1024],
+    );
+    assert_eq!(output.status.code(), Some(2));
+    assert!(String::from_utf8_lossy(&output.stderr).contains("--invalid-argument"));
+    assert!(output.stdout.is_empty());
+}
+
 /// Run the binary with `input` piped to its standard input.
 fn run_stdin(directory: &Path, arguments: &[&str], input: &[u8]) -> Output {
     let mut arguments: Vec<&str> = arguments.to_vec();
@@ -125,13 +138,17 @@ fn run_stdin(directory: &Path, arguments: &[&str], input: &[u8]) -> Output {
         .stderr(Stdio::piped())
         .spawn()
         .unwrap();
-    child
+    let write = child
         .stdin
         .take()
         .expect("standard input was piped")
-        .write_all(input)
-        .unwrap();
-    child.wait_with_output().unwrap()
+        .write_all(input);
+    let output = child.wait_with_output().unwrap();
+    if let Err(error) = write {
+        assert_eq!(error.kind(), std::io::ErrorKind::BrokenPipe);
+        assert_eq!(output.status.code(), Some(2), "{error}: {output:?}");
+    }
+    output
 }
 
 /// The Git the suite drives.
