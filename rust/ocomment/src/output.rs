@@ -3837,6 +3837,28 @@ mod tests {
         assert_eq!(percent_encode("/tmp/\u{e9}.rs"), "/tmp/%C3%A9.rs");
     }
 
+    #[test]
+    fn path_escaping_preserves_only_unreserved_bytes_and_path_separators() {
+        for byte in u8::MIN..=u8::MAX {
+            let escaped = if byte.is_ascii_alphanumeric() || b"-._~/".contains(&byte) {
+                char::from(byte).to_string()
+            } else {
+                format!("%{byte:02X}")
+            };
+            assert_eq!(percent_encode([byte]), escaped);
+            #[cfg(unix)]
+            {
+                use std::os::unix::ffi::OsStrExt;
+                let bytes = [b'a', byte, b'z'];
+                let path = Path::new(std::ffi::OsStr::from_bytes(&bytes));
+                let middle = if byte == b':' { ":" } else { &escaped };
+                assert_eq!(sarif_uri(path), format!("a{middle}z"));
+            }
+        }
+        assert_eq!(sarif_uri(Path::new(STDIN_PATH)), STDIN_PATH);
+        assert_eq!(sarif_uri(Path::new("C:/a b#c")), "C:/a%20b%23c");
+    }
+
     /// A name is shown to be typed back, so its own spacing survives; what does not is anything that would drive the terminal or break the row.
     #[test]
     fn a_sanitized_path_keeps_its_spacing_and_loses_its_controls() {
