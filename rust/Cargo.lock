@@ -908,6 +908,7 @@ dependencies = [
  "similar",
  "slab",
  "smallvec",
+ "strsim",
  "tempfile",
  "thiserror 2.0.21",
  "tokio",

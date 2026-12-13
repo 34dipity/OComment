@@ -1151,29 +1151,18 @@ fn unknown_key_hint(message: &str) -> String {
                     .chars()
                     .all(|ch| ch.is_ascii_alphanumeric() || ch == '_' || ch == '-')
         });
-    let suggestion = candidates.min_by_key(|candidate| edit_distance(unknown, candidate));
-    suggestion
-        .filter(|candidate| edit_distance(unknown, candidate) <= 3)
-        .map_or_else(String::new, |candidate| {
+    let unknown = unknown.as_bytes().to_vec();
+    candidates
+        .filter(|candidate| candidate.len().abs_diff(unknown.len()) <= 3)
+        .map(|candidate| {
+            let distance = strsim::generic_levenshtein(&unknown, &candidate.as_bytes().to_vec());
+            (candidate, distance)
+        })
+        .min_by_key(|(_, distance)| *distance)
+        .filter(|(_, distance)| *distance <= 3)
+        .map_or_else(String::new, |(candidate, _)| {
             format!("; did you mean `{candidate}`?")
         })
-}
-
-fn edit_distance(left: &str, right: &str) -> usize {
-    let right_length = right.len();
-    let mut row: Vec<usize> = (0..=right_length).collect();
-    for (i, a) in left.bytes().enumerate() {
-        let mut diagonal = row[0];
-        row[0] = i + 1;
-        for (j, b) in right.bytes().enumerate() {
-            let old = row[j + 1];
-            row[j + 1] = (row[j + 1] + 1)
-                .min(row[j] + 1)
-                .min(diagonal + usize::from(a != b));
-            diagonal = old;
-        }
-    }
-    row[right_length]
 }
 
 #[cfg(test)]
