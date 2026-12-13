@@ -116,6 +116,32 @@ General YAML tokenization and unbounded line forms lie outside the proof.
 Native tests compare bare reference decisions with the real Git checker and compare incremental edits with fresh scans.
 The independent OCaml reader and shared transformation fixtures check quoted and block scalars, ordinary controls, BOM, line endings, policies, and metadata explanations.
 
+## Local verification
+
+Run `mise x -- cargo xtask verify-local` from a Git checkout with Docker available.
+The command copies the working tree contents of tracked files into a temporary directory.
+Add new inputs to the Git index before running the checks.
+The containers use disposable volumes and never edit the checkout.
+Tool installation and dependency downloads need network access.
+The checks run offline with two CPUs, 2 GiB of memory, a limit of 256 processes, and a 900-second timeout per container.
+The proof suite requires support for Linux on x86-64.
+
+Omit the suite name to run all six checks.
+To repeat a single check, append its name to the command.
+
+The `ghc` suite compares GHC tokens, including implicit layout tokens, and typechecks the original and edited Haskell modules in all three layouts.
+The `git` suite tests partial staging, conflicting edits, index locks, rollback, and retries in temporary repositories and directories.
+
+The `properties` suite runs the incremental scanning properties five times with `PROPTEST_CASES=5000`.
+The `fuzz` suite checks 4,096 inputs with cargo-fuzz and AddressSanitizer across all built-in languages and literate Haskell.
+
+The `mutants` suite uses cargo-mutants 27.1.0 to change selected functions for edits, protection, incremental scanning, and writeback.
+The mutation check requires a successful baseline for each group and a test failure for every planned mutation.
+Missing functions, skipped or duplicate results, build failures, and timeouts fail verification.
+The `proofs` suite runs the same Kani harnesses as the release gate.
+
+Run `cargo xtask preflight` for the project checks and the Rust and OCaml comparison.
+
 ## Commands and release gate
 
 The normal `cargo xtask preflight` and pull-request Rust job run `cargo xtask proofs --check`.
