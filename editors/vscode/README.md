@@ -1,7 +1,7 @@
 # OComment for VS Code
 
-Check and remove comments in Rust, OCaml, C, C++, Go, Java, JavaScript, TypeScript, Python, Shell, HTML, CSS, JSONC, SQL, Kotlin, TOML, Lua, YAML, PHP, Ruby, Zig, R, Dart, Swift, C#, Scala, Vue, Svelte, Markdown, Perl and Haskell.
-The extension also supports JSX/TSX, Objective-C/C++, CUDA, SCSS, Sass and literate Haskell.
+Check and remove comments in the [supported languages](https://github.com/P4suta/OComment/blob/main/docs/languages.md), including Rust, OCaml, and Haskell.
+The extension recognizes `haskell` for plain Haskell and `literate haskell` for literate source.
 
 Removable comments appear as hints.
 Removing them is a code action, never a formatting pass, so nothing happens to a file until you ask for it.
@@ -52,7 +52,7 @@ The status bar shows how many removable comments the open files hold; clicking i
 | `ocomment.enable` | `true` | Run the server at all. |
 | `ocomment.path` | `""` | The `ocomment` executable. Empty means the first one on `PATH`; a relative path is resolved against the workspace, and a leading `~` is expanded. |
 | `ocomment.extraArgs` | `[]` | Extra arguments after `lsp`, such as `["--config", "tools/ocomment.toml"]`. |
-| `ocomment.languages` | the 37 identifiers above | Which language identifiers the server is attached to. |
+| `ocomment.languages` | [37 language identifiers](https://github.com/P4suta/OComment/blob/main/docs/editors.md#vs-code) | Choose which languages the server checks. |
 | `ocomment.trace.server` | `"off"` | Log the traffic to the output channel. |
 
 Everything else — which comments count as removable, which are protected, per directory overrides — is decided by `.ocomment.toml`, not by these settings.

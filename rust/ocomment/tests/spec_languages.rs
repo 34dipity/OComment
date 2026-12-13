@@ -698,6 +698,19 @@ fn the_vscode_activation_events_are_the_languages_it_attaches_to() {
     );
 }
 
+#[test]
+fn documented_editor_identifiers_match_the_extension_defaults() {
+    let identifiers = EDITORS
+        .lines()
+        .find(|line| line.starts_with("It attaches to "))
+        .expect("VS Code language identifiers")
+        .split('`')
+        .skip(1)
+        .step_by(2)
+        .collect::<Vec<_>>();
+    assert_eq!(identifiers, vscode_language_identifiers());
+}
+
 /// Every written-out count of languages or of editor language identifiers is the count it claims to be.
 /// `Language::ALL` and the extension's own selector are the two things being counted, so adding a language cannot leave a sentence, an extension description, or a changelog entry quietly wrong.
 ///
@@ -722,7 +735,9 @@ fn every_written_language_count_matches_what_it_counts() {
         (
             "editors/vscode/README.md",
             VSCODE_README,
-            format!("the {identifiers} identifiers above"),
+            format!(
+                "[{identifiers} language identifiers](https://github.com/P4suta/OComment/blob/main/docs/editors.md#vs-code)"
+            ),
         ),
         (
             "docs/editors.md",
