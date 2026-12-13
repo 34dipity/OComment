@@ -116,6 +116,7 @@ is the only way to give one up.
 
 | Marker | Language | Written as | Kind | Kept because |
 | --- | --- | --- | --- | --- |
+| `synthesis` | `systemverilog` | `// synthesis translate_off` | `load-bearing` | required by the language or its build |
 | `Libadalang test` | `ada` | `--% node.kind_name` | `load-bearing` | required by the language or its build |
 | `SPARK` | `ada` | `--# global in A;` | `load-bearing` | required by the language or its build |
 | `TPTP command` | `tptp` | `%$ set options` | `load-bearing` | required by the language or its build |

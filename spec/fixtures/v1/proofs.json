@@ -4210,6 +4210,121 @@
         ],
         "diagnostics": []
       }
+    },
+    {
+      "id": "systemverilog-synthesis",
+      "language": "systemverilog",
+      "operation": "scan",
+      "note": "Synthesis and lint tools read the comment.",
+      "options": {
+        "policy": "all",
+        "layout": "lines"
+      },
+      "source_utf8": "// synthesis translate_off\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 26,
+            "kind": "load-bearing",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "systemverilog-pragma",
+      "language": "systemverilog",
+      "operation": "scan",
+      "note": "Synthesis and lint tools read the comment.",
+      "options": {
+        "policy": "all",
+        "layout": "lines"
+      },
+      "source_utf8": "/* pragma translate_on */\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 25,
+            "kind": "load-bearing",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "systemverilog-synopsys",
+      "language": "systemverilog",
+      "operation": "scan",
+      "note": "Synthesis and lint tools read the comment.",
+      "options": {
+        "policy": "all",
+        "layout": "lines"
+      },
+      "source_utf8": "// synopsys full_case\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 21,
+            "kind": "load-bearing",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "systemverilog-verilator",
+      "language": "systemverilog",
+      "operation": "scan",
+      "note": "Synthesis and lint tools read the comment.",
+      "options": {
+        "policy": "all",
+        "layout": "lines"
+      },
+      "source_utf8": "/* verilator lint_off UNOPTFLAT */\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 34,
+            "kind": "load-bearing",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "systemverilog-upper",
+      "language": "systemverilog",
+      "operation": "scan",
+      "note": "Synthesis and lint tools read the comment.",
+      "options": {
+        "policy": "all",
+        "layout": "lines"
+      },
+      "source_utf8": "// SYNTHESIS TRANSLATE_ON\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 25,
+            "kind": "load-bearing",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": []
+      }
     }
   ]
 }

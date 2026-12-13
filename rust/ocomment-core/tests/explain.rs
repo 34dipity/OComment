@@ -676,6 +676,16 @@ fn proof_protection_names_the_reason_in_context() {
         (Language::Smtlib, "; EXPECT: sat", "SMT-LIB test"),
         (Language::Ada, "--# global in A;", "SPARK"),
         (Language::Ada, "--% node.kind_name", "Libadalang test"),
+        (
+            Language::Systemverilog,
+            "// synopsys full_case",
+            "synthesis",
+        ),
+        (
+            Language::Systemverilog,
+            "/*verilator lint_on WIDTH*/",
+            "synthesis",
+        ),
     ] {
         let input = source.as_bytes();
         let report = scan(input, lang, options.clone());

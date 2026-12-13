@@ -48,6 +48,14 @@ class Sample:
 
 
 SAMPLES: dict[str, Sample] = {
+    "synthesis": Sample(
+        "systemverilog",
+        None,
+        f"{SLOT}\n// control\n",
+        "// synthesis translate_off",
+        "// note about synthesis",
+        KEPT_AS_LOAD_BEARING,
+    ),
     "Libadalang test": Sample(
         "ada",
         None,

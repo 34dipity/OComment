@@ -21,6 +21,7 @@ protected = [
 ]
 
 load_bearing = [
+  "synthesis",
   "Libadalang test",
   "SPARK",
   "TPTP command",
@@ -70,7 +71,7 @@ zig = []
 php = []
 perl = []
 haskell = ["{-@", "{-#", "GHC line marker", "cabal:", "project:", "stack"]
-systemverilog = ["proof test"]
+systemverilog = ["synthesis", "proof test"]
 ada = ["Libadalang test", "SPARK", "proof test"]
 promela = ["proof test"]
 nusmv = ["proof test"]

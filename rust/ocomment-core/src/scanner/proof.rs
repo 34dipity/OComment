@@ -179,8 +179,25 @@ fn line_body(lang: Language, raw: &[u8]) -> Option<&[u8]> {
     }
 }
 
+fn synthesis(body: &[u8]) -> bool {
+    let word = first_word(body);
+    [
+        b"synthesis".as_slice(),
+        b"synopsys",
+        b"pragma",
+        b"verilator",
+        b"translate_on",
+        b"translate_off",
+    ]
+    .iter()
+    .any(|marker| word.eq_ignore_ascii_case(marker))
+}
+
 fn line_instruction(lang: Language, tail: &[u8]) -> Option<&'static str> {
     let body = tail.trim_ascii_start();
+    if lang == Language::Systemverilog && synthesis(body) {
+        return Some("synthesis");
+    }
     if lang == Language::Smtlib
         && let Some(delimiter) = body.iter().position(|&b| b == b':')
         && matches!(
@@ -242,6 +259,8 @@ fn block_instruction(lang: Language, raw: &[u8]) -> Option<&'static str> {
         Some("Metamath command")
     } else if lang == Tptp && raw.starts_with(b"/*$") {
         Some("TPTP command")
+    } else if lang == Systemverilog && synthesis(raw.get(2..raw.len().saturating_sub(2))?) {
+        Some("synthesis")
     } else if lang == Sml && first_word(raw.get(2..)?) == b"#line" {
         Some("#line")
     } else if lang == Isabelle && matches!(raw, b"(*<*)" | b"(*>*)") {

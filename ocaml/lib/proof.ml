@@ -1,6 +1,10 @@
 open Syntax
 open Lexeme
 
+let synthesis text =
+  List.mem (String.lowercase_ascii (first_word text))
+    ["pragma"; "synopsys"; "synthesis"; "translate_off"; "translate_on"; "verilator"]
+
 let line_kind lang raw =
   let begins prefix = String.starts_with ~prefix raw in
   let width = if List.mem lang [Smtlib; Pvs; Acl2; Twelf; Tptp] then 1 else 2 in
@@ -8,6 +12,7 @@ let line_kind lang raw =
   if (lang = Idris && begins "|||") || (List.mem lang [Fstar; Dafny; Quint] && begins "///") then DocLine
   else if lang = Tptp && begins "%$" then LoadBearing
   else if lang = Ada && (begins "--#" || begins "--%") then LoadBearing
+  else if lang = Systemverilog && synthesis text then LoadBearing
   else if lang = Pvs && begins "%|-" then LoadBearing
   else if lang = Smtlib && List.exists (fun prefix -> String.starts_with ~prefix (String.trim text))
       ["COMMAND-LINE:"; "DISABLE-TESTER:"; "ERROR-SCRUBBER:"; "EXIT:";
@@ -48,6 +53,7 @@ let block_kind source lang first last =
   | Metamath when List.mem (first_word (String.sub raw 2 (String.length raw - 2))) ["$t"; "$j"] ->
     LoadBearing
   | Tptp when starts_raw "/*$" -> LoadBearing
+  | Systemverilog when synthesis (String.sub raw 2 (String.length raw - 4)) -> LoadBearing
   | Sml when first_word (String.sub raw 2 (String.length raw - 2)) = "#line" -> LoadBearing
   | Isabelle when raw = "(*<*)" || raw = "(*>*)" -> LoadBearing
   | Rocq when List.mem raw

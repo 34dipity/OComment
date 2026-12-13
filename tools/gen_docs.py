@@ -26,6 +26,7 @@ DEFAULT_BINARIES = (
 )
 
 PROTECTED_SAMPLES: dict[str, tuple[str, str | None, bytes]] = {
+    "synthesis": ("systemverilog", None, b"// synthesis translate_off\n"),
     "Libadalang test": ("ada", None, b"--% node.kind_name\n"),
     "SPARK": ("ada", None, b"--# global in A;\n"),
     "TPTP command": ("tptp", None, b"%$ set options\n"),
