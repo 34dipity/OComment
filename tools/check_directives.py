@@ -48,6 +48,14 @@ class Sample:
 
 
 SAMPLES: dict[str, Sample] = {
+    "regal": Sample(
+        "rego",
+        None,
+        f"{SLOT}\n# control\n",
+        "# regal ignore:prefer-some-in-iteration",
+        "# note about regal",
+        KEPT_AS_DIRECTIVE,
+    ),
     "Rego metadata": Sample(
         "rego",
         None,

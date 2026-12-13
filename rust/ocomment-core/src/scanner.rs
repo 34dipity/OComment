@@ -6145,11 +6145,6 @@ pub(crate) fn classify_comment(
     if raw.starts_with(b"/*!") && language == Language::Sql {
         return CommentKind::VersionComment;
     }
-    if matches!(language, automation_languages!())
-        && let Some((_, kind)) = automation::instruction(language, raw)
-    {
-        return kind;
-    }
     if specification_name(raw, language).is_some() {
         return CommentKind::LoadBearing;
     }
@@ -6163,6 +6158,11 @@ pub(crate) fn classify_comment(
     }
     if language == Language::Haskell && lexical == CommentKind::LoadBearing {
         return lexical;
+    }
+    if matches!(language, automation_languages!())
+        && let Some((_, kind)) = automation::instruction(language, raw)
+    {
+        return kind;
     }
     if legal_marker(trimmed).is_some() {
         return CommentKind::License;

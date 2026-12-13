@@ -26,6 +26,7 @@ DEFAULT_BINARIES = (
 )
 
 PROTECTED_SAMPLES: dict[str, tuple[str, str | None, bytes]] = {
+    "regal": ("rego", None, b"# regal ignore:prefer-some-in-iteration\n"),
     "Rego metadata": ("rego", None, b"# METADATA\npackage example\n"),
     "buf:lint:ignore": ("protobuf", None, b"// buf:lint:ignore PACKAGE_VERSION_SUFFIX\n"),
     "buildifier:": ("starlark", None, b"# buildifier: disable=unused-variable\n"),

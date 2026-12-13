@@ -584,6 +584,104 @@
         ],
         "diagnostics": []
       }
+    },
+    {
+      "id": "rego-tool-tier",
+      "language": "rego",
+      "operation": "transform",
+      "options": {
+        "policy": "all",
+        "layout": "lines"
+      },
+      "source_utf8": "# regal ignore:prefer-some-in-iteration\n",
+      "note": "A linter instruction can be removed with the all policy.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 39,
+            "kind": "directive",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "\n"
+      }
+    },
+    {
+      "id": "rego-regal",
+      "language": "rego",
+      "operation": "scan",
+      "note": "The Regal linter reads ignore instructions.",
+      "options": {
+        "policy": "conservative",
+        "layout": "lines"
+      },
+      "source_utf8": "# regal ignore:style\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 20,
+            "kind": "directive",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "rego-not-regal",
+      "language": "rego",
+      "operation": "scan",
+      "note": "Ordinary mentions are not instructions.",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "# regal ignores prose\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 21,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "rego-annotation-order",
+      "language": "rego",
+      "operation": "scan",
+      "note": "Metadata lines outrank standalone linter controls.",
+      "options": {
+        "policy": "all",
+        "layout": "lines"
+      },
+      "source_utf8": "# METADATA\n# regal ignore: test\npackage demo\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 10,
+            "kind": "load-bearing",
+            "action": "keep"
+          },
+          {
+            "start": 11,
+            "end": 31,
+            "kind": "load-bearing",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": []
+      }
     }
   ]
 }

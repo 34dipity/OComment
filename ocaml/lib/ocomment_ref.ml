@@ -940,9 +940,9 @@ let classify source language lexical start finish =
   else if (language = C || language = Cpp || language = Java) &&
     (String.starts_with ~prefix:"//@" raw || String.starts_with ~prefix:"/*@" raw)
   then LoadBearing
+  else if intrinsic_kind language lexical && (language <> Haskell || lexical = LoadBearing) then lexical
   else match Automation.instruction language raw with
     | Some kind -> kind
-    | None when intrinsic_kind language lexical && (language <> Haskell || lexical = LoadBearing) -> lexical
     | None when is_legal text -> License
     | None when language = Haskell && (lexical = DocLine || lexical = DocBlock) -> lexical
     | None when language = Yaml && action_pin_line source start raw -> Directive

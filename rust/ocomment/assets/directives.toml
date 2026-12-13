@@ -1,6 +1,7 @@
 version = 1
 
 protected = [
+  "regal",
   "buf:lint:ignore",
   "buildifier:",
   "KEEPDUPS",
@@ -167,7 +168,7 @@ java = ["$non-nls", "checkstyle:"]
 lua = ["---@diagnostic", "luacheck:", "selene:", "stylua:", "luacov:"]
 perl = ["no critic", "use critic"]
 haskell = []
-rego = []
+rego = ["regal"]
 protobuf = ["buf:lint:ignore"]
 nushell = []
 fish = []
