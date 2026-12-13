@@ -200,12 +200,7 @@ let string_of_comment_kind = function
   | Shebang -> "shebang" | Encoding -> "encoding" | OptimizerHint -> "optimizer-hint"
   | VersionComment -> "version-comment" | LoadBearing -> "load-bearing"
 
-let starts source index token =
-  let source_length = Bytes.length source and token_length = String.length token in
-  index >= 0 && index + token_length <= source_length &&
-  let rec loop offset = offset = token_length ||
-    (Bytes.get source (index + offset) = String.get token offset && loop (offset + 1)) in
-  loop 0
+let starts = Lexeme.starts
 
 let c_line_kind source index =
   if starts source index "//!" then DocLine
@@ -258,15 +253,9 @@ let count_run source index byte =
     else cursor in
   loop index - index
 
-let line_end source index =
-  let rec loop cursor =
-    if cursor >= Bytes.length source then cursor else
-    match Bytes.get source cursor with '\r' | '\n' -> cursor | _ -> loop (cursor + 1)
-  in loop index
+let line_end = Lexeme.line_end
 
-let ascii_whitespace = function
-  | ' ' | '\t' | '\n' | '\r' | '\012' -> true
-  | _ -> false
+let ascii_whitespace = Lexeme.ascii_whitespace
 
 let js_is_space = function
   | ' ' | '\t' | '\n' | '\011' | '\012' | '\r' -> true
@@ -645,7 +634,7 @@ let within_first_two_lines source finish =
     else loop (index + 1) line_breaks
   in loop 0 0
 
-let byte_order_mark_width source = if starts source 0 "\xef\xbb\xbf" then 3 else 0
+let byte_order_mark_width = Lexeme.byte_order_mark_width
 
 let encoding_declaration source start raw =
   if not (within_first_two_lines source start) || not (String.starts_with ~prefix:"#" raw)
