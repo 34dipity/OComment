@@ -16,3 +16,66 @@ let ascii_whitespace = function
   | _ -> false
 
 let byte_order_mark_width source = if starts source 0 "\xef\xbb\xbf" then 3 else 0
+
+let consume_newline source index =
+  if starts source index "\r\n" then index + 2 else index + 1
+
+type heredoc = { operator : int; delimiter : bytes; strip_tabs : bool }
+
+let parse_heredoc source index =
+  let strip_tabs = index + 2 < Bytes.length source && Bytes.get source (index + 2) = '-' in
+  let cursor = ref (index + if strip_tabs then 3 else 2) in
+  while !cursor < Bytes.length source && ascii_whitespace (Bytes.get source !cursor) &&
+    Bytes.get source !cursor <> '\r' && Bytes.get source !cursor <> '\n' do incr cursor done;
+  let delimiter = Buffer.create 16 in
+  let quote = ref None and saw_word = ref false and invalid = ref false in
+  let escaped in_double =
+    if !cursor + 1 >= Bytes.length source then invalid := true
+    else begin
+      let value = Bytes.get source (!cursor + 1) in
+      if value = '\r' && !cursor + 2 < Bytes.length source &&
+        Bytes.get source (!cursor + 2) = '\n'
+      then cursor := !cursor + 3
+      else begin
+        if value <> '\r' && value <> '\n' then begin
+          if in_double && not (String.contains "$`\"\\" value)
+          then Buffer.add_char delimiter '\\';
+          Buffer.add_char delimiter value
+        end;
+        cursor := !cursor + 2
+      end
+    end in
+  while !cursor < Bytes.length source && not !invalid &&
+    (match !quote with
+    | Some _ -> true
+    | None -> let byte = Bytes.get source !cursor in
+      not (ascii_whitespace byte) && not (String.contains ";|&()<>" byte))
+  do
+    let byte = Bytes.get source !cursor in
+    match !quote with
+    | Some active when byte = active -> quote := None; incr cursor
+    | Some '"' when byte = '\\' -> escaped true
+    | Some _ -> Buffer.add_char delimiter byte; incr cursor
+    | None when byte = '\'' || byte = '"' ->
+      saw_word := true; quote := Some byte; incr cursor
+    | None when byte = '\\' -> saw_word := true; escaped false
+    | None -> saw_word := true; Buffer.add_char delimiter byte; incr cursor
+  done;
+  if not !saw_word || !invalid || !quote <> None then None
+  else Some ({ operator = index; delimiter = Buffer.contents delimiter |> Bytes.of_string;
+    strip_tabs }, !cursor)
+
+let heredoc_body_end source start heredoc =
+  let rec loop index =
+    if index > Bytes.length source then None else
+    let finish = line_end source index in
+    let line_start = if heredoc.strip_tabs then
+      let cursor = ref index in
+      while !cursor < finish && Bytes.get source !cursor = '\t' do incr cursor done;
+      !cursor else index in
+    let line = Bytes.sub source line_start (finish - line_start) in
+    if line = heredoc.delimiter then
+      Some (if finish < Bytes.length source then consume_newline source finish else finish)
+    else if finish = Bytes.length source then None
+    else loop (consume_newline source finish)
+  in loop start
