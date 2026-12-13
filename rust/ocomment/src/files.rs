@@ -24,6 +24,10 @@ pub struct SourceFile {
 }
 
 impl SourceFile {
+    fn has_reader(&self) -> bool {
+        self.language != Language::Unknown || self.profile.is_some() || self.plugin.is_some()
+    }
+
     pub fn read_by(&self) -> ReadBy {
         match (&self.profile, &self.plugin) {
             (Some(profile), _) => ReadBy::Profile(profile.name.clone()),
@@ -444,6 +448,31 @@ fn classify(
             reason: "command-line",
         })
         .or_else(|| detect_for_path(path, &source, resolved));
+    let file = match route_source(path, source, resolved, built_in) {
+        Ok(value) => value,
+        Err(error) => return Looked::Fatal(error),
+    };
+    let reason = if !resolved.language_is_enabled(file.language) {
+        "language disabled by configuration"
+    } else if !file.has_reader() {
+        NO_LANGUAGE
+    } else {
+        return Looked::Found(Box::new(file));
+    };
+    Looked::Passed(SkippedFile {
+        path: path.to_path_buf(),
+        reason: reason.into(),
+        error: false,
+        explicit: explicit_path,
+    })
+}
+
+fn route_source(
+    path: &Path,
+    source: Vec<u8>,
+    resolved: &ResolvedConfig,
+    built_in: Option<Detection>,
+) -> Result<SourceFile> {
     let Detection {
         language: detected_language,
         dialect: detected_dialect,
@@ -453,18 +482,7 @@ fn classify(
         dialect: Dialect::Standard,
         reason: "configuration-routing",
     });
-    let (language, options) = match resolved.for_path(path, detected_language, detected_dialect) {
-        Ok(value) => value,
-        Err(error) => return Looked::Fatal(error),
-    };
-    if !resolved.language_is_enabled(language) {
-        return Looked::Passed(SkippedFile {
-            path: path.to_path_buf(),
-            reason: "language disabled by configuration".into(),
-            error: false,
-            explicit: explicit_path,
-        });
-    }
+    let (language, options) = resolved.for_path(path, detected_language, detected_dialect)?;
     let profile = if language == Language::Unknown {
         profile_for_path(path, resolved)
     } else {
@@ -475,15 +493,7 @@ fn classify(
     } else {
         None
     };
-    if language == Language::Unknown && profile.is_none() && plugin.is_none() {
-        return Looked::Passed(SkippedFile {
-            path: path.to_path_buf(),
-            reason: NO_LANGUAGE.into(),
-            error: false,
-            explicit: explicit_path,
-        });
-    }
-    Looked::Found(Box::new(SourceFile {
+    Ok(SourceFile {
         path: path.to_path_buf(),
         source,
         language,
@@ -492,7 +502,7 @@ fn classify(
         profile,
         plugin,
         detection: detection_reason,
-    }))
+    })
 }
 
 pub fn plugin_for_path(path: &Path, resolved: &ResolvedConfig) -> Option<String> {
