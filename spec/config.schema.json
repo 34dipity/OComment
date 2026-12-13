@@ -275,7 +275,8 @@
         "dimacs",
         "cabal",
         "ninja",
-        "properties"
+        "properties",
+        "ini"
       ]
     },
     "kind": {

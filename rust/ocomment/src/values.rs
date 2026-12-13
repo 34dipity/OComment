@@ -198,6 +198,7 @@ value_enum_wrapper!(LanguageArg, Language, |value| match value {
     Language::Cabal => "Cabal packages and project files",
     Language::Ninja => "Ninja build descriptions",
     Language::Properties => "Java and Gradle properties",
+    Language::Ini => "INI configuration and section files",
     Language::Unknown => "An undetected language",
 });
 

@@ -40,13 +40,15 @@ impl Scanner<'_> {
             let comment = if lang == Language::Cabal {
                 text.starts_with(b"--")
             } else {
-                text.starts_with(b"#") || (lang == Language::Properties && text.starts_with(b"!"))
+                text.starts_with(b"#")
+                    || (lang == Language::Ini && text.starts_with(b";"))
+                    || (lang == Language::Properties && text.starts_with(b"!"))
             };
             if comment {
                 self.add_comment(start, end, CommentKind::Line);
             } else {
                 let escape = if lang == Language::Ninja { b'$' } else { b'\\' };
-                if lang != Language::Cabal && continued(line, escape) {
+                if !matches!(lang, Language::Cabal | Language::Ini) && continued(line, escape) {
                     end = logical_end(bytes, end, escape);
                 }
             }

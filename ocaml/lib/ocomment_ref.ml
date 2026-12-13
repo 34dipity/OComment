@@ -224,6 +224,7 @@ let language_of_string value =
   | "cabal" -> Ok Cabal
   | "ninja" -> Ok Ninja
   | "properties" | "javaproperties" -> Ok Properties
+  | "ini" -> Ok Ini
   | _ -> Error ("unsupported language `" ^ key ^ "`")
 
 let string_of_language = function
@@ -281,6 +282,7 @@ let string_of_language = function
   | Cabal -> "cabal"
   | Ninja -> "ninja"
   | Properties -> "properties"
+  | Ini -> "ini"
   | Unknown -> "unknown"
 
 let string_of_comment_kind = function
@@ -5224,7 +5226,8 @@ let scan_automation source language options accumulator =
   Manifest.records source language (add_comment accumulator source language options)
 
 let preserves_layout = function
-  | Haskell | Lean | Agda | Idris | Fstar | Cryptol | Saw | Cabal | Ninja | Properties -> true
+  | Haskell | Lean | Agda | Idris | Fstar | Cryptol | Saw | Cabal | Ninja | Properties
+  | Ini -> true
   | _ -> false
 
 let scan_markdown source language options accumulator =
@@ -5338,7 +5341,7 @@ let scan_markdown source language options accumulator =
         | Twelf | Tptp | Nusmv | Promela | Ada | Systemverilog | Cryptol | Saw
         | Dedukti | Lambdapi | Abella | Beluga | Easycrypt | Proverif | Tamarin
         | Prism | Bmethod | Vhdl | Dimacs -> scan_proof child_source embedded options child
-        | Cabal | Ninja | Properties ->
+        | Cabal | Ninja | Properties | Ini ->
           scan_automation child_source embedded options child
         | Html | Markdown | Vue | Svelte | Unknown -> ());
        let place span =
@@ -6903,7 +6906,7 @@ let reads_a_preamble = function
   | Quint | Alloy | Smtlib | Pvs | Acl2 | Metamath | Mizar | Twelf | Tptp | Nusmv
   | Promela | Ada | Systemverilog | Cryptol | Saw | Dedukti | Lambdapi | Abella
   | Beluga | Easycrypt | Proverif | Tamarin | Prism | Bmethod | Vhdl | Dimacs | Cabal
-  | Ninja | Properties | Unknown -> false
+  | Ninja | Properties | Ini | Unknown -> false
 
 let safe_to_reflow source language (run : comment list) =
   match run with
@@ -7123,7 +7126,7 @@ and scan source language options =
   | Tla | Quint | Alloy | Smtlib | Pvs | Acl2 | Metamath | Mizar | Twelf | Tptp
   | Nusmv | Promela | Ada | Systemverilog | Cryptol | Saw | Dedukti | Lambdapi
   | Abella | Beluga | Easycrypt | Proverif | Tamarin | Prism | Bmethod | Vhdl | Dimacs -> scan_proof source language options accumulator
-  | Cabal | Ninja | Properties ->
+  | Cabal | Ninja | Properties | Ini ->
     scan_automation source language options accumulator
   | R -> scan_r source language options accumulator
   | Html -> scan_html source language options accumulator

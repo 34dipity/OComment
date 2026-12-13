@@ -442,6 +442,7 @@ pub fn detect_language(path: Option<&Path>, source: &[u8]) -> Option<Detection> 
             "cabal" => Some((Language::Cabal, Dialect::Standard)),
             "ninja" => Some((Language::Ninja, Dialect::Standard)),
             "properties" => Some((Language::Properties, Dialect::Standard)),
+            "ini" => Some((Language::Ini, Dialect::Standard)),
             "scss" => Some((Language::Css, Dialect::Scss)),
             "sass" => Some((Language::Css, Dialect::Sass)),
             _ => None,
@@ -489,6 +490,9 @@ pub fn detect_language(path: Option<&Path>, source: &[u8]) -> Option<Detection> 
             "root" => Some((Language::Isabelle, Dialect::Standard)),
             "cabal.project" | "cabal.project.local" | "cabal.project.freeze" => {
                 Some((Language::Cabal, Dialect::Standard))
+            }
+            ".npmrc" | ".pylintrc" | ".coveragerc" | "setup.cfg" | "ansible.cfg" => {
+                Some((Language::Ini, Dialect::Standard))
             }
             "sconstruct" | "sconscript" | "wscript" => Some((Language::Python, Dialect::Standard)),
             "cargo.lock" | "pipfile" | "poetry.lock" | "uv.lock" | "pdm.lock" => {

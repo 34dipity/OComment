@@ -152,6 +152,57 @@
         ],
         "diagnostics": []
       }
+    },
+    {
+      "id": "ini-literal-and-comment",
+      "language": "ini",
+      "operation": "transform",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "[build]\nkey = literal # text ; data\n# trim\n; trim\n",
+      "note": "INI keeps markers in values.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 36,
+            "end": 42,
+            "kind": "line",
+            "action": "remove"
+          },
+          {
+            "start": 43,
+            "end": 49,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "[build]\nkey = literal # text ; data\n\n\n"
+      }
+    },
+    {
+      "id": "ini-whole-line",
+      "language": "ini",
+      "operation": "scan",
+      "note": "A trailing backslash in a field does not continue the value.",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "[build]\nvalue = path\\\n\t; trim\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 23,
+            "end": 29,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
     }
   ]
 }

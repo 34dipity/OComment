@@ -187,6 +187,7 @@ Policy:
           - cabal:         Cabal packages and project files
           - ninja:         Ninja build descriptions
           - properties:    Java and Gradle properties
+          - ini:           INI configuration and section files
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -503,6 +504,7 @@ Policy:
           - cabal:         Cabal packages and project files
           - ninja:         Ninja build descriptions
           - properties:    Java and Gradle properties
+          - ini:           INI configuration and section files
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -806,6 +808,7 @@ Policy:
           - cabal:         Cabal packages and project files
           - ninja:         Ninja build descriptions
           - properties:    Java and Gradle properties
+          - ini:           INI configuration and section files
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -1096,6 +1099,7 @@ Policy:
           - cabal:         Cabal packages and project files
           - ninja:         Ninja build descriptions
           - properties:    Java and Gradle properties
+          - ini:           INI configuration and section files
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -1386,6 +1390,7 @@ Policy:
           - cabal:         Cabal packages and project files
           - ninja:         Ninja build descriptions
           - properties:    Java and Gradle properties
+          - ini:           INI configuration and section files
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -1663,6 +1668,7 @@ Policy:
           - cabal:         Cabal packages and project files
           - ninja:         Ninja build descriptions
           - properties:    Java and Gradle properties
+          - ini:           INI configuration and section files
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -1940,6 +1946,7 @@ Policy:
           - cabal:         Cabal packages and project files
           - ninja:         Ninja build descriptions
           - properties:    Java and Gradle properties
+          - ini:           INI configuration and section files
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -2240,6 +2247,7 @@ Policy:
           - cabal:         Cabal packages and project files
           - ninja:         Ninja build descriptions
           - properties:    Java and Gradle properties
+          - ini:           INI configuration and section files
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -2524,6 +2532,7 @@ Policy:
           - cabal:         Cabal packages and project files
           - ninja:         Ninja build descriptions
           - properties:    Java and Gradle properties
+          - ini:           INI configuration and section files
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -2801,6 +2810,7 @@ Policy:
           - cabal:         Cabal packages and project files
           - ninja:         Ninja build descriptions
           - properties:    Java and Gradle properties
+          - ini:           INI configuration and section files
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -3078,6 +3088,7 @@ Policy:
           - cabal:         Cabal packages and project files
           - ninja:         Ninja build descriptions
           - properties:    Java and Gradle properties
+          - ini:           INI configuration and section files
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -3364,6 +3375,7 @@ Policy:
           - cabal:         Cabal packages and project files
           - ninja:         Ninja build descriptions
           - properties:    Java and Gradle properties
+          - ini:           INI configuration and section files
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -3654,6 +3666,7 @@ Policy:
           - cabal:         Cabal packages and project files
           - ninja:         Ninja build descriptions
           - properties:    Java and Gradle properties
+          - ini:           INI configuration and section files
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -3935,6 +3948,7 @@ Policy:
           - cabal:         Cabal packages and project files
           - ninja:         Ninja build descriptions
           - properties:    Java and Gradle properties
+          - ini:           INI configuration and section files
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -4212,6 +4226,7 @@ Policy:
           - cabal:         Cabal packages and project files
           - ninja:         Ninja build descriptions
           - properties:    Java and Gradle properties
+          - ini:           INI configuration and section files
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -4493,6 +4508,7 @@ Policy:
           - cabal:         Cabal packages and project files
           - ninja:         Ninja build descriptions
           - properties:    Java and Gradle properties
+          - ini:           INI configuration and section files
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -4774,6 +4790,7 @@ Policy:
           - cabal:         Cabal packages and project files
           - ninja:         Ninja build descriptions
           - properties:    Java and Gradle properties
+          - ini:           INI configuration and section files
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -5055,6 +5072,7 @@ Policy:
           - cabal:         Cabal packages and project files
           - ninja:         Ninja build descriptions
           - properties:    Java and Gradle properties
+          - ini:           INI configuration and section files
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -5338,6 +5356,7 @@ Policy:
           - cabal:         Cabal packages and project files
           - ninja:         Ninja build descriptions
           - properties:    Java and Gradle properties
+          - ini:           INI configuration and section files
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -5628,6 +5647,7 @@ Policy:
           - cabal:         Cabal packages and project files
           - ninja:         Ninja build descriptions
           - properties:    Java and Gradle properties
+          - ini:           INI configuration and section files
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -5918,6 +5938,7 @@ Policy:
           - cabal:         Cabal packages and project files
           - ninja:         Ninja build descriptions
           - properties:    Java and Gradle properties
+          - ini:           INI configuration and section files
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -6211,6 +6232,7 @@ Policy:
           - cabal:         Cabal packages and project files
           - ninja:         Ninja build descriptions
           - properties:    Java and Gradle properties
+          - ini:           INI configuration and section files
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -6495,6 +6517,7 @@ Policy:
           - cabal:         Cabal packages and project files
           - ninja:         Ninja build descriptions
           - properties:    Java and Gradle properties
+          - ini:           INI configuration and section files
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -6772,6 +6795,7 @@ Policy:
           - cabal:         Cabal packages and project files
           - ninja:         Ninja build descriptions
           - properties:    Java and Gradle properties
+          - ini:           INI configuration and section files
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -7049,6 +7073,7 @@ Policy:
           - cabal:         Cabal packages and project files
           - ninja:         Ninja build descriptions
           - properties:    Java and Gradle properties
+          - ini:           INI configuration and section files
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -7326,6 +7351,7 @@ Policy:
           - cabal:         Cabal packages and project files
           - ninja:         Ninja build descriptions
           - properties:    Java and Gradle properties
+          - ini:           INI configuration and section files
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan

@@ -24,10 +24,11 @@ let records source lang emit =
       let finish = line_end source i and start = advance source space i in
       let comment = match lang with
         | Cabal -> starts source start "--"
+        | Ini -> starts source start ";" || starts source start "#"
         | Properties -> starts source start "!" || starts source start "#"
         | _ -> starts source start "#" in
       if comment then emit Line start finish;
-      let last = if comment || lang = Cabal then finish
+      let last = if comment || lang = Ini || lang = Cabal then finish
         else logical_end source (if lang = Ninja then '$' else '\\') i finish in
       visit (consume_newline source last)
     end

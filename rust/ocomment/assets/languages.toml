@@ -553,3 +553,16 @@ name = "properties"
 editor_ids = ["properties", "java-properties"]
 extensions = ["properties"]
 dialects = ["standard"]
+
+[[languages]]
+name = "ini"
+editor_ids = ["ini"]
+extensions = ["ini"]
+dialects = ["standard"]
+reserved_names = [
+  ".npmrc",
+  ".pylintrc",
+  ".coveragerc",
+  "setup.cfg",
+  "ansible.cfg",
+]

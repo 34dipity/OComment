@@ -177,7 +177,10 @@ macro_rules! proof_languages {
 
 macro_rules! automation_languages {
     () => {
-        $crate::Language::Cabal | $crate::Language::Ninja | $crate::Language::Properties
+        $crate::Language::Cabal
+            | $crate::Language::Ninja
+            | $crate::Language::Properties
+            | $crate::Language::Ini
     };
 }
 

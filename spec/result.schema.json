@@ -498,6 +498,7 @@
         "cabal",
         "ninja",
         "properties",
+        "ini",
         "unknown"
       ]
     },
