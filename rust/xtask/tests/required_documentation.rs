@@ -29,21 +29,27 @@ struct Docs(BTreeSet<usize>);
 
 impl Docs {
     fn macro_docs(&mut self, tokens: proc_macro2::TokenStream) {
+        use proc_macro2::{Delimiter, TokenTree};
+
+        let mut pound = None;
         for token in tokens {
             match token {
-                proc_macro2::TokenTree::Group(group) => self.macro_docs(group.stream()),
-                proc_macro2::TokenTree::Punct(punct)
-                    if punct.as_char() == '#'
-                        && punct
-                            .span()
-                            .source_text()
-                            .is_some_and(|text| text.starts_with('/')) =>
-                {
-                    self.0.insert(punct.span().start().line);
+                TokenTree::Punct(p) if p.as_char() == '#' => {
+                    pound = Some(p.span().start().line);
                 }
-                proc_macro2::TokenTree::Punct(_)
-                | proc_macro2::TokenTree::Ident(_)
-                | proc_macro2::TokenTree::Literal(_) => {}
+                TokenTree::Punct(p) if p.as_char() == '!' => {}
+                TokenTree::Group(group) => {
+                    let mut body = group.stream().into_iter();
+                    if let Some(line) = pound.take()
+                        && group.delimiter() == Delimiter::Bracket
+                        && matches!(body.next(), Some(TokenTree::Ident(name)) if name == "doc")
+                        && matches!(body.next(), Some(TokenTree::Punct(p)) if p.as_char() == '=')
+                    {
+                        self.0.insert(line);
+                    }
+                    self.macro_docs(group.stream());
+                }
+                TokenTree::Punct(_) | TokenTree::Ident(_) | TokenTree::Literal(_) => pound = None,
             }
         }
     }
@@ -155,4 +161,16 @@ fn private_documentation_is_not_a_way_around_the_rule() {
     assert!(optional_lines(cli, false, false).is_empty());
     assert_eq!(optional_lines("//! Crate.\n//! Extra.\n", false, true), [2]);
     assert!(optional_lines("const INPUT: &str = \"/// input\";", false, false).is_empty());
+}
+
+#[test]
+fn macros_cannot_hide_documentation_attributes() {
+    let nested = r##"cases! {
+#[doc = "optional"] fn f() {}
+inner! { #[doc = concat!("opt", "ional")] fn g() {} }
+#![doc = "more"]
+#[doc(hidden)] fn h() {}
+const INPUT: &str = "#[doc = \"input\"]";
+}"##;
+    assert_eq!(optional_lines(nested, true, false), [2, 3, 4]);
 }
