@@ -7,6 +7,9 @@ All notable changes to OComment will be documented here. The project follows
 
 ### Added
 
+- OComment scans 49 built-in languages.
+- The VS Code extension recognizes 74 language identifiers.
+
 - A second axis: what a comment *says*, as well as whether it stays.
   `[style]` is a table beside `[policy.allow]` rather than inside it, because
   the two have different consequences — a comment that fails a condition of
@@ -706,7 +709,7 @@ Tests and specifications keep their input comments.
   guess.
 
 
-- Byte-oriented scanners and transformations for 49 built-in languages and the documented dialects.
+- Byte-oriented scanners and transformations for 30 built-in languages and the documented dialects.
 - CLI, staged Git fixes, LSP 3.18 server, declarative profiles, and sandboxed
   WASM component plugins.
 - Independent OCaml reference implementation and byte-for-byte differential
@@ -765,7 +768,7 @@ Tests and specifications keep their input comments.
   for the OCaml reference. `CONTRIBUTING.md` documents the tags.
 - A source-only VS Code extension under `editors/vscode`. It is a client only:
   it launches the separately installed `ocomment lsp`,
-  attaches it to the 74 language identifiers OComment scans, and
+  attaches it to the thirty-five language identifiers OComment scans, and
   exposes the server's quick fixes, `source.fixAll.ocomment`, code lens, and
   pull diagnostics, plus `OComment: Remove comments in file`, `... in
   workspace`, `OComment: Restart server`, `OComment: Show output`, and a status

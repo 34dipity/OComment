@@ -197,6 +197,8 @@ All user-facing text is English.
   `the_schemas_enumerate_the_same_vocabulary` compares both against the table, so a language added to one file alone fails the build.
   Every written-out count of languages or of editor language identifiers is checked against `Language::ALL` and against that selector by `every_written_language_count_matches_what_it_counts` in `rust/ocomment/tests/spec_languages.rs`, so the sentences fail the build rather than drifting.
   It reads six files, and the whole set is worth having in front of you rather than discovering one failure at a time: the coverage row of `docs/comparison.md`, the `description` of `editors/vscode/package.json`, `editors/vscode/README.md` and `editors/vscode/CHANGELOG.md` — the extension carries its own two counts besides the ones in `docs/` — `docs/editors.md`, and `CHANGELOG.md`, which is counted twice, once for the languages and once for the editor identifiers.
+  Update the counts under `Unreleased` in both changelogs.
+  Preserve the coverage recorded in published releases.
   The *names* beside those counts are still yours to extend: `docs/editors.md`,
   the language lists in `README.md` and `editors/vscode/README.md`, and the `Added` entry in `CHANGELOG.md`.
   Two more places name the language rather than counting it: `Language::ALL.len()` is asserted outright by `language_names_are_stable` in `rust/ocomment-core/tests/names.rs`, and every language carries one line of per-value help in `rust/ocomment/src/values.rs`.

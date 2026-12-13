@@ -663,6 +663,23 @@ fn documented_editor_identifiers_match_the_extension_defaults() {
     );
 }
 
+fn coverage_entry(text: &str) -> &str {
+    text.split("\n## ")
+        .skip(1)
+        .find(|section| unwrapped(section).contains("language identifiers"))
+        .expect("a changelog entry records editor coverage")
+}
+
+#[test]
+fn published_coverage_stays_at_the_tagged_counts() {
+    for changelog in [CHANGELOG, VSCODE_CHANGELOG] {
+        let published = changelog.split_once("\n## 0.1.0\n").unwrap().1;
+        assert!(unwrapped(published).contains("thirty-five language identifiers"));
+    }
+    let cli = CHANGELOG.split_once("\n## 0.1.0\n").unwrap().1;
+    assert!(unwrapped(cli).contains("30 built-in languages"));
+}
+
 #[test]
 fn every_written_language_count_matches_what_it_counts() {
     let languages = Language::ALL.len();
@@ -693,18 +710,18 @@ fn every_written_language_count_matches_what_it_counts() {
         ),
         (
             "editors/vscode/CHANGELOG.md",
-            VSCODE_CHANGELOG,
-            format!("attaches it to the {identifiers} language identifiers OComment scans"),
+            coverage_entry(VSCODE_CHANGELOG),
+            format!("recognizes {identifiers} language identifiers"),
         ),
         (
             "CHANGELOG.md",
-            CHANGELOG,
-            format!("attaches it to the {identifiers} language identifiers OComment scans"),
+            coverage_entry(CHANGELOG),
+            format!("recognizes {identifiers} language identifiers"),
         ),
         (
             "CHANGELOG.md",
-            CHANGELOG,
-            format!("transformations for {languages} built-in languages"),
+            coverage_entry(CHANGELOG),
+            format!("scans {languages} built-in languages"),
         ),
     ];
     for (name, text, claim) in claims {
