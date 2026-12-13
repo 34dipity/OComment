@@ -5837,6 +5837,11 @@ fn specification_name(raw: &[u8], language: Language) -> Option<&'static str> {
 }
 
 fn directive_name_of(raw: &[u8], language: Language) -> Option<&'static str> {
+    if matches!(language, automation_languages!())
+        && let Some((name, _)) = automation::instruction(language, raw)
+    {
+        return Some(name);
+    }
     if language == Language::Dockerfile
         && let Some((name, _)) = manifests::container_directive(raw)
     {
@@ -6135,6 +6140,11 @@ pub(crate) fn classify_comment(
     }
     if raw.starts_with(b"/*!") && language == Language::Sql {
         return CommentKind::VersionComment;
+    }
+    if matches!(language, automation_languages!())
+        && let Some((_, kind)) = automation::instruction(language, raw)
+    {
+        return kind;
     }
     if specification_name(raw, language).is_some() {
         return CommentKind::LoadBearing;

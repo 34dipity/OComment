@@ -166,6 +166,7 @@ is the only way to give one up.
 | `#__NO_SIDE_EFFECTS__` | `javascript` | `/*#__NO_SIDE_EFFECTS__*/` | `load-bearing` | required by the language or its build |
 | `MISE` | `shell` | `#MISE description="Audit the signing posture"` | `load-bearing` | required by the language or its build |
 | `USAGE` | `shell` | `#USAGE flag "--fix" help="Repair what the audit finds"` | `load-bearing` | required by the language or its build |
+| `cmake-format:` | `cmake` | `# cmake-format: off` | `directive` | tool or language directive |
 | `zizmor:` | `yaml` | `# zizmor: ignore[artipacked]` | `directive` | tool or language directive |
 | `shebang` | `shell` | `#!/bin/sh` | `shebang` | required source preamble |
 | `encoding` | `python` | `# -*- coding: utf-8 -*-` | `encoding` | required source preamble |

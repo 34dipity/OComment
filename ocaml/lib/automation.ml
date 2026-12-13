@@ -36,3 +36,15 @@ let script source lang emit =
     emit Shebang start last;
     visit last
   end else visit start
+
+let header text =
+  let skip = if String.starts_with ~prefix:"//" text then 2
+    else if String.starts_with ~prefix:"#" text then 1 else 0 in
+  String.sub text skip (String.length text - skip) |> String.trim
+
+let instruction lang raw =
+  match lang with
+  | Cmake ->
+    let word = first_word (header raw) in
+    if word = "cmake-format:" || word = "cmf:" then Some Directive else None
+  | _ -> None

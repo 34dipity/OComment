@@ -1,6 +1,6 @@
 use super::{
     CommentKind, Language, Scanner, byte_order_mark_width, line_end,
-    regions::{End, Unclosed, escaped_quote, raw},
+    regions::{End, Unclosed, escaped_quote, first_word, raw},
     starts,
 };
 
@@ -70,4 +70,19 @@ fn bracket(bytes: &[u8], start: usize) -> Option<End> {
     closing[0] = b']';
     closing[equals + 1] = b']';
     Some(raw(bytes, start, start + equals + 2, &closing))
+}
+
+pub(super) fn instruction(lang: Language, raw: &[u8]) -> Option<(&'static str, CommentKind)> {
+    use CommentKind::Directive;
+    use Language::*;
+    let body = raw
+        .strip_prefix(b"//")
+        .or_else(|| raw.strip_prefix(b"#"))
+        .unwrap_or(raw)
+        .trim_ascii();
+    let word = first_word(body);
+    match (lang, word) {
+        (Cmake, b"cmake-format:" | b"cmf:") => Some(("cmake-format:", Directive)),
+        _ => None,
+    }
 }

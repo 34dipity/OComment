@@ -48,6 +48,14 @@ class Sample:
 
 
 SAMPLES: dict[str, Sample] = {
+    "cmake-format:": Sample(
+        "cmake",
+        None,
+        f"{SLOT}\n# control\n",
+        "# cmake-format: off",
+        "# note about cmake-format: off",
+        KEPT_AS_DIRECTIVE,
+    ),
     "check=": Sample(
         "dockerfile",
         None,

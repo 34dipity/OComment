@@ -185,6 +185,75 @@
         ],
         "diagnostics": []
       }
+    },
+    {
+      "id": "cmake-tool-tier",
+      "language": "cmake",
+      "operation": "transform",
+      "options": {
+        "policy": "all",
+        "layout": "lines"
+      },
+      "source_utf8": "# cmake-format: off\n",
+      "note": "A linter instruction can be removed with the all policy.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 19,
+            "kind": "directive",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "\n"
+      }
+    },
+    {
+      "id": "cmake-short",
+      "language": "cmake",
+      "operation": "scan",
+      "note": "The short spelling controls the formatter.",
+      "options": {
+        "policy": "conservative",
+        "layout": "lines"
+      },
+      "source_utf8": "# cmf: on\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 9,
+            "kind": "directive",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "cmake-no-tool",
+      "language": "cmake",
+      "operation": "scan",
+      "note": "Formatter controls start with a separate keyword.",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "# cmf:off-topic\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 15,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
     }
   ]
 }
