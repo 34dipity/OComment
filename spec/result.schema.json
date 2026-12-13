@@ -479,6 +479,7 @@
         "twelf",
         "tptp",
         "nusmv",
+        "promela",
         "unknown"
       ]
     },

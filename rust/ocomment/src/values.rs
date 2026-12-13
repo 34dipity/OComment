@@ -177,6 +177,7 @@ value_enum_wrapper!(LanguageArg, Language, |value| match value {
     Language::Twelf => "Twelf signatures and logic programs",
     Language::Tptp => "TPTP problems and axioms",
     Language::Nusmv => "NuSMV and nuXmv models",
+    Language::Promela => "Promela models for SPIN",
     Language::Unknown => "An undetected language",
 });
 

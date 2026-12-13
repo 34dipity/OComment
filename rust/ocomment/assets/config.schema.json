@@ -256,7 +256,8 @@
         "mizar",
         "twelf",
         "tptp",
-        "nusmv"
+        "nusmv",
+        "promela"
       ]
     },
     "kind": {

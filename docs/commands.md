@@ -168,6 +168,7 @@ Policy:
           - twelf:      Twelf signatures and logic programs
           - tptp:       TPTP problems and axioms
           - nusmv:      NuSMV and nuXmv models
+          - promela:    Promela models for SPIN
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -462,6 +463,7 @@ Policy:
           - twelf:      Twelf signatures and logic programs
           - tptp:       TPTP problems and axioms
           - nusmv:      NuSMV and nuXmv models
+          - promela:    Promela models for SPIN
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -743,6 +745,7 @@ Policy:
           - twelf:      Twelf signatures and logic programs
           - tptp:       TPTP problems and axioms
           - nusmv:      NuSMV and nuXmv models
+          - promela:    Promela models for SPIN
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -1011,6 +1014,7 @@ Policy:
           - twelf:      Twelf signatures and logic programs
           - tptp:       TPTP problems and axioms
           - nusmv:      NuSMV and nuXmv models
+          - promela:    Promela models for SPIN
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -1279,6 +1283,7 @@ Policy:
           - twelf:      Twelf signatures and logic programs
           - tptp:       TPTP problems and axioms
           - nusmv:      NuSMV and nuXmv models
+          - promela:    Promela models for SPIN
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -1534,6 +1539,7 @@ Policy:
           - twelf:      Twelf signatures and logic programs
           - tptp:       TPTP problems and axioms
           - nusmv:      NuSMV and nuXmv models
+          - promela:    Promela models for SPIN
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -1789,6 +1795,7 @@ Policy:
           - twelf:      Twelf signatures and logic programs
           - tptp:       TPTP problems and axioms
           - nusmv:      NuSMV and nuXmv models
+          - promela:    Promela models for SPIN
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -2067,6 +2074,7 @@ Policy:
           - twelf:      Twelf signatures and logic programs
           - tptp:       TPTP problems and axioms
           - nusmv:      NuSMV and nuXmv models
+          - promela:    Promela models for SPIN
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -2329,6 +2337,7 @@ Policy:
           - twelf:      Twelf signatures and logic programs
           - tptp:       TPTP problems and axioms
           - nusmv:      NuSMV and nuXmv models
+          - promela:    Promela models for SPIN
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -2584,6 +2593,7 @@ Policy:
           - twelf:      Twelf signatures and logic programs
           - tptp:       TPTP problems and axioms
           - nusmv:      NuSMV and nuXmv models
+          - promela:    Promela models for SPIN
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -2839,6 +2849,7 @@ Policy:
           - twelf:      Twelf signatures and logic programs
           - tptp:       TPTP problems and axioms
           - nusmv:      NuSMV and nuXmv models
+          - promela:    Promela models for SPIN
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -3103,6 +3114,7 @@ Policy:
           - twelf:      Twelf signatures and logic programs
           - tptp:       TPTP problems and axioms
           - nusmv:      NuSMV and nuXmv models
+          - promela:    Promela models for SPIN
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -3371,6 +3383,7 @@ Policy:
           - twelf:      Twelf signatures and logic programs
           - tptp:       TPTP problems and axioms
           - nusmv:      NuSMV and nuXmv models
+          - promela:    Promela models for SPIN
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -3630,6 +3643,7 @@ Policy:
           - twelf:      Twelf signatures and logic programs
           - tptp:       TPTP problems and axioms
           - nusmv:      NuSMV and nuXmv models
+          - promela:    Promela models for SPIN
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -3885,6 +3899,7 @@ Policy:
           - twelf:      Twelf signatures and logic programs
           - tptp:       TPTP problems and axioms
           - nusmv:      NuSMV and nuXmv models
+          - promela:    Promela models for SPIN
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -4144,6 +4159,7 @@ Policy:
           - twelf:      Twelf signatures and logic programs
           - tptp:       TPTP problems and axioms
           - nusmv:      NuSMV and nuXmv models
+          - promela:    Promela models for SPIN
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -4403,6 +4419,7 @@ Policy:
           - twelf:      Twelf signatures and logic programs
           - tptp:       TPTP problems and axioms
           - nusmv:      NuSMV and nuXmv models
+          - promela:    Promela models for SPIN
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -4662,6 +4679,7 @@ Policy:
           - twelf:      Twelf signatures and logic programs
           - tptp:       TPTP problems and axioms
           - nusmv:      NuSMV and nuXmv models
+          - promela:    Promela models for SPIN
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -4923,6 +4941,7 @@ Policy:
           - twelf:      Twelf signatures and logic programs
           - tptp:       TPTP problems and axioms
           - nusmv:      NuSMV and nuXmv models
+          - promela:    Promela models for SPIN
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -5191,6 +5210,7 @@ Policy:
           - twelf:      Twelf signatures and logic programs
           - tptp:       TPTP problems and axioms
           - nusmv:      NuSMV and nuXmv models
+          - promela:    Promela models for SPIN
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -5459,6 +5479,7 @@ Policy:
           - twelf:      Twelf signatures and logic programs
           - tptp:       TPTP problems and axioms
           - nusmv:      NuSMV and nuXmv models
+          - promela:    Promela models for SPIN
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -5730,6 +5751,7 @@ Policy:
           - twelf:      Twelf signatures and logic programs
           - tptp:       TPTP problems and axioms
           - nusmv:      NuSMV and nuXmv models
+          - promela:    Promela models for SPIN
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -5992,6 +6014,7 @@ Policy:
           - twelf:      Twelf signatures and logic programs
           - tptp:       TPTP problems and axioms
           - nusmv:      NuSMV and nuXmv models
+          - promela:    Promela models for SPIN
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -6247,6 +6270,7 @@ Policy:
           - twelf:      Twelf signatures and logic programs
           - tptp:       TPTP problems and axioms
           - nusmv:      NuSMV and nuXmv models
+          - promela:    Promela models for SPIN
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -6502,6 +6526,7 @@ Policy:
           - twelf:      Twelf signatures and logic programs
           - tptp:       TPTP problems and axioms
           - nusmv:      NuSMV and nuXmv models
+          - promela:    Promela models for SPIN
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -6757,6 +6782,7 @@ Policy:
           - twelf:      Twelf signatures and logic programs
           - tptp:       TPTP problems and axioms
           - nusmv:      NuSMV and nuXmv models
+          - promela:    Promela models for SPIN
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan

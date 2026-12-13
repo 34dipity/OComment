@@ -156,6 +156,8 @@ pub enum Language {
     Tptp,
     /// NuSMV and nuXmv models.
     Nusmv,
+    /// Promela models for SPIN.
+    Promela,
     /// No built-in scanner, and the default.
     ///
     /// Scanning it yields no comments and one `unknown-language` error diagnostic.
@@ -260,12 +262,13 @@ impl Language {
             | Self::Twelf
             | Self::Tptp
             | Self::Nusmv
+            | Self::Promela
             | Self::Unknown => &[Dialect::Standard],
         }
     }
 
     /// Every CLI-visible language; `Unknown` is deliberately excluded.
-    pub const ALL: [Self; 53] = [
+    pub const ALL: [Self; 54] = [
         Self::Rust,
         Self::Ocaml,
         Self::C,
@@ -319,6 +322,7 @@ impl Language {
         Self::Twelf,
         Self::Tptp,
         Self::Nusmv,
+        Self::Promela,
     ];
 
     /// The canonical name, identical to the serde representation.
@@ -377,6 +381,7 @@ impl Language {
             Self::Twelf => "twelf",
             Self::Tptp => "tptp",
             Self::Nusmv => "nusmv",
+            Self::Promela => "promela",
             Self::Unknown => "unknown",
         }
     }
@@ -425,6 +430,7 @@ impl Language {
             Self::Acl2 => &["lisp", "commonlisp"],
             Self::Twelf => &["lf"],
             Self::Nusmv => &["smv", "nuxmv"],
+            Self::Promela => &["spin"],
             Self::Cpp => &["c++", "cxx"],
             Self::Go => &["golang"],
             Self::JavaScript => &["js", "jsx", "ecmascript"],
