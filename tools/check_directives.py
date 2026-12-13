@@ -48,6 +48,22 @@ class Sample:
 
 
 SAMPLES: dict[str, Sample] = {
+    "tfsec:ignore": Sample(
+        "hcl",
+        None,
+        f"{SLOT}\n# control\n",
+        "# tfsec:ignore:example",
+        "# note about tfsec:ignore",
+        KEPT_AS_DIRECTIVE,
+    ),
+    "terrascan:skip": Sample(
+        "hcl",
+        None,
+        f"{SLOT}\n# control\n",
+        "# terrascan:skip=example",
+        "# note about terrascan:skip",
+        KEPT_AS_DIRECTIVE,
+    ),
     "tflint-ignore": Sample(
         "hcl",
         None,

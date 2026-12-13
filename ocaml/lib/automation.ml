@@ -227,6 +227,8 @@ let instruction lang raw =
   | Protobuf when first_word (header raw) = "buf:lint:ignore" -> Some Directive
   | Rego when String.starts_with ~prefix:"regal ignore:" (header raw) -> Some Directive
   | Hcl when List.mem (first_word (header raw)) ["tflint-ignore:"; "tflint-ignore-file:"] -> Some Directive
+  | Hcl when List.exists (fun prefix -> String.starts_with ~prefix (header raw))
+      ["tfsec:ignore:"; "terrascan:skip="; "checkov:skip="; "trivy:ignore:"] -> Some Directive
   | Cmake ->
     let body = header raw in
     let word = if String.starts_with ~prefix:"#[[" raw then

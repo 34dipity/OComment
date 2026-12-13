@@ -182,6 +182,10 @@ pub(super) fn instruction(lang: Language, raw: &[u8]) -> Option<(&'static str, C
         (Protobuf, b"buf:lint:ignore") => Some(("buf:lint:ignore", Directive)),
         (Rego, _) if body.starts_with(b"regal ignore:") => Some(("regal", Directive)),
         (Hcl, b"tflint-ignore:" | b"tflint-ignore-file:") => Some(("tflint-ignore", Directive)),
+        (Hcl, w) if w.starts_with(b"tfsec:ignore:") => Some(("tfsec:ignore", Directive)),
+        (Hcl, w) if w.starts_with(b"terrascan:skip=") => Some(("terrascan:skip", Directive)),
+        (Hcl, w) if w.starts_with(b"checkov:skip=") => Some(("checkov:skip", Directive)),
+        (Hcl, w) if w.starts_with(b"trivy:ignore:") => Some(("trivy:ignore", Directive)),
         (Cmake, b"cmake-format:" | b"cmf:") => Some(("cmake-format:", Directive)),
         _ => None,
     }

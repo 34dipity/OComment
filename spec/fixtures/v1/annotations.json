@@ -682,6 +682,144 @@
         ],
         "diagnostics": []
       }
+    },
+    {
+      "id": "hcl-tool-tier",
+      "language": "hcl",
+      "operation": "transform",
+      "options": {
+        "policy": "all",
+        "layout": "lines"
+      },
+      "source_utf8": "# tflint-ignore: terraform_unused_declarations\n",
+      "note": "A linter instruction can be removed with the all policy.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 46,
+            "kind": "directive",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "\n"
+      }
+    },
+    {
+      "id": "hcl-tfsec",
+      "language": "hcl",
+      "operation": "scan",
+      "note": "The directive applies to Terraform source.",
+      "options": {
+        "policy": "conservative",
+        "layout": "lines"
+      },
+      "source_utf8": "# tfsec:ignore:example\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 22,
+            "kind": "directive",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "hcl-terrascan",
+      "language": "hcl",
+      "operation": "scan",
+      "note": "The directive applies to Terraform source.",
+      "options": {
+        "policy": "conservative",
+        "layout": "lines"
+      },
+      "source_utf8": "# terrascan:skip=example\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 24,
+            "kind": "directive",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "hcl-checkov",
+      "language": "hcl",
+      "operation": "scan",
+      "note": "The directive applies to Terraform source.",
+      "options": {
+        "policy": "conservative",
+        "layout": "lines"
+      },
+      "source_utf8": "// checkov:skip=CKV_TEST:reason\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 31,
+            "kind": "directive",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "hcl-trivy",
+      "language": "hcl",
+      "operation": "scan",
+      "note": "The directive applies to Terraform source.",
+      "options": {
+        "policy": "conservative",
+        "layout": "lines"
+      },
+      "source_utf8": "#trivy:ignore:example\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 21,
+            "kind": "directive",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "hcl-ordinary",
+      "language": "hcl",
+      "operation": "scan",
+      "note": "A similar word does not suppress a rule.",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "# tfsec:ignored an example\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 26,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
     }
   ]
 }

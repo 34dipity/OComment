@@ -1,6 +1,8 @@
 version = 1
 
 protected = [
+  "tfsec:ignore",
+  "terrascan:skip",
   "tflint-ignore",
   "regal",
   "buf:lint:ignore",
@@ -170,7 +172,7 @@ java = ["$non-nls", "checkstyle:"]
 lua = ["---@diagnostic", "luacheck:", "selene:", "stylua:", "luacov:"]
 perl = ["no critic", "use critic"]
 haskell = []
-hcl = ["tflint-ignore"]
+hcl = ["tfsec:ignore", "terrascan:skip", "checkov:skip", "trivy:ignore", "tflint-ignore"]
 rego = ["regal"]
 protobuf = ["buf:lint:ignore"]
 nushell = []
