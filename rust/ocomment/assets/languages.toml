@@ -710,3 +710,9 @@ name = "jsonnet"
 editor_ids = ["jsonnet"]
 extensions = ["jsonnet", "libsonnet"]
 dialects = ["standard"]
+
+[[languages]]
+name = "cue"
+editor_ids = ["cue"]
+extensions = ["cue"]
+dialects = ["standard"]

@@ -3366,6 +3366,200 @@
         ],
         "output_utf8": "|||-\n  data\n  |||\n"
       }
+    },
+    {
+      "id": "cue-literal-and-comment",
+      "language": "cue",
+      "operation": "transform",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "s: #\"raw \"//\" data\"# // trim\n",
+      "note": "CUE raw strings use a matching number of hashes.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 21,
+            "end": 28,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "s: #\"raw \"//\" data\"# \n"
+      }
+    },
+    {
+      "id": "cue-escaped",
+      "language": "cue",
+      "operation": "scan",
+      "note": "String delimiters and interpolation belong to the enclosing literal.",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "value: #\"test \\#\"# // text\"# // trim\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 29,
+            "end": 36,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "cue-template",
+      "language": "cue",
+      "operation": "scan",
+      "note": "String delimiters and interpolation belong to the enclosing literal.",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "value: \"\\(\"//\" + #Key)\" // trim\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 24,
+            "end": 31,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "cue-raw-template",
+      "language": "cue",
+      "operation": "scan",
+      "note": "String delimiters and interpolation belong to the enclosing literal.",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "value: #\"\\#(\"//\" + #Key)\"# // trim\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 27,
+            "end": 34,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "cue-triple",
+      "language": "cue",
+      "operation": "scan",
+      "note": "String delimiters and interpolation belong to the enclosing literal.",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "x: \"\"\"\n  inner \"\"\" // text\n  \"\"\" // trim\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 33,
+            "end": 40,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "cue-bytes",
+      "language": "cue",
+      "operation": "scan",
+      "note": "String delimiters and interpolation belong to the enclosing literal.",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "b: ##'// text '# data'## // trim\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 25,
+            "end": 32,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "cue-incomplete",
+      "language": "cue",
+      "operation": "transform",
+      "options": {
+        "layout": "compact"
+      },
+      "source_utf8": "x: ##\"// data\"#",
+      "note": "An unclosed region prevents speculative edits.",
+      "expect": {
+        "valid": false,
+        "comments": [],
+        "diagnostics": [
+          {
+            "code": "unterminated-string",
+            "start": 3,
+            "end": 15
+          }
+        ],
+        "output_utf8": "x: ##\"// data\"#"
+      }
+    },
+    {
+      "id": "cue-incomplete-template",
+      "language": "cue",
+      "operation": "transform",
+      "options": {
+        "layout": "compact"
+      },
+      "source_utf8": "x: \"\\(1 + 2\n",
+      "note": "An unclosed region prevents speculative edits.",
+      "expect": {
+        "valid": false,
+        "comments": [],
+        "diagnostics": [
+          {
+            "code": "lexical-ambiguity",
+            "start": 5,
+            "end": 12
+          }
+        ],
+        "output_utf8": "x: \"\\(1 + 2\n"
+      }
+    },
+    {
+      "language": "cue",
+      "id": "cue-not-block",
+      "source_utf8": "/* no */\n",
+      "options": {
+        "layout": "compact",
+        "policy": "all"
+      },
+      "operation": "transform",
+      "note": "CUE only recognizes line comments.",
+      "expect": {
+        "valid": true,
+        "comments": [],
+        "diagnostics": [],
+        "output_utf8": "/* no */\n"
+      }
     }
   ]
 }

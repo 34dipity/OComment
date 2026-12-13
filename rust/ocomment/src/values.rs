@@ -221,6 +221,7 @@ value_enum_wrapper!(LanguageArg, Language, |value| match value {
     Language::Nix => "Nix expressions and derivations",
     Language::Dhall => "Dhall configuration expressions",
     Language::Jsonnet => "Jsonnet templates and libraries",
+    Language::Cue => "CUE configuration and constraints",
     Language::Unknown => "An undetected language",
 });
 

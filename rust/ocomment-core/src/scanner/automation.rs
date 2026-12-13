@@ -110,7 +110,7 @@ impl Scanner<'_> {
 
 fn starts_line(bytes: &[u8], i: usize, lang: Language) -> bool {
     use Language::*;
-    (matches!(lang, Protobuf | Jsonnet | Hcl) && starts(bytes, i, b"//"))
+    (matches!(lang, Protobuf | Cue | Jsonnet | Hcl) && starts(bytes, i, b"//"))
         || (lang == Dhall && starts(bytes, i, b"--"))
         || (lang == Nushell && bytes[i] == b'#' && argument_start(bytes, i, b";|({[", None))
         || (lang == Fish && bytes[i] == b'#' && argument_start(bytes, i, b";|(&", Some(b'\\')))
@@ -179,6 +179,7 @@ fn string_end(lang: Language, bytes: &[u8], i: usize) -> Option<End> {
             Some(super::regions::repeated_quote(bytes, i + 1))
         }
         (Jsonnet, b'|') if starts(bytes, i, b"|||") => Some(jsonnet_block(bytes, i)),
+        (Cue, b'#' | b'\'' | b'"') => Some(cue_string(bytes, i, 0)),
         (Cmake, b'\\') => Some(Ok(i + 2)),
         (Cmake, b'[') => bracket(bytes, i),
         (Cmake | Gn | Gitconfig | Nushell | Rego, b'"') => Some(escaped_quote(bytes, i)),
@@ -564,4 +565,73 @@ fn jsonnet_block(bytes: &[u8], start: usize) -> End {
         i = super::consume_newline(bytes, end);
     }
     Err(Unclosed::Literal(start))
+}
+
+fn cue_string(bytes: &[u8], start: usize, depth: usize) -> End {
+    let hashes = bytes[start..].iter().take_while(|&&b| b == b'#').count();
+    let at = start + hashes;
+    let Some(&q @ (b'\'' | b'"')) = bytes.get(at) else {
+        return Ok(at);
+    };
+    if depth > 48 {
+        return Err(Unclosed::Region(start));
+    }
+    let size = if starts(bytes, at, &[q; 3]) { 3 } else { 1 };
+    let marks = &bytes[start..at];
+    let quote = &bytes[at..at + size];
+    let mut i = at + size;
+    let mut indent = false;
+    while let Some(&b) = bytes.get(i) {
+        if (size == 1 || indent) && starts(bytes, i, quote) && starts(bytes, i + size, marks) {
+            return Ok(i + size + hashes);
+        }
+        if matches!(b, b'\r' | b'\n') {
+            if size == 1 {
+                break;
+            }
+            indent = true;
+        } else if !matches!(b, b' ' | b'\t') {
+            indent = false;
+        }
+        if b == b'\\' && starts(bytes, i + 1, marks) {
+            let escape = i + 1 + hashes;
+            i = if bytes.get(escape) == Some(&b'(') {
+                cue_term(bytes, escape, depth)?
+            } else if bytes.get(escape).is_some_and(u8::is_ascii_whitespace) {
+                escape
+            } else {
+                escape + 1
+            };
+        } else {
+            i += 1;
+        }
+    }
+    Err(Unclosed::Literal(start))
+}
+
+fn cue_term(bytes: &[u8], start: usize, depth: usize) -> End {
+    let mut level = 1_usize;
+    let mut i = start + 1;
+    while let Some(&b) = bytes.get(i) {
+        match b {
+            b'(' => level += 1,
+            b')' => {
+                level -= 1;
+                if level == 0 {
+                    return Ok(i + 1);
+                }
+            }
+            b'"' | b'\'' | b'#' => {
+                i = cue_string(bytes, i, depth + 1)?;
+                continue;
+            }
+            b'/' if starts(bytes, i, b"//") => {
+                i = line_end(bytes, i);
+                continue;
+            }
+            _ => {}
+        }
+        i += 1;
+    }
+    Err(Unclosed::Region(start))
 }

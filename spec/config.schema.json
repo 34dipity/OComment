@@ -296,7 +296,8 @@
         "hcl",
         "nix",
         "dhall",
-        "jsonnet"
+        "jsonnet",
+        "cue"
       ]
     },
     "kind": {

@@ -208,6 +208,7 @@ Policy:
           - nix:           Nix expressions and derivations
           - dhall:         Dhall configuration expressions
           - jsonnet:       Jsonnet templates and libraries
+          - cue:           CUE configuration and constraints
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -545,6 +546,7 @@ Policy:
           - nix:           Nix expressions and derivations
           - dhall:         Dhall configuration expressions
           - jsonnet:       Jsonnet templates and libraries
+          - cue:           CUE configuration and constraints
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -869,6 +871,7 @@ Policy:
           - nix:           Nix expressions and derivations
           - dhall:         Dhall configuration expressions
           - jsonnet:       Jsonnet templates and libraries
+          - cue:           CUE configuration and constraints
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -1180,6 +1183,7 @@ Policy:
           - nix:           Nix expressions and derivations
           - dhall:         Dhall configuration expressions
           - jsonnet:       Jsonnet templates and libraries
+          - cue:           CUE configuration and constraints
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -1491,6 +1495,7 @@ Policy:
           - nix:           Nix expressions and derivations
           - dhall:         Dhall configuration expressions
           - jsonnet:       Jsonnet templates and libraries
+          - cue:           CUE configuration and constraints
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -1789,6 +1794,7 @@ Policy:
           - nix:           Nix expressions and derivations
           - dhall:         Dhall configuration expressions
           - jsonnet:       Jsonnet templates and libraries
+          - cue:           CUE configuration and constraints
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -2087,6 +2093,7 @@ Policy:
           - nix:           Nix expressions and derivations
           - dhall:         Dhall configuration expressions
           - jsonnet:       Jsonnet templates and libraries
+          - cue:           CUE configuration and constraints
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -2408,6 +2415,7 @@ Policy:
           - nix:           Nix expressions and derivations
           - dhall:         Dhall configuration expressions
           - jsonnet:       Jsonnet templates and libraries
+          - cue:           CUE configuration and constraints
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -2713,6 +2721,7 @@ Policy:
           - nix:           Nix expressions and derivations
           - dhall:         Dhall configuration expressions
           - jsonnet:       Jsonnet templates and libraries
+          - cue:           CUE configuration and constraints
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -3011,6 +3020,7 @@ Policy:
           - nix:           Nix expressions and derivations
           - dhall:         Dhall configuration expressions
           - jsonnet:       Jsonnet templates and libraries
+          - cue:           CUE configuration and constraints
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -3309,6 +3319,7 @@ Policy:
           - nix:           Nix expressions and derivations
           - dhall:         Dhall configuration expressions
           - jsonnet:       Jsonnet templates and libraries
+          - cue:           CUE configuration and constraints
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -3616,6 +3627,7 @@ Policy:
           - nix:           Nix expressions and derivations
           - dhall:         Dhall configuration expressions
           - jsonnet:       Jsonnet templates and libraries
+          - cue:           CUE configuration and constraints
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -3927,6 +3939,7 @@ Policy:
           - nix:           Nix expressions and derivations
           - dhall:         Dhall configuration expressions
           - jsonnet:       Jsonnet templates and libraries
+          - cue:           CUE configuration and constraints
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -4229,6 +4242,7 @@ Policy:
           - nix:           Nix expressions and derivations
           - dhall:         Dhall configuration expressions
           - jsonnet:       Jsonnet templates and libraries
+          - cue:           CUE configuration and constraints
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -4527,6 +4541,7 @@ Policy:
           - nix:           Nix expressions and derivations
           - dhall:         Dhall configuration expressions
           - jsonnet:       Jsonnet templates and libraries
+          - cue:           CUE configuration and constraints
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -4829,6 +4844,7 @@ Policy:
           - nix:           Nix expressions and derivations
           - dhall:         Dhall configuration expressions
           - jsonnet:       Jsonnet templates and libraries
+          - cue:           CUE configuration and constraints
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -5131,6 +5147,7 @@ Policy:
           - nix:           Nix expressions and derivations
           - dhall:         Dhall configuration expressions
           - jsonnet:       Jsonnet templates and libraries
+          - cue:           CUE configuration and constraints
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -5433,6 +5450,7 @@ Policy:
           - nix:           Nix expressions and derivations
           - dhall:         Dhall configuration expressions
           - jsonnet:       Jsonnet templates and libraries
+          - cue:           CUE configuration and constraints
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -5737,6 +5755,7 @@ Policy:
           - nix:           Nix expressions and derivations
           - dhall:         Dhall configuration expressions
           - jsonnet:       Jsonnet templates and libraries
+          - cue:           CUE configuration and constraints
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -6048,6 +6067,7 @@ Policy:
           - nix:           Nix expressions and derivations
           - dhall:         Dhall configuration expressions
           - jsonnet:       Jsonnet templates and libraries
+          - cue:           CUE configuration and constraints
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -6359,6 +6379,7 @@ Policy:
           - nix:           Nix expressions and derivations
           - dhall:         Dhall configuration expressions
           - jsonnet:       Jsonnet templates and libraries
+          - cue:           CUE configuration and constraints
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -6673,6 +6694,7 @@ Policy:
           - nix:           Nix expressions and derivations
           - dhall:         Dhall configuration expressions
           - jsonnet:       Jsonnet templates and libraries
+          - cue:           CUE configuration and constraints
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -6978,6 +7000,7 @@ Policy:
           - nix:           Nix expressions and derivations
           - dhall:         Dhall configuration expressions
           - jsonnet:       Jsonnet templates and libraries
+          - cue:           CUE configuration and constraints
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -7276,6 +7299,7 @@ Policy:
           - nix:           Nix expressions and derivations
           - dhall:         Dhall configuration expressions
           - jsonnet:       Jsonnet templates and libraries
+          - cue:           CUE configuration and constraints
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -7574,6 +7598,7 @@ Policy:
           - nix:           Nix expressions and derivations
           - dhall:         Dhall configuration expressions
           - jsonnet:       Jsonnet templates and libraries
+          - cue:           CUE configuration and constraints
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -7872,6 +7897,7 @@ Policy:
           - nix:           Nix expressions and derivations
           - dhall:         Dhall configuration expressions
           - jsonnet:       Jsonnet templates and libraries
+          - cue:           CUE configuration and constraints
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan

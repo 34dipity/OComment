@@ -519,6 +519,7 @@
         "nix",
         "dhall",
         "jsonnet",
+        "cue",
         "unknown"
       ]
     },

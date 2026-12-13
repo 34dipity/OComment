@@ -201,6 +201,7 @@ macro_rules! automation_languages {
             | $crate::Language::Nix
             | $crate::Language::Dhall
             | $crate::Language::Jsonnet
+            | $crate::Language::Cue
     };
 }
 

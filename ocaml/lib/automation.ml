@@ -161,6 +161,42 @@ let jsonnet_block source first =
     | Some _ -> fail Literal first
   in read None (consume_newline source end_line)
 
+let cue source start =
+  let at = Bytes.get source and has = starts source and length = Bytes.length source in
+  let rec quoted depth first =
+    let q = advance source ((=) '#') first in
+    if q = length || not (String.contains "\"'" (at q)) then q else begin
+      if depth > 48 then fail Uncertain first;
+      let width = if has q (String.make 3 (at q)) then 3 else 1 in
+      let marks = slice source first q in
+      let escape = "\\" ^ marks and close = String.make width (at q) ^ marks in
+      let rec read margin i =
+        if i >= length then fail Literal first
+        else if (width = 1 || margin) && has i close then i + String.length close
+        else if has i escape then begin
+          let j = i + String.length escape in
+          if j = length then fail Literal first
+          else if at j = '(' then read false (term depth j)
+          else if ascii_whitespace (at j) then read false j
+          else read false (j+1)
+        end else match at i with
+        | '\n' | '\r' -> if width = 1 then fail Literal first else read true (i+1)
+        | ' ' | '\t' -> read margin (i+1)
+        | _ -> read false (i+1)
+      in read false (q + width)
+    end
+  and term depth first =
+    let rec skip level i =
+      if i >= length then fail Uncertain first;
+      match at i with
+      | '(' -> skip (level+1) (i+1)
+      | ')' -> if level = 1 then i+1 else skip (level-1) (i+1)
+      | '"' | '\'' | '#' -> skip level (quoted (depth + 1) i)
+      | '/' when has i "//" -> skip level (line_end source i)
+      | _ -> skip level (i+1)
+    in skip 1 (first+1)
+  in quoted 0 start
+
 let literal source lang i =
   match lang, Bytes.get source i with
   | Meson, '\'' when starts source i "'''" -> through source i (i + 3) "'''"
@@ -188,6 +224,7 @@ let literal source lang i =
   | Dhall, ('a'..'z' | 'A'..'Z' | '_' | '/') -> dhall_name source i
   | Jsonnet, '@' when starts source i "@'" || starts source i "@\"" -> repeated_quote source (i+1)
   | Jsonnet, '|' when starts source i "|||" -> jsonnet_block source i
+  | Cue, ('#'|'\''|'"') -> cue source i
   | Cmake, '\\' -> i + 2
   | Cmake, '[' -> Option.value (bracket source i) ~default:(i + 1)
   | (Cmake | Gn | Gitconfig | Rego), '"' -> escaped_quote source i
@@ -239,7 +276,7 @@ let script source lang emit =
         let doc = lang = Nix && has i "/**" && not (String.contains "*/" (at (i + 3))) in
         emit (if doc then DocBlock else Block) i last;
         last
-    | (Protobuf | Hcl | Jsonnet), '/' when has i "//" -> line i
+    | (Protobuf | Hcl | Jsonnet | Cue), '/' when has i "//" -> line i
     | (Hcl | Rego), '#' -> line i
     | Dhall, '-' when has i "--" -> line i
     | Dhall, '{' when has i "{-" ->
