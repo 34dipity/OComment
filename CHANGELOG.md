@@ -8,7 +8,12 @@ All notable changes to OComment will be documented here. The project follows
 ### Added
 
 - OComment scans 102 built-in languages.
+  [Proof files](docs/languages.md#checking-proofs-and-build-files) include Lean, Rocq, Agda, Idris, Isabelle, TLA+, and SMT-LIB.
+  The CLI and editors recognize GitHub Actions, GitLab CI/CD, Jenkins, Dockerfile, Makefile, Bazel, and Terraform inputs.
+  Rust callers can list supported dialects with `Language::dialects()`.
 - The VS Code extension recognizes 150 language identifiers.
+- Use `--stdin-filename` with `check`, `scan`, `diff`, and `strip` to select a language and configuration for a buffer.
+  The command reads standard input and leaves the named file untouched.
 
 - A second axis: what a comment *says*, as well as whether it stays.
   `[style]` is a table beside `[policy.allow]` rather than inside it, because
@@ -57,6 +62,9 @@ All notable changes to OComment will be documented here. The project follows
 
 ### Fixed
 
+- Git configuration files and opam manifests now use dedicated scanners that preserve comment markers in quoted values.
+- Git and unified diff headers in `.patch` and `.diff` files prevent accidental detection of HTML in patch hunks.
+- The Perl scanner recognizes the defined-or operator after array indexing and parenthesized expressions.
 - Sentence wrapping keeps an isolated list marker separate from the following paragraph.
 - The differential runner now uses `conservative` for fixtures that omit the policy.
 - The previous policy table incorrectly listed `doc-line` and `doc-block` for removal under `conservative`.
