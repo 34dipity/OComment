@@ -4552,6 +4552,54 @@
         ],
         "output_utf8": "Header\n\\begin{code}\nx = 1 // keep\n"
       }
+    },
+    {
+      "id": "cryptol-rst-options",
+      "language": "cryptol",
+      "operation": "transform",
+      "note": "The directive options and the next paragraph remain prose.",
+      "options": {
+        "layout": "compact",
+        "dialect": "cryptol-rst"
+      },
+      "source_utf8": ".. code-block:: rust\n\n  // other\n.. code-block:: cryptol\n  :caption: // title\n\n  n = 1 // trim\nDetails // prose\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 87,
+            "end": 94,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": ".. code-block:: rust\n\n  // other\n.. code-block:: cryptol\n  :caption: // title\n\n  n = 1 \nDetails // prose\n"
+      }
+    },
+    {
+      "id": "cryptol-rst-source",
+      "language": "cryptol",
+      "operation": "transform",
+      "note": "The sourcecode directive selects only the Cryptol language.",
+      "options": {
+        "layout": "compact",
+        "dialect": "cryptol-rst"
+      },
+      "source_utf8": ".. \tsourcecode:: cryptol\n\n\tvalue = 2 // trim\n.. code-block:: cryptol extra\n\n   // verbatim\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 38,
+            "end": 45,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": ".. \tsourcecode:: cryptol\n\n\tvalue = 2 \n.. code-block:: cryptol extra\n\n   // verbatim\n"
+      }
     }
   ]
 }

@@ -111,7 +111,8 @@ idris-org\:"Idris code in Org source and comment blocks"
 idris-tex\:"Idris code in TeX environments"
 agda-rst\:"Agda code in reStructuredText literal blocks"
 agda-forester\:"Agda code in Forester documents"
-cryptol-tex\:"Cryptol code in TeX environments"))' \
+cryptol-tex\:"Cryptol code in TeX environments"
+cryptol-rst\:"Cryptol code in reStructuredText directives"))' \
 '*--keep-kind=[Comma-separated comment kinds to protect on top of the policy]:KIND:((line\:"An ordinary comment running to the end of the line"
 block\:"An ordinary delimited comment"
 doc-line\:"A documentation comment running to the end of the line"
@@ -283,7 +284,8 @@ idris-org\:"Idris code in Org source and comment blocks"
 idris-tex\:"Idris code in TeX environments"
 agda-rst\:"Agda code in reStructuredText literal blocks"
 agda-forester\:"Agda code in Forester documents"
-cryptol-tex\:"Cryptol code in TeX environments"))' \
+cryptol-tex\:"Cryptol code in TeX environments"
+cryptol-rst\:"Cryptol code in reStructuredText directives"))' \
 '*--keep-kind=[Comma-separated comment kinds to protect on top of the policy]:KIND:((line\:"An ordinary comment running to the end of the line"
 block\:"An ordinary delimited comment"
 doc-line\:"A documentation comment running to the end of the line"
@@ -448,7 +450,8 @@ idris-org\:"Idris code in Org source and comment blocks"
 idris-tex\:"Idris code in TeX environments"
 agda-rst\:"Agda code in reStructuredText literal blocks"
 agda-forester\:"Agda code in Forester documents"
-cryptol-tex\:"Cryptol code in TeX environments"))' \
+cryptol-tex\:"Cryptol code in TeX environments"
+cryptol-rst\:"Cryptol code in reStructuredText directives"))' \
 '*--keep-kind=[Comma-separated comment kinds to protect on top of the policy]:KIND:((line\:"An ordinary comment running to the end of the line"
 block\:"An ordinary delimited comment"
 doc-line\:"A documentation comment running to the end of the line"
@@ -617,7 +620,8 @@ idris-org\:"Idris code in Org source and comment blocks"
 idris-tex\:"Idris code in TeX environments"
 agda-rst\:"Agda code in reStructuredText literal blocks"
 agda-forester\:"Agda code in Forester documents"
-cryptol-tex\:"Cryptol code in TeX environments"))' \
+cryptol-tex\:"Cryptol code in TeX environments"
+cryptol-rst\:"Cryptol code in reStructuredText directives"))' \
 '*--keep-kind=[Comma-separated comment kinds to protect on top of the policy]:KIND:((line\:"An ordinary comment running to the end of the line"
 block\:"An ordinary delimited comment"
 doc-line\:"A documentation comment running to the end of the line"
@@ -782,7 +786,8 @@ idris-org\:"Idris code in Org source and comment blocks"
 idris-tex\:"Idris code in TeX environments"
 agda-rst\:"Agda code in reStructuredText literal blocks"
 agda-forester\:"Agda code in Forester documents"
-cryptol-tex\:"Cryptol code in TeX environments"))' \
+cryptol-tex\:"Cryptol code in TeX environments"
+cryptol-rst\:"Cryptol code in reStructuredText directives"))' \
 '*--keep-kind=[Comma-separated comment kinds to protect on top of the policy]:KIND:((line\:"An ordinary comment running to the end of the line"
 block\:"An ordinary delimited comment"
 doc-line\:"A documentation comment running to the end of the line"
@@ -946,7 +951,8 @@ idris-org\:"Idris code in Org source and comment blocks"
 idris-tex\:"Idris code in TeX environments"
 agda-rst\:"Agda code in reStructuredText literal blocks"
 agda-forester\:"Agda code in Forester documents"
-cryptol-tex\:"Cryptol code in TeX environments"))' \
+cryptol-tex\:"Cryptol code in TeX environments"
+cryptol-rst\:"Cryptol code in reStructuredText directives"))' \
 '*--keep-kind=[Comma-separated comment kinds to protect on top of the policy]:KIND:((line\:"An ordinary comment running to the end of the line"
 block\:"An ordinary delimited comment"
 doc-line\:"A documentation comment running to the end of the line"
@@ -1107,7 +1113,8 @@ idris-org\:"Idris code in Org source and comment blocks"
 idris-tex\:"Idris code in TeX environments"
 agda-rst\:"Agda code in reStructuredText literal blocks"
 agda-forester\:"Agda code in Forester documents"
-cryptol-tex\:"Cryptol code in TeX environments"))' \
+cryptol-tex\:"Cryptol code in TeX environments"
+cryptol-rst\:"Cryptol code in reStructuredText directives"))' \
 '*--keep-kind=[Comma-separated comment kinds to protect on top of the policy]:KIND:((line\:"An ordinary comment running to the end of the line"
 block\:"An ordinary delimited comment"
 doc-line\:"A documentation comment running to the end of the line"
@@ -1268,7 +1275,8 @@ idris-org\:"Idris code in Org source and comment blocks"
 idris-tex\:"Idris code in TeX environments"
 agda-rst\:"Agda code in reStructuredText literal blocks"
 agda-forester\:"Agda code in Forester documents"
-cryptol-tex\:"Cryptol code in TeX environments"))' \
+cryptol-tex\:"Cryptol code in TeX environments"
+cryptol-rst\:"Cryptol code in reStructuredText directives"))' \
 '*--keep-kind=[Comma-separated comment kinds to protect on top of the policy]:KIND:((line\:"An ordinary comment running to the end of the line"
 block\:"An ordinary delimited comment"
 doc-line\:"A documentation comment running to the end of the line"
@@ -1434,7 +1442,8 @@ idris-org\:"Idris code in Org source and comment blocks"
 idris-tex\:"Idris code in TeX environments"
 agda-rst\:"Agda code in reStructuredText literal blocks"
 agda-forester\:"Agda code in Forester documents"
-cryptol-tex\:"Cryptol code in TeX environments"))' \
+cryptol-tex\:"Cryptol code in TeX environments"
+cryptol-rst\:"Cryptol code in reStructuredText directives"))' \
 '*--keep-kind=[Comma-separated comment kinds to protect on top of the policy]:KIND:((line\:"An ordinary comment running to the end of the line"
 block\:"An ordinary delimited comment"
 doc-line\:"A documentation comment running to the end of the line"
@@ -1596,7 +1605,8 @@ idris-org\:"Idris code in Org source and comment blocks"
 idris-tex\:"Idris code in TeX environments"
 agda-rst\:"Agda code in reStructuredText literal blocks"
 agda-forester\:"Agda code in Forester documents"
-cryptol-tex\:"Cryptol code in TeX environments"))' \
+cryptol-tex\:"Cryptol code in TeX environments"
+cryptol-rst\:"Cryptol code in reStructuredText directives"))' \
 '*--keep-kind=[Comma-separated comment kinds to protect on top of the policy]:KIND:((line\:"An ordinary comment running to the end of the line"
 block\:"An ordinary delimited comment"
 doc-line\:"A documentation comment running to the end of the line"
@@ -1757,7 +1767,8 @@ idris-org\:"Idris code in Org source and comment blocks"
 idris-tex\:"Idris code in TeX environments"
 agda-rst\:"Agda code in reStructuredText literal blocks"
 agda-forester\:"Agda code in Forester documents"
-cryptol-tex\:"Cryptol code in TeX environments"))' \
+cryptol-tex\:"Cryptol code in TeX environments"
+cryptol-rst\:"Cryptol code in reStructuredText directives"))' \
 '*--keep-kind=[Comma-separated comment kinds to protect on top of the policy]:KIND:((line\:"An ordinary comment running to the end of the line"
 block\:"An ordinary delimited comment"
 doc-line\:"A documentation comment running to the end of the line"
@@ -1918,7 +1929,8 @@ idris-org\:"Idris code in Org source and comment blocks"
 idris-tex\:"Idris code in TeX environments"
 agda-rst\:"Agda code in reStructuredText literal blocks"
 agda-forester\:"Agda code in Forester documents"
-cryptol-tex\:"Cryptol code in TeX environments"))' \
+cryptol-tex\:"Cryptol code in TeX environments"
+cryptol-rst\:"Cryptol code in reStructuredText directives"))' \
 '*--keep-kind=[Comma-separated comment kinds to protect on top of the policy]:KIND:((line\:"An ordinary comment running to the end of the line"
 block\:"An ordinary delimited comment"
 doc-line\:"A documentation comment running to the end of the line"
@@ -2090,7 +2102,8 @@ idris-org\:"Idris code in Org source and comment blocks"
 idris-tex\:"Idris code in TeX environments"
 agda-rst\:"Agda code in reStructuredText literal blocks"
 agda-forester\:"Agda code in Forester documents"
-cryptol-tex\:"Cryptol code in TeX environments"))' \
+cryptol-tex\:"Cryptol code in TeX environments"
+cryptol-rst\:"Cryptol code in reStructuredText directives"))' \
 '*--keep-kind=[Comma-separated comment kinds to protect on top of the policy]:KIND:((line\:"An ordinary comment running to the end of the line"
 block\:"An ordinary delimited comment"
 doc-line\:"A documentation comment running to the end of the line"
@@ -2252,7 +2265,8 @@ idris-org\:"Idris code in Org source and comment blocks"
 idris-tex\:"Idris code in TeX environments"
 agda-rst\:"Agda code in reStructuredText literal blocks"
 agda-forester\:"Agda code in Forester documents"
-cryptol-tex\:"Cryptol code in TeX environments"))' \
+cryptol-tex\:"Cryptol code in TeX environments"
+cryptol-rst\:"Cryptol code in reStructuredText directives"))' \
 '*--keep-kind=[Comma-separated comment kinds to protect on top of the policy]:KIND:((line\:"An ordinary comment running to the end of the line"
 block\:"An ordinary delimited comment"
 doc-line\:"A documentation comment running to the end of the line"
@@ -2414,7 +2428,8 @@ idris-org\:"Idris code in Org source and comment blocks"
 idris-tex\:"Idris code in TeX environments"
 agda-rst\:"Agda code in reStructuredText literal blocks"
 agda-forester\:"Agda code in Forester documents"
-cryptol-tex\:"Cryptol code in TeX environments"))' \
+cryptol-tex\:"Cryptol code in TeX environments"
+cryptol-rst\:"Cryptol code in reStructuredText directives"))' \
 '*--keep-kind=[Comma-separated comment kinds to protect on top of the policy]:KIND:((line\:"An ordinary comment running to the end of the line"
 block\:"An ordinary delimited comment"
 doc-line\:"A documentation comment running to the end of the line"
@@ -2575,7 +2590,8 @@ idris-org\:"Idris code in Org source and comment blocks"
 idris-tex\:"Idris code in TeX environments"
 agda-rst\:"Agda code in reStructuredText literal blocks"
 agda-forester\:"Agda code in Forester documents"
-cryptol-tex\:"Cryptol code in TeX environments"))' \
+cryptol-tex\:"Cryptol code in TeX environments"
+cryptol-rst\:"Cryptol code in reStructuredText directives"))' \
 '*--keep-kind=[Comma-separated comment kinds to protect on top of the policy]:KIND:((line\:"An ordinary comment running to the end of the line"
 block\:"An ordinary delimited comment"
 doc-line\:"A documentation comment running to the end of the line"
@@ -2737,7 +2753,8 @@ idris-org\:"Idris code in Org source and comment blocks"
 idris-tex\:"Idris code in TeX environments"
 agda-rst\:"Agda code in reStructuredText literal blocks"
 agda-forester\:"Agda code in Forester documents"
-cryptol-tex\:"Cryptol code in TeX environments"))' \
+cryptol-tex\:"Cryptol code in TeX environments"
+cryptol-rst\:"Cryptol code in reStructuredText directives"))' \
 '*--keep-kind=[Comma-separated comment kinds to protect on top of the policy]:KIND:((line\:"An ordinary comment running to the end of the line"
 block\:"An ordinary delimited comment"
 doc-line\:"A documentation comment running to the end of the line"
@@ -2899,7 +2916,8 @@ idris-org\:"Idris code in Org source and comment blocks"
 idris-tex\:"Idris code in TeX environments"
 agda-rst\:"Agda code in reStructuredText literal blocks"
 agda-forester\:"Agda code in Forester documents"
-cryptol-tex\:"Cryptol code in TeX environments"))' \
+cryptol-tex\:"Cryptol code in TeX environments"
+cryptol-rst\:"Cryptol code in reStructuredText directives"))' \
 '*--keep-kind=[Comma-separated comment kinds to protect on top of the policy]:KIND:((line\:"An ordinary comment running to the end of the line"
 block\:"An ordinary delimited comment"
 doc-line\:"A documentation comment running to the end of the line"
@@ -3109,7 +3127,8 @@ idris-org\:"Idris code in Org source and comment blocks"
 idris-tex\:"Idris code in TeX environments"
 agda-rst\:"Agda code in reStructuredText literal blocks"
 agda-forester\:"Agda code in Forester documents"
-cryptol-tex\:"Cryptol code in TeX environments"))' \
+cryptol-tex\:"Cryptol code in TeX environments"
+cryptol-rst\:"Cryptol code in reStructuredText directives"))' \
 '*--keep-kind=[Comma-separated comment kinds to protect on top of the policy]:KIND:((line\:"An ordinary comment running to the end of the line"
 block\:"An ordinary delimited comment"
 doc-line\:"A documentation comment running to the end of the line"
@@ -3272,7 +3291,8 @@ idris-org\:"Idris code in Org source and comment blocks"
 idris-tex\:"Idris code in TeX environments"
 agda-rst\:"Agda code in reStructuredText literal blocks"
 agda-forester\:"Agda code in Forester documents"
-cryptol-tex\:"Cryptol code in TeX environments"))' \
+cryptol-tex\:"Cryptol code in TeX environments"
+cryptol-rst\:"Cryptol code in reStructuredText directives"))' \
 '*--keep-kind=[Comma-separated comment kinds to protect on top of the policy]:KIND:((line\:"An ordinary comment running to the end of the line"
 block\:"An ordinary delimited comment"
 doc-line\:"A documentation comment running to the end of the line"
@@ -3437,7 +3457,8 @@ idris-org\:"Idris code in Org source and comment blocks"
 idris-tex\:"Idris code in TeX environments"
 agda-rst\:"Agda code in reStructuredText literal blocks"
 agda-forester\:"Agda code in Forester documents"
-cryptol-tex\:"Cryptol code in TeX environments"))' \
+cryptol-tex\:"Cryptol code in TeX environments"
+cryptol-rst\:"Cryptol code in reStructuredText directives"))' \
 '*--keep-kind=[Comma-separated comment kinds to protect on top of the policy]:KIND:((line\:"An ordinary comment running to the end of the line"
 block\:"An ordinary delimited comment"
 doc-line\:"A documentation comment running to the end of the line"
@@ -3602,7 +3623,8 @@ idris-org\:"Idris code in Org source and comment blocks"
 idris-tex\:"Idris code in TeX environments"
 agda-rst\:"Agda code in reStructuredText literal blocks"
 agda-forester\:"Agda code in Forester documents"
-cryptol-tex\:"Cryptol code in TeX environments"))' \
+cryptol-tex\:"Cryptol code in TeX environments"
+cryptol-rst\:"Cryptol code in reStructuredText directives"))' \
 '*--keep-kind=[Comma-separated comment kinds to protect on top of the policy]:KIND:((line\:"An ordinary comment running to the end of the line"
 block\:"An ordinary delimited comment"
 doc-line\:"A documentation comment running to the end of the line"
@@ -3767,7 +3789,8 @@ idris-org\:"Idris code in Org source and comment blocks"
 idris-tex\:"Idris code in TeX environments"
 agda-rst\:"Agda code in reStructuredText literal blocks"
 agda-forester\:"Agda code in Forester documents"
-cryptol-tex\:"Cryptol code in TeX environments"))' \
+cryptol-tex\:"Cryptol code in TeX environments"
+cryptol-rst\:"Cryptol code in reStructuredText directives"))' \
 '*--keep-kind=[Comma-separated comment kinds to protect on top of the policy]:KIND:((line\:"An ordinary comment running to the end of the line"
 block\:"An ordinary delimited comment"
 doc-line\:"A documentation comment running to the end of the line"
@@ -3929,7 +3952,8 @@ idris-org\:"Idris code in Org source and comment blocks"
 idris-tex\:"Idris code in TeX environments"
 agda-rst\:"Agda code in reStructuredText literal blocks"
 agda-forester\:"Agda code in Forester documents"
-cryptol-tex\:"Cryptol code in TeX environments"))' \
+cryptol-tex\:"Cryptol code in TeX environments"
+cryptol-rst\:"Cryptol code in reStructuredText directives"))' \
 '*--keep-kind=[Comma-separated comment kinds to protect on top of the policy]:KIND:((line\:"An ordinary comment running to the end of the line"
 block\:"An ordinary delimited comment"
 doc-line\:"A documentation comment running to the end of the line"
@@ -4090,7 +4114,8 @@ idris-org\:"Idris code in Org source and comment blocks"
 idris-tex\:"Idris code in TeX environments"
 agda-rst\:"Agda code in reStructuredText literal blocks"
 agda-forester\:"Agda code in Forester documents"
-cryptol-tex\:"Cryptol code in TeX environments"))' \
+cryptol-tex\:"Cryptol code in TeX environments"
+cryptol-rst\:"Cryptol code in reStructuredText directives"))' \
 '*--keep-kind=[Comma-separated comment kinds to protect on top of the policy]:KIND:((line\:"An ordinary comment running to the end of the line"
 block\:"An ordinary delimited comment"
 doc-line\:"A documentation comment running to the end of the line"
@@ -4251,7 +4276,8 @@ idris-org\:"Idris code in Org source and comment blocks"
 idris-tex\:"Idris code in TeX environments"
 agda-rst\:"Agda code in reStructuredText literal blocks"
 agda-forester\:"Agda code in Forester documents"
-cryptol-tex\:"Cryptol code in TeX environments"))' \
+cryptol-tex\:"Cryptol code in TeX environments"
+cryptol-rst\:"Cryptol code in reStructuredText directives"))' \
 '*--keep-kind=[Comma-separated comment kinds to protect on top of the policy]:KIND:((line\:"An ordinary comment running to the end of the line"
 block\:"An ordinary delimited comment"
 doc-line\:"A documentation comment running to the end of the line"

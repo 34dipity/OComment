@@ -425,6 +425,7 @@ pub fn detect_language(path: Option<&Path>, source: &[u8]) -> Option<Detection> 
             "sv" | "svh" | "vh" => Some((Language::Systemverilog, Dialect::Standard)),
             "cry" => Some((Language::Cryptol, Dialect::Standard)),
             "cry.tex" => Some((Language::Cryptol, Dialect::CryptolTex)),
+            "cry.rst" => Some((Language::Cryptol, Dialect::CryptolRst)),
             "scss" => Some((Language::Css, Dialect::Scss)),
             "sass" => Some((Language::Css, Dialect::Sass)),
             _ => None,

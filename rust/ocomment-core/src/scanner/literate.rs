@@ -28,7 +28,7 @@ pub(crate) fn applies(language: Language, dialect: Dialect) -> bool {
     matches!(
         (language, dialect),
         (Language::Haskell, Dialect::LiterateHaskell)
-            | (Language::Cryptol, Dialect::CryptolTex)
+            | (Language::Cryptol, Dialect::CryptolTex | Dialect::CryptolRst)
             | (
                 Language::Idris,
                 Dialect::LiterateIdris
@@ -129,10 +129,50 @@ fn opening(line: &[u8], dialect: Dialect) -> Option<(&'static [u8], bool)> {
     Some((close, code))
 }
 
+#[derive(Default)]
+enum CryptolRst {
+    #[default]
+    Text,
+    Options,
+    Code,
+}
+
+impl CryptolRst {
+    fn includes(&mut self, line: &[u8]) -> bool {
+        let Ok(text) = std::str::from_utf8(line) else {
+            *self = Self::Text;
+            return false;
+        };
+        match self {
+            Self::Options => {
+                if text.trim().is_empty() {
+                    *self = Self::Code;
+                }
+                false
+            }
+            Self::Code if text.is_empty() || text.starts_with(char::is_whitespace) => true,
+            _ => {
+                let mut words = text.split_whitespace();
+                *self = if words.next() == Some("..")
+                    && matches!(words.next(), Some("sourcecode::" | "code-block::"))
+                    && words.next() == Some("cryptol")
+                    && words.next().is_none()
+                {
+                    Self::Options
+                } else {
+                    Self::Text
+                };
+                false
+            }
+        }
+    }
+}
+
 pub(super) fn unlit(source: &[u8], dialect: Dialect) -> Result<Literate, usize> {
     let mut bytes = source.to_vec();
     let mut gaps = Vec::new();
     let mut begin = None;
+    let mut cryptol_rst = CryptolRst::default();
     let mut rst_prefix: Option<&[u8]> = None;
     let mut fence: Option<(&[u8], bool, usize)> = None;
     let mut pos = byte_order_mark_width(source);
@@ -143,7 +183,9 @@ pub(super) fn unlit(source: &[u8], dialect: Dialect) -> Result<Literate, usize> 
             line_end(source, pos)
         };
         let line = &source[pos..end];
-        let until = if dialect == Dialect::AgdaRst {
+        let until = if dialect == Dialect::CryptolRst {
+            if cryptol_rst.includes(line) { pos } else { end }
+        } else if dialect == Dialect::AgdaRst {
             let indent = line
                 .iter()
                 .take_while(|b| matches!(b, b' ' | b'\t'))

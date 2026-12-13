@@ -398,7 +398,8 @@
         "idris-tex",
         "agda-rst",
         "agda-forester",
-        "cryptol-tex"
+        "cryptol-tex",
+        "cryptol-rst"
       ]
     },
     "nonEmptyStrings": {

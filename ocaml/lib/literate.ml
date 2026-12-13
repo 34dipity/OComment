@@ -4,7 +4,7 @@ open Lexeme
 let applies language dialect =
   match language, dialect with
   | Haskell, LiterateHaskell
-  | Cryptol, CryptolTex
+  | Cryptol, (CryptolTex | CryptolRst)
   | Agda, (LiterateAgda | AgdaMarkdown | AgdaTypst | AgdaOrg | AgdaRst | AgdaForester)
   | Idris, (LiterateIdris | IdrisMarkdown | IdrisTypst | IdrisOrg | IdrisTex) -> true
   | _ -> false
@@ -17,6 +17,35 @@ let agda_opens marker line =
       | '\\' -> starts line i marker || seek (i + 2)
       | _ -> seek (i + 1) in
   seek 0
+
+let normalize_space line =
+  let out = Buffer.create (String.length line) in
+  let rec fold i =
+    if i = String.length line then Buffer.contents out else
+      let decoded = String.get_utf_8_uchar line i in
+      let width = Uchar.utf_decode_length decoded in
+      if Uucp.White.is_white_space (Uchar.utf_decode_uchar decoded) then
+        Buffer.add_char out ' '
+      else Buffer.add_substring out line i width;
+      fold (i + width) in
+  fold 0
+
+let cryptol_rst () =
+  let state = ref `Prose in
+  fun line ->
+    if not (String.is_valid_utf_8 line) then (state := `Prose; false) else
+    let text = normalize_space line in
+    match !state with
+    | `Options ->
+      if String.trim text = "" then state := `Code;
+      false
+    | `Code when text = "" || text.[0] = ' ' -> true
+    | _ ->
+      let parts = String.split_on_char ' ' text |> List.filter ((<>) "") in
+      state := (match parts with
+        | [".."; ("sourcecode::" | "code-block::"); "cryptol"] -> `Options
+        | _ -> `Prose);
+      false
 
 let ghc_line_end code start =
   match Bytes.index_from_opt code start '\n' with
@@ -73,6 +102,7 @@ let project source dialect =
           fence := Some (pos, keep, ends)
         end;
         hide pos finish in
+    let include_rst = cryptol_rst () in
     let rst_prefix = ref None in
     let rst pos finish =
       let raw = slice source pos finish in
@@ -96,7 +126,11 @@ let project source dialect =
           if dialect = LiterateHaskell then ghc_line_end source pos
           else line_end source pos in
         let next = consume_newline source finish in
-        if dialect = AgdaRst then (rst pos finish; lines next None)
+        if dialect = CryptolRst then begin
+          let line = slice source pos finish in
+          if not (include_rst line) then hide pos finish;
+          lines next None
+        end else if dialect = AgdaRst then (rst pos finish; lines next None)
         else if List.mem dialect [AgdaMarkdown; IdrisMarkdown; AgdaTypst; IdrisTypst; AgdaOrg; IdrisOrg; IdrisTex] then (markup pos finish; lines next None)
         else if dialect = LiterateAgda || dialect = AgdaForester then begin
           let left, right = if dialect = AgdaForester then "\\agda{", "}"

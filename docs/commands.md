@@ -211,6 +211,7 @@ Policy:
           - agda-rst:         Agda code in reStructuredText literal blocks
           - agda-forester:    Agda code in Forester documents
           - cryptol-tex:      Cryptol code in TeX environments
+          - cryptol-rst:      Cryptol code in reStructuredText directives
 
       --keep-kind <KIND>
           Comma-separated comment kinds to protect on top of the policy
@@ -510,6 +511,7 @@ Policy:
           - agda-rst:         Agda code in reStructuredText literal blocks
           - agda-forester:    Agda code in Forester documents
           - cryptol-tex:      Cryptol code in TeX environments
+          - cryptol-rst:      Cryptol code in reStructuredText directives
 
       --keep-kind <KIND>
           Comma-separated comment kinds to protect on top of the policy
@@ -796,6 +798,7 @@ Policy:
           - agda-rst:         Agda code in reStructuredText literal blocks
           - agda-forester:    Agda code in Forester documents
           - cryptol-tex:      Cryptol code in TeX environments
+          - cryptol-rst:      Cryptol code in reStructuredText directives
 
       --keep-kind <KIND>
           Comma-separated comment kinds to protect on top of the policy
@@ -1069,6 +1072,7 @@ Policy:
           - agda-rst:         Agda code in reStructuredText literal blocks
           - agda-forester:    Agda code in Forester documents
           - cryptol-tex:      Cryptol code in TeX environments
+          - cryptol-rst:      Cryptol code in reStructuredText directives
 
       --keep-kind <KIND>
           Comma-separated comment kinds to protect on top of the policy
@@ -1342,6 +1346,7 @@ Policy:
           - agda-rst:         Agda code in reStructuredText literal blocks
           - agda-forester:    Agda code in Forester documents
           - cryptol-tex:      Cryptol code in TeX environments
+          - cryptol-rst:      Cryptol code in reStructuredText directives
 
       --keep-kind <KIND>
           Comma-separated comment kinds to protect on top of the policy
@@ -1602,6 +1607,7 @@ Policy:
           - agda-rst:         Agda code in reStructuredText literal blocks
           - agda-forester:    Agda code in Forester documents
           - cryptol-tex:      Cryptol code in TeX environments
+          - cryptol-rst:      Cryptol code in reStructuredText directives
 
       --keep-kind <KIND>
           Comma-separated comment kinds to protect on top of the policy
@@ -1862,6 +1868,7 @@ Policy:
           - agda-rst:         Agda code in reStructuredText literal blocks
           - agda-forester:    Agda code in Forester documents
           - cryptol-tex:      Cryptol code in TeX environments
+          - cryptol-rst:      Cryptol code in reStructuredText directives
 
       --keep-kind <KIND>
           Comma-separated comment kinds to protect on top of the policy
@@ -2145,6 +2152,7 @@ Policy:
           - agda-rst:         Agda code in reStructuredText literal blocks
           - agda-forester:    Agda code in Forester documents
           - cryptol-tex:      Cryptol code in TeX environments
+          - cryptol-rst:      Cryptol code in reStructuredText directives
 
       --keep-kind <KIND>
           Comma-separated comment kinds to protect on top of the policy
@@ -2412,6 +2420,7 @@ Policy:
           - agda-rst:         Agda code in reStructuredText literal blocks
           - agda-forester:    Agda code in Forester documents
           - cryptol-tex:      Cryptol code in TeX environments
+          - cryptol-rst:      Cryptol code in reStructuredText directives
 
       --keep-kind <KIND>
           Comma-separated comment kinds to protect on top of the policy
@@ -2672,6 +2681,7 @@ Policy:
           - agda-rst:         Agda code in reStructuredText literal blocks
           - agda-forester:    Agda code in Forester documents
           - cryptol-tex:      Cryptol code in TeX environments
+          - cryptol-rst:      Cryptol code in reStructuredText directives
 
       --keep-kind <KIND>
           Comma-separated comment kinds to protect on top of the policy
@@ -2932,6 +2942,7 @@ Policy:
           - agda-rst:         Agda code in reStructuredText literal blocks
           - agda-forester:    Agda code in Forester documents
           - cryptol-tex:      Cryptol code in TeX environments
+          - cryptol-rst:      Cryptol code in reStructuredText directives
 
       --keep-kind <KIND>
           Comma-separated comment kinds to protect on top of the policy
@@ -3201,6 +3212,7 @@ Policy:
           - agda-rst:         Agda code in reStructuredText literal blocks
           - agda-forester:    Agda code in Forester documents
           - cryptol-tex:      Cryptol code in TeX environments
+          - cryptol-rst:      Cryptol code in reStructuredText directives
 
       --keep-kind <KIND>
           Comma-separated comment kinds to protect on top of the policy
@@ -3474,6 +3486,7 @@ Policy:
           - agda-rst:         Agda code in reStructuredText literal blocks
           - agda-forester:    Agda code in Forester documents
           - cryptol-tex:      Cryptol code in TeX environments
+          - cryptol-rst:      Cryptol code in reStructuredText directives
 
       --keep-kind <KIND>
           Comma-separated comment kinds to protect on top of the policy
@@ -3738,6 +3751,7 @@ Policy:
           - agda-rst:         Agda code in reStructuredText literal blocks
           - agda-forester:    Agda code in Forester documents
           - cryptol-tex:      Cryptol code in TeX environments
+          - cryptol-rst:      Cryptol code in reStructuredText directives
 
       --keep-kind <KIND>
           Comma-separated comment kinds to protect on top of the policy
@@ -3998,6 +4012,7 @@ Policy:
           - agda-rst:         Agda code in reStructuredText literal blocks
           - agda-forester:    Agda code in Forester documents
           - cryptol-tex:      Cryptol code in TeX environments
+          - cryptol-rst:      Cryptol code in reStructuredText directives
 
       --keep-kind <KIND>
           Comma-separated comment kinds to protect on top of the policy
@@ -4262,6 +4277,7 @@ Policy:
           - agda-rst:         Agda code in reStructuredText literal blocks
           - agda-forester:    Agda code in Forester documents
           - cryptol-tex:      Cryptol code in TeX environments
+          - cryptol-rst:      Cryptol code in reStructuredText directives
 
       --keep-kind <KIND>
           Comma-separated comment kinds to protect on top of the policy
@@ -4526,6 +4542,7 @@ Policy:
           - agda-rst:         Agda code in reStructuredText literal blocks
           - agda-forester:    Agda code in Forester documents
           - cryptol-tex:      Cryptol code in TeX environments
+          - cryptol-rst:      Cryptol code in reStructuredText directives
 
       --keep-kind <KIND>
           Comma-separated comment kinds to protect on top of the policy
@@ -4790,6 +4807,7 @@ Policy:
           - agda-rst:         Agda code in reStructuredText literal blocks
           - agda-forester:    Agda code in Forester documents
           - cryptol-tex:      Cryptol code in TeX environments
+          - cryptol-rst:      Cryptol code in reStructuredText directives
 
       --keep-kind <KIND>
           Comma-separated comment kinds to protect on top of the policy
@@ -5056,6 +5074,7 @@ Policy:
           - agda-rst:         Agda code in reStructuredText literal blocks
           - agda-forester:    Agda code in Forester documents
           - cryptol-tex:      Cryptol code in TeX environments
+          - cryptol-rst:      Cryptol code in reStructuredText directives
 
       --keep-kind <KIND>
           Comma-separated comment kinds to protect on top of the policy
@@ -5329,6 +5348,7 @@ Policy:
           - agda-rst:         Agda code in reStructuredText literal blocks
           - agda-forester:    Agda code in Forester documents
           - cryptol-tex:      Cryptol code in TeX environments
+          - cryptol-rst:      Cryptol code in reStructuredText directives
 
       --keep-kind <KIND>
           Comma-separated comment kinds to protect on top of the policy
@@ -5602,6 +5622,7 @@ Policy:
           - agda-rst:         Agda code in reStructuredText literal blocks
           - agda-forester:    Agda code in Forester documents
           - cryptol-tex:      Cryptol code in TeX environments
+          - cryptol-rst:      Cryptol code in reStructuredText directives
 
       --keep-kind <KIND>
           Comma-separated comment kinds to protect on top of the policy
@@ -5878,6 +5899,7 @@ Policy:
           - agda-rst:         Agda code in reStructuredText literal blocks
           - agda-forester:    Agda code in Forester documents
           - cryptol-tex:      Cryptol code in TeX environments
+          - cryptol-rst:      Cryptol code in reStructuredText directives
 
       --keep-kind <KIND>
           Comma-separated comment kinds to protect on top of the policy
@@ -6145,6 +6167,7 @@ Policy:
           - agda-rst:         Agda code in reStructuredText literal blocks
           - agda-forester:    Agda code in Forester documents
           - cryptol-tex:      Cryptol code in TeX environments
+          - cryptol-rst:      Cryptol code in reStructuredText directives
 
       --keep-kind <KIND>
           Comma-separated comment kinds to protect on top of the policy
@@ -6405,6 +6428,7 @@ Policy:
           - agda-rst:         Agda code in reStructuredText literal blocks
           - agda-forester:    Agda code in Forester documents
           - cryptol-tex:      Cryptol code in TeX environments
+          - cryptol-rst:      Cryptol code in reStructuredText directives
 
       --keep-kind <KIND>
           Comma-separated comment kinds to protect on top of the policy
@@ -6665,6 +6689,7 @@ Policy:
           - agda-rst:         Agda code in reStructuredText literal blocks
           - agda-forester:    Agda code in Forester documents
           - cryptol-tex:      Cryptol code in TeX environments
+          - cryptol-rst:      Cryptol code in reStructuredText directives
 
       --keep-kind <KIND>
           Comma-separated comment kinds to protect on top of the policy
@@ -6925,6 +6950,7 @@ Policy:
           - agda-rst:         Agda code in reStructuredText literal blocks
           - agda-forester:    Agda code in Forester documents
           - cryptol-tex:      Cryptol code in TeX environments
+          - cryptol-rst:      Cryptol code in reStructuredText directives
 
       --keep-kind <KIND>
           Comma-separated comment kinds to protect on top of the policy
