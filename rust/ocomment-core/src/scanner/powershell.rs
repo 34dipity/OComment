@@ -22,6 +22,8 @@ impl Scanner<'_> {
                 let kind = if bytes[first..i].trim_ascii() == b"# SIG # Begin signature block" {
                     i = powershell_signature(bytes, first, i)?;
                     CommentKind::LoadBearing
+                } else if first_word(&bytes[first..i]).eq_ignore_ascii_case(b"#requires") {
+                    CommentKind::LoadBearing
                 } else if help == Some(first) || help_keyword(first_word(&bytes[first + 1..i])) {
                     let mut next = consume_newline(bytes, i);
                     while matches!(bytes.get(next), Some(b' ' | b'\t')) {

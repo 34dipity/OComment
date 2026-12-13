@@ -4652,6 +4652,35 @@
         ],
         "diagnostics": []
       }
+    },
+    {
+      "id": "powershell-help-requires",
+      "language": "powershell",
+      "operation": "scan",
+      "note": "A runtime requirement immediately after help still applies.",
+      "options": {
+        "policy": "all",
+        "layout": "lines"
+      },
+      "source_utf8": "# .SYNOPSIS\n#Requires -Version 7\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 11,
+            "kind": "doc-line",
+            "action": "remove"
+          },
+          {
+            "start": 12,
+            "end": 32,
+            "kind": "load-bearing",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": []
+      }
     }
   ]
 }

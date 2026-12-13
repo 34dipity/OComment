@@ -89,6 +89,7 @@ let scan source emit =
         let last = line_end source i in
         let last, kind = if String.trim (slice source i last) = "# SIG # Begin signature block" then
           signature_end source i last, LoadBearing
+        else if String.lowercase_ascii (first_word (slice source i last)) = "#requires" then last, LoadBearing
         else if !continuation = Some i || help_keyword (slice source (i+1) last) then begin
           continuation := Some (advance source (function ' ' | '\t' -> true | _ -> false) (consume_newline source last));
           last, DocLine
