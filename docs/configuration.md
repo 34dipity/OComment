@@ -441,11 +441,17 @@ keep_kind = ["line"]
 - **`gleam`** has three line comment forms and nothing else: `//` is a remark,
   `///` documents the item below it, and `////` documents the module.
   All three share a prefix, which is exactly what the longest-token rule exists for.
-- **`haskell`** is the one that needed new vocabulary.
-  Its comment opener is a *run* of dashes, and whether it opens a comment depends on what follows the run: `-- x` is a comment, `-->` and `---->` are operators, and `---x` is a comment again.
-  `forbidden_after` states that clause (Haskell 2010 §2.2).
-  Haddock marks only the first line of a documentation comment and continues it with the plain opener, so the profile sets `doc_continuation`; without it the conservative policy would keep the first line of a published page and remove the rest.
-  `{-|` and `{-` both close with `-}` and both nest, and the nesting count is kept against the closing token rather than the opener — a remark nested inside documentation still has to be got past.
-  Literate Haskell is deliberately absent: a `.lhs` file is a different format, where code is what is marked up rather than prose.
 
-A `[profiles.<name>]` entry in your configuration wins over the shipped profile of the same name, so a project that disagrees with one can replace it rather than work around it.
+A `[profiles.<name>]` entry in your configuration wins over the shipped profile of the same name.
+
+### Migrating from the bundled Haskell profile
+
+OComment now detects `.hs`, `.hs-boot`, `.hsig` and scripts with a `runghc` or `runhaskell` shebang as `haskell`.
+The `.lhs` and `.lhs-boot` extensions select the `literate-haskell` dialect.
+Use `ocomment strip --language haskell --dialect literate-haskell` for literate source on standard input.
+OComment runs without GHC.
+
+Reports from the built-in scanner use `haskell` in place of `unknown`.
+Update language filters and exhaustive Rust matches for `Language::Haskell` and `Dialect::LiterateHaskell`.
+A project profile for the same paths still wins over automatic detection.
+Remove that profile to use the built-in scanner, or select `--language haskell` explicitly.

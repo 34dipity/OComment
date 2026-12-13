@@ -273,4 +273,5 @@ editor_ids = ["haskell"]
 extensions = ["hs", "hs-boot", "hsig", "lhs", "lhs-boot"]
 dialects = ["standard", "literate-haskell"]
 extension_dialects = { lhs = "literate-haskell", lhs-boot = "literate-haskell" }
-notes = "Haskell with nested comments, Haddock and GHC pragmas."
+shebangs = ["runghc", "runhaskell"]
+notes = "Haskell with nested comments, Haddock, GHC pragmas and layout-sensitive bindings. Literate files retain prose and code delimiters."

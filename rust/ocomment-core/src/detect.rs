@@ -42,7 +42,7 @@ enum Spelling {
 /// Only the executable basename is compared.
 /// Interpreter-looking parent directories and arguments are data, not evidence.
 /// `env` is handled before this table: its options and assignments are consumed until the executable it will launch is reached.
-const SHEBANGS: [(&str, Language, Dialect, Spelling); 20] = [
+const SHEBANGS: [(&str, Language, Dialect, Spelling); 22] = [
     (
         "python",
         Language::Python,
@@ -77,6 +77,18 @@ const SHEBANGS: [(&str, Language, Dialect, Spelling); 20] = [
         Spelling::Exact,
     ),
     ("perl", Language::Perl, Dialect::Standard, Spelling::Exact),
+    (
+        "runghc",
+        Language::Haskell,
+        Dialect::Standard,
+        Spelling::Exact,
+    ),
+    (
+        "runhaskell",
+        Language::Haskell,
+        Dialect::Standard,
+        Spelling::Exact,
+    ),
     (
         "scala-cli",
         Language::Scala,
