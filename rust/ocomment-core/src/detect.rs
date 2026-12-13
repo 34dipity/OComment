@@ -520,6 +520,7 @@ pub fn detect_language(path: Option<&Path>, source: &[u8]) -> Option<Detection> 
                 {
                     Language::Dockerfile
                 }
+                "makefile" | "gnumakefile" => Language::Makefile,
                 _ => return None,
             };
             Some((syntax, Dialect::Standard))
@@ -674,6 +675,15 @@ mod tests {
         assert_eq!(guess("Dockerfile.dockerignore"), None);
         assert_eq!(guess("Containerfile.prod.dockerignore"), None);
         assert_eq!(guess("Dockerfile."), None);
+    }
+
+    #[test]
+    fn makefile_suffix_keeps_recognized_extensions() {
+        let guess =
+            |path: &str| detect_language(Some(Path::new(path)), b"").map(|value| value.language);
+        assert_eq!(guess("Makefile.unit"), Some(Language::Makefile));
+        assert_eq!(guess("scripts/gnumakefile.clean"), Some(Language::Makefile));
+        assert_eq!(guess("Makefile.check.py"), Some(Language::Python));
     }
 
     #[test]
