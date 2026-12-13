@@ -738,3 +738,9 @@ editor_ids = ["powershell"]
 extensions = ["ps1", "psm1", "psd1"]
 dialects = ["standard"]
 shebangs = ["pwsh", "powershell"]
+
+[[languages]]
+name = "puppet"
+editor_ids = ["puppet"]
+extensions = ["pp"]
+dialects = ["standard"]

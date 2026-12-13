@@ -58,6 +58,7 @@ impl Scanner<'_> {
             if matches!(
                 lang,
                 Language::Protobuf
+                    | Language::Puppet
                     | Language::Groovy
                     | Language::Bicep
                     | Language::Jsonnet
@@ -143,6 +144,7 @@ fn starts_line(bytes: &[u8], i: usize, lang: Language) -> bool {
                 lang,
                 Cmake
                     | Jsonnet
+                    | Puppet
                     | Hcl
                     | Nix
                     | Meson
@@ -202,6 +204,9 @@ fn string_end(lang: Language, bytes: &[u8], i: usize) -> Option<End> {
         (Groovy, b'"' | b'\'') => Some(groovy_quote(bytes, i, 0)),
         (Groovy, b'/') if slashy(bytes, i) => Some(groovy_slash(bytes, i, 0)),
         (Groovy, b'$') if starts(bytes, i, b"$/") => Some(groovy_slash(bytes, i, 0)),
+        (Puppet, b'"') => Some(template(lang, bytes, i, 1, 0)),
+        (Puppet, b'\'') => Some(escaped_quote(bytes, i)),
+        (Puppet, b'/') if slashy(bytes, i) => Some(escaped_quote(bytes, i)),
         (Cmake, b'\\') => Some(Ok(i + 2)),
         (Cmake, b'[') => bracket(bytes, i),
         (Cmake | Gn | Gitconfig | Nushell | Rego, b'"') => Some(escaped_quote(bytes, i)),
@@ -451,7 +456,11 @@ fn template(lang: Language, bytes: &[u8], start: usize, width: usize, depth: usi
         } else if ((lang == Language::Hcl && matches!(b, b'$' | b'%'))
             || (matches!(
                 lang,
-                Language::Nix | Language::Dhall | Language::Bicep | Language::Groovy
+                Language::Nix
+                    | Language::Dhall
+                    | Language::Bicep
+                    | Language::Groovy
+                    | Language::Puppet
             ) && b == b'$'))
             && bytes.get(i + 1) == Some(&b'{')
         {
@@ -525,13 +534,22 @@ fn expression(lang: Language, bytes: &[u8], at: usize, depth: usize) -> End {
                 i = template(lang, bytes, i, 2, depth + 1)?;
                 continue;
             }
-            (Language::Hcl | Language::Nix | Language::Dhall, b'"') => {
+            (Language::Puppet, b'\'') => {
+                i = escaped_quote(bytes, i)?;
+                continue;
+            }
+            (Language::Hcl | Language::Nix | Language::Dhall | Language::Puppet, b'"') => {
                 i = template(lang, bytes, i, 1, depth + 1)?;
                 continue;
             }
-            (Language::Hcl | Language::Nix | Language::Bicep | Language::Groovy, b'/')
-                if starts(bytes, i, b"/*") =>
-            {
+            (
+                Language::Hcl
+                | Language::Nix
+                | Language::Bicep
+                | Language::Groovy
+                | Language::Puppet,
+                b'/',
+            ) if starts(bytes, i, b"/*") => {
                 i = block(bytes, i, b"/*", b"*/", false)?;
                 continue;
             }
@@ -539,6 +557,10 @@ fn expression(lang: Language, bytes: &[u8], at: usize, depth: usize) -> End {
                 if starts(bytes, i, b"//") =>
             {
                 i = line_end(bytes, i);
+                continue;
+            }
+            (Language::Puppet, b'/') if slashy(bytes, i) => {
+                i = escaped_quote(bytes, i)?;
                 continue;
             }
             (Language::Groovy, b'/') if slashy(bytes, i) => {
@@ -549,7 +571,7 @@ fn expression(lang: Language, bytes: &[u8], at: usize, depth: usize) -> End {
                 i = groovy_slash(bytes, i, depth + 1)?;
                 continue;
             }
-            (Language::Hcl | Language::Nix | Language::Rego, b'#') => {
+            (Language::Hcl | Language::Nix | Language::Rego | Language::Puppet, b'#') => {
                 i = line_end(bytes, i);
                 continue;
             }

@@ -300,7 +300,8 @@
         "cue",
         "bicep",
         "groovy",
-        "powershell"
+        "powershell",
+        "puppet"
       ]
     },
     "kind": {

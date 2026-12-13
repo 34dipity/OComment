@@ -1578,6 +1578,162 @@
         ],
         "output_utf8": "key = \"abc # data"
       }
+    },
+    {
+      "id": "puppet-literal-and-comment",
+      "language": "puppet",
+      "operation": "transform",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "$label = 'data # content' # trim\n",
+      "note": "Puppet strings preserve a hash.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 26,
+            "end": 32,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "$label = 'data # content' \n"
+      }
+    },
+    {
+      "id": "puppet-regex",
+      "language": "puppet",
+      "operation": "transform",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "$value =~ /a#b/ # trim\n",
+      "note": "A regular expression can match a literal hash.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 16,
+            "end": 22,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "$value =~ /a#b/ \n"
+      }
+    },
+    {
+      "id": "puppet-template",
+      "language": "puppet",
+      "operation": "scan",
+      "note": "Only the trailing hash starts a comment.",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "$s = \"${lookup(\"value # text\")}\" # trim\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 33,
+            "end": 39,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "puppet-division",
+      "language": "puppet",
+      "operation": "scan",
+      "note": "Only the trailing hash starts a comment.",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "$v = 24 / 3 # trim\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 12,
+            "end": 18,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "puppet-match",
+      "language": "puppet",
+      "operation": "scan",
+      "note": "Only the trailing hash starts a comment.",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "$str =~ /a\\/#b/ # trim\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 16,
+            "end": 22,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "puppet-block",
+      "language": "puppet",
+      "operation": "scan",
+      "note": "Puppet has block comments as well as regular expressions.",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "$v = /* trim */ 1\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 5,
+            "end": 15,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "puppet-open-regex",
+      "language": "puppet",
+      "operation": "transform",
+      "options": {
+        "layout": "compact"
+      },
+      "source_utf8": "$s =~ /a#b\n",
+      "note": "An unclosed region prevents speculative edits.",
+      "expect": {
+        "valid": false,
+        "comments": [],
+        "diagnostics": [
+          {
+            "code": "unterminated-string",
+            "start": 6,
+            "end": 11
+          }
+        ],
+        "output_utf8": "$s =~ /a#b\n"
+      }
     }
   ]
 }

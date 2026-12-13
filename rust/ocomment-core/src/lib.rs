@@ -205,6 +205,7 @@ macro_rules! automation_languages {
             | $crate::Language::Bicep
             | $crate::Language::Groovy
             | $crate::Language::Powershell
+            | $crate::Language::Puppet
     };
 }
 

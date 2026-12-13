@@ -496,6 +496,7 @@ pub fn detect_language(path: Option<&Path>, source: &[u8]) -> Option<Detection> 
                 Some((Language::Groovy, Dialect::Standard))
             }
             "ps1" | "psm1" | "psd1" => Some((Language::Powershell, Dialect::Standard)),
+            "pp" => Some((Language::Puppet, Dialect::Standard)),
             "scss" => Some((Language::Css, Dialect::Scss)),
             "sass" => Some((Language::Css, Dialect::Sass)),
             _ => None,

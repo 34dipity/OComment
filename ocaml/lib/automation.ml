@@ -114,7 +114,7 @@ let template source lang first width =
         | '\\', _ when close <> "''" && (close <> "`" || has i "\\{") -> read (i + 2)
         | _, Hcl when has i "$${" || has i "%%{" -> read (i + 3)
         | _, Hcl when has i "${" || has i "%{" -> read (term depth (i + 1))
-        | '$', (Nix | Dhall | Bicep | Groovy) when has i "${" -> read (term depth (i+1))
+        | '$', (Nix | Dhall | Bicep | Groovy | Puppet) when has i "${" -> read (term depth (i+1))
         | '{', Rego -> read (term depth i)
         | _ -> read (i + 1)
     in read (start + width)
@@ -136,12 +136,14 @@ let template source lang first width =
       | ('\'' | '"'), Groovy -> loop level (groovy (depth + 1) i)
       | ('\'' | '$'), Bicep -> loop level (bicep (depth + 1) i)
       | '\'', (Nix | Dhall) when has i "''" -> loop level (quoted (depth + 1) i 2)
-      | '"', (Hcl | Nix | Dhall) -> loop level (quoted (depth + 1) i 1)
-      | '/', (Hcl | Nix | Bicep | Groovy) when has i "/*" -> loop level (block ~nested:false source i "/*" "*/")
+      | '\'', Puppet -> loop level (escaped_quote source i)
+      | '"', (Hcl | Nix | Dhall | Puppet) -> loop level (quoted (depth + 1) i 1)
+      | '/', (Hcl | Nix | Bicep | Groovy | Puppet) when has i "/*" -> loop level (block ~nested:false source i "/*" "*/")
       | '/', (Hcl | Bicep | Groovy) when has i "//" -> loop level (line_end source i)
       | '/', Groovy when slashy source i -> loop level (slash (depth + 1) i)
       | '$', Groovy when has i "$/" -> loop level (slash (depth + 1) i)
-      | '#', (Hcl | Nix | Rego) -> loop level (line_end source i)
+      | '/', Puppet when slashy source i -> loop level (escaped_quote source i)
+      | '#', (Hcl | Nix | Rego | Puppet) -> loop level (line_end source i)
       | _ -> loop level (i + 1)
     in loop 1 (begin_at + 1)
   and slash depth start =
@@ -295,6 +297,9 @@ let literal source lang i =
   | Groovy, ('\'' | '"') -> template source lang i 1
   | Groovy, '/' when slashy source i -> template source lang i 1
   | Groovy, '$' when starts source i "$/" -> template source lang i 1
+  | Puppet, '"' -> template source lang i 1
+  | Puppet, '\'' -> escaped_quote source i
+  | Puppet, '/' when slashy source i -> escaped_quote source i
   | Cmake, '\\' -> i + 2
   | Cmake, '[' -> Option.value (bracket source i) ~default:(i + 1)
   | (Cmake | Gn | Gitconfig | Rego), '"' -> escaped_quote source i
@@ -330,7 +335,7 @@ let script source lang emit =
     emit kind i last;
     last in
   let step i = match lang, at i with
-    | (Nix | Jsonnet | Meson | Gn | Starlark | Just), '#' -> line i
+    | (Nix | Puppet | Jsonnet | Meson | Gn | Starlark | Just), '#' -> line i
     | Just, (' ' | '\t') when line_start source i -> line_end source i
     | Gitconfig, (';' | '#') -> line i
     | Opam, '(' when has i "(*" ->
@@ -341,7 +346,7 @@ let script source lang emit =
     | Earthly, '#' when line_start source i || (i > 0 && ascii_whitespace (at (i - 1))) -> line i
     | Fish, '#' when argument_start ~escape:'\\' source i ";|(&" -> line i
     | Nushell, '#' when argument_start source i ";|({[" -> line i
-    | (Protobuf | Hcl | Nix | Jsonnet | Bicep | Groovy), '/' when has i "/*" ->
+    | (Protobuf | Hcl | Nix | Jsonnet | Bicep | Groovy | Puppet), '/' when has i "/*" ->
         let last = block ~nested:false source i "/*" "*/" in
         let doc = (lang = Nix || lang = Groovy) && has i "/**" && not (String.contains "*/" (at (i + 3))) in
         emit (if doc then DocBlock else Block) i last;

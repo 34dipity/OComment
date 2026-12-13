@@ -244,6 +244,8 @@ pub enum Language {
     Groovy,
     /// PowerShell scripts, modules, and data files.
     Powershell,
+    /// Puppet manifests with regular expressions and heredocs.
+    Puppet,
     /// No built-in scanner, and the default.
     ///
     /// Scanning it yields no comments and one `unknown-language` error diagnostic.
@@ -275,6 +277,7 @@ impl Language {
                 | Self::Dotenv
                 | Self::Earthly
                 | Self::Powershell
+                | Self::Puppet
         )
     }
 
@@ -415,12 +418,13 @@ impl Language {
             | Self::Bicep
             | Self::Groovy
             | Self::Powershell
+            | Self::Puppet
             | Self::Unknown => &[Dialect::Standard],
         }
     }
 
     /// Every CLI-visible language; `Unknown` is deliberately excluded.
-    pub const ALL: [Self; 97] = [
+    pub const ALL: [Self; 98] = [
         Self::Rust,
         Self::Ocaml,
         Self::C,
@@ -518,6 +522,7 @@ impl Language {
         Self::Bicep,
         Self::Groovy,
         Self::Powershell,
+        Self::Puppet,
     ];
 
     /// The canonical name, identical to the serde representation.
@@ -620,6 +625,7 @@ impl Language {
             Self::Bicep => "bicep",
             Self::Groovy => "groovy",
             Self::Powershell => "powershell",
+            Self::Puppet => "puppet",
             Self::Unknown => "unknown",
         }
     }
@@ -674,6 +680,7 @@ impl Language {
             | Self::Jsonnet
             | Self::Cue
             | Self::Bicep
+            | Self::Puppet
             | Self::Unknown => &[],
             Self::Lean => &["lean4"],
             Self::Rocq => &["coq"],

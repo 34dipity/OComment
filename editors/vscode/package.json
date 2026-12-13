@@ -1,7 +1,7 @@
 {
   "name": "ocomment",
   "displayName": "OComment",
-  "description": "Fast, byte-preserving comment checker and remover for 97 languages.",
+  "description": "Fast, byte-preserving comment checker and remover for 98 languages.",
   "version": "0.1.0",
   "publisher": "P4suta",
   "license": "MIT",
@@ -179,6 +179,7 @@
     "onLanguage:cnf",
     "onLanguage:cabal",
     "onLanguage:gitconfig",
+    "onLanguage:puppet",
     "onLanguage:opam",
     "workspaceContains:**/.ocomment.toml"
   ],
@@ -353,6 +354,7 @@
             "cnf",
             "cabal",
             "gitconfig",
+            "puppet",
             "opam"
           ],
           "description": "Language identifiers the server is attached to.",

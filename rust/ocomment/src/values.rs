@@ -226,6 +226,7 @@ value_enum_wrapper!(LanguageArg, Language, |value| match value {
     Language::Bicep => "Bicep deployments and parameters",
     Language::Groovy => "Groovy scripts, Jenkins pipelines, and Gradle builds",
     Language::Powershell => "PowerShell scripts, modules, and data files",
+    Language::Puppet => "Puppet manifests with regular expressions and heredocs",
     Language::Unknown => "An undetected language",
 });
 
