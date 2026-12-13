@@ -11,6 +11,14 @@ const KANI: &str =
     "rust:1.99.1-trixie@sha256:8a4e90c7946b74626488b1446f712c0fe0ed1a596cbd3d871684bc9c5433ae07";
 const GHC: &str =
     "haskell:9.14.1@sha256:e3770f8543907dba34cde285d487f9967c2c59cc54427d9d6ba32d827fa55263";
+const GIT_FILTERS: &[&str] = &[
+    "atomic::tests",
+    "git::tests",
+    "staged_",
+    "_staged",
+    "_git_index",
+];
+
 struct Suite {
     name: &'static str,
     image: &'static str,
@@ -27,6 +35,11 @@ const SUITES: &[Suite] = &[
         name: "properties",
         image: RUST,
         run: Sandbox::properties,
+    },
+    Suite {
+        name: "git",
+        image: RUST,
+        run: Sandbox::git,
     },
     Suite {
         name: "proofs",
@@ -336,6 +349,32 @@ impl Sandbox {
         }
         Ok(())
     }
+
+    fn git(&self) -> Result<()> {
+        let mut args = vec![
+            "cargo",
+            "test",
+            "--manifest-path",
+            "rust/Cargo.toml",
+            "--locked",
+            "-p",
+            "ocomment",
+            "--bins",
+            "--test",
+            "cli",
+            "--",
+        ];
+        args.extend_from_slice(GIT_FILTERS);
+        self.tests(
+            &args,
+            &[
+                "rollback_restores_the_batch_and_allows_a_retry",
+                "staged_fix_does_not_stage_unrelated_working_tree_changes",
+                "staged_haskell_retry_preserves_changes_outside_the_edit_context",
+                "a_locked_git_index_says_what_to_do_about_the_lock",
+            ],
+        )
+    }
 }
 
 fn test_results(output: &str, required: &[&str]) -> Result<()> {
@@ -378,7 +417,7 @@ mod tests {
                 .map(|s| s.name)
                 .collect::<Vec<_>>()
         };
-        assert_eq!(names(&[]), ["ghc", "properties", "proofs"]);
+        assert_eq!(names(&[]), ["ghc", "properties", "git", "proofs"]);
         for suite in SUITES {
             assert_eq!(names(&[suite.name.to_owned()]), [suite.name]);
             assert!(super::super::USAGE.contains(suite.name));
