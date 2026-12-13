@@ -176,6 +176,7 @@ Policy:
           - dedukti:       Dedukti signatures and rewrite rules
           - lambdapi:      Lambdapi modules and proof scripts
           - abella:        Abella proofs and theorem declarations
+          - beluga:        Beluga and Harpoon proofs
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -481,6 +482,7 @@ Policy:
           - dedukti:       Dedukti signatures and rewrite rules
           - lambdapi:      Lambdapi modules and proof scripts
           - abella:        Abella proofs and theorem declarations
+          - beluga:        Beluga and Harpoon proofs
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -773,6 +775,7 @@ Policy:
           - dedukti:       Dedukti signatures and rewrite rules
           - lambdapi:      Lambdapi modules and proof scripts
           - abella:        Abella proofs and theorem declarations
+          - beluga:        Beluga and Harpoon proofs
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -1052,6 +1055,7 @@ Policy:
           - dedukti:       Dedukti signatures and rewrite rules
           - lambdapi:      Lambdapi modules and proof scripts
           - abella:        Abella proofs and theorem declarations
+          - beluga:        Beluga and Harpoon proofs
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -1331,6 +1335,7 @@ Policy:
           - dedukti:       Dedukti signatures and rewrite rules
           - lambdapi:      Lambdapi modules and proof scripts
           - abella:        Abella proofs and theorem declarations
+          - beluga:        Beluga and Harpoon proofs
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -1597,6 +1602,7 @@ Policy:
           - dedukti:       Dedukti signatures and rewrite rules
           - lambdapi:      Lambdapi modules and proof scripts
           - abella:        Abella proofs and theorem declarations
+          - beluga:        Beluga and Harpoon proofs
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -1863,6 +1869,7 @@ Policy:
           - dedukti:       Dedukti signatures and rewrite rules
           - lambdapi:      Lambdapi modules and proof scripts
           - abella:        Abella proofs and theorem declarations
+          - beluga:        Beluga and Harpoon proofs
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -2152,6 +2159,7 @@ Policy:
           - dedukti:       Dedukti signatures and rewrite rules
           - lambdapi:      Lambdapi modules and proof scripts
           - abella:        Abella proofs and theorem declarations
+          - beluga:        Beluga and Harpoon proofs
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -2425,6 +2433,7 @@ Policy:
           - dedukti:       Dedukti signatures and rewrite rules
           - lambdapi:      Lambdapi modules and proof scripts
           - abella:        Abella proofs and theorem declarations
+          - beluga:        Beluga and Harpoon proofs
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -2691,6 +2700,7 @@ Policy:
           - dedukti:       Dedukti signatures and rewrite rules
           - lambdapi:      Lambdapi modules and proof scripts
           - abella:        Abella proofs and theorem declarations
+          - beluga:        Beluga and Harpoon proofs
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -2957,6 +2967,7 @@ Policy:
           - dedukti:       Dedukti signatures and rewrite rules
           - lambdapi:      Lambdapi modules and proof scripts
           - abella:        Abella proofs and theorem declarations
+          - beluga:        Beluga and Harpoon proofs
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -3232,6 +3243,7 @@ Policy:
           - dedukti:       Dedukti signatures and rewrite rules
           - lambdapi:      Lambdapi modules and proof scripts
           - abella:        Abella proofs and theorem declarations
+          - beluga:        Beluga and Harpoon proofs
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -3511,6 +3523,7 @@ Policy:
           - dedukti:       Dedukti signatures and rewrite rules
           - lambdapi:      Lambdapi modules and proof scripts
           - abella:        Abella proofs and theorem declarations
+          - beluga:        Beluga and Harpoon proofs
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -3781,6 +3794,7 @@ Policy:
           - dedukti:       Dedukti signatures and rewrite rules
           - lambdapi:      Lambdapi modules and proof scripts
           - abella:        Abella proofs and theorem declarations
+          - beluga:        Beluga and Harpoon proofs
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -4047,6 +4061,7 @@ Policy:
           - dedukti:       Dedukti signatures and rewrite rules
           - lambdapi:      Lambdapi modules and proof scripts
           - abella:        Abella proofs and theorem declarations
+          - beluga:        Beluga and Harpoon proofs
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -4317,6 +4332,7 @@ Policy:
           - dedukti:       Dedukti signatures and rewrite rules
           - lambdapi:      Lambdapi modules and proof scripts
           - abella:        Abella proofs and theorem declarations
+          - beluga:        Beluga and Harpoon proofs
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -4587,6 +4603,7 @@ Policy:
           - dedukti:       Dedukti signatures and rewrite rules
           - lambdapi:      Lambdapi modules and proof scripts
           - abella:        Abella proofs and theorem declarations
+          - beluga:        Beluga and Harpoon proofs
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -4857,6 +4874,7 @@ Policy:
           - dedukti:       Dedukti signatures and rewrite rules
           - lambdapi:      Lambdapi modules and proof scripts
           - abella:        Abella proofs and theorem declarations
+          - beluga:        Beluga and Harpoon proofs
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -5129,6 +5147,7 @@ Policy:
           - dedukti:       Dedukti signatures and rewrite rules
           - lambdapi:      Lambdapi modules and proof scripts
           - abella:        Abella proofs and theorem declarations
+          - beluga:        Beluga and Harpoon proofs
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -5408,6 +5427,7 @@ Policy:
           - dedukti:       Dedukti signatures and rewrite rules
           - lambdapi:      Lambdapi modules and proof scripts
           - abella:        Abella proofs and theorem declarations
+          - beluga:        Beluga and Harpoon proofs
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -5687,6 +5707,7 @@ Policy:
           - dedukti:       Dedukti signatures and rewrite rules
           - lambdapi:      Lambdapi modules and proof scripts
           - abella:        Abella proofs and theorem declarations
+          - beluga:        Beluga and Harpoon proofs
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -5969,6 +5990,7 @@ Policy:
           - dedukti:       Dedukti signatures and rewrite rules
           - lambdapi:      Lambdapi modules and proof scripts
           - abella:        Abella proofs and theorem declarations
+          - beluga:        Beluga and Harpoon proofs
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -6242,6 +6264,7 @@ Policy:
           - dedukti:       Dedukti signatures and rewrite rules
           - lambdapi:      Lambdapi modules and proof scripts
           - abella:        Abella proofs and theorem declarations
+          - beluga:        Beluga and Harpoon proofs
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -6508,6 +6531,7 @@ Policy:
           - dedukti:       Dedukti signatures and rewrite rules
           - lambdapi:      Lambdapi modules and proof scripts
           - abella:        Abella proofs and theorem declarations
+          - beluga:        Beluga and Harpoon proofs
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -6774,6 +6798,7 @@ Policy:
           - dedukti:       Dedukti signatures and rewrite rules
           - lambdapi:      Lambdapi modules and proof scripts
           - abella:        Abella proofs and theorem declarations
+          - beluga:        Beluga and Harpoon proofs
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -7040,6 +7065,7 @@ Policy:
           - dedukti:       Dedukti signatures and rewrite rules
           - lambdapi:      Lambdapi modules and proof scripts
           - abella:        Abella proofs and theorem declarations
+          - beluga:        Beluga and Harpoon proofs
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan

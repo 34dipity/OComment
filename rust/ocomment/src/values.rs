@@ -186,6 +186,7 @@ value_enum_wrapper!(LanguageArg, Language, |value| match value {
     Language::Dedukti => "Dedukti signatures and rewrite rules",
     Language::Lambdapi => "Lambdapi modules and proof scripts",
     Language::Abella => "Abella proofs and theorem declarations",
+    Language::Beluga => "Beluga and Harpoon proofs",
     Language::Unknown => "An undetected language",
 });
 

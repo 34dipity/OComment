@@ -481,3 +481,9 @@ name = "abella"
 editor_ids = ["abella"]
 extensions = ["thm"]
 dialects = ["standard"]
+
+[[languages]]
+name = "beluga"
+editor_ids = ["beluga"]
+extensions = ["bel"]
+dialects = ["standard"]

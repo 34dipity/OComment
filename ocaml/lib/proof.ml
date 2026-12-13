@@ -19,7 +19,7 @@ let abella_clause text =
 
 let line_kind lang raw =
   let begins prefix = String.starts_with ~prefix raw in
-  let width = if List.mem lang [Smtlib; Pvs; Acl2; Twelf; Tptp; Abella] then 1 else 2 in
+  let width = if List.mem lang [Smtlib; Pvs; Acl2; Twelf; Tptp; Abella; Beluga] then 1 else 2 in
   let text = String.sub raw width (String.length raw - width) in
   if (lang = Idris && begins "|||") || (List.mem lang [Fstar; Dafny; Quint] && begins "///") then DocLine
   else if lang = Tptp && begins "%$" then LoadBearing
@@ -169,6 +169,7 @@ let scan source lang emit =
     | (Lean | Agda | Idris | Alloy | Nusmv | Ada), '-' -> has i "--"
     | (Pvs | Tptp | Abella), '%' | (Smtlib | Acl2), ';' -> true
     | Mizar, ':' -> has i "::"
+    | Beluga, '%' -> not (has i "%{")
     | Twelf, '%' -> i + 1 = size || ascii_whitespace (at (i + 1))
         || at (i + 1) = '%' || at (i + 1) = '\011'
     | Idris, '|' -> has i "|||"
@@ -184,7 +185,7 @@ let scan source lang emit =
     | Viper | Quint | Alloy | Tptp | Promela | Systemverilog -> Some ("/*", "*/", false)
     | Acl2 -> Some ("#|", "|#", true)
     | Dedukti -> Some ("(;", ";)", true)
-    | Twelf -> Some ("%{", "}%", true)
+    | Twelf | Beluga -> Some ("%{", "}%", true)
     | _ -> None in
   let token i =
     match lang, at i with
@@ -211,7 +212,8 @@ let scan source lang emit =
     | Isabelle, _ when has i "‹" || has i "\\<open>" -> cartouche source i
     | Isabelle, ('"' | '`')
     | (Agda | Sml | Fstar | Whyml | Dafny | Boogie | Tla | Alloy
-      | Pvs | Nusmv | Promela | Systemverilog | Cryptol | Saw | Dedukti), '"' ->
+      | Pvs | Nusmv | Promela | Systemverilog | Cryptol | Saw | Dedukti
+      | Beluga), '"' ->
       escaped_quote source i
     | (Lean | Agda | Idris | Fstar | Dafny | Promela | Ada | Cryptol | Saw), '\'' ->
       Option.value (character source i) ~default:(i + 1)
@@ -220,6 +222,10 @@ let scan source lang emit =
     | Acl2, ('|' | '"') -> escaped_quote source i
     | Smtlib, '|' -> through source i (i + 1) "|"
     | (Rocq | Smtlib | Ada), '"' -> repeated_quote source i
+    | Beluga, _ when has i "%{{" ->
+      let stop = block source i "%{{" "}}%" in
+      emit DocBlock i stop;
+      stop
     | _ when begins_line i ->
       let last = line_end source i in
       emit (line_kind lang (slice source i last)) i last;

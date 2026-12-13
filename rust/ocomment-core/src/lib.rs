@@ -164,6 +164,7 @@ macro_rules! proof_languages {
             | $crate::Language::Dedukti
             | $crate::Language::Lambdapi
             | $crate::Language::Abella
+            | $crate::Language::Beluga
     };
 }
 

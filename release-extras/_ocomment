@@ -83,7 +83,8 @@ cryptol\:"Cryptol specifications"
 saw\:"SAWScript verification scripts"
 dedukti\:"Dedukti signatures and rewrite rules"
 lambdapi\:"Lambdapi modules and proof scripts"
-abella\:"Abella proofs and theorem declarations"))' \
+abella\:"Abella proofs and theorem declarations"
+beluga\:"Beluga and Harpoon proofs"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -261,7 +262,8 @@ cryptol\:"Cryptol specifications"
 saw\:"SAWScript verification scripts"
 dedukti\:"Dedukti signatures and rewrite rules"
 lambdapi\:"Lambdapi modules and proof scripts"
-abella\:"Abella proofs and theorem declarations"))' \
+abella\:"Abella proofs and theorem declarations"
+beluga\:"Beluga and Harpoon proofs"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -432,7 +434,8 @@ cryptol\:"Cryptol specifications"
 saw\:"SAWScript verification scripts"
 dedukti\:"Dedukti signatures and rewrite rules"
 lambdapi\:"Lambdapi modules and proof scripts"
-abella\:"Abella proofs and theorem declarations"))' \
+abella\:"Abella proofs and theorem declarations"
+beluga\:"Beluga and Harpoon proofs"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -607,7 +610,8 @@ cryptol\:"Cryptol specifications"
 saw\:"SAWScript verification scripts"
 dedukti\:"Dedukti signatures and rewrite rules"
 lambdapi\:"Lambdapi modules and proof scripts"
-abella\:"Abella proofs and theorem declarations"))' \
+abella\:"Abella proofs and theorem declarations"
+beluga\:"Beluga and Harpoon proofs"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -778,7 +782,8 @@ cryptol\:"Cryptol specifications"
 saw\:"SAWScript verification scripts"
 dedukti\:"Dedukti signatures and rewrite rules"
 lambdapi\:"Lambdapi modules and proof scripts"
-abella\:"Abella proofs and theorem declarations"))' \
+abella\:"Abella proofs and theorem declarations"
+beluga\:"Beluga and Harpoon proofs"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -948,7 +953,8 @@ cryptol\:"Cryptol specifications"
 saw\:"SAWScript verification scripts"
 dedukti\:"Dedukti signatures and rewrite rules"
 lambdapi\:"Lambdapi modules and proof scripts"
-abella\:"Abella proofs and theorem declarations"))' \
+abella\:"Abella proofs and theorem declarations"
+beluga\:"Beluga and Harpoon proofs"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -1115,7 +1121,8 @@ cryptol\:"Cryptol specifications"
 saw\:"SAWScript verification scripts"
 dedukti\:"Dedukti signatures and rewrite rules"
 lambdapi\:"Lambdapi modules and proof scripts"
-abella\:"Abella proofs and theorem declarations"))' \
+abella\:"Abella proofs and theorem declarations"
+beluga\:"Beluga and Harpoon proofs"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -1282,7 +1289,8 @@ cryptol\:"Cryptol specifications"
 saw\:"SAWScript verification scripts"
 dedukti\:"Dedukti signatures and rewrite rules"
 lambdapi\:"Lambdapi modules and proof scripts"
-abella\:"Abella proofs and theorem declarations"))' \
+abella\:"Abella proofs and theorem declarations"
+beluga\:"Beluga and Harpoon proofs"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -1454,7 +1462,8 @@ cryptol\:"Cryptol specifications"
 saw\:"SAWScript verification scripts"
 dedukti\:"Dedukti signatures and rewrite rules"
 lambdapi\:"Lambdapi modules and proof scripts"
-abella\:"Abella proofs and theorem declarations"))' \
+abella\:"Abella proofs and theorem declarations"
+beluga\:"Beluga and Harpoon proofs"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -1622,7 +1631,8 @@ cryptol\:"Cryptol specifications"
 saw\:"SAWScript verification scripts"
 dedukti\:"Dedukti signatures and rewrite rules"
 lambdapi\:"Lambdapi modules and proof scripts"
-abella\:"Abella proofs and theorem declarations"))' \
+abella\:"Abella proofs and theorem declarations"
+beluga\:"Beluga and Harpoon proofs"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -1789,7 +1799,8 @@ cryptol\:"Cryptol specifications"
 saw\:"SAWScript verification scripts"
 dedukti\:"Dedukti signatures and rewrite rules"
 lambdapi\:"Lambdapi modules and proof scripts"
-abella\:"Abella proofs and theorem declarations"))' \
+abella\:"Abella proofs and theorem declarations"
+beluga\:"Beluga and Harpoon proofs"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -1956,7 +1967,8 @@ cryptol\:"Cryptol specifications"
 saw\:"SAWScript verification scripts"
 dedukti\:"Dedukti signatures and rewrite rules"
 lambdapi\:"Lambdapi modules and proof scripts"
-abella\:"Abella proofs and theorem declarations"))' \
+abella\:"Abella proofs and theorem declarations"
+beluga\:"Beluga and Harpoon proofs"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -2134,7 +2146,8 @@ cryptol\:"Cryptol specifications"
 saw\:"SAWScript verification scripts"
 dedukti\:"Dedukti signatures and rewrite rules"
 lambdapi\:"Lambdapi modules and proof scripts"
-abella\:"Abella proofs and theorem declarations"))' \
+abella\:"Abella proofs and theorem declarations"
+beluga\:"Beluga and Harpoon proofs"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -2302,7 +2315,8 @@ cryptol\:"Cryptol specifications"
 saw\:"SAWScript verification scripts"
 dedukti\:"Dedukti signatures and rewrite rules"
 lambdapi\:"Lambdapi modules and proof scripts"
-abella\:"Abella proofs and theorem declarations"))' \
+abella\:"Abella proofs and theorem declarations"
+beluga\:"Beluga and Harpoon proofs"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -2470,7 +2484,8 @@ cryptol\:"Cryptol specifications"
 saw\:"SAWScript verification scripts"
 dedukti\:"Dedukti signatures and rewrite rules"
 lambdapi\:"Lambdapi modules and proof scripts"
-abella\:"Abella proofs and theorem declarations"))' \
+abella\:"Abella proofs and theorem declarations"
+beluga\:"Beluga and Harpoon proofs"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -2637,7 +2652,8 @@ cryptol\:"Cryptol specifications"
 saw\:"SAWScript verification scripts"
 dedukti\:"Dedukti signatures and rewrite rules"
 lambdapi\:"Lambdapi modules and proof scripts"
-abella\:"Abella proofs and theorem declarations"))' \
+abella\:"Abella proofs and theorem declarations"
+beluga\:"Beluga and Harpoon proofs"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -2805,7 +2821,8 @@ cryptol\:"Cryptol specifications"
 saw\:"SAWScript verification scripts"
 dedukti\:"Dedukti signatures and rewrite rules"
 lambdapi\:"Lambdapi modules and proof scripts"
-abella\:"Abella proofs and theorem declarations"))' \
+abella\:"Abella proofs and theorem declarations"
+beluga\:"Beluga and Harpoon proofs"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -2973,7 +2990,8 @@ cryptol\:"Cryptol specifications"
 saw\:"SAWScript verification scripts"
 dedukti\:"Dedukti signatures and rewrite rules"
 lambdapi\:"Lambdapi modules and proof scripts"
-abella\:"Abella proofs and theorem declarations"))' \
+abella\:"Abella proofs and theorem declarations"
+beluga\:"Beluga and Harpoon proofs"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -3189,7 +3207,8 @@ cryptol\:"Cryptol specifications"
 saw\:"SAWScript verification scripts"
 dedukti\:"Dedukti signatures and rewrite rules"
 lambdapi\:"Lambdapi modules and proof scripts"
-abella\:"Abella proofs and theorem declarations"))' \
+abella\:"Abella proofs and theorem declarations"
+beluga\:"Beluga and Harpoon proofs"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -3358,7 +3377,8 @@ cryptol\:"Cryptol specifications"
 saw\:"SAWScript verification scripts"
 dedukti\:"Dedukti signatures and rewrite rules"
 lambdapi\:"Lambdapi modules and proof scripts"
-abella\:"Abella proofs and theorem declarations"))' \
+abella\:"Abella proofs and theorem declarations"
+beluga\:"Beluga and Harpoon proofs"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -3529,7 +3549,8 @@ cryptol\:"Cryptol specifications"
 saw\:"SAWScript verification scripts"
 dedukti\:"Dedukti signatures and rewrite rules"
 lambdapi\:"Lambdapi modules and proof scripts"
-abella\:"Abella proofs and theorem declarations"))' \
+abella\:"Abella proofs and theorem declarations"
+beluga\:"Beluga and Harpoon proofs"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -3700,7 +3721,8 @@ cryptol\:"Cryptol specifications"
 saw\:"SAWScript verification scripts"
 dedukti\:"Dedukti signatures and rewrite rules"
 lambdapi\:"Lambdapi modules and proof scripts"
-abella\:"Abella proofs and theorem declarations"))' \
+abella\:"Abella proofs and theorem declarations"
+beluga\:"Beluga and Harpoon proofs"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -3871,7 +3893,8 @@ cryptol\:"Cryptol specifications"
 saw\:"SAWScript verification scripts"
 dedukti\:"Dedukti signatures and rewrite rules"
 lambdapi\:"Lambdapi modules and proof scripts"
-abella\:"Abella proofs and theorem declarations"))' \
+abella\:"Abella proofs and theorem declarations"
+beluga\:"Beluga and Harpoon proofs"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -4039,7 +4062,8 @@ cryptol\:"Cryptol specifications"
 saw\:"SAWScript verification scripts"
 dedukti\:"Dedukti signatures and rewrite rules"
 lambdapi\:"Lambdapi modules and proof scripts"
-abella\:"Abella proofs and theorem declarations"))' \
+abella\:"Abella proofs and theorem declarations"
+beluga\:"Beluga and Harpoon proofs"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -4206,7 +4230,8 @@ cryptol\:"Cryptol specifications"
 saw\:"SAWScript verification scripts"
 dedukti\:"Dedukti signatures and rewrite rules"
 lambdapi\:"Lambdapi modules and proof scripts"
-abella\:"Abella proofs and theorem declarations"))' \
+abella\:"Abella proofs and theorem declarations"
+beluga\:"Beluga and Harpoon proofs"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
@@ -4373,7 +4398,8 @@ cryptol\:"Cryptol specifications"
 saw\:"SAWScript verification scripts"
 dedukti\:"Dedukti signatures and rewrite rules"
 lambdapi\:"Lambdapi modules and proof scripts"
-abella\:"Abella proofs and theorem declarations"))' \
+abella\:"Abella proofs and theorem declarations"
+beluga\:"Beluga and Harpoon proofs"))' \
 '--stdin-filename=[Select language and settings by path for strip or \`-\` in check, diff, and scan]:PATH:_files' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"

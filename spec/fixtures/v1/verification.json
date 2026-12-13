@@ -137,6 +137,148 @@
         "diagnostics": [],
         "output_utf8": "Theorem a/*b*/ : true.\n"
       }
+    },
+    {
+      "id": "beluga-documentation-and-name",
+      "language": "beluga",
+      "operation": "transform",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "%{{ docs }}%\n// : type. %{ a %{ b }% c }% % trim\n",
+      "note": "A pair of slashes can be a Beluga identifier.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 12,
+            "kind": "doc-block",
+            "action": "keep"
+          },
+          {
+            "start": 24,
+            "end": 41,
+            "kind": "block",
+            "action": "remove"
+          },
+          {
+            "start": 42,
+            "end": 48,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "%{{ docs }}%\n// : type.  \n"
+      }
+    },
+    {
+      "id": "beluga-test-driver",
+      "language": "beluga",
+      "operation": "scan",
+      "note": "The test driver consumes a command in the comment.",
+      "options": {
+        "policy": "all",
+        "layout": "lines"
+      },
+      "source_utf8": "% RUN: check %s\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 15,
+            "kind": "load-bearing",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "beluga-empty-comment",
+      "language": "beluga",
+      "operation": "scan",
+      "note": "A bare percent sign introduces a line comment.",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "%\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 1,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "language": "beluga",
+      "id": "beluga-module",
+      "source_utf8": "--name Foo f.\n\"file%path.bel\"\n",
+      "options": {
+        "layout": "compact",
+        "policy": "all"
+      },
+      "operation": "transform",
+      "note": "A double dash starts a pragma and a quoted path may contain a percent sign.",
+      "expect": {
+        "valid": true,
+        "comments": [],
+        "diagnostics": [],
+        "output_utf8": "--name Foo f.\n\"file%path.bel\"\n"
+      }
+    },
+    {
+      "id": "beluga-documentation",
+      "language": "beluga",
+      "operation": "scan",
+      "note": "The default policy retains documentation.",
+      "options": {
+        "policy": "conservative",
+        "layout": "lines"
+      },
+      "source_utf8": "%{{ docs }% more %{{ nested }}% end }}%\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 39,
+            "kind": "doc-block",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "beluga-incomplete-doc",
+      "language": "beluga",
+      "operation": "transform",
+      "options": {
+        "layout": "compact"
+      },
+      "source_utf8": "%{{ not a close }%\n",
+      "note": "An unclosed region prevents speculative edits.",
+      "expect": {
+        "valid": false,
+        "comments": [],
+        "diagnostics": [
+          {
+            "code": "unterminated-comment",
+            "start": 0,
+            "end": 19
+          }
+        ],
+        "output_utf8": "%{{ not a close }%\n"
+      }
     }
   ]
 }

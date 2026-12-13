@@ -431,6 +431,7 @@ pub fn detect_language(path: Option<&Path>, source: &[u8]) -> Option<Detection> 
             "dk" => Some((Language::Dedukti, Dialect::Standard)),
             "lp" => Some((Language::Lambdapi, Dialect::Standard)),
             "thm" => Some((Language::Abella, Dialect::Standard)),
+            "bel" => Some((Language::Beluga, Dialect::Standard)),
             "scss" => Some((Language::Css, Dialect::Scss)),
             "sass" => Some((Language::Css, Dialect::Sass)),
             _ => None,

@@ -70,6 +70,8 @@ impl Scanner<'_> {
                 || (lang == Language::Idris && rest.starts_with(b"{-"))
             {
                 quoted_comment(bytes, start, lang)?
+            } else if lang == Language::Beluga && rest.starts_with(b"%{{") {
+                block(bytes, start, b"%{{", b"}}%", true)?
             } else if let Some((left, right, nested)) = delimiters(lang)
                 && rest.starts_with(left)
             {
@@ -110,7 +112,7 @@ fn delimiters(lang: Language) -> Option<(&'static [u8], &'static [u8], bool)> {
         Some((b"#|", b"|#", true))
     } else if lang == Dedukti {
         Some((b"(;", b";)", true))
-    } else if lang == Twelf {
+    } else if matches!(lang, Twelf | Beluga) {
         Some((b"%{", b"}%", true))
     } else {
         None
@@ -166,6 +168,7 @@ fn line_body(lang: Language, raw: &[u8]) -> Option<&[u8]> {
         (Tla, b'\\') => raw.strip_prefix(b"\\*"),
         (Pvs | Tptp | Abella, b'%') | (Smtlib | Acl2, b';') => Some(&raw[1..]),
         (Mizar, b':') => raw.strip_prefix(b"::"),
+        (Beluga, b'%') if !raw.starts_with(b"%{") => Some(&raw[1..]),
         (Twelf, b'%')
             if raw
                 .get(1)
@@ -317,6 +320,7 @@ fn block_kind(lang: Language, raw: &[u8], after: &[u8]) -> CommentKind {
     if block_instruction(lang, raw).is_some() && (lang != Lean || lean_guard_follows(after)) {
         CommentKind::LoadBearing
     } else if (lang == Lean && (raw.starts_with(b"/--") || raw.starts_with(b"/-!")))
+        || (lang == Beluga && raw.starts_with(b"%{{"))
         || (lang == Agda && raw.starts_with(b"{- |"))
         || (lang == Dafny && raw.starts_with(b"/**"))
         || (lang == Cryptol && raw.starts_with(b"/**") && !raw.starts_with(b"/***"))
@@ -384,7 +388,7 @@ fn opaque(bytes: &[u8], i: usize, lang: Language) -> Option<End> {
         (Isabelle, b'"' | b'`')
         | (
             Agda | Sml | Fstar | Whyml | Dafny | Boogie | Tla | Alloy | Pvs | Nusmv | Promela
-            | Systemverilog | Cryptol | Saw | Dedukti,
+            | Systemverilog | Cryptol | Saw | Dedukti | Beluga,
             b'"',
         ) => Some(escaped_quote(bytes, i)),
         (Lean | Agda | Idris | Fstar | Dafny | Promela | Ada | Cryptol | Saw, b'\'') => {
