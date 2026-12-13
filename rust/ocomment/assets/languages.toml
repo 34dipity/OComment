@@ -60,6 +60,7 @@ name = "python"
 editor_ids = ["python"]
 extensions = ["py", "pyw", "pyi"]
 dialects = ["standard"]
+reserved_names = ["SConstruct", "SConscript", "wscript"]
 shebangs = ["python"]
 
 [[languages]]

@@ -74,7 +74,7 @@ an interpreter-looking name.
 | Language | File names | Shebangs |
 | --- | --- | --- |
 | `javascript` | — | `node`, `deno` |
-| `python` | — | `python` |
+| `python` | `SConstruct`, `SConscript`, `wscript` | `python` |
 | `shell` | `Dockerfile`, `Containerfile`, `Makefile`, `GNUmakefile`, `.profile`, `.bashrc`, `.zshrc` | `sh`, `bash`, `zsh` |
 | `toml` | `Cargo.lock`, `Pipfile`, `poetry.lock`, `uv.lock`, `pdm.lock` | — |
 | `lua` | — | `lua`, `luajit` |
