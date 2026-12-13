@@ -135,6 +135,7 @@ an interpreter-looking name.
 | `javascript` | — | `node`, `deno` |
 | `python` | `SConstruct`, `SConscript`, `wscript` | `python` |
 | `shell` | `.profile`, `.bashrc`, `.zshrc`, `.envrc`, `.xprofile`, `.bash_profile`, `.bash_login`, `.bash_logout`, `.zprofile`, `.zshenv`, `.zlogin`, `.zlogout`, `PKGBUILD` | `sh`, `bash`, `zsh` |
+| `jsonc` | `MODULE.bazel.lock` | — |
 | `toml` | `Cargo.lock`, `Pipfile`, `poetry.lock`, `uv.lock`, `pdm.lock` | — |
 | `lua` | — | `lua`, `luajit` |
 | `yaml` | `.clang-format`, `.clang-tidy`, `.yamllint`, `.ansible-lint`, `.clangd`, `.yamlfmt` | — |

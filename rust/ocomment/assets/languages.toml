@@ -105,6 +105,7 @@ name = "jsonc"
 editor_ids = ["jsonc"]
 extensions = ["jsonc", "json5", "json"]
 dialects = ["standard"]
+reserved_names = ["MODULE.bazel.lock"]
 
 [[languages]]
 name = "sql"
