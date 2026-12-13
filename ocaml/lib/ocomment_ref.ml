@@ -5326,16 +5326,19 @@ let scan_haskell_mode source language options ambiguous mode accumulator =
       let words = Bytes.sub_string code (start + 3) (finish - start - 6)
         |> String.map (fun c -> if c = ',' || ascii_whitespace c then ' ' else c)
         |> String.split_on_char ' ' |> List.filter ((<>) "") in
-      match words with
-      | "LANGUAGE" :: names -> List.iter (function
+      let names = match words with
+        | "LANGUAGE" :: names -> names
+        | "OPTIONS_GHC" :: flags when List.for_all (String.starts_with ~prefix:"-X") flags ->
+          List.map (fun flag -> String.sub flag 2 (String.length flag - 2)) flags
+        | _ -> [] in
+      List.iter (function
           | "TemplateHaskell" | "TemplateHaskellQuotes" -> template_quotes := true
           | "NoTemplateHaskell" | "NoTemplateHaskellQuotes" -> template_quotes := false
           | "QuasiQuotes" -> quasi_quotes := Some true
           | "NoQuasiQuotes" -> quasi_quotes := Some false
           | "MultilineStrings" -> multiline := true
           | "NoMultilineStrings" -> multiline := false
-          | _ -> ()) names
-      | _ -> () in
+          | _ -> ()) names in
     let quasiquote i =
       let lead = function 'A'..'Z' | 'a'..'z' | '_' | '\128'..'\255' -> true | _ -> false in
       if i >= size || not (lead (at i)) then None

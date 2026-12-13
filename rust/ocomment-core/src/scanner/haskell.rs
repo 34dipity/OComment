@@ -246,17 +246,20 @@ fn read_extensions(
     let mut words = raw[3..raw.len() - 3]
         .split(|b| b.is_ascii_whitespace() || *b == b',')
         .filter(|word| !word.is_empty());
-    if words.next() == Some(b"LANGUAGE") {
-        for word in words {
-            match word {
-                b"TemplateHaskell" | b"TemplateHaskellQuotes" => *template = true,
-                b"NoTemplateHaskell" | b"NoTemplateHaskellQuotes" => *template = false,
-                b"QuasiQuotes" => *quasi = Some(true),
-                b"NoQuasiQuotes" => *quasi = Some(false),
-                b"MultilineStrings" => *multiline = true,
-                b"NoMultilineStrings" => *multiline = false,
-                _ => {}
-            }
+    let prefix = match words.next() {
+        Some(b"LANGUAGE") => b"".as_slice(),
+        Some(b"OPTIONS_GHC") if words.clone().all(|flag| flag.starts_with(b"-X")) => b"-X",
+        _ => return,
+    };
+    for word in words {
+        match &word[prefix.len()..] {
+            b"TemplateHaskell" | b"TemplateHaskellQuotes" => *template = true,
+            b"NoTemplateHaskell" | b"NoTemplateHaskellQuotes" => *template = false,
+            b"QuasiQuotes" => *quasi = Some(true),
+            b"NoQuasiQuotes" => *quasi = Some(false),
+            b"MultilineStrings" => *multiline = true,
+            b"NoMultilineStrings" => *multiline = false,
+            _ => {}
         }
     }
 }

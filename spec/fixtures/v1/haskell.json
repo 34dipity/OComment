@@ -1411,6 +1411,70 @@
         "diagnostics": [],
         "output_utf8": "{-# LANGUAGE MultilineStrings, NoMultilineStrings #-}\nmodule Adjacent where\nvalue = const \"\"\"\"\nnext = const \"\"\"-- literal\"\nafter = \"ok\" \n"
       }
+    },
+    {
+      "id": "haskell-strings-options-off",
+      "language": "haskell",
+      "operation": "transform",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "{-# OPTIONS_GHC -XNoMultilineStrings #-}\nmodule Options where\nvalue = const \"\"\"\"\nnext = const \"\"\"-- literal\"\nafter = \"ok\" -- remove\n",
+      "note": "A file option can disable multiline strings while the program still has adjacent literals.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 40,
+            "kind": "load-bearing",
+            "action": "keep"
+          },
+          {
+            "start": 122,
+            "end": 131,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "{-# OPTIONS_GHC -XNoMultilineStrings #-}\nmodule Options where\nvalue = const \"\"\"\"\nnext = const \"\"\"-- literal\"\nafter = \"ok\" \n"
+      }
+    },
+    {
+      "id": "haskell-strings-options-on",
+      "language": "haskell",
+      "operation": "transform",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "{-# OPTIONS_GHC -XMultilineStrings #-}\nmodule Options where\nvalue = const \"\"\"\"\nnext = const \"\"\"-- literal\"\nafter = \"ok\" -- remove\n",
+      "note": "The same bytes contain a comment when a header flag selects a multiline string.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 38,
+            "kind": "load-bearing",
+            "action": "keep"
+          },
+          {
+            "start": 95,
+            "end": 106,
+            "kind": "line",
+            "action": "remove"
+          },
+          {
+            "start": 120,
+            "end": 129,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "{-# OPTIONS_GHC -XMultilineStrings #-}\nmodule Options where\nvalue = const \"\"\"\"\nnext = const \"\"\"\nafter = \"ok\" \n"
+      }
     }
   ]
 }
