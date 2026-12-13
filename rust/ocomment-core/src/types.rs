@@ -252,11 +252,12 @@ impl Language {
     /// Accepted spellings besides [`Self::as_str`], already case- and separator-folded.
     pub const fn aliases(self) -> &'static [&'static str] {
         match self {
-            Self::Rust => &["rs"],
+            Self::Rust => &["rs", "verus", "kani", "creusot"],
             Self::Ocaml => &["ml"],
-            Self::C
-            | Self::Java
-            | Self::Css
+            Self::C => &["acsl"],
+            Self::Java => &["jml"],
+            Self::Haskell => &["liquidhaskell"],
+            Self::Css
             | Self::Sql
             | Self::Toml
             | Self::Lua
@@ -269,7 +270,6 @@ impl Language {
             | Self::Svelte
             | Self::Markdown
             | Self::Perl
-            | Self::Haskell
             | Self::Unknown => &[],
             Self::Cpp => &["c++", "cxx"],
             Self::Go => &["golang"],

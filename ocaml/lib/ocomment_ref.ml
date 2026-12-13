@@ -177,7 +177,10 @@ let language_of_string value =
   | "svelte" -> Ok Svelte
   | "markdown" -> Ok Markdown
   | "perl" -> Ok Perl
-  | "haskell" -> Ok Haskell
+  | "haskell" | "liquidhaskell" -> Ok Haskell
+  | "verus" | "kani" | "creusot" -> Ok Rust
+  | "jml" -> Ok Java
+  | "acsl" -> Ok C
   | _ -> Error ("unsupported language `" ^ key ^ "`")
 
 let string_of_language = function

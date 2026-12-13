@@ -163,6 +163,12 @@ fn language_aliases_are_pinned() {
         ("markdown", Language::Markdown),
         ("perl", Language::Perl),
         ("haskell", Language::Haskell),
+        ("verus", Language::Rust),
+        ("kani", Language::Rust),
+        ("creusot", Language::Rust),
+        ("liquidhaskell", Language::Haskell),
+        ("jml", Language::Java),
+        ("acsl", Language::C),
     ];
     for (text, expected) in cases {
         assert_eq!(Language::from_str(text), Ok(expected), "`{text}`");

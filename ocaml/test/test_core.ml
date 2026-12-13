@@ -532,8 +532,19 @@ let check_language_separators () =
   Alcotest.(check bool) "spaces are significant" true
     (Result.is_error (language_of_string "type script"))
 
+let check_verification_aliases () =
+  List.iter (fun (spelling, expected) ->
+    Alcotest.(check bool) spelling true (language_of_string spelling = Ok expected))
+    ["verus", Rust;
+      "kani", Rust;
+      "creusot", Rust;
+      "liquidhaskell", Haskell;
+      "jml", Java;
+      "acsl", C]
+
 let () = Alcotest.run "ocomment-ref" [
   "core", [
+    Alcotest.test_case "verification-aliases" `Quick check_verification_aliases;
     Alcotest.test_case "language-separators" `Quick check_language_separators;
     Alcotest.test_case "transform" `Quick check_transform;
     Alcotest.test_case "cpp-raw-delimiter" `Quick check_cpp_raw_delimiter;
