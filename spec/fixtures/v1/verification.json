@@ -918,6 +918,75 @@
         ],
         "output_utf8": "signal \\x--y : bit;\n"
       }
+    },
+    {
+      "id": "vhdl-synopsys",
+      "language": "vhdl",
+      "operation": "scan",
+      "note": "A synthesis tool reads the comment.",
+      "options": {
+        "policy": "all",
+        "layout": "lines"
+      },
+      "source_utf8": "-- synopsys translate_on\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 24,
+            "kind": "load-bearing",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "vhdl-synthesis",
+      "language": "vhdl",
+      "operation": "scan",
+      "note": "A synthesis tool reads the comment.",
+      "options": {
+        "policy": "all",
+        "layout": "lines"
+      },
+      "source_utf8": "-- SYNTHESIS translate_off\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 26,
+            "kind": "load-bearing",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "vhdl-block",
+      "language": "vhdl",
+      "operation": "scan",
+      "note": "A synthesis tool reads the comment.",
+      "options": {
+        "policy": "all",
+        "layout": "lines"
+      },
+      "source_utf8": "/* pragma translate on */\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 25,
+            "kind": "load-bearing",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": []
+      }
     }
   ]
 }

@@ -234,7 +234,7 @@ fn line_instruction(lang: Language, tail: &[u8]) -> Option<&'static str> {
     {
         return Some("Abella clause");
     }
-    if lang == Language::Systemverilog && synthesis(body) {
+    if matches!(lang, Language::Systemverilog | Language::Vhdl) && synthesis(body) {
         return Some("synthesis");
     }
     if lang == Language::Smtlib
@@ -300,7 +300,9 @@ fn block_instruction(lang: Language, raw: &[u8]) -> Option<&'static str> {
         Some("ProB pragma")
     } else if lang == Tptp && raw.starts_with(b"/*$") {
         Some("TPTP command")
-    } else if lang == Systemverilog && synthesis(raw.get(2..raw.len().saturating_sub(2))?) {
+    } else if matches!(lang, Systemverilog | Vhdl)
+        && synthesis(raw.get(2..raw.len().saturating_sub(2))?)
+    {
         Some("synthesis")
     } else if lang == Sml && first_word(raw.get(2..)?) == b"#line" {
         Some("#line")
