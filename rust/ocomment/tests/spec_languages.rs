@@ -222,6 +222,17 @@ fn every_listed_shebang_detects_its_language() {
 }
 
 #[test]
+fn every_language_lists_its_dialects_in_specification_order() {
+    for entry in table().languages {
+        let language = entry.name.parse::<Language>().unwrap();
+        let dialects: Vec<_> = language.dialects().iter().map(|d| d.as_str()).collect();
+        assert_eq!(dialects, entry.dialects, "{}", entry.name);
+        assert_eq!(language.dialects().first(), Some(&Dialect::Standard));
+    }
+    assert_eq!(Language::Unknown.dialects(), &[Dialect::Standard]);
+}
+
+#[test]
 fn the_listed_dialects_are_the_dialects_the_binary_accepts() {
     for entry in table().languages {
         let listed: BTreeSet<&str> = entry.dialects.iter().map(String::as_str).collect();

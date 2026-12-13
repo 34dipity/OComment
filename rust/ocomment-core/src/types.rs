@@ -121,6 +121,61 @@ pub enum Language {
 }
 
 impl Language {
+    /// The dialects supported by this scanner, including the default.
+    pub const fn dialects(self) -> &'static [Dialect] {
+        match self {
+            Self::JavaScript => &[Dialect::Standard, Dialect::Jsx],
+            Self::TypeScript => &[Dialect::Standard, Dialect::Tsx],
+            Self::C => &[Dialect::Standard, Dialect::ObjectiveC, Dialect::GnuC],
+            Self::Cpp => &[
+                Dialect::Standard,
+                Dialect::ObjectiveCpp,
+                Dialect::GnuCpp,
+                Dialect::Cuda,
+            ],
+            Self::Css => &[Dialect::Standard, Dialect::Scss, Dialect::Sass],
+            Self::Haskell => &[Dialect::Standard, Dialect::LiterateHaskell],
+            Self::Shell => &[
+                Dialect::Standard,
+                Dialect::PosixSh,
+                Dialect::Bash53,
+                Dialect::Zsh,
+            ],
+            Self::Sql => &[
+                Dialect::Standard,
+                Dialect::PostgreSql,
+                Dialect::MySql,
+                Dialect::Sqlite,
+                Dialect::TSql,
+                Dialect::Oracle,
+            ],
+            Self::Rust
+            | Self::Ocaml
+            | Self::Go
+            | Self::Java
+            | Self::Python
+            | Self::Html
+            | Self::Jsonc
+            | Self::Kotlin
+            | Self::Toml
+            | Self::Lua
+            | Self::Yaml
+            | Self::Php
+            | Self::Ruby
+            | Self::Zig
+            | Self::R
+            | Self::Dart
+            | Self::Swift
+            | Self::CSharp
+            | Self::Scala
+            | Self::Vue
+            | Self::Svelte
+            | Self::Markdown
+            | Self::Perl
+            | Self::Unknown => &[Dialect::Standard],
+        }
+    }
+
     /// Every CLI-visible language; `Unknown` is deliberately excluded.
     pub const ALL: [Self; 31] = [
         Self::Rust,

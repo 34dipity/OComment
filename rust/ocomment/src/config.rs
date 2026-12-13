@@ -760,62 +760,8 @@ fn validate_languages(config: &Config) -> Result<()> {
     Ok(())
 }
 
-pub fn supported_dialects(language: Language) -> &'static [Dialect] {
-    match language {
-        Language::JavaScript => &[Dialect::Standard, Dialect::Jsx],
-        Language::TypeScript => &[Dialect::Standard, Dialect::Tsx],
-        Language::C => &[Dialect::Standard, Dialect::ObjectiveC, Dialect::GnuC],
-        Language::Cpp => &[
-            Dialect::Standard,
-            Dialect::ObjectiveCpp,
-            Dialect::GnuCpp,
-            Dialect::Cuda,
-        ],
-        Language::Css => &[Dialect::Standard, Dialect::Scss, Dialect::Sass],
-        Language::Haskell => &[Dialect::Standard, Dialect::LiterateHaskell],
-        Language::Shell => &[
-            Dialect::Standard,
-            Dialect::PosixSh,
-            Dialect::Bash53,
-            Dialect::Zsh,
-        ],
-        Language::Sql => &[
-            Dialect::Standard,
-            Dialect::PostgreSql,
-            Dialect::MySql,
-            Dialect::Sqlite,
-            Dialect::TSql,
-            Dialect::Oracle,
-        ],
-        Language::Rust
-        | Language::Ocaml
-        | Language::Go
-        | Language::Java
-        | Language::Python
-        | Language::Html
-        | Language::Jsonc
-        | Language::Kotlin
-        | Language::Toml
-        | Language::Lua
-        | Language::Yaml
-        | Language::Php
-        | Language::Ruby
-        | Language::Zig
-        | Language::R
-        | Language::Dart
-        | Language::Swift
-        | Language::CSharp
-        | Language::Scala
-        | Language::Vue
-        | Language::Svelte
-        | Language::Markdown
-        | Language::Perl
-        | Language::Unknown => &[Dialect::Standard],
-    }
-}
-
 pub fn validate_dialect(language: Language, dialect: Dialect) -> Result<()> {
-    let supported = supported_dialects(language);
+    let supported = language.dialects();
     ensure!(
         supported.contains(&dialect),
         "unsupported dialect `{dialect}` for {language}; supported: {}",
