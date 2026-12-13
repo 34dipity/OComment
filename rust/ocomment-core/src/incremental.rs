@@ -1178,6 +1178,48 @@ z: 1
     }
 
     #[test]
+    fn incremental_edits_recompute_prose_runs_across_comment_boundaries() {
+        let options = ScanOptions {
+            policy: crate::Policy::None,
+            style: crate::StyleRules {
+                wrap: crate::Wrap::Sentence,
+                ..Default::default()
+            },
+            ..ScanOptions::default()
+        };
+        let start = b"fn x() {}\nfn y() {}\n/// A sentence";
+        let mut document = IncrementalDocument::new(
+            [start.as_slice(), b".\n/// across two lines.\nfn f() {}\n"].concat(),
+            Language::Rust,
+            options.clone(),
+            1,
+        );
+        document
+            .apply_changes(
+                &[DocumentChange {
+                    span: ByteSpan::new(start.len(), start.len() + 1),
+                    replacement: b" split".to_vec(),
+                }],
+                2,
+            )
+            .unwrap();
+        let full = crate::scan(document.source(), Language::Rust, options.clone());
+        assert_eq!(full.runs.len(), 1);
+        assert_eq!(document.report(), &full);
+        assert_eq!(
+            document.transform(Layout::Lines),
+            crate::transform(
+                document.source(),
+                Language::Rust,
+                TransformOptions {
+                    scan: options,
+                    layout: Layout::Lines
+                }
+            )
+        );
+    }
+
+    #[test]
     fn incremental_matches_full_scan() {
         let mut document = IncrementalDocument::new(
             b"let x = 1; // old\n".to_vec(),
