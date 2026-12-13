@@ -5038,6 +5038,36 @@ policy = "none"
 }
 
 #[test]
+fn stdin_filename_honors_disabled_languages_unless_explicitly_selected() {
+    let directory = tempfile::tempdir().unwrap();
+    let root = directory.path();
+    fs::write(
+        root.join(".ocomment.toml"),
+        b"version = 1\n[languages.rust]\nenabled = false\n",
+    )
+    .unwrap();
+    let source = b"fn main() {} // drop\n";
+    let skipped = run_stdin(
+        root,
+        &["check", "--stdin-filename", "x.rs", "--format", "json", "-"],
+        source,
+    );
+    assert!(skipped.status.success(), "{skipped:?}");
+    assert!(String::from_utf8_lossy(&skipped.stdout).contains("language disabled"));
+    let refused = run_stdin(root, &["strip", "--stdin-filename", "x.rs"], source);
+    assert_eq!(refused.status.code(), Some(2), "{refused:?}");
+    assert!(refused.stdout.is_empty());
+    assert!(String::from_utf8_lossy(&refused.stderr).contains("language disabled"));
+    let explicit = run_stdin(
+        root,
+        &["strip", "--stdin-filename", "x.rs", "--language", "rust"],
+        source,
+    );
+    assert!(explicit.status.success(), "{explicit:?}");
+    assert_eq!(explicit.stdout, b"fn main() {} \n");
+}
+
+#[test]
 fn stdin_filename_requires_standard_input_and_never_becomes_a_target() {
     let directory = tempfile::tempdir().unwrap();
     let root = directory.path();

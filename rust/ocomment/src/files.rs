@@ -135,7 +135,7 @@ pub fn stdin_source(
     if !file.has_reader() {
         return Err(skipped(STDIN_LANGUAGE_HELP, true));
     }
-    if filter && !resolved.language_is_enabled(file.language) {
+    if (filter || filename.is_some()) && !resolved.language_is_enabled(file.language) {
         return Err(skipped("language disabled by configuration", false));
     }
     file.input_name = filename.map(Path::to_path_buf);
