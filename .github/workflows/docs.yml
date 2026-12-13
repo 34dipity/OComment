@@ -3,7 +3,6 @@ name: Docs
 on:
   push:
     branches: [main]
-    # NOTE: The generated pages under docs/ are what a CLI change moves, and the `rust` job of CI fails until they are regenerated in the same commit, so a change that alters `--help` reaches this filter as a docs/ change.
     paths:
       - docs/**
       - spec/**
@@ -31,8 +30,6 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      # NOTE: Pinned: mdBook decides the rendered HTML, so an unpinned tool would let the published site change under a commit that touched nothing.
-      # NOTE: The archive is fetched by hand because the repository's action policy does not allow third-party actions outside its allowlist.
       - name: Install mdBook 0.5.4
         shell: bash
         run: |
@@ -41,7 +38,6 @@ jobs:
             | tar -xz -C /usr/local/bin
           mdbook --version
       - run: mdbook build docs
-      # NOTE: `create-missing = false` in docs/book.toml makes the build above fail on a SUMMARY entry with no file behind it, so this only has to catch the opposite: a chapter that was written and never linked from SUMMARY.md.
       - name: Every page under docs/ is in the book
         run: |
           set -euo pipefail
@@ -61,7 +57,6 @@ jobs:
           path: target/book
 
   deploy-pages:
-    # NOTE: Pages serves one site, so a deploy is never cancelled halfway and never races another: this group is deliberately separate from the workflow's.
     concurrency:
       group: pages
       cancel-in-progress: false
@@ -73,9 +68,7 @@ jobs:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     permissions:
-      # NOTE: Publish the built book as this repository's Pages site.
       pages: write
-      # NOTE: Prove to the Pages API which workflow run is deploying.
       id-token: write
     steps:
       - id: deployment
