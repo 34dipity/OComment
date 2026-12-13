@@ -154,6 +154,7 @@ Policy:
           - sml:        Standard ML and HOL4 sources
           - fstar:      F* modules and interfaces
           - whyml:      Why3 theories and WhyML programs
+          - dafny:      Dafny programs and specifications
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -434,6 +435,7 @@ Policy:
           - sml:        Standard ML and HOL4 sources
           - fstar:      F* modules and interfaces
           - whyml:      Why3 theories and WhyML programs
+          - dafny:      Dafny programs and specifications
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -701,6 +703,7 @@ Policy:
           - sml:        Standard ML and HOL4 sources
           - fstar:      F* modules and interfaces
           - whyml:      Why3 theories and WhyML programs
+          - dafny:      Dafny programs and specifications
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -955,6 +958,7 @@ Policy:
           - sml:        Standard ML and HOL4 sources
           - fstar:      F* modules and interfaces
           - whyml:      Why3 theories and WhyML programs
+          - dafny:      Dafny programs and specifications
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -1209,6 +1213,7 @@ Policy:
           - sml:        Standard ML and HOL4 sources
           - fstar:      F* modules and interfaces
           - whyml:      Why3 theories and WhyML programs
+          - dafny:      Dafny programs and specifications
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -1450,6 +1455,7 @@ Policy:
           - sml:        Standard ML and HOL4 sources
           - fstar:      F* modules and interfaces
           - whyml:      Why3 theories and WhyML programs
+          - dafny:      Dafny programs and specifications
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -1691,6 +1697,7 @@ Policy:
           - sml:        Standard ML and HOL4 sources
           - fstar:      F* modules and interfaces
           - whyml:      Why3 theories and WhyML programs
+          - dafny:      Dafny programs and specifications
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -1955,6 +1962,7 @@ Policy:
           - sml:        Standard ML and HOL4 sources
           - fstar:      F* modules and interfaces
           - whyml:      Why3 theories and WhyML programs
+          - dafny:      Dafny programs and specifications
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -2203,6 +2211,7 @@ Policy:
           - sml:        Standard ML and HOL4 sources
           - fstar:      F* modules and interfaces
           - whyml:      Why3 theories and WhyML programs
+          - dafny:      Dafny programs and specifications
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -2444,6 +2453,7 @@ Policy:
           - sml:        Standard ML and HOL4 sources
           - fstar:      F* modules and interfaces
           - whyml:      Why3 theories and WhyML programs
+          - dafny:      Dafny programs and specifications
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -2685,6 +2695,7 @@ Policy:
           - sml:        Standard ML and HOL4 sources
           - fstar:      F* modules and interfaces
           - whyml:      Why3 theories and WhyML programs
+          - dafny:      Dafny programs and specifications
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -2935,6 +2946,7 @@ Policy:
           - sml:        Standard ML and HOL4 sources
           - fstar:      F* modules and interfaces
           - whyml:      Why3 theories and WhyML programs
+          - dafny:      Dafny programs and specifications
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -3189,6 +3201,7 @@ Policy:
           - sml:        Standard ML and HOL4 sources
           - fstar:      F* modules and interfaces
           - whyml:      Why3 theories and WhyML programs
+          - dafny:      Dafny programs and specifications
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -3434,6 +3447,7 @@ Policy:
           - sml:        Standard ML and HOL4 sources
           - fstar:      F* modules and interfaces
           - whyml:      Why3 theories and WhyML programs
+          - dafny:      Dafny programs and specifications
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -3675,6 +3689,7 @@ Policy:
           - sml:        Standard ML and HOL4 sources
           - fstar:      F* modules and interfaces
           - whyml:      Why3 theories and WhyML programs
+          - dafny:      Dafny programs and specifications
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -3920,6 +3935,7 @@ Policy:
           - sml:        Standard ML and HOL4 sources
           - fstar:      F* modules and interfaces
           - whyml:      Why3 theories and WhyML programs
+          - dafny:      Dafny programs and specifications
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -4165,6 +4181,7 @@ Policy:
           - sml:        Standard ML and HOL4 sources
           - fstar:      F* modules and interfaces
           - whyml:      Why3 theories and WhyML programs
+          - dafny:      Dafny programs and specifications
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -4410,6 +4427,7 @@ Policy:
           - sml:        Standard ML and HOL4 sources
           - fstar:      F* modules and interfaces
           - whyml:      Why3 theories and WhyML programs
+          - dafny:      Dafny programs and specifications
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -4657,6 +4675,7 @@ Policy:
           - sml:        Standard ML and HOL4 sources
           - fstar:      F* modules and interfaces
           - whyml:      Why3 theories and WhyML programs
+          - dafny:      Dafny programs and specifications
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -4911,6 +4930,7 @@ Policy:
           - sml:        Standard ML and HOL4 sources
           - fstar:      F* modules and interfaces
           - whyml:      Why3 theories and WhyML programs
+          - dafny:      Dafny programs and specifications
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -5165,6 +5185,7 @@ Policy:
           - sml:        Standard ML and HOL4 sources
           - fstar:      F* modules and interfaces
           - whyml:      Why3 theories and WhyML programs
+          - dafny:      Dafny programs and specifications
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -5422,6 +5443,7 @@ Policy:
           - sml:        Standard ML and HOL4 sources
           - fstar:      F* modules and interfaces
           - whyml:      Why3 theories and WhyML programs
+          - dafny:      Dafny programs and specifications
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -5670,6 +5692,7 @@ Policy:
           - sml:        Standard ML and HOL4 sources
           - fstar:      F* modules and interfaces
           - whyml:      Why3 theories and WhyML programs
+          - dafny:      Dafny programs and specifications
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -5911,6 +5934,7 @@ Policy:
           - sml:        Standard ML and HOL4 sources
           - fstar:      F* modules and interfaces
           - whyml:      Why3 theories and WhyML programs
+          - dafny:      Dafny programs and specifications
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -6152,6 +6176,7 @@ Policy:
           - sml:        Standard ML and HOL4 sources
           - fstar:      F* modules and interfaces
           - whyml:      Why3 theories and WhyML programs
+          - dafny:      Dafny programs and specifications
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -6393,6 +6418,7 @@ Policy:
           - sml:        Standard ML and HOL4 sources
           - fstar:      F* modules and interfaces
           - whyml:      Why3 theories and WhyML programs
+          - dafny:      Dafny programs and specifications
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan

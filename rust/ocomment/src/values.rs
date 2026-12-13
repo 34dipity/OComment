@@ -160,6 +160,7 @@ value_enum_wrapper!(LanguageArg, Language, |value| match value {
     Language::Sml => "Standard ML and HOL4 sources",
     Language::Fstar => "F* modules and interfaces",
     Language::Whyml => "Why3 theories and WhyML programs",
+    Language::Dafny => "Dafny programs and specifications",
     Language::Unknown => "An undetected language",
 });
 

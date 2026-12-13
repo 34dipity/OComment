@@ -242,7 +242,8 @@
         "isabelle",
         "sml",
         "fstar",
-        "whyml"
+        "whyml",
+        "dafny"
       ]
     },
     "kind": {

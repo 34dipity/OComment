@@ -406,6 +406,7 @@ pub fn detect_language(path: Option<&Path>, source: &[u8]) -> Option<Detection> 
             "sml" | "sig" | "fun" => Some((Language::Sml, Dialect::Standard)),
             "fst" | "fsti" => Some((Language::Fstar, Dialect::Standard)),
             "why" | "mlw" => Some((Language::Whyml, Dialect::Standard)),
+            "dfy" => Some((Language::Dafny, Dialect::Standard)),
             "scss" => Some((Language::Css, Dialect::Scss)),
             "sass" => Some((Language::Css, Dialect::Sass)),
             _ => None,

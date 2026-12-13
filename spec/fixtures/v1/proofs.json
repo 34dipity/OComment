@@ -2134,6 +2134,164 @@
         ],
         "diagnostics": []
       }
+    },
+    {
+      "id": "dafny-literal-and-comment",
+      "language": "dafny",
+      "operation": "transform",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "var s := @\"a\"\"// data\"; // trim\n",
+      "note": "Double quotes escape a quote in a verbatim string.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 24,
+            "end": 31,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "var s := @\"a\"\"// data\"; \n"
+      }
+    },
+    {
+      "id": "dafny-block-comment",
+      "language": "dafny",
+      "operation": "scan",
+      "note": "An inner delimiter closes the inner block.",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "/* trim /* nested */ here */\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 28,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "dafny-test-driver",
+      "language": "dafny",
+      "operation": "scan",
+      "note": "The test driver consumes a command in the comment.",
+      "options": {
+        "policy": "all",
+        "layout": "lines"
+      },
+      "source_utf8": "// RUN: check %s\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 16,
+            "kind": "load-bearing",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "dafny-line-doc",
+      "language": "dafny",
+      "operation": "scan",
+      "note": "The default policy retains documentation.",
+      "options": {
+        "policy": "conservative",
+        "layout": "lines"
+      },
+      "source_utf8": "/// Module\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 10,
+            "kind": "doc-line",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "dafny-declaration-doc",
+      "language": "dafny",
+      "operation": "scan",
+      "note": "The default policy retains documentation.",
+      "options": {
+        "policy": "conservative",
+        "layout": "lines"
+      },
+      "source_utf8": "/** Summary */\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 14,
+            "kind": "doc-block",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "dafny-verbatim-trailing-backslash",
+      "language": "dafny",
+      "operation": "scan",
+      "note": "A backslash does not escape a verbatim string delimiter.",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "var d := @\"a\\\"; // discard\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 16,
+            "end": 26,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "dafny-quote-character",
+      "language": "dafny",
+      "operation": "scan",
+      "note": "A character literal can contain a quotation mark.",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "var c := '\"'; // discard\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 14,
+            "end": 24,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
     }
   ]
 }

@@ -346,3 +346,9 @@ name = "whyml"
 editor_ids = ["whyml", "why3"]
 extensions = ["why", "mlw"]
 dialects = ["standard"]
+
+[[languages]]
+name = "dafny"
+editor_ids = ["dafny"]
+extensions = ["dfy"]
+dialects = ["standard"]

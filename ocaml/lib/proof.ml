@@ -4,7 +4,7 @@ open Lexeme
 let line_kind lang raw =
   let begins prefix = String.starts_with ~prefix raw in
   let text = String.sub raw 2 (String.length raw - 2) in
-  if (lang = Idris && begins "|||") || (lang = Fstar && begins "///") then DocLine
+  if (lang = Idris && begins "|||") || (List.mem lang [Fstar; Dafny] && begins "///") then DocLine
   else if List.mem (first_word text) ["RUN:"; "CHECK:"; "CHECK-NEXT:"; "CHECK-NOT:"]
   then LoadBearing
   else Line
@@ -37,6 +37,7 @@ let block_kind source lang first last =
   | Rocq when List.mem raw
       ["(* begin hide *)"; "(* end hide *)"; "(* begin show *)"; "(* end show *)"] -> LoadBearing
   | Rocq | Fstar | Whyml when starts_raw "(**" && not (starts_raw "(***") -> DocBlock
+  | Dafny when starts_raw "/**" -> DocBlock
   | _ -> Block
 
 let agda_name_end source first =
@@ -106,15 +107,17 @@ let scan source lang emit =
   let begins_line i = match lang, at i with
     | (Lean | Agda | Idris), '-' -> has i "--"
     | Idris, '|' -> has i "|||"
-    | Fstar, '/' -> has i "//"
+    | (Fstar | Dafny), '/' -> has i "//"
     | _ -> false in
   let region = match lang with
     | Lean -> Some ("/-", "-/", true)
     | Agda | Idris -> Some ("{-", "-}", true)
     | Rocq | Isabelle | Sml | Fstar | Whyml -> Some ("(*", "*)", true)
+    | Dafny -> Some ("/*", "*/", true)
     | _ -> None in
   let token i =
     match lang, at i with
+    | Dafny, _ when has i "@\"" -> repeated_quote source (i + 1)
     | Whyml, _ when has i "(*)" -> i + 3
     | Fstar, _ when has i "#lang-" -> size
     | Fstar, _ when has i "```" -> through source i (i + 3) "```"
@@ -128,8 +131,8 @@ let scan source lang emit =
     | Sml, _ when has i "`" -> through source i (i + String.length "`") "`"
     | Isabelle, _ when has i "{*" -> through source i (i + 2) "*}"
     | Isabelle, _ when has i "‹" || has i "\\<open>" -> cartouche source i
-    | Isabelle, ('"' | '`') | (Agda | Sml | Fstar | Whyml), '"' -> escaped_quote source i
-    | (Lean | Agda | Idris | Fstar), '\'' -> Option.value (character source i) ~default:(i + 1)
+    | Isabelle, ('"' | '`') | (Agda | Sml | Fstar | Whyml | Dafny), '"' -> escaped_quote source i
+    | (Lean | Agda | Idris | Fstar | Dafny), '\'' -> Option.value (character source i) ~default:(i + 1)
     | Rocq, '"' -> repeated_quote source i
     | _ when begins_line i ->
       let last = line_end source i in

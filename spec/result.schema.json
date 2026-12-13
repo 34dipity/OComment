@@ -465,6 +465,7 @@
         "sml",
         "fstar",
         "whyml",
+        "dafny",
         "unknown"
       ]
     },

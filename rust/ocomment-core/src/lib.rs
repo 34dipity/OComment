@@ -142,6 +142,7 @@ macro_rules! proof_languages {
             | $crate::Language::Sml
             | $crate::Language::Fstar
             | $crate::Language::Whyml
+            | $crate::Language::Dafny
     };
 }
 

@@ -42,7 +42,8 @@ impl Scanner<'_> {
                 i = line_end(bytes, i);
                 let raw = &bytes[start..i];
                 let kind = if (lang == Language::Idris && raw.starts_with(b"|||"))
-                    || (lang == Language::Fstar && raw.starts_with(b"///"))
+                    || (matches!(lang, Language::Fstar | Language::Dafny)
+                        && raw.starts_with(b"///"))
                 {
                     CommentKind::DocLine
                 } else if protected_name(lang, raw).is_some() {
@@ -89,6 +90,8 @@ fn delimiters(lang: Language) -> Option<(&'static [u8], &'static [u8], bool)> {
         Some((b"{-", b"-}", true))
     } else if matches!(lang, Rocq | Isabelle | Sml | Fstar | Whyml) {
         Some((b"(*", b"*)", true))
+    } else if matches!(lang, Dafny) {
+        Some((b"/*", b"*/", true))
     } else {
         None
     }
@@ -141,7 +144,7 @@ fn line_body(lang: Language, raw: &[u8]) -> Option<&[u8]> {
     match (lang, raw.first()?) {
         (Lean | Agda | Idris, b'-') => raw.strip_prefix(b"--"),
         (Idris, b'|') => raw.strip_prefix(b"|||"),
-        (Fstar, b'/') => raw.strip_prefix(b"//"),
+        (Fstar | Dafny, b'/') => raw.strip_prefix(b"//"),
         _ => None,
     }
 }
@@ -190,6 +193,7 @@ fn block_kind(lang: Language, raw: &[u8], after: &[u8]) -> CommentKind {
         CommentKind::LoadBearing
     } else if (lang == Lean && (raw.starts_with(b"/--") || raw.starts_with(b"/-!")))
         || (lang == Agda && raw.starts_with(b"{- |"))
+        || (lang == Dafny && raw.starts_with(b"/**"))
         || (matches!(lang, Rocq | Fstar | Whyml)
             && raw.starts_with(b"(**")
             && !raw.starts_with(b"(***"))
@@ -204,6 +208,7 @@ fn opaque(bytes: &[u8], i: usize, lang: Language) -> Option<End> {
     use Language::*;
     let s = &bytes[i..];
     match (lang, s[0]) {
+        (Dafny, _) if s.starts_with(b"@\"") => Some(repeated_quote(bytes, i + 1)),
         (Whyml, _) if s.starts_with(b"(*)") => Some(Ok(i + 3)),
         (Fstar, _) if s.starts_with(b"#lang-") => Some(Ok(bytes.len())),
         (Fstar, _) if s.starts_with(b"```") => Some(super::regions::raw(bytes, i, i + 3, b"```")),
@@ -215,10 +220,12 @@ fn opaque(bytes: &[u8], i: usize, lang: Language) -> Option<End> {
         (Isabelle, _) if s.starts_with("‹".as_bytes()) || s.starts_with(b"\\<open>") => {
             Some(cartouche(bytes, i))
         }
-        (Isabelle, b'"' | b'`') | (Agda | Sml | Fstar | Whyml, b'"') => {
+        (Isabelle, b'"' | b'`') | (Agda | Sml | Fstar | Whyml | Dafny, b'"') => {
             Some(escaped_quote(bytes, i))
         }
-        (Lean | Agda | Idris | Fstar, b'\'') => super::haskell::character_end(bytes, i).map(Ok),
+        (Lean | Agda | Idris | Fstar | Dafny, b'\'') => {
+            super::haskell::character_end(bytes, i).map(Ok)
+        }
         (Sml, _) => [("``", "``"), ("`", "`"), ("‘", "’"), ("“", "”")]
             .into_iter()
             .find(|(left, _)| s.starts_with(left.as_bytes()))
