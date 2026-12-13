@@ -413,3 +413,9 @@ name = "mizar"
 editor_ids = ["mizar"]
 extensions = ["miz"]
 dialects = ["standard"]
+
+[[languages]]
+name = "twelf"
+editor_ids = ["twelf"]
+extensions = ["elf", "lf"]
+dialects = ["standard"]

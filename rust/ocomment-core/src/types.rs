@@ -150,6 +150,8 @@ pub enum Language {
     Metamath,
     /// Mizar articles.
     Mizar,
+    /// Twelf signatures and logic programs.
+    Twelf,
     /// No built-in scanner, and the default.
     ///
     /// Scanning it yields no comments and one `unknown-language` error diagnostic.
@@ -251,12 +253,13 @@ impl Language {
             | Self::Acl2
             | Self::Metamath
             | Self::Mizar
+            | Self::Twelf
             | Self::Unknown => &[Dialect::Standard],
         }
     }
 
     /// Every CLI-visible language; `Unknown` is deliberately excluded.
-    pub const ALL: [Self; 50] = [
+    pub const ALL: [Self; 51] = [
         Self::Rust,
         Self::Ocaml,
         Self::C,
@@ -307,6 +310,7 @@ impl Language {
         Self::Acl2,
         Self::Metamath,
         Self::Mizar,
+        Self::Twelf,
     ];
 
     /// The canonical name, identical to the serde representation.
@@ -362,6 +366,7 @@ impl Language {
             Self::Acl2 => "acl2",
             Self::Metamath => "metamath",
             Self::Mizar => "mizar",
+            Self::Twelf => "twelf",
             Self::Unknown => "unknown",
         }
     }
@@ -407,6 +412,7 @@ impl Language {
             Self::Tla => &["tlaplus", "tla+", "pluscal"],
             Self::Smtlib => &["smt2", "smtlib2", "smt", "sygus", "z3"],
             Self::Acl2 => &["lisp", "commonlisp"],
+            Self::Twelf => &["lf"],
             Self::Cpp => &["c++", "cxx"],
             Self::Go => &["golang"],
             Self::JavaScript => &["js", "jsx", "ecmascript"],

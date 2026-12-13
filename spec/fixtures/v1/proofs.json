@@ -3531,6 +3531,140 @@
         ],
         "diagnostics": []
       }
+    },
+    {
+      "id": "twelf-literal-and-comment",
+      "language": "twelf",
+      "operation": "transform",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "%mode plus +X +Y -Z.\nnat : type. % trim\n",
+      "note": "A Twelf mode declaration remains source text.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 33,
+            "end": 39,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "%mode plus +X +Y -Z.\nnat : type. \n"
+      }
+    },
+    {
+      "id": "twelf-test-driver",
+      "language": "twelf",
+      "operation": "scan",
+      "note": "The test driver consumes a command in the comment.",
+      "options": {
+        "policy": "all",
+        "layout": "lines"
+      },
+      "source_utf8": "% RUN: check %s\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 15,
+            "kind": "load-bearing",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "twelf-nested-comment",
+      "language": "twelf",
+      "operation": "scan",
+      "note": "Twelf declarations can precede nested comments.",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "%name tm M.\n%{ outer %{ inner }% done }%\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 12,
+            "end": 40,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "twelf-double-percent",
+      "language": "twelf",
+      "operation": "scan",
+      "note": "A double percent sign or whitespace starts a line comment.",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "%%text\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 6,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "twelf-vertical-tab",
+      "language": "twelf",
+      "operation": "scan",
+      "note": "A double percent sign or whitespace starts a line comment.",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "%\u000btext\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 6,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "twelf-empty-comment",
+      "language": "twelf",
+      "operation": "scan",
+      "note": "A double percent sign or whitespace starts a line comment.",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "%\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 1,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
     }
   ]
 }

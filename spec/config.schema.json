@@ -253,7 +253,8 @@
         "pvs",
         "acl2",
         "metamath",
-        "mizar"
+        "mizar",
+        "twelf"
       ]
     },
     "kind": {

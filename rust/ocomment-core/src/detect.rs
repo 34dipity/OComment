@@ -417,6 +417,7 @@ pub fn detect_language(path: Option<&Path>, source: &[u8]) -> Option<Detection> 
             "acl2" | "lisp" | "lsp" => Some((Language::Acl2, Dialect::Standard)),
             "metamath" => Some((Language::Metamath, Dialect::Standard)),
             "miz" => Some((Language::Mizar, Dialect::Standard)),
+            "elf" | "lf" => Some((Language::Twelf, Dialect::Standard)),
             "scss" => Some((Language::Css, Dialect::Scss)),
             "sass" => Some((Language::Css, Dialect::Sass)),
             _ => None,

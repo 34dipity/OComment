@@ -476,6 +476,7 @@
         "acl2",
         "metamath",
         "mizar",
+        "twelf",
         "unknown"
       ]
     },

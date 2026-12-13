@@ -153,6 +153,7 @@ macro_rules! proof_languages {
             | $crate::Language::Acl2
             | $crate::Language::Metamath
             | $crate::Language::Mizar
+            | $crate::Language::Twelf
     };
 }
 

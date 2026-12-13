@@ -165,6 +165,7 @@ Policy:
           - acl2:       ACL2 books and Common Lisp sources
           - metamath:   Metamath databases with delimited comments
           - mizar:      Mizar articles
+          - twelf:      Twelf signatures and logic programs
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -456,6 +457,7 @@ Policy:
           - acl2:       ACL2 books and Common Lisp sources
           - metamath:   Metamath databases with delimited comments
           - mizar:      Mizar articles
+          - twelf:      Twelf signatures and logic programs
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -734,6 +736,7 @@ Policy:
           - acl2:       ACL2 books and Common Lisp sources
           - metamath:   Metamath databases with delimited comments
           - mizar:      Mizar articles
+          - twelf:      Twelf signatures and logic programs
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -999,6 +1002,7 @@ Policy:
           - acl2:       ACL2 books and Common Lisp sources
           - metamath:   Metamath databases with delimited comments
           - mizar:      Mizar articles
+          - twelf:      Twelf signatures and logic programs
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -1264,6 +1268,7 @@ Policy:
           - acl2:       ACL2 books and Common Lisp sources
           - metamath:   Metamath databases with delimited comments
           - mizar:      Mizar articles
+          - twelf:      Twelf signatures and logic programs
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -1516,6 +1521,7 @@ Policy:
           - acl2:       ACL2 books and Common Lisp sources
           - metamath:   Metamath databases with delimited comments
           - mizar:      Mizar articles
+          - twelf:      Twelf signatures and logic programs
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -1768,6 +1774,7 @@ Policy:
           - acl2:       ACL2 books and Common Lisp sources
           - metamath:   Metamath databases with delimited comments
           - mizar:      Mizar articles
+          - twelf:      Twelf signatures and logic programs
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -2043,6 +2050,7 @@ Policy:
           - acl2:       ACL2 books and Common Lisp sources
           - metamath:   Metamath databases with delimited comments
           - mizar:      Mizar articles
+          - twelf:      Twelf signatures and logic programs
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -2302,6 +2310,7 @@ Policy:
           - acl2:       ACL2 books and Common Lisp sources
           - metamath:   Metamath databases with delimited comments
           - mizar:      Mizar articles
+          - twelf:      Twelf signatures and logic programs
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -2554,6 +2563,7 @@ Policy:
           - acl2:       ACL2 books and Common Lisp sources
           - metamath:   Metamath databases with delimited comments
           - mizar:      Mizar articles
+          - twelf:      Twelf signatures and logic programs
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -2806,6 +2816,7 @@ Policy:
           - acl2:       ACL2 books and Common Lisp sources
           - metamath:   Metamath databases with delimited comments
           - mizar:      Mizar articles
+          - twelf:      Twelf signatures and logic programs
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -3067,6 +3078,7 @@ Policy:
           - acl2:       ACL2 books and Common Lisp sources
           - metamath:   Metamath databases with delimited comments
           - mizar:      Mizar articles
+          - twelf:      Twelf signatures and logic programs
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -3332,6 +3344,7 @@ Policy:
           - acl2:       ACL2 books and Common Lisp sources
           - metamath:   Metamath databases with delimited comments
           - mizar:      Mizar articles
+          - twelf:      Twelf signatures and logic programs
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -3588,6 +3601,7 @@ Policy:
           - acl2:       ACL2 books and Common Lisp sources
           - metamath:   Metamath databases with delimited comments
           - mizar:      Mizar articles
+          - twelf:      Twelf signatures and logic programs
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -3840,6 +3854,7 @@ Policy:
           - acl2:       ACL2 books and Common Lisp sources
           - metamath:   Metamath databases with delimited comments
           - mizar:      Mizar articles
+          - twelf:      Twelf signatures and logic programs
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -4096,6 +4111,7 @@ Policy:
           - acl2:       ACL2 books and Common Lisp sources
           - metamath:   Metamath databases with delimited comments
           - mizar:      Mizar articles
+          - twelf:      Twelf signatures and logic programs
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -4352,6 +4368,7 @@ Policy:
           - acl2:       ACL2 books and Common Lisp sources
           - metamath:   Metamath databases with delimited comments
           - mizar:      Mizar articles
+          - twelf:      Twelf signatures and logic programs
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -4608,6 +4625,7 @@ Policy:
           - acl2:       ACL2 books and Common Lisp sources
           - metamath:   Metamath databases with delimited comments
           - mizar:      Mizar articles
+          - twelf:      Twelf signatures and logic programs
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -4866,6 +4884,7 @@ Policy:
           - acl2:       ACL2 books and Common Lisp sources
           - metamath:   Metamath databases with delimited comments
           - mizar:      Mizar articles
+          - twelf:      Twelf signatures and logic programs
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -5131,6 +5150,7 @@ Policy:
           - acl2:       ACL2 books and Common Lisp sources
           - metamath:   Metamath databases with delimited comments
           - mizar:      Mizar articles
+          - twelf:      Twelf signatures and logic programs
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -5396,6 +5416,7 @@ Policy:
           - acl2:       ACL2 books and Common Lisp sources
           - metamath:   Metamath databases with delimited comments
           - mizar:      Mizar articles
+          - twelf:      Twelf signatures and logic programs
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -5664,6 +5685,7 @@ Policy:
           - acl2:       ACL2 books and Common Lisp sources
           - metamath:   Metamath databases with delimited comments
           - mizar:      Mizar articles
+          - twelf:      Twelf signatures and logic programs
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -5923,6 +5945,7 @@ Policy:
           - acl2:       ACL2 books and Common Lisp sources
           - metamath:   Metamath databases with delimited comments
           - mizar:      Mizar articles
+          - twelf:      Twelf signatures and logic programs
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -6175,6 +6198,7 @@ Policy:
           - acl2:       ACL2 books and Common Lisp sources
           - metamath:   Metamath databases with delimited comments
           - mizar:      Mizar articles
+          - twelf:      Twelf signatures and logic programs
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -6427,6 +6451,7 @@ Policy:
           - acl2:       ACL2 books and Common Lisp sources
           - metamath:   Metamath databases with delimited comments
           - mizar:      Mizar articles
+          - twelf:      Twelf signatures and logic programs
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -6679,6 +6704,7 @@ Policy:
           - acl2:       ACL2 books and Common Lisp sources
           - metamath:   Metamath databases with delimited comments
           - mizar:      Mizar articles
+          - twelf:      Twelf signatures and logic programs
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan

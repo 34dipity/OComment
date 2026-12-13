@@ -108,6 +108,8 @@ fn delimiters(lang: Language) -> Option<(&'static [u8], &'static [u8], bool)> {
         Some((b"/*", b"*/", false))
     } else if lang == Acl2 {
         Some((b"#|", b"|#", true))
+    } else if lang == Twelf {
+        Some((b"%{", b"}%", true))
     } else {
         None
     }
@@ -162,6 +164,13 @@ fn line_body(lang: Language, raw: &[u8]) -> Option<&[u8]> {
         (Tla, b'\\') => raw.strip_prefix(b"\\*"),
         (Pvs, b'%') | (Smtlib | Acl2, b';') => Some(&raw[1..]),
         (Mizar, b':') => raw.strip_prefix(b"::"),
+        (Twelf, b'%')
+            if raw
+                .get(1)
+                .is_none_or(|b| b.is_ascii_whitespace() || matches!(*b, b'%' | 0x0b)) =>
+        {
+            Some(&raw[1..])
+        }
         (Idris, b'|') => raw.strip_prefix(b"|||"),
         (Fstar | Dafny | Boogie | Viper | Quint | Alloy, b'/') => raw.strip_prefix(b"//"),
         _ => None,

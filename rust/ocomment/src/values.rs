@@ -174,6 +174,7 @@ value_enum_wrapper!(LanguageArg, Language, |value| match value {
     Language::Acl2 => "ACL2 books and Common Lisp sources",
     Language::Metamath => "Metamath databases with delimited comments",
     Language::Mizar => "Mizar articles",
+    Language::Twelf => "Twelf signatures and logic programs",
     Language::Unknown => "An undetected language",
 });
 

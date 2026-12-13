@@ -3,7 +3,7 @@ open Lexeme
 
 let line_kind lang raw =
   let begins prefix = String.starts_with ~prefix raw in
-  let width = if List.mem lang [Smtlib; Pvs; Acl2] then 1 else 2 in
+  let width = if List.mem lang [Smtlib; Pvs; Acl2; Twelf] then 1 else 2 in
   let text = String.sub raw width (String.length raw - width) in
   if (lang = Idris && begins "|||") || (List.mem lang [Fstar; Dafny; Quint] && begins "///") then DocLine
   else if lang = Pvs && begins "%|-" then LoadBearing
@@ -135,6 +135,8 @@ let scan source lang emit =
     | (Lean | Agda | Idris | Alloy), '-' -> has i "--"
     | Pvs, '%' | (Smtlib | Acl2), ';' -> true
     | Mizar, ':' -> has i "::"
+    | Twelf, '%' -> i + 1 = size || ascii_whitespace (at (i + 1))
+        || at (i + 1) = '%' || at (i + 1) = '\011'
     | Idris, '|' -> has i "|||"
     | (Fstar | Dafny | Boogie | Viper | Quint | Alloy), '/' -> has i "//"
     | Tla, '\\' -> has i "\\*"
@@ -146,6 +148,7 @@ let scan source lang emit =
     | Dafny | Boogie -> Some ("/*", "*/", true)
     | Viper | Quint | Alloy -> Some ("/*", "*/", false)
     | Acl2 -> Some ("#|", "|#", true)
+    | Twelf -> Some ("%{", "}%", true)
     | _ -> None in
   let token i =
     match lang, at i with
