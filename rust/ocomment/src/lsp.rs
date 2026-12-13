@@ -177,17 +177,16 @@ impl Backend {
             );
         };
         let configuration = &context.configuration;
-        let (language, options) =
-            match configuration.for_path(&path, document.language, document.dialect) {
-                Ok(value) => value,
-                Err(error) => {
-                    return failure_result(
-                        document.text.as_bytes(),
-                        "configuration-error",
-                        format!("invalid effective file configuration: {error:#}"),
-                    );
-                }
-            };
+        let (language, options) = match document_options(&path, document, configuration) {
+            Ok(value) => value,
+            Err(error) => {
+                return failure_result(
+                    document.text.as_bytes(),
+                    "configuration-error",
+                    format!("invalid effective file configuration: {error:#}"),
+                );
+            }
+        };
         if !configuration.language_is_enabled(language) {
             return unchanged_result(document.text.as_bytes(), language);
         }
@@ -1335,6 +1334,18 @@ fn detected_dialect(uri: &Url, source: &[u8], language: Language) -> Option<Dial
         .map(|detection| detection.dialect)
 }
 
+fn document_options(
+    path: &Path,
+    document: &Document,
+    configuration: &ResolvedConfig,
+) -> AnyResult<(Language, ocomment_core::TransformOptions)> {
+    if files::has_configured_profile(path, configuration) {
+        configuration.for_path(path, Language::Unknown, Dialect::Standard)
+    } else {
+        configuration.for_path(path, document.language, document.dialect)
+    }
+}
+
 fn incremental_for_document(
     uri: &Url,
     document: &Document,
@@ -1343,9 +1354,7 @@ fn incremental_for_document(
     let path = uri
         .to_file_path()
         .unwrap_or_else(|_| PathBuf::from(uri.path()));
-    let (language, options) = configuration
-        .for_path(&path, document.language, document.dialect)
-        .ok()?;
+    let (language, options) = document_options(&path, document, configuration).ok()?;
     (language != Language::Unknown && configuration.language_is_enabled(language)).then(|| {
         IncrementalDocument::new(
             document.text.as_bytes().to_vec(),

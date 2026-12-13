@@ -350,6 +350,9 @@ include_generated = true      # NOTE: scan them anyway
 ## Declarative language profiles
 
 Profiles cover delimiter-based syntaxes.
+An explicit language setting takes precedence over a configured profile.
+A configured profile takes precedence over automatic detection, including the editor language identifier.
+Within each set of profiles, an exact filename takes precedence over an extension.
 Empty definitions are rejected while loading configuration, and so are two delimiters spelled the same way — nothing could choose between them.
 
 One comment token being the *start* of another is not ambiguous and is not refused.
