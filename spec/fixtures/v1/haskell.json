@@ -1279,6 +1279,51 @@
         "diagnostics": [],
         "output_utf8": "> \n> \n>\n> -- NOTE: third\n> x = 1\n> -- NOTE: fourth\n"
       }
+    },
+    {
+      "id": "haskell-bird-regex-block",
+      "language": "haskell",
+      "operation": "transform",
+      "options": {
+        "dialect": "literate-haskell",
+        "layout": "compact",
+        "keep_regex": [
+          "^-- special"
+        ]
+      },
+      "source_utf8": "> -- before\n> -- special\n> -- after\n\n> -- drop\n",
+      "note": "A matching pattern retains adjacent comments in literate code without claiming the next paragraph.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 2,
+            "end": 11,
+            "kind": "line",
+            "action": "keep"
+          },
+          {
+            "start": 14,
+            "end": 24,
+            "kind": "line",
+            "action": "keep"
+          },
+          {
+            "start": 27,
+            "end": 35,
+            "kind": "line",
+            "action": "keep"
+          },
+          {
+            "start": 39,
+            "end": 46,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "> -- before\n> -- special\n> -- after\n\n> \n"
+      }
     }
   ]
 }

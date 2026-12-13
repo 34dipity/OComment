@@ -6871,7 +6871,7 @@ let reachable source options (comment : comment) =
   && not (named_outright options comment.kind raw)
 
 (** Keep each same-kind run when a configured pattern matches any member. *)
-let apply_keep_blocks source options (comments : comment list) =
+let apply_keep_blocks source code options (comments : comment list) =
   if options.keep_regex = [] then comments else
   let raw (comment : comment) =
     Bytes.sub_string source comment.span.start
@@ -6881,9 +6881,9 @@ let apply_keep_blocks source options (comments : comment list) =
     let rec gap index lines =
       if lines > 1 then false
       else if index >= finish then lines = 1
-      else match Bytes.get source index with
+      else match Bytes.get code index with
         | '\r' ->
-          let width = if index + 1 < finish && Bytes.get source (index + 1) = '\n'
+          let width = if index + 1 < finish && Bytes.get code (index + 1) = '\n'
             then 2 else 1 in
           gap (index + width) (lines + 1)
         | '\n' -> gap (index + 1) (lines + 1)
@@ -6920,8 +6920,13 @@ let apply_keep_blocks source options (comments : comment list) =
    [RemoveNothing] answers before these rules for the reason it answers before the policy table: the mode whose whole meaning is that it removes nothing cannot carry an axis that removes something anyway.
    [tags] alone would be harmless, since it keeps what the policy would have taken and this policy takes nothing, but the other three name removals. *)
 let apply_allow_rules source options (comments : comment list) : comment list =
-  let comments = apply_keep_blocks source options comments in
   let rules = options.allow in
+  let code =
+    if options.keep_regex = [] && rules.trailing <> Some false && rules.max_lines = None then source
+    else match haskell_code source options.dialect with
+      | Ok (visible, _) -> visible
+      | Error _ -> source in
+  let comments = apply_keep_blocks source code options comments in
   let tags = rules.tags @ rules.expiring_tags in
   if options.policy = RemoveNothing then comments
   else if tags = [] && rules.max_lines = None && rules.trailing = None then comments
@@ -6933,11 +6938,6 @@ let apply_allow_rules source options (comments : comment list) : comment list =
         | None -> comment
     in
     let comments = if tags = [] then comments else List.map tagged comments in
-    let code =
-      if rules.trailing <> Some false && rules.max_lines = None then source
-      else match haskell_code source options.dialect with
-        | Ok (visible, _) -> visible
-        | Error _ -> source in
     let untrailing comment =
       if rules.trailing = Some false
          && comment.disposition <> Remove

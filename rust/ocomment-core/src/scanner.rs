@@ -231,14 +231,22 @@ pub(crate) fn apply_allow_rules(
     options: &ScanOptions,
     patterns: &DispositionPatterns,
 ) {
-    apply_keep_blocks(source, comments, options, patterns);
+    let rules = &options.allow;
+    let projected = if options.dialect == Dialect::LiterateHaskell
+        && (patterns.keep_active || rules.trailing == Some(false) || rules.max_lines.is_some())
+    {
+        haskell::projected_code(source)
+    } else {
+        None
+    };
+    let code = projected.as_deref().unwrap_or(source);
+    apply_keep_blocks(source, code, comments, options, patterns);
     /* NOTE: `none` answers before these rules for the reason it answers before the policy table in `Policy::keeps`: the mode whose whole meaning is that it removes nothing cannot carry an axis that removes something anyway.
      * `tags` alone would be harmless, since it keeps what the policy would have taken and this policy takes nothing, but the other three name removals. */
     if options.policy == Policy::None {
         return;
     }
 
-    let rules = &options.allow;
     if rules.is_empty() {
         return;
     }
@@ -262,14 +270,6 @@ pub(crate) fn apply_allow_rules(
         }
     }
 
-    let projected = if options.dialect == Dialect::LiterateHaskell
-        && (rules.trailing == Some(false) || rules.max_lines.is_some())
-    {
-        haskell::projected_code(source)
-    } else {
-        None
-    };
-    let code = projected.as_deref().unwrap_or(source);
     if rules.trailing == Some(false) {
         for comment in comments.iter_mut() {
             /* NOTE: `== Keep` rather than "not a removal".
@@ -322,6 +322,7 @@ fn reachable(
 
 fn apply_keep_blocks(
     source: &[u8],
+    code: &[u8],
     comments: &mut [Comment],
     options: &ScanOptions,
     patterns: &DispositionPatterns,
@@ -340,7 +341,7 @@ fn apply_keep_blocks(
                 .checked_sub(1)
                 .and_then(|previous| comments.get(previous))
                 .filter(|previous| previous.kind == comment.kind)
-                .and_then(|previous| source.get(previous.span.end..comment.span.start))
+                .and_then(|previous| code.get(previous.span.end..comment.span.start))
                 .is_some_and(crate::keep_blocks::adjacent);
             crate::keep_blocks::Member {
                 joins_previous,
