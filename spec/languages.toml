@@ -231,7 +231,7 @@ notes = "C# 13 lexical forms; a line opening with `#` is a preprocessor directiv
 [[languages]]
 name = "scala"
 editor_ids = ["scala"]
-extensions = ["scala", "sc"]
+extensions = ["scala", "sc", "sbt"]
 dialects = ["standard"]
 shebangs = ["scala-cli", "scala"]
 notes = "Scala 3.8 lexical forms; block comments nest, an identifier before a quote makes the string interpolate, and an XML literal is opaque text with `{...}` code"

@@ -368,7 +368,7 @@ pub fn detect_language(path: Option<&Path>, source: &[u8]) -> Option<Detection> 
             "dart" => Some((Language::Dart, Dialect::Standard)),
             "swift" => Some((Language::Swift, Dialect::Standard)),
             "cs" | "csx" => Some((Language::CSharp, Dialect::Standard)),
-            "scala" | "sc" => Some((Language::Scala, Dialect::Standard)),
+            "scala" | "sc" | "sbt" => Some((Language::Scala, Dialect::Standard)),
             "md" | "markdown" | "rmd" => Some((Language::Markdown, Dialect::Standard)),
             "pl" | "pm" | "t" => Some((Language::Perl, Dialect::Standard)),
             "hs" | "hs-boot" | "hsig" => Some((Language::Haskell, Dialect::Standard)),
