@@ -8,7 +8,6 @@ let base64_decode input =
 let base64_encode bytes = Base64.encode_string (Bytes.to_string bytes)
 
 let span_json (span : byte_span) = `Assoc ["start", `Int span.start; "end", `Int span.finish]
-(* NOTE: The replacement is rendered as a string, exactly as the Rust field is: a rewrite only ever reaches a comment whose bytes decode, so there is nothing lossy about it on either side. *)
 let disposition_json = function
   | Remove -> `Assoc ["action", `String "remove"]
   | Keep reason -> `Assoc ["action", `String "keep"; "reason", `String reason]
@@ -16,7 +15,6 @@ let disposition_json = function
     `Assoc ["action", `String "rewrite"; "rule", `String (style_rule_name rule);
             "replacement", `String (Bytes.to_string replacement)]
 
-(** Absent when no shape rule settled the comment, exactly as the Rust field is skipped when it is None, so the two encodings stay byte-comparable. *)
 let shape_json = function
   | Tagged tag -> `Assoc ["rule", `String "tagged"; "tag", `String tag]
   | Trailing -> `Assoc ["rule", `String "trailing"]
@@ -36,7 +34,6 @@ let comment_json (comment : comment) =
         ["literate_gaps", `List (List.map span_json gaps)])
     @ inherited)
 
-(* NOTE: Absent when nothing rewrote a run, exactly as the Rust field is skipped when the list is empty, so the two encodings stay comparable. *)
 let run_json (run : prose_run) =
   `Assoc ["span", span_json run.run_span;
           "origin", `String (prose_origin_name run.run_origin);
@@ -166,7 +163,6 @@ let options json =
   let remove_regex = strings "remove_regex" json in
   ({ scan = { policy; dialect; force_invalid; force_protected; keep_kinds;
       remove_kinds; keep_regex; remove_regex;
-      (* NOTE: Read from the same JSON the Rust driver reads, so a fixture can ask for these and both sides are held to the same answer. *)
       allow = (match Yojson.Safe.Util.member "allow" json with
         | `Assoc _ as allow ->
           { tags = (match Yojson.Safe.Util.member "tags" allow with
@@ -176,13 +172,10 @@ let options json =
               | `Int value -> Some value | _ -> None);
             trailing = (match Yojson.Safe.Util.member "trailing" allow with
               | `Bool value -> Some value | _ -> None);
-            (* NOTE: Only the names are read.
-               The deadline itself is measured against a repository, which neither implementation touches. *)
             expiring_tags = (match Yojson.Safe.Util.member "expiry" allow with
               | `Assoc entries -> List.map fst entries
               | _ -> []) }
         | _ -> { tags = []; max_lines = None; trailing = None; expiring_tags = [] });
-      (* NOTE: The other axis, read from the same JSON the Rust driver reads. *)
       style = (match Yojson.Safe.Util.member "style" json with
         | `Assoc _ as style ->
           { wrap = (match Yojson.Safe.Util.member "wrap" style with
@@ -194,7 +187,6 @@ let options json =
             trailing_whitespace = (match Yojson.Safe.Util.member "trailing_whitespace" style with
               | `Bool value -> Some value | _ -> None) }
         | _ -> { wrap = Preserve; space_after_marker = None; trailing_whitespace = None });
-      (* NOTE: Read from the same JSON the Rust driver reads; `contains` is the field name the shared schema uses. *)
       protected = list_or_empty "protected" json |> List.map (fun item ->
         ({ pattern = member_string "contains" item; reason = member_string "reason" item;
            tier = (match Yojson.Safe.Util.member "tier" item with
