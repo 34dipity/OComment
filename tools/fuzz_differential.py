@@ -261,7 +261,7 @@ TOKENS = (
 INVALID_UTF8 = [b"\xff", b"\xc0\xa0", b"\xed\xa0\x80", b"\xf5\x80\x80\x80"]
 
 OPERATIONS = ["scan", "transform"]
-POLICIES = ["safe", "all", "legal"]
+POLICIES = ["conservative", "standard", "all"]
 LAYOUTS = ["lines", "columns", "compact"]
 
 

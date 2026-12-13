@@ -39,3 +39,8 @@ class Protocol(unittest.TestCase):
             driver.return_value.stdout = json.dumps({"id": "a"})
             with self.assertRaisesRegex(SystemExit, "one outcome"):
                 fuzz_differential.compare([{"id": "a"}])
+
+    def test_fuzz_exercises_the_removal_policies(self) -> None:
+        self.assertCountEqual(
+            fuzz_differential.POLICIES, ("conservative", "standard", "all")
+        )
