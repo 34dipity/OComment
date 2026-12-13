@@ -1,7 +1,7 @@
 type language =
   | Rust | Ocaml | C | Cpp | Go | Java | JavaScript | TypeScript | Python
   | Shell | Html | Css | Jsonc | Sql | Kotlin | Toml | Lua | Yaml | Php | Ruby
-  | Zig | R | Dart | Swift | CSharp | Scala | Vue | Svelte | Markdown | Perl | Unknown
+  | Zig | R | Dart | Swift | CSharp | Scala | Vue | Svelte | Markdown | Perl | Haskell | Unknown
 
 (** Defined before `dialect` because both carry a `Standard`, and OCaml resolves a bare constructor to the last type that declares it.
    The dialect's is used throughout this file and the policy's is used once, so the dialect is the one worth leaving unannotated; the single policy use is written `(Standard : policy)`.
@@ -243,6 +243,7 @@ let language_of_string value =
   | "svelte" -> Ok Svelte
   | "markdown" -> Ok Markdown
   | "perl" -> Ok Perl
+  | "haskell" -> Ok Haskell
   | other -> Error ("unsupported language `" ^ other ^ "`")
 
 let string_of_language = function
@@ -258,6 +259,7 @@ let string_of_language = function
   | Svelte -> "svelte"
   | Markdown -> "markdown"
   | Perl -> "perl"
+  | Haskell -> "haskell"
   | Unknown -> "unknown"
 
 let string_of_comment_kind = function
@@ -964,6 +966,8 @@ let classify source language lexical start finish =
     encoding_declaration source start raw then Encoding
   else if language = Sql && String.starts_with ~prefix:"/*+" raw then OptimizerHint
   else if language = Sql && String.starts_with ~prefix:"/*!" raw then VersionComment
+  else if language = Haskell && (lexical = LoadBearing || lexical = DocLine || lexical = DocBlock)
+  then lexical
   else if is_legal text then License
   else if language = Yaml && action_pin_line source start raw then Directive
   else if is_directive language text raw then
@@ -5196,6 +5200,99 @@ let vue_style_language lang =
    An HTML comment is a comment, a fenced code block is scanned as the language its info string names, over its lines with the opener's indentation taken off each, and a code span or indented block is opaque.
    Every construct is recognised at its own start and read forward, so no decision depends on a byte behind a restart. *)
 
+let haskell_symbol_width code index =
+  let byte = Bytes.get code index in
+  if Char.code byte < 128 then
+    if String.contains "!#$%&*+./<=>?@\\^|-~:" byte then 1 else 0
+  else
+    let decoded = Bytes.get_utf_8_uchar code index in
+    if not (Uchar.utf_decode_is_valid decoded) then 0
+    else match Uucp.Gc.general_category (Uchar.utf_decode_uchar decoded) with
+    | `Pc | `Pd | `Ps | `Pe | `Pi | `Pf | `Po | `Sm | `Sc | `Sk | `So ->
+      Uchar.utf_decode_length decoded
+    | _ -> 0
+
+let scan_haskell code language options accumulator =
+  let size = Bytes.length code in
+  let error code message start = add_error accumulator code message start size in
+    let at = Bytes.get code and has = starts code in
+    let add = add_comment accumulator code language options in
+    let rec skip predicate i =
+      if i < size && predicate (at i) then skip predicate (i + 1) else i in
+    let quoted start =
+      let delimiter = "\"" in
+      let width = String.length delimiter in
+      let rec read i =
+        if i >= size then None
+        else if has i delimiter then Some (i + width)
+        else match at i with
+          | '\\' when i + 1 < size && ascii_whitespace (at (i + 1)) ->
+            let after = skip ascii_whitespace (i + 1) in
+            if has after "\\" then read (after + 1) else None
+          | '\\' -> read (i + 2)
+          | ('\r' | '\n' | '\012') when width = 1 -> None
+          | _ -> read (i + 1)
+      in read (start + width) in
+    let rec pragma i =
+      if i >= size then None
+      else if has i "#-}" then Some (i + 3)
+      else if at i = '"' then (match quoted i with None -> None | Some j -> pragma j)
+      else pragma (i + 1) in
+    let rec nested i depth =
+      if i >= size then None
+      else if has i "{-" then nested (i + 2) (depth + 1)
+      else if has i "-}" then
+        if depth = 1 then Some (i + 2) else nested (i + 2) (depth - 1)
+      else nested (i + 1) depth in
+    let rec operator i dashes =
+      if i >= size then i, dashes
+      else match haskell_symbol_width code i with
+        | 0 -> i, dashes
+        | n -> operator (i + n) (dashes && at i = '-') in
+    let horizontal = function ' ' | '\t' -> true | _ -> false in
+    let kind block header continuing start body finish =
+      let rec first i = if i < finish && ascii_whitespace (at i) then first (i + 1) else i in
+      let text = first (start + 2) in
+      let doc = first body in
+      if has start "{-#" || (header &&
+        ((block && (has text "cabal:" || has text "project:")) ||
+          (has text "stack" && text + 5 < finish && ascii_whitespace (at (text + 5)))))
+      then LoadBearing
+      else if continuing || (doc < finish && String.contains "|^$*" (at doc))
+      then if block then DocBlock else DocLine
+      else if block then Block else Line in
+    let rec scan header continuing pos =
+      if pos >= size then ()
+      else if has pos "{-" then
+        (match if has pos "{-#" then pragma (pos + 3) else nested (pos + 2) 1 with
+         | None -> error "unterminated-comment" "unterminated Haskell block comment" pos
+         | Some finish ->
+           add (kind true header false pos (pos + 2) finish) pos finish;
+           scan header false finish)
+      else if ascii_whitespace (at pos) then scan header false (pos + 1)
+      else match at pos with
+      | '"' ->
+        (match quoted pos with
+         | None -> error "unterminated-string" "unterminated Haskell string" pos
+         | Some finish -> scan false false finish)
+      | _ ->
+        let after, dashes = operator pos true in
+        if dashes && after >= pos + 2 then begin
+          let finish = skip (function '\n' | '\r' | '\012' -> false | _ -> true) after in
+          let token = kind false header continuing pos after finish in
+          add token pos finish;
+          if token = DocLine && finish < size then
+            scan header true (skip horizontal (consume_newline code finish))
+          else scan header false finish
+        end else scan false false (max (pos + 1) after)
+    in
+    let first = byte_order_mark_width code in
+    if has first "#!" then begin
+      let finish = line_end code first in
+      add Shebang first finish;
+      scan true false finish
+    end else scan true false first
+
 (** One Perl document.
    Quote words -- the quotes and backticks, "q", "qq",
    "qw", "qx", the "m", "s", "tr" and "y" operators, the here-documents -- all hide a "#", and POD is opaque.
@@ -5611,6 +5708,7 @@ let scan_markdown source language options accumulator =
         | Scala -> scan_scala child_source embedded options child
         | R -> scan_r child_source embedded options child
         | Perl -> scan_perl child_source embedded options child
+        | Haskell -> scan_haskell child_source embedded options child
         | Html | Markdown | Vue | Svelte | Unknown -> ());
        let place span =
          let span = mapped_span mapping span in
@@ -7016,7 +7114,7 @@ let reads_a_preamble = function
   | Python | Ruby -> true
   | Rust | Ocaml | C | Cpp | Go | Java | JavaScript | TypeScript | Shell | Html
   | Css | Jsonc | Sql | Kotlin | Toml | Lua | Yaml | Php | Zig | R | Dart
-  | Swift | CSharp | Scala | Vue | Svelte | Markdown | Perl | Unknown -> false
+  | Swift | CSharp | Scala | Vue | Svelte | Markdown | Perl | Haskell | Unknown -> false
 
 let safe_to_reflow source language (run : comment list) =
   match run with
@@ -7055,7 +7153,7 @@ let apply_style_rules_with source language options openers closers (comments : c
       List.rev (if open_ = [] then stretches else List.rev open_ :: stretches) in
     let runs = List.concat_map eligible (prose_runs source comments)
       |> List.filter_map (fun run ->
-      if run = [] || not (safe_to_reflow source language run) then None
+      if language = Haskell || run = [] || not (safe_to_reflow source language run) then None
       (* NOTE: The tag is a marker only where the tag rule reads it.
          A doc comment is out of the shape rules' reach, so a line of one opening "INVARIANT:" is prose and the paragraph joins around it. *)
       else
@@ -7075,7 +7173,8 @@ let apply_style_rules_with source language options openers closers (comments : c
       match comment.disposition with
       | Remove | Rewrite _ -> comment
       | Keep _ ->
-        if not (subject_to_style comment.kind) || covered comment.span then comment
+        if (language = Haskell && comment.kind <> Line) ||
+           not (subject_to_style comment.kind) || covered comment.span then comment
         else
           let raw = Bytes.sub_string source comment.span.start
               (max 0 (comment.span.finish - comment.span.start)) in
@@ -7248,6 +7347,7 @@ and scan source language options =
   | Svelte -> scan_svelte source language options accumulator
   | Markdown -> scan_markdown source language options accumulator
   | Perl -> scan_perl source language options accumulator
+  | Haskell -> scan_haskell source language options accumulator
   | R -> scan_r source language options accumulator
   | Html -> scan_html source language options accumulator
   | Unknown -> add_error accumulator "unknown-language" "a language is required" 0 0);

@@ -690,7 +690,7 @@ HTML comments keep their existing whitespace behavior.
   guess.
 
 
-- Byte-oriented scanners and transformations for 30 built-in languages and the
+- Byte-oriented scanners and transformations for 31 built-in languages and the
   documented dialects.
 - CLI, staged Git fixes, LSP 3.18 server, declarative profiles, and sandboxed
   WASM component plugins.
@@ -750,7 +750,7 @@ HTML comments keep their existing whitespace behavior.
   for the OCaml reference. `CONTRIBUTING.md` documents the tags.
 - A source-only VS Code extension under `editors/vscode`. It is a client only:
   it launches the separately installed `ocomment lsp`,
-  attaches it to the thirty-five language identifiers OComment scans, and
+  attaches it to the thirty-six language identifiers OComment scans, and
   exposes the server's quick fixes, `source.fixAll.ocomment`, code lens, and
   pull diagnostics, plus `OComment: Remove comments in file`, `... in
   workspace`, `OComment: Restart server`, `OComment: Show output`, and a status

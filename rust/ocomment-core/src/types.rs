@@ -146,6 +146,8 @@ pub enum Language {
     /// Perl, detected from `.pl`, `.pm` and `.t`, and from a `perl` `#!` line.
     /// Its quote words, here-documents and regular expressions hide a `#`, its POD blocks are opaque, and a `/` the parse context alone settles is reported as lexically ambiguous.
     Perl,
+    /// Haskell source, boot modules and signatures.
+    Haskell,
     /// No built-in scanner, and the default.
     ///
     /// Scanning it yields no comments and one `unknown-language` error diagnostic.
@@ -156,7 +158,7 @@ pub enum Language {
 
 impl Language {
     /// Every CLI-visible language; `Unknown` is deliberately excluded.
-    pub const ALL: [Self; 30] = [
+    pub const ALL: [Self; 31] = [
         Self::Rust,
         Self::Ocaml,
         Self::C,
@@ -187,6 +189,7 @@ impl Language {
         Self::Svelte,
         Self::Markdown,
         Self::Perl,
+        Self::Haskell,
     ];
 
     /// The canonical name, identical to the serde representation.
@@ -222,6 +225,7 @@ impl Language {
             Self::Svelte => "svelte",
             Self::Markdown => "markdown",
             Self::Perl => "perl",
+            Self::Haskell => "haskell",
             Self::Unknown => "unknown",
         }
     }
@@ -246,6 +250,7 @@ impl Language {
             | Self::Svelte
             | Self::Markdown
             | Self::Perl
+            | Self::Haskell
             | Self::Unknown => &[],
             Self::Cpp => &["c++", "cxx"],
             Self::Go => &["golang"],

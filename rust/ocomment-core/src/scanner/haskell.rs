@@ -1,0 +1,181 @@
+use super::{
+    ByteSpan, CommentKind, Scanner, block_end, byte_order_mark_width, consume_newline, line_end,
+    starts,
+};
+use crate::haskell_rules;
+use std::sync::LazyLock;
+
+impl Scanner<'_> {
+    pub(super) fn scan_haskell(&mut self) {
+        let bytes = self.source;
+        let mut pos = byte_order_mark_width(bytes);
+        let mut header = true;
+        let mut continuation = None;
+        if starts(bytes, pos, b"#!") {
+            let end = line_end(bytes, pos);
+            self.add_comment(pos, end, CommentKind::Shebang);
+            pos = end;
+        }
+        while pos < bytes.len() {
+            if bytes[pos].is_ascii_whitespace() {
+                pos += 1;
+                continue;
+            }
+            let start = pos;
+            if starts(bytes, pos, b"{-") {
+                let pragma = starts(bytes, pos, b"{-#");
+                let (end, closed) = if pragma {
+                    pragma_end(bytes, pos)
+                } else {
+                    block_end(bytes, pos, b"{-", b"-}", true)
+                };
+                if !closed {
+                    self.error(
+                        "unterminated-comment",
+                        "unterminated Haskell block comment",
+                        ByteSpan::new(pos, end),
+                    );
+                    break;
+                }
+                let raw = &bytes[pos..end];
+                let kind = if pragma || (header && directive(raw).is_some()) {
+                    CommentKind::LoadBearing
+                } else if haddock(&raw[2..]) {
+                    CommentKind::DocBlock
+                } else {
+                    CommentKind::Block
+                };
+                self.add_comment(start, end, kind);
+                pos = end;
+                continue;
+            }
+            let run = symbol_end(bytes, pos);
+            if haskell_rules::opens_comment(&bytes[pos..run]) {
+                let end = bytes[run..]
+                    .iter()
+                    .position(|b| matches!(b, b'\r' | b'\n' | 12))
+                    .map_or(bytes.len(), |length| run + length);
+                let raw = &bytes[start..end];
+                let kind = if header && directive(raw).is_some() {
+                    CommentKind::LoadBearing
+                } else if continuation == Some(start) || haddock(&bytes[run..end]) {
+                    CommentKind::DocLine
+                } else {
+                    CommentKind::Line
+                };
+                self.add_comment(start, end, kind);
+                pos = end;
+                if kind == CommentKind::DocLine && end < bytes.len() {
+                    pos = consume_newline(bytes, end);
+                    while matches!(bytes.get(pos), Some(b' ' | b'\t')) {
+                        pos += 1;
+                    }
+                    continuation = Some(pos);
+                }
+                continue;
+            }
+            header = false;
+            if run > pos {
+                pos = run;
+            } else if bytes[pos] == b'"' {
+                let Some(end) = string_end(bytes, pos) else {
+                    self.error(
+                        "unterminated-string",
+                        "unterminated Haskell string",
+                        ByteSpan::new(pos, bytes.len()),
+                    );
+                    break;
+                };
+                pos = end;
+            } else {
+                pos += 1;
+            }
+        }
+    }
+}
+
+fn symbol_end(bytes: &[u8], mut pos: usize) -> usize {
+    static UNICODE: LazyLock<regex::bytes::Regex> = LazyLock::new(|| {
+        regex::bytes::Regex::new(r"\A[\p{P}\p{S}]").expect("valid Unicode symbol classes")
+    });
+    while let Some(&byte) = bytes.get(pos) {
+        if haskell_rules::ascii_symbol(byte) {
+            pos += 1;
+        } else if !byte.is_ascii()
+            && let Some(symbol) = UNICODE.find(&bytes[pos..])
+        {
+            pos += symbol.end();
+        } else {
+            break;
+        }
+    }
+    pos
+}
+
+fn haddock(body: &[u8]) -> bool {
+    matches!(
+        body.trim_ascii_start().first(),
+        Some(b'|' | b'^' | b'$' | b'*')
+    )
+}
+
+pub(super) fn directive(raw: &[u8]) -> Option<&'static str> {
+    if raw.starts_with(b"{-#") {
+        return Some("{-#");
+    }
+    let block = raw.strip_prefix(b"{-");
+    let body = block
+        .or_else(|| raw.strip_prefix(b"--"))?
+        .trim_ascii_start();
+    if block.is_some() && (body.starts_with(b"cabal:") || body.starts_with(b"project:")) {
+        return Some(if body.starts_with(b"cabal:") {
+            "cabal:"
+        } else {
+            "project:"
+        });
+    }
+    let args = body.strip_prefix(b"stack")?;
+    args.first()
+        .is_some_and(u8::is_ascii_whitespace)
+        .then_some("stack")
+}
+
+fn pragma_end(bytes: &[u8], start: usize) -> (usize, bool) {
+    let mut cursor = start + 3;
+    while cursor < bytes.len() {
+        if starts(bytes, cursor, b"#-}") {
+            return (cursor + 3, true);
+        }
+        if bytes[cursor] == b'"' {
+            cursor = string_end(bytes, cursor).unwrap_or(bytes.len());
+        } else {
+            cursor += 1;
+        }
+    }
+    (bytes.len(), false)
+}
+
+fn string_end(bytes: &[u8], start: usize) -> Option<usize> {
+    let quotes = 1;
+    let mut pos = start + quotes;
+    while let Some(&byte) = bytes.get(pos) {
+        match byte {
+            b'"' if starts(bytes, pos, &bytes[start..start + quotes]) => return Some(pos + quotes),
+            b'\\' => {
+                pos += 1;
+                if bytes.get(pos)?.is_ascii_whitespace() {
+                    while bytes.get(pos).is_some_and(u8::is_ascii_whitespace) {
+                        pos += 1;
+                    }
+                    if bytes.get(pos) != Some(&b'\\') {
+                        return None;
+                    }
+                }
+            }
+            b'\r' | b'\n' | 12 if quotes == 1 => return None,
+            _ => {}
+        }
+        pos += 1;
+    }
+    None
+}

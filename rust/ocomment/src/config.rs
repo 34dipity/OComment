@@ -912,6 +912,7 @@ pub fn supported_dialects(language: Language) -> &'static [Dialect] {
         | Language::Svelte
         | Language::Markdown
         | Language::Perl
+        | Language::Haskell
         | Language::Unknown => &[Dialect::Standard],
     }
 }

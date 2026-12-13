@@ -264,6 +264,12 @@ let check_markdown_fences () =
   Alcotest.(check bool) "valid" true report.valid;
   Alcotest.(check int) "only the rust comment" 1 (List.length report.comments)
 
+let check_haskell_symbols () =
+  let cases = ["é-- note", 1; "\xff--", 1; "\194\160--", 1; "⊕--", 0; "--⊕", 0] in
+  List.iter (fun (text, count) ->
+    let report = scan (Bytes.of_string text) Haskell default_scan_options in
+    Alcotest.(check int) text count (List.length report.comments)) cases
+
 let check_cpp_raw_delimiter () =
   let source = Bytes.of_string "R\"[\\(x\" // remove" in
   let report = scan source Cpp default_scan_options in
@@ -555,6 +561,7 @@ let () = Alcotest.run "ocomment-ref" [
   "core", [
     Alcotest.test_case "transform" `Quick check_transform;
     Alcotest.test_case "cpp-raw-delimiter" `Quick check_cpp_raw_delimiter;
+    Alcotest.test_case "haskell-symbols" `Quick check_haskell_symbols;
     Alcotest.test_case "kept-comment-blocks" `Quick check_kept_comment_blocks;
     Alcotest.test_case "biome-suppressions" `Quick check_biome_suppressions;
     Alcotest.test_case "tsx-generic-arrows" `Quick check_tsx_generic_arrows;

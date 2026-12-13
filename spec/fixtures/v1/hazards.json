@@ -14689,55 +14689,11 @@
       }
     },
     {
-      "id": "profile-haskell-dashes-open-a-comment",
-      "language": "c",
-      "operation": "scan-profile",
+      "id": "haskell-dashes-open-a-comment",
+      "language": "haskell",
+      "operation": "scan",
       "options": {
         "policy": "conservative"
-      },
-      "profile": {
-        "name": "haskell",
-        "extensions": [
-          "hs"
-        ],
-        "doc_continuation": true,
-        "line_comments": [
-          {
-            "start": "-- |",
-            "kind": "doc-line"
-          },
-          {
-            "start": "-- ^",
-            "kind": "doc-line"
-          },
-          {
-            "start": "--",
-            "forbidden_after": "!#$%&*+./<=>?@\\^|~:-",
-            "kind": "line"
-          }
-        ],
-        "block_comments": [
-          {
-            "start": "{-|",
-            "end": "-}",
-            "nested": true,
-            "kind": "doc-block"
-          },
-          {
-            "start": "{-",
-            "end": "-}",
-            "nested": true,
-            "kind": "block"
-          }
-        ],
-        "strings": [
-          {
-            "start": "\"",
-            "end": "\"",
-            "escape": "\\"
-          }
-        ],
-        "protected_patterns": []
       },
       "source_utf8": "-- a remark\nx = 1\n",
       "note": "Haskell 2010 section 2.2: a comment is a run of dashes followed by something that is not a symbol character.",
@@ -14755,122 +14711,27 @@
       }
     },
     {
-      "id": "profile-haskell-an-operator-is-not-a-comment",
-      "language": "c",
-      "operation": "transform-profile",
+      "id": "haskell-an-operator-is-not-a-comment",
+      "language": "haskell",
+      "operation": "transform",
       "options": {
         "policy": "conservative"
       },
-      "profile": {
-        "name": "haskell",
-        "extensions": [
-          "hs"
-        ],
-        "doc_continuation": true,
-        "line_comments": [
-          {
-            "start": "-- |",
-            "kind": "doc-line"
-          },
-          {
-            "start": "-- ^",
-            "kind": "doc-line"
-          },
-          {
-            "start": "--",
-            "forbidden_after": "!#$%&*+./<=>?@\\^|~:-",
-            "kind": "line"
-          }
-        ],
-        "block_comments": [
-          {
-            "start": "{-|",
-            "end": "-}",
-            "nested": true,
-            "kind": "doc-block"
-          },
-          {
-            "start": "{-",
-            "end": "-}",
-            "nested": true,
-            "kind": "block"
-          }
-        ],
-        "strings": [
-          {
-            "start": "\"",
-            "end": "\"",
-            "escape": "\\"
-          }
-        ],
-        "protected_patterns": []
-      },
       "source_utf8": "a --> b\nc <-- d\n",
-      "note": "The same clause the other way. `-->` is an operator because `>` is a symbol character, and a reader that opened a comment there would swallow the rest of the line and rewrite the program.",
+      "note": "The whole symbol run determines whether the dashes belong to an operator.",
       "expect": {
         "valid": true,
-        "comments": [
-          {
-            "start": 11,
-            "end": 15,
-            "kind": "line",
-            "action": "remove"
-          }
-        ],
+        "comments": [],
         "diagnostics": [],
-        "output_utf8": "a --> b\nc <\n"
+        "output_utf8": "a --> b\nc <-- d\n"
       }
     },
     {
-      "id": "profile-haskell-a-longer-run-of-dashes-is-still-a-comment",
-      "language": "c",
-      "operation": "scan-profile",
+      "id": "haskell-a-longer-run-of-dashes-is-still-a-comment",
+      "language": "haskell",
+      "operation": "scan",
       "options": {
         "policy": "conservative"
-      },
-      "profile": {
-        "name": "haskell",
-        "extensions": [
-          "hs"
-        ],
-        "doc_continuation": true,
-        "line_comments": [
-          {
-            "start": "-- |",
-            "kind": "doc-line"
-          },
-          {
-            "start": "-- ^",
-            "kind": "doc-line"
-          },
-          {
-            "start": "--",
-            "forbidden_after": "!#$%&*+./<=>?@\\^|~:-",
-            "kind": "line"
-          }
-        ],
-        "block_comments": [
-          {
-            "start": "{-|",
-            "end": "-}",
-            "nested": true,
-            "kind": "doc-block"
-          },
-          {
-            "start": "{-",
-            "end": "-}",
-            "nested": true,
-            "kind": "block"
-          }
-        ],
-        "strings": [
-          {
-            "start": "\"",
-            "end": "\"",
-            "escape": "\\"
-          }
-        ],
-        "protected_patterns": []
       },
       "source_utf8": "---x is a comment\ny = 2\n",
       "note": "The token's final character may repeat before the test: `dashes` in the grammar is two or more, so `---x` is a comment while `---->` is an operator.",
@@ -14888,55 +14749,11 @@
       }
     },
     {
-      "id": "profile-haskell-a-longer-run-before-a-symbol-is-an-operator",
-      "language": "c",
-      "operation": "transform-profile",
+      "id": "haskell-a-longer-run-before-a-symbol-is-an-operator",
+      "language": "haskell",
+      "operation": "transform",
       "options": {
         "policy": "conservative"
-      },
-      "profile": {
-        "name": "haskell",
-        "extensions": [
-          "hs"
-        ],
-        "doc_continuation": true,
-        "line_comments": [
-          {
-            "start": "-- |",
-            "kind": "doc-line"
-          },
-          {
-            "start": "-- ^",
-            "kind": "doc-line"
-          },
-          {
-            "start": "--",
-            "forbidden_after": "!#$%&*+./<=>?@\\^|~:-",
-            "kind": "line"
-          }
-        ],
-        "block_comments": [
-          {
-            "start": "{-|",
-            "end": "-}",
-            "nested": true,
-            "kind": "doc-block"
-          },
-          {
-            "start": "{-",
-            "end": "-}",
-            "nested": true,
-            "kind": "block"
-          }
-        ],
-        "strings": [
-          {
-            "start": "\"",
-            "end": "\"",
-            "escape": "\\"
-          }
-        ],
-        "protected_patterns": []
       },
       "source_utf8": "a ----> b\n",
       "note": "The repetition is consumed before the character after it is judged. Testing the byte directly after `--` would have read this as a comment.",
@@ -14948,55 +14765,11 @@
       }
     },
     {
-      "id": "profile-haskell-haddock-continues-with-the-plain-opener",
-      "language": "c",
-      "operation": "scan-profile",
+      "id": "haskell-haddock-continues-with-the-plain-opener",
+      "language": "haskell",
+      "operation": "scan",
       "options": {
         "policy": "conservative"
-      },
-      "profile": {
-        "name": "haskell",
-        "extensions": [
-          "hs"
-        ],
-        "doc_continuation": true,
-        "line_comments": [
-          {
-            "start": "-- |",
-            "kind": "doc-line"
-          },
-          {
-            "start": "-- ^",
-            "kind": "doc-line"
-          },
-          {
-            "start": "--",
-            "forbidden_after": "!#$%&*+./<=>?@\\^|~:-",
-            "kind": "line"
-          }
-        ],
-        "block_comments": [
-          {
-            "start": "{-|",
-            "end": "-}",
-            "nested": true,
-            "kind": "doc-block"
-          },
-          {
-            "start": "{-",
-            "end": "-}",
-            "nested": true,
-            "kind": "block"
-          }
-        ],
-        "strings": [
-          {
-            "start": "\"",
-            "end": "\"",
-            "escape": "\\"
-          }
-        ],
-        "protected_patterns": []
       },
       "source_utf8": "-- | The first line is marked.\n--   The rest is not.\nadd = 1\n",
       "note": "Haddock marks only the first line of a documentation comment and continues it with the ordinary opener. Read one token at a time the second line is a remark, and the conservative policy would take half a published page away.",
@@ -15020,55 +14793,11 @@
       }
     },
     {
-      "id": "profile-haskell-a-blank-line-ends-the-continuation",
-      "language": "c",
-      "operation": "scan-profile",
+      "id": "haskell-a-blank-line-ends-the-continuation",
+      "language": "haskell",
+      "operation": "scan",
       "options": {
         "policy": "conservative"
-      },
-      "profile": {
-        "name": "haskell",
-        "extensions": [
-          "hs"
-        ],
-        "doc_continuation": true,
-        "line_comments": [
-          {
-            "start": "-- |",
-            "kind": "doc-line"
-          },
-          {
-            "start": "-- ^",
-            "kind": "doc-line"
-          },
-          {
-            "start": "--",
-            "forbidden_after": "!#$%&*+./<=>?@\\^|~:-",
-            "kind": "line"
-          }
-        ],
-        "block_comments": [
-          {
-            "start": "{-|",
-            "end": "-}",
-            "nested": true,
-            "kind": "doc-block"
-          },
-          {
-            "start": "{-",
-            "end": "-}",
-            "nested": true,
-            "kind": "block"
-          }
-        ],
-        "strings": [
-          {
-            "start": "\"",
-            "end": "\"",
-            "escape": "\\"
-          }
-        ],
-        "protected_patterns": []
       },
       "source_utf8": "-- | Documentation.\n\n-- an unrelated remark\nadd = 1\n",
       "note": "A run ends at a blank line, which is how a writer says the next remark is a separate remark. The continuation must not reach across one.",
@@ -15092,55 +14821,11 @@
       }
     },
     {
-      "id": "profile-haskell-a-remark-below-code-is-not-documentation",
-      "language": "c",
-      "operation": "scan-profile",
+      "id": "haskell-a-remark-below-code-is-not-documentation",
+      "language": "haskell",
+      "operation": "scan",
       "options": {
         "policy": "conservative"
-      },
-      "profile": {
-        "name": "haskell",
-        "extensions": [
-          "hs"
-        ],
-        "doc_continuation": true,
-        "line_comments": [
-          {
-            "start": "-- |",
-            "kind": "doc-line"
-          },
-          {
-            "start": "-- ^",
-            "kind": "doc-line"
-          },
-          {
-            "start": "--",
-            "forbidden_after": "!#$%&*+./<=>?@\\^|~:-",
-            "kind": "line"
-          }
-        ],
-        "block_comments": [
-          {
-            "start": "{-|",
-            "end": "-}",
-            "nested": true,
-            "kind": "doc-block"
-          },
-          {
-            "start": "{-",
-            "end": "-}",
-            "nested": true,
-            "kind": "block"
-          }
-        ],
-        "strings": [
-          {
-            "start": "\"",
-            "end": "\"",
-            "escape": "\\"
-          }
-        ],
-        "protected_patterns": []
       },
       "source_utf8": "-- | Documentation.\nadd = 1\n-- an unrelated remark\n",
       "note": "Code between two comments ends the run as surely as a blank line does.",
@@ -15164,55 +14849,11 @@
       }
     },
     {
-      "id": "profile-haskell-nesting-counts-the-pairing",
-      "language": "c",
-      "operation": "transform-profile",
+      "id": "haskell-nesting-counts-the-pairing",
+      "language": "haskell",
+      "operation": "transform",
       "options": {
         "policy": "conservative"
-      },
-      "profile": {
-        "name": "haskell",
-        "extensions": [
-          "hs"
-        ],
-        "doc_continuation": true,
-        "line_comments": [
-          {
-            "start": "-- |",
-            "kind": "doc-line"
-          },
-          {
-            "start": "-- ^",
-            "kind": "doc-line"
-          },
-          {
-            "start": "--",
-            "forbidden_after": "!#$%&*+./<=>?@\\^|~:-",
-            "kind": "line"
-          }
-        ],
-        "block_comments": [
-          {
-            "start": "{-|",
-            "end": "-}",
-            "nested": true,
-            "kind": "doc-block"
-          },
-          {
-            "start": "{-",
-            "end": "-}",
-            "nested": true,
-            "kind": "block"
-          }
-        ],
-        "strings": [
-          {
-            "start": "\"",
-            "end": "\"",
-            "escape": "\\"
-          }
-        ],
-        "protected_patterns": []
       },
       "source_utf8": "{-| Documentation.\n  It nests {- like this -} properly.\n-}\ndata T = T\n",
       "note": "Nesting is a property of the closing token, not of the opener that began the comment. Counting only `{-|` let the inner `-}` close the outer comment and left the rest of it standing as code, which a removal would then have written out.",
@@ -15231,58 +14872,14 @@
       }
     },
     {
-      "id": "profile-haskell-a-string-hides-both-comment-forms",
-      "language": "c",
-      "operation": "scan-profile",
+      "id": "haskell-a-string-hides-both-comment-forms",
+      "language": "haskell",
+      "operation": "scan",
       "options": {
         "policy": "conservative"
       },
-      "profile": {
-        "name": "haskell",
-        "extensions": [
-          "hs"
-        ],
-        "doc_continuation": true,
-        "line_comments": [
-          {
-            "start": "-- |",
-            "kind": "doc-line"
-          },
-          {
-            "start": "-- ^",
-            "kind": "doc-line"
-          },
-          {
-            "start": "--",
-            "forbidden_after": "!#$%&*+./<=>?@\\^|~:-",
-            "kind": "line"
-          }
-        ],
-        "block_comments": [
-          {
-            "start": "{-|",
-            "end": "-}",
-            "nested": true,
-            "kind": "doc-block"
-          },
-          {
-            "start": "{-",
-            "end": "-}",
-            "nested": true,
-            "kind": "block"
-          }
-        ],
-        "strings": [
-          {
-            "start": "\"",
-            "end": "\"",
-            "escape": "\\"
-          }
-        ],
-        "protected_patterns": []
-      },
       "source_utf8": "s = \"-- not a comment, {- nor this -}\"\n-- a comment\n",
-      "note": "The escape and the string delimiters are the profile's own, and a comment token inside a string is text in Haskell as in every other language.",
+      "note": "Both kinds of comment delimiter are text inside a string.",
       "expect": {
         "valid": true,
         "comments": [

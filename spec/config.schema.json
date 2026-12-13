@@ -233,7 +233,8 @@
         "vue",
         "svelte",
         "markdown",
-        "perl"
+        "perl",
+        "haskell"
       ]
     },
     "kind": {

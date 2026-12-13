@@ -1,7 +1,7 @@
 type language =
   | Rust | Ocaml | C | Cpp | Go | Java | JavaScript | TypeScript | Python
   | Shell | Html | Css | Jsonc | Sql | Kotlin | Toml | Lua | Yaml | Php | Ruby
-  | Zig | R | Dart | Swift | CSharp | Scala | Vue | Svelte | Markdown | Perl | Unknown
+  | Zig | R | Dart | Swift | CSharp | Scala | Vue | Svelte | Markdown | Perl | Haskell | Unknown
 
 (** Declared before `dialect` for the reason the implementation gives: both carry a `Standard`, and the dialect's is the one worth leaving unannotated. *)
 (* NOTE: `RemoveNothing` rather than `None`, which is taken: a constructor by that name shadows `option`'s wherever this type is open.

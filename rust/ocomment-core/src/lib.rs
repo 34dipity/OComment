@@ -133,6 +133,7 @@
 mod action_pins;
 mod biome_rules;
 mod detect;
+mod haskell_rules;
 mod incremental;
 mod keep_blocks;
 mod profile;

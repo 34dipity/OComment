@@ -148,6 +148,7 @@ value_enum_wrapper!(LanguageArg, Language, |value| match value {
     Language::Markdown =>
         "Markdown documents, whose fenced code blocks are scanned as their named languages",
     Language::Perl => "Perl scripts and modules, whose quote words and regexes hide a `#`",
+    Language::Haskell => "Haskell source, boot modules and signatures with protected GHC pragmas",
     Language::Unknown => "An undetected language",
 });
 

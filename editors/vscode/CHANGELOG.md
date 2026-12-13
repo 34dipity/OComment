@@ -11,7 +11,7 @@ No packaged extension release is currently distributed.
 ### Added
 
 - Initial source implementation; this is not a published extension release.
-  Launches `ocomment lsp` and attaches it to the thirty-five language identifiers OComment scans, including `objective-c`,
+  Launches `ocomment lsp` and attaches it to the thirty-six language identifiers OComment scans, including `objective-c`,
   `objective-cpp`, `cuda-cpp`, `javascriptreact`, `typescriptreact`, and `shellscript`.
 - Removable comments as hints, with quick fixes, `source.fixAll.ocomment`, a per-document code lens, and pull diagnostics on change and on save; workspace diagnostics come from the server.
 - `OComment: Remove comments in file`, `OComment: Remove comments in workspace`, `OComment: Restart server`, and `OComment: Show output`.

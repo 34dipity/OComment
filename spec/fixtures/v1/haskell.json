@@ -1,0 +1,225 @@
+{
+  "version": 1,
+  "cases": [
+    {
+      "id": "haskell-ghc-pragmas",
+      "language": "haskell",
+      "operation": "transform",
+      "options": {
+        "policy": "all"
+      },
+      "source_utf8": "{-# LANGUAGE LambdaCase #-}\n{-# INLINE f #-}\nx <-- y = x + y -- remove\n",
+      "note": "Removing a language or optimization pragma changes compilation.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 27,
+            "kind": "load-bearing",
+            "action": "keep"
+          },
+          {
+            "start": 28,
+            "end": 44,
+            "kind": "load-bearing",
+            "action": "keep"
+          },
+          {
+            "start": 61,
+            "end": 70,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "{-# LANGUAGE LambdaCase #-}\n{-# INLINE f #-}\nx <-- y = x + y \n"
+      }
+    },
+    {
+      "id": "haskell-unicode-operators",
+      "language": "haskell",
+      "operation": "transform",
+      "source_utf8": "x --⊕ y = x ⊕-- y -- remove\nx ---→ y = y\nδ = 1 --δ\n",
+      "note": "A Unicode symbol on either side of the dashes makes an operator.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 22,
+            "end": 31,
+            "kind": "line",
+            "action": "remove"
+          },
+          {
+            "start": 54,
+            "end": 58,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "x --⊕ y = x ⊕-- y \nx ---→ y = y\nδ = 1 \n"
+      }
+    },
+    {
+      "id": "haskell-open-comment",
+      "language": "haskell",
+      "operation": "scan",
+      "source_utf8": "a = {- one {- two -}\n-- inside\n",
+      "note": "An unfinished nested comment cannot supply a safe edit.",
+      "expect": {
+        "valid": false,
+        "comments": [],
+        "diagnostics": [
+          {
+            "code": "unterminated-comment",
+            "start": 4,
+            "end": 31
+          }
+        ]
+      }
+    },
+    {
+      "id": "haskell-open-string",
+      "language": "haskell",
+      "operation": "scan",
+      "source_utf8": "s = \"x -- inside\n-- rest\n",
+      "note": "The scanner cannot establish another comment after an open string.",
+      "expect": {
+        "valid": false,
+        "comments": [],
+        "diagnostics": [
+          {
+            "code": "unterminated-string",
+            "start": 4,
+            "end": 25
+          }
+        ]
+      }
+    },
+    {
+      "id": "haskell-script-headers",
+      "language": "haskell",
+      "operation": "transform",
+      "options": {
+        "policy": "all"
+      },
+      "source_utf8": "#!/usr/bin/env runghc\n{- cabal:\nbuild-depends: base\n-}\n{- project:\npackages: .\n-}\n-- stack script --resolver lts-22.0\nmain = pure () -- remove\n",
+      "note": "Script metadata belongs to the build tools even under the all policy.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 21,
+            "kind": "shebang",
+            "action": "keep"
+          },
+          {
+            "start": 22,
+            "end": 54,
+            "kind": "load-bearing",
+            "action": "keep"
+          },
+          {
+            "start": 55,
+            "end": 81,
+            "kind": "load-bearing",
+            "action": "keep"
+          },
+          {
+            "start": 82,
+            "end": 117,
+            "kind": "load-bearing",
+            "action": "keep"
+          },
+          {
+            "start": 133,
+            "end": 142,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "#!/usr/bin/env runghc\n{- cabal:\nbuild-depends: base\n-}\n{- project:\npackages: .\n-}\n-- stack script --resolver lts-22.0\nmain = pure () \n"
+      }
+    },
+    {
+      "id": "haskell-stack-block",
+      "language": "haskell",
+      "operation": "transform",
+      "source_utf8": "{- stack\n  script --resolver lts-22.0\n-}\n-- stacked values\nmain = pure ()\n",
+      "note": "A multiline Stack command is a header and a longer word is ordinary prose.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 40,
+            "kind": "load-bearing",
+            "action": "keep"
+          },
+          {
+            "start": 41,
+            "end": 58,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "{- stack\n  script --resolver lts-22.0\n-}\n\nmain = pure ()\n"
+      }
+    },
+    {
+      "id": "haskell-haddock-roles",
+      "language": "haskell",
+      "operation": "transform",
+      "source_utf8": "-- * API\n-- $intro\n--   preformatted\nf = 1 -- ^ Result\n--   second line\n\n-- remove\n",
+      "note": "Headings, named chunks and backward references introduce Haddock text.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 8,
+            "kind": "doc-line",
+            "action": "keep"
+          },
+          {
+            "start": 9,
+            "end": 18,
+            "kind": "doc-line",
+            "action": "keep"
+          },
+          {
+            "start": 19,
+            "end": 36,
+            "kind": "doc-line",
+            "action": "keep"
+          },
+          {
+            "start": 43,
+            "end": 54,
+            "kind": "doc-line",
+            "action": "keep"
+          },
+          {
+            "start": 55,
+            "end": 71,
+            "kind": "doc-line",
+            "action": "keep"
+          },
+          {
+            "start": 73,
+            "end": 82,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "-- * API\n-- $intro\n--   preformatted\nf = 1 -- ^ Result\n--   second line\n\n\n"
+      }
+    }
+  ]
+}

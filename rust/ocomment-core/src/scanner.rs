@@ -6,6 +6,8 @@ use memchr::{memchr, memchr2, memchr3, memmem};
 use regex::bytes::RegexSet;
 use std::cmp::Ordering;
 
+mod haskell;
+
 /// Scan options with their policy regular expressions compiled once.
 ///
 /// A scanner can be shared between threads.
@@ -503,6 +505,9 @@ pub(crate) fn apply_style_rules_with(
         }
     }
     for comment in comments.iter_mut() {
+        if language == Language::Haskell && comment.kind != CommentKind::Line {
+            continue;
+        }
         if subject_to_style(comment.kind) && !covered_by(&runs, comment.span) {
             comment.restyle(source, &options.style, markers);
         }
@@ -578,7 +583,8 @@ fn eligible_stretches(
 ///   What holds the body open is the comment under it, and the indentation of the lines between them is the whole of the reason.
 ///   A reflow rewrites exactly those lines.
 fn safe_to_reflow(source: &[u8], language: Language, run: &[Comment]) -> bool {
-    !run.iter().any(Comment::is_structural_keep)
+    language != Language::Haskell
+        && !run.iter().any(Comment::is_structural_keep)
         && (!reads_a_preamble(language) || line_span(source, 0, run[0].span.start) > 2)
 }
 
@@ -621,6 +627,7 @@ const fn reads_a_preamble(language: Language) -> bool {
         | Language::Svelte
         | Language::Markdown
         | Language::Perl
+        | Language::Haskell
         | Language::Unknown => false,
     }
 }
@@ -932,6 +939,7 @@ impl<'a> Scanner<'a> {
             Language::Svelte => self.scan_svelte(),
             Language::Markdown => self.scan_markdown(),
             Language::Perl => self.scan_perl(),
+            Language::Haskell => self.scan_haskell(),
             Language::Unknown => self.error(
                 "unknown-language",
                 "a language is required",
@@ -1469,6 +1477,7 @@ impl<'a> Scanner<'a> {
             | Language::Svelte
             | Language::Markdown
             | Language::Perl
+            | Language::Haskell
             | Language::Unknown => {}
         }
         None
@@ -5963,6 +5972,7 @@ impl<'a> Scanner<'a> {
                     | Language::Svelte
                     | Language::Markdown
                     | Language::Perl
+                    | Language::Haskell
                     | Language::Unknown => {}
                 }
                 self.merge_child(child);
@@ -6220,6 +6230,7 @@ fn is_load_bearing(name: &str, language: Language) -> bool {
         | Language::Svelte
         | Language::Markdown
         | Language::Perl
+        | Language::Haskell
         | Language::Unknown => false,
     }
 }
@@ -6354,6 +6365,11 @@ fn first_match(set: &RegexSet, raw: &[u8], sources: &[String]) -> Option<(usize,
 
 /// Recover a directive name that the comment's own bytes identify.
 fn directive_name_of(raw: &[u8], language: Language) -> Option<&'static str> {
+    if language == Language::Haskell
+        && let Some(name) = haskell::directive(raw)
+    {
+        return Some(name);
+    }
     let lower = String::from_utf8_lossy(strip_comment_markers(raw)).to_ascii_lowercase();
     directive_name(lower.trim(), language, raw)
 }
@@ -6647,6 +6663,14 @@ pub(crate) fn classify_comment(
     }
     if raw.starts_with(b"/*!") && language == Language::Sql {
         return CommentKind::VersionComment;
+    }
+    if language == Language::Haskell
+        && matches!(
+            lexical,
+            CommentKind::LoadBearing | CommentKind::DocLine | CommentKind::DocBlock
+        )
+    {
+        return lexical;
     }
     if legal_marker(trimmed).is_some() {
         return CommentKind::License;
@@ -7286,6 +7310,7 @@ fn directive_name(text: &str, language: Language, raw: &[u8]) -> Option<&'static
         | Language::Vue
         | Language::Svelte
         | Language::Markdown
+        | Language::Haskell
         | Language::Unknown => None,
     }
 }
@@ -10849,6 +10874,7 @@ fn next_c_family_trigger(
         | Language::Svelte
         | Language::Markdown
         | Language::Perl
+        | Language::Haskell
         | Language::Unknown => memchr3(b'/', b'"', b'\'', remaining),
     }?;
     Some(start + primary)
