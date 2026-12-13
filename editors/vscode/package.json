@@ -76,6 +76,11 @@
     "onLanguage:perl",
     "onLanguage:haskell",
     "onLanguage:literate haskell",
+    "onLanguage:github-actions-workflow",
+    "onLanguage:github-actions",
+    "onLanguage:gitlab-ci",
+    "onLanguage:azure-pipelines",
+    "onLanguage:ansible",
     "workspaceContains:**/.ocomment.toml"
   ],
   "contributes": {
@@ -145,7 +150,12 @@
             "markdown",
             "perl",
             "haskell",
-            "literate haskell"
+            "literate haskell",
+            "github-actions-workflow",
+            "github-actions",
+            "gitlab-ci",
+            "azure-pipelines",
+            "ansible"
           ],
           "description": "Language identifiers the server is attached to.",
           "scope": "window"

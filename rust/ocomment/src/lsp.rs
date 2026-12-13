@@ -1304,6 +1304,11 @@ fn language_from_lsp(id: &str, uri: &Url, source: &[u8]) -> (Language, Dialect) 
             Language::Shell,
             detected_dialect(uri, source, Language::Shell).unwrap_or(Dialect::Standard),
         ),
+        "github-actions-workflow" => (Language::Yaml, Dialect::Standard),
+        "github-actions" => (Language::Yaml, Dialect::Standard),
+        "gitlab-ci" => (Language::Yaml, Dialect::Standard),
+        "azure-pipelines" => (Language::Yaml, Dialect::Standard),
+        "ansible" => (Language::Yaml, Dialect::Standard),
         id => id
             .parse()
             .map(|language| (language, Dialect::Standard))
@@ -1522,6 +1527,7 @@ mod tests {
 
     #[derive(serde::Deserialize)]
     struct EditorLanguageRow {
+        name: String,
         editor_ids: Vec<String>,
     }
 
@@ -1529,19 +1535,19 @@ mod tests {
     fn every_editor_language_identifier_reaches_a_built_in_language() {
         let table: EditorLanguageTable = toml::from_str(include_str!("../assets/languages.toml"))
             .expect("packaged languages.toml parses");
-        let identifiers: Vec<_> = table
-            .languages
-            .iter()
-            .flat_map(|language| &language.editor_ids)
-            .collect();
         let uri = Url::parse("file:///buffer").expect("a well-formed URI");
-        assert!(!identifiers.is_empty());
-        for id in identifiers {
-            let (language, _) = language_from_lsp(id, &uri, b"");
-            assert!(
-                Language::ALL.contains(&language),
-                "the editor identifier `{id}` reaches {language}, which has no built-in scanner"
-            );
+        assert!(!table.languages.is_empty());
+        for entry in table.languages {
+            let expected = entry.name.parse::<Language>().unwrap();
+            assert!(Language::ALL.contains(&expected));
+            assert!(!entry.editor_ids.is_empty(), "{expected}");
+            for id in entry.editor_ids {
+                let (language, _) = language_from_lsp(&id, &uri, b"");
+                assert_eq!(
+                    language, expected,
+                    "the language for editor identifier `{id}`"
+                );
+            }
         }
     }
 

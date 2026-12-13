@@ -146,7 +146,14 @@ notes = "Lua 5.4 lexical forms"
 
 [[languages]]
 name = "yaml"
-editor_ids = ["yaml"]
+editor_ids = [
+    "yaml",
+    "github-actions-workflow",
+    "github-actions",
+    "gitlab-ci",
+    "azure-pipelines",
+    "ansible",
+]
 extensions = ["yml", "yaml"]
 dialects = ["standard"]
 reserved_names = [
