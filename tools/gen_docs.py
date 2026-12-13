@@ -336,19 +336,17 @@ def commands_page(cli: Cli) -> str:
 LANGUAGES_INTRO = """\
 # Languages and dialects
 
-`spec/languages.toml` is the canonical table. The table below is generated from
-that file, while the published pre-commit hooks pass every text file to the CLI
-detector so reserved names and extensionless shebang scripts are covered too.
-The binary embeds that same file, so `ocomment languages` prints these rows in
-columns and `ocomment languages --format json` prints them as JSON.
+`spec/languages.toml` lists the built-in languages, file extensions, reserved names, and dialects.
+Run `ocomment languages` to inspect the embedded table or `ocomment languages --format json` to process it in a script.
+The pre-commit hooks send every text file to the detector, including scripts without an extension.
 
-A dialect changes the lexical rules rather than the file type: `--dialect
-mysql` is still SQL, and only that dialect treats `/*!40101 ... */` as
-something the server executes rather than as a comment.
+A dialect selects lexical rules within a language.
+For example, the `mysql` dialect of SQL treats `/*!40101 ... */` as executable syntax.
 
 Use `--language` to override detection and `--dialect` to choose a dialect.
 Set `dialect` under `[languages.<name>]` in `.ocomment.toml` for a project default.
-When reading standard input, pass a name such as `--stdin-filename Main.hs` to apply file detection and path overrides.
+
+When reading standard input, pass a name such as `--stdin-filename Proof.lean` to apply file detection and path overrides.
 Use the option with `strip` or with `-` in `check`, `scan`, or `diff`.
 OComment reads the bytes from standard input and keeps `<stdin>` in reports.
 
@@ -362,13 +360,11 @@ ocomment: invalid effective language/dialect selection: unsupported dialect `mys
 
 
 NAMED_INTRO = """\
-A file whose extension decides nothing is looked up by its whole name, and a
-file with no name at all — a script on standard input — is read from its `#!`
-line. A name is matched without regard to case. A direct shebang uses only the
-executable basename; for `/usr/bin/env`, options, assignments, `--`, and
-`-S`/`--split-string` are consumed to find the executable it actually launches.
-Parent directories, option values, and program arguments are never searched for
-an interpreter-looking name."""
+OComment checks the file extension, then the file name, then the shebang.
+File names match regardless of case.
+For an interpreter path, OComment reads the executable name.
+For `/usr/bin/env`, OComment processes options, assignments, `--`, and `-S` or `--split-string` to find the executable.
+A name in a parent directory, an option value, or a script argument does not select an interpreter."""
 
 
 def languages_page() -> str:
