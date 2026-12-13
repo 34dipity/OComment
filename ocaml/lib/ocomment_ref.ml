@@ -228,6 +228,7 @@ let language_of_string value =
   | "batch" | "bat" | "cmd" -> Ok Batch
   | "dockerfile" | "docker" | "containerfile" -> Ok Dockerfile
   | "makefile" | "make" | "gnumake" -> Ok Makefile
+  | "cmake" -> Ok Cmake
   | _ -> Error ("unsupported language `" ^ key ^ "`")
 
 let string_of_language = function
@@ -289,6 +290,7 @@ let string_of_language = function
   | Batch -> "batch"
   | Dockerfile -> "dockerfile"
   | Makefile -> "makefile"
+  | Cmake -> "cmake"
   | Unknown -> "unknown"
 
 let string_of_comment_kind = function
@@ -896,7 +898,8 @@ let intrinsic_kind language lexical =
   | Boogie | Viper | Tla | Quint | Alloy | Smtlib | Pvs | Acl2 | Metamath | Mizar
   | Twelf | Tptp | Nusmv | Promela | Ada | Systemverilog | Cryptol | Saw | Dedukti
   | Lambdapi | Abella | Beluga | Easycrypt | Proverif | Tamarin | Prism | Bmethod
-  | Vhdl | Dimacs | Cabal | Ninja | Properties | Ini | Batch | Dockerfile | Makefile ->
+  | Vhdl | Dimacs | Cabal | Ninja | Properties | Ini | Batch | Dockerfile | Makefile
+  | Cmake ->
     lexical = LoadBearing || lexical = DocLine || lexical = DocBlock
   | _ -> false
 
@@ -5232,6 +5235,7 @@ let scan_proof source language options accumulator =
 let scan_automation source language options accumulator =
   let emit = add_comment accumulator source language options in
   try match language with
+    | Cmake -> Automation.script source language emit
     | Makefile -> Manifest.make source emit
     | Dockerfile -> Manifest.container source emit
     | _ -> Manifest.records source language emit
@@ -5355,7 +5359,7 @@ let scan_markdown source language options accumulator =
         | Twelf | Tptp | Nusmv | Promela | Ada | Systemverilog | Cryptol | Saw
         | Dedukti | Lambdapi | Abella | Beluga | Easycrypt | Proverif | Tamarin
         | Prism | Bmethod | Vhdl | Dimacs -> scan_proof child_source embedded options child
-        | Cabal | Ninja | Properties | Ini | Batch | Dockerfile | Makefile ->
+        | Cabal | Ninja | Properties | Ini | Batch | Dockerfile | Makefile | Cmake ->
           scan_automation child_source embedded options child
         | Html | Markdown | Vue | Svelte | Unknown -> ());
        let place span =
@@ -6920,7 +6924,7 @@ let reads_a_preamble = function
   | Quint | Alloy | Smtlib | Pvs | Acl2 | Metamath | Mizar | Twelf | Tptp | Nusmv
   | Promela | Ada | Systemverilog | Cryptol | Saw | Dedukti | Lambdapi | Abella
   | Beluga | Easycrypt | Proverif | Tamarin | Prism | Bmethod | Vhdl | Dimacs | Cabal
-  | Ninja | Properties | Ini | Batch | Dockerfile | Makefile | Unknown -> false
+  | Ninja | Properties | Ini | Batch | Dockerfile | Makefile | Cmake | Unknown -> false
 
 let safe_to_reflow source language (run : comment list) =
   match run with
@@ -7140,7 +7144,7 @@ and scan source language options =
   | Tla | Quint | Alloy | Smtlib | Pvs | Acl2 | Metamath | Mizar | Twelf | Tptp
   | Nusmv | Promela | Ada | Systemverilog | Cryptol | Saw | Dedukti | Lambdapi
   | Abella | Beluga | Easycrypt | Proverif | Tamarin | Prism | Bmethod | Vhdl | Dimacs -> scan_proof source language options accumulator
-  | Cabal | Ninja | Properties | Ini | Batch | Dockerfile | Makefile ->
+  | Cabal | Ninja | Properties | Ini | Batch | Dockerfile | Makefile | Cmake ->
     scan_automation source language options accumulator
   | R -> scan_r source language options accumulator
   | Html -> scan_html source language options accumulator

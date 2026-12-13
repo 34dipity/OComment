@@ -7,6 +7,7 @@ use regex::bytes::RegexSet;
 use std::cmp::Ordering;
 use std::sync::LazyLock;
 
+mod automation;
 pub(crate) mod haskell;
 pub(crate) mod literate;
 mod manifests;
@@ -805,7 +806,7 @@ impl<'a> Scanner<'a> {
             Language::Perl => self.scan_perl(),
             Language::Haskell => self.scan_haskell(),
             proof_languages!() => self.scan_proof(),
-            automation_languages!() => self.scan_manifest(),
+            automation_languages!() => self.scan_automation(),
             Language::Unknown => self.error(
                 "unknown-language",
                 "a language is required",

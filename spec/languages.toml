@@ -590,3 +590,10 @@ reserved_names = [
   "Makefile.in",
 ]
 notes = "Also recognizes Makefile and GNUmakefile with an unclaimed suffix."
+
+[[languages]]
+name = "cmake"
+editor_ids = ["cmake"]
+extensions = ["cmake"]
+dialects = ["standard"]
+reserved_names = ["CMakeLists.txt"]

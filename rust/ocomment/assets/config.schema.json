@@ -279,7 +279,8 @@
         "ini",
         "batch",
         "dockerfile",
-        "makefile"
+        "makefile",
+        "cmake"
       ]
     },
     "kind": {

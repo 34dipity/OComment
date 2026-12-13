@@ -203,6 +203,7 @@ value_enum_wrapper!(LanguageArg, Language, |value| match value {
     Language::Batch => "Windows batch scripts",
     Language::Dockerfile => "Dockerfiles and Containerfiles with parser directives",
     Language::Makefile => "Makefiles with continued lines and recipe bodies",
+    Language::Cmake => "CMake lists, scripts, and bracket arguments",
     Language::Unknown => "An undetected language",
 });
 

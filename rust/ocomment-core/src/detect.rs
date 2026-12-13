@@ -446,6 +446,7 @@ pub fn detect_language(path: Option<&Path>, source: &[u8]) -> Option<Detection> 
             "bat" | "cmd" => Some((Language::Batch, Dialect::Standard)),
             "dockerfile" | "containerfile" => Some((Language::Dockerfile, Dialect::Standard)),
             "mk" | "mak" | "make" => Some((Language::Makefile, Dialect::Standard)),
+            "cmake" => Some((Language::Cmake, Dialect::Standard)),
             "scss" => Some((Language::Css, Dialect::Scss)),
             "sass" => Some((Language::Css, Dialect::Sass)),
             _ => None,
@@ -498,6 +499,7 @@ pub fn detect_language(path: Option<&Path>, source: &[u8]) -> Option<Detection> 
             "makefile" | "gnumakefile" | "bsdmakefile" | "makefile.am" | "makefile.in" => {
                 Some((Language::Makefile, Dialect::Standard))
             }
+            "cmakelists.txt" => Some((Language::Cmake, Dialect::Standard)),
             "sconstruct" | "sconscript" | "wscript" => Some((Language::Python, Dialect::Standard)),
             "cargo.lock" | "pipfile" | "poetry.lock" | "uv.lock" | "pdm.lock" => {
                 Some((Language::Toml, Dialect::Standard))

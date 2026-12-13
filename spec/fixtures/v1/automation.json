@@ -935,6 +935,123 @@
         "diagnostics": [],
         "output_utf8": ".RECIPEPREFIX := \\#\nall:\n#echo ok\n"
       }
+    },
+    {
+      "id": "cmake-literal-and-comment",
+      "language": "cmake",
+      "operation": "transform",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "set(X [==[# data]==]) #[=[ block ]=] # trim\n",
+      "note": "CMake bracket closers must match the opening equals signs.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 22,
+            "end": 36,
+            "kind": "block",
+            "action": "remove"
+          },
+          {
+            "start": 37,
+            "end": 43,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "set(X [==[# data]==])  \n"
+      }
+    },
+    {
+      "id": "cmake-incomplete-literal",
+      "language": "cmake",
+      "operation": "transform",
+      "options": {
+        "layout": "compact"
+      },
+      "source_utf8": "set(X [=[\n# literal\n",
+      "note": "An unclosed region prevents speculative edits.",
+      "expect": {
+        "valid": false,
+        "comments": [],
+        "diagnostics": [
+          {
+            "code": "unterminated-string",
+            "start": 6,
+            "end": 20
+          }
+        ],
+        "output_utf8": "set(X [=[\n# literal\n"
+      }
+    },
+    {
+      "id": "cmake-incomplete-bracket-comment",
+      "language": "cmake",
+      "operation": "transform",
+      "options": {
+        "layout": "compact"
+      },
+      "source_utf8": "message(ok) #[==[\n# more\n]=]\n",
+      "note": "An unclosed region prevents speculative edits.",
+      "expect": {
+        "valid": false,
+        "comments": [],
+        "diagnostics": [
+          {
+            "code": "unterminated-comment",
+            "start": 12,
+            "end": 29
+          }
+        ],
+        "output_utf8": "message(ok) #[==[\n# more\n]=]\n"
+      }
+    },
+    {
+      "id": "cmake-unquoted-escape",
+      "language": "cmake",
+      "operation": "scan",
+      "note": "Escaped unquoted hashes and quoted arguments are data.",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "set(NAME a\\#b \"quote \\\" # data\") # trim\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 33,
+            "end": 39,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "cmake-quoted-continuation",
+      "language": "cmake",
+      "operation": "scan",
+      "note": "A quoted CMake argument can cross lines.",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "set(X \"alpha\n# second\") # trim\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 24,
+            "end": 30,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
     }
   ]
 }

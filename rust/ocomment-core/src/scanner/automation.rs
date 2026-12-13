@@ -1,0 +1,73 @@
+use super::{
+    CommentKind, Language, Scanner, byte_order_mark_width, line_end,
+    regions::{End, Unclosed, escaped_quote, raw},
+    starts,
+};
+
+impl Scanner<'_> {
+    pub(super) fn scan_automation(&mut self) {
+        if self.language != Language::Cmake {
+            return self.scan_manifest();
+        }
+        if let Err(error) = self.script_tokens() {
+            self.report_unclosed(error);
+        }
+    }
+
+    fn script_tokens(&mut self) -> Result<(), Unclosed> {
+        let bytes = self.source;
+        let lang = self.language;
+        let mut i = byte_order_mark_width(bytes);
+        if starts(bytes, i, b"#!") {
+            let end = line_end(bytes, i);
+            self.add_comment(i, end, CommentKind::Shebang);
+            i = end;
+        }
+        while i < bytes.len() {
+            let start = i;
+            let b = bytes[i];
+            if lang == Language::Cmake
+                && b == b'#'
+                && let Some(end) = bracket(bytes, i + 1)
+            {
+                i = end.map_err(|_| Unclosed::Block(start))?;
+                self.add_comment(start, i, CommentKind::Block);
+            } else if starts_line(bytes, i, lang) {
+                i = line_end(bytes, i);
+                self.add_comment(start, i, CommentKind::Line);
+            } else if let Some(end) = string_end(lang, bytes, i) {
+                i = end?;
+            } else {
+                i += 1;
+            }
+        }
+        Ok(())
+    }
+}
+
+fn starts_line(bytes: &[u8], i: usize, lang: Language) -> bool {
+    use Language::*;
+    bytes[i] == b'#' && matches!(lang, Cmake)
+}
+
+fn string_end(lang: Language, bytes: &[u8], i: usize) -> Option<End> {
+    use Language::*;
+    match (lang, bytes[i]) {
+        (Cmake, b'\\') => Some(Ok(i + 2)),
+        (Cmake, b'[') => bracket(bytes, i),
+        (Cmake, b'"') => Some(escaped_quote(bytes, i)),
+        _ => None,
+    }
+}
+
+fn bracket(bytes: &[u8], start: usize) -> Option<End> {
+    let rest = bytes.get(start..)?.strip_prefix(b"[")?;
+    let equals = rest.iter().take_while(|&&b| b == b'=').count();
+    if rest.get(equals) != Some(&b'[') {
+        return None;
+    }
+    let mut closing = vec![b'='; equals + 2];
+    closing[0] = b']';
+    closing[equals + 1] = b']';
+    Some(raw(bytes, start, start + equals + 2, &closing))
+}

@@ -202,6 +202,8 @@ pub enum Language {
     Dockerfile,
     /// Makefiles with continued lines and recipe bodies.
     Makefile,
+    /// CMake lists, scripts, and bracket arguments.
+    Cmake,
     /// No built-in scanner, and the default.
     ///
     /// Scanning it yields no comments and one `unknown-language` error diagnostic.
@@ -347,12 +349,13 @@ impl Language {
             | Self::Batch
             | Self::Dockerfile
             | Self::Makefile
+            | Self::Cmake
             | Self::Unknown => &[Dialect::Standard],
         }
     }
 
     /// Every CLI-visible language; `Unknown` is deliberately excluded.
-    pub const ALL: [Self; 76] = [
+    pub const ALL: [Self; 77] = [
         Self::Rust,
         Self::Ocaml,
         Self::C,
@@ -429,6 +432,7 @@ impl Language {
         Self::Batch,
         Self::Dockerfile,
         Self::Makefile,
+        Self::Cmake,
     ];
 
     /// The canonical name, identical to the serde representation.
@@ -510,6 +514,7 @@ impl Language {
             Self::Batch => "batch",
             Self::Dockerfile => "dockerfile",
             Self::Makefile => "makefile",
+            Self::Cmake => "cmake",
             Self::Unknown => "unknown",
         }
     }
@@ -554,6 +559,7 @@ impl Language {
             | Self::Cabal
             | Self::Ninja
             | Self::Ini
+            | Self::Cmake
             | Self::Unknown => &[],
             Self::Lean => &["lean4"],
             Self::Rocq => &["coq"],

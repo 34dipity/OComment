@@ -502,6 +502,7 @@
         "batch",
         "dockerfile",
         "makefile",
+        "cmake",
         "unknown"
       ]
     },

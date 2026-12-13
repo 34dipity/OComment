@@ -1,0 +1,38 @@
+open Syntax
+open Lexeme
+
+let bracket source at =
+  if not (starts source at "[") then None
+  else
+    let last = advance source ((=) '=') (at + 1) in
+    if starts source last "[" then
+      Some (through source at (last + 1) ("]" ^ String.make (last - at - 1) '=' ^ "]"))
+    else None
+
+let literal source lang i =
+  match lang, Bytes.get source i with
+  | Cmake, '\\' -> i + 2
+  | Cmake, '[' -> Option.value (bracket source i) ~default:(i + 1)
+  | Cmake, '"' -> escaped_quote source i
+  | _ -> i + 1
+
+let script source lang emit =
+  let at = Bytes.get source and has = starts source in
+  let line i =
+    let last = line_end source i in
+    emit Line i last;
+    last in
+  let step i = match lang, at i with
+    | Cmake, '#' ->
+      (match (try bracket source (i + 1) with Unclosed _ -> fail Comment i) with
+       | Some finish -> emit Block i finish; finish
+       | None -> line i)
+    | _ -> literal source lang i in
+  let rec visit i =
+    if i < Bytes.length source then visit (step i) in
+  let start = byte_order_mark_width source in
+  if has start "#!" then begin
+    let last = line_end source start in
+    emit Shebang start last;
+    visit last
+  end else visit start
