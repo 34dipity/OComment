@@ -807,7 +807,6 @@ impl Guest for Plugin {
     }
 
     fn scan(source: Vec<u8>, _options: ScanOptions) -> Result<Vec<Comment>, ScanError> {
-        // Minimal example: replace this with a byte-oriented scanner for your language.
         let mut comments = Vec::new();
         let mut index = 0;
         while index + 1 < source.len() {
@@ -837,8 +836,10 @@ export!(Plugin);
         r#"# OComment scanner plugin
 
 This crate implements the versioned `ocomment:scanner@1.0.0` component world.
-The generated scanner is intentionally tiny; replace its byte loop with the lexical rules for
-your language. Plugins return spans only. OComment validates them and owns every edit.
+The sample treats every `//` as the start of a line comment.
+Replace the byte loop with the lexical rules for your language.
+Return the spans of the comments.
+OComment validates the spans and applies the edits.
 
 ```sh
 rustup target add wasm32-unknown-unknown
@@ -850,8 +851,9 @@ wasm-tools component new \
 ocomment plugin add scanner.component.wasm --name example
 ```
 
-The host provides no WASI, filesystem, network, clock, or random imports. Keep the component
-self-contained and return sorted, non-overlapping, non-empty byte spans.
+Keep the component self-contained.
+The host provides no imports, including WebAssembly System Interface (WASI) functions for files, networking, clocks, or random numbers.
+Return nonempty byte spans in sorted order without overlaps.
 "#,
     )?;
     wrote(writeln!(

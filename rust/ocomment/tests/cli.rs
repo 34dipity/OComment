@@ -5975,6 +5975,18 @@ fn doctor_sanitises_the_directories_it_reports_without_cutting_them_short() {
 }
 
 #[test]
+fn plugin_new_keeps_instructions_in_the_readme() {
+    let directory = tempfile::tempdir().unwrap();
+    let root = directory.path();
+    let created = run(root, &["plugin", "new", "scanner"]);
+    assert!(created.status.success(), "{created:?}");
+    let readme = fs::read_to_string(root.join("scanner/README.md")).unwrap();
+    assert!(readme.contains("lexical rules"));
+    let result = run(root, &["check", "--policy", "all", "scanner/src/lib.rs"]);
+    assert!(result.status.success(), "{result:?}");
+}
+
+#[test]
 fn plugin_new_refuses_an_existing_directory_and_says_what_to_do() {
     let directory = tempfile::tempdir().unwrap();
     let taken = directory.path().join("scanner");
