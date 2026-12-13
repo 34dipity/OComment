@@ -2,8 +2,8 @@
 
 use libfuzzer_sys::fuzz_target;
 use ocomment_core::{
-    ByteSpan, Dialect, DocumentChange, IncrementalDocument, IncrementalError, Language, Layout,
-    ScanOptions, TransformOptions, transform,
+    ByteSpan, DocumentChange, IncrementalDocument, IncrementalError, Layout, ScanOptions,
+    TransformOptions, lexical_pool, transform,
 };
 
 fuzz_target!(|input: &[u8]| {
@@ -23,12 +23,7 @@ fuzz_target!(|input: &[u8]| {
     };
     let edited = [&source[..span.start], replacement, &source[span.end..]].concat();
     let layout = Layout::ALL[left % Layout::ALL.len()];
-    let languages = Language::ALL
-        .into_iter()
-        .map(|language| (language, Dialect::Standard))
-        .chain([(Language::Haskell, Dialect::LiterateHaskell)]);
-
-    for (language, dialect) in languages {
+    for (language, dialect) in lexical_pool::language_dialects() {
         let options = ScanOptions {
             dialect,
             ..ScanOptions::default()

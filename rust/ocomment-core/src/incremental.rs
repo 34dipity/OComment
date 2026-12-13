@@ -545,23 +545,24 @@ mod tests {
         fn safe_checkpoints_restart_every_builtin_scan_exactly(
             source in lexical_source(0..48),
         ) {
-            for language in Language::ALL {
+            for (language, dialect) in crate::lexical_pool::language_dialects() {
+                let options = ScanOptions { dialect, ..ScanOptions::default() };
                 for (point, consulted) in
-                    scan_checkpoint_watermarks(&source, language, ScanOptions::default())
+                    scan_checkpoint_watermarks(&source, language, options.clone())
                 {
                     prop_assert!(
                         consulted <= point,
-                        "{} offers a checkpoint at {} that a decision before it read through {}",
-                        language, point, consulted,
+                        "{}/{} offers a checkpoint at {} that a decision before it read through {}",
+                        language, dialect, point, consulted,
                     );
                 }
                 let (full, checkpoints) =
-                    scan_with_checkpoints(&source, language, ScanOptions::default(), 0);
+                    scan_with_checkpoints(&source, language, options.clone(), 0);
                 for point in checkpoints.iter().copied() {
                     let (suffix, suffix_checkpoints) = scan_with_checkpoints(
                         &source[point..],
                         language,
-                        ScanOptions::default(),
+                        options.clone(),
                         point,
                     );
                     let comments: Vec<_> = full
@@ -583,15 +584,15 @@ mod tests {
                         .collect();
                     prop_assert_eq!(
                         &suffix.comments, &comments,
-                        "{} comments diverge restarting at {}", language, point,
+                        "{}/{} comments diverge restarting at {}", language, dialect, point,
                     );
                     prop_assert_eq!(
                         &suffix.diagnostics, &diagnostics,
-                        "{} diagnostics diverge restarting at {}", language, point,
+                        "{}/{} diagnostics diverge restarting at {}", language, dialect, point,
                     );
                     prop_assert_eq!(
                         &suffix_checkpoints, &tail,
-                        "{} checkpoints diverge restarting at {}", language, point,
+                        "{}/{} checkpoints diverge restarting at {}", language, dialect, point,
                     );
                 }
             }
@@ -607,11 +608,12 @@ mod tests {
             let left = endpoint(&source, first);
             let right = endpoint(&source, second);
             let span = ByteSpan::new(left.min(right), left.max(right));
-            for language in Language::ALL {
+            for (language, dialect) in crate::lexical_pool::language_dialects() {
+                let options = ScanOptions { dialect, ..ScanOptions::default() };
                 let mut document = IncrementalDocument::new(
                     source.clone(),
                     language,
-                    ScanOptions::default(),
+                    options.clone(),
                     1,
                 );
                 document.apply_changes(&[DocumentChange {
@@ -621,28 +623,28 @@ mod tests {
                 let (full, checkpoints) = scan_with_checkpoints(
                     document.source(),
                     language,
-                    ScanOptions::default(),
+                    options.clone(),
                     0,
                 );
                 prop_assert_eq!(
                     &document.report().comments, &full.comments,
-                    "{} comments diverge after editing {:?}", language, span,
+                    "{}/{} comments diverge after editing {:?}", language, dialect, span,
                 );
                 prop_assert_eq!(
                     &document.report().diagnostics, &full.diagnostics,
-                    "{} diagnostics diverge after editing {:?}", language, span,
+                    "{}/{} diagnostics diverge after editing {:?}", language, dialect, span,
                 );
                 prop_assert_eq!(
                     document.report().valid, full.valid,
-                    "{} validity diverges after editing {:?}", language, span,
+                    "{}/{} validity diverges after editing {:?}", language, dialect, span,
                 );
                 prop_assert_eq!(
                     document.report(), &full,
-                    "{} report diverges after editing {:?}", language, span,
+                    "{}/{} report diverges after editing {:?}", language, dialect, span,
                 );
                 prop_assert_eq!(
                     document.safe_checkpoints(), &checkpoints[..],
-                    "{} checkpoints diverge after editing {:?}", language, span,
+                    "{}/{} checkpoints diverge after editing {:?}", language, dialect, span,
                 );
             }
         }

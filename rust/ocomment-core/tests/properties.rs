@@ -127,36 +127,43 @@ proptest! {
         let left = first % modulus;
         let right = second % modulus;
         let span = ByteSpan::new(left.min(right), left.max(right));
-        for language in Language::ALL {
-            let original = scan(&source, language, ScanOptions::default());
+        for (language, dialect) in lexical_pool::language_dialects() {
+            let options = ScanOptions { dialect, ..ScanOptions::default() };
+            let original = scan(&source, language, options.clone());
             prop_assert!(
                 original.comments.iter().all(|comment|
                     comment.span.start <= comment.span.end && comment.span.end <= source.len()),
-                "comment span outside source for {}: {:?}",
+                "comment span outside source for {}/{}: {:?}",
                 language,
+                dialect,
                 original.comments,
             );
             prop_assert!(
                 original.diagnostics.iter().all(|diagnostic|
                     diagnostic.span.start <= diagnostic.span.end && diagnostic.span.end <= source.len()),
-                "diagnostic span outside source for {}: {:?}",
+                "diagnostic span outside source for {}/{}: {:?}",
                 language,
+                dialect,
                 original.diagnostics,
             );
-            let transformed = transform(&source, language, TransformOptions::default());
+            let transformed = transform(
+                &source,
+                language,
+                TransformOptions { scan: options.clone(), ..TransformOptions::default() },
+            );
             prop_assert!(transformed.edits.iter().all(|edit|
                 edit.span.start <= edit.span.end && edit.span.end <= source.len()));
             let mut document = IncrementalDocument::new(
                 source.clone(),
                 language,
-                ScanOptions::default(),
+                options.clone(),
                 1,
             );
             document.apply_changes(&[DocumentChange {
                 span,
                 replacement: replacement.clone(),
             }], 2).unwrap();
-            let full = scan(document.source(), language, ScanOptions::default());
+            let full = scan(document.source(), language, options);
             prop_assert!(full.comments.iter().all(|comment|
                 comment.span.start <= comment.span.end && comment.span.end <= document.source().len()));
             prop_assert!(full.diagnostics.iter().all(|diagnostic|
@@ -164,25 +171,11 @@ proptest! {
             prop_assert_eq!(
                 document.report(),
                 &full,
-                "incremental mismatch for {} at {:?}",
+                "incremental mismatch for {}/{} at {:?}",
                 language,
+                dialect,
                 span,
             );
-        }
-        for dialect in [ocomment_core::Dialect::Scss, ocomment_core::Dialect::Sass] {
-            let options = ScanOptions { dialect, ..ScanOptions::default() };
-            let report = scan(&source, Language::Css, options.clone());
-            prop_assert!(report.comments.iter().all(|comment|
-                comment.span.start <= comment.span.end && comment.span.end <= source.len()));
-            prop_assert!(report.diagnostics.iter().all(|diagnostic|
-                diagnostic.span.start <= diagnostic.span.end && diagnostic.span.end <= source.len()));
-            let transformed = transform(
-                &source,
-                Language::Css,
-                TransformOptions { scan: options, ..TransformOptions::default() },
-            );
-            prop_assert!(transformed.edits.iter().all(|edit|
-                edit.span.start <= edit.span.end && edit.span.end <= source.len()));
         }
     }
 
@@ -215,9 +208,13 @@ fn recorded_counterexamples_still_match_a_full_scan_for_every_builtin() {
         ),
     ];
     for (source, span, replacement) in cases {
-        for language in Language::ALL {
+        for (language, dialect) in lexical_pool::language_dialects() {
+            let options = ScanOptions {
+                dialect,
+                ..ScanOptions::default()
+            };
             let mut document =
-                IncrementalDocument::new(source.to_vec(), language, ScanOptions::default(), 1);
+                IncrementalDocument::new(source.to_vec(), language, options.clone(), 1);
             document
                 .apply_changes(
                     &[DocumentChange {
@@ -229,8 +226,8 @@ fn recorded_counterexamples_still_match_a_full_scan_for_every_builtin() {
                 .unwrap();
             assert_eq!(
                 document.report(),
-                &scan(document.source(), language, ScanOptions::default()),
-                "incremental mismatch for {language} at {span:?}",
+                &scan(document.source(), language, options),
+                "incremental mismatch for {language}/{dialect} at {span:?}",
             );
         }
     }
