@@ -404,6 +404,8 @@ pub fn detect_language(path: Option<&Path>, source: &[u8]) -> Option<Detection> 
             /* NOTE: `.pl`, `.pm` and `.t` are Perl — a program, a module and a test — and so is a `perl` `#!` line.
              * `.pod` is deliberately absent: a POD document is documentation only, with no code to scan. */
             "pl" | "pm" | "t" => Some((Language::Perl, Dialect::Standard)),
+            "hs" | "hs-boot" | "hsig" => Some((Language::Haskell, Dialect::Standard)),
+            "lhs" | "lhs-boot" => Some((Language::Haskell, Dialect::LiterateHaskell)),
             /* NOTE: Single-file components: an HTML template with code in it, whose script and style bodies scan as their own languages. */
             "vue" => Some((Language::Vue, Dialect::Standard)),
             "svelte" => Some((Language::Svelte, Dialect::Standard)),

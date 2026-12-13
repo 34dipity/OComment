@@ -270,6 +270,7 @@ notes = "Perl 5.38 lexical forms; quote words and regexes hide a `#`, POD blocks
 [[languages]]
 name = "haskell"
 editor_ids = ["haskell"]
-extensions = []
+extensions = ["hs", "hs-boot", "hsig", "lhs", "lhs-boot"]
 dialects = ["standard", "literate-haskell"]
+extension_dialects = { lhs = "literate-haskell", lhs-boot = "literate-haskell" }
 notes = "Haskell with nested comments, Haddock and GHC pragmas."

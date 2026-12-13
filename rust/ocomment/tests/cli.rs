@@ -1042,6 +1042,53 @@ fn disabled_path_language_is_skipped_but_explicit_cli_language_wins() {
 }
 
 #[test]
+fn haskell_fix_keeps_ghc_pragmas_and_whole_operators() {
+    let directory = repository();
+    let root = directory.path();
+    let input = "{-# LANGUAGE LambdaCase #-}\n{-# INLINE f #-}\nx <-- y = x + y -- remove\n";
+    let expected = input.replace("-- remove", "");
+    for name in ["Math.hs", "Math.hs-boot", "Math.hsig"] {
+        fs::write(root.join(name), input).unwrap();
+        let fixed = run(root, &["fix", name]);
+        assert!(fixed.status.success(), "{fixed:?}");
+        assert_eq!(fs::read_to_string(root.join(name)).unwrap(), expected);
+    }
+    let stripped = run_stdin(root, &["strip", "--language", "haskell"], input.as_bytes());
+    assert!(stripped.status.success(), "{stripped:?}");
+    assert_eq!(stripped.stdout, expected.as_bytes());
+    fs::write(root.join("Math.hs"), input).unwrap();
+    git(root, &["add", "Math.hs"]);
+    let staged = run(root, &["fix", "--staged", "--index-only", "Math.hs"]);
+    assert_eq!(staged.status.code(), Some(1), "{staged:?}");
+    assert_eq!(git(root, &["show", ":Math.hs"]), expected.as_bytes());
+    assert_eq!(fs::read_to_string(root.join("Math.hs")).unwrap(), input);
+}
+
+#[test]
+fn haskell_tidy_preserves_haddock_and_literate_structure() {
+    let directory = repository();
+    let root = directory.path();
+    fs::write(
+        root.join(".ocomment.toml"),
+        b"version = 1\n[policy]\nmode = 'none'\n[style]\nwrap = 'sentence'\nspace_after_marker = true\ntrailing_whitespace = false\n",
+    ).unwrap();
+    for (name, marker) in [("Doc.hs", ""), ("Doc.lhs", "> "), ("Doc.lhs-boot", "> ")] {
+        let input = format!(
+            "{marker}-- | A long description.\n{marker}--   More text. With a list.\n{marker}--\n{marker}-- > print 1  \n{marker}f = 1\n{marker}--ordinary  \n"
+        );
+        let path = root.join(name);
+        fs::write(&path, &input).unwrap();
+        let fixed = run(root, &["fix", "--tidy", name]);
+        assert!(fixed.status.success(), "{fixed:?}");
+        assert_eq!(
+            fs::read_to_string(&path).unwrap(),
+            input.replace("--ordinary  ", "-- ordinary")
+        );
+        assert!(run(root, &["fix", "--tidy", name]).status.success());
+    }
+}
+
+#[test]
 fn configured_profiles_precede_detection_but_yield_to_explicit_languages() {
     let directory = repository();
     let root = directory.path();
