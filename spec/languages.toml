@@ -70,8 +70,6 @@ extensions = ["sh", "bash", "zsh"]
 dialects = ["standard", "posix-sh", "bash53", "zsh"]
 extension_dialects = { sh = "posix-sh", bash = "bash53", zsh = "zsh" }
 reserved_names = [
-    "Dockerfile",
-    "Containerfile",
     "Makefile",
     "GNUmakefile",
     ".profile",
@@ -572,3 +570,10 @@ name = "batch"
 editor_ids = ["bat"]
 extensions = ["bat", "cmd"]
 dialects = ["standard"]
+
+[[languages]]
+name = "dockerfile"
+editor_ids = ["dockerfile"]
+extensions = ["dockerfile", "containerfile"]
+dialects = ["standard"]
+reserved_names = ["Dockerfile", "Containerfile"]

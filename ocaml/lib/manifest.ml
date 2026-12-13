@@ -39,3 +39,25 @@ let records source lang emit =
       visit (consume_newline source last)
     end
   in visit (byte_order_mark_width source)
+
+let skip_space source i = advance source (function ' ' | '\t' | '\012' -> true | _ -> false) i
+
+let container source emit =
+  let directive start finish =
+    let text = slice source (start + 1) finish in
+    match String.index_opt text '=' with
+    | None -> Line
+    | Some eq ->
+      let key = String.sub text 0 eq |> String.trim |> String.lowercase_ascii in
+      let value = String.sub text (eq + 1) (String.length text - eq - 1) |> String.trim in
+      if value <> "" && List.mem key ["syntax"; "escape"; "check"] then LoadBearing else Line in
+  let rec read header pos =
+    if pos < Bytes.length source then
+      let finish = line_end source pos and start = skip_space source pos in
+      let next = consume_newline source finish in
+      if starts source start "#" then begin
+        let kind = if header then directive start finish else Line in
+        emit kind start finish;
+        read (kind = LoadBearing || (start = 0 && starts source 0 "#!")) next
+      end else read false next
+  in read true (byte_order_mark_width source)

@@ -54,7 +54,7 @@ pub enum Language {
     TypeScript,
     /// Python, detected from `.py`, `.pyw` and `.pyi`.
     Python,
-    /// Shell, detected from `.sh`, `.bash` and `.zsh`, and from a `Dockerfile` or `Makefile` name.
+    /// Shell, detected from `.sh`, `.bash` and `.zsh`, and from a `Makefile` name.
     Shell,
     /// HTML, detected from `.html` and its siblings.
     /// `<script>` and `<style>` bodies are scanned as JavaScript and CSS.
@@ -198,6 +198,8 @@ pub enum Language {
     Ini,
     /// Windows batch scripts.
     Batch,
+    /// Dockerfiles and Containerfiles with parser directives.
+    Dockerfile,
     /// No built-in scanner, and the default.
     ///
     /// Scanning it yields no comments and one `unknown-language` error diagnostic.
@@ -222,6 +224,7 @@ impl Language {
                 | Self::Properties
                 | Self::Ini
                 | Self::Batch
+                | Self::Dockerfile
         )
     }
 
@@ -339,12 +342,13 @@ impl Language {
             | Self::Properties
             | Self::Ini
             | Self::Batch
+            | Self::Dockerfile
             | Self::Unknown => &[Dialect::Standard],
         }
     }
 
     /// Every CLI-visible language; `Unknown` is deliberately excluded.
-    pub const ALL: [Self; 74] = [
+    pub const ALL: [Self; 75] = [
         Self::Rust,
         Self::Ocaml,
         Self::C,
@@ -419,6 +423,7 @@ impl Language {
         Self::Properties,
         Self::Ini,
         Self::Batch,
+        Self::Dockerfile,
     ];
 
     /// The canonical name, identical to the serde representation.
@@ -498,6 +503,7 @@ impl Language {
             Self::Properties => "properties",
             Self::Ini => "ini",
             Self::Batch => "batch",
+            Self::Dockerfile => "dockerfile",
             Self::Unknown => "unknown",
         }
     }
@@ -567,6 +573,7 @@ impl Language {
             Self::Dimacs => &["cnf", "qdimacs"],
             Self::Properties => &["javaproperties"],
             Self::Batch => &["bat", "cmd"],
+            Self::Dockerfile => &["docker", "containerfile"],
             Self::Cpp => &["c++", "cxx"],
             Self::Go => &["golang"],
             Self::JavaScript => &["js", "jsx", "ecmascript"],

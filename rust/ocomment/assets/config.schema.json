@@ -277,7 +277,8 @@
         "ninja",
         "properties",
         "ini",
-        "batch"
+        "batch",
+        "dockerfile"
       ]
     },
     "kind": {

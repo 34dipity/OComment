@@ -200,6 +200,7 @@ value_enum_wrapper!(LanguageArg, Language, |value| match value {
     Language::Properties => "Java and Gradle properties",
     Language::Ini => "INI configuration and section files",
     Language::Batch => "Windows batch scripts",
+    Language::Dockerfile => "Dockerfiles and Containerfiles with parser directives",
     Language::Unknown => "An undetected language",
 });
 

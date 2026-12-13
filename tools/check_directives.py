@@ -48,6 +48,22 @@ class Sample:
 
 
 SAMPLES: dict[str, Sample] = {
+    "check=": Sample(
+        "dockerfile",
+        None,
+        f"{SLOT}\n# control\n",
+        "# check=error=true",
+        "# note about check",
+        KEPT_AS_LOAD_BEARING,
+    ),
+    "escape=": Sample(
+        "dockerfile",
+        None,
+        f"{SLOT}\n# control\n",
+        "# escape=`",
+        "# note about escape",
+        KEPT_AS_LOAD_BEARING,
+    ),
     "model counting": Sample(
         "dimacs",
         None,

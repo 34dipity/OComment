@@ -282,6 +282,164 @@
         ],
         "diagnostics": []
       }
+    },
+    {
+      "id": "dockerfile-linters",
+      "language": "dockerfile",
+      "operation": "scan",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "FROM alpine\n# hadolint ignore=DL3018\n# shellcheck disable=SC2086\nRUN echo \"$pkg\"\n",
+      "note": "Linter instructions remain available to the original tools.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 12,
+            "end": 36,
+            "kind": "directive",
+            "action": "keep"
+          },
+          {
+            "start": 37,
+            "end": 64,
+            "kind": "directive",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "dockerfile-case",
+      "language": "dockerfile",
+      "operation": "scan",
+      "note": "Parser directives accept case-insensitive names and whitespace.",
+      "options": {
+        "policy": "all",
+        "layout": "lines"
+      },
+      "source_utf8": "# SYNTAX = docker/dockerfile:1\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 30,
+            "kind": "load-bearing",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "dockerfile-escape",
+      "language": "dockerfile",
+      "operation": "scan",
+      "note": "The escape directive controls continuations.",
+      "options": {
+        "policy": "all",
+        "layout": "lines"
+      },
+      "source_utf8": "# escape=`\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 10,
+            "kind": "load-bearing",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "dockerfile-check",
+      "language": "dockerfile",
+      "operation": "scan",
+      "note": "BuildKit reads check options.",
+      "options": {
+        "policy": "all",
+        "layout": "lines"
+      },
+      "source_utf8": "# Check = skip=JSONArgsRecommended\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 34,
+            "kind": "load-bearing",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "language": "dockerfile",
+      "id": "dockerfile-hash",
+      "source_utf8": "FROM alpine\nRUN echo text # literal\n",
+      "options": {
+        "layout": "compact",
+        "policy": "all"
+      },
+      "operation": "transform",
+      "note": "An inline hash starts no Dockerfile comment.",
+      "expect": {
+        "valid": true,
+        "comments": [],
+        "diagnostics": [],
+        "output_utf8": "FROM alpine\nRUN echo text # literal\n"
+      }
+    },
+    {
+      "id": "dockerfile-late",
+      "language": "dockerfile",
+      "operation": "scan",
+      "note": "Instructions end the directive header.",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "FROM alpine\n# syntax=inactive\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 12,
+            "end": 29,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "dockerfile-blank",
+      "language": "dockerfile",
+      "operation": "scan",
+      "note": "An empty line ends the directive header.",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "\n# escape=\\\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 1,
+            "end": 11,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
     }
   ]
 }

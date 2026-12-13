@@ -21,6 +21,8 @@ protected = [
 ]
 
 load_bearing = [
+  "check=",
+  "escape=",
   "model counting",
   "independent support",
   "VUnit",
@@ -77,6 +79,7 @@ zig = []
 php = []
 perl = []
 haskell = ["{-@", "{-#", "GHC line marker", "cabal:", "project:", "stack"]
+dockerfile = ["syntax=", "escape=", "check="]
 batch = []
 ini = []
 properties = []
@@ -142,6 +145,7 @@ java = ["$non-nls", "checkstyle:"]
 lua = ["---@diagnostic", "luacheck:", "selene:", "stylua:", "luacov:"]
 perl = ["no critic", "use critic"]
 haskell = []
+dockerfile = ["hadolint"]
 batch = []
 ini = []
 properties = []

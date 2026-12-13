@@ -189,6 +189,7 @@ Policy:
           - properties:    Java and Gradle properties
           - ini:           INI configuration and section files
           - batch:         Windows batch scripts
+          - dockerfile:    Dockerfiles and Containerfiles with parser directives
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -507,6 +508,7 @@ Policy:
           - properties:    Java and Gradle properties
           - ini:           INI configuration and section files
           - batch:         Windows batch scripts
+          - dockerfile:    Dockerfiles and Containerfiles with parser directives
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -812,6 +814,7 @@ Policy:
           - properties:    Java and Gradle properties
           - ini:           INI configuration and section files
           - batch:         Windows batch scripts
+          - dockerfile:    Dockerfiles and Containerfiles with parser directives
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -1104,6 +1107,7 @@ Policy:
           - properties:    Java and Gradle properties
           - ini:           INI configuration and section files
           - batch:         Windows batch scripts
+          - dockerfile:    Dockerfiles and Containerfiles with parser directives
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -1396,6 +1400,7 @@ Policy:
           - properties:    Java and Gradle properties
           - ini:           INI configuration and section files
           - batch:         Windows batch scripts
+          - dockerfile:    Dockerfiles and Containerfiles with parser directives
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -1675,6 +1680,7 @@ Policy:
           - properties:    Java and Gradle properties
           - ini:           INI configuration and section files
           - batch:         Windows batch scripts
+          - dockerfile:    Dockerfiles and Containerfiles with parser directives
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -1954,6 +1960,7 @@ Policy:
           - properties:    Java and Gradle properties
           - ini:           INI configuration and section files
           - batch:         Windows batch scripts
+          - dockerfile:    Dockerfiles and Containerfiles with parser directives
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -2256,6 +2263,7 @@ Policy:
           - properties:    Java and Gradle properties
           - ini:           INI configuration and section files
           - batch:         Windows batch scripts
+          - dockerfile:    Dockerfiles and Containerfiles with parser directives
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -2542,6 +2550,7 @@ Policy:
           - properties:    Java and Gradle properties
           - ini:           INI configuration and section files
           - batch:         Windows batch scripts
+          - dockerfile:    Dockerfiles and Containerfiles with parser directives
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -2821,6 +2830,7 @@ Policy:
           - properties:    Java and Gradle properties
           - ini:           INI configuration and section files
           - batch:         Windows batch scripts
+          - dockerfile:    Dockerfiles and Containerfiles with parser directives
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -3100,6 +3110,7 @@ Policy:
           - properties:    Java and Gradle properties
           - ini:           INI configuration and section files
           - batch:         Windows batch scripts
+          - dockerfile:    Dockerfiles and Containerfiles with parser directives
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -3388,6 +3399,7 @@ Policy:
           - properties:    Java and Gradle properties
           - ini:           INI configuration and section files
           - batch:         Windows batch scripts
+          - dockerfile:    Dockerfiles and Containerfiles with parser directives
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -3680,6 +3692,7 @@ Policy:
           - properties:    Java and Gradle properties
           - ini:           INI configuration and section files
           - batch:         Windows batch scripts
+          - dockerfile:    Dockerfiles and Containerfiles with parser directives
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -3963,6 +3976,7 @@ Policy:
           - properties:    Java and Gradle properties
           - ini:           INI configuration and section files
           - batch:         Windows batch scripts
+          - dockerfile:    Dockerfiles and Containerfiles with parser directives
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -4242,6 +4256,7 @@ Policy:
           - properties:    Java and Gradle properties
           - ini:           INI configuration and section files
           - batch:         Windows batch scripts
+          - dockerfile:    Dockerfiles and Containerfiles with parser directives
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -4525,6 +4540,7 @@ Policy:
           - properties:    Java and Gradle properties
           - ini:           INI configuration and section files
           - batch:         Windows batch scripts
+          - dockerfile:    Dockerfiles and Containerfiles with parser directives
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -4808,6 +4824,7 @@ Policy:
           - properties:    Java and Gradle properties
           - ini:           INI configuration and section files
           - batch:         Windows batch scripts
+          - dockerfile:    Dockerfiles and Containerfiles with parser directives
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -5091,6 +5108,7 @@ Policy:
           - properties:    Java and Gradle properties
           - ini:           INI configuration and section files
           - batch:         Windows batch scripts
+          - dockerfile:    Dockerfiles and Containerfiles with parser directives
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -5376,6 +5394,7 @@ Policy:
           - properties:    Java and Gradle properties
           - ini:           INI configuration and section files
           - batch:         Windows batch scripts
+          - dockerfile:    Dockerfiles and Containerfiles with parser directives
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -5668,6 +5687,7 @@ Policy:
           - properties:    Java and Gradle properties
           - ini:           INI configuration and section files
           - batch:         Windows batch scripts
+          - dockerfile:    Dockerfiles and Containerfiles with parser directives
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -5960,6 +5980,7 @@ Policy:
           - properties:    Java and Gradle properties
           - ini:           INI configuration and section files
           - batch:         Windows batch scripts
+          - dockerfile:    Dockerfiles and Containerfiles with parser directives
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -6255,6 +6276,7 @@ Policy:
           - properties:    Java and Gradle properties
           - ini:           INI configuration and section files
           - batch:         Windows batch scripts
+          - dockerfile:    Dockerfiles and Containerfiles with parser directives
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -6541,6 +6563,7 @@ Policy:
           - properties:    Java and Gradle properties
           - ini:           INI configuration and section files
           - batch:         Windows batch scripts
+          - dockerfile:    Dockerfiles and Containerfiles with parser directives
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -6820,6 +6843,7 @@ Policy:
           - properties:    Java and Gradle properties
           - ini:           INI configuration and section files
           - batch:         Windows batch scripts
+          - dockerfile:    Dockerfiles and Containerfiles with parser directives
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -7099,6 +7123,7 @@ Policy:
           - properties:    Java and Gradle properties
           - ini:           INI configuration and section files
           - batch:         Windows batch scripts
+          - dockerfile:    Dockerfiles and Containerfiles with parser directives
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -7378,6 +7403,7 @@ Policy:
           - properties:    Java and Gradle properties
           - ini:           INI configuration and section files
           - batch:         Windows batch scripts
+          - dockerfile:    Dockerfiles and Containerfiles with parser directives
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan

@@ -500,6 +500,7 @@
         "properties",
         "ini",
         "batch",
+        "dockerfile",
         "unknown"
       ]
     },

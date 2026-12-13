@@ -80,7 +80,7 @@ code --install-extension ocomment.vsix
 This local build is a client only: it launches the `ocomment` binary, which has to be installed separately and on `PATH`, or named by `ocomment.path`.
 The extension's version and any future publication are independent of CLI tags.
 
-It attaches to 106 language identifiers by default.
+It attaches to 107 language identifiers by default.
 To limit the extension to a subset, remove identifiers from the following list in your workspace settings.
 
 ```json
@@ -102,12 +102,12 @@ To limit the extension to a subset, remove identifiers from the following list i
     "acl2", "commonlisp", "lisp", "metamath", "mizar",
     "twelf", "tptp", "nusmv", "smv", "promela",
     "ada", "gpr", "systemverilog", "verilog", "cryptol",
-    "saw", "sawscript", "dedukti", "lambdapi", "ninja",
-    "bat", "ini", "properties", "java-properties", "github-actions-workflow",
-    "github-actions", "gitlab-ci", "azure-pipelines", "ansible", "abella",
-    "beluga", "easycrypt", "proverif", "tamarin", "spthy",
-    "prism", "bmethod", "vhdl", "dimacs", "cnf",
-    "cabal"
+    "saw", "sawscript", "dedukti", "lambdapi", "dockerfile",
+    "ninja", "bat", "ini", "properties", "java-properties",
+    "github-actions-workflow", "github-actions", "gitlab-ci", "azure-pipelines", "ansible",
+    "abella", "beluga", "easycrypt", "proverif", "tamarin",
+    "spthy", "prism", "bmethod", "vhdl", "dimacs",
+    "cnf", "cabal"
   ]
 }
 ```

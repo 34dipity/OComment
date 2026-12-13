@@ -5836,6 +5836,11 @@ fn specification_name(raw: &[u8], language: Language) -> Option<&'static str> {
 }
 
 fn directive_name_of(raw: &[u8], language: Language) -> Option<&'static str> {
+    if language == Language::Dockerfile
+        && let Some((name, _)) = manifests::container_directive(raw)
+    {
+        return Some(name);
+    }
     if let Some(name) = specification_name(raw, language) {
         return Some(name);
     }
@@ -6133,7 +6138,7 @@ pub(crate) fn classify_comment(
     if specification_name(raw, language).is_some() {
         return CommentKind::LoadBearing;
     }
-    if matches!(language, proof_languages!())
+    if matches!(language, proof_languages!() | automation_languages!())
         && matches!(
             lexical,
             CommentKind::LoadBearing | CommentKind::DocLine | CommentKind::DocBlock
@@ -6486,6 +6491,9 @@ fn directive_name(text: &str, language: Language, raw: &[u8]) -> Option<&'static
     }
     if opens_with_keyword(compact, "shellcheck") {
         return Some("shellcheck");
+    }
+    if language == Language::Dockerfile && opens_with_keyword(compact, "hadolint") {
+        return Some("hadolint");
     }
     if opens_with_keyword(compact, "nosonar") {
         return Some("nosonar");

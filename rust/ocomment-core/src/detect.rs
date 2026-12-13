@@ -444,6 +444,7 @@ pub fn detect_language(path: Option<&Path>, source: &[u8]) -> Option<Detection> 
             "properties" => Some((Language::Properties, Dialect::Standard)),
             "ini" => Some((Language::Ini, Dialect::Standard)),
             "bat" | "cmd" => Some((Language::Batch, Dialect::Standard)),
+            "dockerfile" | "containerfile" => Some((Language::Dockerfile, Dialect::Standard)),
             "scss" => Some((Language::Css, Dialect::Scss)),
             "sass" => Some((Language::Css, Dialect::Sass)),
             _ => None,
@@ -484,9 +485,7 @@ pub fn detect_language(path: Option<&Path>, source: &[u8]) -> Option<Detection> 
             ".zshrc" | ".zprofile" | ".zshenv" | ".zlogin" | ".zlogout" => {
                 Some((Language::Shell, Dialect::Zsh))
             }
-            "dockerfile" | "containerfile" | ".profile" | ".xprofile" => {
-                Some((Language::Shell, Dialect::PosixSh))
-            }
+            ".profile" | ".xprofile" => Some((Language::Shell, Dialect::PosixSh)),
             "makefile" | "gnumakefile" => Some((Language::Shell, Dialect::PosixSh)),
             "root" => Some((Language::Isabelle, Dialect::Standard)),
             "cabal.project" | "cabal.project.local" | "cabal.project.freeze" => {
@@ -495,6 +494,7 @@ pub fn detect_language(path: Option<&Path>, source: &[u8]) -> Option<Detection> 
             ".npmrc" | ".pylintrc" | ".coveragerc" | "setup.cfg" | "ansible.cfg" => {
                 Some((Language::Ini, Dialect::Standard))
             }
+            "dockerfile" | "containerfile" => Some((Language::Dockerfile, Dialect::Standard)),
             "sconstruct" | "sconscript" | "wscript" => Some((Language::Python, Dialect::Standard)),
             "cargo.lock" | "pipfile" | "poetry.lock" | "uv.lock" | "pdm.lock" => {
                 Some((Language::Toml, Dialect::Standard))

@@ -694,6 +694,13 @@ fn proof_protection_names_the_reason_in_context() {
         (Language::Dimacs, "c ind 3 4 0", "independent support"),
         (Language::Dimacs, "c p show 2 0", "model counting"),
         (Language::Dimacs, "c t pmc", "model counting"),
+        (
+            Language::Dockerfile,
+            "# syntax=docker/dockerfile:1",
+            "syntax=",
+        ),
+        (Language::Dockerfile, "# ESCAPE = \\", "escape="),
+        (Language::Dockerfile, "# check=skip=all", "check="),
     ] {
         let input = source.as_bytes();
         let report = scan(input, lang, options.clone());

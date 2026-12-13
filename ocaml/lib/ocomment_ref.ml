@@ -226,6 +226,7 @@ let language_of_string value =
   | "properties" | "javaproperties" -> Ok Properties
   | "ini" -> Ok Ini
   | "batch" | "bat" | "cmd" -> Ok Batch
+  | "dockerfile" | "docker" | "containerfile" -> Ok Dockerfile
   | _ -> Error ("unsupported language `" ^ key ^ "`")
 
 let string_of_language = function
@@ -285,6 +286,7 @@ let string_of_language = function
   | Properties -> "properties"
   | Ini -> "ini"
   | Batch -> "batch"
+  | Dockerfile -> "dockerfile"
   | Unknown -> "unknown"
 
 let string_of_comment_kind = function
@@ -618,6 +620,7 @@ let is_directive language text raw =
   | Java -> List.exists (fun prefix -> String.starts_with ~prefix compact)
       ["$non-nls"; "checkstyle:"]
   | Perl -> List.exists (opens_with_keyword compact) ["no critic"; "use critic"]
+  | Dockerfile -> opens_with_keyword compact "hadolint"
   | Shell -> opens_with_keyword compact "hadolint" ||
       String.starts_with ~prefix:"syntax=" compact
   | Toml -> opens_with_keyword compact ":schema" ||
@@ -891,7 +894,7 @@ let intrinsic_kind language lexical =
   | Boogie | Viper | Tla | Quint | Alloy | Smtlib | Pvs | Acl2 | Metamath | Mizar
   | Twelf | Tptp | Nusmv | Promela | Ada | Systemverilog | Cryptol | Saw | Dedukti
   | Lambdapi | Abella | Beluga | Easycrypt | Proverif | Tamarin | Prism | Bmethod
-  | Vhdl | Dimacs ->
+  | Vhdl | Dimacs | Cabal | Ninja | Properties | Ini | Batch | Dockerfile ->
     lexical = LoadBearing || lexical = DocLine || lexical = DocBlock
   | _ -> false
 
@@ -5225,11 +5228,14 @@ let scan_proof source language options accumulator =
     add_error accumulator code message start (Bytes.length source)
 
 let scan_automation source language options accumulator =
-  Manifest.records source language (add_comment accumulator source language options)
+  let emit = add_comment accumulator source language options in
+  match language with
+  | Dockerfile -> Manifest.container source emit
+  | _ -> Manifest.records source language emit
 
 let preserves_layout = function
   | Haskell | Lean | Agda | Idris | Fstar | Cryptol | Saw | Cabal | Ninja | Properties
-  | Ini | Batch -> true
+  | Ini | Batch | Dockerfile -> true
   | _ -> false
 
 let scan_markdown source language options accumulator =
@@ -5343,7 +5349,7 @@ let scan_markdown source language options accumulator =
         | Twelf | Tptp | Nusmv | Promela | Ada | Systemverilog | Cryptol | Saw
         | Dedukti | Lambdapi | Abella | Beluga | Easycrypt | Proverif | Tamarin
         | Prism | Bmethod | Vhdl | Dimacs -> scan_proof child_source embedded options child
-        | Cabal | Ninja | Properties | Ini | Batch ->
+        | Cabal | Ninja | Properties | Ini | Batch | Dockerfile ->
           scan_automation child_source embedded options child
         | Html | Markdown | Vue | Svelte | Unknown -> ());
        let place span =
@@ -6908,7 +6914,7 @@ let reads_a_preamble = function
   | Quint | Alloy | Smtlib | Pvs | Acl2 | Metamath | Mizar | Twelf | Tptp | Nusmv
   | Promela | Ada | Systemverilog | Cryptol | Saw | Dedukti | Lambdapi | Abella
   | Beluga | Easycrypt | Proverif | Tamarin | Prism | Bmethod | Vhdl | Dimacs | Cabal
-  | Ninja | Properties | Ini | Batch | Unknown -> false
+  | Ninja | Properties | Ini | Batch | Dockerfile | Unknown -> false
 
 let safe_to_reflow source language (run : comment list) =
   match run with
@@ -7128,7 +7134,7 @@ and scan source language options =
   | Tla | Quint | Alloy | Smtlib | Pvs | Acl2 | Metamath | Mizar | Twelf | Tptp
   | Nusmv | Promela | Ada | Systemverilog | Cryptol | Saw | Dedukti | Lambdapi
   | Abella | Beluga | Easycrypt | Proverif | Tamarin | Prism | Bmethod | Vhdl | Dimacs -> scan_proof source language options accumulator
-  | Cabal | Ninja | Properties | Ini | Batch ->
+  | Cabal | Ninja | Properties | Ini | Batch | Dockerfile ->
     scan_automation source language options accumulator
   | R -> scan_r source language options accumulator
   | Html -> scan_html source language options accumulator
