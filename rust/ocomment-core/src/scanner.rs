@@ -10,6 +10,7 @@ use std::sync::LazyLock;
 pub(crate) mod haskell;
 pub(crate) mod literate;
 mod proof;
+pub(crate) use proof::hardware_source;
 mod regions;
 
 /// Scan options with their policy regular expressions compiled once.

@@ -428,6 +428,13 @@ pub fn detect_language(path: Option<&Path>, source: &[u8]) -> Option<Detection> 
             _ => None,
         };
         let content = source.strip_prefix(b"\xef\xbb\xbf").unwrap_or(source);
+        if extension == "v" && crate::scanner::hardware_source(source) {
+            return Some(Detection::new(
+                Language::Systemverilog,
+                Dialect::Standard,
+                "extension",
+            ));
+        }
         if extension == "mm" && metamath_database(content) {
             return Some(Detection::new(
                 Language::Metamath,
@@ -536,6 +543,29 @@ mod tests {
                 language(sample),
                 Some((Language::Cpp, Dialect::ObjectiveCpp))
             );
+        }
+    }
+
+    #[test]
+    fn verilog_syntax_disambiguates_rocq_files() {
+        let detect = |name: &str, text: &str| {
+            detect_language(Some(Path::new(name)), text.as_bytes()).map(|value| value.language)
+        };
+        for text in [
+            "(* Example:\nmodule top;\nendmodule\n*)\nCheck True.\n",
+            "Definition s := \"\nmodule top;\nendmodule\n\".\n",
+            "(* a (* \"*)\" *)\n`include \"input.v\"\n*) Module M.\n",
+        ] {
+            assert_eq!(detect("Proof.v", text), Some(Language::Rocq));
+        }
+        for text in [
+            "// project\nmodule top;\nendmodule\n",
+            "/* preamble */ module top(input a); endmodule\n",
+            "(* keep = \"true\" *) module top;\nendmodule\n",
+            "\u{feff}`timescale 1ns / 1ps\n",
+            "module counter\n  #(parameter W=8) (); endmodule\n",
+        ] {
+            assert_eq!(detect("top.v", text), Some(Language::Systemverilog));
         }
     }
 

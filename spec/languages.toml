@@ -306,6 +306,7 @@ name = "rocq"
 editor_ids = ["coq", "rocq"]
 extensions = ["v", "coq", "rocq"]
 dialects = ["standard"]
+notes = "The .v extension also selects Verilog for recognized hardware source."
 
 [[languages]]
 name = "agda"

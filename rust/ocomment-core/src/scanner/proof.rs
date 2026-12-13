@@ -492,3 +492,39 @@ fn metamath_comment(bytes: &[u8], start: usize, mut i: usize) -> End {
     }
     Err(Unclosed::Block(start))
 }
+
+pub(crate) fn hardware_source(bytes: &[u8]) -> bool {
+    let mut i = byte_order_mark_width(bytes);
+    let mut hardware_comment = false;
+    loop {
+        let rest = bytes[i..].trim_ascii_start();
+        i = bytes.len() - rest.len();
+        if rest.starts_with(b"(*") {
+            let Ok(end) = quoted_comment(bytes, i, Language::Rocq) else {
+                return false;
+            };
+            i = end;
+        } else if rest.starts_with(b"//") {
+            hardware_comment = true;
+            i = line_end(bytes, i);
+        } else if rest.starts_with(b"/*") {
+            hardware_comment = true;
+            let Ok(end) = block(bytes, i, b"/*", b"*/", false) else {
+                return true;
+            };
+            i = end;
+        } else {
+            let word = first_word(rest);
+            return match word {
+                b"module" | b"macromodule" | b"interface" | b"primitive" | b"program" => rest
+                    [word.len()..]
+                    .iter()
+                    .any(|c| matches!(c, b';' | b'(' | b'#')),
+                b"endmodule" | b"endinterface" | b"wire" | b"always" | b"assign"
+                | b"`timescale" | b"`include" | b"`define" | b"`ifndef" | b"`ifdef"
+                | b"`default_nettype" | b"`celldefine" | b"`resetall" => true,
+                _ => hardware_comment,
+            };
+        }
+    }
+}
