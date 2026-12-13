@@ -58,6 +58,9 @@ All notable changes to OComment will be documented here. The project follows
   The CLI and Rust API already kept documentation by default.
   Use `--policy standard` to remove documentation and license notices.
 
+- The language server now honors explicit language and dialect settings when a file also matches a configured profile.
+- The Rust scanner recognizes a vertical tab after a Perl POD directive, matching the OCaml scanner.
+
 Compact layout now retains the longer whitespace run around an inline block comment.
 Removing `1 + /* note */ 2` produces `1 + 2` while preserving indentation, token boundaries, and the other layouts.
 HTML comments keep their existing whitespace behavior.

@@ -121,6 +121,8 @@ The independent OCaml reader and shared transformation fixtures check quoted and
 Run `mise x -- cargo xtask verify-local` from a Git checkout with Docker available.
 The command copies the working tree contents of tracked files into a temporary directory.
 Add new inputs to the Git index before running the checks.
+Each tracked path must name a regular file and contain no symbolic links.
+The verifier opens each directory separately and copies from the same file handle it checks.
 The containers use disposable volumes and never edit the checkout.
 Tool installation and dependency downloads need network access.
 The checks run offline with two CPUs, 2 GiB of memory, a limit of 256 processes, and a 900-second timeout per container.

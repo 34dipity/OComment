@@ -453,10 +453,11 @@ Use `--dialect standard` to read a literate file as plain Haskell.
 Use `ocomment strip --language haskell --dialect literate-haskell` for literate source on standard input.
 OComment runs without GHC.
 
-OComment reads `TemplateHaskell` and `TemplateHaskellQuotes` in a leading `LANGUAGE` pragma.
+OComment reads `TemplateHaskell`, `TemplateHaskellQuotes`, and `QuasiQuotes` in a leading `LANGUAGE` pragma.
 With either extension, [Template Haskell brackets](https://downloads.haskell.org/ghc/9.14.1/docs/users_guide/exts/template_haskell.html) such as `[e| … |]` contain Haskell tokens.
 A qualified quasiquoter such as `[QQ.e| … |]` takes raw text.
-When compiler options outside the file could change the meaning of `[e|`, `[d|`, `[p|`, or `[t|`, OComment edits only comments that both readings agree on.
+A compact list comprehension such as `[x|x <- xs]` can start like a quasiquotation.
+When compiler settings outside the file could change the interpretation, OComment edits only comments shared by the possible readings.
 
 Reports from the built-in scanner use `haskell` in place of `unknown`.
 Update language filters and exhaustive Rust matches for `Language::Haskell` and `Dialect::LiterateHaskell`.
