@@ -48,6 +48,14 @@ class Sample:
 
 
 SAMPLES: dict[str, Sample] = {
+    "keep": Sample(
+        "starlark",
+        None,
+        f"{SLOT}\n# control\n",
+        "# keep",
+        "# note about keep",
+        KEPT_AS_LOAD_BEARING,
+    ),
     "gazelle:": Sample(
         "starlark",
         None,

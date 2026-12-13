@@ -24,6 +24,7 @@ protected = [
 ]
 
 load_bearing = [
+  "keep",
   "gazelle:",
   "check=",
   "escape=",
@@ -83,7 +84,7 @@ zig = []
 php = []
 perl = []
 haskell = ["{-@", "{-#", "GHC line marker", "cabal:", "project:", "stack"]
-starlark = ["gazelle:"]
+starlark = ["keep", "gazelle:"]
 gn = []
 meson = []
 cmake = []

@@ -109,6 +109,7 @@ pub(super) fn instruction(lang: Language, raw: &[u8]) -> Option<(&'static str, C
     match (lang, word) {
         (Gn, b"NOSORT") => Some(("NOSORT", Directive)),
         (Gn, b"KEEPDUPS") => Some(("KEEPDUPS", Directive)),
+        (Starlark, _) if body == b"keep" || word == b"keep:" => Some(("keep", LoadBearing)),
         (Starlark, w) if w.starts_with(b"gazelle:") => Some(("gazelle:", LoadBearing)),
         (Cmake, b"cmake-format:" | b"cmf:") => Some(("cmake-format:", Directive)),
         _ => None,

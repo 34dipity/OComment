@@ -412,6 +412,62 @@
         ],
         "diagnostics": []
       }
+    },
+    {
+      "id": "starlark-build-instructions",
+      "language": "starlark",
+      "operation": "scan",
+      "options": {
+        "policy": "all"
+      },
+      "source_utf8": "# keep: generated\n# keep\n# unrelated\n",
+      "note": "Gazelle uses both keep markers to preserve build definitions.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 17,
+            "kind": "load-bearing",
+            "action": "keep"
+          },
+          {
+            "start": 18,
+            "end": 24,
+            "kind": "load-bearing",
+            "action": "keep"
+          },
+          {
+            "start": 25,
+            "end": 36,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "starlark-keep-prose",
+      "language": "starlark",
+      "operation": "scan",
+      "note": "A descriptive keep marker needs a colon.",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "# keep this name\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 16,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
     }
   ]
 }
