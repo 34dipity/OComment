@@ -511,6 +511,29 @@
         ],
         "diagnostics": []
       }
+    },
+    {
+      "id": "rocq-visibility-directive",
+      "language": "rocq",
+      "operation": "scan",
+      "note": "Rocq documentation tools read the visibility marker.",
+      "options": {
+        "policy": "all",
+        "layout": "lines"
+      },
+      "source_utf8": "(* begin hide *)\nDefinition x := 1.\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 16,
+            "kind": "load-bearing",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": []
+      }
     }
   ]
 }

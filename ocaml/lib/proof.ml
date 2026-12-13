@@ -28,6 +28,8 @@ let block_kind source lang first last =
   match lang with
   | Lean when starts_raw "/--" && lean_guard_follows source last -> LoadBearing
   | Lean when starts_raw "/--" || starts_raw "/-!" -> DocBlock
+  | Rocq when List.mem raw
+      ["(* begin hide *)"; "(* end hide *)"; "(* begin show *)"; "(* end show *)"] -> LoadBearing
   | Rocq when starts_raw "(**" && not (starts_raw "(***") -> DocBlock
   | _ -> Block
 

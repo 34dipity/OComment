@@ -21,6 +21,7 @@ protected = [
 ]
 
 load_bearing = [
+  "Rocq visibility",
   "proof test",
   "#guard_msgs",
   "{-@",
@@ -58,7 +59,7 @@ zig = []
 php = []
 perl = []
 haskell = ["{-@", "{-#", "GHC line marker", "cabal:", "project:", "stack"]
-rocq = []
+rocq = ["Rocq visibility"]
 lean = ["proof test", "#guard_msgs"]
 python = []
 toml = []

@@ -87,20 +87,33 @@ fn line_instruction(tail: &[u8]) -> Option<&'static str> {
     .then_some("proof test")
 }
 
-pub(super) fn protected_name(lang: Language, raw: &[u8]) -> Option<&'static str> {
-    if lang != Language::Lean {
-        return None;
-    }
-    if raw.starts_with(b"/--") {
+fn block_instruction(lang: Language, raw: &[u8]) -> Option<&'static str> {
+    use Language::*;
+    if lang == Lean && raw.starts_with(b"/--") {
         Some("#guard_msgs")
+    } else if lang == Rocq
+        && matches!(
+            raw,
+            b"(* begin hide *)" | b"(* end hide *)" | b"(* begin show *)" | b"(* end show *)"
+        )
+    {
+        Some("Rocq visibility")
     } else {
-        line_instruction(raw.strip_prefix(b"--")?)
+        None
+    }
+}
+
+pub(super) fn protected_name(lang: Language, raw: &[u8]) -> Option<&'static str> {
+    if let Some(tail) = raw.strip_prefix(b"--") {
+        line_instruction(tail)
+    } else {
+        block_instruction(lang, raw)
     }
 }
 
 fn block_kind(lang: Language, raw: &[u8], after: &[u8]) -> CommentKind {
     use Language::*;
-    if lang == Lean && raw.starts_with(b"/--") && lean_guard_follows(after) {
+    if block_instruction(lang, raw).is_some() && (lang != Lean || lean_guard_follows(after)) {
         CommentKind::LoadBearing
     } else if (lang == Lean && (raw.starts_with(b"/--") || raw.starts_with(b"/-!")))
         || (lang == Rocq && raw.starts_with(b"(**") && !raw.starts_with(b"(***"))

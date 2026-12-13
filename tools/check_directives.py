@@ -48,6 +48,14 @@ class Sample:
 
 
 SAMPLES: dict[str, Sample] = {
+    "Rocq visibility": Sample(
+        "rocq",
+        None,
+        f"{SLOT}\n(* control *)\n",
+        "(* begin hide *)",
+        "(* a note about begin hide *)",
+        KEPT_AS_LOAD_BEARING,
+    ),
     "proof test": Sample(
         "lean",
         None,
