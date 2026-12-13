@@ -124,6 +124,20 @@ Add new inputs to the Git index before running the checks.
 Each tracked path must name a regular file and contain no symbolic links.
 The verifier opens each directory separately and copies from the same file handle it checks.
 The containers use disposable volumes and never edit the checkout.
+The runner labels both Docker volumes with `io.github.p4suta.ocomment.verify-local` and prints the value for the run.
+It removes the volumes on exit and reports removal failures.
+An interruption can leave a source copy on the Docker host.
+Use a trusted local Docker daemon.
+
+After an interruption, use the [volume label filter](https://docs.docker.com/reference/cli/docker/volume/ls/#label) to locate the run.
+
+```sh
+docker volume ls --filter label=io.github.p4suta.ocomment.verify-local --format '{{.Name}} {{.Labels}}'
+```
+
+Confirm that the matching run has ended before removing an unused volume by its exact name with `docker volume rm`.
+A running check can release a volume between containers.
+
 Tool installation and dependency downloads need network access.
 The checks run offline with two CPUs, 2 GiB of memory, a limit of 256 processes, and a 900-second timeout per container.
 The proof suite requires support for Linux on x86-64.
@@ -132,6 +146,8 @@ Omit the suite name to run all six checks.
 To repeat a single check, append its name to the command.
 
 The `ghc` suite compares GHC tokens, including implicit layout tokens, and typechecks the original and edited Haskell modules in all three layouts.
+The `Adjacent.hs` example disables multiline strings.
+The `External.hs` example must preserve the token stream and pass type checking with multiline strings enabled and disabled.
 The `git` suite tests partial staging, conflicting edits, index locks, rollback, and retries in temporary repositories and directories.
 
 The `properties` suite runs the incremental scanning properties five times with `PROPTEST_CASES=5000`.
