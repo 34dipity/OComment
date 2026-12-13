@@ -440,6 +440,186 @@
         ],
         "diagnostics": []
       }
+    },
+    {
+      "id": "dockerfile-literal-and-comment",
+      "language": "dockerfile",
+      "operation": "transform",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "# syntax=docker/dockerfile:1\n# escape=\\\n# check=error=true\nFROM alpine\nRUN echo hello # data\n# trim\nCOPY <<EOF /file\n# data\nEOF\n",
+      "note": "Docker recognizes whole comment lines outside here-documents and reads parser directives.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 28,
+            "kind": "load-bearing",
+            "action": "keep"
+          },
+          {
+            "start": 29,
+            "end": 39,
+            "kind": "load-bearing",
+            "action": "keep"
+          },
+          {
+            "start": 40,
+            "end": 58,
+            "kind": "load-bearing",
+            "action": "keep"
+          },
+          {
+            "start": 93,
+            "end": 99,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "# syntax=docker/dockerfile:1\n# escape=\\\n# check=error=true\nFROM alpine\nRUN echo hello # data\n\nCOPY <<EOF /file\n# data\nEOF\n"
+      }
+    },
+    {
+      "id": "dockerfile-incomplete-body",
+      "language": "dockerfile",
+      "operation": "transform",
+      "options": {
+        "layout": "compact"
+      },
+      "source_utf8": "FROM alpine\nRUN <<-END\n# literal\n",
+      "note": "An unclosed region prevents speculative edits.",
+      "expect": {
+        "valid": false,
+        "comments": [],
+        "diagnostics": [
+          {
+            "code": "unterminated-heredoc",
+            "start": 16,
+            "end": 33
+          }
+        ],
+        "output_utf8": "FROM alpine\nRUN <<-END\n# literal\n"
+      }
+    },
+    {
+      "language": "dockerfile",
+      "id": "dockerfile-queued",
+      "source_utf8": "COPY <<'A' <<-B /dest/\n# value\nA\n\t# second\n\tB\n",
+      "options": {
+        "layout": "compact",
+        "policy": "all"
+      },
+      "operation": "transform",
+      "note": "Each here-document has its own delimiter and tab rule.",
+      "expect": {
+        "valid": true,
+        "comments": [],
+        "diagnostics": [],
+        "output_utf8": "COPY <<'A' <<-B /dest/\n# value\nA\n\t# second\n\tB\n"
+      }
+    },
+    {
+      "language": "dockerfile",
+      "id": "dockerfile-onbuild",
+      "source_utf8": "ONBUILD RUN cat 3<<END\r\n# value\r\nEND\r\n",
+      "options": {
+        "layout": "compact",
+        "policy": "all"
+      },
+      "operation": "transform",
+      "note": "ONBUILD can wrap a command that carries a here-document.",
+      "expect": {
+        "valid": true,
+        "comments": [],
+        "diagnostics": [],
+        "output_utf8": "ONBUILD RUN cat 3<<END\r\n# value\r\nEND\r\n"
+      }
+    },
+    {
+      "language": "dockerfile",
+      "id": "dockerfile-continued",
+      "source_utf8": "RUN <<EN\\\nD\n# value\nEND\n",
+      "options": {
+        "layout": "compact",
+        "policy": "all"
+      },
+      "operation": "transform",
+      "note": "Docker joins continued instructions before matching delimiters.",
+      "expect": {
+        "valid": true,
+        "comments": [],
+        "diagnostics": [],
+        "output_utf8": "RUN <<EN\\\nD\n# value\nEND\n"
+      }
+    },
+    {
+      "id": "dockerfile-quoted",
+      "language": "dockerfile",
+      "operation": "scan",
+      "note": "Quoted operands cannot introduce a here-document.",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "RUN echo \"<<A\" '<<B'\n# trim\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 21,
+            "end": 27,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "dockerfile-word",
+      "language": "dockerfile",
+      "operation": "scan",
+      "note": "A here-document word can start with a file descriptor.",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "RUN echo name<<A\n# trim\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 17,
+            "end": 23,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "dockerfile-incomplete-after-continuation",
+      "language": "dockerfile",
+      "operation": "transform",
+      "options": {
+        "layout": "compact"
+      },
+      "source_utf8": "RUN echo \\\n  <<E\n# literal",
+      "note": "Unclosed delimiters report the operator position in the original instruction.",
+      "expect": {
+        "valid": false,
+        "comments": [],
+        "diagnostics": [
+          {
+            "code": "unterminated-heredoc",
+            "start": 13,
+            "end": 26
+          }
+        ],
+        "output_utf8": "RUN echo \\\n  <<E\n# literal"
+      }
     }
   ]
 }

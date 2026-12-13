@@ -5229,9 +5229,12 @@ let scan_proof source language options accumulator =
 
 let scan_automation source language options accumulator =
   let emit = add_comment accumulator source language options in
-  match language with
-  | Dockerfile -> Manifest.container source emit
-  | _ -> Manifest.records source language emit
+  try match language with
+    | Dockerfile -> Manifest.container source emit
+    | _ -> Manifest.records source language emit
+  with Lexeme.Unclosed (why, start) ->
+    let code, message = Lexeme.reason why in
+    add_error accumulator code message start (Bytes.length source)
 
 let preserves_layout = function
   | Haskell | Lean | Agda | Idris | Fstar | Cryptol | Saw | Cabal | Ninja | Properties

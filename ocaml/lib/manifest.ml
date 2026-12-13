@@ -43,6 +43,7 @@ let records source lang emit =
 let skip_space source i = advance source (function ' ' | '\t' | '\012' -> true | _ -> false) i
 
 let container source emit =
+  let header = ref true and escape = ref '\\' in
   let directive start finish =
     let text = slice source (start + 1) finish in
     match String.index_opt text '=' with
@@ -50,14 +51,60 @@ let container source emit =
     | Some eq ->
       let key = String.sub text 0 eq |> String.trim |> String.lowercase_ascii in
       let value = String.sub text (eq + 1) (String.length text - eq - 1) |> String.trim in
+      if key = "escape" && (value = "\\" || value = "`") then escape := value.[0];
       if value <> "" && List.mem key ["syntax"; "escape"; "check"] then LoadBearing else Line in
-  let rec read header pos =
+  let command = Buffer.create 80 in
+  let bodies offsets next =
+    let text = Buffer.contents command in
+    Buffer.clear command;
+    let word = first_word text |> String.lowercase_ascii in
+    let op = if word = "onbuild" then
+        String.sub text 7 (String.length text - 7) |> first_word |> String.lowercase_ascii
+      else word in
+    if not (List.mem op ["run"; "copy"; "add"]) then next else
+    let line = Bytes.of_string text in
+    let rec operands i quote prefix pos =
+      if i >= Bytes.length line then pos
+      else match quote, Bytes.get line i with
+        | Some q, c when q = c -> operands (i + 1) None false pos
+        | _, '\\' when quote <> Some '\'' -> operands (i + 2) quote false pos
+        | Some _, _ -> operands (i + 1) quote false pos
+        | None, (('\'' | '"') as c) -> operands (i + 1) (Some c) false pos
+        | None, '<' when prefix && starts line i "<<" && not (starts line i "<<<") ->
+          let word = i + if starts line i "<<-" then 3 else 2 in
+          let doc = if word >= Bytes.length line || ascii_whitespace (Bytes.get line word)
+            then None else parse_heredoc line i in
+          (match doc with
+          | None -> operands (i + 1) None false pos
+          | Some (here, stop) ->
+            match heredoc_body_end source pos here with
+            | Some next -> operands stop None false next
+            | None ->
+              let joined, original = List.find (fun (j, _) -> j <= i) offsets in
+              fail Here (original + (i - joined)))
+        | None, c ->
+          let fd = ascii_whitespace c || (prefix && c >= '0' && c <= '9') in
+          operands (i + 1) None fd pos in
+    operands 0 None true next in
+  let rec read offsets pos =
     if pos < Bytes.length source then
       let finish = line_end source pos and start = skip_space source pos in
-      let next = consume_newline source finish in
+      let next = min (Bytes.length source) (consume_newline source finish) in
       if starts source start "#" then begin
-        let kind = if header then directive start finish else Line in
+        let kind = if !header then directive start finish else Line in
         emit kind start finish;
-        read (kind = LoadBearing || (start = 0 && starts source 0 "#!")) next
-      end else read false next
-  in read true (byte_order_mark_width source)
+        header := kind = LoadBearing || (start = 0 && starts source 0 "#!");
+        read offsets next
+      end else begin
+        header := false;
+        if start = finish then read offsets next else
+        let first = if offsets = [] then start else pos in
+        let offsets = (Buffer.length command, first) :: offsets in
+        let rec trim i =
+          if i > first && ascii_whitespace (Bytes.get source (i - 1)) then trim (i - 1) else i in
+        let last = trim finish in
+        let more = continued source !escape first last in
+        Buffer.add_subbytes command source first (last - first - if more then 1 else 0);
+        if more then read offsets next else read [] (bodies offsets next)
+      end
+  in read [] (byte_order_mark_width source)

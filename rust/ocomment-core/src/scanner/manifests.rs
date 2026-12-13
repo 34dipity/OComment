@@ -1,4 +1,9 @@
 use super::{CommentKind, Language, Scanner, byte_order_mark_width, consume_newline, line_end};
+use super::{
+    Reach, heredoc_body_end, parse_heredoc,
+    regions::{Unclosed, first_word},
+    starts,
+};
 
 fn continued(line: &[u8], escape: u8) -> bool {
     line.iter()
@@ -41,7 +46,7 @@ impl Scanner<'_> {
                 .count();
             let text = &bytes[start..end];
             let comment = if lang == Language::Batch {
-                let word = super::regions::first_word(text);
+                let word = first_word(text);
                 (word.eq_ignore_ascii_case(b"rem") || word.eq_ignore_ascii_case(b"@rem"))
                     && !text.iter().any(|b| b"&|<>()^".contains(b))
             } else if lang == Language::Cabal {
@@ -84,26 +89,103 @@ pub(super) fn container_directive(raw: &[u8]) -> Option<(&'static str, &[u8])> {
         .map(|name| (name, value))
 }
 
+fn container_bodies(bytes: &[u8], mut pos: usize, line: &[u8]) -> Result<usize, usize> {
+    let mut op = first_word(line);
+    if op.eq_ignore_ascii_case(b"onbuild") {
+        op = first_word(&line[op.len()..]);
+    }
+    if ![b"run".as_slice(), b"copy", b"add"]
+        .iter()
+        .any(|name| op.eq_ignore_ascii_case(name))
+    {
+        return Ok(pos);
+    }
+    let mut quote = None;
+    let mut fd = true;
+    let mut i = 0;
+    while let Some(&b) = line.get(i) {
+        if Some(b) == quote {
+            quote = None;
+        } else if b == b'\\' && quote != Some(b'\'') {
+            fd = false;
+            i += 1;
+        } else if quote.is_none() {
+            if matches!(b, b'\'' | b'"') {
+                quote = Some(b);
+            } else if fd && starts(line, i, b"<<") && !starts(line, i, b"<<<") {
+                let word = i + if starts(line, i, b"<<-") { 3 } else { 2 };
+                if line.get(word).is_some_and(|b| !b.is_ascii_whitespace())
+                    && let Some((doc, next)) = parse_heredoc(line, i, &mut Reach::default())
+                {
+                    pos = heredoc_body_end(bytes, pos, &doc).ok_or(i)?;
+                    fd = false;
+                    i = next;
+                    continue;
+                }
+            }
+            fd = b.is_ascii_whitespace() || (fd && b.is_ascii_digit());
+        }
+        i += 1;
+    }
+    Ok(pos)
+}
+
 impl Scanner<'_> {
     fn container_lines(&mut self) {
         let bytes = self.source;
         let mut i = byte_order_mark_width(bytes);
         let mut header = true;
+        let mut escape = b'\\';
+        let mut command = Vec::new();
+        let mut offsets = Vec::new();
         while i < bytes.len() {
+            let begin = i;
             let end = line_end(bytes, i);
             let line = bytes[i..end].trim_ascii_start();
-            i = consume_newline(bytes, end);
+            i = consume_newline(bytes, end).min(bytes.len());
             if line.starts_with(b"#") {
                 let mut kind = CommentKind::Line;
-                if header && container_directive(line).is_some() {
+                if header && let Some((name, value)) = container_directive(line) {
                     kind = CommentKind::LoadBearing;
+                    if name == "escape="
+                        && let [byte @ (b'\\' | b'`')] = value
+                    {
+                        escape = *byte;
+                    }
                 }
                 header &= kind == CommentKind::LoadBearing
                     || (end == line.len() && line.starts_with(b"#!"));
                 self.add_comment(end - line.len(), end, kind);
-            } else {
-                header = false;
+                continue;
             }
+            header = false;
+            if line.is_empty() {
+                continue;
+            }
+            let from = if offsets.is_empty() {
+                end - line.len()
+            } else {
+                begin
+            };
+            offsets.push((command.len(), from));
+            let part = bytes[from..end].trim_ascii_end();
+            if continued(part, escape) {
+                command.extend_from_slice(&part[..part.len() - 1]);
+                continue;
+            }
+            command.extend_from_slice(part);
+            match container_bodies(bytes, i, &command) {
+                Ok(next) => i = next,
+                Err(at) => {
+                    if let Some(&(joined, original)) = offsets.iter().rev().find(|(n, _)| *n <= at)
+                    {
+                        self.report_unclosed(Unclosed::Heredoc(original + (at - joined)));
+                    }
+                    return;
+                }
+            }
+            offsets.clear();
+            command.clear();
         }
     }
 }

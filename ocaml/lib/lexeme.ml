@@ -20,10 +20,11 @@ let byte_order_mark_width source = if starts source 0 "\xef\xbb\xbf" then 3 else
 let consume_newline source index =
   if starts source index "\r\n" then index + 2 else index + 1
 
-type failure = Literal | Comment | Uncertain
+type failure = Literal | Comment | Here | Uncertain
 exception Unclosed of failure * int
 
 let reason = function
+  | Here -> "unterminated-heredoc", "unterminated here-document"
   | Uncertain -> "lexical-ambiguity", "uncertain source boundary"
   | Comment -> "unterminated-comment", "unterminated block comment"
   | Literal -> "unterminated-string", "unterminated quoted literal"

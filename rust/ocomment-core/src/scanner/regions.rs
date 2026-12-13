@@ -4,6 +4,7 @@ use super::{ByteSpan, Scanner, block_end, find_subslice, starts};
 pub(super) enum Unclosed {
     Literal(usize),
     Block(usize),
+    Heredoc(usize),
     Region(usize),
 }
 
@@ -12,6 +13,7 @@ impl Scanner<'_> {
         let (start, code, message) = match error {
             Unclosed::Literal(at) => (at, "unterminated-string", "unterminated quoted literal"),
             Unclosed::Block(at) => (at, "unterminated-comment", "unterminated block comment"),
+            Unclosed::Heredoc(at) => (at, "unterminated-heredoc", "unterminated here-document"),
             Unclosed::Region(at) => (at, "lexical-ambiguity", "uncertain source boundary"),
         };
         self.error(code, message, ByteSpan::new(start, self.source.len()));
