@@ -306,3 +306,9 @@ name = "rocq"
 editor_ids = ["coq", "rocq"]
 extensions = ["v", "coq", "rocq"]
 dialects = ["standard"]
+
+[[languages]]
+name = "agda"
+editor_ids = ["agda"]
+extensions = ["agda"]
+dialects = ["standard"]

@@ -116,6 +116,8 @@ pub enum Language {
     Lean,
     /// Rocq and Coq vernacular files.
     Rocq,
+    /// Agda modules and pragmas.
+    Agda,
     /// No built-in scanner, and the default.
     ///
     /// Scanning it yields no comments and one `unknown-language` error diagnostic.
@@ -126,7 +128,7 @@ pub enum Language {
 
 impl Language {
     pub(crate) const fn preserves_layout(self) -> bool {
-        matches!(self, Self::Haskell | Self::Lean)
+        matches!(self, Self::Haskell | Self::Lean | Self::Agda)
     }
 
     /// The dialects supported by this scanner, including the default.
@@ -182,12 +184,13 @@ impl Language {
             | Self::Perl
             | Self::Lean
             | Self::Rocq
+            | Self::Agda
             | Self::Unknown => &[Dialect::Standard],
         }
     }
 
     /// Every CLI-visible language; `Unknown` is deliberately excluded.
-    pub const ALL: [Self; 33] = [
+    pub const ALL: [Self; 34] = [
         Self::Rust,
         Self::Ocaml,
         Self::C,
@@ -221,6 +224,7 @@ impl Language {
         Self::Haskell,
         Self::Lean,
         Self::Rocq,
+        Self::Agda,
     ];
 
     /// The canonical name, identical to the serde representation.
@@ -259,6 +263,7 @@ impl Language {
             Self::Haskell => "haskell",
             Self::Lean => "lean",
             Self::Rocq => "rocq",
+            Self::Agda => "agda",
             Self::Unknown => "unknown",
         }
     }
@@ -284,6 +289,7 @@ impl Language {
             | Self::Svelte
             | Self::Markdown
             | Self::Perl
+            | Self::Agda
             | Self::Unknown => &[],
             Self::Lean => &["lean4"],
             Self::Rocq => &["coq"],

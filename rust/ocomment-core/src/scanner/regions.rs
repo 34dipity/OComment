@@ -31,6 +31,17 @@ pub(super) fn raw(bytes: &[u8], at: usize, content: usize, close: &[u8]) -> End 
         .ok_or(Unclosed::Literal(at))
 }
 
+pub(super) fn escaped_quote(bytes: &[u8], at: usize) -> End {
+    let mut i = at + 1;
+    while let Some(&b) = bytes.get(i) {
+        if b == bytes[at] {
+            return Ok(i + 1);
+        }
+        i += if b == b'\\' { 2 } else { 1 };
+    }
+    Err(Unclosed::Literal(at))
+}
+
 pub(super) fn repeated_quote(bytes: &[u8], at: usize) -> End {
     let delimiter = bytes[at];
     let mut i = at + 1;

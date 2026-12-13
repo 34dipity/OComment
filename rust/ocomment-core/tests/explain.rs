@@ -670,6 +670,7 @@ fn proof_protection_names_the_reason_in_context() {
             "#guard_msgs",
         ),
         (Language::Lean, "-- RUN: lean %s", "proof test"),
+        (Language::Agda, "{-# OPTIONS --safe #-}", "{-#"),
     ] {
         let input = source.as_bytes();
         let report = scan(input, lang, options.clone());

@@ -28,6 +28,8 @@ let block_kind source lang first last =
   match lang with
   | Lean when starts_raw "/--" && lean_guard_follows source last -> LoadBearing
   | Lean when starts_raw "/--" || starts_raw "/-!" -> DocBlock
+  | Agda when starts_raw "{-#" -> LoadBearing
+  | Agda when starts_raw "{- |" -> DocBlock
   | Rocq when List.mem raw
       ["(* begin hide *)"; "(* end hide *)"; "(* begin show *)"; "(* end show *)"] -> LoadBearing
   | Rocq when starts_raw "(**" && not (starts_raw "(***") -> DocBlock
@@ -43,6 +45,7 @@ let scan source lang emit =
   end else first in
   let region = match lang with
     | Lean -> Some ("/-", "-/", true)
+    | Agda -> Some ("{-", "-}", true)
     | Rocq -> Some ("(*", "*)", true)
     | _ -> None in
   let token i =
@@ -50,9 +53,10 @@ let scan source lang emit =
     | Lean, 'r' -> Option.value (lean_raw source i) ~default:(i + 1)
     | Lean, _ when has i "«" -> lean_identifier source i
     | Lean, '"' -> lean_string source i
-    | Lean, '\'' -> Option.value (character source i) ~default:(i + 1)
+    | Agda, '"' -> escaped_quote source i
+    | (Lean | Agda), '\'' -> Option.value (character source i) ~default:(i + 1)
     | Rocq, '"' -> repeated_quote source i
-    | Lean, _ when has i "--" ->
+    | (Lean | Agda), _ when has i "--" ->
       let last = line_end source i in
       emit (line_kind (slice source i last)) i last;
       last

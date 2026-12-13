@@ -185,6 +185,7 @@ let language_of_string value =
   | "acsl" -> Ok C
   | "lean" | "lean4" -> Ok Lean
   | "rocq" | "coq" -> Ok Rocq
+  | "agda" -> Ok Agda
   | _ -> Error ("unsupported language `" ^ key ^ "`")
 
 let string_of_language = function
@@ -203,6 +204,7 @@ let string_of_language = function
   | Haskell -> "haskell"
   | Lean -> "lean"
   | Rocq -> "rocq"
+  | Agda -> "agda"
   | Unknown -> "unknown"
 
 let string_of_comment_kind = function
@@ -805,7 +807,7 @@ let haskell_guards_splice source start finish raw =
 
 let intrinsic_kind language lexical =
   match language with
-  | Haskell | Lean | Rocq ->
+  | Haskell | Lean | Rocq | Agda ->
     lexical = LoadBearing || lexical = DocLine || lexical = DocBlock
   | _ -> false
 
@@ -5174,7 +5176,7 @@ let scan_proof source language options accumulator =
     add_error accumulator code message start (Bytes.length source)
 
 let preserves_layout = function
-  | Haskell | Lean -> true
+  | Haskell | Lean | Agda -> true
   | _ -> false
 
 let scan_markdown source language options accumulator =
@@ -5283,7 +5285,7 @@ let scan_markdown source language options accumulator =
         | R -> scan_r child_source embedded options child
         | Perl -> scan_perl child_source embedded options child
         | Haskell -> scan_haskell child_source embedded options child
-        | Lean | Rocq -> scan_proof child_source embedded options child
+        | Lean | Rocq | Agda -> scan_proof child_source embedded options child
         | Html | Markdown | Vue | Svelte | Unknown -> ());
        let place span =
          let span = mapped_span mapping span in
@@ -6843,7 +6845,7 @@ let reads_a_preamble = function
   | Rust | Ocaml | C | Cpp | Go | Java | JavaScript | TypeScript | Shell | Html
   | Css | Jsonc | Sql | Kotlin | Toml | Lua | Yaml | Php | Zig | R | Dart
   | Swift | CSharp | Scala | Vue | Svelte | Markdown | Perl | Haskell | Lean | Rocq
-  | Unknown -> false
+  | Agda | Unknown -> false
 
 let safe_to_reflow source language (run : comment list) =
   match run with
@@ -7059,7 +7061,7 @@ and scan source language options =
   | Markdown -> scan_markdown source language options accumulator
   | Perl -> scan_perl source language options accumulator
   | Haskell -> scan_haskell source language options accumulator
-  | Lean | Rocq -> scan_proof source language options accumulator
+  | Lean | Rocq | Agda -> scan_proof source language options accumulator
   | R -> scan_r source language options accumulator
   | Html -> scan_html source language options accumulator
   | Unknown -> add_error accumulator "unknown-language" "a language is required" 0 0);

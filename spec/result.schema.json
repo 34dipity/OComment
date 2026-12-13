@@ -459,6 +459,7 @@
         "haskell",
         "lean",
         "rocq",
+        "agda",
         "unknown"
       ]
     },

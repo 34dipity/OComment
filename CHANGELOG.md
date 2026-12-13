@@ -706,7 +706,7 @@ Tests and specifications keep their input comments.
   guess.
 
 
-- Byte-oriented scanners and transformations for 33 built-in languages and the documented dialects.
+- Byte-oriented scanners and transformations for 34 built-in languages and the documented dialects.
 - CLI, staged Git fixes, LSP 3.18 server, declarative profiles, and sandboxed
   WASM component plugins.
 - Independent OCaml reference implementation and byte-for-byte differential
@@ -765,7 +765,7 @@ Tests and specifications keep their input comments.
   for the OCaml reference. `CONTRIBUTING.md` documents the tags.
 - A source-only VS Code extension under `editors/vscode`. It is a client only:
   it launches the separately installed `ocomment lsp`,
-  attaches it to the 46 language identifiers OComment scans, and
+  attaches it to the 47 language identifiers OComment scans, and
   exposes the server's quick fixes, `source.fixAll.ocomment`, code lens, and
   pull diagnostics, plus `OComment: Remove comments in file`, `... in
   workspace`, `OComment: Restart server`, `OComment: Show output`, and a status

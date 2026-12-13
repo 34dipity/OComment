@@ -236,7 +236,8 @@
         "perl",
         "haskell",
         "lean",
-        "rocq"
+        "rocq",
+        "agda"
       ]
     },
     "kind": {

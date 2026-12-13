@@ -1,7 +1,8 @@
 use super::{
     CommentKind, Language, Scanner, byte_order_mark_width, line_end,
     regions::{
-        End, Unclosed, block, first_word, hash_string, lean_identifier, lean_string, repeated_quote,
+        End, Unclosed, block, escaped_quote, first_word, hash_string, lean_identifier, lean_string,
+        repeated_quote,
     },
     starts,
 };
@@ -29,7 +30,7 @@ impl Scanner<'_> {
                 i = end?;
                 continue;
             }
-            if lang == Language::Lean && rest.starts_with(b"--") {
+            if matches!(lang, Language::Lean | Language::Agda) && rest.starts_with(b"--") {
                 i = line_end(bytes, i);
                 let kind = if line_instruction(&bytes[start + 2..i]).is_some() {
                     CommentKind::LoadBearing
@@ -42,6 +43,9 @@ impl Scanner<'_> {
             i = match lang {
                 Language::Lean if rest.starts_with(b"/-") => {
                     block(bytes, start, b"/-", b"-/", true)?
+                }
+                Language::Agda if rest.starts_with(b"{-") => {
+                    block(bytes, start, b"{-", b"-}", true)?
                 }
                 Language::Rocq if rest.starts_with(b"(*") => rocq_comment(bytes, start)?,
                 _ => {
@@ -91,6 +95,8 @@ fn block_instruction(lang: Language, raw: &[u8]) -> Option<&'static str> {
     use Language::*;
     if lang == Lean && raw.starts_with(b"/--") {
         Some("#guard_msgs")
+    } else if lang == Agda && raw.starts_with(b"{-#") {
+        Some("{-#")
     } else if lang == Rocq
         && matches!(
             raw,
@@ -116,6 +122,7 @@ fn block_kind(lang: Language, raw: &[u8], after: &[u8]) -> CommentKind {
     if block_instruction(lang, raw).is_some() && (lang != Lean || lean_guard_follows(after)) {
         CommentKind::LoadBearing
     } else if (lang == Lean && (raw.starts_with(b"/--") || raw.starts_with(b"/-!")))
+        || (lang == Agda && raw.starts_with(b"{- |"))
         || (lang == Rocq && raw.starts_with(b"(**") && !raw.starts_with(b"(***"))
     {
         CommentKind::DocBlock
@@ -131,7 +138,8 @@ fn opaque(bytes: &[u8], i: usize, lang: Language) -> Option<End> {
         (Lean, b'r') => hash_string(bytes, i, 1, b'"'),
         (Lean, _) if s.starts_with("«".as_bytes()) => Some(lean_identifier(bytes, i)),
         (Lean, b'"') => Some(lean_string(bytes, i, 0)),
-        (Lean, b'\'') => super::haskell::character_end(bytes, i).map(Ok),
+        (Agda, b'"') => Some(escaped_quote(bytes, i)),
+        (Lean | Agda, b'\'') => super::haskell::character_end(bytes, i).map(Ok),
         (Rocq, b'"') => Some(repeated_quote(bytes, i)),
         _ => None,
     }

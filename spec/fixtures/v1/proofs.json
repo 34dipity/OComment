@@ -534,6 +534,82 @@
         ],
         "diagnostics": []
       }
+    },
+    {
+      "id": "agda-literal-and-comment",
+      "language": "agda",
+      "operation": "transform",
+      "options": {
+        "layout": "lines",
+        "policy": "all"
+      },
+      "source_utf8": "{-# OPTIONS --safe #-}\nf = \"{- literal -}\" -- trim\n",
+      "note": "Agda options affect type checking.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 22,
+            "kind": "load-bearing",
+            "action": "keep"
+          },
+          {
+            "start": 43,
+            "end": 50,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "{-# OPTIONS --safe #-}\nf = \"{- literal -}\" \n"
+      }
+    },
+    {
+      "id": "agda-test-command",
+      "language": "agda",
+      "operation": "scan",
+      "note": "The test harness reads a line command.",
+      "options": {
+        "policy": "all",
+        "layout": "lines"
+      },
+      "source_utf8": "-- CHECK-NEXT: total\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 20,
+            "kind": "load-bearing",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "agda-doc-block",
+      "language": "agda",
+      "operation": "scan",
+      "note": "The nested block belongs to the documentation.",
+      "options": {
+        "policy": "conservative",
+        "layout": "lines"
+      },
+      "source_utf8": "{- | first {- inner -} -}\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 25,
+            "kind": "doc-block",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": []
+      }
     }
   ]
 }

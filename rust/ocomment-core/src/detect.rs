@@ -378,6 +378,7 @@ pub fn detect_language(path: Option<&Path>, source: &[u8]) -> Option<Detection> 
             "svelte" => Some((Language::Svelte, Dialect::Standard)),
             "lean" => Some((Language::Lean, Dialect::Standard)),
             "v" | "coq" | "rocq" => Some((Language::Rocq, Dialect::Standard)),
+            "agda" => Some((Language::Agda, Dialect::Standard)),
             "scss" => Some((Language::Css, Dialect::Scss)),
             "sass" => Some((Language::Css, Dialect::Sass)),
             _ => None,
