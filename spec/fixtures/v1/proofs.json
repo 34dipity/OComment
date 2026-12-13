@@ -2787,6 +2787,102 @@
         ],
         "diagnostics": []
       }
+    },
+    {
+      "id": "alloy-literal-and-comment",
+      "language": "alloy",
+      "operation": "transform",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "sig A {} /* note */ -- trim\n",
+      "note": "Alloy accepts dash, slash, and block comments.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 9,
+            "end": 19,
+            "kind": "block",
+            "action": "remove"
+          },
+          {
+            "start": 20,
+            "end": 27,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "sig A {}  \n"
+      }
+    },
+    {
+      "id": "alloy-block-comment",
+      "language": "alloy",
+      "operation": "scan",
+      "note": "The first closing delimiter ends the block.",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "/* a /* b */\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 12,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "alloy-test-driver",
+      "language": "alloy",
+      "operation": "scan",
+      "note": "The test driver consumes a command in the comment.",
+      "options": {
+        "policy": "all",
+        "layout": "lines"
+      },
+      "source_utf8": "// RUN: check %s\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 16,
+            "kind": "load-bearing",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "alloy-quoted-dashes",
+      "language": "alloy",
+      "operation": "scan",
+      "note": "A quoted atom can contain a comment marker.",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "let s = \"--\" // discard\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 13,
+            "end": 23,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
     }
   ]
 }

@@ -247,7 +247,8 @@
         "boogie",
         "viper",
         "tla",
-        "quint"
+        "quint",
+        "alloy"
       ]
     },
     "kind": {

@@ -159,6 +159,7 @@ Policy:
           - viper:      Viper verification programs
           - tla:        TLA+ specifications with embedded PlusCal algorithms
           - quint:      Quint specifications
+          - alloy:      Alloy models
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -444,6 +445,7 @@ Policy:
           - viper:      Viper verification programs
           - tla:        TLA+ specifications with embedded PlusCal algorithms
           - quint:      Quint specifications
+          - alloy:      Alloy models
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -716,6 +718,7 @@ Policy:
           - viper:      Viper verification programs
           - tla:        TLA+ specifications with embedded PlusCal algorithms
           - quint:      Quint specifications
+          - alloy:      Alloy models
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -975,6 +978,7 @@ Policy:
           - viper:      Viper verification programs
           - tla:        TLA+ specifications with embedded PlusCal algorithms
           - quint:      Quint specifications
+          - alloy:      Alloy models
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -1234,6 +1238,7 @@ Policy:
           - viper:      Viper verification programs
           - tla:        TLA+ specifications with embedded PlusCal algorithms
           - quint:      Quint specifications
+          - alloy:      Alloy models
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -1480,6 +1485,7 @@ Policy:
           - viper:      Viper verification programs
           - tla:        TLA+ specifications with embedded PlusCal algorithms
           - quint:      Quint specifications
+          - alloy:      Alloy models
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -1726,6 +1732,7 @@ Policy:
           - viper:      Viper verification programs
           - tla:        TLA+ specifications with embedded PlusCal algorithms
           - quint:      Quint specifications
+          - alloy:      Alloy models
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -1995,6 +2002,7 @@ Policy:
           - viper:      Viper verification programs
           - tla:        TLA+ specifications with embedded PlusCal algorithms
           - quint:      Quint specifications
+          - alloy:      Alloy models
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -2248,6 +2256,7 @@ Policy:
           - viper:      Viper verification programs
           - tla:        TLA+ specifications with embedded PlusCal algorithms
           - quint:      Quint specifications
+          - alloy:      Alloy models
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -2494,6 +2503,7 @@ Policy:
           - viper:      Viper verification programs
           - tla:        TLA+ specifications with embedded PlusCal algorithms
           - quint:      Quint specifications
+          - alloy:      Alloy models
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -2740,6 +2750,7 @@ Policy:
           - viper:      Viper verification programs
           - tla:        TLA+ specifications with embedded PlusCal algorithms
           - quint:      Quint specifications
+          - alloy:      Alloy models
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -2995,6 +3006,7 @@ Policy:
           - viper:      Viper verification programs
           - tla:        TLA+ specifications with embedded PlusCal algorithms
           - quint:      Quint specifications
+          - alloy:      Alloy models
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -3254,6 +3266,7 @@ Policy:
           - viper:      Viper verification programs
           - tla:        TLA+ specifications with embedded PlusCal algorithms
           - quint:      Quint specifications
+          - alloy:      Alloy models
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -3504,6 +3517,7 @@ Policy:
           - viper:      Viper verification programs
           - tla:        TLA+ specifications with embedded PlusCal algorithms
           - quint:      Quint specifications
+          - alloy:      Alloy models
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -3750,6 +3764,7 @@ Policy:
           - viper:      Viper verification programs
           - tla:        TLA+ specifications with embedded PlusCal algorithms
           - quint:      Quint specifications
+          - alloy:      Alloy models
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -4000,6 +4015,7 @@ Policy:
           - viper:      Viper verification programs
           - tla:        TLA+ specifications with embedded PlusCal algorithms
           - quint:      Quint specifications
+          - alloy:      Alloy models
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -4250,6 +4266,7 @@ Policy:
           - viper:      Viper verification programs
           - tla:        TLA+ specifications with embedded PlusCal algorithms
           - quint:      Quint specifications
+          - alloy:      Alloy models
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -4500,6 +4517,7 @@ Policy:
           - viper:      Viper verification programs
           - tla:        TLA+ specifications with embedded PlusCal algorithms
           - quint:      Quint specifications
+          - alloy:      Alloy models
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -4752,6 +4770,7 @@ Policy:
           - viper:      Viper verification programs
           - tla:        TLA+ specifications with embedded PlusCal algorithms
           - quint:      Quint specifications
+          - alloy:      Alloy models
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -5011,6 +5030,7 @@ Policy:
           - viper:      Viper verification programs
           - tla:        TLA+ specifications with embedded PlusCal algorithms
           - quint:      Quint specifications
+          - alloy:      Alloy models
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -5270,6 +5290,7 @@ Policy:
           - viper:      Viper verification programs
           - tla:        TLA+ specifications with embedded PlusCal algorithms
           - quint:      Quint specifications
+          - alloy:      Alloy models
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -5532,6 +5553,7 @@ Policy:
           - viper:      Viper verification programs
           - tla:        TLA+ specifications with embedded PlusCal algorithms
           - quint:      Quint specifications
+          - alloy:      Alloy models
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -5785,6 +5807,7 @@ Policy:
           - viper:      Viper verification programs
           - tla:        TLA+ specifications with embedded PlusCal algorithms
           - quint:      Quint specifications
+          - alloy:      Alloy models
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -6031,6 +6054,7 @@ Policy:
           - viper:      Viper verification programs
           - tla:        TLA+ specifications with embedded PlusCal algorithms
           - quint:      Quint specifications
+          - alloy:      Alloy models
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -6277,6 +6301,7 @@ Policy:
           - viper:      Viper verification programs
           - tla:        TLA+ specifications with embedded PlusCal algorithms
           - quint:      Quint specifications
+          - alloy:      Alloy models
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -6523,6 +6548,7 @@ Policy:
           - viper:      Viper verification programs
           - tla:        TLA+ specifications with embedded PlusCal algorithms
           - quint:      Quint specifications
+          - alloy:      Alloy models
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan

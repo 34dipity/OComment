@@ -470,6 +470,7 @@
         "viper",
         "tla",
         "quint",
+        "alloy",
         "unknown"
       ]
     },

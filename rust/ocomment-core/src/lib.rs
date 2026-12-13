@@ -147,6 +147,7 @@ macro_rules! proof_languages {
             | $crate::Language::Viper
             | $crate::Language::Tla
             | $crate::Language::Quint
+            | $crate::Language::Alloy
     };
 }
 

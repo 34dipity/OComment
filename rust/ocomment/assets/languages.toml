@@ -376,3 +376,9 @@ name = "quint"
 editor_ids = ["quint"]
 extensions = ["qnt"]
 dialects = ["standard"]
+
+[[languages]]
+name = "alloy"
+editor_ids = ["alloy"]
+extensions = ["als"]
+dialects = ["standard"]
