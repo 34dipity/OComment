@@ -184,6 +184,8 @@ pub enum Language {
     Prism,
     /// B machines, refinements, and implementations.
     Bmethod,
+    /// VHDL with embedded property specifications.
+    Vhdl,
     /// No built-in scanner, and the default.
     ///
     /// Scanning it yields no comments and one `unknown-language` error diagnostic.
@@ -313,12 +315,13 @@ impl Language {
             | Self::Tamarin
             | Self::Prism
             | Self::Bmethod
+            | Self::Vhdl
             | Self::Unknown => &[Dialect::Standard],
         }
     }
 
     /// Every CLI-visible language; `Unknown` is deliberately excluded.
-    pub const ALL: [Self; 67] = [
+    pub const ALL: [Self; 68] = [
         Self::Rust,
         Self::Ocaml,
         Self::C,
@@ -386,6 +389,7 @@ impl Language {
         Self::Tamarin,
         Self::Prism,
         Self::Bmethod,
+        Self::Vhdl,
     ];
 
     /// The canonical name, identical to the serde representation.
@@ -458,6 +462,7 @@ impl Language {
             Self::Tamarin => "tamarin",
             Self::Prism => "prism",
             Self::Bmethod => "bmethod",
+            Self::Vhdl => "vhdl",
             Self::Unknown => "unknown",
         }
     }
@@ -520,6 +525,7 @@ impl Language {
             Self::Beluga => &["harpoon"],
             Self::Tamarin => &["spthy"],
             Self::Bmethod => &["prob"],
+            Self::Vhdl => &["vhdl2008"],
             Self::Cpp => &["c++", "cxx"],
             Self::Go => &["golang"],
             Self::JavaScript => &["js", "jsx", "ecmascript"],

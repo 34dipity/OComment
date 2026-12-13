@@ -388,7 +388,7 @@ fn editor_language_identifiers_match_the_vscode_manifest() {
         .iter()
         .flat_map(|entry| entry.editor_ids.iter().cloned())
         .collect();
-    assert_eq!(identifiers.len(), 97, "the v0.1 editor ID set changed");
+    assert_eq!(identifiers.len(), 98, "the v0.1 editor ID set changed");
     assert_eq!(
         identifiers.iter().collect::<BTreeSet<_>>().len(),
         identifiers.len(),

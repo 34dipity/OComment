@@ -80,7 +80,7 @@ code --install-extension ocomment.vsix
 This local build is a client only: it launches the `ocomment` binary, which has to be installed separately and on `PATH`, or named by `ocomment.path`.
 The extension's version and any future publication are independent of CLI tags.
 
-It attaches to 97 language identifiers by default.
+It attaches to 98 language identifiers by default.
 To limit the extension to a subset, remove identifiers from the following list in your workspace settings.
 
 ```json
@@ -105,7 +105,7 @@ To limit the extension to a subset, remove identifiers from the following list i
     "saw", "sawscript", "dedukti", "lambdapi", "github-actions-workflow",
     "github-actions", "gitlab-ci", "azure-pipelines", "ansible", "abella",
     "beluga", "easycrypt", "proverif", "tamarin", "spthy",
-    "prism", "bmethod"
+    "prism", "bmethod", "vhdl"
   ]
 }
 ```

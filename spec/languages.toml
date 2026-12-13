@@ -517,3 +517,9 @@ name = "bmethod"
 editor_ids = ["bmethod"]
 extensions = ["mch", "ref", "imp"]
 dialects = ["standard"]
+
+[[languages]]
+name = "vhdl"
+editor_ids = ["vhdl"]
+extensions = ["vhd", "vhdl", "vho"]
+dialects = ["standard"]

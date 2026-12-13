@@ -170,6 +170,7 @@ macro_rules! proof_languages {
             | $crate::Language::Tamarin
             | $crate::Language::Prism
             | $crate::Language::Bmethod
+            | $crate::Language::Vhdl
     };
 }
 

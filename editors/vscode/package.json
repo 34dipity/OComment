@@ -1,7 +1,7 @@
 {
   "name": "ocomment",
   "displayName": "OComment",
-  "description": "Fast, byte-preserving comment checker and remover for 67 languages.",
+  "description": "Fast, byte-preserving comment checker and remover for 68 languages.",
   "version": "0.1.0",
   "publisher": "P4suta",
   "license": "MIT",
@@ -136,6 +136,7 @@
     "onLanguage:spthy",
     "onLanguage:prism",
     "onLanguage:bmethod",
+    "onLanguage:vhdl",
     "workspaceContains:**/.ocomment.toml"
   ],
   "contributes": {
@@ -265,7 +266,8 @@
             "tamarin",
             "spthy",
             "prism",
-            "bmethod"
+            "bmethod",
+            "vhdl"
           ],
           "description": "Language identifiers the server is attached to.",
           "scope": "window"

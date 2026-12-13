@@ -806,6 +806,118 @@
         ],
         "diagnostics": []
       }
+    },
+    {
+      "id": "vhdl-literal-and-comment",
+      "language": "vhdl",
+      "operation": "transform",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "report \"a \"\"--\"\" b\"; -- trim\n",
+      "note": "Doubled quotes keep the VHDL string open.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 21,
+            "end": 28,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "report \"a \"\"--\"\" b\"; \n"
+      }
+    },
+    {
+      "id": "vhdl-extended-name",
+      "language": "vhdl",
+      "operation": "scan",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "signal \\x--y\\ : bit; /* trim */\n",
+      "note": "Extended names can include dashes.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 21,
+            "end": 31,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "vhdl-test-driver",
+      "language": "vhdl",
+      "operation": "scan",
+      "note": "The test driver consumes a command in the comment.",
+      "options": {
+        "policy": "all",
+        "layout": "lines"
+      },
+      "source_utf8": "-- RUN: check %s\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 16,
+            "kind": "load-bearing",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "vhdl-quote",
+      "language": "vhdl",
+      "operation": "scan",
+      "note": "A character literal can contain a double quote.",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "c <= '\"'; -- trim\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 10,
+            "end": 17,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "vhdl-open-name",
+      "language": "vhdl",
+      "operation": "transform",
+      "options": {
+        "layout": "compact"
+      },
+      "source_utf8": "signal \\x--y : bit;\n",
+      "note": "An unclosed region prevents speculative edits.",
+      "expect": {
+        "valid": false,
+        "comments": [],
+        "diagnostics": [
+          {
+            "code": "unterminated-string",
+            "start": 7,
+            "end": 20
+          }
+        ],
+        "output_utf8": "signal \\x--y : bit;\n"
+      }
     }
   ]
 }

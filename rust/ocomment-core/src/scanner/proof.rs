@@ -114,7 +114,7 @@ fn delimiters(lang: Language) -> Option<(&'static [u8], &'static [u8], bool)> {
         Some((b"/*", b"*/", true))
     } else if matches!(
         lang,
-        Viper | Quint | Alloy | Tptp | Promela | Systemverilog | Bmethod
+        Viper | Quint | Alloy | Tptp | Promela | Systemverilog | Bmethod | Vhdl
     ) {
         Some((b"/*", b"*/", false))
     } else if lang == Acl2 {
@@ -173,7 +173,7 @@ fn lean_guard_follows(mut after: &[u8]) -> bool {
 fn line_body(lang: Language, raw: &[u8]) -> Option<&[u8]> {
     use Language::*;
     match (lang, raw.first()?) {
-        (Lean | Agda | Idris | Alloy | Nusmv | Ada, b'-') => raw.strip_prefix(b"--"),
+        (Lean | Agda | Idris | Alloy | Nusmv | Ada | Vhdl, b'-') => raw.strip_prefix(b"--"),
         (Tla, b'\\') => raw.strip_prefix(b"\\*"),
         (Pvs | Tptp | Abella, b'%') | (Smtlib | Acl2, b';') => Some(&raw[1..]),
         (Mizar, b':') => raw.strip_prefix(b"::"),
@@ -410,7 +410,7 @@ fn opaque(bytes: &[u8], i: usize, lang: Language) -> Option<End> {
             | Systemverilog | Cryptol | Saw | Dedukti | Beluga | Easycrypt | Proverif | Bmethod,
             b'"',
         ) => Some(escaped_quote(bytes, i)),
-        (Lean | Agda | Idris | Fstar | Dafny | Promela | Ada | Cryptol | Saw, b'\'') => {
+        (Lean | Agda | Idris | Fstar | Dafny | Promela | Ada | Cryptol | Saw | Vhdl, b'\'') => {
             super::haskell::character_end(bytes, i).map(Ok)
         }
         (Sml, _) => [("``", "``"), ("`", "`"), ("‘", "’"), ("“", "”")]
@@ -421,7 +421,7 @@ fn opaque(bytes: &[u8], i: usize, lang: Language) -> Option<End> {
         (Acl2, b'\\') => Some(Ok((i + 2).min(bytes.len()))),
         (Acl2, b'|' | b'"') => Some(escaped_quote(bytes, i)),
         (Smtlib, b'|') => Some(super::regions::raw(bytes, i, i + 1, b"|")),
-        (Rocq | Smtlib | Ada, b'"') => Some(repeated_quote(bytes, i)),
+        (Rocq | Smtlib | Ada | Vhdl, b'"') | (Vhdl, b'\\') => Some(repeated_quote(bytes, i)),
         _ => None,
     }
 }

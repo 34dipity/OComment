@@ -493,6 +493,7 @@
         "tamarin",
         "prism",
         "bmethod",
+        "vhdl",
         "unknown"
       ]
     },

@@ -182,6 +182,7 @@ Policy:
           - tamarin:       Tamarin theory files
           - prism:         PRISM probabilistic models and properties
           - bmethod:       B machines, refinements, and implementations
+          - vhdl:          VHDL with embedded property specifications
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -493,6 +494,7 @@ Policy:
           - tamarin:       Tamarin theory files
           - prism:         PRISM probabilistic models and properties
           - bmethod:       B machines, refinements, and implementations
+          - vhdl:          VHDL with embedded property specifications
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -791,6 +793,7 @@ Policy:
           - tamarin:       Tamarin theory files
           - prism:         PRISM probabilistic models and properties
           - bmethod:       B machines, refinements, and implementations
+          - vhdl:          VHDL with embedded property specifications
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -1076,6 +1079,7 @@ Policy:
           - tamarin:       Tamarin theory files
           - prism:         PRISM probabilistic models and properties
           - bmethod:       B machines, refinements, and implementations
+          - vhdl:          VHDL with embedded property specifications
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -1361,6 +1365,7 @@ Policy:
           - tamarin:       Tamarin theory files
           - prism:         PRISM probabilistic models and properties
           - bmethod:       B machines, refinements, and implementations
+          - vhdl:          VHDL with embedded property specifications
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -1633,6 +1638,7 @@ Policy:
           - tamarin:       Tamarin theory files
           - prism:         PRISM probabilistic models and properties
           - bmethod:       B machines, refinements, and implementations
+          - vhdl:          VHDL with embedded property specifications
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -1905,6 +1911,7 @@ Policy:
           - tamarin:       Tamarin theory files
           - prism:         PRISM probabilistic models and properties
           - bmethod:       B machines, refinements, and implementations
+          - vhdl:          VHDL with embedded property specifications
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -2200,6 +2207,7 @@ Policy:
           - tamarin:       Tamarin theory files
           - prism:         PRISM probabilistic models and properties
           - bmethod:       B machines, refinements, and implementations
+          - vhdl:          VHDL with embedded property specifications
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -2479,6 +2487,7 @@ Policy:
           - tamarin:       Tamarin theory files
           - prism:         PRISM probabilistic models and properties
           - bmethod:       B machines, refinements, and implementations
+          - vhdl:          VHDL with embedded property specifications
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -2751,6 +2760,7 @@ Policy:
           - tamarin:       Tamarin theory files
           - prism:         PRISM probabilistic models and properties
           - bmethod:       B machines, refinements, and implementations
+          - vhdl:          VHDL with embedded property specifications
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -3023,6 +3033,7 @@ Policy:
           - tamarin:       Tamarin theory files
           - prism:         PRISM probabilistic models and properties
           - bmethod:       B machines, refinements, and implementations
+          - vhdl:          VHDL with embedded property specifications
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -3304,6 +3315,7 @@ Policy:
           - tamarin:       Tamarin theory files
           - prism:         PRISM probabilistic models and properties
           - bmethod:       B machines, refinements, and implementations
+          - vhdl:          VHDL with embedded property specifications
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -3589,6 +3601,7 @@ Policy:
           - tamarin:       Tamarin theory files
           - prism:         PRISM probabilistic models and properties
           - bmethod:       B machines, refinements, and implementations
+          - vhdl:          VHDL with embedded property specifications
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -3865,6 +3878,7 @@ Policy:
           - tamarin:       Tamarin theory files
           - prism:         PRISM probabilistic models and properties
           - bmethod:       B machines, refinements, and implementations
+          - vhdl:          VHDL with embedded property specifications
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -4137,6 +4151,7 @@ Policy:
           - tamarin:       Tamarin theory files
           - prism:         PRISM probabilistic models and properties
           - bmethod:       B machines, refinements, and implementations
+          - vhdl:          VHDL with embedded property specifications
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -4413,6 +4428,7 @@ Policy:
           - tamarin:       Tamarin theory files
           - prism:         PRISM probabilistic models and properties
           - bmethod:       B machines, refinements, and implementations
+          - vhdl:          VHDL with embedded property specifications
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -4689,6 +4705,7 @@ Policy:
           - tamarin:       Tamarin theory files
           - prism:         PRISM probabilistic models and properties
           - bmethod:       B machines, refinements, and implementations
+          - vhdl:          VHDL with embedded property specifications
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -4965,6 +4982,7 @@ Policy:
           - tamarin:       Tamarin theory files
           - prism:         PRISM probabilistic models and properties
           - bmethod:       B machines, refinements, and implementations
+          - vhdl:          VHDL with embedded property specifications
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -5243,6 +5261,7 @@ Policy:
           - tamarin:       Tamarin theory files
           - prism:         PRISM probabilistic models and properties
           - bmethod:       B machines, refinements, and implementations
+          - vhdl:          VHDL with embedded property specifications
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -5528,6 +5547,7 @@ Policy:
           - tamarin:       Tamarin theory files
           - prism:         PRISM probabilistic models and properties
           - bmethod:       B machines, refinements, and implementations
+          - vhdl:          VHDL with embedded property specifications
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -5813,6 +5833,7 @@ Policy:
           - tamarin:       Tamarin theory files
           - prism:         PRISM probabilistic models and properties
           - bmethod:       B machines, refinements, and implementations
+          - vhdl:          VHDL with embedded property specifications
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -6101,6 +6122,7 @@ Policy:
           - tamarin:       Tamarin theory files
           - prism:         PRISM probabilistic models and properties
           - bmethod:       B machines, refinements, and implementations
+          - vhdl:          VHDL with embedded property specifications
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -6380,6 +6402,7 @@ Policy:
           - tamarin:       Tamarin theory files
           - prism:         PRISM probabilistic models and properties
           - bmethod:       B machines, refinements, and implementations
+          - vhdl:          VHDL with embedded property specifications
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -6652,6 +6675,7 @@ Policy:
           - tamarin:       Tamarin theory files
           - prism:         PRISM probabilistic models and properties
           - bmethod:       B machines, refinements, and implementations
+          - vhdl:          VHDL with embedded property specifications
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -6924,6 +6948,7 @@ Policy:
           - tamarin:       Tamarin theory files
           - prism:         PRISM probabilistic models and properties
           - bmethod:       B machines, refinements, and implementations
+          - vhdl:          VHDL with embedded property specifications
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -7196,6 +7221,7 @@ Policy:
           - tamarin:       Tamarin theory files
           - prism:         PRISM probabilistic models and properties
           - bmethod:       B machines, refinements, and implementations
+          - vhdl:          VHDL with embedded property specifications
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan

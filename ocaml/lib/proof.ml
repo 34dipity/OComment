@@ -168,7 +168,7 @@ let scan source lang emit =
     last
   end else first in
   let begins_line i = match lang, at i with
-    | (Lean | Agda | Idris | Alloy | Nusmv | Ada), '-' -> has i "--"
+    | (Lean | Agda | Idris | Alloy | Nusmv | Ada | Vhdl), '-' -> has i "--"
     | (Pvs | Tptp | Abella), '%' | (Smtlib | Acl2), ';' -> true
     | Mizar, ':' -> has i "::"
     | Beluga, '%' -> not (has i "%{")
@@ -187,7 +187,7 @@ let scan source lang emit =
     | Dafny | Boogie | Cryptol | Saw | Lambdapi | Abella
       | Tamarin -> Some ("/*", "*/", true)
     | Viper | Quint | Alloy | Tptp | Promela | Systemverilog
-      | Bmethod -> Some ("/*", "*/", false)
+      | Bmethod | Vhdl -> Some ("/*", "*/", false)
     | Acl2 -> Some ("#|", "|#", true)
     | Dedukti -> Some ("(;", ";)", true)
     | Twelf | Beluga -> Some ("%{", "}%", true)
@@ -224,13 +224,13 @@ let scan source lang emit =
       | Pvs | Nusmv | Promela | Systemverilog | Cryptol | Saw | Dedukti
       | Beluga | Easycrypt | Proverif | Bmethod), '"' ->
       escaped_quote source i
-    | (Lean | Agda | Idris | Fstar | Dafny | Promela | Ada | Cryptol | Saw), '\'' ->
+    | (Lean | Agda | Idris | Fstar | Dafny | Promela | Ada | Cryptol | Saw | Vhdl), '\'' ->
       Option.value (character source i) ~default:(i + 1)
     | Acl2, '#' when has i "#\\" -> min size (i + 3)
     | Acl2, '\\' -> min size (i + 2)
     | Acl2, ('|' | '"') -> escaped_quote source i
     | Smtlib, '|' -> through source i (i + 1) "|"
-    | (Rocq | Smtlib | Ada), '"' -> repeated_quote source i
+    | (Rocq | Smtlib | Ada | Vhdl), '"' | Vhdl, '\\' -> repeated_quote source i
     | Beluga, _ when has i "%{{" ->
       let stop = block source i "%{{" "}}%" in
       emit DocBlock i stop;
