@@ -495,7 +495,7 @@ let trim_markers raw =
 
 let is_legal text =
   List.exists (contains text) ["spdx-license-identifier"; "copyright"; "licensed under";
-    "permission is hereby granted"; "all rights reserved"]
+    "permission is hereby granted"; "all rights reserved"; "@license"; "@preserve"]
 
 (** A directive named after the tool that reads it is followed by the argument that tool takes, and whitespace of the writer's choosing separates the two, so the keyword ends at a boundary rather than at one particular byte.
    Matching the bare prefix would read prose that merely opens with those letters -- "# shellcheckish note" -- as an instruction as well.

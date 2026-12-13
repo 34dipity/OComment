@@ -202,6 +202,9 @@ fn options(case: &Value) -> Result<TransformOptions> {
     let object = value
         .as_object_mut()
         .context("`options` is not an object")?;
+    object
+        .entry("policy")
+        .or_insert_with(|| json!("conservative"));
     let layout = match object.remove("layout") {
         Some(layout) => serde_json::from_value(layout).context("`layout`")?,
         None => Layout::Lines,

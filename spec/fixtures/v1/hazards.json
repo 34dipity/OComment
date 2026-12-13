@@ -2,6 +2,66 @@
   "version": 1,
   "cases": [
     {
+      "id": "jsonc-bundled-notice",
+      "language": "jsonc",
+      "operation": "transform",
+      "source_utf8": "////@license",
+      "note": "The default differential policy keeps a minifier license notice after a doubled opener.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 12,
+            "kind": "license",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "////@license"
+      }
+    },
+    {
+      "id": "html-bundled-notice",
+      "language": "html",
+      "operation": "transform",
+      "source_utf8": "<!--@preserve-->",
+      "note": "A preservation notice takes precedence over the HTML comment classification.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 16,
+            "kind": "license",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "<!--@preserve-->"
+      }
+    },
+    {
+      "id": "toml-bundled-notice",
+      "language": "toml",
+      "operation": "transform",
+      "source_utf8": "#\"@license",
+      "note": "A license marker anywhere in the comment survives the conservative policy.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 10,
+            "kind": "license",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "#\"@license"
+      }
+    },
+    {
       "id": "tsx-generic-escaped-parameter-names",
       "language": "typescript",
       "dialect": "tsx",

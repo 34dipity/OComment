@@ -172,6 +172,9 @@ fn options(case: &Value) -> TransformOptions {
     let object = value
         .as_object_mut()
         .unwrap_or_else(|| panic!("{}: `options` is not an object", id(case)));
+    object
+        .entry("policy")
+        .or_insert_with(|| json!("conservative"));
     let layout = object
         .remove("layout")
         .map_or(Ok(Layout::Lines), serde_json::from_value);
