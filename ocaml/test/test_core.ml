@@ -542,8 +542,22 @@ let check_verification_aliases () =
       "jml", Java;
       "acsl", C]
 
+let check_workflow_aliases () =
+  List.iter (fun (spelling, expected) ->
+    Alcotest.(check bool) spelling true (language_of_string spelling = Ok expected))
+    ["githubactionsworkflow", Yaml;
+      "githubactions", Yaml;
+      "gitlabci", Yaml;
+      "azurepipelines", Yaml;
+      "ansible", Yaml;
+      "circleci", Yaml;
+      "buildkite", Yaml;
+      "travisci", Yaml;
+      "bitbucketpipelines", Yaml]
+
 let () = Alcotest.run "ocomment-ref" [
   "core", [
+    Alcotest.test_case "workflow-aliases" `Quick check_workflow_aliases;
     Alcotest.test_case "verification-aliases" `Quick check_verification_aliases;
     Alcotest.test_case "language-separators" `Quick check_language_separators;
     Alcotest.test_case "transform" `Quick check_transform;

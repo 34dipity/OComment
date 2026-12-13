@@ -168,6 +168,8 @@ let language_of_string value =
   | "shell" | "sh" | "bash" | "zsh" -> Ok Shell | "html" | "htm" -> Ok Html
   | "css" -> Ok Css | "jsonc" | "json5" -> Ok Jsonc | "sql" -> Ok Sql
   | "kotlin" | "kt" | "kts" -> Ok Kotlin | "toml" -> Ok Toml | "lua" -> Ok Lua
+  | "githubactionsworkflow" | "githubactions" | "gitlabci" | "azurepipelines"
+  | "ansible" | "circleci" | "buildkite" | "travisci" | "bitbucketpipelines" -> Ok Yaml
   | "yaml" | "yml" -> Ok Yaml | "php" -> Ok Php | "ruby" | "rb" -> Ok Ruby
   | "zig" -> Ok Zig | "r" | "rscript" -> Ok R | "dart" -> Ok Dart
   | "swift" -> Ok Swift
