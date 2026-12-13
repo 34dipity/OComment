@@ -10,17 +10,24 @@ import GHC.Data.StringBuffer (hGetStringBuffer)
 import GHC.Driver.Config.Parser (initParserOpts)
 import GHC.Driver.Session (xopt_set)
 import GHC.LanguageExtensions.Type (Extension (LambdaCase, MultilineStrings, QuasiQuotes))
-import GHC.Parser.Lexer (P, ParseResult (PFailed, POk), ParserOpts, Token (ITeof), initParserState, lexer, unP)
-import GHC.Types.SrcLoc (GenLocated (L), mkRealSrcLoc)
+import GHC.Parser.Lexer (P, ParseResult (PFailed, POk), ParserOpts, Token (ITeof, ITqQuasiQuote, ITquasiQuote), initParserState, lexer, unP)
+import GHC.Types.SrcLoc (GenLocated (L), mkRealSrcLoc, psRealSpan)
 import System.Directory (createDirectory, makeAbsolute, removeDirectoryRecursive, withCurrentDirectory)
 import System.Environment (getArgs)
 import System.Exit (ExitCode (..))
 import System.Process (callProcess, readProcess, readProcessWithExitCode)
 
+tokenText :: Token -> String
+tokenText (ITquasiQuote (name, loc, body, content)) =
+  "ITquasiQuote " ++ show (name, psRealSpan loc, body, psRealSpan content)
+tokenText (ITqQuasiQuote (qualifier, name, loc, body, content)) =
+  "ITqQuasiQuote " ++ show (qualifier, name, psRealSpan loc, body, psRealSpan content)
+tokenText token = show token
+
 tokens :: P [String]
 tokens = lexer False $ \(L _ token) -> case token of
   ITeof -> pure []
-  _ -> (show token :) <$> tokens
+  _ -> (tokenText token :) <$> tokens
 
 lexFile :: ParserOpts -> FilePath -> IO [String]
 lexFile opts name = do
@@ -69,9 +76,14 @@ samples =
       [ "{-# LANGUAGE QuasiQuotes #-}"
       , "module Quotation where"
       , "import qualified QQ"
+      , "import QQ (raw)"
       , "value = [QQ.raw|\" -- text"
       , "{- literal -}|] -- remove"
-      ], ["-- text", "{- literal -}"])
+      , "bar = [QQ.raw|| first"
+      , "-- literal"
+      , "{- kept -}|] -- remove"
+      , "simple = [raw|-- unqualified|]"
+      ], ["-- text", "{- literal -}", "-- literal", "{- kept -}", "-- unqualified"])
   , ("Bindings.hs", unlines
       [ "module Bindings where"
       , "f n = case n of {- x -} 0 -> 1"

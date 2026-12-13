@@ -254,7 +254,7 @@ fn quasiquote_body(bytes: &[u8], start: usize) -> Option<usize> {
     }) {
         pos += 1;
     }
-    (bytes.get(pos) == Some(&b'|') && bytes.get(pos + 1) != Some(&b'|')).then_some(pos + 1)
+    (bytes.get(pos) == Some(&b'|')).then_some(pos + 1)
 }
 
 struct Literate {

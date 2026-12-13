@@ -2,6 +2,26 @@
   "version": 1,
   "cases": [
     {
+      "id": "haskell-quasiquotation-leading-bar",
+      "language": "haskell",
+      "operation": "transform",
+      "source_utf8": "value = [QQ.raw|| first\n-- literal\n{- kept -}|] -- remove\n",
+      "note": "The first payload character of a quasiquotation can be a vertical bar.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 48,
+            "end": 57,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "value = [QQ.raw|| first\n-- literal\n{- kept -}|] \n"
+      }
+    },
+    {
       "id": "haskell-ghc-pragmas",
       "language": "haskell",
       "operation": "transform",

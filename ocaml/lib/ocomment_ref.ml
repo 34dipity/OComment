@@ -5301,7 +5301,7 @@ let scan_haskell source language options accumulator =
       if i >= size || not (lead (at i)) then None
       else
         let bar = skip (fun c -> identifier c || c = '.' || lead c) i in
-        if has bar "|" && not (has bar "||") then Some (bar + 1) else None in
+        if has bar "|" then Some (bar + 1) else None in
     let rec operator i dashes =
       if i >= size then i, dashes
       else match haskell_symbol_width code i with
