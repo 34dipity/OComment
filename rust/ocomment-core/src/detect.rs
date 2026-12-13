@@ -464,6 +464,16 @@ pub fn detect_language(path: Option<&Path>, source: &[u8]) -> Option<Detection> 
         if let Some((language, dialect)) = reserved {
             return Some(Detection::new(language, dialect, "reserved-filename"));
         }
+        if matches!(extension.as_str(), "patch" | "diff")
+            && (content.starts_with(b"diff --git ")
+                || (content.starts_with(b"--- ")
+                    && content
+                        .split(|&b| b == b'\n')
+                        .nth(1)
+                        .is_some_and(|s| s.starts_with(b"+++ "))))
+        {
+            return None;
+        }
     }
 
     let first_line = source.split(|byte| *byte == b'\n').next().unwrap_or(source);

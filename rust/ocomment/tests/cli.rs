@@ -1312,6 +1312,30 @@ fn a_profile_claim_outranks_html_markers_in_string_literals() {
 }
 
 #[test]
+fn markup_in_patch_hunks_is_literal_input() {
+    let directory = repository();
+    let patch = b"diff --git a/page b/page\n--- a/page\n+++ b/page\n@@ -1 +1 @@\n-<html>old</html>\n+<html><!-- input --></html>\n";
+    let unified = b"--- a/page\n+++ b/page\n@@ -1 +1 @@\n-<html>\n+<html\n";
+    for (name, patch) in [
+        ("site.patch", unified.as_slice()),
+        ("site.diff", patch.as_slice()),
+    ] {
+        let path = directory.path().join(name);
+        fs::write(&path, patch).unwrap();
+        git(directory.path(), &["add", name]);
+        for options in [
+            vec!["fix", "--policy", "all", name],
+            vec!["fix", "--policy", "all", "--staged", name],
+        ] {
+            let output = run(directory.path(), &options);
+            assert_eq!(output.status.code(), Some(0), "{output:?}");
+            assert_eq!(fs::read(&path).unwrap(), patch);
+            assert_eq!(git(directory.path(), &["show", &format!(":{name}")]), patch);
+        }
+    }
+}
+
+#[test]
 fn html_markers_still_identify_a_file_no_profile_claims() {
     let directory = tempfile::tempdir().unwrap();
     fs::write(
