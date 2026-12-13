@@ -1,4 +1,6 @@
+import json
 import unittest
+from unittest.mock import patch
 
 from tools import differential
 
@@ -8,3 +10,19 @@ class Protocol(unittest.TestCase):
         case = {"id": "a", "language": "rust", "source_utf8": ""}
         options = differential.request(case)["options"]
         self.assertEqual(options, {"policy": "conservative", "layout": "lines"})
+
+    def test_one_reply_per_request_in_order(self) -> None:
+        requests = [{"id": "a"}, {"id": "b"}]
+        replies = [{"id": "a", "ok": {}}, {"id": "b", "ok": {}}]
+        with patch.object(differential.subprocess, "run") as driver:
+            driver.return_value.stdout = "".join(json.dumps(r) + "\n" for r in replies)
+            self.assertEqual(differential.run("driver", requests), replies)
+            for ids in [[], ["a"], ["a", "b", "b"], ["a", "a"], ["b", "a"], ["a", "c"]]:
+                with (
+                    self.subTest(ids=ids),
+                    self.assertRaisesRegex(SystemExit, "driver"),
+                ):
+                    driver.return_value.stdout = "".join(
+                        json.dumps({"id": key, "ok": {}}) + "\n" for key in ids
+                    )
+                    differential.run("driver", requests)
