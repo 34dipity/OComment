@@ -262,7 +262,8 @@ pub(crate) fn apply_allow_rules(
         }
     }
 
-    let projected = if options.dialect == Dialect::LiterateHaskell && rules.trailing == Some(false)
+    let projected = if options.dialect == Dialect::LiterateHaskell
+        && (rules.trailing == Some(false) || rules.max_lines.is_some())
     {
         haskell::projected_code(source)
     } else {
@@ -283,7 +284,7 @@ pub(crate) fn apply_allow_rules(
     }
 
     if let Some(limit) = rules.max_lines {
-        for (start, end) in comment_runs(source, comments) {
+        for (start, end) in comment_runs(code, comments) {
             let run = &mut comments[start..end];
             let first = run[0].span.start;
             let last = run[run.len() - 1].span.end;

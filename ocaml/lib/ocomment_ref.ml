@@ -6934,7 +6934,7 @@ let apply_allow_rules source options (comments : comment list) : comment list =
     in
     let comments = if tags = [] then comments else List.map tagged comments in
     let code =
-      if rules.trailing <> Some false then source
+      if rules.trailing <> Some false && rules.max_lines = None then source
       else match haskell_code source options.dialect with
         | Ok (visible, _) -> visible
         | Error _ -> source in
@@ -6950,7 +6950,7 @@ let apply_allow_rules source options (comments : comment list) : comment list =
     match rules.max_lines with
     | None -> comments
     | Some limit ->
-      prose_runs source comments
+      prose_runs code comments
       |> List.concat_map (fun (run : comment list) ->
         match run with
         | [] -> []

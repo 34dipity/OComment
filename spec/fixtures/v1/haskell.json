@@ -1231,6 +1231,54 @@
         "diagnostics": [],
         "output_utf8": "\\begin{code}\nvalue = 1\n> \n\\end{code}\n"
       }
+    },
+    {
+      "id": "haskell-bird-max-lines",
+      "language": "haskell",
+      "operation": "transform",
+      "options": {
+        "dialect": "literate-haskell",
+        "layout": "compact",
+        "allow": {
+          "tags": [
+            "NOTE"
+          ],
+          "max_lines": 1
+        }
+      },
+      "source_utf8": "> -- NOTE: first\n> -- NOTE: second\n>\n> -- NOTE: third\n> x = 1\n> -- NOTE: fourth\n",
+      "note": "Consecutive Bird tracks form one comment run until a blank line or code intervenes.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 2,
+            "end": 16,
+            "kind": "line",
+            "action": "remove"
+          },
+          {
+            "start": 19,
+            "end": 34,
+            "kind": "line",
+            "action": "remove"
+          },
+          {
+            "start": 39,
+            "end": 53,
+            "kind": "line",
+            "action": "keep"
+          },
+          {
+            "start": 64,
+            "end": 79,
+            "kind": "line",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "> \n> \n>\n> -- NOTE: third\n> x = 1\n> -- NOTE: fourth\n"
+      }
     }
   ]
 }
