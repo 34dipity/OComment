@@ -1,7 +1,7 @@
 {
   "name": "ocomment",
   "displayName": "OComment",
-  "description": "Fast, byte-preserving comment checker and remover for 69 languages.",
+  "description": "Fast, byte-preserving comment checker and remover for 70 languages.",
   "version": "0.1.0",
   "publisher": "P4suta",
   "license": "MIT",
@@ -139,6 +139,7 @@
     "onLanguage:vhdl",
     "onLanguage:dimacs",
     "onLanguage:cnf",
+    "onLanguage:cabal",
     "workspaceContains:**/.ocomment.toml"
   ],
   "contributes": {
@@ -271,7 +272,8 @@
             "bmethod",
             "vhdl",
             "dimacs",
-            "cnf"
+            "cnf",
+            "cabal"
           ],
           "description": "Language identifiers the server is attached to.",
           "scope": "window"

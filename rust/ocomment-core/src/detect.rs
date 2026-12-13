@@ -439,6 +439,7 @@ pub fn detect_language(path: Option<&Path>, source: &[u8]) -> Option<Detection> 
             "mch" | "ref" | "imp" => Some((Language::Bmethod, Dialect::Standard)),
             "vhd" | "vhdl" | "vho" => Some((Language::Vhdl, Dialect::Standard)),
             "dimacs" | "qdimacs" | "wcnf" => Some((Language::Dimacs, Dialect::Standard)),
+            "cabal" => Some((Language::Cabal, Dialect::Standard)),
             "scss" => Some((Language::Css, Dialect::Scss)),
             "sass" => Some((Language::Css, Dialect::Sass)),
             _ => None,
@@ -484,6 +485,9 @@ pub fn detect_language(path: Option<&Path>, source: &[u8]) -> Option<Detection> 
             }
             "makefile" | "gnumakefile" => Some((Language::Shell, Dialect::PosixSh)),
             "root" => Some((Language::Isabelle, Dialect::Standard)),
+            "cabal.project" | "cabal.project.local" | "cabal.project.freeze" => {
+                Some((Language::Cabal, Dialect::Standard))
+            }
             "sconstruct" | "sconscript" | "wscript" => Some((Language::Python, Dialect::Standard)),
             "cargo.lock" | "pipfile" | "poetry.lock" | "uv.lock" | "pdm.lock" => {
                 Some((Language::Toml, Dialect::Standard))

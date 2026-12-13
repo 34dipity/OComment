@@ -188,6 +188,8 @@ pub enum Language {
     Vhdl,
     /// DIMACS and quantified constraint files.
     Dimacs,
+    /// Cabal packages and project files.
+    Cabal,
     /// No built-in scanner, and the default.
     ///
     /// Scanning it yields no comments and one `unknown-language` error diagnostic.
@@ -207,6 +209,7 @@ impl Language {
                 | Self::Fstar
                 | Self::Cryptol
                 | Self::Saw
+                | Self::Cabal
         )
     }
 
@@ -319,12 +322,13 @@ impl Language {
             | Self::Bmethod
             | Self::Vhdl
             | Self::Dimacs
+            | Self::Cabal
             | Self::Unknown => &[Dialect::Standard],
         }
     }
 
     /// Every CLI-visible language; `Unknown` is deliberately excluded.
-    pub const ALL: [Self; 69] = [
+    pub const ALL: [Self; 70] = [
         Self::Rust,
         Self::Ocaml,
         Self::C,
@@ -394,6 +398,7 @@ impl Language {
         Self::Bmethod,
         Self::Vhdl,
         Self::Dimacs,
+        Self::Cabal,
     ];
 
     /// The canonical name, identical to the serde representation.
@@ -468,6 +473,7 @@ impl Language {
             Self::Bmethod => "bmethod",
             Self::Vhdl => "vhdl",
             Self::Dimacs => "dimacs",
+            Self::Cabal => "cabal",
             Self::Unknown => "unknown",
         }
     }
@@ -509,6 +515,7 @@ impl Language {
             | Self::Easycrypt
             | Self::Proverif
             | Self::Prism
+            | Self::Cabal
             | Self::Unknown => &[],
             Self::Lean => &["lean4"],
             Self::Rocq => &["coq"],

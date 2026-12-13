@@ -530,3 +530,14 @@ editor_ids = ["dimacs", "cnf"]
 extensions = ["dimacs", "qdimacs", "wcnf"]
 dialects = ["standard"]
 notes = "A p cnf or p wcnf header with numeric counts selects DIMACS for .cnf files."
+
+[[languages]]
+name = "cabal"
+editor_ids = ["cabal"]
+extensions = ["cabal"]
+dialects = ["standard"]
+reserved_names = [
+  "cabal.project",
+  "cabal.project.local",
+  "cabal.project.freeze",
+]

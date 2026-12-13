@@ -175,6 +175,12 @@ macro_rules! proof_languages {
     };
 }
 
+macro_rules! automation_languages {
+    () => {
+        $crate::Language::Cabal
+    };
+}
+
 mod action_pins;
 mod biome_rules;
 mod detect;

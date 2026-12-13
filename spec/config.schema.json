@@ -272,7 +272,8 @@
         "prism",
         "bmethod",
         "vhdl",
-        "dimacs"
+        "dimacs",
+        "cabal"
       ]
     },
     "kind": {

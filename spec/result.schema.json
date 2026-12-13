@@ -495,6 +495,7 @@
         "bmethod",
         "vhdl",
         "dimacs",
+        "cabal",
         "unknown"
       ]
     },

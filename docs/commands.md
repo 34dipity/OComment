@@ -184,6 +184,7 @@ Policy:
           - bmethod:       B machines, refinements, and implementations
           - vhdl:          VHDL with embedded property specifications
           - dimacs:        DIMACS and quantified constraint files
+          - cabal:         Cabal packages and project files
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -497,6 +498,7 @@ Policy:
           - bmethod:       B machines, refinements, and implementations
           - vhdl:          VHDL with embedded property specifications
           - dimacs:        DIMACS and quantified constraint files
+          - cabal:         Cabal packages and project files
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -797,6 +799,7 @@ Policy:
           - bmethod:       B machines, refinements, and implementations
           - vhdl:          VHDL with embedded property specifications
           - dimacs:        DIMACS and quantified constraint files
+          - cabal:         Cabal packages and project files
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -1084,6 +1087,7 @@ Policy:
           - bmethod:       B machines, refinements, and implementations
           - vhdl:          VHDL with embedded property specifications
           - dimacs:        DIMACS and quantified constraint files
+          - cabal:         Cabal packages and project files
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -1371,6 +1375,7 @@ Policy:
           - bmethod:       B machines, refinements, and implementations
           - vhdl:          VHDL with embedded property specifications
           - dimacs:        DIMACS and quantified constraint files
+          - cabal:         Cabal packages and project files
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -1645,6 +1650,7 @@ Policy:
           - bmethod:       B machines, refinements, and implementations
           - vhdl:          VHDL with embedded property specifications
           - dimacs:        DIMACS and quantified constraint files
+          - cabal:         Cabal packages and project files
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -1919,6 +1925,7 @@ Policy:
           - bmethod:       B machines, refinements, and implementations
           - vhdl:          VHDL with embedded property specifications
           - dimacs:        DIMACS and quantified constraint files
+          - cabal:         Cabal packages and project files
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -2216,6 +2223,7 @@ Policy:
           - bmethod:       B machines, refinements, and implementations
           - vhdl:          VHDL with embedded property specifications
           - dimacs:        DIMACS and quantified constraint files
+          - cabal:         Cabal packages and project files
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -2497,6 +2505,7 @@ Policy:
           - bmethod:       B machines, refinements, and implementations
           - vhdl:          VHDL with embedded property specifications
           - dimacs:        DIMACS and quantified constraint files
+          - cabal:         Cabal packages and project files
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -2771,6 +2780,7 @@ Policy:
           - bmethod:       B machines, refinements, and implementations
           - vhdl:          VHDL with embedded property specifications
           - dimacs:        DIMACS and quantified constraint files
+          - cabal:         Cabal packages and project files
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -3045,6 +3055,7 @@ Policy:
           - bmethod:       B machines, refinements, and implementations
           - vhdl:          VHDL with embedded property specifications
           - dimacs:        DIMACS and quantified constraint files
+          - cabal:         Cabal packages and project files
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -3328,6 +3339,7 @@ Policy:
           - bmethod:       B machines, refinements, and implementations
           - vhdl:          VHDL with embedded property specifications
           - dimacs:        DIMACS and quantified constraint files
+          - cabal:         Cabal packages and project files
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -3615,6 +3627,7 @@ Policy:
           - bmethod:       B machines, refinements, and implementations
           - vhdl:          VHDL with embedded property specifications
           - dimacs:        DIMACS and quantified constraint files
+          - cabal:         Cabal packages and project files
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -3893,6 +3906,7 @@ Policy:
           - bmethod:       B machines, refinements, and implementations
           - vhdl:          VHDL with embedded property specifications
           - dimacs:        DIMACS and quantified constraint files
+          - cabal:         Cabal packages and project files
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -4167,6 +4181,7 @@ Policy:
           - bmethod:       B machines, refinements, and implementations
           - vhdl:          VHDL with embedded property specifications
           - dimacs:        DIMACS and quantified constraint files
+          - cabal:         Cabal packages and project files
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -4445,6 +4460,7 @@ Policy:
           - bmethod:       B machines, refinements, and implementations
           - vhdl:          VHDL with embedded property specifications
           - dimacs:        DIMACS and quantified constraint files
+          - cabal:         Cabal packages and project files
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -4723,6 +4739,7 @@ Policy:
           - bmethod:       B machines, refinements, and implementations
           - vhdl:          VHDL with embedded property specifications
           - dimacs:        DIMACS and quantified constraint files
+          - cabal:         Cabal packages and project files
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -5001,6 +5018,7 @@ Policy:
           - bmethod:       B machines, refinements, and implementations
           - vhdl:          VHDL with embedded property specifications
           - dimacs:        DIMACS and quantified constraint files
+          - cabal:         Cabal packages and project files
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -5281,6 +5299,7 @@ Policy:
           - bmethod:       B machines, refinements, and implementations
           - vhdl:          VHDL with embedded property specifications
           - dimacs:        DIMACS and quantified constraint files
+          - cabal:         Cabal packages and project files
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -5568,6 +5587,7 @@ Policy:
           - bmethod:       B machines, refinements, and implementations
           - vhdl:          VHDL with embedded property specifications
           - dimacs:        DIMACS and quantified constraint files
+          - cabal:         Cabal packages and project files
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -5855,6 +5875,7 @@ Policy:
           - bmethod:       B machines, refinements, and implementations
           - vhdl:          VHDL with embedded property specifications
           - dimacs:        DIMACS and quantified constraint files
+          - cabal:         Cabal packages and project files
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -6145,6 +6166,7 @@ Policy:
           - bmethod:       B machines, refinements, and implementations
           - vhdl:          VHDL with embedded property specifications
           - dimacs:        DIMACS and quantified constraint files
+          - cabal:         Cabal packages and project files
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -6426,6 +6448,7 @@ Policy:
           - bmethod:       B machines, refinements, and implementations
           - vhdl:          VHDL with embedded property specifications
           - dimacs:        DIMACS and quantified constraint files
+          - cabal:         Cabal packages and project files
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -6700,6 +6723,7 @@ Policy:
           - bmethod:       B machines, refinements, and implementations
           - vhdl:          VHDL with embedded property specifications
           - dimacs:        DIMACS and quantified constraint files
+          - cabal:         Cabal packages and project files
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -6974,6 +6998,7 @@ Policy:
           - bmethod:       B machines, refinements, and implementations
           - vhdl:          VHDL with embedded property specifications
           - dimacs:        DIMACS and quantified constraint files
+          - cabal:         Cabal packages and project files
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -7248,6 +7273,7 @@ Policy:
           - bmethod:       B machines, refinements, and implementations
           - vhdl:          VHDL with embedded property specifications
           - dimacs:        DIMACS and quantified constraint files
+          - cabal:         Cabal packages and project files
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
