@@ -529,3 +529,4 @@ name = "dimacs"
 editor_ids = ["dimacs", "cnf"]
 extensions = ["dimacs", "qdimacs", "wcnf"]
 dialects = ["standard"]
+notes = "A p cnf or p wcnf header with numeric counts selects DIMACS for .cnf files."

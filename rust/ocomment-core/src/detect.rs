@@ -451,6 +451,13 @@ pub fn detect_language(path: Option<&Path>, source: &[u8]) -> Option<Detection> 
                 "extension",
             ));
         }
+        if extension == "cnf" && dimacs_header(content) {
+            return Some(Detection::new(
+                Language::Dimacs,
+                Dialect::Standard,
+                "extension",
+            ));
+        }
         if extension == "mm" && metamath_database(content) {
             return Some(Detection::new(
                 Language::Metamath,
@@ -525,6 +532,24 @@ pub fn detect_language(path: Option<&Path>, source: &[u8]) -> Option<Detection> 
     None
 }
 
+fn dimacs_header(source: &[u8]) -> bool {
+    let Some(header) = source
+        .split(|b| matches!(b, b'\n' | b'\r'))
+        .map(<[u8]>::trim_ascii)
+        .find(|line| !line.is_empty() && !line.starts_with(b"c"))
+    else {
+        return false;
+    };
+    let mut words = header
+        .split(u8::is_ascii_whitespace)
+        .filter(|s| !s.is_empty());
+    let number = |s: &[u8]| s.iter().all(u8::is_ascii_digit);
+    words.next() == Some(b"p".as_slice())
+        && matches!(words.next(), Some(b"cnf" | b"wcnf"))
+        && words.next().is_some_and(number)
+        && words.next().is_some_and(number)
+}
+
 fn metamath_database(source: &[u8]) -> bool {
     let Some(start) = source.trim_ascii_start().strip_prefix(b"$") else {
         return false;
@@ -582,6 +607,29 @@ mod tests {
             "module counter\n  #(parameter W=8) (); endmodule\n",
         ] {
             assert_eq!(detect("top.v", text), Some(Language::Systemverilog));
+        }
+    }
+
+    #[test]
+    fn cnf_needs_a_numeric_problem_header() {
+        let detect = |name: &str, text: &str| {
+            detect_language(Some(Path::new(name)), text.as_bytes()).map(|value| value.language)
+        };
+        for text in [
+            "c preamble\np cnf 7 1\n7 0",
+            "\u{feff}c title\r\np wcnf 2 1 3\r\n2 1 0",
+            "  p cnf\t2 1\n1 -2 0\n",
+        ] {
+            assert_eq!(detect("solver.cnf", text), Some(Language::Dimacs));
+        }
+        for text in [
+            "[client]\n# p cnf 4 2",
+            "p cnf is a description",
+            "p cnf 1 x",
+            "p cnf 4",
+            "c data",
+        ] {
+            assert_eq!(detect("my.cnf", text), None);
         }
     }
 
