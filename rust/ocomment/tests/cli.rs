@@ -7258,6 +7258,25 @@ fn build_manifests_preserve_the_index_and_working_tree_unless_requested() {
 }
 
 #[test]
+fn bazelignore_only_skips_hashes_in_column_one() {
+    let root = tempfile::tempdir().unwrap();
+    let input = b"# remove\n #actual-path\nsub#folder\n";
+    let file = root.path().join(".bazelignore");
+    fs::write(&file, input).unwrap();
+    let edited = run(root.path(), &["fix", ".bazelignore"]);
+    assert!(edited.status.success(), "{edited:?}");
+    let expected = b"\n #actual-path\nsub#folder\n";
+    assert_eq!(fs::read(file).unwrap(), expected);
+    let result = run_stdin(
+        root.path(),
+        &["strip", "--stdin-filename", ".bazelignore"],
+        input,
+    );
+    assert!(result.status.success(), "{result:?}");
+    assert_eq!(result.stdout, expected);
+}
+
+#[test]
 fn a_go_module_file_is_read_and_its_markers_are_kept_by_strength() {
     let directory = tempfile::tempdir().unwrap();
     let path = directory.path();
