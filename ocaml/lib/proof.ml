@@ -112,6 +112,10 @@ let scan source lang emit =
     | Lean, _ when has i "«" -> lean_identifier source i
     | Lean, '"' -> lean_string source i
     | Idris, ('"' | '#') -> idris_string source 0 i
+    | Sml, _ when has i "“" -> through source i (i + String.length "“") "”"
+    | Sml, _ when has i "‘" -> through source i (i + String.length "‘") "’"
+    | Sml, _ when has i "``" -> through source i (i + String.length "``") "``"
+    | Sml, _ when has i "`" -> through source i (i + String.length "`") "`"
     | Isabelle, _ when has i "{*" -> through source i (i + 2) "*}"
     | Isabelle, _ when has i "‹" || has i "\\<open>" -> cartouche source i
     | Isabelle, ('"' | '`') | (Agda | Sml), '"' -> escaped_quote source i

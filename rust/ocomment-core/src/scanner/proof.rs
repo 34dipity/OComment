@@ -204,6 +204,10 @@ fn opaque(bytes: &[u8], i: usize, lang: Language) -> Option<End> {
         }
         (Isabelle, b'"' | b'`') | (Agda | Sml, b'"') => Some(escaped_quote(bytes, i)),
         (Lean | Agda | Idris, b'\'') => super::haskell::character_end(bytes, i).map(Ok),
+        (Sml, _) => [("``", "``"), ("`", "`"), ("‘", "’"), ("“", "”")]
+            .into_iter()
+            .find(|(left, _)| s.starts_with(left.as_bytes()))
+            .map(|(left, right)| super::regions::raw(bytes, i, i + left.len(), right.as_bytes())),
         (Rocq, b'"') => Some(repeated_quote(bytes, i)),
         _ => None,
     }

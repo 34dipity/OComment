@@ -1797,6 +1797,94 @@
         ],
         "diagnostics": []
       }
+    },
+    {
+      "id": "sml-hol4-tick",
+      "language": "sml",
+      "operation": "scan",
+      "note": "HOL4 term quotations retain the input to the term parser.",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "val q = `(* data *)` (* discard *)\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 21,
+            "end": 34,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "sml-hol4-ticks",
+      "language": "sml",
+      "operation": "scan",
+      "note": "HOL4 term quotations retain the input to the term parser.",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "val q = ``(* data *)`` (* discard *)\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 23,
+            "end": 36,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "sml-hol4-single",
+      "language": "sml",
+      "operation": "scan",
+      "note": "HOL4 term quotations retain the input to the term parser.",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "val q = ‘(* data *)’ (* discard *)\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 25,
+            "end": 38,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "sml-hol4-double",
+      "language": "sml",
+      "operation": "scan",
+      "note": "HOL4 term quotations retain the input to the term parser.",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "val q = “(* data *)” (* discard *)\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 25,
+            "end": 38,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
     }
   ]
 }
