@@ -15,6 +15,7 @@ Set `dialect` under `[languages.<name>]` in `.ocomment.toml` for a project defau
 When reading standard input, pass a name such as `--stdin-filename Proof.lean` to apply file detection and path overrides.
 Use the option with `strip` or with `-` in `check`, `scan`, or `diff`.
 OComment reads the bytes from standard input and keeps `<stdin>` in reports.
+See [checking proofs and build files](#checking-proofs-and-build-files) for examples and ambiguous extensions.
 
 OComment reports the available dialects when a selection is invalid.
 
@@ -179,6 +180,64 @@ A name in a parent directory, an option value, or a script argument does not sel
 | `powershell` | — | `pwsh`, `powershell` |
 | `xml` | `NuGet.Config`, `packages.config`, `App.config`, `Web.config` | — |
 | `bazelrc` | `.bazelrc`, `bazel.rc` | — |
+
+## Checking proofs and build files
+
+Preview proposed changes with `ocomment diff`.
+Run `ocomment check --explain` to see which rules keep a comment.
+Both commands exit with status 1 when they find comments to remove.
+The examples use the default `conservative` policy.
+Pass `--policy conservative` to override a different project or user setting.
+
+```sh
+ocomment diff Proof.lean Proof.v Proof.lagda.md
+ocomment check --explain .github/workflows/ci.yml .gitlab-ci.yml
+ocomment check Jenkinsfile Dockerfile Makefile BUILD.bazel main.tf
+ocomment strip --stdin-filename Proof.lhs < Proof.lhs
+```
+
+Pass hidden paths explicitly or set `hidden = true` under `[files]` in `.ocomment.toml` for directory searches.
+Check the [exclusions](configuration.md) before scanning a whole repository.
+
+### Choosing a scanner
+
+An explicit `--language` takes precedence over project profiles.
+A project profile takes precedence over automatic detection.
+Use `--dialect standard` to read ordinary source in a file with a literate extension.
+
+| Input | Automatic selection | Explicit selection |
+| --- | --- | --- |
+| `.v` | Rocq unless the opening syntax indicates Verilog | `--language rocq` or `--language verilog` |
+| `.mm` | Metamath for a database opener such as `$c`, otherwise Objective-C++ | `--language metamath` or `--language cpp --dialect objective-cpp` |
+| `.cnf` | DIMACS for a `p cnf` or `p wcnf` header with numeric counts after any leading comments | `--language dimacs` for a fragment |
+| `.lagda.md`, `.idr.md`, `.cry.md` | Literate Agda, Idris, or Cryptol, even when an editor reports Markdown | `--language markdown` for a regular Markdown document |
+
+When a suffix has no language of its own, OComment recognizes names such as `Dockerfile.test`, `Makefile.ci`, and `Jenkinsfile.release`.
+A known suffix takes precedence, so `Jenkinsfile.yaml` selects YAML.
+A Docker ignore file such as `Dockerfile.test.dockerignore` does not select the Dockerfile scanner.
+
+### Proofs, specifications, and solver inputs
+
+OComment identifies comment boundaries without invoking a compiler or prover.
+Run the project's verifier on the edited source before accepting a change.
+
+The [Lean](https://lean-lang.org/doc/reference/latest/Source-Files-and-Modules/) scanner recognizes nested `/- … -/` comments, escaped identifiers, raw strings, and documentation.
+A documentation comment supplying the expected output of `#guard_msgs` stays in place under `--policy all`.
+The [Rocq](https://rocq-prover.org/doc/V9.3.0/refman/language/core/basic.html) scanner handles nested comments and quoted delimiters.
+Isabelle cartouches keep their contents.
+
+OComment edits the code in literate sources and preserves the surrounding prose and delimiters.
+[Literate Agda](https://agda.readthedocs.io/en/latest/tools/literate-programming.html) supports TeX, Markdown, Org, reStructuredText, Typst, and Forester.
+[Literate Idris](https://idris2.readthedocs.io/en/latest/reference/literate.html) supports visible and hidden Bird tracks, Markdown, Djot, Org, Typst, and TeX.
+Literate Cryptol supports Markdown, reStructuredText, and TeX.
+
+In TLA+, OComment protects [PlusCal](https://lamport.azurewebsites.net/tla/p-manual.pdf) algorithms, translation markers, and type annotations.
+SMT-LIB quoted symbols preserve semicolons.
+In DIMACS, model counting instructions survive removal of ordinary comments.
+
+The C and C++ scanners recognize ACSL annotations.
+The Java scanner protects JML annotations and the Haskell scanner protects Liquid Haskell annotations.
+Rust verification tools use the Rust scanner.
 
 ## Anything else
 
