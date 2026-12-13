@@ -48,6 +48,14 @@ class Sample:
 
 
 SAMPLES: dict[str, Sample] = {
+    "TLA+ annotation": Sample(
+        "tla",
+        None,
+        f"{SLOT}\n\\* control\n",
+        "\\* @type: Int;",
+        "\\* note about type",
+        KEPT_AS_LOAD_BEARING,
+    ),
     "PlusCal": Sample(
         "tla",
         None,

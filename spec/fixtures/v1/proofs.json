@@ -2583,6 +2583,75 @@
         ],
         "diagnostics": []
       }
+    },
+    {
+      "id": "tla-type-line",
+      "language": "tla",
+      "operation": "scan",
+      "note": "Apalache reads annotations from comments before a declaration.",
+      "options": {
+        "policy": "all",
+        "layout": "lines"
+      },
+      "source_utf8": "\\* @type: Int;\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 14,
+            "kind": "load-bearing",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "tla-type-block",
+      "language": "tla",
+      "operation": "scan",
+      "note": "Apalache reads annotations from comments before a declaration.",
+      "options": {
+        "policy": "all",
+        "layout": "lines"
+      },
+      "source_utf8": "(*\n  @type: Int\n   => Int; *)\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 29,
+            "kind": "load-bearing",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "tla-tailrec",
+      "language": "tla",
+      "operation": "scan",
+      "note": "Apalache reads annotations from comments before a declaration.",
+      "options": {
+        "policy": "all",
+        "layout": "lines"
+      },
+      "source_utf8": "\\* @tailrec\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 11,
+            "kind": "load-bearing",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": []
+      }
     }
   ]
 }

@@ -6,7 +6,7 @@ let line_kind lang raw =
   let text = String.sub raw 2 (String.length raw - 2) in
   if (lang = Idris && begins "|||") || (List.mem lang [Fstar; Dafny] && begins "///") then DocLine
   else if lang = Tla && List.exists (fun prefix -> String.starts_with ~prefix (String.trim text))
-      ["BEGIN TRANSLATION"; "END TRANSLATION"] then LoadBearing
+      ["BEGIN TRANSLATION"; "END TRANSLATION"; "@"] then LoadBearing
   else if List.mem (first_word text) ["RUN:"; "CHECK:"; "CHECK-NEXT:"; "CHECK-NOT:"]
   then LoadBearing
   else Line
@@ -36,6 +36,8 @@ let block_kind source lang first last =
   | Agda when starts_raw "{- |" -> DocBlock
   | Tla when List.exists (fun marker -> Option.is_some (seek (Bytes.of_string raw) marker 0))
       ["--algorithm"; "--fair"] -> LoadBearing
+  | Tla when String.starts_with ~prefix:"@" (String.trim (String.sub raw 2 (String.length raw - 2))) ->
+    LoadBearing
   | Sml when first_word (String.sub raw 2 (String.length raw - 2)) = "#line" -> LoadBearing
   | Isabelle when raw = "(*<*)" || raw = "(*>*)" -> LoadBearing
   | Rocq when List.mem raw

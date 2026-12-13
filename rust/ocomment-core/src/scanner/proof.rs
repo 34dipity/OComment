@@ -154,6 +154,9 @@ fn line_body(lang: Language, raw: &[u8]) -> Option<&[u8]> {
 
 fn line_instruction(lang: Language, tail: &[u8]) -> Option<&'static str> {
     let body = tail.trim_ascii_start();
+    if lang == Language::Tla && body.starts_with(b"@") {
+        return Some("TLA+ annotation");
+    }
     if lang == Language::Tla
         && (body.starts_with(b"BEGIN TRANSLATION") || body.starts_with(b"END TRANSLATION"))
     {
@@ -178,6 +181,8 @@ fn block_instruction(lang: Language, raw: &[u8]) -> Option<&'static str> {
             .any(|word| super::find_subslice(raw, word).is_some())
     {
         Some("PlusCal")
+    } else if lang == Tla && raw.get(2..)?.trim_ascii_start().starts_with(b"@") {
+        Some("TLA+ annotation")
     } else if lang == Sml && first_word(raw.get(2..)?) == b"#line" {
         Some("#line")
     } else if lang == Isabelle && matches!(raw, b"(*<*)" | b"(*>*)") {

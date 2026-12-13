@@ -26,6 +26,7 @@ DEFAULT_BINARIES = (
 )
 
 PROTECTED_SAMPLES: dict[str, tuple[str, str | None, bytes]] = {
+    "TLA+ annotation": ("tla", None, b"\\* @type: Int;\n"),
     "PlusCal": ("tla", None, b"(* --algorithm Example begin skip; end algorithm; *)\n"),
     "TLA+ translation": ("tla", None, b"\\* BEGIN TRANSLATION\n"),
     "#line": ("sml", None, b"(*#line 20.1 \"file.sml\"*)\n"),
