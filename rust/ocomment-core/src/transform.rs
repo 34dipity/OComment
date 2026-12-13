@@ -375,7 +375,18 @@ fn layout_edits(
         let span = comment.span;
         let raw = &source[span.start..span.end];
         let selected = comment.embedded_layout.unwrap_or(language);
-        let pad = (layout == Layout::Columns && selected != Language::Makefile)
+        if selected == Language::Makefile {
+            edits.push(Edit {
+                span,
+                replacement: raw
+                    .iter()
+                    .copied()
+                    .filter(|b| matches!(b, b'\r' | b'\n'))
+                    .collect(),
+            });
+            continue;
+        }
+        let pad = layout == Layout::Columns
             || [b"{-", b"/-", b"(*", b"/*"]
                 .iter()
                 .any(|opener| raw.starts_with(*opener));

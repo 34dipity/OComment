@@ -7790,12 +7790,21 @@ let layout_edits source language options comments =
     | Rewrite (_, replacement) -> { span = comment.span; replacement } :: edits
     | Remove ->
       let selected = Option.value comment.embedded_layout ~default:language in
-      let pad = (options.layout = Columns && selected <> Makefile) ||
+      let pad = options.layout = Columns ||
         List.exists (starts source comment.span.start) ["{-"; "/-"; "(*"; "/*"] in
       let segment edits start finish =
         if start >= finish then edits
         else
-          let replacement = blank pad start finish in
+          let replacement =
+            if selected = Makefile then begin
+              let lines = Buffer.create 16 in
+              for i = start to finish - 1 do
+                match Bytes.get source i with
+                | ('\r' | '\n') as c -> Buffer.add_char lines c
+                | _ -> ()
+              done;
+              Buffer.to_bytes lines
+            end else blank pad start finish in
           { span = { start; finish }; replacement } :: edits in
       let base = comment.span.start in
       let edits, last = List.fold_left (fun (edits, first) (gap : byte_span) ->

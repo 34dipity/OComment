@@ -705,6 +705,68 @@
         ],
         "diagnostics": []
       }
+    },
+    {
+      "id": "makefile-continued-note",
+      "language": "makefile",
+      "operation": "transform",
+      "options": {
+        "layout": "compact"
+      },
+      "source_utf8": "x = 1 # one \\\nnot a rule\nall:\n\t@echo done\n",
+      "note": "A continued Make comment includes its following physical line.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 6,
+            "end": 24,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "x = 1 \n\nall:\n\t@echo done\n"
+      }
+    },
+    {
+      "language": "makefile",
+      "id": "makefile-recipe-continuation",
+      "source_utf8": "all:\n\techo ok \\\n# part of recipe\n",
+      "options": {
+        "layout": "compact",
+        "policy": "all"
+      },
+      "operation": "transform",
+      "note": "A continued recipe owns its next physical line.",
+      "expect": {
+        "valid": true,
+        "comments": [],
+        "diagnostics": [],
+        "output_utf8": "all:\n\techo ok \\\n# part of recipe\n"
+      }
+    },
+    {
+      "id": "makefile-after-continuation",
+      "language": "makefile",
+      "operation": "scan",
+      "note": "Continued variable references can contain literal hashes.",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "x := $(subst \\\n#,$(empty),$(name))\n# trim\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 35,
+            "end": 41,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
     }
   ]
 }

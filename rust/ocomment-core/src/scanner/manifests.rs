@@ -138,8 +138,13 @@ impl Scanner<'_> {
         let bytes = self.source;
         let mut i = byte_order_mark_width(bytes);
         while i < bytes.len() {
-            let end = line_end(bytes, i);
-            let line = &bytes[i..end];
+            let first = line_end(bytes, i);
+            let line = &bytes[i..first];
+            let end = if continued(line, b'\\') {
+                logical_end(bytes, first, b'\\')
+            } else {
+                first
+            };
             if !line.starts_with(b"\t")
                 && let Some(hash) = make_comment(line)
             {

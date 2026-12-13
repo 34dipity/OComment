@@ -133,11 +133,12 @@ let make_hash source first last =
 let make source emit =
   let rec read i =
     if i < Bytes.length source then begin
-      let finish = line_end source i in
+      let last = line_end source i in
+      let finish = logical_end source '\\' i last in
       if Bytes.get source i <> '\t' then
         Option.iter (fun hash ->
           emit (if starts source hash "##" then DocLine else Line) hash finish)
-          (make_hash source i finish);
+          (make_hash source i last);
       read (consume_newline source finish)
     end
   in read (byte_order_mark_width source)
