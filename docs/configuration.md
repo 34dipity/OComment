@@ -455,6 +455,7 @@ OComment runs without GHC.
 
 OComment reads `TemplateHaskell`, `TemplateHaskellQuotes`, `QuasiQuotes`, and `MultilineStrings` in leading `LANGUAGE` pragmas.
 It reads `-X` flags in order in `OPTIONS_GHC` pragmas, even when other options appear between them.
+Pragma names can use any letter case, including the deprecated spelling `OPTIONS`.
 The scanner recognizes quoted arguments and lists such as `["-Wall", "-XMultilineStrings"]`.
 A flag passed to another tool through `-optP` leaves the Haskell extensions unchanged.
 `TemplateHaskell` and `TemplateHaskellQuotes` enable [Template Haskell brackets](https://downloads.haskell.org/ghc/9.14.1/docs/users_guide/exts/template_haskell.html) such as `[e| … |]`.
