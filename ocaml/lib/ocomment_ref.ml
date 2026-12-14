@@ -961,6 +961,8 @@ let action_pin_line source start raw =
       action_annotation (String.sub raw 1 (String.length raw - 1))
 
 let haskell_guards_splice source start finish raw =
+  let line = String.starts_with ~prefix:"--" raw in
+  if not (line || String.starts_with ~prefix:"{-" raw) then false else
   let size = Bytes.length source in
   let space i = match Bytes.get source i with
     | ' ' | '\t' | '\011' | '\012' -> true
@@ -971,10 +973,14 @@ let haskell_guards_splice source start finish raw =
   let tail = next finish in
   let newline = tail < size && match Bytes.get source tail with
     | '\r' | '\n' -> true | _ -> false in
-  (newline && starts source start "--" && before (finish - 1)) ||
+  let rec first_end i =
+    if i = finish || Bytes.get source i = '\r' || Bytes.get source i = '\n'
+    then i else first_end (i + 1) in
+  let stop = first_end start in
+  (line && (newline || stop < finish) && before (stop - 1)) ||
   (before (start - 1) &&
     (newline || tail = size || starts source tail "--" || starts source tail "{-" ||
-     String.contains raw '\n' || String.contains raw '\r'))
+     stop < finish))
 
 let classify source language lexical start finish =
   let raw = Bytes.sub_string source start (finish - start) in
@@ -8503,6 +8509,8 @@ let transform_spans source language spans options =
       else if index > 0 && span.start < cursor then
         Result.Error (Printf.sprintf "external comment #%d is out of order or overlaps its predecessor" index)
       else let raw = Bytes.sub_string source span.start (span.finish - span.start) in
+        let kind = if language = Haskell && haskell_guards_splice source span.start span.finish raw
+          then LoadBearing else kind in
         let literate_gaps = haskell_gaps mask span.start span.finish in
         let comment = { span; kind; disposition = disposition options.scan kind raw; shape = None; kept_by_regex = None; literate_gaps; embedded_haskell = false } in
         validate span.finish (index + 1) (comment :: comments) tail

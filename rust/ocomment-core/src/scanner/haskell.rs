@@ -269,6 +269,10 @@ pub(crate) fn guards_line_splice(source: &[u8], start: usize, end: usize) -> boo
     let ends_in_backslash =
         |bytes: &[u8]| bytes.iter().rev().find(|byte| !padding(byte)) == Some(&b'\\');
     let raw = &source[start..end];
+    let line = raw.starts_with(b"--");
+    if !line && !raw.starts_with(b"{-") {
+        return false;
+    }
     let rest = &source[end..];
     let next = rest
         .iter()
@@ -276,13 +280,14 @@ pub(crate) fn guards_line_splice(source: &[u8], start: usize, end: usize) -> boo
         .unwrap_or(rest.len());
     let tail = &rest[next..];
     let newline = matches!(tail.first(), Some(b'\r' | b'\n'));
-    (newline && raw.starts_with(b"--") && ends_in_backslash(raw))
+    let first_end = line_end(raw, 0);
+    (line && (newline || first_end < raw.len()) && ends_in_backslash(&raw[..first_end]))
         || (ends_in_backslash(&source[..start])
             && (newline
                 || tail.is_empty()
                 || tail.starts_with(b"--")
                 || tail.starts_with(b"{-")
-                || raw.iter().any(|&byte| matches!(byte, b'\r' | b'\n'))))
+                || first_end < raw.len()))
 }
 
 fn line_marker(raw: &[u8]) -> Option<&'static str> {

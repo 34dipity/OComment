@@ -3100,6 +3100,193 @@
         "diagnostics": [],
         "output_utf8": "x = 1 \n"
       }
+    },
+    {
+      "id": "haskell-splice-external-operator",
+      "language": "haskell",
+      "operation": "transform-spans",
+      "options": {
+        "policy": "all",
+        "layout": "lines"
+      },
+      "spans": [
+        {
+          "start": 12,
+          "end": 20,
+          "kind": "line"
+        }
+      ],
+      "source_utf8": "infixl 9 \\\\ -- guard\nx \\\\ y = x + y\n",
+      "note": "The comment keeps a backslash apart from the newline even when a plugin found it.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 12,
+            "end": 20,
+            "kind": "load-bearing",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "infixl 9 \\\\ -- guard\nx \\\\ y = x + y\n"
+      }
+    },
+    {
+      "id": "haskell-splice-external-block",
+      "language": "haskell",
+      "operation": "transform-spans",
+      "options": {
+        "policy": "all",
+        "layout": "compact"
+      },
+      "spans": [
+        {
+          "start": 11,
+          "end": 22,
+          "kind": "block"
+        }
+      ],
+      "source_utf8": "infixl 9 \\\\{- guard -}\t\r\nx \\\\ y = x + y\r\n",
+      "note": "A plugin can report the block before a carriage return and a newline.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 11,
+            "end": 22,
+            "kind": "load-bearing",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "infixl 9 \\\\{- guard -}\t\r\nx \\\\ y = x + y\r\n"
+      }
+    },
+    {
+      "id": "haskell-splice-external-continued",
+      "language": "haskell",
+      "operation": "transform-spans",
+      "options": {
+        "policy": "all",
+        "layout": "columns"
+      },
+      "spans": [
+        {
+          "start": 6,
+          "end": 15,
+          "kind": "line"
+        }
+      ],
+      "source_utf8": "x = 3 -- join \\\ninvalid binding\n",
+      "note": "The preprocessor reads the second line as part of the comment.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 6,
+            "end": 15,
+            "kind": "load-bearing",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "x = 3 -- join \\\ninvalid binding\n"
+      }
+    },
+    {
+      "id": "haskell-splice-external-terminator",
+      "language": "haskell",
+      "operation": "transform-spans",
+      "options": {
+        "policy": "all",
+        "layout": "lines"
+      },
+      "spans": [
+        {
+          "start": 6,
+          "end": 17,
+          "kind": "line"
+        }
+      ],
+      "source_utf8": "x = 3 -- join \\\r\ninvalid binding\r\n",
+      "note": "An external scanner can include both line terminators in a continued comment.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 6,
+            "end": 17,
+            "kind": "load-bearing",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "x = 3 -- join \\\r\ninvalid binding\r\n"
+      }
+    },
+    {
+      "id": "haskell-splice-external-forced",
+      "language": "haskell",
+      "operation": "transform-spans",
+      "options": {
+        "policy": "all",
+        "layout": "lines",
+        "force_protected": true
+      },
+      "spans": [
+        {
+          "start": 12,
+          "end": 20,
+          "kind": "line"
+        }
+      ],
+      "source_utf8": "infixl 9 \\\\ -- guard\n",
+      "note": "An explicit override can remove a protected external span.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 12,
+            "end": 20,
+            "kind": "load-bearing",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "infixl 9 \\\\ \n"
+      }
+    },
+    {
+      "id": "haskell-splice-external-ordinary",
+      "language": "haskell",
+      "operation": "transform-spans",
+      "options": {
+        "policy": "all",
+        "layout": "lines"
+      },
+      "spans": [
+        {
+          "start": 6,
+          "end": 17,
+          "kind": "line"
+        }
+      ],
+      "source_utf8": "x = 3 -- ordinary\n",
+      "note": "An external span without a splice still follows the selected policy.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 6,
+            "end": 17,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "x = 3 \n"
+      }
     }
   ]
 }

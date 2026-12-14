@@ -105,6 +105,7 @@ impl PreparedScanner {
 ///
 /// This is the safe hand-off point for declarative or WASM scanners.
 /// Spans must be non-empty, sorted, non-overlapping, and contained in `source`.
+/// Haskell comments that affect line splicing during preprocessing become [`CommentKind::LoadBearing`].
 ///
 /// The report that comes back carries no diagnostics and is always valid: the external scanner, not this crate, judged whether the source lexed.
 ///
@@ -178,6 +179,13 @@ fn external_report(
             return Err(ExternalSpanError::OrderOrOverlap { index });
         }
         cursor = span.end;
+        let kind = if language == Language::Haskell
+            && crate::scanner::haskell::guards_line_splice(source, span.start, span.end)
+        {
+            CommentKind::LoadBearing
+        } else {
+            kind
+        };
         comments.push(Comment::new(
             span,
             kind,
