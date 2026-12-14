@@ -222,27 +222,15 @@ def refuse_run_comments(blocks: list[tuple[int, str]], where: str) -> list[str]:
     for start, body in blocks:
         if "#" not in body:
             continue
-        result = subprocess.run(
-            ["shfmt", "--language-dialect", "bash", "--to-json"],
-            input=body,
-            capture_output=True,
-            text=True,
-        )
-        if result.returncode:
-            failures.append(f"{where}:{start}: {result.stderr.strip()}")
-            continue
-        pending: list[object] = [json.loads(result.stdout)]
-        while pending:
-            node = pending.pop()
-            if isinstance(node, list):
-                pending.extend(reversed(node))
-            elif isinstance(node, dict):
-                if "Hash" in node and "Text" in node:
-                    if not re.fullmatch(r" shellcheck disable=SC\d+(?:,SC\d+)*", node["Text"].rstrip()):
-                        number = start + node["Hash"]["Line"] - 1
+        try:
+            for node in shell_nodes(body):
+                marker, text = node.get("Hash"), node.get("Text")
+                if isinstance(marker, dict) and isinstance(text, str):
+                    if not re.fullmatch(r" shellcheck disable=SC\d+(?:,SC\d+)*", text.rstrip()):
+                        number = start + marker["Line"] - 1
                         failures.append(f"{where}:{number}: optional shell comment")
-                else:
-                    pending.extend(reversed(node.values()))
+        except subprocess.CalledProcessError as error:
+            failures.append(f"{where}:{start}: {error.stderr.strip()}")
     return failures
 
 
