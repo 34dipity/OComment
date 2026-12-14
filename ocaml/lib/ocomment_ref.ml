@@ -5553,55 +5553,6 @@ let vue_rcdata name =
   | "textarea" -> String.starts_with ~prefix:"te" name
   | _ -> false
 
-let rec sfc_balanced_close ~interpolate source content_start name =
-  let length = Bytes.length source in
-  let text = vue_rcdata name in
-  let terminator = "</" ^ name in
-  let rec next i =
-    if i >= length then None else
-    if Bytes.get source i = '<' then begin
-      let after = i + String.length terminator in
-      if not text || (after < length && ascii_case_starts source i terminator
-          && (Bytes.get source after = '>' || ascii_whitespace (Bytes.get source after)))
-      then Some i else next (i + 1)
-    end
-    else if interpolate && starts source i "{{" then
-      match find_from source (i + 2) "}}" with
-      | None -> None
-      | Some finish -> next (finish + 2)
-    else next (i + 1) in
-  let rec loop index depth =
-    match next index with
-    | None -> None
-    | Some tag when text -> Some tag
-    | Some tag when starts source tag "<!--" ->
-      let resume = match find_from source (tag + 4) "-->" with
-        | Some close -> close + 3 | None -> length in
-      loop resume depth
-    | Some tag when not (sfc_tag_candidate source tag) -> loop (tag + 1) depth
-    | Some tag ->
-      let closing = Bytes.get source (tag + 1) = '/' in
-      let name_start = tag + if closing then 2 else 1 in
-      let after_name = sfc_tag_name_end source tag in
-      let elt = Bytes.sub_string source name_start (after_name - name_start) in
-      let same = String.lowercase_ascii elt = String.lowercase_ascii name in
-      match sfc_html_tag_end source tag with
-      | None -> None
-      | Some finish when closing && not same -> loop finish depth
-      | Some finish when closing ->
-        if depth = 1 then Some tag else loop finish (depth - 1)
-      | Some finish ->
-        let attrs = Bytes.sub source after_name (finish - 1 - after_name) in
-        if vue_void_tag elt || vue_self_closing attrs then loop finish depth else
-        let verbatim = interpolate && vue_has_attribute attrs (Bytes.of_string "v-pre") in
-        let resume close = Option.bind (sfc_html_tag_end source close) (fun end_tag -> loop end_tag depth) in
-        if vue_rcdata elt then
-          Option.bind (sfc_balanced_close ~interpolate:(interpolate && not verbatim) source finish elt) resume
-        else if verbatim then
-          Option.bind (sfc_balanced_close ~interpolate:false source finish elt) resume
-        else loop finish (if same then depth + 1 else depth) in
-  loop content_start 1
-
 let merge_sfc_child accumulator offset child =
   List.iter (fun (comment : comment) ->
     accumulator.comments_rev <- { comment with span = {
@@ -5710,15 +5661,13 @@ and scan_sfc vue source language options accumulator =
         (match Option.map String.lowercase_ascii lang with
          | None | Some "html" -> Some (Html, Standard) | Some _ -> None)
       | _ -> None in
-  let run_block ~interpolate resolved content_start content_finish =
+  let run_block resolved content_start content_finish =
     match resolved with
     | Some (embedded, dialect) ->
       let child_source = Bytes.sub source content_start (content_finish - content_start) in
       let child = { comments_rev = []; diagnostics_rev = []; yaml_blocks_rev = [] } in
       let child_options = { options with dialect } in
-      if embedded = Html then
-        scan_vue_template ~interpolate child_source language options child
-      else if embedded = JavaScript || embedded = TypeScript then
+      if embedded = JavaScript || embedded = TypeScript then
         scan_javascript ~offset:content_start child_source embedded child_options child
       else if embedded = Css && dialect = Sass then
         scan_sass child_source embedded child_options child
@@ -5744,16 +5693,22 @@ and scan_sfc vue source language options accumulator =
            if vue && vue_self_closing attrs then loop tag_finish else
            let lang = tag_attr_value ~vue attrs (Bytes.of_string "lang") in
            let resolved = resolve name lang in
-           let verbatim = name = "template" && vue_has_attribute attrs (Bytes.of_string "v-pre") in
            let close = match resolved with
-             | Some (Html, _) -> sfc_balanced_close ~interpolate:(not verbatim)
-             | _ -> sfc_find_close in
-           (match close source tag_finish name with
+             | Some (Html, _) ->
+               let child = { comments_rev = []; diagnostics_rev = []; yaml_blocks_rev = [] } in
+               let mode = if vue_has_attribute attrs (Bytes.of_string "v-pre")
+                 then `Literal else `Active in
+               let end_tag = scan_vue_template source language options child mode tag_finish name in
+               Option.iter (fun _ -> merge_sfc_child accumulator 0 child) end_tag;
+               end_tag
+             | _ ->
+               let end_tag = sfc_find_close source tag_finish name in
+               Option.iter (run_block resolved tag_finish) end_tag;
+               end_tag in
+           (match close with
             | None -> add_error accumulator "unterminated-embedded-language"
                 "unterminated single-file component element" index length
-            | Some closing ->
-              run_block ~interpolate:(not verbatim) resolved tag_finish closing;
-              loop closing))
+            | Some closing -> loop closing))
       | None ->
         if not (sfc_tag_candidate source index) then loop (index + 1)
         else
@@ -5765,55 +5720,60 @@ and scan_sfc vue source language options accumulator =
     else loop (index + 1) in
   loop 0
 
-and scan_vue_template ~interpolate source language options accumulator =
+and scan_vue_template source language options accumulator mode content_start name =
   let length = Bytes.length source in
-  let interpolation start =
-    match find_from source start "}}" with
-    | None -> length
-    | Some finish ->
-      scan_vue_javascript ~statements:false source options accumulator start finish;
-      finish + 2 in
-  let html_comment index =
-    let finish, closed = match find_from source (index + 4) "-->" with
-      | Some close -> (close + 3, true) | None -> (length, false) in
-    add_comment accumulator source language options HtmlComment index finish;
-    if not closed then add_error accumulator "unterminated-comment"
-      "unterminated HTML comment" index finish;
-    finish in
-  let rec loop index =
-    if index >= length then ()
-    else if starts source index "<!--" then loop (html_comment index)
-    else if interpolate && starts source index "{{" then
-      loop (interpolation (index + 2))
-    else if Bytes.get source index = '<' && sfc_tag_candidate source index then
-      (match sfc_html_tag_end source index with
-       | None -> loop (index + 1)
-       | Some tag_finish ->
-         let name_finish = sfc_tag_name_end source index in
-         let attrs_finish = max name_finish (tag_finish - 1) in
-         let attrs = Bytes.sub source name_finish (attrs_finish - name_finish) in
-         if interpolate && vue_has_attribute attrs (Bytes.of_string "v-pre") then begin
-           let name = Bytes.sub_string source (index + 1) (name_finish - index - 1) in
-           if vue_void_tag name || vue_self_closing attrs then loop tag_finish else
-           match sfc_balanced_close ~interpolate:false source tag_finish name with
-           | Some closing ->
-             loop (Option.value ~default:closing (sfc_html_tag_end source closing))
-           | None -> loop tag_finish
-         end else begin
-           if interpolate then
-             scan_vue_attribute_code source language options accumulator name_finish attrs_finish;
-           let name = Bytes.sub_string source (index + 1) (name_finish - index - 1) in
-           if vue_rcdata name && not (vue_self_closing attrs) then
-             text tag_finish (Option.value ~default:length (sfc_balanced_close ~interpolate source tag_finish name))
-           else loop tag_finish
-         end)
-    else loop (index + 1)
-  and text index finish =
-    if index >= finish then loop index
-    else if interpolate && starts source index "{{" then
-      text (interpolation (index + 2)) finish
-    else text (index + 1) finish in
-  loop 0
+  let text = vue_rcdata name in
+  let terminator = "</" ^ name in
+  let rec next i =
+    if i >= length then None else
+    if Bytes.get source i = '<' then begin
+      let after = i + String.length terminator in
+      if not text || (after < length && ascii_case_starts source i terminator
+          && (Bytes.get source after = '>' || ascii_whitespace (Bytes.get source after)))
+      then Some i else next (i + 1)
+    end
+    else if mode = `Active && starts source i "{{" then
+      match find_from source (i + 2) "}}" with
+      | None -> None
+      | Some finish ->
+        scan_vue_javascript ~statements:false source options accumulator (i + 2) finish;
+        next (finish + 2)
+    else next (i + 1) in
+  let rec loop index depth =
+    match next index with
+    | None -> None
+    | Some tag when text -> Some tag
+    | Some tag when starts source tag "<!--" ->
+      (match find_from source (tag + 4) "-->" with
+       | None -> None
+       | Some close ->
+         if mode <> `Opaque then add_comment accumulator source language options HtmlComment tag (close + 3);
+         loop (close + 3) depth)
+    | Some tag when not (sfc_tag_candidate source tag) -> loop (tag + 1) depth
+    | Some tag ->
+      let closing = Bytes.get source (tag + 1) = '/' in
+      let name_start = tag + if closing then 2 else 1 in
+      let after_name = sfc_tag_name_end source tag in
+      let elt = Bytes.sub_string source name_start (after_name - name_start) in
+      let same = String.lowercase_ascii elt = String.lowercase_ascii name in
+      match sfc_html_tag_end source tag with
+      | None -> None
+      | Some finish when closing && not same -> loop finish depth
+      | Some finish when closing ->
+        if depth = 1 then Some tag else loop finish (depth - 1)
+      | Some finish ->
+        let attrs = Bytes.sub source after_name (finish - 1 - after_name) in
+        let verbatim = mode = `Active && vue_has_attribute attrs (Bytes.of_string "v-pre") in
+        if mode = `Active && not verbatim then
+          scan_vue_attribute_code source language options accumulator after_name (finish - 1);
+        if vue_void_tag elt || vue_self_closing attrs then loop finish depth
+        else if verbatim || vue_rcdata elt then
+          let child_mode = if verbatim then `Opaque else mode in
+          let close = scan_vue_template source language options accumulator child_mode finish elt in
+          Option.bind close (fun pos ->
+            Option.bind (sfc_html_tag_end source pos) (fun end_tag -> loop end_tag depth))
+        else loop finish (if same then depth + 1 else depth) in
+  loop content_start 1
 
 let strip_comment_markers raw =
   let openers = comment_openers in
