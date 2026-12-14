@@ -8858,10 +8858,17 @@ fn vue_interpolation_opens_tag(rest: &[u8], has_end: bool) -> bool {
         .iter()
         .take_while(|&&c| is_js_identifier_continue(c) || c == b'.')
         .count();
-    if matches!(
-        rest[1 + name..].trim_ascii_start().first(),
-        Some(b'(' | b'[')
-    ) {
+    let suffix = &rest[1 + name..];
+    let op = suffix.trim_ascii_start();
+    let expression = match op.split_first() {
+        Some((b'(' | b'[' | b'+' | b'*' | b'%' | b'^' | b'&' | b'|', _)) => true,
+        Some((b'/', next)) => !next.trim_ascii_start().starts_with(b">"),
+        Some((b'-', next)) => {
+            op.len() < suffix.len() || next.first().is_some_and(u8::is_ascii_whitespace)
+        }
+        _ => false,
+    };
+    if name > 0 && expression {
         return false;
     }
     for (i, &byte) in rest.iter().enumerate().skip(1) {

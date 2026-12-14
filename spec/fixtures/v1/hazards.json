@@ -17117,6 +17117,238 @@
       }
     },
     {
+      "id": "vue-resumed-arithmetic-power",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template>{{ x /* </template> */\n<limit ** (actual > floor) }}</template>",
+      "note": "The operator after the right operand keeps the comparison in JavaScript.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 15,
+            "end": 32,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "vue-resumed-arithmetic-division",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template>{{ x // </template><i>\n<limit / (actual > floor) }}</template>",
+      "note": "The operator after the right operand keeps the comparison in JavaScript.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 15,
+            "end": 32,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "vue-resumed-arithmetic-sum",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template>{{ x /* </template> */\n<limit+2>1 }}</template>",
+      "note": "The operator after the right operand keeps the comparison in JavaScript.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 15,
+            "end": 32,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "vue-resumed-arithmetic-subtract",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template>{{ x // </template><i>\n<limit - 2 > 0 }}</template>",
+      "note": "The operator after the right operand keeps the comparison in JavaScript.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 15,
+            "end": 32,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "vue-resumed-arithmetic-product",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template>{{ x /* </template> */\n<limit*2>1 }}</template>",
+      "note": "The operator after the right operand keeps the comparison in JavaScript.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 15,
+            "end": 32,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "vue-resumed-arithmetic-modulo",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template>{{ x // </template><i>\n<limit%2>1 }}</template>",
+      "note": "The operator after the right operand keeps the comparison in JavaScript.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 15,
+            "end": 32,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "vue-resumed-arithmetic-xor",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template>{{ x /* </template> */\n<x^y>z }}</template>",
+      "note": "The operator after the right operand keeps the comparison in JavaScript.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 15,
+            "end": 32,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "vue-resumed-arithmetic-and",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template>{{ x // </template><i>\n<x & (y > z) }}</template>",
+      "note": "The operator after the right operand keeps the comparison in JavaScript.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 15,
+            "end": 32,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "vue-resumed-arithmetic-or",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template>{{ x /* </template> */\n<x | (y > z) }}</template>",
+      "note": "The operator after the right operand keeps the comparison in JavaScript.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 15,
+            "end": 32,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "vue-resumed-arithmetic-second",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template>{{ x // </template>\n<threshold /* preserved quote > */ }}</template>",
+      "note": "A second comment can quote the end of a tag after a comparison.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 15,
+            "end": 29,
+            "kind": "line",
+            "action": "remove"
+          },
+          {
+            "start": 41,
+            "end": 64,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "vue-resumed-arithmetic-empty",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template>{{ x // unfinished</template>\n<docs/> }} </template>",
+      "note": "An empty custom block belongs to the component.",
+      "expect": {
+        "valid": false,
+        "comments": [],
+        "diagnostics": [
+          {
+            "code": "unterminated-embedded-language",
+            "start": 0,
+            "end": 62
+          }
+        ]
+      }
+    },
+    {
+      "id": "vue-resumed-arithmetic-hyphen",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template>{{ x // unfinished</template>\n<app-docs data-url=\"/view?a+b\">// }} </template></app-docs>",
+      "note": "A hyphenated tag can have punctuation in an attribute value.",
+      "expect": {
+        "valid": false,
+        "comments": [],
+        "diagnostics": [
+          {
+            "code": "unterminated-embedded-language",
+            "start": 0,
+            "end": 99
+          }
+        ]
+      }
+    },
+    {
       "id": "vue-exact-attributes-directives-and-nested-v-pre",
       "language": "vue",
       "operation": "scan",

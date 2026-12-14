@@ -5667,14 +5667,19 @@ let vue_interpolation_crosses_block source comments =
       | '?' when pos > start + 1 -> false
       | ('&' | '|') as op when pos + 1 < length && Bytes.get source (pos + 1) = op -> false
       | _ -> check (pos + 1) in
-    let rec group pos =
+    let rec expression pos =
       if pos < length && (js_identifier_continue (Bytes.get source pos) || Bytes.get source pos = '.')
-      then group (pos + 1)
+      then expression (pos + 1)
       else let next = vue_skip_whitespace source pos in
-           next < length && (match Bytes.get source next with '(' | '[' -> true | _ -> false) in
+        pos > start + 1 && next < length &&
+        (match Bytes.get source next with
+         | '(' | '[' | '+' | '*' | '%' | '^' | '&' | '|' -> true
+         | '/' -> not (starts source (vue_skip_whitespace source (next + 1)) ">")
+         | '-' -> next > pos || vue_skip_whitespace source (next + 1) > next + 1
+         | _ -> false) in
     Option.fold ~none:false ~some:(fun stop -> stop > start) last_angle
     && Bytes.get source start = '<' && sfc_tag_candidate source start
-    && not (group (start + 1)) && check (start + 1) in
+    && not (expression (start + 1)) && check (start + 1) in
   let closing_name pos =
     let name = vue_skip_whitespace source pos in
     ascii_case_starts source name "template" && vue_text_boundary source (name + 8) in
