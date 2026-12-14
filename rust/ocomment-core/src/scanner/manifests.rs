@@ -369,11 +369,22 @@ impl Scanner<'_> {
             let value = if text.starts_with(b"#") {
                 text.splitn(3, |&b| b == b'"').nth(2).unwrap_or_default()
             } else {
-                text
+                let mut condition = false;
+                let mut value = text;
+                for (index, &byte) in text.iter().enumerate() {
+                    if condition {
+                        condition = byte != b']';
+                    } else if byte == b'[' {
+                        condition = true;
+                        value = &[];
+                    } else if byte == b'=' || starts(text, index, b"//") {
+                        value = &text[index..];
+                        break;
+                    }
+                }
+                value
             };
-            if let Some(offset) = value.windows(2).position(|pair| pair == b"//")
-                && !value[..offset].contains(&b'[')
-            {
+            if let Some(offset) = value.windows(2).position(|pair| pair == b"//") {
                 self.add_comment(end - value.len() + offset, end, CommentKind::Line);
             }
             start = consume_newline(source, end);

@@ -6298,6 +6298,41 @@
         "diagnostics": [],
         "output_utf8": "#include \"Config//Build.xcconfig\" \n # include? \"Extra//Debug.xcconfig\" \n"
       }
+    },
+    {
+      "id": "xcconfig-setting-condition",
+      "language": "xcconfig",
+      "operation": "transform",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "SDK[sdk=mac//os*][arch=arm64] = \"lib[2]\" // keep path\nFLAGS = -DLEVEL[1] // tail\nURL = \"https://example.invalid\" // note\n",
+      "note": "Xcode reads slashes in condition patterns as text and ends the setting value at the first pair of slashes.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 41,
+            "end": 53,
+            "kind": "line",
+            "action": "remove"
+          },
+          {
+            "start": 73,
+            "end": 80,
+            "kind": "line",
+            "action": "remove"
+          },
+          {
+            "start": 94,
+            "end": 120,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "SDK[sdk=mac//os*][arch=arm64] = \"lib[2]\" \nFLAGS = -DLEVEL[1] \nURL = \"https:\n"
+      }
     }
   ]
 }
