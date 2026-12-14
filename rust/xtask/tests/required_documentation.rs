@@ -2044,30 +2044,28 @@ fn only_upstream_layers_are_exempt_in_the_runtime() {
         "[workspace]\nmembers = ['ocomment']\n",
     )
     .unwrap();
-    for name in [
+    let local = [
         "host",
         "nested/ocomment/src/runtime/wasm_component_layer",
         "wasm_host_layer",
+    ];
+    let imported = [
         "wasm_component_layer",
         "wasm_runtime_layer",
         "wasmi_runtime_layer",
-    ] {
+    ];
+    for name in local.into_iter().chain(imported) {
         let source = root.join("ocomment/src/runtime").join(name);
         fs::create_dir_all(&source).unwrap();
         fs::write(source.join("mod.rs"), "/// optional\nfn internal() {}").unwrap();
     }
-    let mut failures = unexpected_docs(root);
+    let mut failures: Vec<_> = unexpected_docs(root)
+        .into_iter()
+        .map(|entry| entry.replace('\\', "/"))
+        .collect();
     failures.sort();
     assert_eq!(
         failures,
-        [
-            "host",
-            "nested/ocomment/src/runtime/wasm_component_layer",
-            "wasm_host_layer"
-        ]
-        .map(|name| {
-            let file = Path::new("ocomment/src/runtime").join(name).join("mod.rs");
-            format!("{} [1]", file.display())
-        })
+        local.map(|name| format!("ocomment/src/runtime/{name}/mod.rs [1]"))
     );
 }
