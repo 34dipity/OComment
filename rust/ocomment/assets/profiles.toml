@@ -21,7 +21,7 @@ line_comments = [{ start = "#", requires_line_start = true, kind = "line" }]
 
 [profiles.indented-hash]
 name = "indented-hash"
-filenames = [".gitattributes"]
+filenames = [".gitattributes", ".helmignore"]
 line_comments = [{ start = "#", requires_first_nonblank = true, kind = "line" }]
 
 [profiles.editorconfig]

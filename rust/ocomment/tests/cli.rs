@@ -7428,6 +7428,15 @@ fn attributes_profile_retains_pattern_hashes_and_indented_paths() {
 }
 
 #[test]
+fn helmignore_allows_indentation_before_comments() {
+    assert_profile_rewrite(
+        ".helmignore",
+        "\t# trim\n*.txt\n  # skip\n!chart#name\n;data\n",
+        "\t\n*.txt\n  \n!chart#name\n;data\n",
+    );
+}
+
+#[test]
 fn a_hash_inside_a_pattern_is_not_a_comment() {
     let directory = tempfile::tempdir().unwrap();
     let path = directory.path();
