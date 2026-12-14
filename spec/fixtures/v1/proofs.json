@@ -5531,6 +5531,144 @@
         "diagnostics": [],
         "output_utf8": "\n\n\n\n"
       }
+    },
+    {
+      "id": "rocq-printing-html",
+      "language": "rocq",
+      "operation": "transform",
+      "options": {
+        "policy": "all",
+        "layout": "lines"
+      },
+      "source_utf8": "(** printing nat #Number# *)\nCheck nat.\n(* trim *)\n",
+      "note": "A printing rule changes the HTML representation of the token.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 28,
+            "kind": "load-bearing",
+            "action": "keep"
+          },
+          {
+            "start": 40,
+            "end": 50,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "(** printing nat #Number# *)\nCheck nat.\n\n"
+      }
+    },
+    {
+      "id": "rocq-printing-remove",
+      "language": "rocq",
+      "operation": "transform",
+      "options": {
+        "policy": "all",
+        "layout": "lines"
+      },
+      "source_utf8": "(** remove printing nat *)\nCheck nat.\n(* trim *)\n",
+      "note": "Removing a printing rule restores the default rendering.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 26,
+            "kind": "load-bearing",
+            "action": "keep"
+          },
+          {
+            "start": 38,
+            "end": 48,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "(** remove printing nat *)\nCheck nat.\n\n"
+      }
+    },
+    {
+      "id": "rocq-printing-math",
+      "language": "rocq",
+      "operation": "transform",
+      "options": {
+        "policy": "all",
+        "layout": "lines"
+      },
+      "source_utf8": "(**\tprinting -> $\\to$ #arrow# *)\nCheck nat.\n(* trim *)\n",
+      "note": "Horizontal whitespace can introduce a LaTeX and HTML rule.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 32,
+            "kind": "load-bearing",
+            "action": "keep"
+          },
+          {
+            "start": 44,
+            "end": 54,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "(**\tprinting -> $\\to$ #arrow# *)\nCheck nat.\n\n"
+      }
+    },
+    {
+      "id": "rocq-printing-near-miss",
+      "language": "rocq",
+      "operation": "transform",
+      "options": {
+        "policy": "all",
+        "layout": "lines"
+      },
+      "source_utf8": "(** A printing example. *)\n(** printing *)\n(* printing nat #One# *)\n(** printingSome code *)\n(** remove printing nat later *)\n",
+      "note": "The printing command needs a documentation marker, the exact keyword, and a token.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 26,
+            "kind": "doc-block",
+            "action": "remove"
+          },
+          {
+            "start": 27,
+            "end": 42,
+            "kind": "doc-block",
+            "action": "remove"
+          },
+          {
+            "start": 43,
+            "end": 67,
+            "kind": "block",
+            "action": "remove"
+          },
+          {
+            "start": 68,
+            "end": 92,
+            "kind": "doc-block",
+            "action": "remove"
+          },
+          {
+            "start": 93,
+            "end": 125,
+            "kind": "doc-block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "\n\n\n\n\n"
+      }
     }
   ]
 }

@@ -400,6 +400,14 @@ SAMPLES: dict[str, Sample] = {
         "(* plain *)",
         KEPT_AS_LOAD_BEARING,
     ),
+    "Rocq printing": Sample(
+        "rocq",
+        None,
+        f"{SLOT}\nCheck nat. (* control *)\n",
+        "(** printing nat #Number# *)",
+        "(* printing nat #Number# *)",
+        KEPT_AS_LOAD_BEARING,
+    ),
     "Rocq visibility": Sample(
         "rocq",
         None,

@@ -227,6 +227,8 @@ Run the project's verifier on the edited source before accepting a change.
 The [Lean](https://lean-lang.org/doc/reference/latest/Source-Files-and-Modules/) scanner recognizes nested `/- … -/` comments, escaped identifiers, raw strings, and documentation.
 A documentation comment supplying the expected output of `#guard_msgs` stays in place under `--policy all`.
 The [Rocq](https://rocq-prover.org/doc/V9.3.0/refman/language/core/basic.html) scanner handles nested comments and quoted delimiters.
+OComment keeps visibility and printing commands for [rocq doc](https://rocq-prover.org/doc/V9.3.0/refman/using/tools/coqdoc.html) under every policy.
+The formatter leaves Rocq documentation blocks intact so that command examples and verbatim text keep their layout.
 Isabelle cartouches keep their contents.
 
 OComment edits the code in literate sources and preserves the surrounding prose and delimiters.

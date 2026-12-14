@@ -66,6 +66,7 @@ load_bearing = [
   "#line",
   "Isabelle document",
   "Rocq visibility",
+  "Rocq printing",
   "proof test",
   "#guard_msgs",
   "{-@",
@@ -174,7 +175,7 @@ sml = ["#line"]
 isabelle = ["Isabelle document"]
 idris = ["proof test"]
 agda = ["{-#", "proof test"]
-rocq = ["Rocq visibility"]
+rocq = ["Rocq visibility", "Rocq printing"]
 lean = ["proof test", "#guard_msgs"]
 python = []
 toml = []

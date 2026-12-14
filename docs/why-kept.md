@@ -149,6 +149,7 @@ is the only way to give one up.
 | `#line` | `sml` | `(*#line 20.1 "file.sml"*)` | `load-bearing` | required by the language or its build |
 | `Isabelle document` | `isabelle` | `(*<*)` | `load-bearing` | required by the language or its build |
 | `Rocq visibility` | `rocq` | `(* begin hide *)` | `load-bearing` | required by the language or its build |
+| `Rocq printing` | `rocq` | `(** printing nat #Number# *)` | `load-bearing` | required by the language or its build |
 | `proof test` | `lean` | `-- RUN: lean %s` | `load-bearing` | required by the language or its build |
 | `#guard_msgs` | `lean` | `/-- info: 2 -/` | `load-bearing` | required by the language or its build |
 | `{-@` | `haskell` | `{-@ measure size @-}` | `load-bearing` | required by the language or its build |

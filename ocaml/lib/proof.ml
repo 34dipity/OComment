@@ -73,6 +73,13 @@ let rocq_words body =
   String.split_on_char ' ' (String.map (function '\t' -> ' ' | c -> c) body)
   |> List.filter (fun word -> word <> "")
 
+let rocq_printing raw =
+  String.length raw > 5 && String.starts_with ~prefix:"(**" raw &&
+  (raw.[3] = ' ' || raw.[3] = '\t') &&
+  match rocq_words (String.sub raw 3 (String.length raw - 5)) with
+  | "printing" :: _ :: _ :: _ | ["remove"; "printing"; _] -> true
+  | _ -> false
+
 let rocq_visibility raw =
   let body = String.sub raw 2 (String.length raw - 4) in
   match String.index_opt body ':' with
@@ -102,7 +109,7 @@ let block_kind source lang first last =
   | Systemverilog | Vhdl when vunit raw -> LoadBearing
   | Sml when first_word (String.sub raw 2 (String.length raw - 2)) = "#line" -> LoadBearing
   | Isabelle when raw = "(*<*)" || raw = "(*>*)" -> LoadBearing
-  | Rocq when rocq_visibility raw -> LoadBearing
+  | Rocq when rocq_visibility raw || rocq_printing raw -> LoadBearing
   | Rocq | Fstar | Whyml when starts_raw "(**" && not (starts_raw "(***") -> DocBlock
   | Cryptol when starts_raw "/**" && not (starts_raw "/***") -> DocBlock
   | Easycrypt when starts_raw "(*&" || starts_raw "(*^" -> DocBlock
