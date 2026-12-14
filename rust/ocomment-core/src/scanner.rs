@@ -6686,16 +6686,16 @@ pub(crate) fn classify_comment(
     if raw.starts_with(b"/*!") && language == Language::Sql {
         return CommentKind::VersionComment;
     }
-    if language == Language::Haskell
-        && matches!(
-            lexical,
-            CommentKind::LoadBearing | CommentKind::DocLine | CommentKind::DocBlock
-        )
-    {
+    if language == Language::Haskell && lexical == CommentKind::LoadBearing {
         return lexical;
     }
     if legal_marker(trimmed).is_some() {
         return CommentKind::License;
+    }
+    if language == Language::Haskell
+        && matches!(lexical, CommentKind::DocLine | CommentKind::DocBlock)
+    {
+        return lexical;
     }
     if language == Language::Yaml {
         let prefix = source[..start.min(source.len())]

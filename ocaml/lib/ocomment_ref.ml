@@ -991,9 +991,9 @@ let classify source language lexical start finish =
   else if language = Haskell && haskell_guards_splice source start finish raw then LoadBearing
   else if language = Sql && String.starts_with ~prefix:"/*+" raw then OptimizerHint
   else if language = Sql && String.starts_with ~prefix:"/*!" raw then VersionComment
-  else if language = Haskell && (lexical = LoadBearing || lexical = DocLine || lexical = DocBlock)
-  then lexical
+  else if language = Haskell && lexical = LoadBearing then LoadBearing
   else if is_legal text then License
+  else if language = Haskell && (lexical = DocLine || lexical = DocBlock) then lexical
   else if language = Yaml && action_pin_line source start raw then Directive
   else if is_directive language text raw then
     (if is_load_bearing language text raw then LoadBearing else Directive)

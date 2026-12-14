@@ -3428,6 +3428,98 @@
         "diagnostics": [],
         "output_utf8": "x = id\f1\n"
       }
+    },
+    {
+      "id": "haskell-haddock-license-block",
+      "language": "haskell",
+      "operation": "transform",
+      "options": {
+        "policy": "conservative",
+        "layout": "lines",
+        "remove_kinds": [
+          "doc-block",
+          "doc-line"
+        ]
+      },
+      "source_utf8": "{-| Copyright 2026 Example. -}\n{-| Ordinary docs. -}\n",
+      "note": "A copyright notice survives removal of block documentation.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 30,
+            "kind": "license",
+            "action": "keep"
+          },
+          {
+            "start": 31,
+            "end": 52,
+            "kind": "doc-block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "{-| Copyright 2026 Example. -}\n                     \n"
+      }
+    },
+    {
+      "id": "haskell-haddock-license-line",
+      "language": "haskell",
+      "operation": "transform",
+      "options": {
+        "policy": "conservative",
+        "layout": "lines",
+        "remove_kinds": [
+          "doc-block",
+          "doc-line"
+        ]
+      },
+      "source_utf8": "-- | SPDX-License-Identifier: MIT\nf = 1\n-- | A plain description.\ng = 2\n",
+      "note": "A license identifier survives removal of line documentation.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 33,
+            "kind": "license",
+            "action": "keep"
+          },
+          {
+            "start": 40,
+            "end": 65,
+            "kind": "doc-line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "-- | SPDX-License-Identifier: MIT\nf = 1\n\ng = 2\n"
+      }
+    },
+    {
+      "id": "haskell-pragma-license-precedence",
+      "language": "haskell",
+      "operation": "transform",
+      "options": {
+        "policy": "all",
+        "layout": "lines"
+      },
+      "source_utf8": "{-# OPTIONS_GHC -DNAME=Copyright #-}\nf = 1\n",
+      "note": "A legal marker inside a compiler option does not make its pragma removable.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 36,
+            "kind": "load-bearing",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "{-# OPTIONS_GHC -DNAME=Copyright #-}\nf = 1\n"
+      }
     }
   ]
 }
