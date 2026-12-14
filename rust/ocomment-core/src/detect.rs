@@ -478,6 +478,7 @@ pub fn detect_language(path: Option<&Path>, source: &[u8]) -> Option<Detection> 
             "gn" | "gni" => Some((Language::Gn, Dialect::Standard)),
             "bzl" | "star" | "bazel" | "buck" => Some((Language::Starlark, Dialect::Standard)),
             "just" => Some((Language::Just, Dialect::Standard)),
+            "dune" => Some((Language::Dune, Dialect::Standard)),
             "gitconfig" => Some((Language::Gitconfig, Dialect::Standard)),
             "opam" | "opam.locked" => Some((Language::Opam, Dialect::Standard)),
             "env" => Some((Language::Dotenv, Dialect::Standard)),
@@ -564,6 +565,7 @@ pub fn detect_language(path: Option<&Path>, source: &[u8]) -> Option<Detection> 
                 Some((Language::Starlark, Dialect::Standard))
             }
             "justfile" | ".justfile" => Some((Language::Just, Dialect::Standard)),
+            "dune" | "dune-project" | "dune-workspace" => Some((Language::Dune, Dialect::Standard)),
             ".gitconfig" | ".gitmodules" => Some((Language::Gitconfig, Dialect::Standard)),
             "opam" | "opam.locked" => Some((Language::Opam, Dialect::Standard)),
             ".env" => Some((Language::Dotenv, Dialect::Standard)),

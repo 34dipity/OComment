@@ -84,6 +84,7 @@ pub const EXAMPLES: &[(&str, &str, &str, &str)] = &[
         "// drop",
     ),
     (".env.ci", "dotenv", "A=\"foo # data\" # drop\n", "# drop"),
+    ("dune", "dune", "(name a#|b|#) ; drop\n", "; drop"),
     (
         "sample.opam",
         "opam",

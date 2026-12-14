@@ -216,6 +216,8 @@ pub enum Language {
     Gitconfig,
     /// opam packages with quoted fields and nested block comments.
     Opam,
+    /// Dune build files with semicolon comments and quoted arguments.
+    Dune,
     /// Environment files with quoted values.
     Dotenv,
     /// Earthly build recipes.
@@ -416,6 +418,7 @@ impl Language {
             | Self::Just
             | Self::Gitconfig
             | Self::Opam
+            | Self::Dune
             | Self::Dotenv
             | Self::Earthly
             | Self::Fish
@@ -440,7 +443,7 @@ impl Language {
     }
 
     /// Every CLI-visible language; `Unknown` is deliberately excluded.
-    pub const ALL: [Self; 102] = [
+    pub const ALL: [Self; 103] = [
         Self::Rust,
         Self::Ocaml,
         Self::C,
@@ -524,6 +527,7 @@ impl Language {
         Self::Just,
         Self::Gitconfig,
         Self::Opam,
+        Self::Dune,
         Self::Dotenv,
         Self::Earthly,
         Self::Fish,
@@ -631,6 +635,7 @@ impl Language {
             Self::Just => "just",
             Self::Gitconfig => "gitconfig",
             Self::Opam => "opam",
+            Self::Dune => "dune",
             Self::Dotenv => "dotenv",
             Self::Earthly => "earthly",
             Self::Fish => "fish",
@@ -736,6 +741,7 @@ impl Language {
             Self::Starlark => &["bazel", "buck", "tilt"],
             Self::Just => &["justfile"],
             Self::Gitconfig => &["gitmodules"],
+            Self::Dune => &["duneproject", "duneworkspace"],
             Self::Dotenv => &["env"],
             Self::Earthly => &["earthfile"],
             Self::Nushell => &["nu"],

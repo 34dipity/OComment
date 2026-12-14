@@ -212,6 +212,7 @@ value_enum_wrapper!(LanguageArg, Language, |value| match value {
     Language::Starlark => "Bazel, Buck, and Tilt build definitions",
     Language::Just => "Just recipes and expressions",
     Language::Gitconfig => "Git configuration and submodule files",
+    Language::Dune => "Dune build files and project definitions",
     Language::Opam => "opam packages with triple-quoted fields and nested comments",
     Language::Dotenv => "Environment files with quoted values",
     Language::Earthly => "Earthly build recipes",

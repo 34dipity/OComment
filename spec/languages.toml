@@ -646,6 +646,14 @@ reserved_names = ["opam", "opam.locked"]
 notes = "Quoted strings and triple-quoted descriptions can contain hashes and comment delimiters."
 
 [[languages]]
+name = "dune"
+editor_ids = ["dune", "dune-project", "dune-workspace"]
+extensions = ["dune"]
+dialects = ["standard"]
+reserved_names = ["dune", "dune-project", "dune-workspace"]
+notes = "Dune atoms can contain hash and pipe characters."
+
+[[languages]]
 name = "dotenv"
 editor_ids = ["dotenv", "env"]
 extensions = ["env"]

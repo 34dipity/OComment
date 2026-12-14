@@ -1353,6 +1353,8 @@ fn language_from_lsp(id: &str, uri: &Url, source: &[u8]) -> (Language, Dialect) 
         "java-properties" => (Language::Properties, Dialect::Standard),
         "bat" => (Language::Batch, Dialect::Standard),
         "bazel" => (Language::Starlark, Dialect::Standard),
+        "dune-project" => (Language::Dune, Dialect::Standard),
+        "dune-workspace" => (Language::Dune, Dialect::Standard),
         "justfile" => (Language::Just, Dialect::Standard),
         "env" => (Language::Dotenv, Dialect::Standard),
         "earthfile" => (Language::Earthly, Dialect::Standard),

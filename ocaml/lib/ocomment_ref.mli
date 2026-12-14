@@ -6,7 +6,7 @@ type language =
   | Quint | Alloy | Smtlib | Pvs | Acl2 | Metamath | Mizar | Twelf | Tptp | Nusmv | Promela
   | Ada | Systemverilog | Cryptol | Saw | Dedukti | Lambdapi | Abella | Beluga | Easycrypt
   | Proverif | Tamarin | Prism | Bmethod | Vhdl | Dimacs | Cabal | Ninja | Properties | Ini
-  | Batch | Dockerfile | Makefile | Cmake | Meson | Gn | Starlark | Just | Gitconfig | Opam
+  | Batch | Dockerfile | Makefile | Cmake | Meson | Gn | Starlark | Just | Gitconfig | Opam | Dune
   | Dotenv | Earthly | Fish | Nushell | Protobuf | Rego | Hcl | Nix | Dhall | Jsonnet | Cue
   | Bicep | Groovy | Powershell | Puppet | Xml | Jinja | Gotemplate | Bazelrc | Unknown
 

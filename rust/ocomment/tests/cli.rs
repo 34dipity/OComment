@@ -7417,6 +7417,21 @@ fn submodule_urls_keep_fragments_and_semicolons() {
 }
 
 #[test]
+fn dune_atoms_preserve_hash_pipe_pairs() {
+    let dir = tempfile::tempdir().unwrap();
+    let root = dir.path();
+    let input = "(alias (name build#|test|#)) ; drop\n(rule (action (echo \"x\\\"; y\")))\n";
+    let expected = input.replace("; drop", "");
+    for name in ["dune", "dune-project", "dune-workspace", "library.dune"] {
+        let path = root.join(name);
+        fs::write(&path, input).unwrap();
+        let fixed = run(root, &["fix", name]);
+        assert!(fixed.status.success(), "{name}: {fixed:?}");
+        assert_eq!(fs::read_to_string(&path).unwrap(), expected, "{name}");
+    }
+}
+
+#[test]
 fn opam_descriptions_keep_embedded_hashes() {
     let root = tempfile::tempdir().unwrap();
     let source =

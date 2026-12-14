@@ -235,6 +235,7 @@ let language_of_string value =
   | "just" | "justfile" -> Ok Just
   | "gitconfig" | "gitmodules" -> Ok Gitconfig
   | "opam" -> Ok Opam
+  | "dune" | "duneproject" | "duneworkspace" -> Ok Dune
   | "dotenv" | "env" -> Ok Dotenv
   | "earthly" | "earthfile" -> Ok Earthly
   | "fish" -> Ok Fish
@@ -322,6 +323,7 @@ let string_of_language = function
   | Just -> "just"
   | Gitconfig -> "gitconfig"
   | Opam -> "opam"
+  | Dune -> "dune"
   | Dotenv -> "dotenv"
   | Earthly -> "earthly"
   | Fish -> "fish"
@@ -949,7 +951,7 @@ let intrinsic_kind language lexical =
   | Twelf | Tptp | Nusmv | Promela | Ada | Systemverilog | Cryptol | Saw | Dedukti
   | Lambdapi | Abella | Beluga | Easycrypt | Proverif | Tamarin | Prism | Bmethod
   | Vhdl | Dimacs | Cabal | Ninja | Properties | Ini | Batch | Dockerfile | Makefile
-  | Cmake | Meson | Gn | Starlark | Just | Gitconfig | Opam | Dotenv | Earthly | Fish
+  | Cmake | Meson | Gn | Starlark | Just | Gitconfig | Opam | Dune | Dotenv | Earthly | Fish
   | Nushell | Protobuf | Rego | Hcl | Nix | Dhall | Jsonnet | Cue | Bicep | Groovy
   | Powershell | Puppet | Xml | Jinja | Gotemplate | Bazelrc ->
     lexical = LoadBearing || lexical = DocLine || lexical = DocBlock
@@ -5421,7 +5423,7 @@ let scan_markdown source language options accumulator =
         | Dedukti | Lambdapi | Abella | Beluga | Easycrypt | Proverif | Tamarin
         | Prism | Bmethod | Vhdl | Dimacs -> scan_proof child_source embedded options child
         | Cabal | Ninja | Properties | Ini | Batch | Dockerfile | Makefile | Cmake
-        | Meson | Gn | Starlark | Just | Gitconfig | Opam | Dotenv | Earthly | Fish
+        | Meson | Gn | Starlark | Just | Gitconfig | Opam | Dune | Dotenv | Earthly | Fish
         | Nushell | Protobuf | Rego | Hcl | Nix | Dhall | Jsonnet | Cue | Bicep
         | Groovy | Powershell | Puppet | Xml | Jinja | Gotemplate | Bazelrc ->
           scan_automation child_source embedded options child
@@ -6988,7 +6990,7 @@ let reads_a_preamble = function
   | Promela | Ada | Systemverilog | Cryptol | Saw | Dedukti | Lambdapi | Abella
   | Beluga | Easycrypt | Proverif | Tamarin | Prism | Bmethod | Vhdl | Dimacs | Cabal
   | Ninja | Properties | Ini | Batch | Dockerfile | Makefile | Cmake | Meson | Gn
-  | Starlark | Just | Gitconfig | Opam | Dotenv | Earthly | Fish | Nushell | Protobuf
+  | Starlark | Just | Gitconfig | Opam | Dune | Dotenv | Earthly | Fish | Nushell | Protobuf
   | Rego | Hcl | Nix | Dhall | Jsonnet | Cue | Bicep | Groovy | Powershell | Puppet
   | Xml | Jinja | Gotemplate | Bazelrc | Unknown -> false
 
@@ -7211,7 +7213,7 @@ and scan source language options =
   | Nusmv | Promela | Ada | Systemverilog | Cryptol | Saw | Dedukti | Lambdapi
   | Abella | Beluga | Easycrypt | Proverif | Tamarin | Prism | Bmethod | Vhdl | Dimacs -> scan_proof source language options accumulator
   | Cabal | Ninja | Properties | Ini | Batch | Dockerfile | Makefile | Cmake | Meson
-  | Gn | Starlark | Just | Gitconfig | Opam | Dotenv | Earthly | Fish | Nushell
+  | Gn | Starlark | Just | Gitconfig | Opam | Dune | Dotenv | Earthly | Fish | Nushell
   | Protobuf | Rego | Hcl | Nix | Dhall | Jsonnet | Cue | Bicep | Groovy | Powershell
   | Puppet | Xml | Jinja | Gotemplate | Bazelrc ->
     scan_automation source language options accumulator

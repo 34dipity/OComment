@@ -150,6 +150,10 @@ BUILD_STRUCTURE = [
     "; trim\n", "<#.SYNOPSIS",
 ]
 
+DUNE_STRUCTURE = [
+    "(rule", "(action", "(echo ", " ; ", "#|a|#", '"\\| ', '"\\> ', "(* -*- tuareg -*- *)",
+]
+
 OPAM_STRUCTURE = [
     "opam-version: \"2.0\"", "description: \"\"\"\n# Title\n", "\"\"\"",
     "homepage: \"https://x/#y\"", "(* outer (* inner *) end *)",
@@ -185,6 +189,7 @@ TOKENS = (
     + HASKELL_STRUCTURE
     + PROOF_STRUCTURE
     + BUILD_STRUCTURE
+    + DUNE_STRUCTURE
     + OPAM_STRUCTURE
     + AWKWARD_BYTES
 )

@@ -24,7 +24,7 @@ $ ocomment strip --language rust --dialect mysql
 ocomment: invalid effective language/dialect selection: unsupported dialect `mysql` for rust; supported: standard
 ```
 
-OComment has 102 built-in languages covering 256 file extensions and 33 named dialects.
+OComment has 103 built-in languages covering 257 file extensions and 33 named dialects.
 
 | Language | Extensions | Dialects |
 | --- | --- | --- |
@@ -111,6 +111,7 @@ OComment has 102 built-in languages covering 256 file extensions and 33 named di
 | `just` | `.just` | `standard` |
 | `gitconfig` | `.gitconfig` | `standard` |
 | `opam` | `.opam`, `.opam.locked` | `standard` |
+| `dune` | `.dune` | `standard` |
 | `dotenv` | `.env` | `standard` |
 | `earthly` | `.earthfile` | `standard` |
 | `fish` | `.fish` | `standard` |
@@ -171,6 +172,7 @@ A name in a parent directory, an option value, or a script argument does not sel
 | `just` | `justfile`, `.justfile` | `just` |
 | `gitconfig` | `.gitconfig`, `.gitmodules` | — |
 | `opam` | `opam`, `opam.locked` | — |
+| `dune` | `dune`, `dune-project`, `dune-workspace` | — |
 | `dotenv` | `.env` | — |
 | `earthly` | `Earthfile` | — |
 | `fish` | — | `fish` |
@@ -258,6 +260,7 @@ Gradle files ending in `.gradle.kts` use Kotlin.
 Terraform and OpenTofu use the HCL scanner for [string templates and heredocs](https://developer.hashicorp.com/terraform/language/expressions/strings).
 
 In [Git configuration](https://git-scm.com/docs/git-config) and `.gitmodules`, both `#` and `;` can start comments outside double quotes.
+The [Dune](https://dune.readthedocs.io/en/stable/reference/lexical-conventions.html) scanner reads semicolon comments and preserves hashes and pipes inside atoms.
 The [opam](https://opam.ocaml.org/doc/Manual.html) scanner handles ordinary and triple-quoted strings, line comments, and nested block comments.
 It preserves URL fragments and Markdown headings inside quoted fields.
 Jinja and Go templates keep comments that control whitespace.
@@ -274,6 +277,7 @@ XML and template comments can span lines.
 Removing their complete spans can change line numbers even with `lines` or `columns`.
 
 Dockerfile and Makefile now use dedicated scanners in place of the shell scanner.
+Reports for `dune`, `dune-project` and `dune-workspace` now identify the built-in `dune` scanner instead of a profile.
 The `gitconfig` and `opam` scanners replace the bundled `hash-anywhere` profile for `.gitmodules` and `.opam` files.
 Update report filters and exhaustive matches on the public Rust enums `Language` and `Dialect`.
 Use `Language::dialects()` to list the accepted dialects for a language.

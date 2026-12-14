@@ -198,6 +198,7 @@ Policy:
           - just:          Just recipes and expressions
           - gitconfig:     Git configuration and submodule files
           - opam:          opam packages with triple-quoted fields and nested comments
+          - dune:          Dune build files and project definitions
           - dotenv:        Environment files with quoted values
           - earthly:       Earthly build recipes
           - fish:          fish shell scripts
@@ -544,6 +545,7 @@ Policy:
           - just:          Just recipes and expressions
           - gitconfig:     Git configuration and submodule files
           - opam:          opam packages with triple-quoted fields and nested comments
+          - dune:          Dune build files and project definitions
           - dotenv:        Environment files with quoted values
           - earthly:       Earthly build recipes
           - fish:          fish shell scripts
@@ -877,6 +879,7 @@ Policy:
           - just:          Just recipes and expressions
           - gitconfig:     Git configuration and submodule files
           - opam:          opam packages with triple-quoted fields and nested comments
+          - dune:          Dune build files and project definitions
           - dotenv:        Environment files with quoted values
           - earthly:       Earthly build recipes
           - fish:          fish shell scripts
@@ -1197,6 +1200,7 @@ Policy:
           - just:          Just recipes and expressions
           - gitconfig:     Git configuration and submodule files
           - opam:          opam packages with triple-quoted fields and nested comments
+          - dune:          Dune build files and project definitions
           - dotenv:        Environment files with quoted values
           - earthly:       Earthly build recipes
           - fish:          fish shell scripts
@@ -1517,6 +1521,7 @@ Policy:
           - just:          Just recipes and expressions
           - gitconfig:     Git configuration and submodule files
           - opam:          opam packages with triple-quoted fields and nested comments
+          - dune:          Dune build files and project definitions
           - dotenv:        Environment files with quoted values
           - earthly:       Earthly build recipes
           - fish:          fish shell scripts
@@ -1824,6 +1829,7 @@ Policy:
           - just:          Just recipes and expressions
           - gitconfig:     Git configuration and submodule files
           - opam:          opam packages with triple-quoted fields and nested comments
+          - dune:          Dune build files and project definitions
           - dotenv:        Environment files with quoted values
           - earthly:       Earthly build recipes
           - fish:          fish shell scripts
@@ -2131,6 +2137,7 @@ Policy:
           - just:          Just recipes and expressions
           - gitconfig:     Git configuration and submodule files
           - opam:          opam packages with triple-quoted fields and nested comments
+          - dune:          Dune build files and project definitions
           - dotenv:        Environment files with quoted values
           - earthly:       Earthly build recipes
           - fish:          fish shell scripts
@@ -2461,6 +2468,7 @@ Policy:
           - just:          Just recipes and expressions
           - gitconfig:     Git configuration and submodule files
           - opam:          opam packages with triple-quoted fields and nested comments
+          - dune:          Dune build files and project definitions
           - dotenv:        Environment files with quoted values
           - earthly:       Earthly build recipes
           - fish:          fish shell scripts
@@ -2775,6 +2783,7 @@ Policy:
           - just:          Just recipes and expressions
           - gitconfig:     Git configuration and submodule files
           - opam:          opam packages with triple-quoted fields and nested comments
+          - dune:          Dune build files and project definitions
           - dotenv:        Environment files with quoted values
           - earthly:       Earthly build recipes
           - fish:          fish shell scripts
@@ -3082,6 +3091,7 @@ Policy:
           - just:          Just recipes and expressions
           - gitconfig:     Git configuration and submodule files
           - opam:          opam packages with triple-quoted fields and nested comments
+          - dune:          Dune build files and project definitions
           - dotenv:        Environment files with quoted values
           - earthly:       Earthly build recipes
           - fish:          fish shell scripts
@@ -3389,6 +3399,7 @@ Policy:
           - just:          Just recipes and expressions
           - gitconfig:     Git configuration and submodule files
           - opam:          opam packages with triple-quoted fields and nested comments
+          - dune:          Dune build files and project definitions
           - dotenv:        Environment files with quoted values
           - earthly:       Earthly build recipes
           - fish:          fish shell scripts
@@ -3705,6 +3716,7 @@ Policy:
           - just:          Just recipes and expressions
           - gitconfig:     Git configuration and submodule files
           - opam:          opam packages with triple-quoted fields and nested comments
+          - dune:          Dune build files and project definitions
           - dotenv:        Environment files with quoted values
           - earthly:       Earthly build recipes
           - fish:          fish shell scripts
@@ -4025,6 +4037,7 @@ Policy:
           - just:          Just recipes and expressions
           - gitconfig:     Git configuration and submodule files
           - opam:          opam packages with triple-quoted fields and nested comments
+          - dune:          Dune build files and project definitions
           - dotenv:        Environment files with quoted values
           - earthly:       Earthly build recipes
           - fish:          fish shell scripts
@@ -4336,6 +4349,7 @@ Policy:
           - just:          Just recipes and expressions
           - gitconfig:     Git configuration and submodule files
           - opam:          opam packages with triple-quoted fields and nested comments
+          - dune:          Dune build files and project definitions
           - dotenv:        Environment files with quoted values
           - earthly:       Earthly build recipes
           - fish:          fish shell scripts
@@ -4643,6 +4657,7 @@ Policy:
           - just:          Just recipes and expressions
           - gitconfig:     Git configuration and submodule files
           - opam:          opam packages with triple-quoted fields and nested comments
+          - dune:          Dune build files and project definitions
           - dotenv:        Environment files with quoted values
           - earthly:       Earthly build recipes
           - fish:          fish shell scripts
@@ -4954,6 +4969,7 @@ Policy:
           - just:          Just recipes and expressions
           - gitconfig:     Git configuration and submodule files
           - opam:          opam packages with triple-quoted fields and nested comments
+          - dune:          Dune build files and project definitions
           - dotenv:        Environment files with quoted values
           - earthly:       Earthly build recipes
           - fish:          fish shell scripts
@@ -5265,6 +5281,7 @@ Policy:
           - just:          Just recipes and expressions
           - gitconfig:     Git configuration and submodule files
           - opam:          opam packages with triple-quoted fields and nested comments
+          - dune:          Dune build files and project definitions
           - dotenv:        Environment files with quoted values
           - earthly:       Earthly build recipes
           - fish:          fish shell scripts
@@ -5576,6 +5593,7 @@ Policy:
           - just:          Just recipes and expressions
           - gitconfig:     Git configuration and submodule files
           - opam:          opam packages with triple-quoted fields and nested comments
+          - dune:          Dune build files and project definitions
           - dotenv:        Environment files with quoted values
           - earthly:       Earthly build recipes
           - fish:          fish shell scripts
@@ -5889,6 +5907,7 @@ Policy:
           - just:          Just recipes and expressions
           - gitconfig:     Git configuration and submodule files
           - opam:          opam packages with triple-quoted fields and nested comments
+          - dune:          Dune build files and project definitions
           - dotenv:        Environment files with quoted values
           - earthly:       Earthly build recipes
           - fish:          fish shell scripts
@@ -6209,6 +6228,7 @@ Policy:
           - just:          Just recipes and expressions
           - gitconfig:     Git configuration and submodule files
           - opam:          opam packages with triple-quoted fields and nested comments
+          - dune:          Dune build files and project definitions
           - dotenv:        Environment files with quoted values
           - earthly:       Earthly build recipes
           - fish:          fish shell scripts
@@ -6529,6 +6549,7 @@ Policy:
           - just:          Just recipes and expressions
           - gitconfig:     Git configuration and submodule files
           - opam:          opam packages with triple-quoted fields and nested comments
+          - dune:          Dune build files and project definitions
           - dotenv:        Environment files with quoted values
           - earthly:       Earthly build recipes
           - fish:          fish shell scripts
@@ -6852,6 +6873,7 @@ Policy:
           - just:          Just recipes and expressions
           - gitconfig:     Git configuration and submodule files
           - opam:          opam packages with triple-quoted fields and nested comments
+          - dune:          Dune build files and project definitions
           - dotenv:        Environment files with quoted values
           - earthly:       Earthly build recipes
           - fish:          fish shell scripts
@@ -7166,6 +7188,7 @@ Policy:
           - just:          Just recipes and expressions
           - gitconfig:     Git configuration and submodule files
           - opam:          opam packages with triple-quoted fields and nested comments
+          - dune:          Dune build files and project definitions
           - dotenv:        Environment files with quoted values
           - earthly:       Earthly build recipes
           - fish:          fish shell scripts
@@ -7473,6 +7496,7 @@ Policy:
           - just:          Just recipes and expressions
           - gitconfig:     Git configuration and submodule files
           - opam:          opam packages with triple-quoted fields and nested comments
+          - dune:          Dune build files and project definitions
           - dotenv:        Environment files with quoted values
           - earthly:       Earthly build recipes
           - fish:          fish shell scripts
@@ -7780,6 +7804,7 @@ Policy:
           - just:          Just recipes and expressions
           - gitconfig:     Git configuration and submodule files
           - opam:          opam packages with triple-quoted fields and nested comments
+          - dune:          Dune build files and project definitions
           - dotenv:        Environment files with quoted values
           - earthly:       Earthly build recipes
           - fish:          fish shell scripts
@@ -8087,6 +8112,7 @@ Policy:
           - just:          Just recipes and expressions
           - gitconfig:     Git configuration and submodule files
           - opam:          opam packages with triple-quoted fields and nested comments
+          - dune:          Dune build files and project definitions
           - dotenv:        Environment files with quoted values
           - earthly:       Earthly build recipes
           - fish:          fish shell scripts

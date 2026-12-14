@@ -509,6 +509,7 @@
         "just",
         "gitconfig",
         "opam",
+        "dune",
         "dotenv",
         "earthly",
         "fish",

@@ -29,13 +29,6 @@ filenames = ["_CoqProject", "_RocqProject"]
 line_comments = [{ start = "#", kind = "line" }]
 strings = [{ start = '"', end = '"', multiline = true }]
 
-[profiles.dune]
-name = "dune"
-filenames = ["dune", "dune-project", "dune-workspace"]
-line_comments = [{ start = ";", kind = "line" }]
-block_comments = [{ start = "#|", end = "|#", nested = true, kind = "block" }]
-strings = [{ start = '"', end = '"', escape = '\' }]
-
 [profiles.wit]
 name = "wit"
 extensions = ["wit"]

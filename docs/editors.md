@@ -80,7 +80,7 @@ code --install-extension ocomment.vsix
 This local build is a client only: it launches the `ocomment` binary, which has to be installed separately and on `PATH`, or named by `ocomment.path`.
 The extension's version and any future publication are independent of CLI tags.
 
-It attaches to 150 language identifiers by default.
+It attaches to 153 language identifiers by default.
 The language server uses the file name to select a dialect when a client reports a general language identifier.
 It also recognizes `.lagda.md`, `.idr.md`, and `.cry.md` as literate Agda, Idris, and Cryptol when the client reports Markdown.
 See [checking proofs and build files](languages.md#checking-proofs-and-build-files) for selection rules and overrides.
@@ -119,7 +119,8 @@ To limit the extension to a subset, remove identifiers from the following list i
     "github-actions", "gitlab-ci", "azure-pipelines", "ansible", "abella",
     "beluga", "easycrypt", "proverif", "tamarin", "spthy",
     "prism", "bmethod", "vhdl", "dimacs", "cnf",
-    "cabal", "gitconfig", "puppet", "opam", "bazelrc"
+    "cabal", "gitconfig", "puppet", "opam", "dune",
+    "dune-project", "dune-workspace", "bazelrc"
   ]
 }
 ```

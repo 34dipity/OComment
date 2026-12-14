@@ -5623,6 +5623,78 @@
         ],
         "output_utf8": "common --tool_tag=\"unterminated\n# note\n"
       }
+    },
+    {
+      "id": "dune-atom",
+      "language": "dune",
+      "operation": "transform",
+      "options": {
+        "policy": "all",
+        "layout": "lines"
+      },
+      "source_utf8": "(alias (name a#|b|#)) ; note\n",
+      "note": "A Dune atom can include hash and pipe characters.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 22,
+            "end": 28,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "(alias (name a#|b|#)) \n"
+      }
+    },
+    {
+      "id": "dune-quote",
+      "language": "dune",
+      "operation": "transform",
+      "options": {
+        "policy": "all",
+        "layout": "lines"
+      },
+      "source_utf8": "(rule (action (echo \"x\\\";data\"))) ; trim\n",
+      "note": "An escaped quote leaves a semicolon inside the string.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 34,
+            "end": 40,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "(rule (action (echo \"x\\\";data\"))) \n"
+      }
+    },
+    {
+      "id": "dune-newlines",
+      "language": "dune",
+      "operation": "transform",
+      "options": {
+        "policy": "all",
+        "layout": "lines"
+      },
+      "source_utf8": "(rule (action (echo \"text\n; data\"))) ; remove\n",
+      "note": "An ordinary quoted string can span several physical lines.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 37,
+            "end": 45,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "(rule (action (echo \"text\n; data\"))) \n"
+      }
     }
   ]
 }

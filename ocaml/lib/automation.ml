@@ -334,7 +334,7 @@ let literal source lang i =
   | Puppet, '/' when slashy source i -> escaped_quote source i
   | Cmake, '\\' -> i + 2
   | Cmake, '[' -> Option.value (bracket source i) ~default:(i + 1)
-  | (Cmake | Gn | Gitconfig | Rego), '"' -> escaped_quote source i
+  | (Cmake | Dune | Gn | Gitconfig | Rego), '"' -> escaped_quote source i
   | _ -> i + 1
 
 let rec recipe_after source last =
@@ -370,7 +370,7 @@ let script source lang emit =
   let step i = match lang, at i with
     | (Nix | Puppet | Jsonnet | Meson | Gn | Starlark | Just), '#' -> line i
     | Just, (' ' | '\t') when line_start source i -> line_end source i
-    | Gitconfig, (';' | '#') -> line i
+    | Dune, ';' | Gitconfig, (';' | '#') -> line i
     | Opam, '(' when has i "(*" ->
         let finish = block source i "(*" "*)" in
         emit Block i finish;

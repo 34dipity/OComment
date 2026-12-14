@@ -1,7 +1,7 @@
 {
   "name": "ocomment",
   "displayName": "OComment",
-  "description": "Fast, byte-preserving comment checker and remover for 102 languages.",
+  "description": "Fast, byte-preserving comment checker and remover for 103 languages.",
   "version": "0.1.0",
   "publisher": "P4suta",
   "license": "MIT",
@@ -188,6 +188,9 @@
     "onLanguage:gitconfig",
     "onLanguage:puppet",
     "onLanguage:opam",
+    "onLanguage:dune",
+    "onLanguage:dune-project",
+    "onLanguage:dune-workspace",
     "onLanguage:bazelrc",
     "workspaceContains:**/.ocomment.toml"
   ],
@@ -371,6 +374,9 @@
             "gitconfig",
             "puppet",
             "opam",
+            "dune",
+            "dune-project",
+            "dune-workspace",
             "bazelrc"
           ],
           "description": "Language identifiers the server is attached to.",

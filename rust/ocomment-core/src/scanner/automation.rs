@@ -163,7 +163,7 @@ fn starts_line(bytes: &[u8], i: usize, lang: Language) -> bool {
             && (line_start(bytes, i)
                 || i.checked_sub(1)
                     .is_some_and(|j| bytes[j].is_ascii_whitespace())))
-        || (lang == Gitconfig && bytes[i] == b';')
+        || (matches!(lang, Dune | Gitconfig) && bytes[i] == b';')
         || (bytes[i] == b'#'
             && matches!(
                 lang,
@@ -234,7 +234,7 @@ fn string_end(lang: Language, bytes: &[u8], i: usize) -> Option<End> {
         (Puppet, b'/') if slashy(bytes, i) => Some(escaped_quote(bytes, i)),
         (Cmake, b'\\') => Some(Ok(i + 2)),
         (Cmake, b'[') => bracket(bytes, i),
-        (Cmake | Gn | Gitconfig | Nushell | Rego, b'"') => Some(escaped_quote(bytes, i)),
+        (Cmake | Dune | Gn | Gitconfig | Nushell | Rego, b'"') => Some(escaped_quote(bytes, i)),
         _ => None,
     }
 }

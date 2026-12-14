@@ -433,7 +433,6 @@ keep_kind = ["line"]
 - **`rocq-project`** handles `_RocqProject` and `_CoqProject`.
   A hash starts a comment outside a double-quoted argument.
   Quoted arguments can span lines.
-- **`dune`** is a Lisp: `;` opens a line comment, `"..."` is a string with backslash escapes so a `;` inside one is text, and `#|...|#` nests.
 - **`go-module`** is `go.mod` and `go.work`: `//` to end of line, no block comment, no string form a `//` could hide inside.
   Two markers in them are kept, at the strength each has earned.
   `// indirect` is addressed to `go mod tidy`, which puts it back, so it is a directive — every policy but `all` keeps it.
