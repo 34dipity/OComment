@@ -237,6 +237,21 @@ fn optional_lines(source: &str, library: bool, root: bool) -> Vec<usize> {
     docs.0.into_iter().map(|start| start.line).collect()
 }
 
+fn local_type_name(ty: &syn::Type) -> Option<&syn::Ident> {
+    let syn::Type::Path(path) = ty else {
+        return None;
+    };
+    let parts = &path.path.segments;
+    if path.qself.is_none()
+        && path.path.leading_colon.is_none()
+        && (parts.len() == 1 || (parts.len() == 2 && parts[0].ident == "self"))
+    {
+        parts.last().map(|part| &part.ident)
+    } else {
+        None
+    }
+}
+
 fn allow_items(
     items: &[Item],
     library: bool,
@@ -244,6 +259,21 @@ fn allow_items(
     allow: &mut impl FnMut(&[Attribute]),
 ) {
     let public = |vis: &Visibility| library && visible_path && matches!(vis, Visibility::Public(_));
+    let private_types: BTreeSet<_> = items
+        .iter()
+        .filter_map(|item| {
+            let (name, vis, attrs) = if let Item::Struct(s) = item {
+                (&s.ident, &s.vis, &s.attrs)
+            } else if let Item::Enum(e) = item {
+                (&e.ident, &e.vis, &e.attrs)
+            } else if let Item::Union(u) = item {
+                (&u.ident, &u.vis, &u.attrs)
+            } else {
+                return None;
+            };
+            (!public(vis) || hidden(attrs)).then_some(name)
+        })
+        .collect();
     for item in items {
         if let Item::Mod(module) = item {
             let visible = public(&module.vis) && !hidden(&module.attrs);
@@ -353,6 +383,7 @@ fn allow_items(
         } else if let Item::Impl(i) = item
             && library
             && !hidden(&i.attrs)
+            && !local_type_name(&i.self_ty).is_some_and(|name| private_types.contains(name))
         {
             for member in &i.items {
                 if let ImplItem::Fn(method) = member
@@ -683,6 +714,26 @@ pub static VALUE: u32 = 1;
 /// Visible.
 pub struct Normal;"#;
     assert_eq!(optional_lines(source, true, false), [2, 5]);
+}
+
+#[test]
+fn public_methods_need_a_visible_receiver_type() {
+    let source = r#"impl Api {
+/// Read.
+pub fn read() {}
+/// Limit.
+pub const LIMIT: usize = 1;
+}
+pub struct Api;"#;
+    assert!(optional_lines(source, true, false).is_empty());
+    for item in [
+        "struct Api;",
+        "pub(crate) enum Api {}",
+        "#[doc(hidden)] pub union Api { pub value: u32 }",
+    ] {
+        let restricted = source.replace("pub struct Api;", item);
+        assert_eq!(optional_lines(&restricted, true, false), [2, 4], "{item}");
+    }
 }
 
 #[test]
