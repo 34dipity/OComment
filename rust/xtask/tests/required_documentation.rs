@@ -1948,6 +1948,7 @@ fn public_docs_do_not_exempt_private_docs_on_the_same_line() {
 }
 
 fn unexpected_docs(rust: &Path) -> Vec<String> {
+    let runtime = rust.join("ocomment/src/runtime");
     let mut unexpected = Vec::new();
     let manifest = fs::read_to_string(rust.join("Cargo.toml")).unwrap();
     let manifest: toml::Value = toml::from_str(&manifest).unwrap();
@@ -1968,7 +1969,7 @@ fn unexpected_docs(rust: &Path) -> Vec<String> {
                     let entry = entry.unwrap();
                     let path = entry.path();
                     if entry.file_type().unwrap().is_dir() {
-                        let upstream = current.ends_with("ocomment/src/runtime")
+                        let upstream = current == runtime
                             && matches!(
                                 entry.file_name().to_str(),
                                 Some(
@@ -2045,6 +2046,7 @@ fn only_upstream_layers_are_exempt_in_the_runtime() {
     .unwrap();
     for name in [
         "host",
+        "nested/ocomment/src/runtime/wasm_component_layer",
         "wasm_host_layer",
         "wasm_component_layer",
         "wasm_runtime_layer",
@@ -2058,7 +2060,12 @@ fn only_upstream_layers_are_exempt_in_the_runtime() {
     failures.sort();
     assert_eq!(
         failures,
-        ["host", "wasm_host_layer"].map(|name| {
+        [
+            "host",
+            "nested/ocomment/src/runtime/wasm_component_layer",
+            "wasm_host_layer"
+        ]
+        .map(|name| {
             let file = Path::new("ocomment/src/runtime").join(name).join("mod.rs");
             format!("{} [1]", file.display())
         })
