@@ -264,6 +264,25 @@ fn haddock(body: &[u8]) -> bool {
     )
 }
 
+pub(crate) fn guards_line_splice(source: &[u8], start: usize, end: usize) -> bool {
+    let padding = |byte: &u8| matches!(byte, b' ' | b'\t' | 11 | 12);
+    if source[..start].iter().rev().find(|byte| !padding(byte)) != Some(&b'\\') {
+        return false;
+    }
+    let after = &source[end..];
+    let next = after
+        .iter()
+        .position(|byte| !padding(byte))
+        .unwrap_or(after.len());
+    let rest = &after[next..];
+    source[start..end]
+        .iter()
+        .any(|&byte| matches!(byte, b'\r' | b'\n'))
+        || matches!(rest.first(), None | Some(b'\r' | b'\n'))
+        || rest.starts_with(b"--")
+        || rest.starts_with(b"{-")
+}
+
 fn line_marker(raw: &[u8]) -> Option<&'static str> {
     raw.split(|&byte| byte == b'\n')
         .skip(1)

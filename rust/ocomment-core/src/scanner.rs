@@ -6677,6 +6677,9 @@ pub(crate) fn classify_comment(
     {
         return CommentKind::Encoding;
     }
+    if language == Language::Haskell && haskell::guards_line_splice(source, start, end) {
+        return CommentKind::LoadBearing;
+    }
     if language == Language::Sql && raw.starts_with(b"/*+") {
         return CommentKind::OptimizerHint;
     }

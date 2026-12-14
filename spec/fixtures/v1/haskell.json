@@ -2830,6 +2830,192 @@
         "diagnostics": [],
         "output_utf8": "x = 1\n{-\n#lineage\n-}\ny = x \n"
       }
+    },
+    {
+      "id": "haskell-splice-fixity",
+      "language": "haskell",
+      "operation": "transform",
+      "options": {
+        "policy": "all",
+        "layout": "lines"
+      },
+      "source_utf8": "{-# LANGUAGE CPP #-}\ninfixl 9 \\\\ -- guard\nx \\\\ y = x + y -- remove\n",
+      "note": "A trailing comment keeps the preprocessor from consuming the last backslash of the operator.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 20,
+            "kind": "load-bearing",
+            "action": "keep"
+          },
+          {
+            "start": 33,
+            "end": 41,
+            "kind": "load-bearing",
+            "action": "keep"
+          },
+          {
+            "start": 57,
+            "end": 66,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "{-# LANGUAGE CPP #-}\ninfixl 9 \\\\ -- guard\nx \\\\ y = x + y \n"
+      }
+    },
+    {
+      "id": "haskell-splice-compact",
+      "language": "haskell",
+      "operation": "transform",
+      "options": {
+        "policy": "all",
+        "layout": "compact"
+      },
+      "source_utf8": "infixl 9 \\\\\t--\r\nx \\\\ y = x + y\r\n",
+      "note": "An external compiler flag can enable preprocessing even without a source pragma.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 12,
+            "end": 14,
+            "kind": "load-bearing",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "infixl 9 \\\\\t--\r\nx \\\\ y = x + y\r\n"
+      }
+    },
+    {
+      "id": "haskell-splice-block",
+      "language": "haskell",
+      "operation": "transform",
+      "options": {
+        "policy": "all",
+        "layout": "columns"
+      },
+      "source_utf8": "infixl 9 \\\\ {- barrier -} \t\nx \\\\ y = x + y\n",
+      "note": "A column of spaces cannot prevent a preprocessor line splice.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 12,
+            "end": 25,
+            "kind": "load-bearing",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "infixl 9 \\\\ {- barrier -} \t\nx \\\\ y = x + y\n"
+      }
+    },
+    {
+      "id": "haskell-splice-several",
+      "language": "haskell",
+      "operation": "transform",
+      "options": {
+        "policy": "all",
+        "layout": "lines"
+      },
+      "source_utf8": "infixl 9 \\\\ {- barrier -} -- remove\nx \\\\ y = x + y\n",
+      "note": "Only the first comment after the backslash must remain when a second comment is removable.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 12,
+            "end": 25,
+            "kind": "load-bearing",
+            "action": "keep"
+          },
+          {
+            "start": 26,
+            "end": 35,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "infixl 9 \\\\ {- barrier -} \nx \\\\ y = x + y\n"
+      }
+    },
+    {
+      "id": "haskell-splice-lambda",
+      "language": "haskell",
+      "operation": "transform",
+      "options": {
+        "policy": "all",
+        "layout": "lines"
+      },
+      "source_utf8": "v = \\ {- note -} x -> x\n",
+      "note": "Code after a block on the same line still separates the lambda from the newline.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 6,
+            "end": 16,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "v = \\            x -> x\n"
+      }
+    },
+    {
+      "id": "haskell-splice-multiline",
+      "language": "haskell",
+      "operation": "transform",
+      "options": {
+        "policy": "all",
+        "layout": "lines"
+      },
+      "source_utf8": "v = \\ {- note\nhere -} x -> x\n",
+      "note": "The first line of a block can separate a lambda from a newline even when the last line contains code.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 6,
+            "end": 21,
+            "kind": "load-bearing",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "v = \\ {- note\nhere -} x -> x\n"
+      }
+    },
+    {
+      "id": "haskell-splice-independent",
+      "language": "haskell",
+      "operation": "transform",
+      "options": {
+        "policy": "all",
+        "layout": "lines"
+      },
+      "source_utf8": "infixl 9 \\\\\n-- remove\nx \\\\ y = x + y\n",
+      "note": "The scanner does not look past a newline to protect an unrelated comment.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 12,
+            "end": 21,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "infixl 9 \\\\\n\nx \\\\ y = x + y\n"
+      }
     }
   ]
 }

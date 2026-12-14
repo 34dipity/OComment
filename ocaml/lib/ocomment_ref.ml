@@ -960,12 +960,28 @@ let action_pin_line source start raw =
       String.starts_with ~prefix:"#" raw &&
       action_annotation (String.sub raw 1 (String.length raw - 1))
 
+let haskell_guards_splice source start finish raw =
+  let size = Bytes.length source in
+  let space i = match Bytes.get source i with
+    | ' ' | '\t' | '\011' | '\012' -> true
+    | _ -> false in
+  let rec before i = i >= 0 &&
+    (if space i then before (i - 1) else Bytes.get source i = '\\') in
+  let rec follows i =
+    i >= size || (if space i then follows (i + 1)
+    else match Bytes.get source i with
+      | '\r' | '\n' -> true
+      | _ -> starts source i "--" || starts source i "{-") in
+  before (start - 1) &&
+    (String.contains raw '\n' || String.contains raw '\r' || follows finish)
+
 let classify source language lexical start finish =
   let raw = Bytes.sub_string source start (finish - start) in
   let text = trim_markers raw in
   if start = byte_order_mark_width source && String.starts_with ~prefix:"#!" raw then Shebang
   else if (language = Python || language = Ruby) &&
     encoding_declaration source start raw then Encoding
+  else if language = Haskell && haskell_guards_splice source start finish raw then LoadBearing
   else if language = Sql && String.starts_with ~prefix:"/*+" raw then OptimizerHint
   else if language = Sql && String.starts_with ~prefix:"/*!" raw then VersionComment
   else if language = Haskell && (lexical = LoadBearing || lexical = DocLine || lexical = DocBlock)

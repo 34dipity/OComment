@@ -50,6 +50,12 @@ layout gap = unlines
 samples :: [(FilePath, String, [String])]
 samples =
   [ ("Layout.hs", layout "{- 中 -} ", [])
+  , ("Splice.hs", unlines
+      [ "{-# LANGUAGE CPP #-}"
+      , "module Splice where"
+      , "infixl 9 \\\\ -- guard"
+      , "x \\\\ y = x + y -- remove"
+      ], ["{-# LANGUAGE CPP #-}"])
   , ("LineMarkers.hs", unlines
       [ "module LineMarkers where"
       , "x = 1"
