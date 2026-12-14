@@ -73,7 +73,7 @@ pub fn run_staged(request: StagedRequest<'_>) -> Result<u8> {
     resolved.cwd.clone_from(&root);
     let generated = crate::generated::Generated::load()?;
     let snapshot = if operation.writes() {
-        index_snapshot(&root)?
+        index_snapshot()?
     } else {
         None
     };
@@ -309,8 +309,8 @@ struct IndexSnapshot {
     bytes: Vec<u8>,
 }
 
-fn index_snapshot(root: &Path) -> Result<Option<IndexSnapshot>> {
-    let path = root.join(git_path(root, "index")?);
+fn index_snapshot() -> Result<Option<IndexSnapshot>> {
+    let path = std::path::absolute(git_path("index")?)?;
     match fs::read(&path) {
         Ok(bytes) => Ok(Some(IndexSnapshot { path, bytes })),
         Err(error) if error.kind() == std::io::ErrorKind::NotFound => Ok(None),
@@ -369,10 +369,9 @@ fn fix_index(
     let temporary_path = temporary_index.into_temp_path();
 
     for entry in &changed {
-        let oid = hash_object(root, entry.processed.result.output())?;
+        let oid = hash_object(entry.processed.result.output())?;
         let path = path_for_git(&entry.path);
         let status = Command::new("git")
-            .current_dir(root)
             .env("GIT_INDEX_FILE", &temporary_path)
             .args(["update-index", "--add", "--cacheinfo", &entry.mode, &oid])
             .arg(path)
@@ -711,9 +710,8 @@ impl LineNumberIndex {
     }
 }
 
-fn hash_object(root: &Path, bytes: &[u8]) -> Result<String> {
+fn hash_object(bytes: &[u8]) -> Result<String> {
     let mut child = Command::new("git")
-        .current_dir(root)
         .args(["hash-object", "-w", "--stdin"])
         .stdin(Stdio::piped())
         .stdout(Stdio::piped())
@@ -735,11 +733,9 @@ fn hash_object(root: &Path, bytes: &[u8]) -> Result<String> {
     Ok(String::from_utf8(output.stdout)?.trim().into())
 }
 
-fn git_path(root: &Path, name: &str) -> Result<PathBuf> {
+fn git_path(name: &str) -> Result<PathBuf> {
     let mut output = command_output(
-        Command::new("git")
-            .current_dir(root)
-            .args(["rev-parse", "--git-path", name]),
+        Command::new("git").args(["rev-parse", "--git-path", name]),
         "cannot locate Git index",
     )?;
     trim_line_ending(&mut output);

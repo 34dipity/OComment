@@ -2982,6 +2982,23 @@ fn staged_line_selection_keeps_the_callers_git_directory() {
 }
 
 #[test]
+fn staged_writes_keep_the_callers_git_directory() {
+    let directory = repository();
+    let root = directory.path();
+    let sub = root.join("src");
+    fs::create_dir(&sub).unwrap();
+    let source = b"let value = 1; // remove\n";
+    fs::write(sub.join("value.rs"), source).unwrap();
+    git(root, &["add", "src/value.rs"]);
+    let fixed = staged_from_subdirectory(&sub, &["fix", "--staged", "--index-only"]);
+    assert_eq!(fixed.status.code(), Some(1), "{fixed:?}");
+    assert_eq!(git(root, &["ls-files"]), b"src/value.rs\n");
+    assert_eq!(git(root, &["show", ":src/value.rs"]), b"let value = 1; \n");
+    assert_eq!(fs::read(sub.join("value.rs")).unwrap(), source);
+    assert!(!root.join(".git/index.lock").exists());
+}
+
+#[test]
 fn staged_filenames_stay_root_relative_when_git_prefers_relative_diffs() {
     let directory = repository();
     let root = directory.path();
