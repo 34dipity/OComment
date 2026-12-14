@@ -5711,8 +5711,9 @@ let vue_pop context name =
   match context.vue_stack with
   | (top, _) :: rest when String.lowercase_ascii top = String.lowercase_ascii name ->
     context.vue_stack <- rest;
-    if not (vue_foreign_element context) then context.vue_xml <- false
-  | _ -> ()
+    if not (vue_foreign_element context) then context.vue_xml <- false;
+    true
+  | _ -> false
 
 let rec scan_vue source language options accumulator =
   scan_sfc true source language options accumulator
@@ -5851,10 +5852,11 @@ and scan_vue_template source language options accumulator context mode text cont
       let same = String.lowercase_ascii elt = String.lowercase_ascii name in
       match sfc_html_tag_end source tag with
       | None -> None
-      | Some _ when closing && same && depth = 1 -> Some tag
+      | Some _ when closing && depth = 1 -> if same then Some tag else None
       | Some finish when closing ->
-        vue_pop context elt;
-        loop finish (if same then depth - 1 else depth)
+        if vue_pop context elt then loop finish (depth - 1) else None
+      | Some finish when not (sfc_alphabetic (Bytes.get source name_start)) ->
+        loop finish depth
       | Some finish ->
         let attrs = Bytes.sub source after_name (finish - 1 - after_name) in
         let verbatim = mode = `Active && vue_has_pre_directive attrs in
@@ -5863,16 +5865,15 @@ and scan_vue_template source language options accumulator context mode text cont
         let text = not context.vue_xml && vue_rcdata elt in
         vue_push context elt attrs;
         if vue_void_tag elt || vue_self_closing attrs then begin
-          vue_pop context elt;
-          loop finish depth
+          if vue_pop context elt then loop finish depth else None
         end else begin
           if verbatim || text then
             let child_mode = if verbatim then `Opaque else mode in
             let close = scan_vue_template source language options accumulator context child_mode text finish elt in
             Option.bind close (fun pos ->
-              vue_pop context elt;
+              if not (vue_pop context elt) then None else
               Option.bind (sfc_html_tag_end source pos) (fun end_tag -> loop end_tag depth))
-          else loop finish (if same then depth + 1 else depth)
+          else loop finish (depth + 1)
         end in
   loop content_start 1
 

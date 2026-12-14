@@ -14910,6 +14910,96 @@
       }
     },
     {
+      "id": "vue-misnested-element",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template><div>{{ x /* note */ }}</template>",
+      "note": "An open div prevents a template from ending at an ancestor tag.",
+      "expect": {
+        "valid": false,
+        "comments": [],
+        "diagnostics": [
+          {
+            "code": "unterminated-embedded-language",
+            "start": 0,
+            "end": 44
+          }
+        ]
+      }
+    },
+    {
+      "id": "vue-misnested-sibling",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template><div><span>{{ x /* note */ }}</div></span></template>",
+      "note": "A mismatched closing tag leaves the template boundary uncertain.",
+      "expect": {
+        "valid": false,
+        "comments": [],
+        "diagnostics": [
+          {
+            "code": "unterminated-embedded-language",
+            "start": 0,
+            "end": 63
+          }
+        ]
+      }
+    },
+    {
+      "id": "vue-misnested-verbatim",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template><div v-pre></template>\n<script>const s = \"</div>{{ y /* literal */ }}</template>\";</script>",
+      "note": "A script string cannot finish a verbatim child of another block.",
+      "expect": {
+        "valid": false,
+        "comments": [],
+        "diagnostics": [
+          {
+            "code": "unterminated-embedded-language",
+            "start": 0,
+            "end": 101
+          }
+        ]
+      }
+    },
+    {
+      "id": "vue-misnested-verbatim-inner",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template><div v-pre><span></div>{{ x /* note */ }}</template>",
+      "note": "An unclosed child prevents the enclosing verbatim region from ending.",
+      "expect": {
+        "valid": false,
+        "comments": [],
+        "diagnostics": [
+          {
+            "code": "unterminated-embedded-language",
+            "start": 0,
+            "end": 62
+          }
+        ]
+      }
+    },
+    {
+      "id": "vue-misnested-template",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template><template><p></template></p>{{ x /* note */ }}</template>",
+      "note": "A nested template cannot close across an open paragraph.",
+      "expect": {
+        "valid": false,
+        "comments": [],
+        "diagnostics": [
+          {
+            "code": "unterminated-embedded-language",
+            "start": 0,
+            "end": 67
+          }
+        ]
+      }
+    },
+    {
       "id": "vue-exact-attributes-directives-and-nested-v-pre",
       "language": "vue",
       "operation": "scan",

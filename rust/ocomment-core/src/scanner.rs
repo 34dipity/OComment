@@ -5396,7 +5396,7 @@ impl<'a> Scanner<'a> {
         text: bool,
     ) -> Option<usize> {
         let bytes = self.source;
-        let mut depth = 1usize;
+        let base = context.stack.len();
         while index < bytes.len() {
             let tag = index + memchr2(b'<', b'{', &bytes[index..])?;
             if bytes[tag] == b'{' {
@@ -5440,16 +5440,12 @@ impl<'a> Scanner<'a> {
             let name_start = tag + if closing { 2 } else { 1 };
             let name_end = html_tag_name_end(bytes, tag);
             let element = &bytes[name_start..name_end];
-            let same = element.eq_ignore_ascii_case(name);
             if closing {
-                if same {
-                    depth -= 1;
-                    if depth == 0 {
-                        return Some(tag);
-                    }
+                if context.stack.len() == base {
+                    return element.eq_ignore_ascii_case(name).then_some(tag);
                 }
-                context.close(element);
-            } else {
+                context.close(element)?;
+            } else if bytes[tag + 1].is_ascii_alphabetic() {
                 let attrs = &bytes[name_end..end - 1];
                 let verbatim = mode == VueMode::Active && vue_has_pre_directive(attrs);
                 if mode == VueMode::Active && !verbatim {
@@ -5458,18 +5454,13 @@ impl<'a> Scanner<'a> {
                 let text = !context.xml && vue_rcdata(element);
                 context.open(element, attrs);
                 if vue_void_tag(element) || vue_self_closing(attrs) {
-                    context.close(element);
-                } else {
-                    if verbatim || text {
-                        let child = if verbatim { VueMode::Opaque } else { mode };
-                        let close = self.scan_vue_template(end, element, child, context, text)?;
-                        context.close(element);
-                        index = html_tag_end(bytes, close)?;
-                        continue;
-                    }
-                    if same {
-                        depth += 1;
-                    }
+                    context.close(element)?;
+                } else if verbatim || text {
+                    let child = if verbatim { VueMode::Opaque } else { mode };
+                    let close = self.scan_vue_template(end, element, child, context, text)?;
+                    context.close(element)?;
+                    index = html_tag_end(bytes, close)?;
+                    continue;
                 }
             }
             index = end;
@@ -8998,17 +8989,15 @@ impl<'a> VueContext<'a> {
             .is_some_and(|el| el.namespace != VueNamespace::Html)
     }
 
-    fn close(&mut self, name: &[u8]) {
-        if self
-            .stack
-            .last()
-            .is_some_and(|el| el.name.eq_ignore_ascii_case(name))
-        {
-            self.stack.pop();
-            if !self.foreign_element() {
-                self.xml = false;
-            }
+    fn close(&mut self, name: &[u8]) -> Option<()> {
+        if !self.stack.last()?.name.eq_ignore_ascii_case(name) {
+            return None;
         }
+        self.stack.pop();
+        if !self.foreign_element() {
+            self.xml = false;
+        }
+        Some(())
     }
 }
 
