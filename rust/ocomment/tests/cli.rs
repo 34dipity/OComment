@@ -408,6 +408,26 @@ fn sarif_tidy_previews_offer_only_planned_fixes() {
 }
 
 #[test]
+fn github_tidy_previews_annotate_only_planned_edits() {
+    let directory = tidy_repository();
+    let root = directory.path();
+    let sample = root.join("sample.rs");
+    let mut broken = fs::read(&sample).unwrap();
+    broken.extend_from_slice(b"let broken = \"unclosed\n");
+    fs::write(root.join("broken.rs"), broken).unwrap();
+    for (file, status, message) in [
+        ("sample.rs", 1, "reflowed comment paragraph"),
+        ("broken.rs", 2, "unterminated-string"),
+    ] {
+        let result = run(root, &["diff", "--tidy", "--format", "github", file]);
+        assert_eq!(result.status.code(), Some(status));
+        let annotations = String::from_utf8(result.stdout).unwrap();
+        assert!(annotations.contains(message), "{annotations}");
+        assert_eq!(annotations.lines().count(), 1, "{annotations}");
+    }
+}
+
+#[test]
 fn check_diff_and_fix_follow_the_exit_contract() {
     let directory = tempfile::tempdir().unwrap();
     let path = directory.path().join("sample.rs");

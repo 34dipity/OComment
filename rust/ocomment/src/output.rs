@@ -2886,6 +2886,9 @@ fn render_github(
         }
         let lines = LineIndex::new(&file.source);
         for comment in file.result.report.comments.iter().filter(|c| reported(c)) {
+            if !options.operation.reports_span(file, comment.span) {
+                continue;
+            }
             let (line, column) = lines.line_column(comment.span.start);
             wrote(writeln!(
                 output,
@@ -2895,6 +2898,9 @@ fn render_github(
             ))?;
         }
         for run in &file.result.report.runs {
+            if !options.operation.reports_span(file, run.span) {
+                continue;
+            }
             let (line, column) = lines.line_column(run.span.start);
             wrote(writeln!(
                 output,
