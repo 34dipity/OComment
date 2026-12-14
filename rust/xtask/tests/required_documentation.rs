@@ -316,6 +316,10 @@ fn allow_implementation(
     let visible_trait = implementation.trait_.as_ref().is_some_and(|(path, _)| {
         trait_visibility != Some(false)
             && argument_paths(path).all(|arg| exports.type_visibility(scope, arg) != Some(false))
+            && !exports.contains_hidden(scope, path, &mut BTreeSet::new())
+            && !receiver_path(&implementation.self_ty).is_some_and(|receiver| {
+                exports.contains_hidden(scope, receiver, &mut BTreeSet::new())
+            })
     });
     if has_public_member || visible_trait {
         allow(&implementation.attrs);
@@ -590,6 +594,27 @@ impl Exports {
     fn type_visibility(&self, scope: &[syn::Ident], path: &syn::Path) -> Option<bool> {
         let name = self.declaration(scope, path)?;
         Some(self.bindings.get(name)?.public && self.exposed.contains(name))
+    }
+
+    fn contains_hidden(
+        &self,
+        scope: &[syn::Ident],
+        path: &syn::Path,
+        visited: &mut BTreeSet<Name>,
+    ) -> bool {
+        if let Some(name) = self.declaration(scope, path) {
+            if self.concealed.contains(name) {
+                return true;
+            }
+            if !self.exposed.contains(name)
+                && let Some(alias) = self.aliases.get(name)
+                && visited.insert(name.clone())
+                && self.contains_hidden(&name[..name.len() - 1], alias, visited)
+            {
+                return true;
+            }
+        }
+        argument_paths(path).any(|arg| self.contains_hidden(scope, arg, visited))
     }
 
     fn receiver_visibility(
@@ -1462,6 +1487,33 @@ impl Read<Private> for u32 {}
 /// Hidden.
 impl Read<crate::Hidden> for u32 {}"#;
     assert_eq!(optional_lines(source, true, true), [7, 9]);
+}
+
+#[test]
+fn hidden_arguments_suppress_trait_documentation_inside_wrappers() {
+    let source = r#"pub trait Read<T=()> {}
+#[doc(hidden)] pub struct Hidden;
+struct Private;
+/// Visible.
+impl Read for Box<Private> {}
+/// Hidden.
+impl Read for Box<Hidden> {}
+/// Hidden.
+impl Read<Option<Box<crate::Hidden>>> for u32 {}"#;
+    assert_eq!(optional_lines(source, true, true), [6, 8]);
+}
+
+#[test]
+fn hidden_arguments_are_effective_through_type_aliases() {
+    let source = r#"pub trait Read {}
+#[doc(hidden)] pub struct Hidden;
+type Alias = Hidden;
+type Wrapped = Option<Hidden>;
+/// Hidden.
+impl Read for Box<Alias> {}
+/// Hidden.
+impl Read for Wrapped {}"#;
+    assert_eq!(optional_lines(source, true, true), [5, 7]);
 }
 
 #[test]
