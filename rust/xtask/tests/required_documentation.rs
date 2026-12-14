@@ -376,7 +376,14 @@ impl<'a> Import<'a> {
                 }
                 return;
             }
-            UseTree::Name(name) => (child(prefix, &name.ident), Some(name.ident.clone())),
+            UseTree::Name(name) => {
+                let alias = if name.ident == "self" {
+                    prefix.last().unwrap_or(&name.ident)
+                } else {
+                    &name.ident
+                };
+                (child(prefix, &name.ident), Some(alias.clone()))
+            }
             UseTree::Rename(rename) => (child(prefix, &rename.ident), Some(rename.rename.clone())),
             UseTree::Glob(_) => (prefix.to_vec(), None),
         };
@@ -1548,6 +1555,23 @@ impl<T> Inspect for T {}
 /// Hidden.
 impl<T> Read<crate::T> for Wrapper<T> {}"#;
     assert_eq!(optional_lines(source, true, true), [10]);
+}
+
+#[test]
+fn a_grouped_self_import_binds_the_parent_name() {
+    let source = r#"mod details {
+    pub mod api {
+        /// Public data.
+        pub struct Data;
+        /// Unrelated data.
+        pub struct Other;
+    }
+}
+use details::api::{self};
+pub use api::Data;"#;
+    assert_eq!(optional_lines(source, true, true), [5]);
+    let renamed = source.replace("{self}", "{self as api}");
+    assert_eq!(optional_lines(&renamed, true, true), [5]);
 }
 
 #[test]
