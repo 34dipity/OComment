@@ -5630,29 +5630,46 @@ let svelte_tag_end source language options accumulator start =
     accumulator.diagnostics_rev <- diagnostics_before;
     None
 
-type vue_namespace = Vue_html | Vue_svg | Vue_math
+type vue_element = Vue_html | Vue_svg | Vue_math | Vue_integration | Vue_math_text | Vue_annotation
 
 type vue_context = {
-  mutable vue_stack : (string * vue_namespace) list;
+  mutable vue_stack : (string * vue_element) list;
   mutable vue_xml : bool;
 }
 
-let vue_namespace context =
-  match context.vue_stack with [] -> Vue_html | (_, ns) :: _ -> ns
+let vue_html_encoding attrs =
+  List.exists (fun prop ->
+    let name = Bytes.sub_string attrs prop.tag_name_start (prop.tag_name_finish - prop.tag_name_start) in
+    name = "encoding" && match prop.tag_value with
+    | None -> false
+    | Some (start, finish) ->
+      match Bytes.sub_string attrs start (finish - start) with
+      | "text/html" | "application/xhtml+xml" -> true
+      | _ -> false)
+    (parse_tag_attributes ~vue:true attrs)
 
-let vue_push context name =
-  let ns = match vue_namespace context, name with
-    | Vue_html, "svg" -> Vue_svg
-    | Vue_html, "math" -> Vue_math
-    | ns, _ -> ns in
-  context.vue_stack <- (name, ns) :: context.vue_stack;
+let vue_push context name attrs =
+  let parent = match context.vue_stack with [] -> Vue_html | (_, kind) :: _ -> kind in
+  let ns = match parent, name with
+    | Vue_svg, _ | Vue_annotation, "svg" -> Vue_svg
+    | (Vue_annotation | Vue_math), _
+    | Vue_math_text, ("mglyph" | "malignmark") -> Vue_math
+    | _, "svg" -> Vue_svg
+    | _, "math" -> Vue_math
+    | _ -> Vue_html in
+  let kind = match ns, name with
+    | Vue_svg, ("foreignObject" | "desc" | "title") -> Vue_integration
+    | Vue_math, "annotation-xml" -> if vue_html_encoding attrs then Vue_integration else Vue_annotation
+    | Vue_math, ("mi" | "mo" | "mn" | "ms" | "mtext") -> Vue_math_text
+    | _ -> ns in
+  context.vue_stack <- (name, kind) :: context.vue_stack;
   if ns <> Vue_html then context.vue_xml <- true
 
 let vue_pop context name =
   match context.vue_stack with
   | (top, _) :: rest when String.lowercase_ascii top = String.lowercase_ascii name ->
     context.vue_stack <- rest;
-    if vue_namespace context = Vue_html then context.vue_xml <- false
+    (match rest with [] | (_, Vue_html) :: _ -> context.vue_xml <- false | _ -> ())
   | _ -> ()
 
 let rec scan_vue source language options accumulator =
@@ -5792,10 +5809,12 @@ and scan_vue_template source language options accumulator context mode text cont
         let verbatim = mode = `Active && vue_has_attribute attrs (Bytes.of_string "v-pre") in
         if mode = `Active && not verbatim then
           scan_vue_attribute_code source language options accumulator after_name (finish - 1);
-        if vue_void_tag elt || vue_self_closing attrs then loop finish depth
-        else begin
-          let text = not context.vue_xml && vue_rcdata elt in
-          vue_push context elt;
+        let text = not context.vue_xml && vue_rcdata elt in
+        vue_push context elt attrs;
+        if vue_void_tag elt || vue_self_closing attrs then begin
+          vue_pop context elt;
+          loop finish depth
+        end else begin
           if verbatim || text then
             let child_mode = if verbatim then `Opaque else mode in
             let close = scan_vue_template source language options accumulator context child_mode text finish elt in

@@ -5448,9 +5448,11 @@ impl<'a> Scanner<'a> {
                 if mode == VueMode::Active && !verbatim {
                     self.scan_vue_attributes(name_end, end - 1);
                 }
-                if !vue_void_tag(element) && !vue_self_closing(attrs) {
-                    let text = !context.xml && vue_rcdata(element);
-                    context.open(element);
+                let text = !context.xml && vue_rcdata(element);
+                context.open(element, attrs);
+                if vue_void_tag(element) || vue_self_closing(attrs) {
+                    context.close(element);
+                } else {
                     if verbatim || text {
                         let child = if verbatim { VueMode::Opaque } else { mode };
                         let close = self.scan_vue_template(end, element, child, context, text)?;
@@ -8872,24 +8874,61 @@ enum VueNamespace {
     Math,
 }
 
+struct VueElement<'a> {
+    name: &'a [u8],
+    namespace: VueNamespace,
+    html_children: bool,
+}
+
 #[derive(Default)]
 struct VueContext<'a> {
-    stack: Vec<(&'a [u8], VueNamespace)>,
+    stack: Vec<VueElement<'a>>,
     xml: bool,
 }
 
 impl<'a> VueContext<'a> {
-    fn namespace(&self) -> VueNamespace {
-        self.stack.last().map_or(VueNamespace::Html, |(_, ns)| *ns)
+    fn child_namespace(&self, name: &[u8]) -> VueNamespace {
+        use VueNamespace::{Html, Math, Svg};
+        let inherited = match self.stack.last() {
+            None => Html,
+            Some(parent) if parent.html_children => Html,
+            Some(parent) if parent.namespace == Math => match parent.name {
+                b"annotation-xml" if name == b"svg" => Svg,
+                b"mi" | b"mo" | b"mn" | b"ms" | b"mtext"
+                    if !matches!(name, b"mglyph" | b"malignmark") =>
+                {
+                    Html
+                }
+                _ => Math,
+            },
+            Some(parent) => parent.namespace,
+        };
+        match (inherited, name) {
+            (Html, b"svg") => Svg,
+            (Html, b"math") => Math,
+            (ns, _) => ns,
+        }
     }
 
-    fn open(&mut self, name: &'a [u8]) {
-        let namespace = match (self.namespace(), name) {
-            (VueNamespace::Html, b"svg") => VueNamespace::Svg,
-            (VueNamespace::Html, b"math") => VueNamespace::Math,
-            (ns, _) => ns,
+    fn open(&mut self, name: &'a [u8], attrs: &[u8]) {
+        let namespace = self.child_namespace(name);
+        let html_children = match (namespace, name) {
+            (VueNamespace::Svg, b"foreignObject" | b"desc" | b"title") => true,
+            (VueNamespace::Math, b"annotation-xml") => parse_tag_attributes(attrs, Language::Vue)
+                .into_iter()
+                .any(|attr| {
+                    &attrs[attr.name] == b"encoding"
+                        && attr.value.is_some_and(|span| {
+                            matches!(&attrs[span], b"text/html" | b"application/xhtml+xml")
+                        })
+                }),
+            _ => false,
         };
-        self.stack.push((name, namespace));
+        self.stack.push(VueElement {
+            name,
+            namespace,
+            html_children,
+        });
         self.xml |= namespace != VueNamespace::Html;
     }
 
@@ -8897,10 +8936,14 @@ impl<'a> VueContext<'a> {
         if self
             .stack
             .last()
-            .is_some_and(|(tag, _)| tag.eq_ignore_ascii_case(name))
+            .is_some_and(|el| el.name.eq_ignore_ascii_case(name))
         {
             self.stack.pop();
-            if self.namespace() == VueNamespace::Html {
+            if self
+                .stack
+                .last()
+                .is_none_or(|el| el.namespace == VueNamespace::Html)
+            {
                 self.xml = false;
             }
         }

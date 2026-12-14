@@ -14411,6 +14411,105 @@
       }
     },
     {
+      "id": "vue-integration-svg",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template><svg><foreignObject><div><title><a :id=\"x /* child */\"/></title></div><title><a :id=\"x /* html */\"/></title></foreignObject><title><a :id=\"x /* still text */\"/></title><title><a :id=\"x /* svg */\"/></title></svg></template>",
+      "note": "A closing HTML child resets XML tokenization inside foreignObject before the SVG sibling opens.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 52,
+            "end": 63,
+            "kind": "block",
+            "action": "remove"
+          },
+          {
+            "start": 195,
+            "end": 204,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "vue-integration-math",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template><math><mtext><span><title><a :id=\"x /* child */\"/></title></span><title><a :id=\"x /* html */\"/></title></mtext><title><a :id=\"x /* still text */\"/></title><title><a :id=\"x /* math */\"/></title></math></template>",
+      "note": "Closing a nested HTML child of mtext restores text mode for its sibling.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 46,
+            "end": 57,
+            "kind": "block",
+            "action": "remove"
+          },
+          {
+            "start": 182,
+            "end": 192,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "vue-integration-annotation",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template><math><annotation-xml encoding=\"text/html\"><div><title><a :id=\"x /* child */\"/></title></div><title><a :id=\"x /* html */\"/></title></annotation-xml><annotation-xml encoding=\"text/xml\"><div/><title><a :id=\"x /* math */\"/></title></annotation-xml></math></template>",
+      "note": "Only an HTML encoding introduces an HTML child under annotation-xml.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 75,
+            "end": 86,
+            "kind": "block",
+            "action": "remove"
+          },
+          {
+            "start": 217,
+            "end": 227,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "vue-integration-void",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template><svg><desc><section><br><title><i :id=\"x /* literal */\"/></title></section></desc></svg></template>",
+      "note": "A void element can reset XML tokenization when its parent is an HTML element inside desc.",
+      "expect": {
+        "valid": true,
+        "comments": [],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "vue-integration-self-close",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template><math><mi><div><a/><textarea><i :id=\"x /* literal */\"/></textarea></div></mi></math></template>",
+      "note": "A self-closing child under HTML can restore the HTML textarea rule.",
+      "expect": {
+        "valid": true,
+        "comments": [],
+        "diagnostics": []
+      }
+    },
+    {
       "id": "vue-exact-attributes-directives-and-nested-v-pre",
       "language": "vue",
       "operation": "scan",
