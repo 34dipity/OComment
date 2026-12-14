@@ -59,10 +59,11 @@ impl Scanner<'_> {
     fn check_spliced_lines(&mut self, code: &[u8]) {
         let splices: Vec<_> = memchr::memchr_iter(b'\\', code)
             .filter_map(|start| {
-                let mut end = start + 1;
-                while matches!(code.get(end), Some(b' ' | b'\t' | 11 | 12)) {
-                    end += 1;
-                }
+                let first = start + 1;
+                let end = first
+                    + code[first..]
+                        .iter()
+                        .position(|byte| !splice_padding(byte))?;
                 matches!(code.get(end), Some(b'\r' | b'\n'))
                     .then(|| ByteSpan::new(start, consume_newline(code, end)))
             })
@@ -362,10 +363,13 @@ fn haddock(body: &[u8]) -> bool {
     )
 }
 
+fn splice_padding(byte: &u8) -> bool {
+    matches!(byte, b' ' | b'\t' | 11 | 12)
+}
+
 pub(crate) fn guards_line_splice(source: &[u8], start: usize, end: usize) -> bool {
-    let padding = |byte: &u8| matches!(byte, b' ' | b'\t' | 11 | 12);
     let ends_in_backslash =
-        |bytes: &[u8]| bytes.iter().rev().find(|byte| !padding(byte)) == Some(&b'\\');
+        |bytes: &[u8]| bytes.iter().rev().find(|byte| !splice_padding(byte)) == Some(&b'\\');
     let raw = &source[start..end];
     let line = raw.starts_with(b"--");
     if !line && !raw.starts_with(b"{-") {
@@ -374,7 +378,7 @@ pub(crate) fn guards_line_splice(source: &[u8], start: usize, end: usize) -> boo
     let rest = &source[end..];
     let next = rest
         .iter()
-        .position(|byte| !padding(byte))
+        .position(|byte| !splice_padding(byte))
         .unwrap_or(rest.len());
     let tail = &rest[next..];
     let newline = matches!(tail.first(), Some(b'\r' | b'\n'));
