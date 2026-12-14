@@ -274,18 +274,27 @@ fn is_public(vis: &Visibility) -> bool {
     matches!(vis, Visibility::Public(_))
 }
 
+fn receiver_path(ty: &syn::Type) -> Option<&syn::Path> {
+    if let syn::Type::Reference(reference) = ty {
+        receiver_path(&reference.elem)
+    } else if let syn::Type::Paren(paren) = ty {
+        receiver_path(&paren.elem)
+    } else if let syn::Type::Path(ty) = ty
+        && ty.qself.is_none()
+    {
+        Some(&ty.path)
+    } else {
+        None
+    }
+}
+
 fn allow_implementation(
     implementation: &syn::ItemImpl,
     scopes: &[&Exports],
     allow: &mut impl FnMut(&[Attribute]),
 ) {
-    let visible = if let syn::Type::Path(ty) = implementation.self_ty.as_ref()
-        && ty.qself.is_none()
-    {
-        type_visibility(scopes, &ty.path)
-    } else {
-        None
-    };
+    let visible =
+        receiver_path(&implementation.self_ty).and_then(|path| type_visibility(scopes, path));
     if hidden(&implementation.attrs)
         || !visible.unwrap_or_else(|| scopes.last().is_some_and(|scope| scope.all))
     {
@@ -1069,6 +1078,18 @@ impl crate::details::Read for self::details::Data {}"#;
     for item in ["pub struct", "pub trait"] {
         let hidden = public.replace(item, &format!("#[doc(hidden)] {item}"));
         assert_eq!(optional_lines(&hidden, true, true), [5], "{item}");
+    }
+}
+
+#[test]
+fn references_and_parentheses_preserve_the_receiver_scope() {
+    for ty in ["&Data", "&mut Data", "(Data)", "&(Data)"] {
+        let source = format!(
+            "pub trait Visible {{}}\nstruct Data;\n/// Behavior.\nimpl Visible for {ty} {{}}"
+        );
+        assert_eq!(optional_lines(&source, true, true), [3], "{ty}");
+        let public = source.replace("struct Data", "pub struct Data");
+        assert!(optional_lines(&public, true, true).is_empty(), "{ty}");
     }
 }
 
