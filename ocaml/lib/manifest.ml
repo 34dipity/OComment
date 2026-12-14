@@ -103,7 +103,8 @@ let container source emit =
         let rec trim i =
           if i > first && ascii_whitespace (Bytes.get source (i - 1)) then trim (i - 1) else i in
         let last = trim finish in
-        let more = continued source !escape first last in
+        let more = last > first && Bytes.get source (last - 1) = !escape &&
+          (last = first + 1 || Bytes.get source (last - 2) <> !escape) in
         Buffer.add_subbytes command source first (last - first - if more then 1 else 0);
         if more then read offsets next else read [] (bodies offsets next)
       end

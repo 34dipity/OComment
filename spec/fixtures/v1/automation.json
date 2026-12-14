@@ -604,6 +604,30 @@
       }
     },
     {
+      "id": "dockerfile-escaped-continuation",
+      "language": "dockerfile",
+      "operation": "transform",
+      "options": {
+        "layout": "lines",
+        "policy": "all"
+      },
+      "source_utf8": "FROM scratch\nENV value=k\\\\\\\nCOPY <<EOF /out\n# data\nEOF\n# remove\n",
+      "note": "BuildKit ends an instruction when a second escape precedes the final escape.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 55,
+            "end": 63,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "FROM scratch\nENV value=k\\\\\\\nCOPY <<EOF /out\n# data\nEOF\n\n"
+      }
+    },
+    {
       "id": "dockerfile-quoted",
       "language": "dockerfile",
       "operation": "scan",
