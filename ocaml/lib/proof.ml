@@ -290,8 +290,6 @@ let scan source lang emit =
     | Whyml, _ when has i "(*)" -> i + 3
     | Fstar, _ when has i "#lang-" -> size
     | Fstar, _ when has i "```" -> through source i (i + 3) "```"
-    | Lean, 'r' -> Option.value (lean_raw source i) ~default:(i + 1)
-    | Lean, _ when has i "«" -> lean_identifier source i
     | Lean, '"' -> lean_string source i
     | Idris, ('"' | '#') -> idris_string source 0 i
     | Sml, _ when has i "“" -> through source i (i + String.length "“") "”"
@@ -331,6 +329,7 @@ let scan source lang emit =
         let last = block source i left right ~nested ~quoted:(lang = Rocq) ~idris:(lang = Idris) in
         emit (block_kind source lang i last) i last;
         last
+      | _ when lang = Lean -> lean_word source i
       | _ when lang = Agda -> agda_name_end source i
       | _ -> i + 1 in
   let rec walk i = if i < size then walk (token i) in

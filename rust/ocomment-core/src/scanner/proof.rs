@@ -1,7 +1,7 @@
 use super::{
     CommentKind, Language, Scanner, byte_order_mark_width, line_end, literate,
     regions::{
-        End, Unclosed, block, escaped_quote, first_word, hash_string, lean_identifier, lean_string,
+        End, Unclosed, block, escaped_quote, first_word, lean_name_or_raw, lean_string,
         repeated_quote,
     },
     starts,
@@ -554,8 +554,6 @@ fn opaque(bytes: &[u8], i: usize, lang: Language) -> Option<End> {
         (Whyml, _) if s.starts_with(b"(*)") => Some(Ok(i + 3)),
         (Fstar, _) if s.starts_with(b"#lang-") => Some(Ok(bytes.len())),
         (Fstar, _) if s.starts_with(b"```") => Some(super::regions::raw(bytes, i, i + 3, b"```")),
-        (Lean, b'r') => hash_string(bytes, i, 1, b'"'),
-        (Lean, _) if s.starts_with("«".as_bytes()) => Some(lean_identifier(bytes, i)),
         (Lean, b'"') => Some(lean_string(bytes, i, 0)),
         (Idris, b'"' | b'#') => Some(idris_string(bytes, i, 0)),
         (Tamarin, _) if s.starts_with(b"{*") => {
@@ -575,6 +573,7 @@ fn opaque(bytes: &[u8], i: usize, lang: Language) -> Option<End> {
         (Lean | Idris | Fstar | Dafny | Promela | Ada | Cryptol | Saw | Vhdl, b'\'') => {
             super::haskell::character_end(bytes, i).map(Ok)
         }
+        (Lean, _) => lean_name_or_raw(bytes, i),
         (Sml, _) => [("``", "``"), ("`", "`"), ("‘", "’"), ("“", "”")]
             .into_iter()
             .find(|(left, _)| s.starts_with(left.as_bytes()))

@@ -63,8 +63,55 @@ pub(super) fn repeated_quote(bytes: &[u8], at: usize) -> End {
     Err(Unclosed::Literal(at))
 }
 
-pub(super) fn lean_identifier(bytes: &[u8], at: usize) -> End {
-    raw(bytes, at, at + '«'.len_utf8(), "»".as_bytes())
+fn lean_id_start(c: char) -> bool {
+    c.is_ascii_alphabetic()
+        || c == '_'
+        || matches!(c as u32,
+        0xc0..=0xd6 | 0xd8..=0xf6 | 0xf8..=0x17f
+        | 0x391..=0x39f | 0x3a1..=0x3a2 | 0x3a4..=0x3a9
+        | 0x3b1..=0x3ba | 0x3bc..=0x3fb | 0x1f00..=0x1ffe
+        | 0x2100..=0x214f | 0x1d49c..=0x1d59f)
+}
+
+fn lean_id_rest(c: char) -> bool {
+    lean_id_start(c)
+        || matches!(c, '0'..='9' | '\'' | '!' | '?')
+        || matches!(c as u32, 0x2080..=0x2089 | 0x2090..=0x209c | 0x1d62..=0x1d6a | 0x2c7c)
+}
+
+pub(super) fn lean_name_or_raw(bytes: &[u8], at: usize) -> Option<End> {
+    if bytes[at] == b'r'
+        && let Some(end) = hash_string(bytes, at, 1, b'"')
+    {
+        return Some(end);
+    }
+    let read = |i| match *bytes.get(i)? {
+        b @ 0..=127 => Some((char::from(b), 1)),
+        _ => crate::transform::utf8_character(bytes, i, bytes.len()),
+    };
+    let mut i = at;
+    while let Some((first, width)) = read(i) {
+        if first == '«' {
+            match raw(bytes, i, i + width, "»".as_bytes()) {
+                Ok(end) => i = end,
+                Err(error) => return Some(Err(error)),
+            }
+        } else if lean_id_start(first) {
+            i += width;
+            while let Some((next, n)) = read(i)
+                && lean_id_rest(next)
+            {
+                i += n;
+            }
+        } else {
+            break;
+        }
+        if bytes.get(i) != Some(&b'.') {
+            break;
+        }
+        i += 1;
+    }
+    (i > at).then_some(Ok(i))
 }
 
 pub(super) fn hash_string(bytes: &[u8], at: usize, prefix: usize, quote: u8) -> Option<End> {
@@ -130,11 +177,9 @@ fn lean_expression(bytes: &[u8], at: usize, depth: usize) -> End {
             }
             b'"' => i = lean_string(bytes, i, depth + 1)?,
             b'\'' => i = super::haskell::character_end(bytes, i).unwrap_or(i + 1),
-            b'r' => i = hash_string(bytes, i, 1, b'"').unwrap_or(Ok(i + 1))?,
             b'-' if starts(bytes, i, b"--") => i = super::line_end(bytes, i),
             b'/' if starts(bytes, i, b"/-") => i = block(bytes, i, b"/-", b"-/", true)?,
-            _ if starts(bytes, i, "«".as_bytes()) => i = lean_identifier(bytes, i)?,
-            _ => i += 1,
+            _ => i = lean_name_or_raw(bytes, i).unwrap_or(Ok(i + 1))?,
         }
     }
     Err(Unclosed::Region(at))

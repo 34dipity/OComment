@@ -73,12 +73,47 @@ let character source first =
         start + (if Uchar.utf_decode_is_valid u then Uchar.utf_decode_length u else 1) in
     if starts source stop "'" then Some (stop + 1) else None
 
-let lean_identifier source i = through source i (i + String.length "«") "»"
-
 let lean_raw source first =
   let q = advance source ((=) '#') (first + 1) in
   if not (starts source q "\"") then None
   else Some (through source first (q + 1) ("\"" ^ String.make (q - first - 1) '#'))
+
+let lean_letter n =
+  let within lo hi = n >= lo && n <= hi in
+  n = Char.code '_' || within (Char.code 'a') (Char.code 'z') ||
+  within (Char.code 'A') (Char.code 'Z') ||
+  (within 0x00c0 0x017f && n <> 0x00d7 && n <> 0x00f7) ||
+  (within 0x391 0x3a9 && n <> 0x3a0 && n <> 0x3a3) ||
+  (within 0x3b1 0x3fb && n <> 0x3bb) ||
+  within 0x1f00 0x1ffe || within 0x2100 0x214f || within 0x1d49c 0x1d59f
+
+let lean_name_char n =
+  let in_range a b = n >= a && n <= b in
+  lean_letter n || in_range (Char.code '0') (Char.code '9') ||
+  n = Char.code '\'' || n = Char.code '!' || n = Char.code '?' ||
+  in_range 0x2080 0x2089 || in_range 0x2090 0x209c ||
+  in_range 0x1d62 0x1d6a || n = 0x2c7c
+
+let lean_word source first =
+  let length = Bytes.length source in
+  let rec component i =
+    if i >= length then i
+    else if starts source i "«" then
+      suffix (through source i (i + String.length "«") "»")
+    else scan i true
+  and scan i initial =
+    if i = length then i else
+    let code = Bytes.get_utf_8_uchar source i in
+    let scalar = Uchar.to_int (Uchar.utf_decode_uchar code) in
+    let belongs = if initial then lean_letter else lean_name_char in
+    if belongs scalar then
+      scan (i + Uchar.utf_decode_length code) false
+    else if initial then i else suffix i
+  and suffix i =
+    if i < length && Bytes.get source i = '.' then component (i + 1) else i in
+  match if Bytes.get source first = 'r' then lean_raw source first else None with
+  | Some stop -> stop
+  | None -> max (first + 1) (component first)
 
 let escaped_region source first close =
   let width = String.length close in
@@ -142,13 +177,11 @@ let lean_string source first =
         if balance = 1 then i + 1 else next (balance - 1) (i + 1)
       else
         let after = match at i with
-          | _ when has i "«" -> lean_identifier source i
           | '/' when has i "/-" -> block source i "/-" "-/"
-          | 'r' -> Option.value (lean_raw source i) ~default:(i + 1)
           | '\'' -> Option.value (character source i) ~default:(i + 1)
           | '"' -> quoted (depth + 1) i
           | '-' when has i "--" -> line_end source i
-          | _ -> i + 1 in
+          | _ -> lean_word source i in
         next balance after
     in next 1 (from + 1)
   in quoted 0 first

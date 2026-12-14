@@ -6135,6 +6135,144 @@
         "diagnostics": [],
         "output_utf8": "/-- info: Copyright 2026 -/\n#guard_msgs in\n#eval IO.println \"Copyright 2026\"\n"
       }
+    },
+    {
+      "id": "lean-macro-before-escaped-string",
+      "language": "lean",
+      "operation": "transform",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "macro \"render\" s:str : term => pure s\n#eval render\"one\\\" -- inside\" -- outside\n",
+      "note": "The final letter of a macro name does not start a raw string.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 68,
+            "end": 78,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "macro \"render\" s:str : term => pure s\n#eval render\"one\\\" -- inside\" \n"
+      }
+    },
+    {
+      "id": "lean-letter-before-raw-prefix",
+      "language": "lean",
+      "operation": "transform",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "macro \"αr\" s:str : term => pure s\n#eval αr\"one\\\" -- inside\" -- outside\n",
+      "note": "A Greek letter can begin the name before an ordinary string.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 62,
+            "end": 72,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "macro \"αr\" s:str : term => pure s\n#eval αr\"one\\\" -- inside\" \n"
+      }
+    },
+    {
+      "id": "lean-qualified-macro-before-string",
+      "language": "lean",
+      "operation": "transform",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "macro \"name.r\" s:str : term => pure s\n#eval name.r\"one\\\" -- inside\" -- outside\n",
+      "note": "The final component belongs to the qualified macro name.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 68,
+            "end": 78,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "macro \"name.r\" s:str : term => pure s\n#eval name.r\"one\\\" -- inside\" \n"
+      }
+    },
+    {
+      "id": "lean-macro-inside-interpolation",
+      "language": "lean",
+      "operation": "transform",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "macro \"render\" s:str : term => pure s\n#eval s!\"{render\"one\\\" -- inside\"}\" -- outside\n",
+      "note": "The expression in an interpolation can contain the same macro and string.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 74,
+            "end": 84,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "macro \"render\" s:str : term => pure s\n#eval s!\"{render\"one\\\" -- inside\"}\" \n"
+      }
+    },
+    {
+      "id": "lean-raw-prefix-after-brackets",
+      "language": "lean",
+      "operation": "transform",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "#eval #[r\"one\\ \",r#\"two\\\" -- inside\"#] -- outside\n",
+      "note": "A raw string can follow an opening bracket or a comma without a space.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 39,
+            "end": 49,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "#eval #[r\"one\\ \",r#\"two\\\" -- inside\"#] \n"
+      }
+    },
+    {
+      "id": "lean-raw-prefix-after-operator",
+      "language": "lean",
+      "operation": "transform",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "#eval true&&r\"one\\ \" == \"one\\\\ \" -- outside\n",
+      "note": "The first letter after the operator starts a raw string.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 33,
+            "end": 43,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "#eval true&&r\"one\\ \" == \"one\\\\ \" \n"
+      }
     }
   ]
 }
