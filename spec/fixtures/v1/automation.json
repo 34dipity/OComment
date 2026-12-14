@@ -5159,6 +5159,75 @@
       }
     },
     {
+      "id": "powershell-stop-parsing",
+      "language": "powershell",
+      "operation": "transform",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "tool --% opt=\"|x\" # data | echo x # trim\n",
+      "note": "A pipe outside double quotes ends the verbatim argument after the stop-parsing token.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 34,
+            "end": 40,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "tool --% opt=\"|x\" # data | echo x \n"
+      }
+    },
+    {
+      "id": "powershell-stop-parsing-chain",
+      "language": "powershell",
+      "operation": "transform",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "tool --% x # data && write-output y # trim\n",
+      "note": "The conditional pipeline operator ends the verbatim argument.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 36,
+            "end": 42,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "tool --% x # data && write-output y \n"
+      }
+    },
+    {
+      "id": "powershell-stop-parsing-newline",
+      "language": "powershell",
+      "operation": "transform",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "echo --% opt; # data\nx # trim\n",
+      "note": "A semicolon remains data after the stop-parsing token until the next line.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 23,
+            "end": 29,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "echo --% opt; # data\nx \n"
+      }
+    },
+    {
       "id": "powershell-requires-case",
       "language": "powershell",
       "operation": "scan",

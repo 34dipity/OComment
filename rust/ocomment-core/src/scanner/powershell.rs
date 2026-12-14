@@ -94,12 +94,36 @@ fn braced_variable(bytes: &[u8], start: usize) -> End {
     Err(Unclosed::Region(start))
 }
 
+fn verbatim_argument(bytes: &[u8], mut i: usize) -> usize {
+    let mut quoted = false;
+    while let Some(&c) = bytes.get(i) {
+        if matches!(c, b'\n' | b'\r') || (!quoted && (c == b'|' || starts(bytes, i, b"&&"))) {
+            break;
+        }
+        if let Some((b'"', next)) = quotation(bytes, i) {
+            quoted = !quoted;
+            i = next;
+        } else {
+            i += 1;
+        }
+    }
+    i
+}
+
 fn literal(bytes: &[u8], i: usize, depth: usize) -> End {
     if let Some((quote, next)) = quotation(bytes, i) {
         return quoted(bytes, i, next, quote, depth);
     }
     match bytes[i] {
         b'`' => Ok(i + 2),
+        b'-' if starts(bytes, i, b"--%")
+            && boundary(bytes, i)
+            && bytes
+                .get(i + 3)
+                .is_none_or(|c| c.is_ascii_whitespace() || b";|&".contains(c)) =>
+        {
+            Ok(verbatim_argument(bytes, i + 3))
+        }
         b'$' if starts(bytes, i, b"${") => braced_variable(bytes, i),
         b'@' if boundary(bytes, i) || (i > 0 && bytes[i - 1] == b'=') => {
             let Some((quote, mut end)) = quotation(bytes, i + 1) else {

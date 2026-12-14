@@ -23,6 +23,20 @@ let boundary source i =
   i >= 3 && Option.fold ~none:false ~some: (fun (_, last) -> last = i) (quotation source (i-3)) ||
   i > 0 && (let c = Bytes.get source (i-1) in ascii_whitespace c || String.contains ";|(){}[],'\"" c)
 
+let stop_token source i =
+  starts source i "--%" && boundary source i &&
+  (i+3 = Bytes.length source ||
+   let c = Bytes.get source (i+3) in ascii_whitespace c || String.contains ";|&" c)
+
+let verbatim_argument source start =
+  let rec scan quoted i =
+    if i >= Bytes.length source || String.contains "\r\n" (Bytes.get source i)
+       || not quoted && (starts source i "|" || starts source i "&&") then i
+    else match quotation source i with
+      | Some ('"', after) -> scan (not quoted) after
+      | _ -> scan quoted (i+1)
+  in scan false start
+
 let braced_variable source first =
   let rec close i =
     if i >= Bytes.length source then fail Uncertain first;
@@ -80,6 +94,7 @@ and expression source depth start =
 and literal source depth i =
   match Bytes.get source i with
   | '`' -> i+2
+  | '-' when stop_token source i -> verbatim_argument source (i+3)
   | '$' when starts source i "${" -> braced_variable source i
   | '@' when boundary source i || i > 0 && Bytes.get source (i-1) = '=' ->
       (match quotation source (i+1) with
