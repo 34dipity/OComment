@@ -5299,6 +5299,22 @@ let scan_proof source language options accumulator =
     let code, message = Lexeme.reason why in
     add_error accumulator code message start (Bytes.length source)
 
+let adjacent_comments code (previous : comment) (next : comment) =
+  let finish = next.span.start in
+  let rec gap index lines =
+    if lines > 1 then false
+    else if index >= finish then lines = 1
+    else match Bytes.get code index with
+      | '\r' ->
+        let width = if index + 1 < finish && Bytes.get code (index + 1) = '\n'
+          then 2 else 1 in
+        gap (index + width) (lines + 1)
+      | '\n' -> gap (index + 1) (lines + 1)
+      | ' ' | '\t' | '\012' -> gap (index + 1) lines
+      | _ -> false in
+  previous.kind = next.kind && previous.span.finish <= finish
+  && gap previous.span.finish 0
+
 let scan_automation source language options accumulator =
   let emit = add_comment accumulator source language options in
   try match language with
@@ -6675,21 +6691,6 @@ let apply_keep_blocks source code options (comments : comment list) =
   let raw (comment : comment) =
     Bytes.sub_string source comment.span.start
       (comment.span.finish - comment.span.start) in
-  let adjacent (previous : comment) (next : comment) =
-    let finish = next.span.start in
-    let rec gap index lines =
-      if lines > 1 then false
-      else if index >= finish then lines = 1
-      else match Bytes.get code index with
-        | '\r' ->
-          let width = if index + 1 < finish && Bytes.get code (index + 1) = '\n'
-            then 2 else 1 in
-          gap (index + width) (lines + 1)
-        | '\n' -> gap (index + 1) (lines + 1)
-        | ' ' | '\t' | '\012' -> gap (index + 1) lines
-        | _ -> false in
-    previous.kind = next.kind && previous.span.finish <= finish
-    && gap previous.span.finish 0 in
   let keep run =
     let rec first_pattern index = function
       | [] -> None
@@ -6708,7 +6709,7 @@ let apply_keep_blocks source code options (comments : comment list) =
     | [] -> List.concat (List.rev (keep (List.rev current) :: complete))
     | comment :: rest ->
       (match current with
-       | previous :: _ when adjacent previous comment ->
+       | previous :: _ when adjacent_comments code previous comment ->
          blocks (comment :: current) complete rest
        | [] -> blocks [comment] complete rest
        | _ -> blocks [comment] (keep (List.rev current) :: complete) rest) in
