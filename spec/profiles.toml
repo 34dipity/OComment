@@ -2,6 +2,7 @@ version = 1
 
 [profiles.hash-line]
 name = "hash-line"
+extensions = ["dockerignore"]
 filenames = [
     "CODEOWNERS",
     ".gitignore",

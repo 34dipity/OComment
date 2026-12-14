@@ -7357,6 +7357,47 @@ fn a_profile_reader_classifies_a_licence_the_way_every_other_reader_does() {
     );
 }
 
+fn assert_profile_rewrite(path: &str, input: &str, expected: &str) {
+    let dir = repository();
+    let root = dir.path();
+    fs::write(root.join(path), input).unwrap();
+    git(root, &["add", "--force", "--", path]);
+    let output = run_stdin(root, &["strip", "--stdin-filename", path], input.as_bytes());
+    assert!(output.status.success(), "{path}: {output:?}");
+    assert_eq!(
+        String::from_utf8(output.stdout).unwrap(),
+        expected,
+        "{path}"
+    );
+    let fixed = run(root, &["fix", "--staged", "--index-only", "--", path]);
+    assert_eq!(fixed.status.code(), Some(1), "{path}: {fixed:?}");
+    assert_eq!(
+        git(root, &["show", &format!(":{path}")]),
+        expected.as_bytes(),
+        "{path}"
+    );
+    assert_eq!(
+        fs::read_to_string(root.join(path)).unwrap(),
+        input,
+        "{path}"
+    );
+}
+
+#[test]
+fn dockerfile_ignore_patterns_only_open_comments_in_column_one() {
+    for name in [
+        "Dockerfile.prod.dockerignore",
+        "build.Dockerfile.dockerignore",
+        ".dockerignore",
+    ] {
+        assert_profile_rewrite(
+            name,
+            "# trim\nnode_modules\n  #literal\nfile#name\n!keep # suffix\n",
+            "\nnode_modules\n  #literal\nfile#name\n!keep # suffix\n",
+        );
+    }
+}
+
 #[test]
 fn a_hash_inside_a_pattern_is_not_a_comment() {
     let directory = tempfile::tempdir().unwrap();
