@@ -2906,6 +2906,23 @@ fn staged_fix_obeys_the_lock_of_the_selected_index() {
 }
 
 #[test]
+fn staged_filenames_stay_root_relative_when_git_prefers_relative_diffs() {
+    let directory = repository();
+    let root = directory.path();
+    let sub = root.join("src");
+    fs::create_dir(&sub).unwrap();
+    let outside = b"let root = 0; // keep\n";
+    fs::write(root.join("value.rs"), outside).unwrap();
+    fs::write(sub.join("value.rs"), b"let inner = 1; // remove\n").unwrap();
+    git(root, &["add", "value.rs", "src/value.rs"]);
+    git(root, &["config", "diff.relative", "true"]);
+    let fixed = run(&sub, &["fix", "--staged", "--index-only", "."]);
+    assert_eq!(fixed.status.code(), Some(1), "{fixed:?}");
+    assert_eq!(git(root, &["show", ":value.rs"]), outside);
+    assert_eq!(git(root, &["show", ":src/value.rs"]), b"let inner = 1; \n");
+}
+
+#[test]
 fn staged_line_selection_ignores_display_conversions() {
     let directory = repository();
     let root = directory.path();
