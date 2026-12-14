@@ -84,6 +84,7 @@ impl Scanner<'_> {
         let mut doc_group = (0, false);
         let mut rego_annotation = None;
         let mut heredocs = Vec::new();
+        let mut groovy_prefix = i;
         while i < bytes.len() {
             let start = i;
             let b = bytes[i];
@@ -175,10 +176,15 @@ impl Scanner<'_> {
                     CommentKind::Line
                 };
                 self.add_comment(start, i, kind);
+            } else if lang == Language::Groovy && b == b'/' && slashy(bytes, groovy_prefix) {
+                i = groovy_slash(bytes, i, 0)?;
             } else if let Some(end) = string_end(lang, bytes, i) {
                 i = end?;
             } else {
                 i += 1;
+            }
+            if lang == Language::Groovy && !matches!(b, b' ' | b'\t' | 0x0c) {
+                groovy_prefix = i;
             }
         }
         if let Some(&(first, _)) = heredocs.first() {
@@ -263,7 +269,6 @@ fn string_end(lang: Language, bytes: &[u8], i: usize) -> Option<End> {
         (Cue, b'#' | b'\'' | b'"') => Some(cue_string(bytes, i, 0)),
         (Bicep, b'\'' | b'$') => Some(bicep_string(bytes, i, 0)),
         (Groovy, b'"' | b'\'') => Some(groovy_quote(bytes, i, 0)),
-        (Groovy, b'/') if slashy(bytes, i) => Some(groovy_slash(bytes, i, 0)),
         (Groovy, b'$') if starts(bytes, i, b"$/") => Some(groovy_slash(bytes, i, 0)),
         (Puppet, b'"') => Some(template(lang, bytes, i, 1, 0)),
         (Puppet, b'\'') => Some(escaped_quote(bytes, i)),

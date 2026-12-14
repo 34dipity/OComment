@@ -4610,6 +4610,87 @@
       }
     },
     {
+      "id": "groovy-division-after-block",
+      "language": "groovy",
+      "operation": "scan",
+      "source_utf8": "def value = total /* count */ / 2 // trim\n",
+      "note": "Division follows a variable even when a block comment separates the operands.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 18,
+            "end": 29,
+            "kind": "block",
+            "action": "remove"
+          },
+          {
+            "start": 34,
+            "end": 41,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "groovy-division-after-blocks",
+      "language": "groovy",
+      "operation": "scan",
+      "source_utf8": "def value = price /* first */ /* next */ / count // trim\n",
+      "note": "Multiple inline block comments preserve the preceding operand.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 18,
+            "end": 29,
+            "kind": "block",
+            "action": "remove"
+          },
+          {
+            "start": 30,
+            "end": 40,
+            "kind": "block",
+            "action": "remove"
+          },
+          {
+            "start": 49,
+            "end": 56,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "groovy-division-after-call",
+      "language": "groovy",
+      "operation": "scan",
+      "source_utf8": "def rate = total() /* bytes */ / seconds // trim\n",
+      "note": "A closing parenthesis still permits division past an inline comment.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 19,
+            "end": 30,
+            "kind": "block",
+            "action": "remove"
+          },
+          {
+            "start": 41,
+            "end": 48,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
       "id": "groovy-division",
       "language": "groovy",
       "operation": "scan",
