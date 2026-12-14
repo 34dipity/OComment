@@ -2617,6 +2617,30 @@ fn a_staged_filename_cannot_borrow_added_lines_from_a_glob_match() {
 }
 
 #[test]
+fn staged_edits_preserve_modes_for_similarly_named_files() {
+    let directory = repository();
+    let root = directory.path();
+    fs::write(root.join("entry[1].rs"), b"fn a() {} // trim\n").unwrap();
+    fs::write(root.join("entry1.rs"), b"fn b() {}\n").unwrap();
+    git(root, &["add", "."]);
+    git(root, &["update-index", "--chmod=+x", "entry1.rs"]);
+    let modes = || {
+        String::from_utf8(git(root, &["ls-files", "--stage"]))
+            .unwrap()
+            .lines()
+            .map(|line| line.split_once(' ').unwrap().0.to_owned())
+            .collect::<Vec<_>>()
+    };
+    assert_eq!(modes(), ["100755", "100644"]);
+    let output = run(
+        root,
+        &["fix", "--staged", "--index-only", "--policy", "all"],
+    );
+    assert_eq!(output.status.code(), Some(1), "{output:?}");
+    assert_eq!(modes(), ["100755", "100644"]);
+}
+
+#[test]
 fn staged_line_selection_ignores_display_conversions() {
     let directory = repository();
     let root = directory.path();

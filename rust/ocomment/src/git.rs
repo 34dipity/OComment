@@ -558,6 +558,7 @@ fn index_mode(root: &Path, path: &Path) -> Result<String> {
     let output = command_output(
         Command::new("git")
             .current_dir(root)
+            .arg("--literal-pathspecs")
             .args(["ls-files", "-s", "--"])
             .arg(path_for_git(path)),
         "cannot read staged file mode",
