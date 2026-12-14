@@ -1695,11 +1695,13 @@ fn print_profiles(common: &CommonArgs) -> Result<u8> {
                     .filenames
                     .iter()
                     .cloned()
-                    .chain(
-                        row.extensions
-                            .iter()
-                            .map(|extension| format!(".{extension}")),
-                    )
+                    .chain(row.extensions.iter().map(|extension| {
+                        let mut suffix = format!(".{}", extension.trim_start_matches('.'));
+                        if row.filenames.contains(&suffix) {
+                            suffix.insert(0, '*');
+                        }
+                        suffix
+                    }))
                     .collect::<Vec<_>>()
                     .join(",");
                 output::wrote(writeln!(

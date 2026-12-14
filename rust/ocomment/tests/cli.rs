@@ -7437,6 +7437,47 @@ fn helmignore_allows_indentation_before_comments() {
 }
 
 #[test]
+fn profiles_distinguish_exact_names_from_matching_extensions() {
+    let dir = tempfile::tempdir().unwrap();
+    let human = run(dir.path(), &["profiles"]);
+    assert!(human.status.success(), "{human:?}");
+    let table = String::from_utf8(human.stdout).unwrap();
+    let names = table
+        .lines()
+        .find(|line| line.starts_with("hash-line\tbundled\t"))
+        .unwrap()
+        .split('\t')
+        .nth(2)
+        .unwrap()
+        .split(',')
+        .filter(|entry| entry.ends_with(".dockerignore"))
+        .collect::<Vec<_>>();
+    assert_eq!(names, [".dockerignore", "*.dockerignore"]);
+    let json = run(dir.path(), &["profiles", "--format", "json"]);
+    let rows: serde_json::Value = serde_json::from_slice(&json.stdout).unwrap();
+    let row = rows
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|row| row["name"] == "hash-line")
+        .unwrap();
+    assert!(
+        row["filenames"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .any(|name| name == ".dockerignore")
+    );
+    assert!(
+        row["extensions"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .any(|ext| ext == "dockerignore")
+    );
+}
+
+#[test]
 fn a_hash_inside_a_pattern_is_not_a_comment() {
     let directory = tempfile::tempdir().unwrap();
     let path = directory.path();
