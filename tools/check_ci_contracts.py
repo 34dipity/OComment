@@ -157,13 +157,20 @@ def run_blocks(text: str) -> list[tuple[int, str]]:
     return blocks
 
 
-ACTIONS_EXPRESSION = re.compile(r"\$\{\{(?:[^'}\n]|'[^'\n]*'|}(?!}))*}}")
+ACTIONS_EXPRESSION = re.compile(r"\$\{\{(?:[^'}]|'[^']*'|}(?!}))*}}")
+
+
+def shell_source(body: str) -> str:
+    def placeholder(match: re.Match[str]) -> str:
+        return "EXPR\\\n" * match[0].count("\n") + "EXPR"
+
+    return ACTIONS_EXPRESSION.sub(placeholder, body)
 
 
 def shell_nodes(body: str) -> Iterator[dict[str, object]]:
     result = subprocess.run(
         ["shfmt", "--language-dialect", "bash", "--to-json"],
-        input=ACTIONS_EXPRESSION.sub("EXPR", body),
+        input=shell_source(body),
         capture_output=True,
         text=True,
         check=True,
@@ -251,6 +258,17 @@ def self_test_run_comments() -> int:
     comments = refuse_run_comments([(9, literal)], "quoted.yml")
     if comments != ["quoted.yml:9: optional shell comment"]:
         print(f"the shell rule split an expression inside a quoted string: {comments}", file=sys.stderr)
+        return 1
+    multiline = (
+        "run: |\n"
+        "  echo ${{\n"
+        "    github.sha\n"
+        "  }}#suffix # actual\n"
+        "  echo done # another\n"
+    )
+    comments = refuse_run_comments(run_blocks(multiline), "multi.yml")
+    if comments != ["multi.yml:4: optional shell comment", "multi.yml:5: optional shell comment"]:
+        print(f"the shell rule lost line numbers in a multiline expression: {comments}", file=sys.stderr)
         return 1
     step = "- run: 'echo ok # optional'\n  env:\n    run: 'echo data # value'\n"
     for prefix, indent in (("", ""), ("runs:\n  steps:\n", "    "), ("jobs:\n  test:\n    steps:\n", "      ")):
