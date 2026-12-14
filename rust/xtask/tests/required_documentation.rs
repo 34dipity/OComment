@@ -392,14 +392,20 @@ fn allow_items(
     allow: &mut impl FnMut(&[Attribute]),
 ) {
     let mut selected = BTreeSet::new();
-    for item in items {
-        if let Item::Use(import) = item
-            && is_public(&import.vis)
-            && !hidden(&import.attrs)
-            && import.leading_colon.is_none()
-            && exports.include(&import.tree, &mut Vec::new())
-        {
-            selected.insert(import.use_token.span.start());
+    loop {
+        let before = exports.names.len();
+        for item in items {
+            if let Item::Use(import) = item
+                && is_public(&import.vis)
+                && !hidden(&import.attrs)
+                && import.leading_colon.is_none()
+                && exports.include(&import.tree, &mut Vec::new())
+            {
+                selected.insert(import.use_token.span.start());
+            }
+        }
+        if exports.all || exports.names.len() == before {
+            break;
         }
     }
     let private_types = private_type_names(items);
@@ -994,6 +1000,19 @@ fn a_selected_import_keeps_its_own_and_the_original_documentation() {
 pub use details::Alias;"#;
     assert_eq!(optional_lines(source, true, true), [6, 8]);
     assert_eq!(optional_lines(source, false, true), [2, 4, 6, 8]);
+}
+
+#[test]
+fn selected_aliases_follow_the_chain_in_either_order() {
+    for imports in [
+        "pub use self::{Data as Early, Other as Unused}; pub use self::Early as Final;",
+        "pub use self::Early as Final; pub use self::{Data as Early, Other as Unused};",
+    ] {
+        let source = format!(
+            "mod details {{\n/// Data.\npub struct Data;\n/// Other.\npub struct Other;\n{imports}\n}}\npub use details::Final;"
+        );
+        assert_eq!(optional_lines(&source, true, true), [4], "{imports}");
+    }
 }
 
 #[test]
