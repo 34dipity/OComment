@@ -15000,6 +15000,115 @@
       }
     },
     {
+      "id": "vue-short-comment-template",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template><!-->{{ x /* note */ }}</template><script>/* tail */</script>",
+      "note": "A short comment ends before the interpolation and the next script.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 10,
+            "end": 15,
+            "kind": "html-comment",
+            "action": "keep"
+          },
+          {
+            "start": 20,
+            "end": 30,
+            "kind": "block",
+            "action": "remove"
+          },
+          {
+            "start": 52,
+            "end": 62,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "vue-short-comment-extra-dash",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template><!---><b :id=\"x /* note */\"/></template>",
+      "options": {
+        "policy": "all"
+      },
+      "note": "A single additional dash also closes a short HTML comment.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 10,
+            "end": 16,
+            "kind": "html-comment",
+            "action": "remove"
+          },
+          {
+            "start": 26,
+            "end": 36,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "vue-short-comment-root",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<!--><script>/* next */</script>",
+      "options": {
+        "policy": "all"
+      },
+      "note": "A top-level short comment does not consume the following script.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 5,
+            "kind": "html-comment",
+            "action": "remove"
+          },
+          {
+            "start": 13,
+            "end": 23,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "vue-short-comment-verbatim",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template><b v-pre><!--></b>{{ x /* note */ }}</template>",
+      "options": {
+        "policy": "all"
+      },
+      "note": "A short comment stays inside the verbatim element.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 33,
+            "end": 43,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
       "id": "vue-exact-attributes-directives-and-nested-v-pre",
       "language": "vue",
       "operation": "scan",

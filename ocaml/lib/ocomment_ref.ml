@@ -5722,7 +5722,8 @@ and scan_svelte source language options accumulator =
 and scan_sfc vue source language options accumulator =
   let length = Bytes.length source in
   let html_comment index =
-    let finish, closed = match find_from source (index + 4) "-->" with
+    let from = index + if vue then 2 else 4 in
+    let finish, closed = match find_from source from "-->" with
       | Some close -> (close + 3, true) | None -> (length, false) in
     add_comment accumulator source language options HtmlComment index finish;
     if not closed then add_error accumulator "unterminated-comment"
@@ -5838,7 +5839,7 @@ and scan_vue_template source language options accumulator context mode text cont
        | None -> None
        | Some close -> loop (close + 3) depth)
     | Some tag when starts source tag "<!--" ->
-      (match find_from source (tag + 4) "-->" with
+      (match find_from source (tag + 2) "-->" with
        | None -> None
        | Some close ->
          if mode <> `Opaque then add_comment accumulator source language options HtmlComment tag (close + 3);

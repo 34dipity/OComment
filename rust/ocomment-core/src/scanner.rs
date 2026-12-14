@@ -5214,8 +5214,9 @@ impl<'a> Scanner<'a> {
         let mut index = 0;
         while index < bytes.len() && !self.stopped {
             if starts(bytes, index, b"<!--") {
-                let end = if let Some(relative) = find_subslice(&bytes[index + 4..], b"-->") {
-                    index + 4 + relative + 3
+                let from = index + if vue { 2 } else { 4 };
+                let end = if let Some(relative) = find_subslice(&bytes[from..], b"-->") {
+                    from + relative + 3
                 } else {
                     self.error(
                         "unterminated-comment",
@@ -5425,7 +5426,7 @@ impl<'a> Scanner<'a> {
                 continue;
             }
             if starts(bytes, tag, b"<!--") {
-                index = tag + 4 + find_subslice(&bytes[tag + 4..], b"-->")? + 3;
+                index = tag + 2 + find_subslice(&bytes[tag + 2..], b"-->")? + 3;
                 if mode != VueMode::Opaque {
                     self.add_comment(tag, index, CommentKind::HtmlComment);
                 }
