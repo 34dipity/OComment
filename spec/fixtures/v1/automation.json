@@ -5228,6 +5228,52 @@
       }
     },
     {
+      "id": "powershell-escaped-space",
+      "language": "powershell",
+      "operation": "transform",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "tool foo` #data # trim\n",
+      "note": "An escaped space keeps the following hash inside a command argument.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 16,
+            "end": 22,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "tool foo` #data \n"
+      }
+    },
+    {
+      "id": "powershell-escaped-pipe",
+      "language": "powershell",
+      "operation": "transform",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "tool `|#data # trim\n",
+      "note": "An escaped pipe does not start another pipeline element.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 13,
+            "end": 19,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "tool `|#data \n"
+      }
+    },
+    {
       "id": "powershell-requires-case",
       "language": "powershell",
       "operation": "scan",

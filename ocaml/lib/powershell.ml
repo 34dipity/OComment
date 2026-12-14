@@ -19,9 +19,16 @@ let quotation source i =
   | _ -> None
 
 let boundary source i =
-  i = byte_order_mark_width source ||
-  i >= 3 && Option.fold ~none:false ~some: (fun (_, last) -> last = i) (quotation source (i-3)) ||
-  i > 0 && (let c = Bytes.get source (i-1) in ascii_whitespace c || String.contains ";|(){}[],'\"" c)
+  let rec unescaped at =
+    at = 0 || Bytes.get source (at-1) <> '`' ||
+    at > 1 && Bytes.get source (at-2) = '`' && unescaped (at-2)
+  in
+  i = 0 || i = byte_order_mark_width source ||
+  let previous = Bytes.get source (i-1) in
+  match if i >= 3 then quotation source (i-3) else None with
+  | Some (_, last) when last = i -> unescaped (i-3)
+  | _ -> String.contains "\r\n" previous ||
+         (ascii_whitespace previous || String.contains ";|(){}[],'\"" previous) && unescaped (i-1)
 
 let stop_token source i =
   starts source i "--%" && boundary source i &&

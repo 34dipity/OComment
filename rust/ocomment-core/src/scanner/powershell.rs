@@ -77,9 +77,22 @@ fn quotation(bytes: &[u8], i: usize) -> Option<(u8, usize)> {
 }
 
 fn boundary(bytes: &[u8], i: usize) -> bool {
-    i == byte_order_mark_width(bytes)
-        || i >= 3 && quotation(bytes, i - 3).is_some_and(|(_, end)| end == i)
-        || i > 0 && (bytes[i - 1].is_ascii_whitespace() || b";|(){}[],'\"".contains(&bytes[i - 1]))
+    if i == 0 || i == byte_order_mark_width(bytes) || matches!(bytes[i - 1], b'\r' | b'\n') {
+        return true;
+    }
+    let mark = if i >= 3 && quotation(bytes, i - 3).is_some_and(|(_, end)| end == i) {
+        i - 3
+    } else if bytes[i - 1].is_ascii_whitespace() || b";|(){}[],'\"".contains(&bytes[i - 1]) {
+        i - 1
+    } else {
+        return false;
+    };
+    bytes[..mark]
+        .iter()
+        .rev()
+        .take_while(|&&b| b == b'`')
+        .count()
+        .is_multiple_of(2)
 }
 
 fn braced_variable(bytes: &[u8], start: usize) -> End {
