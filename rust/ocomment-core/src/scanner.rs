@@ -8841,12 +8841,20 @@ fn vue_terminal_markup(raw: &[u8], tail: &[u8]) -> bool {
 }
 
 fn vue_operand_follows(tail: &[u8]) -> bool {
-    tail.trim_ascii_start().first().is_some_and(|&b| {
-        is_js_identifier_continue(b)
-            || matches!(
-                b,
-                b'(' | b'[' | b'{' | b'"' | b'\'' | b'`' | b'!' | b'~' | b'-' | b'+' | b'.'
-            )
+    let tail = tail.trim_ascii_start();
+    let length = tail
+        .iter()
+        .take_while(|&&b| is_js_identifier_continue(b))
+        .count();
+    if length > 0 {
+        let next = tail[length..].trim_ascii_start();
+        return !next.first().is_some_and(|&c| is_js_identifier_continue(c));
+    }
+    tail.first().is_some_and(|&b| {
+        matches!(
+            b,
+            b'(' | b'[' | b'{' | b'"' | b'\'' | b'`' | b'!' | b'~' | b'-' | b'+' | b'.'
+        )
     })
 }
 
@@ -8856,11 +8864,12 @@ fn vue_interpolation_opens_tag(rest: &[u8], has_end: bool) -> bool {
     }
     let name = rest[1..]
         .iter()
-        .take_while(|&&c| is_js_identifier_continue(c) || c == b'.')
+        .take_while(|&&c| is_js_identifier_continue(c) || matches!(c, b'.' | b'-'))
         .count();
     let suffix = &rest[1 + name..];
     let op = suffix.trim_ascii_start();
     let expression = match op.split_first() {
+        Some((b'>', next)) => vue_operand_follows(next),
         Some((b'(' | b'[' | b'+' | b'*' | b'%' | b'^' | b'&' | b'|', _)) => true,
         Some((b'/', next)) => !next.trim_ascii_start().starts_with(b">"),
         Some((b'-', next)) => {

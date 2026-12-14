@@ -5649,9 +5649,14 @@ let vue_interpolation_crosses_block source comments =
   let last_angle = Bytes.rindex_opt source '>' in
   let operand pos =
     let first = vue_skip_whitespace source pos in
+    let rec word i =
+      if i < length && js_identifier_continue (Bytes.get source i) then word (i + 1)
+      else vue_skip_whitespace source i in
     first < length && (match Bytes.get source first with
       | '(' | '[' | '{' | '"' | '\'' | '`' | '!' | '~' | '-' | '+' | '.' -> true
-      | other -> js_identifier_continue other) in
+      | other ->
+        let next = word first in
+        js_identifier_continue other && (next = length || not (js_identifier_continue (Bytes.get source next)))) in
   let opens_tag start =
     let rec check pos =
       if pos >= length then false else
@@ -5668,11 +5673,12 @@ let vue_interpolation_crosses_block source comments =
       | ('&' | '|') as op when pos + 1 < length && Bytes.get source (pos + 1) = op -> false
       | _ -> check (pos + 1) in
     let rec expression pos =
-      if pos < length && (js_identifier_continue (Bytes.get source pos) || Bytes.get source pos = '.')
+      if pos < length && (js_identifier_continue (Bytes.get source pos) || Bytes.get source pos = '.' || Bytes.get source pos = '-')
       then expression (pos + 1)
       else let next = vue_skip_whitespace source pos in
         pos > start + 1 && next < length &&
         (match Bytes.get source next with
+         | '>' -> operand (next + 1)
          | '(' | '[' | '+' | '*' | '%' | '^' | '&' | '|' -> true
          | '/' -> not (starts source (vue_skip_whitespace source (next + 1)) ">")
          | '-' -> next > pos || vue_skip_whitespace source (next + 1) > next + 1
