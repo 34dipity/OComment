@@ -469,6 +469,11 @@ The [opam](https://opam.ocaml.org/doc/Manual.html) scanner handles ordinary and 
 It preserves URL fragments and Markdown headings inside quoted fields.
 Jinja and Go templates keep comments that control whitespace.
 
+PowerShell accepts [typographic quotation marks](https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_quoting_rules) in strings and here-strings.
+OComment preserves hashes inside braced variable names and protects verbatim input after the [stop-parsing token](https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_parsing#the-stop-parsing-token) `--%`.
+In command arguments, a hash can belong to the text before it.
+OComment leaves ambiguous suffixes such as `item[0]#part` intact.
+Separate a trailing comment from the argument with a space.
 The default policy keeps [PowerShell help](https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_comment_based_help) and `#Requires` directives.
 OComment recognizes a trailing [signature block](https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_signing) and preserves the script by default.
 OComment does not validate signatures.
