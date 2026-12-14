@@ -88,13 +88,16 @@ pub fn run_staged(request: StagedRequest<'_>) -> Result<u8> {
         json.source_map && matches!(format, OutputFormat::Json | OutputFormat::Jsonl);
     let mut scanners = HashMap::new();
     let mut entries = Vec::new();
+    let mut contents = ObjectBatch::new(&root, "--batch");
     for StagedBlob {
         path,
         named,
         object,
     } in blobs
     {
-        let source = index_blob(&root, &path, &object.id)?;
+        let source = contents
+            .blob(&object.id)
+            .with_context(|| format!("cannot read staged blob {}", path.display()))?;
         if source.iter().take(8192).any(|byte| *byte == 0) {
             skipped.push(skipped_blob(
                 path,
@@ -246,6 +249,7 @@ pub fn run_staged(request: StagedRequest<'_>) -> Result<u8> {
             processed,
         });
     }
+    contents.finish()?;
     entries.sort_by(|left, right| left.path.cmp(&right.path));
     skipped.sort_by(|left, right| left.path.cmp(&right.path));
     let invalid = entries
@@ -535,7 +539,7 @@ fn configured_paths(
     let StagedPaths { paths, named } = staged;
     let mut kept = Vec::new();
     let mut skipped = Vec::new();
-    let mut sizes = ObjectBatch::new(root);
+    let mut sizes = ObjectBatch::new(root, "--batch-check");
     for (path, object) in paths {
         let relative = resolved.relative_to_root(&path);
         if (!include.is_empty() && !include.is_match(&relative)) || exclude.is_match(&relative) {
@@ -595,32 +599,50 @@ fn has_hidden_component(path: &Path) -> bool {
 
 struct ObjectBatch<'a> {
     root: &'a Path,
+    option: &'static str,
     process: Option<(Child, BufReader<ChildStdout>)>,
 }
 
 impl<'a> ObjectBatch<'a> {
-    fn new(root: &'a Path) -> Self {
+    fn new(root: &'a Path, option: &'static str) -> Self {
         Self {
             root,
+            option,
             process: None,
         }
     }
 
     fn size(&mut self, object: &str) -> Result<u64> {
-        let (child, output) = match &mut self.process {
-            Some(process) => process,
-            None => {
-                let mut child = Command::new("git")
-                    .current_dir(self.root)
-                    .args(["cat-file", "--batch-check"])
-                    .stdin(Stdio::piped())
-                    .stdout(Stdio::piped())
-                    .spawn()
-                    .context("cannot start git cat-file")?;
-                let output = BufReader::new(child.stdout.take().expect("piped stdout"));
-                self.process.insert((child, output))
-            }
-        };
+        self.request(object).map(|(size, _)| size)
+    }
+
+    fn blob(&mut self, object: &str) -> Result<Vec<u8>> {
+        let (size, output) = self.request(object)?;
+        let mut bytes = Vec::new();
+        if output.take(size).read_to_end(&mut bytes)? as u64 != size {
+            bail!("truncated git cat-file blob");
+        }
+        let mut separator = [0];
+        output.read_exact(&mut separator)?;
+        if separator != *b"\n" {
+            bail!("invalid git cat-file separator");
+        }
+        Ok(bytes)
+    }
+
+    fn request(&mut self, object: &str) -> Result<(u64, &mut BufReader<ChildStdout>)> {
+        if self.process.is_none() {
+            let mut child = Command::new("git")
+                .current_dir(self.root)
+                .args(["cat-file", self.option])
+                .stdin(Stdio::piped())
+                .stdout(Stdio::piped())
+                .spawn()
+                .context("cannot start git cat-file")?;
+            let output = BufReader::new(child.stdout.take().expect("piped stdout"));
+            self.process = Some((child, output));
+        }
+        let (child, output) = self.process.as_mut().expect("started git cat-file");
         writeln!(child.stdin.as_mut().expect("piped stdin"), "{object}")?;
         let mut header = String::new();
         output.take(128).read_line(&mut header)?;
@@ -629,7 +651,7 @@ impl<'a> ObjectBatch<'a> {
             .and_then(|rest| rest.strip_prefix(" blob "))
             .and_then(|rest| rest.strip_suffix('\n'))
             .context("unexpected git cat-file reply")?;
-        size.parse().context("invalid staged blob size")
+        Ok((size.parse().context("invalid staged blob size")?, output))
     }
 
     fn finish(mut self) -> Result<()> {
@@ -655,17 +677,6 @@ impl Drop for ObjectBatch<'_> {
             }
         }
     }
-}
-
-fn index_blob(root: &Path, path: &Path, object: &str) -> Result<Vec<u8>> {
-    command_output(
-        Command::new("git")
-            .current_dir(root)
-            .arg("cat-file")
-            .arg("blob")
-            .arg(object),
-        &format!("cannot read staged blob {}", path.display()),
-    )
 }
 
 fn added_line_ranges(root: &Path, path: &Path) -> Result<Vec<std::ops::Range<usize>>> {

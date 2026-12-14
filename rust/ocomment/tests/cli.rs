@@ -2723,6 +2723,17 @@ fn staged_sizes_share_one_batch() {
 }
 
 #[test]
+fn staged_contents_share_one_batch() {
+    let commands = staged_git_trace();
+    let reads = commands
+        .iter()
+        .filter(|cmd| cmd.starts_with("cat-file ") && !cmd.starts_with("cat-file --batch-check"))
+        .map(String::as_str)
+        .collect::<Vec<_>>();
+    assert_eq!(reads, ["cat-file --batch"]);
+}
+
+#[test]
 fn staged_line_selection_ignores_display_conversions() {
     let directory = repository();
     let root = directory.path();
