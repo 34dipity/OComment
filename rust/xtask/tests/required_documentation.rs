@@ -348,6 +348,7 @@ fn allow_items(
             }
         } else if let Item::Impl(i) = item
             && library
+            && !hidden(&i.attrs)
         {
             for member in &i.items {
                 if let ImplItem::Fn(method) = member
@@ -650,6 +651,20 @@ pub static INTERNAL: u32;
     assert_eq!(optional_lines(source, false, false), [2, 4, 6]);
     let hidden = format!("#[doc(hidden)] {source}");
     assert_eq!(optional_lines(&hidden, true, false), [2, 4, 6]);
+}
+
+#[test]
+fn members_of_hidden_implementations_are_not_public() {
+    let source = r#"pub struct Api;
+impl Api {
+/// Read.
+pub fn read() {}
+/// Limit.
+pub const LIMIT: usize = 1;
+}"#;
+    assert!(optional_lines(source, true, false).is_empty());
+    let hidden = source.replace("impl Api", "#[doc(hidden)] impl Api");
+    assert_eq!(optional_lines(&hidden, true, false), [3, 5]);
 }
 
 #[test]
