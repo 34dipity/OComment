@@ -170,7 +170,7 @@ def shell_source(body: str) -> str:
 def shell_nodes(body: str) -> Iterator[dict[str, object]]:
     result = subprocess.run(
         ["shfmt", "--language-dialect", "bash", "--to-json"],
-        input=shell_source(body),
+        input=body,
         capture_output=True,
         text=True,
         check=True,
@@ -188,6 +188,7 @@ def shell_nodes(body: str) -> Iterator[dict[str, object]]:
 def refuse_pipes_without_pipefail(blocks: list[tuple[int, str]], where: str) -> list[str]:
     failures = []
     for number, body in blocks:
+        body = shell_source(body)
         if "|" not in body or "pipefail" in body:
             continue
         try:
@@ -230,6 +231,7 @@ def self_test_shell_name_rule() -> int:
 def refuse_run_comments(blocks: list[tuple[int, str]], where: str) -> list[str]:
     failures = []
     for start, body in blocks:
+        body = shell_source(body)
         if "#" not in body:
             continue
         try:
@@ -332,6 +334,10 @@ def self_test_docstrings() -> int:
 
 
 def self_test_pipefail_rule() -> int:
+    expression = [(1, 'echo "${{ inputs.pipefail }}" | sort')]
+    if not refuse_pipes_without_pipefail(expression, "step.yml"):
+        print("an expression name hid a pipeline", file=sys.stderr)
+        return 1
     quoted = run_blocks("run: 'echo \"# result | value\" || echo skipped'\n")
     if refuse_pipes_without_pipefail(quoted, "quoted.yml"):
         print("the pipefail rule must ignore quoted pipes and logical operators", file=sys.stderr)
