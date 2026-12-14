@@ -66,6 +66,17 @@ pub enum Writes {
 }
 
 impl Operation {
+    fn reports_span(self, file: &ProcessedFile, span: ByteSpan) -> bool {
+        self != Self::Diff(Writes::RewritesOnly)
+            || file
+                .result
+                .edits
+                .binary_search_by_key(&(span.start, span.end), |edit| {
+                    (edit.span.start, edit.span.end)
+                })
+                .is_ok()
+    }
+
     #[must_use]
     pub const fn writes(self) -> bool {
         matches!(self, Self::Fix(_))
@@ -1210,7 +1221,7 @@ pub fn render_explained(
         OutputFormat::Jsonl => {
             render_jsonl(&mut output, files, skipped, options.json, explanations)
         }
-        OutputFormat::Sarif => render_sarif(&mut output, files, skipped),
+        OutputFormat::Sarif => render_sarif(&mut output, files, skipped, options.operation),
         OutputFormat::Github => render_github(&mut output, files, skipped, options),
         OutputFormat::Agent => render_agent(&mut output, files, skipped, options, explanations),
     }?;
@@ -2616,6 +2627,7 @@ fn sarif_level(severity: ocomment_core::Severity) -> &'static str {
 }
 
 struct SarifResults<'a> {
+    operation: Operation,
     files: &'a [ProcessedFile],
     skipped: &'a [SkippedFile],
     rules: &'a SarifRules,
@@ -2637,6 +2649,9 @@ impl Serialize for SarifResults<'_> {
             let location = artifact_location(&file.path);
             let lines = LineIndex::new(&file.source);
             for comment in file.result.report.comments.iter().filter(|c| reported(c)) {
+                if !self.operation.reports_span(file, comment.span) {
+                    continue;
+                }
                 let (line, column) = lines.line_column(comment.span.start);
                 let (end_line, end_column) = lines.line_column(comment.span.end);
                 let (fix_span, replacement) = fix_for_span(file, comment.span);
@@ -2670,6 +2685,9 @@ impl Serialize for SarifResults<'_> {
                 }))?;
             }
             for run in &file.result.report.runs {
+                if !self.operation.reports_span(file, run.span) {
+                    continue;
+                }
                 let (line, column) = lines.line_column(run.span.start);
                 let (end_line, end_column) = lines.line_column(run.span.end);
                 let id = run_rule_id(run);
@@ -2738,6 +2756,7 @@ fn render_sarif(
     output: &mut impl Write,
     files: &[ProcessedFile],
     skipped: &[SkippedFile],
+    operation: Operation,
 ) -> Result<()> {
     let mut rules = SarifRules::new();
     for file in files {
@@ -2805,6 +2824,7 @@ fn render_sarif(
             },
         },
         results: SarifResults {
+            operation,
             files,
             skipped,
             rules: &rules,

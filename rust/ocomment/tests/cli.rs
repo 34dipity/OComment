@@ -380,6 +380,34 @@ fn tidy_previews_offer_no_removal_commands_to_agents() {
 }
 
 #[test]
+fn sarif_tidy_previews_offer_only_planned_fixes() {
+    let directory = tidy_repository();
+    let root = directory.path();
+    let sample = root.join("sample.rs");
+    let mut broken = fs::read(&sample).unwrap();
+    broken.extend_from_slice(b"let broken = \"unclosed\n");
+    fs::write(root.join("broken.rs"), broken).unwrap();
+    for (file, status) in [("sample.rs", 1), ("broken.rs", 2)] {
+        let result = run(root, &["diff", "--tidy", "--format", "sarif", file]);
+        assert_eq!(result.status.code(), Some(status));
+        let report: serde_json::Value = serde_json::from_slice(&result.stdout).unwrap();
+        let results = report["runs"][0]["results"].as_array().unwrap();
+        assert_eq!(results.len(), 1, "{file}");
+        let result = &results[0];
+        if status == 2 {
+            assert_eq!(result["ruleId"], "unterminated-string");
+            assert!(result.get("fixes").is_none());
+        } else {
+            let fix = &result["fixes"][0]["artifactChanges"][0]["replacements"][0];
+            assert_eq!(
+                fix["insertedContent"]["text"],
+                "// NOTE: A first sentence wrapped to a column.\n// NOTE: A second sentence."
+            );
+        }
+    }
+}
+
+#[test]
 fn check_diff_and_fix_follow_the_exit_contract() {
     let directory = tempfile::tempdir().unwrap();
     let path = directory.path().join("sample.rs");
