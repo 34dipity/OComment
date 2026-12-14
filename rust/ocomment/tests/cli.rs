@@ -2596,6 +2596,27 @@ fn init_help_documents_force_and_stdout() {
 }
 
 #[test]
+fn a_staged_filename_cannot_borrow_added_lines_from_a_glob_match() {
+    let directory = repository();
+    let root = directory.path();
+    let path = root.join("entry[1].rs");
+    fs::write(&path, b"// existing\nfn a() {}\n").unwrap();
+    git(root, &["add", "."]);
+    git(root, &["commit", "-qm", "base"]);
+    let staged = b"// existing\nfn b() {}\n";
+    fs::write(&path, staged).unwrap();
+    fs::write(root.join("entry1.rs"), b"fn other() {}\n").unwrap();
+    git(root, &["add", "."]);
+
+    let output = run(
+        root,
+        &["fix", "--staged", "--index-only", "--policy", "all"],
+    );
+    assert_eq!(git(root, &["show", ":entry[1].rs"]), staged);
+    assert!(output.status.success(), "{output:?}");
+}
+
+#[test]
 fn staged_line_selection_ignores_display_conversions() {
     let directory = repository();
     let root = directory.path();

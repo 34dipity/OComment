@@ -578,6 +578,7 @@ fn added_line_ranges(root: &Path, path: &Path) -> Result<Vec<std::ops::Range<usi
         Command::new("git")
             .current_dir(root)
             .env_remove("GIT_DIFF_OPTS")
+            .arg("--literal-pathspecs")
             .args([
                 "diff",
                 "--cached",
