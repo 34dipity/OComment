@@ -289,6 +289,10 @@ fn allow_items(items: &[Item], library: bool, allow: &mut impl FnMut(&[Attribute
                     }
                 }
             }
+        } else if let Item::Union(u) = item
+            && public(&u.vis)
+        {
+            allow(&u.attrs);
         } else if let Item::Enum(e) = item {
             let visible = public(&e.vis) && !hidden(&e.attrs);
             let help = command(&e.attrs);
@@ -502,6 +506,21 @@ pub(crate) static VALUE: u32 = 3;
 pub static SECRET: u32 = 4;"#;
     assert_eq!(optional_lines(source, true, false), [3, 5, 8]);
     assert_eq!(optional_lines(source, false, false), [1, 3, 5, 8]);
+}
+
+#[test]
+fn only_public_library_unions_need_documentation() {
+    let source = r#"/// Bits.
+pub union Bits { pub word: u32 }
+/// Local.
+union Local { word: u32 }
+/// Internal.
+pub(crate) union Shared { word: u32 }
+/// Hidden.
+#[doc(hidden)]
+pub union Hidden { pub word: u32 }"#;
+    assert_eq!(optional_lines(source, true, false), [3, 5, 7]);
+    assert_eq!(optional_lines(source, false, false), [1, 3, 5, 7]);
 }
 
 #[test]
