@@ -118,7 +118,7 @@ let container source emit =
         let first = if offsets = [] then start else pos in
         let offsets = (Buffer.length command, first) :: offsets in
         let rec trim i =
-          if i > first && ascii_whitespace (Bytes.get source (i - 1)) then trim (i - 1) else i in
+          if i > first && String.contains " \t" (Bytes.get source (i - 1)) then trim (i - 1) else i in
         let last = trim finish in
         let more = last > first && Bytes.get source (last - 1) = !escape &&
           (last = first + 1 || Bytes.get source (last - 2) <> !escape) in

@@ -892,6 +892,30 @@
       "source_base64": "I+OAgHN5bnRheD1kb2NrZXIvZG9ja2VyZmlsZToxCiMgcmVtb3ZlCkZST00gc2NyYXRjaAo="
     },
     {
+      "id": "dockerfile-form-feed-after-escape",
+      "language": "dockerfile",
+      "operation": "transform",
+      "options": {
+        "layout": "lines",
+        "policy": "all"
+      },
+      "note": "Only spaces or horizontal tabs can follow a continuation escape.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 50,
+            "end": 58,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_base64": "RlJPTSBzY3JhdGNoCkVOViB4PXlcDApDT1BZIDw8RU5EIC9vdXQKIyBkYXRhCkVORAoK"
+      },
+      "source_base64": "RlJPTSBzY3JhdGNoCkVOViB4PXlcDApDT1BZIDw8RU5EIC9vdXQKIyBkYXRhCkVORAojIHJlbW92ZQo="
+    },
+    {
       "id": "dockerfile-quoted",
       "language": "dockerfile",
       "operation": "scan",

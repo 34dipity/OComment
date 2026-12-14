@@ -294,7 +294,10 @@ impl Scanner<'_> {
                 begin
             };
             offsets.push((command.len(), from));
-            let part = bytes[from..end].trim_ascii_end();
+            let mut part = &bytes[from..end];
+            while let Some((b' ' | b'\t', rest)) = part.split_last() {
+                part = rest;
+            }
             if part.ends_with(&[escape]) && !part.ends_with(&[escape, escape]) {
                 command.extend_from_slice(&part[..part.len() - 1]);
                 continue;
