@@ -4595,7 +4595,7 @@ impl<'a> Scanner<'a> {
                         return;
                     };
                     let attrs = &bytes[index + 1 + name.len()..content_start.saturating_sub(1)];
-                    let kind = tag_attr_value(attrs, b"type");
+                    let kind = tag_attr_value(attrs, b"type", self.language);
                     let language = if name == b"script" {
                         html_script_language(kind)
                     } else {
@@ -5283,10 +5283,10 @@ impl<'a> Scanner<'a> {
         if vue && vue_self_closing(attrs) {
             return Some(tag_end);
         }
-        let lang = tag_attr_value(attrs, b"lang");
+        let lang = tag_attr_value(attrs, b"lang", self.language);
         let html =
             name == b"template" && lang.is_none_or(|value| value.eq_ignore_ascii_case(b"html"));
-        let verbatim = html && tag_has_attribute(attrs, b"v-pre");
+        let verbatim = html && vue_has_attribute(attrs, b"v-pre");
         let close = if html {
             find_balanced_html_close(bytes, tag_end, name, !verbatim)
         } else {
@@ -5391,7 +5391,7 @@ impl<'a> Scanner<'a> {
             {
                 let name_end = html_tag_name_end(bytes, index);
                 let attrs = &bytes[name_end..tag_end.saturating_sub(1)];
-                if tag_has_attribute(attrs, b"v-pre") {
+                if vue_has_attribute(attrs, b"v-pre") {
                     if vue_self_closing(attrs) {
                         index = tag_end;
                         continue;
@@ -5417,7 +5417,7 @@ impl<'a> Scanner<'a> {
     }
 
     fn scan_vue_attributes(&mut self, start: usize, end: usize) {
-        let parsed = parse_tag_attributes(&self.source[start..end]);
+        let parsed = parse_tag_attributes(&self.source[start..end], Language::Vue);
         for attribute in parsed {
             let name = &self.source[start + attribute.name.start..start + attribute.name.end];
             if !vue_directive_attribute(name) {
@@ -8557,7 +8557,7 @@ struct ParsedTagAttribute {
     value: Option<std::ops::Range<usize>>,
 }
 
-fn parse_tag_attributes(attrs: &[u8]) -> Vec<ParsedTagAttribute> {
+fn parse_tag_attributes(attrs: &[u8], language: Language) -> Vec<ParsedTagAttribute> {
     let mut parsed = Vec::new();
     let mut index = 0usize;
     while index < attrs.len() {
@@ -8604,7 +8604,7 @@ fn parse_tag_attributes(attrs: &[u8]) -> Vec<ParsedTagAttribute> {
                 }
             } else {
                 let value_start = index;
-                if attrs.get(index) == Some(&b'{') {
+                if language != Language::Vue && attrs.get(index) == Some(&b'{') {
                     let mut braces = 0usize;
                     while index < attrs.len() {
                         match attrs[index] {
@@ -8637,8 +8637,8 @@ fn parse_tag_attributes(attrs: &[u8]) -> Vec<ParsedTagAttribute> {
     parsed
 }
 
-fn tag_attr_value<'a>(attrs: &'a [u8], name: &[u8]) -> Option<&'a [u8]> {
-    parse_tag_attributes(attrs)
+fn tag_attr_value<'a>(attrs: &'a [u8], name: &[u8], language: Language) -> Option<&'a [u8]> {
+    parse_tag_attributes(attrs, language)
         .into_iter()
         .find_map(|attribute| {
             (attrs[attribute.name.clone()].eq_ignore_ascii_case(name))
@@ -8647,8 +8647,8 @@ fn tag_attr_value<'a>(attrs: &'a [u8], name: &[u8]) -> Option<&'a [u8]> {
         })
 }
 
-fn tag_has_attribute(attrs: &[u8], name: &[u8]) -> bool {
-    parse_tag_attributes(attrs)
+fn vue_has_attribute(attrs: &[u8], name: &[u8]) -> bool {
+    parse_tag_attributes(attrs, Language::Vue)
         .into_iter()
         .any(|attribute| attrs[attribute.name].eq_ignore_ascii_case(name))
 }
@@ -8752,7 +8752,7 @@ fn find_html_close(bytes: &[u8], content_start: usize, name: &[u8]) -> Option<us
 fn vue_self_closing(attrs: &[u8]) -> bool {
     let attrs = attrs.trim_ascii_end();
     attrs.ends_with(b"/")
-        && parse_tag_attributes(attrs)
+        && parse_tag_attributes(attrs, Language::Vue)
             .last()
             .and_then(|attr| attr.value.as_ref())
             .is_none_or(|value| value.end != attrs.len())
@@ -8817,7 +8817,7 @@ fn find_balanced_html_close(
                 }
             }
         } else if !vue_self_closing(&bytes[name_end..end - 1]) {
-            let verbatim = interpolate && tag_has_attribute(&bytes[name_end..end - 1], b"v-pre");
+            let verbatim = interpolate && vue_has_attribute(&bytes[name_end..end - 1], b"v-pre");
             if vue_rcdata(element) {
                 let close =
                     find_balanced_html_close(bytes, end, element, interpolate && !verbatim)?;

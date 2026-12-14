@@ -13823,6 +13823,120 @@
       }
     },
     {
+      "id": "vue-bare-brace-raw",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template><div v-pre data-id={foo}/>{{ x /* text */ }}</div>{{ y /* real */ }}</template>",
+      "note": "A slash after a brace remains inside the unquoted value.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 65,
+            "end": 75,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "vue-bare-brace-raw-later",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template><div data-id={foo v-pre>{{ x /* text */ }}</div>{{ y /* real */ }}</template>",
+      "note": "Whitespace ends the unquoted value before a separate directive.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 63,
+            "end": 73,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "vue-bare-brace-lang",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<script data-id={foo lang=\"json\">x /* text */</script><script>y /* real */</script>",
+      "note": "A brace in a preceding value cannot hide the language of a script.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 64,
+            "end": 74,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "vue-bare-brace-title",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template><title id={x}/><b :id=\"2 /* text */\">x</b></title>{{ y /* real */ }}</template>",
+      "note": "The slash in a title attribute belongs to its value.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 65,
+            "end": 75,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "vue-bare-brace-empty",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template><template v-if=\"ok\" data-id={foo}/ />{{ y /* real */ }}</template>",
+      "note": "A separate slash after a complete value closes the tag.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 52,
+            "end": 62,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "vue-bare-brace-before",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template><div data-id={x} v-pre>{{ x /* text */ }}</div>{{ y /* real */ }}</template>",
+      "note": "A paired brace is also ordinary text before a directive.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 62,
+            "end": 72,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
       "id": "vue-exact-attributes-directives-and-nested-v-pre",
       "language": "vue",
       "operation": "scan",
