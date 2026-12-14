@@ -2841,6 +2841,30 @@ esac"#,
     assert!(String::from_utf8_lossy(&output.stderr).contains("changed"));
 }
 
+#[cfg(unix)]
+#[test]
+fn staged_fix_excludes_other_index_writers_until_the_transaction_ends() {
+    let directory = repository();
+    let root = directory.path();
+    fs::write(root.join("value.rs"), b"let value = 1; // remove\n").unwrap();
+    git(root, &["add", "value.rs"]);
+    fs::write(root.join("other.rs"), b"let other = 2;\n").unwrap();
+    let output = staged_fix_with_git(
+        root,
+        r#"if [ "$1" = hash-object ]; then
+  if "$REAL_GIT" add -- other.rs 2>/dev/null; then
+    exit 5
+  fi
+  test -f .git/index.lock || exit 6
+fi"#,
+    );
+    assert_eq!(output.status.code(), Some(1), "{output:?}");
+    assert_eq!(git(root, &["ls-files"]), b"value.rs\n");
+    assert_eq!(git(root, &["show", ":value.rs"]), b"let value = 1; \n");
+    assert!(!root.join(".git/index.lock").exists());
+    git(root, &["add", "other.rs"]);
+}
+
 #[test]
 fn staged_line_selection_ignores_display_conversions() {
     let directory = repository();
