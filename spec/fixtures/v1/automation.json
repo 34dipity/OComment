@@ -5343,6 +5343,29 @@
       }
     },
     {
+      "id": "powershell-subexpression-suffix",
+      "language": "powershell",
+      "operation": "transform",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "tool --arg=$(1)#data # trim\n",
+      "note": "An embedded subexpression can be followed by more of the same argument.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 21,
+            "end": 27,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "tool --arg=$(1)#data \n"
+      }
+    },
+    {
       "id": "powershell-requires-case",
       "language": "powershell",
       "operation": "scan",

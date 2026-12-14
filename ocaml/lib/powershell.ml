@@ -92,6 +92,7 @@ and quoted source depth first mark next =
   in loop next
 
 and expression source depth start =
+  if depth > 48 then fail Uncertain start;
   let rec loop balance i =
     if i >= Bytes.length source then fail Uncertain start;
     match Bytes.get source i with
@@ -107,6 +108,8 @@ and literal source depth i =
   match Bytes.get source i with
   | '`' -> i+2
   | '-' when stop_token source i -> verbatim_argument source (i+3)
+  | '$' when starts source i "$(" && not (boundary source i) ->
+      attached_suffix source (expression source depth (i+1))
   | '$' when starts source i "${" -> attached_suffix source (braced_variable source i)
   | '[' | ']' -> attached_suffix source (i+1)
   | '@' when boundary source i || i > 0 && Bytes.get source (i-1) = '=' ->

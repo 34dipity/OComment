@@ -152,6 +152,9 @@ fn literal(bytes: &[u8], i: usize, depth: usize) -> End {
         {
             Ok(verbatim_argument(bytes, i + 3))
         }
+        b'$' if starts(bytes, i, b"$(") && !boundary(bytes, i) => {
+            Ok(attached_suffix(bytes, expression(bytes, i + 1, depth)?))
+        }
         b'$' if starts(bytes, i, b"${") => Ok(attached_suffix(bytes, braced_variable(bytes, i)?)),
         b'[' | b']' => Ok(attached_suffix(bytes, i + 1)),
         b'@' if boundary(bytes, i) || (i > 0 && bytes[i - 1] == b'=') => {
@@ -267,6 +270,9 @@ fn powershell_signature(bytes: &[u8], first: usize, mut end: usize) -> End {
 }
 
 fn expression(bytes: &[u8], start: usize, depth: usize) -> End {
+    if depth > 48 {
+        return Err(Unclosed::Region(start));
+    }
     let mut i = start + 1;
     let mut balance = 1usize;
     while let Some(&b) = bytes.get(i) {
