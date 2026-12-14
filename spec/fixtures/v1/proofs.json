@@ -6273,6 +6273,196 @@
         "diagnostics": [],
         "output_utf8": "#eval true&&r\"one\\ \" == \"one\\\\ \" \n"
       }
+    },
+    {
+      "id": "lean-interpolation-after-space",
+      "language": "lean",
+      "operation": "transform",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "#eval s! \"{String.append \"--\" \"!\"}\" -- outside\n",
+      "note": "A space after the interpolation marker leaves nested strings intact.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 36,
+            "end": 46,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "#eval s! \"{String.append \"--\" \"!\"}\" \n"
+      }
+    },
+    {
+      "id": "lean-print-interpolation",
+      "language": "lean",
+      "operation": "transform",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "#eval println! \"value {String.append \"--\" \"!\"}\" -- outside\n",
+      "note": "The print command reads an interpolated argument.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 48,
+            "end": 58,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "#eval println! \"value {String.append \"--\" \"!\"}\" \n"
+      }
+    },
+    {
+      "id": "lean-error-interpolation",
+      "language": "lean",
+      "operation": "transform",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "import Lean\nopen Lean\nexample : CoreM Unit := throwError \"value {String.append \"--\" \"!\"}\" -- outside\n",
+      "note": "The error message accepts expressions without a prefix on the string.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 90,
+            "end": 100,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "import Lean\nopen Lean\nexample : CoreM Unit := throwError \"value {String.append \"--\" \"!\"}\" \n"
+      }
+    },
+    {
+      "id": "lean-macro-interpolation",
+      "language": "lean",
+      "operation": "transform",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "macro \"render\" s:interpolatedStr(term) : term => `(s! $s)\n#eval render \"{String.append \"--\" \"!\"}\" -- outside\n",
+      "note": "A macro can accept an interpolated argument without punctuation.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 98,
+            "end": 108,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "macro \"render\" s:interpolatedStr(term) : term => `(s! $s)\n#eval render \"{String.append \"--\" \"!\"}\" \n"
+      }
+    },
+    {
+      "id": "lean-ordinary-unpaired-brace",
+      "language": "lean",
+      "operation": "transform",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "#eval \"{one -- inside\" -- outside\n",
+      "note": "A plain string can contain an opening brace.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 23,
+            "end": 33,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "#eval \"{one -- inside\" \n"
+      }
+    },
+    {
+      "id": "lean-braces-in-separate-strings",
+      "language": "lean",
+      "operation": "transform",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "#eval \"{\" ++ \"}\" -- outside\n",
+      "note": "Two ordinary strings can contain different braces.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 17,
+            "end": 27,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "#eval \"{\" ++ \"}\" \n"
+      }
+    },
+    {
+      "id": "lean-interpolation-after-comment",
+      "language": "lean",
+      "operation": "transform",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "#eval s! /- note -/ \"{String.append \"--\" \"!\"}\" -- outside\n",
+      "note": "An intervening block comment does not split an interpolated string.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 9,
+            "end": 19,
+            "kind": "block",
+            "action": "remove"
+          },
+          {
+            "start": 47,
+            "end": 57,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "#eval s!            \"{String.append \"--\" \"!\"}\" \n"
+      }
+    },
+    {
+      "id": "lean-braces-in-distinct-lists",
+      "language": "lean",
+      "operation": "transform",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "#eval [\"{\"] -- outside\n#eval [\"}\"]\n",
+      "note": "List elements on different lines cannot start a single interpolation.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 12,
+            "end": 22,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "#eval [\"{\"] \n#eval [\"}\"]\n"
+      }
     }
   ]
 }

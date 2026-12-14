@@ -145,14 +145,33 @@ pub(super) fn lean_string(bytes: &[u8], start: usize, depth: usize) -> End {
     if depth > 48 {
         return Err(Unclosed::Region(start));
     }
-    let interpolate = start > 0 && bytes[start - 1] == b'!';
+    let prefix = bytes[..start].trim_ascii_end();
+    if prefix.ends_with(b"!") {
+        return lean_interpolated(bytes, start, depth);
+    }
+    let argument = prefix.ends_with(b"-/")
+        || prefix.last().is_some_and(|b| {
+            b.is_ascii_alphanumeric()
+                || !b.is_ascii()
+                || matches!(b, b'_' | b'?' | b'\'' | b']' | b')' | b'}')
+        });
+    if depth == 0
+        && argument
+        && let Ok(end) = lean_interpolated(bytes, start, depth)
+    {
+        return Ok(end);
+    }
+    escaped_quote(bytes, start)
+}
+
+fn lean_interpolated(bytes: &[u8], start: usize, depth: usize) -> End {
     let mut i = start + 1;
     while let Some(&b) = bytes.get(i) {
         match b {
             b'"' => return Ok(i + 1),
             b'\\' => i += 2,
-            b'{' if interpolate && starts(bytes, i, b"{{") => i += 2,
-            b'{' if interpolate => i = lean_expression(bytes, i, depth)?,
+            b'{' if starts(bytes, i, b"{{") => i += 2,
+            b'{' => i = lean_expression(bytes, i, depth)?,
             _ => i += 1,
         }
     }

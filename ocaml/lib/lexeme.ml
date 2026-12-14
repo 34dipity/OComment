@@ -159,16 +159,26 @@ let lean_string source first =
   let size = Bytes.length source and at = Bytes.get source and has = starts source in
   let rec quoted depth from =
     if depth > 48 then fail Uncertain from;
-    let escapes = from > 0 && at (from - 1) = '!' in
+    let rec before i =
+      if i > 0 && ascii_whitespace (at (i - 1)) then before (i - 1) else i in
+    let boundary = before from in
+    let argument = boundary > 0 &&
+      match at (boundary - 1) with
+      | '/' -> has (boundary - 2) "-/"
+      | '_' | '?' | '\'' | ']' | ')' | '}' -> true
+      | ch -> alnum ch || Char.code ch >= 128 in
     let rec literal i =
       if i >= size then fail Literal from
       else match at i with
         | '"' -> i + 1
         | '\\' -> literal (i + 2)
-        | '{' when escapes && has i "{{" -> literal (i + 2)
-        | '{' when escapes -> literal (term depth i)
+        | '{' when has i "{{" -> literal (i + 2)
+        | '{' -> literal (term depth i)
         | _ -> literal (i + 1)
-    in literal (from + 1)
+    in
+    if boundary > 0 && at (boundary - 1) = '!' then literal (from + 1)
+    else if depth > 0 || not argument then escaped_quote source from
+    else try literal (from + 1) with Unclosed _ -> escaped_quote source from
   and term depth from =
     let rec next balance i =
       if i >= size then fail Uncertain from
