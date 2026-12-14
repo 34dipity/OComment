@@ -5654,7 +5654,7 @@ let vue_interpolation_crosses_block source comments =
     (stop = length || not (js_identifier_continue (Bytes.get source stop))) in
   let relational pos = keyword pos "in" || keyword pos "instanceof" in
   let operand pos =
-    let first = vue_skip_whitespace source pos in
+    let first = js_skip_trivia source pos in
     let rec word i =
       if i < length && js_identifier_continue (Bytes.get source i) then word (i + 1)
       else vue_skip_whitespace source i in
