@@ -66,8 +66,12 @@ pub enum Writes {
 }
 
 impl Operation {
+    pub(crate) const fn is_tidy_preview(self) -> bool {
+        matches!(self, Self::Diff(Writes::RewritesOnly))
+    }
+
     pub(crate) fn reports_span(self, file: &ProcessedFile, span: ByteSpan) -> bool {
-        self != Self::Diff(Writes::RewritesOnly)
+        !self.is_tidy_preview()
             || file
                 .result
                 .edits
@@ -1464,7 +1468,7 @@ fn render_review(
     let findings: usize = groups.iter().map(|group| group.items.len()).sum();
     let summarise = findings > FINDINGS_SHOWN_IN_FULL;
     for group in &groups {
-        let instruction = group.decision.instruction();
+        let instruction = group.decision.instruction(options.operation);
         let restyle = matches!(group.decision, crate::advice::Decision::Restyle { .. });
         let count = if restyle {
             plural(group.comments(), restyled_noun)
@@ -2268,7 +2272,7 @@ fn json_decisions(files: &[ProcessedFile], options: &RenderOptions) -> Vec<JsonD
         .into_iter()
         .map(|group| JsonDecision {
             decision: group.decision.name(),
-            instruction: group.decision.instruction(),
+            instruction: group.decision.instruction(options.operation),
             comments: group.comments(),
             keep_instead: group.keep_route().map(|add| JsonKeep {
                 file: ".ocomment.toml",
@@ -3765,7 +3769,12 @@ fn write_agent(
         plural(files.len(), "file"),
         options.policy
     ))?;
-    for line in AGENT_SCHEMA {
+    let schema = if options.operation.is_tidy_preview() {
+        TIDY_PREVIEW_SCHEMA.as_slice()
+    } else {
+        AGENT_SCHEMA.as_slice()
+    };
+    for line in schema {
         wrote(writeln!(output, "# {line}"))?;
     }
 
@@ -3779,7 +3788,7 @@ fn write_agent(
         wrote(writeln!(
             output,
             "{marker} {} | {}",
-            group.decision.instruction(),
+            group.decision.instruction(options.operation),
             comments(group.comments(), "")
         ))?;
         for item in &group.items {
@@ -3830,7 +3839,7 @@ fn write_agent(
             "# these bytes are not on disk yet: write it without them."
         ))?;
     }
-    if on_disk && !options.operation.removes() {
+    if on_disk && !options.operation.removes() && !options.operation.is_tidy_preview() {
         wrote(writeln!(output, "RECHECK {}", argv(&["ocomment", "check"])))?;
         if to_tidy > 0 {
             wrote(writeln!(
@@ -3851,6 +3860,13 @@ fn write_agent(
     }
     Ok(())
 }
+
+const TIDY_PREVIEW_SCHEMA: [&str; 4] = [
+    "TIDY groups style edits by rule. FINDING names the path and line range.",
+    "Each `-` line shows the original text. Each `+` line shows its replacement.",
+    "KEEP names the file where the setting below would disable the rewrite.",
+    "BROKEN marks a parse error. UNREADABLE marks a file the scan could not read.",
+];
 
 const AGENT_SCHEMA: [&str; 9] = [
     "Every line starts with a marker. DECIDE opens one question, asked of each",

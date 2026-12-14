@@ -471,6 +471,34 @@ fn diff_help_distinguishes_reading_staged_files_from_writing_them() {
 }
 
 #[test]
+fn tidy_preview_guidance_stays_within_the_selected_files() {
+    let directory = tidy_preview_inputs();
+    let root = directory.path();
+    git(root, &["add", "sample.rs"]);
+    for format in ["agent", "json"] {
+        let preview = run(
+            root,
+            &[
+                "diff",
+                "--tidy",
+                "--format",
+                format,
+                "--staged",
+                "sample.rs",
+            ],
+        );
+        assert_eq!(preview.status.code(), Some(1));
+        let plan = String::from_utf8(preview.stdout).unwrap();
+        assert!(plan.contains("sample.rs"), "{plan}");
+        assert!(!plan.contains("ocomment fix --tidy"), "{plan}");
+        assert!(
+            !plan.lines().any(|line| line.starts_with("TIDY-ALL ")),
+            "{plan}"
+        );
+    }
+}
+
+#[test]
 fn check_diff_and_fix_follow_the_exit_contract() {
     let directory = tempfile::tempdir().unwrap();
     let path = directory.path().join("sample.rs");

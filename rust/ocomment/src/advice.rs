@@ -21,7 +21,7 @@ pub enum Decision {
 
 impl Decision {
     #[must_use]
-    pub fn instruction(&self) -> String {
+    pub fn instruction(&self, operation: Operation) -> String {
         match self {
             Self::Promise => "do what it promises, or delete it".to_owned(),
             Self::BesideCode => "move it above the code, or drop it".to_owned(),
@@ -38,6 +38,9 @@ impl Decision {
             ),
             Self::StricterThanTheKind { kind, keeps } => {
                 format!("keep `{kind}` comments with `{keeps}`, or mean to remove them")
+            }
+            Self::Restyle { .. } if operation.is_tidy_preview() => {
+                "apply the proposed replacement at each listed location".to_owned()
             }
             Self::Restyle { .. } => {
                 "run `ocomment fix --tidy` and it is written for you".to_owned()
