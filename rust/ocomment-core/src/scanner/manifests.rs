@@ -120,6 +120,13 @@ pub(super) fn argument_space(bytes: &[u8], index: usize) -> Option<usize> {
     ch.is_whitespace().then_some(width)
 }
 
+fn trim_container_start(mut line: &[u8]) -> &[u8] {
+    while let Some(width) = argument_space(line, 0) {
+        line = &line[width..];
+    }
+    line
+}
+
 fn container_bodies(bytes: &[u8], mut pos: usize, line: &[u8]) -> Result<usize, usize> {
     let separator = |b: u8| b.is_ascii_whitespace() || b == 0x0b;
     let mut words = line
@@ -259,7 +266,7 @@ impl Scanner<'_> {
         while i < bytes.len() {
             let begin = i;
             let (end, next) = container_line(bytes, i);
-            let line = bytes[i..end].trim_ascii_start();
+            let line = trim_container_start(&bytes[i..end]);
             i = next;
             if line.starts_with(b"#") {
                 let mut kind = CommentKind::Line;

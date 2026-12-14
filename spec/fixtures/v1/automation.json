@@ -838,6 +838,30 @@
       "source_base64": "RlJPTSBzY3JhdGNoCkNPUFkgPDxB44CAL291dAojIGRhdGEKQQojIHJlbW92ZQo="
     },
     {
+      "id": "dockerfile-unicode-indentation",
+      "language": "dockerfile",
+      "operation": "transform",
+      "options": {
+        "layout": "lines",
+        "policy": "all"
+      },
+      "note": "BuildKit ignores Unicode whitespace before a Dockerfile instruction.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 42,
+            "end": 50,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_base64": "RlJPTSBzY3JhdGNoCsKgQ09QWSA8PEVPRiAvb3V0CiMgZGF0YQpFT0YKCg=="
+      },
+      "source_base64": "RlJPTSBzY3JhdGNoCsKgQ09QWSA8PEVPRiAvb3V0CiMgZGF0YQpFT0YKIyByZW1vdmUK"
+    },
+    {
       "id": "dockerfile-quoted",
       "language": "dockerfile",
       "operation": "scan",

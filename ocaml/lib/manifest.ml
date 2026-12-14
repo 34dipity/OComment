@@ -52,6 +52,10 @@ let container_line source start =
   finish newline, min (Bytes.length source) (newline + 1)
 
 let container source emit =
+  let rec skip start finish =
+    if start >= finish then finish else
+    let width = argument_space source start in
+    if width = 0 then start else skip (start + width) finish in
   let separator c = ascii_whitespace c || c = '\011' in
   let instruction = first_word ~space:separator in
   let header = ref true and escape = ref '\\' in
@@ -102,7 +106,7 @@ let container source emit =
   let rec read offsets pos =
     if pos < Bytes.length source then
       let finish, next = container_line source pos in
-      let start = skip_space source pos in
+      let start = skip pos finish in
       if starts source start "#" then begin
         let kind = if !header then directive start finish else Line in
         emit kind start finish;
