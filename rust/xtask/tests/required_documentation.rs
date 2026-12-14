@@ -204,8 +204,12 @@ fn hidden(attributes: &[Attribute]) -> bool {
     attributes.iter().any(|attr| {
         attr.path().is_ident("doc")
             && attr
-                .parse_args::<syn::Ident>()
-                .is_ok_and(|name| name == "hidden")
+                .parse_args_with(Punctuated::<Meta, Token![,]>::parse_terminated)
+                .is_ok_and(|options| {
+                    options
+                        .iter()
+                        .any(|option| option.path().is_ident("hidden"))
+                })
     })
 }
 
@@ -665,6 +669,20 @@ pub const LIMIT: usize = 1;
     assert!(optional_lines(source, true, false).is_empty());
     let hidden = source.replace("impl Api", "#[doc(hidden)] impl Api");
     assert_eq!(optional_lines(&hidden, true, false), [3, 5]);
+}
+
+#[test]
+fn hidden_is_effective_next_to_other_documentation_options() {
+    let source = r#"#[doc(hidden, alias = "Phantom")]
+/// Hidden.
+pub struct Grouped;
+#[doc(alias = "Excluded", hidden)]
+/// Hidden.
+pub static VALUE: u32 = 1;
+#[doc(alias = "Shown")]
+/// Visible.
+pub struct Normal;"#;
+    assert_eq!(optional_lines(source, true, false), [2, 5]);
 }
 
 #[test]
