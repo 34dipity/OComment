@@ -32,6 +32,7 @@ fn command_help(attrs: &[Attribute], roles: &[&str]) -> bool {
     }
     let mut about = false;
     let mut long_about = false;
+    let mut force_long = false;
     for attr in attrs
         .iter()
         .filter(|attr| attr.path().is_ident("command") || attr.path().is_ident("clap"))
@@ -41,13 +42,28 @@ fn command_help(attrs: &[Attribute], roles: &[&str]) -> bool {
             continue;
         };
         for option in options {
-            if !matches!(option, Meta::Path(_)) {
+            if matches!(option, Meta::Path(_)) {
+                force_long |= option.path().is_ident("long_about");
+            } else {
                 about |= option.path().is_ident("about");
                 long_about |= option.path().is_ident("long_about");
             }
         }
     }
-    !about || !long_about
+    if !about || long_about {
+        return !about;
+    }
+    let mut text = String::new();
+    for attr in attrs.iter().filter(|a| is_documentation(a)) {
+        if let Meta::NameValue(meta) = &attr.meta
+            && let syn::Expr::Lit(expr) = &meta.value
+            && let syn::Lit::Str(value) = &expr.lit
+        {
+            text.push_str(&value.value());
+            text.push('\n');
+        }
+    }
+    force_long || text.trim().lines().any(|line| line.trim().is_empty())
 }
 
 #[derive(Default)]
@@ -400,6 +416,19 @@ verbose: bool,
     assert!(optional_lines(source, true, false).is_empty());
     let long = source.replace("#[command(long_about = None)]", "");
     assert!(optional_lines(&long, false, false).is_empty());
+}
+
+#[test]
+fn a_replaced_summary_needs_a_long_help_consumer() {
+    let source =
+        "/// Summary.\n#[derive(clap::Parser)]\n#[command(about = \"Explicit\")]\nstruct Cli {}";
+    assert_eq!(optional_lines(source, false, false), [1]);
+    let forced = source.replace("about =", "long_about, about =");
+    assert!(optional_lines(&forced, false, false).is_empty());
+    let trailing = source.replace("Summary.", "Summary.\n///");
+    assert_eq!(optional_lines(&trailing, false, false), [1, 2]);
+    let detailed = source.replace("Summary.", "Summary.\n///\n/// Description.");
+    assert!(optional_lines(&detailed, false, false).is_empty());
 }
 
 #[test]
