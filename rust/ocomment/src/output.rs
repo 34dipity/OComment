@@ -1791,7 +1791,7 @@ fn write_commentary(
     finish(output)?;
     let stderr = io::stderr();
     let mut report = stderr.lock();
-    if matches!(operation, Operation::Diff(_)) && options.dry_run {
+    if operation.is_tidy_preview() || (matches!(operation, Operation::Diff(_)) && options.dry_run) {
         for line in &skips {
             note(&mut report, options.verbosity, Detail::Normal, line)?;
         }
@@ -2002,7 +2002,7 @@ fn nothing_to(options: &RenderOptions) -> &'static str {
         Operation::Fix(Writes::Everything) => "fix",
         Operation::Fix(Writes::RewritesOnly) => "tidy",
         Operation::Diff(Writes::Everything) if options.dry_run => "fix",
-        Operation::Diff(Writes::RewritesOnly) if options.dry_run => "tidy",
+        Operation::Diff(Writes::RewritesOnly) => "tidy",
         Operation::Diff(_) => "diff",
         Operation::Scan => "scan",
     }

@@ -538,6 +538,20 @@ fn tidy_preview_skips_removal_statistics_and_force_protected_advice() {
 }
 
 #[test]
+fn tidy_preview_explains_named_skips_on_standard_error() {
+    let directory = tempfile::tempdir().unwrap();
+    let root = directory.path();
+    fs::write(root.join("notes.unknownext"), b"# notes\n").unwrap();
+    let expected = format!("notes.unknownext: skipped: {NO_LANGUAGE}\nNothing to tidy.\n");
+    for args in [&["diff", "--tidy"][..], &["fix", "--dry-run", "--tidy"]] {
+        let preview = run(root, &[args, &["notes.unknownext"]].concat());
+        assert!(preview.status.success());
+        assert!(preview.stdout.is_empty());
+        assert_eq!(String::from_utf8(preview.stderr).unwrap(), expected);
+    }
+}
+
+#[test]
 fn check_diff_and_fix_follow_the_exit_contract() {
     let directory = tempfile::tempdir().unwrap();
     let path = directory.path().join("sample.rs");
