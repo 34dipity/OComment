@@ -6576,6 +6576,61 @@
         "diagnostics": [],
         "output_utf8": "\u000b#include \"Config//Base.xcconfig\" \nPROBE_LAST = last\nPROBE_VALUE = a \\\u000b; \n  [\n"
       }
+    },
+    {
+      "id": "profile-first-nonblank",
+      "language": "c",
+      "operation": "transform-profile",
+      "options": {
+        "layout": "lines"
+      },
+      "profile": {
+        "name": "indented",
+        "extensions": [
+          "test"
+        ],
+        "line_comments": [
+          {
+            "start": ";",
+            "requires_first_nonblank": true,
+            "kind": "line"
+          },
+          {
+            "start": "#",
+            "requires_first_nonblank": true,
+            "kind": "line"
+          }
+        ],
+        "block_comments": [],
+        "strings": [],
+        "protected_patterns": []
+      },
+      "source_utf8": "  ; remove\r\nx = #data ; value\n\t# trim\n; last\n",
+      "note": "EditorConfig permits horizontal indentation before comments and treats inline markers as data.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 2,
+            "end": 10,
+            "kind": "line",
+            "action": "remove"
+          },
+          {
+            "start": 31,
+            "end": 37,
+            "kind": "line",
+            "action": "remove"
+          },
+          {
+            "start": 38,
+            "end": 44,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "output_utf8": "  \r\nx = #data ; value\n\t\n\n"
+      }
     }
   ]
 }

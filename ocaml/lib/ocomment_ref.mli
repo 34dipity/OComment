@@ -117,6 +117,8 @@ type line_delimiter = {
   (** Only open a comment when the token is the first byte of its line.
      A pattern list gives [#] that rule and only that rule: [file#name] names a file with one in it. *)
   requires_line_start : bool;
+  (** Only spaces and tabs may precede the token on its line. *)
+  requires_first_nonblank : bool;
   (** Characters that, coming directly after the token, mean it does not open a comment after all.
      The mirror of [requires_boundary], which looks at the byte before.
      The token's final character may repeat before the test:

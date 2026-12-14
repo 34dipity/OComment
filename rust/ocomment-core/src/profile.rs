@@ -119,6 +119,9 @@ pub struct LineDelimiter {
     /// The rule is the whole line's first byte and not "after whitespace", because leading whitespace in such a file is part of the pattern too.
     #[serde(default)]
     pub requires_line_start: bool,
+    /// Only spaces and tabs may precede the token on its line.
+    #[serde(default)]
+    pub requires_first_nonblank: bool,
     /// Characters that, coming directly after the token, mean it does not open a comment after all.
     ///
     /// The mirror of [`Self::requires_boundary`], which looks at the byte before.
@@ -477,6 +480,14 @@ enum Opener<'a> {
     Block(&'a BlockDelimiter),
 }
 
+fn first_nonblank(source: &[u8], index: usize) -> bool {
+    source[..index]
+        .iter()
+        .rev()
+        .find(|&&byte| !matches!(byte, b' ' | b'\t'))
+        .is_none_or(|&byte| byte == b'\n')
+}
+
 fn opener_at<'a>(
     source: &[u8],
     index: usize,
@@ -495,6 +506,7 @@ fn opener_at<'a>(
                 || source[index - 1].is_ascii_whitespace())
             && (!delimiter.requires_line_start || index == 0 || source[index - 1] == b'\n')
             && opens_past_its_run(source, index, delimiter)
+            && (!delimiter.requires_first_nonblank || first_nonblank(source, index))
         {
             consider(delimiter.start.len(), Opener::Line(delimiter));
         }

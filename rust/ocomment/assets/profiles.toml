@@ -15,11 +15,18 @@ filenames = [
     ".eslintignore",
     ".prettierignore",
     ".vscodeignore",
-    ".editorconfig",
     ".ocommentignore",
     ".ocomment-ledger",
 ]
 line_comments = [{ start = "#", requires_line_start = true, kind = "line" }]
+
+[profiles.editorconfig]
+name = "editorconfig"
+filenames = [".editorconfig"]
+line_comments = [
+    { start = "#", requires_first_nonblank = true, kind = "line" },
+    { start = ";", requires_first_nonblank = true, kind = "line" },
+]
 
 [profiles.github-codeowners]
 name = "github-codeowners"

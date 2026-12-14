@@ -7410,6 +7410,15 @@ fn search_ignore_profiles_keep_hashes_inside_patterns() {
 }
 
 #[test]
+fn editorconfig_profile_recognizes_indented_comments_and_preserves_values() {
+    assert_profile_rewrite(
+        ".editorconfig",
+        "  ; remove\nroot = true\n\t# trim\n[*.{c,h}]\nx = #value ; text\n; end\n",
+        "  \nroot = true\n\t\n[*.{c,h}]\nx = #value ; text\n\n",
+    );
+}
+
+#[test]
 fn a_hash_inside_a_pattern_is_not_a_comment() {
     let directory = tempfile::tempdir().unwrap();
     let path = directory.path();

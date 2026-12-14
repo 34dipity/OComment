@@ -545,6 +545,11 @@
           "type": "boolean",
           "default": false
         },
+        "requires_first_nonblank": {
+          "description": "Only spaces and tabs may precede the token on its line.",
+          "type": "boolean",
+          "default": false
+        },
         "kind": {
           "$ref": "#/$defs/kind"
         },

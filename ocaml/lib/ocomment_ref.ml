@@ -117,6 +117,7 @@ type line_delimiter = {
   line_start : string;
   requires_boundary : bool;
   requires_line_start : bool;
+  requires_first_nonblank : bool;
   forbidden_after : string;
   line_kind : comment_kind;
 }
@@ -7370,6 +7371,12 @@ let scan_profile source profile options =
       match best with
       | Some (_, other) when other >= length -> best
       | _ -> Some (current, length) in
+    let rec first_nonblank index =
+      index = 0 ||
+      match Bytes.get source (index - 1) with
+      | ' ' | '\t' -> first_nonblank (index - 1)
+      | '\n' -> true
+      | _ -> false in
     let line_opener index =
       List.fold_left (fun best delimiter ->
         if starts source index delimiter.line_start &&
@@ -7377,7 +7384,8 @@ let scan_profile source profile options =
             ascii_whitespace (Bytes.get source (index - 1))) &&
           (not delimiter.requires_line_start || index = 0 ||
             Bytes.get source (index - 1) = '\n') &&
-          opens_past_its_run delimiter index
+          opens_past_its_run delimiter index &&
+          (not delimiter.requires_first_nonblank || first_nonblank index)
         then longest delimiter (String.length delimiter.line_start) best
         else best) None profile.line_comments in
     let block_opener index =
