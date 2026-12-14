@@ -5296,7 +5296,7 @@ impl<'a> Scanner<'a> {
             return Some(bytes.len());
         };
         let attrs = &bytes[start + 1 + name.len()..tag_end.saturating_sub(1)];
-        if vue && (vue_void_tag(name) || vue_self_closing(attrs)) {
+        if vue && vue_self_closing(attrs) {
             return Some(tag_end);
         }
         let lang = tag_attr_value(attrs, b"lang", self.language);
@@ -5324,7 +5324,11 @@ impl<'a> Scanner<'a> {
                     Some((close, after))
                 })
         } else {
-            find_html_close(bytes, tag_end, name, vue).and_then(|close| {
+            let end_tag = find_html_close(bytes, tag_end, name, vue);
+            if vue && vue_void_tag(name) && end_tag.is_none() {
+                return Some(bytes.len());
+            }
+            end_tag.and_then(|close| {
                 let after = if vue {
                     vue_close_end(bytes, close)?
                 } else {

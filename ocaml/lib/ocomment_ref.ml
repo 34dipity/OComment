@@ -5813,7 +5813,7 @@ and scan_sfc vue source language options accumulator =
          | Some tag_finish ->
            let attrs_start = index + 1 + String.length name in
            let attrs = Bytes.sub source attrs_start (max 0 (tag_finish - 1 - attrs_start)) in
-           if vue && (vue_void_tag name || vue_self_closing attrs) then loop tag_finish else
+           if vue && vue_self_closing attrs then loop tag_finish else
            let lang = tag_attr_value ~vue attrs (Bytes.of_string "lang") in
            let resolved = resolve name lang in
            let close = match resolved with
@@ -5827,10 +5827,12 @@ and scan_sfc vue source language options accumulator =
                Option.iter (fun _ -> merge_sfc_child accumulator 0 child) after;
                after
              | _ ->
-               Option.bind (sfc_find_close ~vue source tag_finish name) (fun pos ->
+               match sfc_find_close ~vue source tag_finish name with
+               | None -> if vue && vue_void_tag name then Some length else None
+               | Some pos ->
                  let after = if vue then vue_close_end source pos else Some pos in
                  Option.iter (fun _ -> run_block resolved tag_finish pos) after;
-                 after) in
+                 after in
            (match close with
             | None -> add_error accumulator "unterminated-embedded-language"
                 "unterminated single-file component element" index length

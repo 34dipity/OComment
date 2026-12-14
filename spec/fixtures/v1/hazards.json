@@ -15714,6 +15714,120 @@
       }
     },
     {
+      "id": "vue-root-void-tail",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template><p/></template><br><!-- literal --><script>/* text */</script>",
+      "options": {
+        "policy": "all"
+      },
+      "note": "A top-level br starts raw text that can extend through the rest of the component.",
+      "expect": {
+        "valid": true,
+        "comments": [],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "vue-root-void-unquoted",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template><p/></template><img src=test/><!-- literal --><script>/* text */</script>",
+      "options": {
+        "policy": "all"
+      },
+      "note": "A trailing slash in an unquoted attribute value leaves the root raw text open.",
+      "expect": {
+        "valid": true,
+        "comments": [],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "vue-root-void-end",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template><p/></template><link><!-- literal --></link><!-- active --><script>/* tail */</script>",
+      "options": {
+        "policy": "all"
+      },
+      "note": "The root raw text ends at a matching closing tag.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 54,
+            "end": 69,
+            "kind": "html-comment",
+            "action": "remove"
+          },
+          {
+            "start": 77,
+            "end": 87,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "vue-root-void-self",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template><p/></template><br/><!-- active --><script>/* tail */</script>",
+      "options": {
+        "policy": "all"
+      },
+      "note": "A self-closing root element leaves the following blocks active.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 30,
+            "end": 45,
+            "kind": "html-comment",
+            "action": "remove"
+          },
+          {
+            "start": 53,
+            "end": 63,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "vue-root-void-inside",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template><br><!-- active --></template><script>/* tail */</script>",
+      "options": {
+        "policy": "all"
+      },
+      "note": "A void element inside a template does not start a raw block.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 14,
+            "end": 29,
+            "kind": "html-comment",
+            "action": "remove"
+          },
+          {
+            "start": 48,
+            "end": 58,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
       "id": "vue-exact-attributes-directives-and-nested-v-pre",
       "language": "vue",
       "operation": "scan",
