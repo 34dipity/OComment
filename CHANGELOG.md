@@ -68,6 +68,7 @@ All notable changes to OComment will be documented here. The project follows
   The scanner preserves markup displayed as text and recognizes child elements in SVG and MathML.
   It leaves Vue custom blocks and expressions with possible HTML character references unchanged.
   The HTML comment policy still applies inside a root `<template v-pre>`.
+  Incomplete block end tags and mismatched template elements prevent edits by default.
   An unfinished expression can no longer produce overlapping comment ranges in a later block.
 - The Rust scanner recognizes a vertical tab after a Perl POD directive, matching the OCaml scanner.
 

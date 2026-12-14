@@ -302,12 +302,16 @@ OComment leaves unsupported block languages and Vue custom blocks unchanged.
 Vue closes an interpolation at the first `}}`.
 OComment leaves an expression unchanged when HTML character references could change how Vue reads it.
 For example, a pair of `&quot;` references can enclose `/* text */` in a string.
-The scanner also preserves markup that Vue displays as text in `title` and `textarea`.
+In a directive attribute, `mask&ampValue` keeps its bitwise `&`, so the scanner still checks the expression.
+The scanner preserves raw text inside HTML `script` and `style` elements.
+In `title` and `textarea`, it checks interpolations and preserves other markup as text.
 Inside SVG and MathML, Vue can treat the same markup as child elements.
 
 On a root `<template v-pre>`, the HTML comment policy still applies.
 OComment skips expressions and directive values under `v-pre` and leaves nested `v-pre` elements unchanged.
-A missing template end tag triggers a diagnostic and prevents edits by default.
+OComment checks closing tag names and the order of nested elements.
+Missing or mismatched end tags prevent edits by default.
+The same safeguard applies when an interpolation comment reaches into another block.
 
 SCSS and the indented Sass syntax are CSS plus two rules: `//`
 opens a silent comment, and `#{ ... }` opens an interpolation
