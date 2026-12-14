@@ -1190,6 +1190,51 @@ fn haskell_fix_keeps_ghc_pragmas_and_whole_operators() {
 }
 
 #[test]
+fn choosing_a_proof_language_preserves_the_literate_dialect_on_every_input() {
+    let directory = repository();
+    let root = directory.path();
+    for (name, language, marker) in [
+        ("Proof.lagda.md", "agda", "--"),
+        ("Proof.idr.md", "idris", "--"),
+        ("Proof.cry.md", "cryptol", "//"),
+    ] {
+        let input = format!("Text {marker} keep\n\n```{language}\nx = 1 {marker} drop\n```\n");
+        let expected = input.replace(&format!("{marker} drop"), "");
+        let mut args = vec!["strip", "--stdin-filename", name, "--language", language];
+        let stripped = run_stdin(root, &args, input.as_bytes());
+        assert!(stripped.status.success(), "{name}: {stripped:?}");
+        assert_eq!(
+            String::from_utf8(stripped.stdout).unwrap(),
+            expected,
+            "{name}"
+        );
+        args.extend(["--dialect", "standard"]);
+        let plain = run_stdin(root, &args, input.as_bytes());
+        assert!(plain.status.success(), "{name}: {plain:?}");
+        assert_eq!(
+            plain.stdout,
+            expected.replace(&format!("{marker} keep"), "").as_bytes(),
+            "{name}"
+        );
+
+        let path = root.join(name);
+        fs::write(&path, &input).unwrap();
+        git(root, &["add", name]);
+        let mut fix = vec!["fix", "--language", language, name];
+        let edited = run(root, &fix);
+        assert!(edited.status.success(), "{name}: {edited:?}");
+        assert_eq!(fs::read_to_string(&path).unwrap(), expected, "{name}");
+        fix.extend(["--staged", "--index-only"]);
+        let staged = run(root, &fix);
+        assert_eq!(staged.status.code(), Some(1), "{name}: {staged:?}");
+        assert_eq!(
+            git(root, &["show", &format!(":{name}")]),
+            expected.as_bytes()
+        );
+    }
+}
+
+#[test]
 fn selecting_haskell_keeps_the_literate_dialect_unless_the_dialect_is_forced() {
     let directory = repository();
     let root = directory.path();

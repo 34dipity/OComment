@@ -435,8 +435,10 @@ impl ResolvedConfig {
             chosen_language = value;
             chosen_dialect = Dialect::Standard;
         }
-        if chosen_language == Language::Haskell
-            && chosen_dialect == Dialect::Standard
+        if matches!(
+            chosen_language,
+            Language::Haskell | Language::Agda | Language::Idris | Language::Cryptol
+        ) && chosen_dialect == Dialect::Standard
             && let Some(found) = ocomment_core::detect_language(Some(path), &[])
             && found.language == chosen_language
         {
