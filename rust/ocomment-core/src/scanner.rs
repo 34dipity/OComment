@@ -8876,12 +8876,20 @@ fn vue_interpolation_opens_tag(rest: &[u8], has_end: bool) -> bool {
     if !has_end || !rest.starts_with(b"<") || !html_tag_candidate(rest, 0) {
         return false;
     }
-    let name = rest[1..]
-        .iter()
-        .take_while(|&&c| is_js_identifier_continue(c) || matches!(c, b'.' | b'-'))
-        .count();
-    let suffix = &rest[1 + name..];
-    let op = suffix.trim_ascii_start();
+    let mut parts = &rest[1..];
+    let (suffix, op) = loop {
+        let name = parts
+            .iter()
+            .take_while(|&&c| is_js_identifier_continue(c) || c == b'-')
+            .count();
+        let suffix = &parts[name..];
+        let op = suffix.trim_ascii_start();
+        if let Some(next) = op.strip_prefix(b".") {
+            parts = next.trim_ascii_start();
+        } else {
+            break (suffix, op);
+        }
+    };
     let expression = match op.split_first() {
         Some((b'>', next)) => vue_operand_follows(next),
         Some((b'(' | b'[' | b'+' | b'*' | b'%' | b'^' | b'&' | b'|', _)) => true,
@@ -8891,7 +8899,7 @@ fn vue_interpolation_opens_tag(rest: &[u8], has_end: bool) -> bool {
         }
         _ => vue_relational_keyword(op),
     };
-    if name > 0 && expression {
+    if suffix.len() < rest.len() - 1 && expression {
         return false;
     }
     for (i, &byte) in rest.iter().enumerate().skip(1) {

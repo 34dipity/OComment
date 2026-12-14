@@ -5681,11 +5681,12 @@ let vue_interpolation_crosses_block source comments =
       | ('&' | '|') as op when pos + 1 < length && Bytes.get source (pos + 1) = op -> false
       | _ -> check (pos + 1) in
     let rec expression pos =
-      if pos < length && (js_identifier_continue (Bytes.get source pos) || Bytes.get source pos = '.' || Bytes.get source pos = '-')
+      if pos < length && (js_identifier_continue (Bytes.get source pos) || Bytes.get source pos = '-')
       then expression (pos + 1)
       else let next = vue_skip_whitespace source pos in
         pos > start + 1 && next < length &&
         (match Bytes.get source next with
+         | '.' -> expression (vue_skip_whitespace source (next + 1))
          | '>' -> operand (next + 1)
          | '(' | '[' | '+' | '*' | '%' | '^' | '&' | '|' -> true
          | '/' -> not (starts source (vue_skip_whitespace source (next + 1)) ">")
