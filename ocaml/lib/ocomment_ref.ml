@@ -5637,15 +5637,44 @@ type vue_context = {
   mutable vue_xml : bool;
 }
 
+let vue_token_matches value token =
+  let length = String.length value in
+  let number start =
+    let hex = start < length && (value.[start] = 'x' || value.[start] = 'X') in
+    let base = if hex then 16 else 10 in
+    let first = if hex then start + 1 else start in
+    let rec digits i n =
+      if n > 127 then None else
+      match (if i < length then hex_digit value.[i] else None) with
+      | Some d when d < base -> digits (i + 1) (n * base + d)
+      | _ when i = first -> None
+      | _ -> Some (Char.chr n, if i < length && value.[i] = ';' then i + 1 else i) in
+    digits first 0 in
+  let rec loop i j =
+    if j = String.length token then i = length
+    else if i >= length then false
+    else if value.[i] = token.[j] then loop (i + 1) (j + 1)
+    else if value.[i] <> '&' then false
+    else if i + 1 < length && value.[i + 1] = '#' then
+      match number (i + 2) with
+      | None -> false
+      | Some (c, stop) -> c = token.[j] && loop stop (j + 1)
+    else
+      let rest = String.sub value i (length - i) in
+      match token.[j] with
+      | '/' when String.starts_with ~prefix:"&sol;" rest -> loop (i + 5) (j + 1)
+      | '+' when String.starts_with ~prefix:"&plus;" rest -> loop (i + 6) (j + 1)
+      | _ -> false in
+  loop 0 0
+
 let vue_html_encoding attrs =
   List.exists (fun prop ->
     let name = Bytes.sub_string attrs prop.tag_name_start (prop.tag_name_finish - prop.tag_name_start) in
     name = "encoding" && match prop.tag_value with
     | None -> false
     | Some (start, finish) ->
-      match Bytes.sub_string attrs start (finish - start) with
-      | "text/html" | "application/xhtml+xml" -> true
-      | _ -> false)
+      let value = Bytes.sub_string attrs start (finish - start) in
+      vue_token_matches value "text/html" || vue_token_matches value "application/xhtml+xml")
     (parse_tag_attributes ~vue:true attrs)
 
 let vue_push context name attrs =

@@ -14554,6 +14554,56 @@
       }
     },
     {
+      "id": "vue-encoding-slash",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template><math><annotation-xml encoding=\"text&#47;html\"><div><br><title><i :id=\"x /* literal */\"/></title></div></annotation-xml></math><math><annotation-xml encoding=\"te&#88;t/html\"><div><br><title><i :id=\"x /* active */\"/></title></div></annotation-xml></math></template>",
+      "note": "Vue checks the exact decoded encoding of a MathML annotation.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 210,
+            "end": 222,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "vue-encoding-xhtml",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template><math><annotation-xml encoding=\"appli&#99;ation&sol;xhtml&plus;xml\"><div><br><title><i :id=\"x /* text */\"/></title></div></annotation-xml></math><math><annotation-xml encoding=\"text&#x2fhtml\"><div><br><title><i :id=\"x /* literal */\"/></title></div></annotation-xml></math></template>",
+      "note": "Named punctuation and a hexadecimal reference can select HTML children.",
+      "expect": {
+        "valid": true,
+        "comments": [],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "vue-encoding-digits",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template><math><annotation-xml encoding=\"text&#000000000000000000000047html\"><div><br><title><i :id=\"x /* literal */\"/></title></div></annotation-xml></math><math><annotation-xml encoding=\"text&#18446744073709551663;html\"><div><br><title><i :id=\"x /* active */\"/></title></div></annotation-xml></math></template>",
+      "note": "Leading zeros can precede a valid code point and an out-of-range value cannot wrap to a slash.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 249,
+            "end": 261,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
       "id": "vue-exact-attributes-directives-and-nested-v-pre",
       "language": "vue",
       "operation": "scan",

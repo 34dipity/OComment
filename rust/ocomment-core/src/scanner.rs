@@ -8721,6 +8721,41 @@ fn vue_has_attribute(attrs: &[u8], name: &[u8]) -> bool {
         .any(|attribute| attrs[attribute.name].eq_ignore_ascii_case(name))
 }
 
+fn vue_token_matches(mut value: &[u8], token: &[u8]) -> bool {
+    for &expected in token {
+        if let Some(tail) = value.strip_prefix(b"&#") {
+            let (radix, digits) = match tail {
+                [b'x' | b'X', rest @ ..] => (16, rest),
+                _ => (10, tail),
+            };
+            let mut code = 0u32;
+            value = digits;
+            while let Some((&byte, rest)) = value.split_first()
+                && let Some(digit) = char::from(byte).to_digit(radix)
+            {
+                code = code * radix + digit;
+                if code > 127 {
+                    return false;
+                }
+                value = rest;
+            }
+            if digits.len() == value.len() || code != u32::from(expected) {
+                return false;
+            }
+            value = value.strip_prefix(b";").unwrap_or(value);
+        } else if expected == b'/' && value.starts_with(b"&sol;") {
+            value = &value[5..];
+        } else if expected == b'+' && value.starts_with(b"&plus;") {
+            value = &value[6..];
+        } else if value.first() == Some(&expected) {
+            value = &value[1..];
+        } else {
+            return false;
+        }
+    }
+    value.is_empty()
+}
+
 fn vue_may_decode_reference(source: &[u8]) -> bool {
     static REFERENCE: LazyLock<regex::bytes::Regex> = LazyLock::new(|| {
         regex::bytes::Regex::new(concat!(
@@ -8923,7 +8958,9 @@ impl<'a> VueContext<'a> {
                 .any(|attr| {
                     &attrs[attr.name] == b"encoding"
                         && attr.value.is_some_and(|span| {
-                            matches!(&attrs[span], b"text/html" | b"application/xhtml+xml")
+                            let value = &attrs[span];
+                            vue_token_matches(value, b"text/html")
+                                || vue_token_matches(value, b"application/xhtml+xml")
                         })
                 }),
             _ => false,
