@@ -246,20 +246,22 @@ fn optional_lines(source: &str, library: bool, root: bool) -> Vec<usize> {
     docs.0.into_iter().map(|start| start.line).collect()
 }
 
-fn local_type_name(ty: &syn::Type) -> Option<&syn::Ident> {
+fn local_type_name(ty: &syn::Type, root: bool) -> Option<&syn::Ident> {
     let syn::Type::Path(path) = ty else {
         return None;
     };
     if path.qself.is_some() {
         return None;
     }
-    local_name(&path.path)
+    local_name(&path.path, root)
 }
 
-fn local_name(path: &syn::Path) -> Option<&syn::Ident> {
+fn local_name(path: &syn::Path, root: bool) -> Option<&syn::Ident> {
     let parts = &path.segments;
     if path.leading_colon.is_none()
-        && (parts.len() == 1 || (parts.len() == 2 && parts[0].ident == "self"))
+        && (parts.len() == 1
+            || (parts.len() == 2
+                && (parts[0].ident == "self" || (root && parts[0].ident == "crate"))))
     {
         parts.last().map(|part| &part.ident)
     } else {
@@ -293,11 +295,13 @@ fn private_type_names(items: &[Item]) -> BTreeSet<&syn::Ident> {
 
 fn allow_implementation(
     implementation: &syn::ItemImpl,
+    root: bool,
     private_types: &BTreeSet<&syn::Ident>,
     allow: &mut impl FnMut(&[Attribute]),
 ) {
     if hidden(&implementation.attrs)
-        || local_type_name(&implementation.self_ty).is_some_and(|name| private_types.contains(name))
+        || local_type_name(&implementation.self_ty, root)
+            .is_some_and(|name| private_types.contains(name))
     {
         return;
     }
@@ -318,7 +322,7 @@ fn allow_implementation(
         has_public_member |= !hidden(attrs);
     }
     let visible_trait = implementation.trait_.as_ref().is_some_and(|(path, _)| {
-        !local_name(path).is_some_and(|name| private_types.contains(name))
+        !local_name(path, root).is_some_and(|name| private_types.contains(name))
     });
     if has_public_member || visible_trait {
         allow(&implementation.attrs);
@@ -494,9 +498,10 @@ fn allow_items(
         } else if let Item::Impl(i) = item
             && library
             && (exports.all
-                || local_type_name(&i.self_ty).is_some_and(|name| exports.names.contains(name)))
+                || local_type_name(&i.self_ty, exports.root)
+                    .is_some_and(|name| exports.names.contains(name)))
         {
-            allow_implementation(i, &private_types, allow);
+            allow_implementation(i, exports.root, &private_types, allow);
         }
     }
 }
@@ -928,6 +933,33 @@ fn reexports_can_start_at_the_current_module_or_crate_root() {
         );
         assert!(optional_lines(&source, true, true).is_empty(), "{prefix}");
     }
+}
+
+#[test]
+fn root_qualification_does_not_change_receiver_visibility() {
+    let source = r#"struct Internal;
+impl crate::Internal {
+    /// Helper.
+    pub fn helper() {}
+}"#;
+    assert_eq!(optional_lines(source, true, true), [3]);
+    let public = format!("pub {source}");
+    assert!(optional_lines(&public, true, true).is_empty());
+    let hidden = format!("#[doc(hidden)] {public}");
+    assert_eq!(optional_lines(&hidden, true, true), [3]);
+}
+
+#[test]
+fn root_qualification_does_not_change_trait_visibility() {
+    let source = r#"trait Secret {}
+pub struct Api;
+/// Behavior.
+impl crate::Secret for Api {}"#;
+    assert_eq!(optional_lines(source, true, true), [3]);
+    let public = format!("pub {source}");
+    assert!(optional_lines(&public, true, true).is_empty());
+    let hidden = format!("#[doc(hidden)] {public}");
+    assert_eq!(optional_lines(&hidden, true, true), [3]);
 }
 
 #[test]
