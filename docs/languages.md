@@ -203,6 +203,7 @@ Check the [exclusions](configuration.md) before scanning a whole repository.
 
 An explicit `--language` takes precedence over project profiles.
 A project profile takes precedence over automatic detection.
+Selecting Haskell, Agda, Idris, or Cryptol preserves the literate dialect implied by a matching filename unless you specify a dialect.
 Use `--dialect standard` to read ordinary source in a file with a literate extension.
 
 | Input | Automatic selection | Explicit selection |

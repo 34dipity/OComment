@@ -59,7 +59,7 @@ OComment does not read or write the named file.
 ```sh
 ocomment scan --quiet --format jsonl --stdin-filename Proof.lean - < Proof.lean
 ocomment diff --stdin-filename .github/workflows/ci.yml - < proposed.yml
-ocomment strip --stdin-filename Proof.lagda.md < proposed.md
+ocomment strip --language agda --stdin-filename Proof.lagda.md < proposed.md
 ```
 
 Use `--language` when the name is unknown or ambiguous.
