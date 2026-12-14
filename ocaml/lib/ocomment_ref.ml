@@ -5597,11 +5597,9 @@ let rec sfc_balanced_close ~interpolate source content_start name =
         let resume close = Option.bind (sfc_html_tag_end source close) (fun end_tag -> loop end_tag depth) in
         if vue_rcdata elt then
           Option.bind (sfc_balanced_close ~interpolate:(interpolate && not verbatim) source finish elt) resume
-        else
-          let raw = if verbatim then sfc_balanced_close ~interpolate:false source finish elt else None in
-          match raw with
-          | Some close -> resume close
-          | None -> loop finish (if same then depth + 1 else depth) in
+        else if verbatim then
+          Option.bind (sfc_balanced_close ~interpolate:false source finish elt) resume
+        else loop finish (if same then depth + 1 else depth) in
   loop content_start 1
 
 let merge_sfc_child accumulator offset child =

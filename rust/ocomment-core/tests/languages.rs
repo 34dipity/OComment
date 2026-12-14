@@ -5543,6 +5543,41 @@ fn scss_is_detected_from_its_extensions() {
 }
 
 #[test]
+fn vue_edits_after_an_unclosed_verbatim_element_match_a_full_scan() {
+    use ocomment_core::{DocumentChange, IncrementalDocument};
+
+    let source = b"<template><div v-pre><!-- note --></template>\n<script>const value = \"\"; /* tail */</script>";
+    let mut document =
+        IncrementalDocument::new(source.to_vec(), Language::Vue, ScanOptions::default(), 1);
+    let at = source.windows(2).position(|w| w == b"\"\"").unwrap() + 1;
+    let closing = b"</div>";
+    document
+        .apply_changes(
+            &[DocumentChange {
+                span: ByteSpan::new(at, at),
+                replacement: closing.to_vec(),
+            }],
+            2,
+        )
+        .unwrap();
+    let expected = scan(document.source(), Language::Vue, ScanOptions::default());
+    assert_eq!(document.report(), &expected);
+    document
+        .apply_changes(
+            &[DocumentChange {
+                span: ByteSpan::new(at, at + closing.len()),
+                replacement: Vec::new(),
+            }],
+            3,
+        )
+        .unwrap();
+    assert_eq!(
+        document.report(),
+        &scan(source, Language::Vue, ScanOptions::default())
+    );
+}
+
+#[test]
 fn vue_edits_can_hide_the_template_end_inside_a_comment() {
     use ocomment_core::{DocumentChange, IncrementalDocument};
 

@@ -13981,6 +13981,24 @@
       }
     },
     {
+      "id": "vue-verbatim-missing-end",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template><div v-pre><!-- note --></template>\n<script>const value = \"\"; /* tail */</script>",
+      "note": "An unclosed element with v-pre leaves the template boundary uncertain.",
+      "expect": {
+        "valid": false,
+        "comments": [],
+        "diagnostics": [
+          {
+            "code": "unterminated-embedded-language",
+            "start": 0,
+            "end": 91
+          }
+        ]
+      }
+    },
+    {
       "id": "vue-exact-attributes-directives-and-nested-v-pre",
       "language": "vue",
       "operation": "scan",

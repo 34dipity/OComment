@@ -8844,7 +8844,8 @@ fn find_balanced_html_close(
                 index = html_tag_end(bytes, close)?;
                 continue;
             }
-            if verbatim && let Some(close) = find_balanced_html_close(bytes, end, element, false) {
+            if verbatim {
+                let close = find_balanced_html_close(bytes, end, element, false)?;
                 index = html_tag_end(bytes, close)?;
                 continue;
             }
