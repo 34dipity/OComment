@@ -2309,6 +2309,181 @@
         "diagnostics": [],
         "output_utf8": "{-# OPTIONS_GHC -XNoMultilineStrings #-}\n{-# OPTIONS -XMultilineStrings #-}\nmodule Example where\nx = \"\"\"a\" -- data \"\"\"\ny = 1 \n"
       }
+    },
+    {
+      "id": "haskell-options-escape-hex",
+      "language": "haskell",
+      "operation": "transform",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "{-# OPTIONS_GHC -XNoMultilineStrings #-}\n{-# OPTIONS_GHC \"-XMultiline\\x53trings\" #-}\nmodule Example where\nx = \"\"\"a\" -- data \"\"\"\ny = 1 -- remove\n",
+      "note": "An ASCII character in a quoted extension can use hexadecimal digits.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 40,
+            "kind": "load-bearing",
+            "action": "keep"
+          },
+          {
+            "start": 41,
+            "end": 84,
+            "kind": "load-bearing",
+            "action": "keep"
+          },
+          {
+            "start": 134,
+            "end": 143,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "{-# OPTIONS_GHC -XNoMultilineStrings #-}\n{-# OPTIONS_GHC \"-XMultiline\\x53trings\" #-}\nmodule Example where\nx = \"\"\"a\" -- data \"\"\"\ny = 1 \n"
+      }
+    },
+    {
+      "id": "haskell-options-escape-octal",
+      "language": "haskell",
+      "operation": "transform",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "{-# OPTIONS_GHC -XNoMultilineStrings #-}\n{-# OPTIONS_GHC \"-XMultiline\\o123trings\" #-}\nmodule Example where\nx = \"\"\"a\" -- data \"\"\"\ny = 1 -- remove\n",
+      "note": "GHC decodes octal escapes before choosing extensions.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 40,
+            "kind": "load-bearing",
+            "action": "keep"
+          },
+          {
+            "start": 41,
+            "end": 85,
+            "kind": "load-bearing",
+            "action": "keep"
+          },
+          {
+            "start": 135,
+            "end": 144,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "{-# OPTIONS_GHC -XNoMultilineStrings #-}\n{-# OPTIONS_GHC \"-XMultiline\\o123trings\" #-}\nmodule Example where\nx = \"\"\"a\" -- data \"\"\"\ny = 1 \n"
+      }
+    },
+    {
+      "id": "haskell-options-escape-decimal",
+      "language": "haskell",
+      "operation": "transform",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "{-# OPTIONS_GHC -XNoMultilineStrings #-}\n{-# OPTIONS_GHC [\"-XMultiline\\83trings\"] #-}\nmodule Example where\nx = \"\"\"a\" -- data \"\"\"\ny = 1 -- remove\n",
+      "note": "An argument list can contain a decimal escape inside a quoted flag.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 40,
+            "kind": "load-bearing",
+            "action": "keep"
+          },
+          {
+            "start": 41,
+            "end": 85,
+            "kind": "load-bearing",
+            "action": "keep"
+          },
+          {
+            "start": 135,
+            "end": 144,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "{-# OPTIONS_GHC -XNoMultilineStrings #-}\n{-# OPTIONS_GHC [\"-XMultiline\\83trings\"] #-}\nmodule Example where\nx = \"\"\"a\" -- data \"\"\"\ny = 1 \n"
+      }
+    },
+    {
+      "id": "haskell-options-escape-preprocessor",
+      "language": "haskell",
+      "operation": "transform",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "{-# OPTIONS_GHC -XNoMultilineStrings #-}\n{-# OPTIONS_GHC -XMultilineStrings \"-opt\\80\" -XNoMultilineStrings #-}\nmodule Example where\nx = \"\"\"a\" -- data \"\"\"\ny = 1 -- remove\n",
+      "note": "A quoted flag can pass the next argument to a preprocessor.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 40,
+            "kind": "load-bearing",
+            "action": "keep"
+          },
+          {
+            "start": 41,
+            "end": 110,
+            "kind": "load-bearing",
+            "action": "keep"
+          },
+          {
+            "start": 160,
+            "end": 169,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "{-# OPTIONS_GHC -XNoMultilineStrings #-}\n{-# OPTIONS_GHC -XMultilineStrings \"-opt\\80\" -XNoMultilineStrings #-}\nmodule Example where\nx = \"\"\"a\" -- data \"\"\"\ny = 1 \n"
+      }
+    },
+    {
+      "id": "haskell-options-large-escape",
+      "language": "haskell",
+      "operation": "transform",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "{-# OPTIONS_GHC -XNoMultilineStrings #-}\n{-# OPTIONS_GHC -XMultilineStrings \"-DVAL=\\1114111\" #-}\nmodule Example where\nx = \"\"\"a\" -- data \"\"\"\ny = 1 -- remove\n",
+      "note": "A non-ASCII macro value leaves the current extension settings unchanged.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 40,
+            "kind": "load-bearing",
+            "action": "keep"
+          },
+          {
+            "start": 41,
+            "end": 96,
+            "kind": "load-bearing",
+            "action": "keep"
+          },
+          {
+            "start": 146,
+            "end": 155,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "{-# OPTIONS_GHC -XNoMultilineStrings #-}\n{-# OPTIONS_GHC -XMultilineStrings \"-DVAL=\\1114111\" #-}\nmodule Example where\nx = \"\"\"a\" -- data \"\"\"\ny = 1 \n"
+      }
     }
   ]
 }

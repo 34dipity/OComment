@@ -281,11 +281,51 @@ fn pragma_word<'a>(input: &mut &'a [u8], comma: bool) -> Option<&'a [u8]> {
     }
     let word = &input[start..end];
     *input = &input[end..];
-    Some(
-        word.strip_prefix(b"\"")
-            .and_then(|s| s.strip_suffix(b"\""))
-            .unwrap_or(word),
-    )
+    Some(word)
+}
+
+fn unquote_flag(word: &[u8]) -> std::borrow::Cow<'_, [u8]> {
+    use std::borrow::Cow;
+    let Some(inner) = word.strip_prefix(b"\"").and_then(|s| s.strip_suffix(b"\"")) else {
+        return Cow::Borrowed(word);
+    };
+    if !inner.contains(&b'\\') {
+        return Cow::Borrowed(inner);
+    }
+    let mut name = Vec::with_capacity(inner.len());
+    let mut pos = 0;
+    while let Some(&byte) = inner.get(pos) {
+        pos += 1;
+        if byte != b'\\' {
+            name.push(byte);
+            continue;
+        }
+        let radix = match inner.get(pos) {
+            Some(b'o') => {
+                pos += 1;
+                8
+            }
+            Some(b'x') => {
+                pos += 1;
+                16
+            }
+            _ => 10,
+        };
+        let start = pos;
+        let mut value = 0;
+        while let Some(digit) = inner.get(pos).and_then(|b| char::from(*b).to_digit(radix)) {
+            value = value * radix + digit;
+            if value > 127 {
+                return Cow::Borrowed(word);
+            }
+            pos += 1;
+        }
+        if pos == start {
+            return Cow::Borrowed(word);
+        }
+        name.push(value as u8);
+    }
+    Cow::Owned(name)
 }
 
 fn ghc_flag_takes_argument(flag: &[u8]) -> bool {
@@ -407,7 +447,8 @@ fn read_extensions(
         comma = true;
     }
     while let Some(word) = pragma_word(&mut input, comma) {
-        if !prefix.is_empty() && ghc_flag_takes_argument(word) {
+        let word = unquote_flag(word);
+        if !prefix.is_empty() && ghc_flag_takes_argument(&word) {
             pragma_word(&mut input, comma);
             continue;
         }

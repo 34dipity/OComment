@@ -5251,6 +5251,27 @@ let haskell_gaps mask start finish =
       gaps ({ start = i - start; finish = j - start } :: acc) j in
   if Bytes.length mask = 0 then [] else gaps [] start
 
+let unquote_flag inner =
+  let len = String.length inner in
+  if not (String.contains inner '\\') then inner
+  else
+    let result = Buffer.create len in
+    let rec consume i =
+      if i = len then Buffer.contents result
+      else if inner.[i] <> '\\' then (Buffer.add_char result inner.[i]; consume (i + 1))
+      else if i + 1 = len then inner
+      else match inner.[i + 1] with
+        | 'x' -> number 16 (i + 2) (i + 2) 0
+        | 'o' -> number 8 (i + 2) (i + 2) 0
+        | _ -> number 10 (i + 1) (i + 1) 0
+    and number base start i n =
+      if n > 127 then inner
+      else match if i < len then hex_digit inner.[i] else None with
+        | Some d when d < base -> number base start (i + 1) (n * base + d)
+        | _ when i = start -> inner
+        | _ -> Buffer.add_char result (Char.chr n); consume i in
+    consume 0
+
 let ghc_argument = function
       "-#include" | "-H" | "-ddump-file-prefix" | "-dep-makefile" | "-dep-suffix"
       | "-dinline-check" | "-drule-check" | "-dumpdir" | "-dylib-install-name" | "-dynhisuf"
@@ -5361,7 +5382,7 @@ let scan_haskell_mode source language options ambiguous multiline_strings mode a
           let last = argument_end first in
           let word =
             if last >= first + 2 && at first = '"' && at (last - 1) = '"' then
-              Bytes.sub_string code (first + 1) (last - first - 2)
+              unquote_flag (Bytes.sub_string code (first + 1) (last - first - 2))
             else Bytes.sub_string code first (last - first) in
           arguments (word :: acc) last in
       let names = match arguments [] (start + 3) with
