@@ -182,6 +182,17 @@ fn repository() -> TempDir {
     directory
 }
 
+fn tidy_preview_inputs() -> TempDir {
+    let directory = tidy_repository();
+    let root = directory.path();
+    fs::write(root.join("other.rs"), b"let y = 1; // remove\n").unwrap();
+    let sample = root.join("sample.rs");
+    let mut broken = fs::read(sample).unwrap();
+    broken.extend_from_slice(b"let broken = \"unclosed\n");
+    fs::write(root.join("broken.rs"), broken).unwrap();
+    directory
+}
+
 #[test]
 fn tidy_dry_run_keeps_removal_findings_out_of_the_patch() {
     let directory = tempfile::tempdir().unwrap();
@@ -212,9 +223,8 @@ fn tidy_dry_run_keeps_removal_findings_out_of_the_patch() {
 
 #[test]
 fn tidy_dry_run_counts_only_files_with_style_edits() {
-    let directory = tidy_repository();
+    let directory = tidy_preview_inputs();
     let root = directory.path();
-    fs::write(root.join("other.rs"), b"let y = 1; // remove\n").unwrap();
     let mixed = run(
         root,
         &["fix", "--tidy", "--dry-run", "sample.rs", "other.rs"],
@@ -234,9 +244,8 @@ fn tidy_dry_run_counts_only_files_with_style_edits() {
 
 #[test]
 fn tidy_preview_exit_status_follows_edits_in_every_format() {
-    let directory = tidy_repository();
+    let directory = tidy_preview_inputs();
     let root = directory.path();
-    fs::write(root.join("other.rs"), b"let y = 1; // remove\n").unwrap();
     let help = String::from_utf8(run(root, &["diff", "-h"]).stdout).unwrap();
     let (_, option) = help.split_once("--format <FORMAT>").unwrap();
     let (_, choices) = option.split_once("[possible values: ").unwrap();
@@ -359,9 +368,8 @@ fn diff_tidy_leaves_check_and_scan_unchanged() {
 
 #[test]
 fn tidy_previews_offer_no_removal_commands_to_agents() {
-    let directory = tidy_repository();
+    let directory = tidy_preview_inputs();
     let root = directory.path();
-    fs::write(root.join("other.rs"), b"let y = 1; // remove\n").unwrap();
     for args in [&["diff", "--tidy"][..], &["fix", "--dry-run", "--tidy"]] {
         let mixed = run(root, &[args, &["--format", "agent", "sample.rs"]].concat());
         assert_eq!(mixed.status.code(), Some(1));
@@ -381,12 +389,8 @@ fn tidy_previews_offer_no_removal_commands_to_agents() {
 
 #[test]
 fn sarif_tidy_previews_offer_only_planned_fixes() {
-    let directory = tidy_repository();
+    let directory = tidy_preview_inputs();
     let root = directory.path();
-    let sample = root.join("sample.rs");
-    let mut broken = fs::read(&sample).unwrap();
-    broken.extend_from_slice(b"let broken = \"unclosed\n");
-    fs::write(root.join("broken.rs"), broken).unwrap();
     for (file, status) in [("sample.rs", 1), ("broken.rs", 2)] {
         let result = run(root, &["diff", "--tidy", "--format", "sarif", file]);
         assert_eq!(result.status.code(), Some(status));
@@ -409,12 +413,8 @@ fn sarif_tidy_previews_offer_only_planned_fixes() {
 
 #[test]
 fn github_tidy_previews_annotate_only_planned_edits() {
-    let directory = tidy_repository();
+    let directory = tidy_preview_inputs();
     let root = directory.path();
-    let sample = root.join("sample.rs");
-    let mut broken = fs::read(&sample).unwrap();
-    broken.extend_from_slice(b"let broken = \"unclosed\n");
-    fs::write(root.join("broken.rs"), broken).unwrap();
     for (file, status, message) in [
         ("sample.rs", 1, "reflowed comment paragraph"),
         ("broken.rs", 2, "unterminated-string"),
@@ -429,12 +429,8 @@ fn github_tidy_previews_annotate_only_planned_edits() {
 
 #[test]
 fn tidy_preview_advice_matches_the_edits_and_keeps_the_scan_report() {
-    let directory = tidy_repository();
+    let directory = tidy_preview_inputs();
     let root = directory.path();
-    let sample = root.join("sample.rs");
-    let mut broken = fs::read(&sample).unwrap();
-    broken.extend_from_slice(b"let broken = \"unclosed\n");
-    fs::write(root.join("broken.rs"), broken).unwrap();
     let mixed = run(root, &["diff", "--tidy", "--format", "json", "sample.rs"]);
     assert_eq!(mixed.status.code(), Some(1));
     let report: serde_json::Value = serde_json::from_slice(&mixed.stdout).unwrap();
