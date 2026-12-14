@@ -5651,7 +5651,8 @@ let vue_interpolation_crosses_block source comments =
     let rec check pos =
       if pos >= length then false else
       match Bytes.get source pos with
-      | '>' | '=' -> true
+      | '=' -> not (starts source pos "==") && Bytes.get source (pos - 1) <> '!'
+      | '>' -> true
       | '<' -> false
       | '?' when pos > start + 1 -> false
       | ('&' | '|') as op when pos + 1 < length && Bytes.get source (pos + 1) = op -> false

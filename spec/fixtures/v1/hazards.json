@@ -16776,6 +16776,124 @@
       }
     },
     {
+      "id": "vue-resumed-equality-strict",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template>{{ x // </template><i>\n<limit === (actual > floor) }}</template><script>/* next */</script>",
+      "note": "A strict comparison can follow a line comment that quotes two tags.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 15,
+            "end": 32,
+            "kind": "line",
+            "action": "remove"
+          },
+          {
+            "start": 82,
+            "end": 92,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "vue-resumed-equality-loose",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template><title>{{ x // </template>\n<limit== (actual > floor) }}</title></template>",
+      "note": "The comparison after a tag in a title can use loose equality.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 22,
+            "end": 36,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "vue-resumed-equality-not",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template>{{ x /* </template> */ <limit != (z > 0) }}</template>",
+      "note": "An inequality operator belongs to the expression after the block comment.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 15,
+            "end": 32,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "vue-resumed-equality-literal",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template>{{ x // </template>\n<limit!=='>' }}</template>",
+      "note": "A greater-than sign in a string does not complete a tag.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 15,
+            "end": 29,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "vue-resumed-equality-attribute",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template>{{ x // unfinished</template>\n<script data-x=\"a===b\">// }} </template></script>",
+      "note": "An equality test in an attribute belongs to the next script block.",
+      "expect": {
+        "valid": false,
+        "comments": [],
+        "diagnostics": [
+          {
+            "code": "unterminated-embedded-language",
+            "start": 0,
+            "end": 89
+          }
+        ]
+      }
+    },
+    {
+      "id": "vue-resumed-equality-unquoted",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template>{{ x // unfinished</template>\n<docs href=/key?a!=b> }} </template></docs>",
+      "note": "An unquoted attribute can contain an inequality sign.",
+      "expect": {
+        "valid": false,
+        "comments": [],
+        "diagnostics": [
+          {
+            "code": "unterminated-embedded-language",
+            "start": 0,
+            "end": 83
+          }
+        ]
+      }
+    },
+    {
       "id": "vue-exact-attributes-directives-and-nested-v-pre",
       "language": "vue",
       "operation": "scan",

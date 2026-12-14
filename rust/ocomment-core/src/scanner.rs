@@ -8846,7 +8846,8 @@ fn vue_interpolation_opens_tag(rest: &[u8], has_end: bool) -> bool {
     }
     for (i, &byte) in rest.iter().enumerate().skip(1) {
         match byte {
-            b'>' | b'=' => return true,
+            b'=' => return rest.get(i + 1) != Some(&b'=') && rest[i - 1] != b'!',
+            b'>' => return true,
             b'<' => return false,
             b'?' if i > 1 => return false,
             b'&' | b'|' if rest.get(i + 1) == Some(&byte) => return false,
