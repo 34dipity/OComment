@@ -716,6 +716,11 @@ fn proof_protection_names_the_reason_in_context() {
             "# text\nWrite-Output 1\n# SIG # Begin signature block\n# ZGF0YQ==\n# SIG # End signature block\n",
             "PowerShell signature",
         ),
+        (
+            Language::Makefile,
+            "X := value\\\\# path\n",
+            "Makefile backslash pair",
+        ),
         (Language::Xml, "<!--[if IE]-->", "XML conditional"),
         (
             Language::Xml,

@@ -26,6 +26,7 @@ DEFAULT_BINARIES = (
 )
 
 PROTECTED_SAMPLES: dict[str, tuple[str, str | None, bytes]] = {
+    "Makefile backslash pair": ("makefile", None, b"X := value\\\\# after a backslash pair\n"),
     "Go template whitespace control": ("gotemplate", None, b"{{- /* trim */ -}}\n"),
     "Jinja whitespace control": ("jinja", None, b"{#- trim -#}\n"),
     "XML conditional": ("xml", None, b"<!--[if IE]-->\n"),
@@ -475,6 +476,8 @@ OComment does not validate signatures.
 
 All layouts preserve significant indentation and line boundaries in layout-sensitive proof sources.
 Makefile removals avoid padding that would change a variable value.
+[GNU Make](https://github.com/mirror/make/blob/4.4.1/src/read.c#L2237-L2250) counts each pair of backslashes immediately before a comment marker as one backslash.
+OComment keeps the comment because removing the marker would change the value.
 XML and template comments can span lines.
 Removing their complete spans can change line numbers even with `lines` or `columns`.
 

@@ -48,6 +48,14 @@ class Sample:
 
 
 SAMPLES: dict[str, Sample] = {
+    "Makefile backslash pair": Sample(
+        "makefile",
+        None,
+        f"X := value{SLOT}\n# control\n",
+        r"\\# after a backslash pair",
+        r"\\ # after a backslash pair",
+        KEPT_AS_LOAD_BEARING,
+    ),
     "Go template whitespace control": Sample(
         "gotemplate",
         None,

@@ -33,6 +33,7 @@ protected = [
 ]
 
 load_bearing = [
+  "Makefile backslash pair",
   "Go template whitespace control",
   "Jinja whitespace control",
   "XML conditional",
@@ -133,7 +134,7 @@ starlark = ["keep", "gazelle:"]
 gn = []
 meson = []
 cmake = []
-makefile = []
+makefile = ["Makefile backslash pair"]
 dockerfile = ["syntax=", "escape=", "check="]
 batch = []
 ini = []
