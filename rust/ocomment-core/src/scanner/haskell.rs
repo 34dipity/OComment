@@ -300,6 +300,21 @@ fn unquote_flag(word: &[u8]) -> std::borrow::Cow<'_, [u8]> {
             name.push(byte);
             continue;
         }
+        if inner.get(pos) == Some(&b'&') {
+            pos += 1;
+            continue;
+        }
+        if let Some(width) = gap_width(inner, pos) {
+            pos += width;
+            while let Some(width) = gap_width(inner, pos) {
+                pos += width;
+            }
+            if inner.get(pos) != Some(&b'\\') {
+                return Cow::Borrowed(word);
+            }
+            pos += 1;
+            continue;
+        }
         let radix = match inner.get(pos) {
             Some(b'o') => {
                 pos += 1;

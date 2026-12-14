@@ -5261,9 +5261,19 @@ let unquote_flag inner =
       else if inner.[i] <> '\\' then (Buffer.add_char result inner.[i]; consume (i + 1))
       else if i + 1 = len then inner
       else match inner.[i + 1] with
+        | '&' -> consume (i + 2)
         | 'x' -> number 16 (i + 2) (i + 2) 0
         | 'o' -> number 8 (i + 2) (i + 2) 0
-        | _ -> number 10 (i + 1) (i + 1) 0
+        | '0'..'9' -> number 10 (i + 1) (i + 1) 0
+        | _ -> gap (i + 1) (i + 1)
+    and gap start i =
+      if i >= len then inner
+      else if i > start && inner.[i] = '\\' then consume (i + 1)
+      else
+        let c = String.get_utf_8_uchar inner i in
+        if unicode_whitespace (Uchar.to_int (Uchar.utf_decode_uchar c)) then
+          gap start (i + Uchar.utf_decode_length c)
+        else inner
     and number base start i n =
       if n > 127 then inner
       else match if i < len then hex_digit inner.[i] else None with
