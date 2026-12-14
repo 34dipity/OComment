@@ -96,6 +96,14 @@ samples =
       , "x :: String"
       , "x = \"\"\"a\" -- data \"\"\" -- remove"
       ], ["-- data"])
+  , ("CommentEnds.hs", unlines
+      [ "module CommentEnds where"
+      , "x :: a -> a"
+      , "x = id-- path\\\f1"
+      , "y :: a -> a"
+      , "y = id-- path\r1"
+      , "z = y -- remove"
+      ], ["\\\f1", "\r1"])
   , ("Forward.hs", unlines
       [ "{-# OPTIONS_GHC -XMultilineStrings -optP #-}"
       , "{-# OPTIONS_GHC -XNoMultilineStrings #-}"

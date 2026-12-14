@@ -5335,7 +5335,7 @@ let haskell_line_marker source start finish =
      || loop (i + 1)) in
   loop start
 
-let scan_haskell_mode source language options ambiguous multiline_strings mode accumulator =
+let scan_haskell_mode source language options ending ambiguous multiline_strings mode accumulator =
   let size = Bytes.length source in
   let error code message start = add_error accumulator code message start size in
   match haskell_code source options.dialect with
@@ -5523,7 +5523,13 @@ let scan_haskell_mode source language options ambiguous multiline_strings mode a
       | _ ->
         let after, dashes = operator pos true in
         if dashes && after >= pos + 2 then begin
-          let finish = skip (function '\n' | '\r' | '\012' -> false | _ -> true) after in
+          let finish = match ending with
+            | `Report -> skip (function '\n' | '\r' | '\012' -> false | _ -> true) after
+            | `Ghc ->
+              match Bytes.index_from_opt code after '\n' with
+              | Some i when i > after && at (i - 1) = '\r' -> i - 1
+              | Some i -> i
+              | None -> size in
           let token = kind false header continuing pos after finish in
           add token pos finish;
           if token = DocLine && finish < size then
@@ -5553,9 +5559,9 @@ let scan_haskell source language options accumulator =
         primary.comments_rev <- alternative.comments_rev;
         primary.diagnostics_rev <- []
       end in
-  let read multiline result =
+  let read ending multiline result =
     let ambiguous = ref false in
-    let scan = scan_haskell_mode source language options ambiguous multiline in
+    let scan = scan_haskell_mode source language options ending ambiguous multiline in
     scan `Raw result;
     if !ambiguous then
       List.iter (fun mode ->
@@ -5563,11 +5569,25 @@ let scan_haskell source language options accumulator =
         scan mode alternative;
         combine result alternative)
         [`Template; `List] in
-  read true accumulator;
-  if Option.is_some (find_from source 0 "\"\"\"") then begin
-    let ordinary = empty () in
-    read false ordinary;
-    combine accumulator ordinary
+  let read_lines ending result =
+    read ending true result;
+    if Option.is_some (find_from source 0 "\"\"\"") then begin
+      let ordinary = empty () in
+      read ending false ordinary;
+      combine result ordinary
+    end in
+  let rec ambiguous_line i =
+    if i >= Bytes.length source then false else
+    match Bytes.get source i with
+    | '\012' -> true
+    | '\r' when i + 1 < Bytes.length source && Bytes.get source (i + 1) <> '\n' -> true
+    | _ -> ambiguous_line (i + 1) in
+  read_lines `Report accumulator;
+  if accumulator.diagnostics_rev = [] && ambiguous_line 0 then begin
+    let ghc = empty () in
+    read_lines `Ghc ghc;
+    intersect accumulator ghc;
+    accumulator.diagnostics_rev <- ghc.diagnostics_rev
   end
 
 (** One Perl document.

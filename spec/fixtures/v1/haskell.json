@@ -1602,23 +1602,10 @@
         }
       },
       "source_utf8": "> a = 1\r> -- NOTE: first\r> -- NOTE: second\r",
-      "note": "A lone carriage return separates a binding from a standalone tagged comment.",
+      "note": "A bare carriage return can leave the following Bird track inside a line comment.",
       "expect": {
         "valid": true,
-        "comments": [
-          {
-            "start": 10,
-            "end": 24,
-            "kind": "line",
-            "action": "keep"
-          },
-          {
-            "start": 27,
-            "end": 42,
-            "kind": "line",
-            "action": "keep"
-          }
-        ],
+        "comments": [],
         "diagnostics": [],
         "output_utf8": "> a = 1\r> -- NOTE: first\r> -- NOTE: second\r"
       }
@@ -1638,25 +1625,12 @@
         }
       },
       "source_utf8": "> -- NOTE: first\r> -- NOTE: second\r",
-      "note": "Two comments separated by a carriage return occupy two lines.",
+      "note": "A length limit cannot force an edit across ambiguous carriage returns.",
       "expect": {
         "valid": true,
-        "comments": [
-          {
-            "start": 2,
-            "end": 16,
-            "kind": "line",
-            "action": "remove"
-          },
-          {
-            "start": 19,
-            "end": 34,
-            "kind": "line",
-            "action": "remove"
-          }
-        ],
+        "comments": [],
         "diagnostics": [],
-        "output_utf8": "> \r> \r"
+        "output_utf8": "> -- NOTE: first\r> -- NOTE: second\r"
       }
     },
     {
@@ -3414,19 +3388,12 @@
         "layout": "lines"
       },
       "source_utf8": "x = id-- path\\\f1\n",
-      "note": "A form feed ends the Haskell comment without starting a new physical line.",
+      "note": "GHC and Haskell 2010 disagree on the form feed, so neither the comment nor the following digit can be edited.",
       "expect": {
         "valid": true,
-        "comments": [
-          {
-            "start": 6,
-            "end": 14,
-            "kind": "line",
-            "action": "remove"
-          }
-        ],
+        "comments": [],
         "diagnostics": [],
-        "output_utf8": "x = id\f1\n"
+        "output_utf8": "x = id-- path\\\f1\n"
       }
     },
     {
@@ -3705,6 +3672,360 @@
         ],
         "diagnostics": [],
         "output_utf8": "{-# OPTIONS_GHC -XMultilineStrings -optP #-}\n                 \n{-# OPTIONS_GHC -XNoMultilineStrings -Wall #-}\nmodule Forward where\nx :: String\nx = \"\"\"a\" -- data \"\"\"\ny = x \n"
+      }
+    },
+    {
+      "id": "haskell-comment-form-lines",
+      "language": "haskell",
+      "operation": "transform",
+      "options": {
+        "policy": "all",
+        "layout": "lines"
+      },
+      "source_utf8": "module Form where\nx :: a -> a\nx = id-- path\\\f1\nz = x -- remove\n",
+      "note": "A disputed line ending cannot expose the apparent argument of id.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 53,
+            "end": 62,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "module Form where\nx :: a -> a\nx = id-- path\\\f1\nz = x \n"
+      }
+    },
+    {
+      "id": "haskell-comment-form-compact",
+      "language": "haskell",
+      "operation": "transform",
+      "options": {
+        "policy": "all",
+        "layout": "compact"
+      },
+      "source_utf8": "module Form where\nx :: a -> a\nx = id-- path\\\f1\nz = x -- remove\n",
+      "note": "A disputed line ending cannot expose the apparent argument of id.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 53,
+            "end": 62,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "module Form where\nx :: a -> a\nx = id-- path\\\f1\nz = x \n"
+      }
+    },
+    {
+      "id": "haskell-comment-form-columns",
+      "language": "haskell",
+      "operation": "transform",
+      "options": {
+        "policy": "all",
+        "layout": "columns"
+      },
+      "source_utf8": "module Form where\nx :: a -> a\nx = id-- path\\\f1\nz = x -- remove\n",
+      "note": "A disputed line ending cannot expose the apparent argument of id.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 53,
+            "end": 62,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "module Form where\nx :: a -> a\nx = id-- path\\\f1\nz = x          \n"
+      }
+    },
+    {
+      "id": "haskell-comment-return-lines",
+      "language": "haskell",
+      "operation": "transform",
+      "options": {
+        "policy": "all",
+        "layout": "lines"
+      },
+      "source_utf8": "module Return where\nx :: a -> a\nx = id-- path\r1\nz = x -- remove\n",
+      "note": "A disputed line ending cannot expose the apparent argument of id.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 54,
+            "end": 63,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "module Return where\nx :: a -> a\nx = id-- path\r1\nz = x \n"
+      }
+    },
+    {
+      "id": "haskell-comment-return-compact",
+      "language": "haskell",
+      "operation": "transform",
+      "options": {
+        "policy": "all",
+        "layout": "compact"
+      },
+      "source_utf8": "module Return where\nx :: a -> a\nx = id-- path\r1\nz = x -- remove\n",
+      "note": "A disputed line ending cannot expose the apparent argument of id.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 54,
+            "end": 63,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "module Return where\nx :: a -> a\nx = id-- path\r1\nz = x \n"
+      }
+    },
+    {
+      "id": "haskell-comment-return-columns",
+      "language": "haskell",
+      "operation": "transform",
+      "options": {
+        "policy": "all",
+        "layout": "columns"
+      },
+      "source_utf8": "module Return where\nx :: a -> a\nx = id-- path\r1\nz = x -- remove\n",
+      "note": "A disputed line ending cannot expose the apparent argument of id.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 54,
+            "end": 63,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "module Return where\nx :: a -> a\nx = id-- path\r1\nz = x          \n"
+      }
+    },
+    {
+      "id": "haskell-comment-crlf-lines",
+      "language": "haskell",
+      "operation": "transform",
+      "options": {
+        "policy": "all",
+        "layout": "lines"
+      },
+      "source_utf8": "module CRLF where\r\nx :: a -> a\r\nx = id-- path\r\nz = x -- remove\r\n",
+      "note": "The carriage return in CRLF stays outside a removable line comment.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 38,
+            "end": 45,
+            "kind": "line",
+            "action": "remove"
+          },
+          {
+            "start": 53,
+            "end": 62,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "module CRLF where\r\nx :: a -> a\r\nx = id\r\nz = x \r\n"
+      }
+    },
+    {
+      "id": "haskell-comment-crlf-compact",
+      "language": "haskell",
+      "operation": "transform",
+      "options": {
+        "policy": "all",
+        "layout": "compact"
+      },
+      "source_utf8": "module CRLF where\r\nx :: a -> a\r\nx = id-- path\r\nz = x -- remove\r\n",
+      "note": "The carriage return in CRLF stays outside a removable line comment.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 38,
+            "end": 45,
+            "kind": "line",
+            "action": "remove"
+          },
+          {
+            "start": 53,
+            "end": 62,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "module CRLF where\r\nx :: a -> a\r\nx = id\r\nz = x \r\n"
+      }
+    },
+    {
+      "id": "haskell-comment-crlf-columns",
+      "language": "haskell",
+      "operation": "transform",
+      "options": {
+        "policy": "all",
+        "layout": "columns"
+      },
+      "source_utf8": "module CRLF where\r\nx :: a -> a\r\nx = id-- path\r\nz = x -- remove\r\n",
+      "note": "The carriage return in CRLF stays outside a removable line comment.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 38,
+            "end": 45,
+            "kind": "line",
+            "action": "remove"
+          },
+          {
+            "start": 53,
+            "end": 62,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "module CRLF where\r\nx :: a -> a\r\nx = id       \r\nz = x          \r\n"
+      }
+    },
+    {
+      "id": "haskell-comment-form-block",
+      "language": "haskell",
+      "operation": "transform",
+      "options": {
+        "policy": "all",
+        "layout": "lines"
+      },
+      "source_utf8": "x = 1 -- guard\f{-\ny = 2\n-- -}\nz = y -- remove\n",
+      "note": "A block opener that GHC reads inside a line comment cannot hide a binding.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 36,
+            "end": 45,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "x = 1 -- guard\f{-\ny = 2\n-- -}\nz = y \n"
+      }
+    },
+    {
+      "id": "haskell-comment-cr-block",
+      "language": "haskell",
+      "operation": "transform",
+      "options": {
+        "policy": "all",
+        "layout": "lines"
+      },
+      "source_utf8": "x = 1 -- guard\r{-\ny = 2\n-- -}\nz = y -- remove\n",
+      "note": "A block opener that GHC reads inside a line comment cannot hide a binding.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 36,
+            "end": 45,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "x = 1 -- guard\r{-\ny = 2\n-- -}\nz = y \n"
+      }
+    },
+    {
+      "id": "haskell-bird-crlf",
+      "language": "haskell",
+      "operation": "transform",
+      "options": {
+        "dialect": "literate-haskell",
+        "layout": "compact",
+        "allow": {
+          "tags": [
+            "NOTE"
+          ],
+          "trailing": false
+        }
+      },
+      "source_utf8": "> a = 1\r\n> -- NOTE: first\r\n> -- NOTE: second\r\n",
+      "note": "A CRLF separates a binding from an allowed standalone comment.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 11,
+            "end": 25,
+            "kind": "line",
+            "action": "keep"
+          },
+          {
+            "start": 29,
+            "end": 44,
+            "kind": "line",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "> a = 1\r\n> -- NOTE: first\r\n> -- NOTE: second\r\n"
+      }
+    },
+    {
+      "id": "haskell-bird-crlf-length",
+      "language": "haskell",
+      "operation": "transform",
+      "options": {
+        "dialect": "literate-haskell",
+        "layout": "compact",
+        "allow": {
+          "tags": [
+            "NOTE"
+          ],
+          "max_lines": 1
+        }
+      },
+      "source_utf8": "> -- NOTE: first\r\n> -- NOTE: second\r\n",
+      "note": "Adjacent Bird comments with CRLF endings count as two lines.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 2,
+            "end": 16,
+            "kind": "line",
+            "action": "remove"
+          },
+          {
+            "start": 20,
+            "end": 35,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "> \r\n> \r\n"
       }
     }
   ]

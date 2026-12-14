@@ -5,6 +5,24 @@ use super::{
 use crate::{haskell_rules, transform::utf8_character};
 use std::sync::LazyLock;
 
+#[derive(Clone, Copy)]
+enum LineEnding {
+    Report,
+    Ghc,
+}
+
+impl LineEnding {
+    fn end(self, bytes: &[u8], start: usize) -> usize {
+        let body = &bytes[start..];
+        let width = match self {
+            Self::Report => memchr::memchr3(b'\r', b'\n', 12, body),
+            Self::Ghc => memchr::memchr(b'\n', body)
+                .map(|n| if body[..n].ends_with(b"\r") { n - 1 } else { n }),
+        };
+        width.map_or(bytes.len(), |n| start + n)
+    }
+}
+
 impl Scanner<'_> {
     pub(super) fn scan_haskell(&mut self) {
         let source = self.source;
@@ -25,10 +43,22 @@ impl Scanner<'_> {
         };
         let view = projection.as_ref();
         let prepared = self.diagnostics.len();
-        self.scan_haskell_strings(view, true);
-        if find_subslice(source, b"\"\"\"").is_some() {
+        self.scan_haskell_lines(view, LineEnding::Report);
+        if self.diagnostics.len() == prepared
+            && (source.contains(&12) || source.windows(2).any(|s| s[0] == b'\r' && s[1] != b'\n'))
+        {
+            let primary = std::mem::take(&mut self.comments);
+            self.scan_haskell_lines(view, LineEnding::Ghc);
+            retain_shared(&mut self.comments, &primary);
+        }
+    }
+
+    fn scan_haskell_lines(&mut self, view: Option<&Literate>, ending: LineEnding) {
+        let prepared = self.diagnostics.len();
+        self.scan_haskell_strings(view, ending, true);
+        if find_subslice(self.source, b"\"\"\"").is_some() {
             self.alternative(prepared, |scanner| {
-                scanner.scan_haskell_strings(view, false)
+                scanner.scan_haskell_strings(view, ending, false)
             });
         }
     }
@@ -46,12 +76,17 @@ impl Scanner<'_> {
         }
     }
 
-    fn scan_haskell_strings(&mut self, view: Option<&Literate>, multiline: bool) {
+    fn scan_haskell_strings(
+        &mut self,
+        view: Option<&Literate>,
+        ending: LineEnding,
+        multiline: bool,
+    ) {
         let prepared = self.diagnostics.len();
-        if self.scan_haskell_code(view, Reading::Raw, multiline) {
+        if self.scan_haskell_code(view, ending, Reading::Raw, multiline) {
             for reading in [Reading::Template, Reading::List] {
                 self.alternative(prepared, |scanner| {
-                    scanner.scan_haskell_code(view, reading, multiline);
+                    scanner.scan_haskell_code(view, ending, reading, multiline);
                 });
             }
         }
@@ -60,6 +95,7 @@ impl Scanner<'_> {
     fn scan_haskell_code(
         &mut self,
         projection: Option<&Literate>,
+        ending: LineEnding,
         reading: Reading,
         mut multiline: bool,
     ) -> bool {
@@ -130,10 +166,7 @@ impl Scanner<'_> {
             }
             let run = symbol_end(bytes, pos);
             if haskell_rules::opens_comment(&bytes[pos..run]) {
-                let end = bytes[run..]
-                    .iter()
-                    .position(|b| matches!(b, b'\r' | b'\n' | 12))
-                    .map_or(bytes.len(), |length| run + length);
+                let end = ending.end(bytes, run);
                 let raw = &bytes[start..end];
                 let kind = if header && script_directive(raw).is_some() {
                     CommentKind::LoadBearing
