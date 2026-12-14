@@ -694,6 +694,30 @@
       }
     },
     {
+      "id": "dockerfile-literal-carriage-return",
+      "language": "dockerfile",
+      "operation": "transform",
+      "options": {
+        "layout": "lines",
+        "policy": "all"
+      },
+      "source_utf8": "FROM scratch\nENV value=x\r#data\n# remove\n",
+      "note": "A bare carriage return inside an instruction does not start a line.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 31,
+            "end": 39,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "FROM scratch\nENV value=x\r#data\n\n"
+      }
+    },
+    {
       "id": "dockerfile-quoted",
       "language": "dockerfile",
       "operation": "scan",

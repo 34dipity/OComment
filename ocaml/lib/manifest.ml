@@ -42,6 +42,15 @@ let records source lang emit =
 
 let skip_space source i = advance source (function ' ' | '\t' | '\012' -> true | _ -> false) i
 
+let container_line source start =
+  let newline = match Bytes.index_from_opt source start '\n' with
+    | Some index -> index
+    | None -> Bytes.length source in
+  let rec finish index =
+    if index > start && Bytes.get source (index - 1) = '\r'
+    then finish (index - 1) else index in
+  finish newline, min (Bytes.length source) (newline + 1)
+
 let container source emit =
   let header = ref true and escape = ref '\\' in
   let directive start finish =
@@ -89,8 +98,8 @@ let container source emit =
     operands 0 None true next in
   let rec read offsets pos =
     if pos < Bytes.length source then
-      let finish = line_end source pos and start = skip_space source pos in
-      let next = min (Bytes.length source) (consume_newline source finish) in
+      let finish, next = container_line source pos in
+      let start = skip_space source pos in
       if starts source start "#" then begin
         let kind = if !header then directive start finish else Line in
         emit kind start finish;

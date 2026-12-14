@@ -98,6 +98,18 @@ pub(super) fn container_directive(raw: &[u8]) -> Option<(&'static str, &[u8])> {
         .map(|name| (name, value))
 }
 
+fn container_line(bytes: &[u8], start: usize) -> (usize, usize) {
+    let newline = bytes[start..]
+        .iter()
+        .position(|&b| b == b'\n')
+        .map_or(bytes.len(), |n| start + n);
+    let mut end = newline;
+    while end > start && bytes[end - 1] == b'\r' {
+        end -= 1;
+    }
+    (end, (newline + 1).min(bytes.len()))
+}
+
 fn container_bodies(bytes: &[u8], mut pos: usize, line: &[u8]) -> Result<usize, usize> {
     let mut op = first_word(line);
     if op.eq_ignore_ascii_case(b"onbuild") {
@@ -226,9 +238,9 @@ impl Scanner<'_> {
         let mut offsets = Vec::new();
         while i < bytes.len() {
             let begin = i;
-            let end = line_end(bytes, i);
+            let (end, next) = container_line(bytes, i);
             let line = bytes[i..end].trim_ascii_start();
-            i = consume_newline(bytes, end).min(bytes.len());
+            i = next;
             if line.starts_with(b"#") {
                 let mut kind = CommentKind::Line;
                 if header && let Some((name, value)) = container_directive(line) {
