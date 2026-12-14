@@ -104,6 +104,7 @@ Found 1 removable comment in 1 file (1 file scanned). Run `ocomment fix` to remo
 
 OComment reads staged blobs by object ID and checks size limits before loading file contents.
 It uses one batch for sizes and another for contents.
+Git resolves relative [`GIT_DIR` and `GIT_WORK_TREE` paths](https://git-scm.com/docs/git) from the directory where you run OComment.
 For files with comments or edits, OComment asks Git which lines the staged change added.
 OComment ignores `diff.interHunkContext`, text conversion, and external diff tools when selecting lines.
 
