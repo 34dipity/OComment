@@ -253,12 +253,13 @@ checkFlagArguments binary = do
   unless (any ((== "optP") . flagName) flags) (fail "Missing GHC flag metadata")
   forM_ flags $ \flag -> do
     let option = '-' : flagName flag
-    let source = unlines
-          [ "{-# OPTIONS_GHC -XMultilineStrings " ++ option ++ " -XNoMultilineStrings #-}"
-          , "x = \"\"\"a\" -- data \"\"\""
-          ]
-    result <- readProcess binary ["strip", "--config", "check.toml", "--language", "haskell"] source
-    unless (source == result) (fail ("Treated the argument of " ++ option ++ " as an extension"))
+    forM_ [" ", " #-}\n{-# OPTIONS_GHC "] $ \gap -> do
+      let source = unlines
+            [ "{-# OPTIONS_GHC -XMultilineStrings " ++ option ++ gap ++ "-XNoMultilineStrings #-}"
+            , "x = \"\"\"a\" -- data \"\"\""
+            ]
+      result <- readProcess binary ["strip", "--config", "check.toml", "--language", "haskell"] source
+      unless (source == result) (fail ("Treated the argument of " ++ option ++ " as an extension"))
 
 negativeControl :: ParserOpts -> IO ()
 negativeControl opts = do
