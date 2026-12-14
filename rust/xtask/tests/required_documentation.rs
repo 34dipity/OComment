@@ -190,10 +190,14 @@ fn optional_lines(source: &str, library: bool, root: bool) -> Vec<usize> {
 fn allow_items(items: &[Item], library: bool, allow: &mut impl FnMut(&[Attribute])) {
     let public = |vis: &Visibility| library && matches!(vis, Visibility::Public(_));
     for item in items {
-        if let Item::Mod(module) = item
-            && public(&module.vis)
-        {
-            allow(&module.attrs);
+        if let Item::Mod(module) = item {
+            let visible = public(&module.vis) && !hidden(&module.attrs);
+            if visible {
+                allow(&module.attrs);
+            }
+            if let Some((_, contents)) = &module.content {
+                allow_items(contents, visible, allow);
+            }
         } else if let Item::Fn(f) = item
             && public(&f.vis)
         {
@@ -313,6 +317,28 @@ fn module_documentation_requires_public_visibility() {
     let source = "/// Library\npub mod api {}\n/// External\npub mod other;\n/// Private\nmod inner {}\n/// Restricted\npub(crate) mod shared {}\n#[doc(hidden)]\n/// Hidden\npub mod hidden {}";
     assert_eq!(optional_lines(source, true, false), [5, 7, 10]);
     assert_eq!(optional_lines(source, false, false), [1, 3, 5, 7, 10]);
+}
+
+#[test]
+fn inline_items_need_a_visible_module_path() {
+    let source = r#"pub mod outer {
+//! Intro.
+pub mod inner {
+/// API.
+pub fn visible() {}
+/// Private.
+fn private() {}
+}
+}"#;
+    assert_eq!(optional_lines(source, true, false), [6]);
+    assert_eq!(optional_lines(source, false, false), [2, 4, 6]);
+    for visibility in ["", "pub(crate) ", "#[doc(hidden)] pub "] {
+        let restricted = source.replacen("pub mod", &format!("{visibility}mod"), 1);
+        assert_eq!(optional_lines(&restricted, true, false), [2, 4, 6]);
+    }
+    let nested =
+        "mod commands { #[derive(clap::Args)] struct Options {\n/// Help.\nforce: bool,\n} }";
+    assert!(optional_lines(nested, false, false).is_empty());
 }
 
 #[test]
