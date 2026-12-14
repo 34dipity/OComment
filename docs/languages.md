@@ -320,6 +320,9 @@ Haskell reads each [operator](https://www.haskell.org/onlinereport/haskell2010/h
 GHC pragmas and Cabal and Stack headers are load-bearing.
 GHC also reads line markers inside block comments.
 OComment preserves the whole block when a line starts with `#line`, a hash followed by a digit, or a hash followed by one space and a digit.
+A backslash before a newline can join two lines during preprocessing.
+OComment keeps comments that prevent a line splice and line comments that continue across a newline.
+The same checks apply to Haskell spans from external scanners.
 All layouts preserve [binding columns](https://www.haskell.org/onlinereport/haskell2010/haskellch10.html), tabs and line endings.
 Haddock continuations belong to the preceding documentation comment.
 In [literate source](https://www.haskell.org/onlinereport/literate.html), only Bird tracks and LaTeX code blocks are scanned.

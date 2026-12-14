@@ -54,6 +54,7 @@ All notable changes to OComment will be documented here. The project follows
 
 ### Fixed
 
+- Sentence wrapping keeps an isolated list marker separate from the following paragraph.
 - The differential runner now uses `conservative` for fixtures that omit the policy.
 - The previous policy table incorrectly listed `doc-line` and `doc-block` for removal under `conservative`.
   The CLI kept both kinds and license notices by default.
