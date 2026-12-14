@@ -5235,6 +5235,146 @@
         "diagnostics": [],
         "output_utf8": "```cryptol\rx = 1\r// NOTE: separate\r```\r"
       }
+    },
+    {
+      "id": "rocq-doc-vernacular",
+      "language": "rocq",
+      "operation": "transform",
+      "options": {
+        "policy": "conservative",
+        "layout": "lines",
+        "style": {
+          "wrap": "sentence"
+        }
+      },
+      "source_utf8": "(** Examples.\n[[\nCheck Prop.\nCheck Set.\n]]\n*)\n",
+      "note": "A documentation command block needs a newline on both sides of the code.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 45,
+            "kind": "doc-block",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "(** Examples.\n[[\nCheck Prop.\nCheck Set.\n]]\n*)\n",
+        "runs": []
+      }
+    },
+    {
+      "id": "rocq-doc-verbatim",
+      "language": "rocq",
+      "operation": "transform",
+      "options": {
+        "policy": "conservative",
+        "layout": "lines",
+        "style": {
+          "wrap": "sentence"
+        }
+      },
+      "source_utf8": "(** Aligned output.\n<<\nvalue    item\nnext     line\n>>\n*)\n",
+      "note": "Verbatim rows must not become one paragraph.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 56,
+            "kind": "doc-block",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "(** Aligned output.\n<<\nvalue    item\nnext     line\n>>\n*)\n",
+        "runs": []
+      }
+    },
+    {
+      "id": "rocq-doc-table",
+      "language": "rocq",
+      "operation": "transform",
+      "options": {
+        "policy": "conservative",
+        "layout": "lines",
+        "style": {
+          "wrap": "sentence"
+        }
+      },
+      "source_utf8": "(**\n Names and values.\n   x == an index\n  xy == a pair\n*)\n",
+      "note": "Alignment inside Rocq documentation survives repeated formatting.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 57,
+            "kind": "doc-block",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "(**\n Names and values.\n   x == an index\n  xy == a pair\n*)\n",
+        "runs": []
+      }
+    },
+    {
+      "id": "rocq-doc-fence",
+      "language": "markdown",
+      "operation": "transform",
+      "options": {
+        "policy": "conservative",
+        "layout": "lines",
+        "style": {
+          "wrap": "sentence"
+        }
+      },
+      "source_utf8": "~~~rocq\n(** Print a value.\n[[\nCheck 0.\n]]\n*)\n~~~\n",
+      "note": "A Markdown fence delegates Rocq documentation to the same reader.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 8,
+            "end": 44,
+            "kind": "doc-block",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "~~~rocq\n(** Print a value.\n[[\nCheck 0.\n]]\n*)\n~~~\n",
+        "runs": []
+      }
+    },
+    {
+      "id": "rocq-doc-verbatim-spaces",
+      "language": "rocq",
+      "operation": "transform",
+      "options": {
+        "policy": "conservative",
+        "layout": "lines",
+        "style": {
+          "trailing_whitespace": false
+        }
+      },
+      "source_utf8": "(** Output.\n<<\ntext  \nnext\t\n>>\n*)\n",
+      "note": "A verbatim example can include trailing spaces and tabs.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 33,
+            "kind": "doc-block",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "(** Output.\n<<\ntext  \nnext\t\n>>\n*)\n",
+        "runs": []
+      }
     }
   ]
 }

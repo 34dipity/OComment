@@ -457,8 +457,14 @@ pub(crate) fn apply_style_rules_with(
     runs
 }
 
+fn preserves_doc_layout(language: Language, kind: CommentKind) -> bool {
+    language == Language::Rocq && kind == CommentKind::DocBlock
+}
+
 fn restyles_individually(language: Language, kind: CommentKind) -> bool {
-    (!language.preserves_layout() || kind == CommentKind::Line) && subject_to_style(kind)
+    (!language.preserves_layout() || kind == CommentKind::Line)
+        && !preserves_doc_layout(language, kind)
+        && subject_to_style(kind)
 }
 
 fn eligible_stretches(
@@ -502,6 +508,7 @@ fn eligible_stretches(
 
 fn safe_to_reflow(source: &[u8], language: Language, run: &[Comment]) -> bool {
     !language.preserves_layout()
+        && !preserves_doc_layout(language, run[0].kind)
         && !run.iter().any(Comment::is_structural_keep)
         && (!reads_a_preamble(language) || line_span(source, 0, run[0].span.start) > 2)
 }
@@ -5208,8 +5215,10 @@ impl<'a> Scanner<'a> {
                 child.scan_language();
                 self.merge_mapped(child, &mapped, info_end);
             }
-            if language.preserves_layout() {
-                for comment in &mut self.comments[first..] {
+            for comment in &mut self.comments[first..] {
+                if language.preserves_layout()
+                    || (preserves_doc_layout(language, comment.kind) && !comment.action().removes())
+                {
                     comment.embedded_layout = Some(language);
                 }
             }

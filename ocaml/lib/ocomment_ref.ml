@@ -5318,6 +5318,8 @@ let preserves_layout = function
   | Powershell | Puppet | Xml | Jinja | Gotemplate | Bazelrc -> true
   | _ -> false
 
+let preserves_doc_layout language kind = language = Rocq && kind = DocBlock
+
 let scan_markdown source language options accumulator =
   let length = Bytes.length source in
   let html_comment index =
@@ -5439,7 +5441,10 @@ let scan_markdown source language options accumulator =
          let span = mapped_span mapping span in
          { start = span.start + info_finish; finish = span.finish + info_finish } in
        List.iter (fun (comment : comment) ->
-         accumulator.comments_rev <- { comment with span = place comment.span; embedded_layout = if preserves_layout embedded then Some embedded else None }
+         let preserve = preserves_layout embedded ||
+           (preserves_doc_layout embedded comment.kind && comment.disposition <> Remove) in
+         accumulator.comments_rev <- { comment with span = place comment.span;
+           embedded_layout = if preserve then Some embedded else None }
            :: accumulator.comments_rev)
          (List.rev child.comments_rev);
        List.iter (fun (diagnostic : diagnostic) ->
@@ -7005,6 +7010,7 @@ let safe_to_reflow source language (run : comment list) =
   match run with
   | [] -> false
   | first :: _ ->
+    not (preserves_doc_layout language first.kind) &&
     not (List.exists (fun (comment : comment) ->
       comment.disposition = Keep yaml_structural_trail) run)
     && (not (reads_a_preamble language) || line_span source 0 first.span.start > 2)
@@ -7048,6 +7054,7 @@ let apply_style_rules_with source language options openers closers (comments : c
       | Remove | Rewrite _ -> comment
       | Keep _ ->
         if Option.is_some comment.embedded_layout || (preserves_layout language && comment.kind <> Line) ||
+           preserves_doc_layout language comment.kind ||
            not (subject_to_style comment.kind) || covered comment.span then comment
         else
           let raw = Bytes.sub_string source comment.span.start
