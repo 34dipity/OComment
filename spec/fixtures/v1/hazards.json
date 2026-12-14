@@ -17498,6 +17498,175 @@
       }
     },
     {
+      "id": "vue-resumed-keyword-create",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template>{{ x /* </template> */\n<limit > new Number(1) }}</template>",
+      "note": "A constructor expression can follow the second comparison.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 15,
+            "end": 32,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "vue-resumed-keyword-typeof",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template>{{ x // </template><p>\n<limit > typeof value }}</template>",
+      "note": "A unary operator can precede the identifier.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 15,
+            "end": 32,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "vue-resumed-keyword-void",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template>{{ x /* </template> */\n<limit > void result }}</template>",
+      "note": "The void operator starts a JavaScript operand.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 15,
+            "end": 32,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "vue-resumed-keyword-lookup",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template>{{ x // </template><p>\n<limit > x in record }}</template>",
+      "note": "Membership can follow a comparison.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 15,
+            "end": 32,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "vue-resumed-keyword-type",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template>{{ x /* </template> */\n<limit > x instanceof Type }}</template>",
+      "note": "A type check can follow a comparison.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 15,
+            "end": 32,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "vue-resumed-keyword-member",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template>{{ x // </template><p>\n<item in record > value }}</template>",
+      "note": "Membership can occur between two symbolic comparisons.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 15,
+            "end": 32,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "vue-resumed-keyword-instance",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template>{{ x /* </template> */\n<item instanceof Class > value }}</template>",
+      "note": "A type check between comparisons is part of the expression.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 15,
+            "end": 32,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "vue-resumed-keyword-attr",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template>{{ x // unfinished</template>\n<docs info>text }} </template></docs>",
+      "note": "A boolean attribute that starts with the letters of a keyword is part of the opening tag.",
+      "expect": {
+        "valid": false,
+        "comments": [],
+        "diagnostics": [
+          {
+            "code": "unterminated-embedded-language",
+            "start": 0,
+            "end": 77
+          }
+        ]
+      }
+    },
+    {
+      "id": "vue-resumed-keyword-start",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template>{{ x // unfinished</template>\n<docs>newer clause }} </template></docs>",
+      "note": "A word that begins with the letters of an operator can belong to ordinary prose.",
+      "expect": {
+        "valid": false,
+        "comments": [],
+        "diagnostics": [
+          {
+            "code": "unterminated-embedded-language",
+            "start": 0,
+            "end": 80
+          }
+        ]
+      }
+    },
+    {
       "id": "vue-exact-attributes-directives-and-nested-v-pre",
       "language": "vue",
       "operation": "scan",

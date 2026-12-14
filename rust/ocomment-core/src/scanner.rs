@@ -8840,15 +8840,29 @@ fn vue_terminal_markup(raw: &[u8], tail: &[u8]) -> bool {
         })
 }
 
-fn vue_operand_follows(tail: &[u8]) -> bool {
-    let tail = tail.trim_ascii_start();
-    let length = tail
+fn vue_expression_word(bytes: &[u8]) -> &[u8] {
+    let end = bytes
         .iter()
         .take_while(|&&b| is_js_identifier_continue(b))
         .count();
-    if length > 0 {
-        let next = tail[length..].trim_ascii_start();
-        return !next.first().is_some_and(|&c| is_js_identifier_continue(c));
+    &bytes[..end]
+}
+
+fn vue_relational_keyword(bytes: &[u8]) -> bool {
+    matches!(vue_expression_word(bytes), b"in" | b"instanceof")
+}
+
+fn vue_operand_follows(tail: &[u8]) -> bool {
+    let tail = tail.trim_ascii_start();
+    let word = vue_expression_word(tail);
+    if !word.is_empty() {
+        let next = tail[word.len()..].trim_ascii_start();
+        return !next.first().is_some_and(|&c| is_js_identifier_continue(c))
+            || matches!(
+                word,
+                b"new" | b"typeof" | b"void" | b"delete" | b"await" | b"async"
+            )
+            || vue_relational_keyword(next);
     }
     tail.first().is_some_and(|&b| {
         matches!(
@@ -8875,7 +8889,7 @@ fn vue_interpolation_opens_tag(rest: &[u8], has_end: bool) -> bool {
         Some((b'-', next)) => {
             op.len() < suffix.len() || next.first().is_some_and(u8::is_ascii_whitespace)
         }
-        _ => false,
+        _ => vue_relational_keyword(op),
     };
     if name > 0 && expression {
         return false;

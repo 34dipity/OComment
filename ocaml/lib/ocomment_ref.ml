@@ -5647,6 +5647,11 @@ let vue_interpolation_crosses_block source comments =
     else last_tag (pos - 1) in
   let last = last_tag (length - 2) in
   let last_angle = Bytes.rindex_opt source '>' in
+  let keyword pos word =
+    let stop = pos + String.length word in
+    starts source pos word &&
+    (stop = length || not (js_identifier_continue (Bytes.get source stop))) in
+  let relational pos = keyword pos "in" || keyword pos "instanceof" in
   let operand pos =
     let first = vue_skip_whitespace source pos in
     let rec word i =
@@ -5656,7 +5661,10 @@ let vue_interpolation_crosses_block source comments =
       | '(' | '[' | '{' | '"' | '\'' | '`' | '!' | '~' | '-' | '+' | '.' -> true
       | other ->
         let next = word first in
-        js_identifier_continue other && (next = length || not (js_identifier_continue (Bytes.get source next)))) in
+        js_identifier_continue other &&
+        (next = length || not (js_identifier_continue (Bytes.get source next))
+         || List.exists (keyword first) ["new"; "typeof"; "void"; "delete"; "await"; "async"]
+         || relational next)) in
   let opens_tag start =
     let rec check pos =
       if pos >= length then false else
@@ -5682,7 +5690,7 @@ let vue_interpolation_crosses_block source comments =
          | '(' | '[' | '+' | '*' | '%' | '^' | '&' | '|' -> true
          | '/' -> not (starts source (vue_skip_whitespace source (next + 1)) ">")
          | '-' -> next > pos || vue_skip_whitespace source (next + 1) > next + 1
-         | _ -> false) in
+         | _ -> relational next) in
     Option.fold ~none:false ~some:(fun stop -> stop > start) last_angle
     && Bytes.get source start = '<' && sfc_tag_candidate source start
     && not (expression (start + 1)) && check (start + 1) in
