@@ -16,6 +16,7 @@ const KANI: &str =
     "rust:1.99.1-trixie@sha256:8a4e90c7946b74626488b1446f712c0fe0ed1a596cbd3d871684bc9c5433ae07";
 const GHC: &str =
     "haskell:9.14.1@sha256:e3770f8543907dba34cde285d487f9967c2c59cc54427d9d6ba32d827fa55263";
+const FUZZ_NIGHTLY: &str = "nightly-2026-08-21";
 const GIT_FILTERS: &[&str] = &[
     "atomic::tests",
     "git::tests",
@@ -27,6 +28,7 @@ const GIT_FILTERS: &[&str] = &[
 struct Suite {
     name: &'static str,
     image: &'static str,
+    prepare: Option<fn(&Sandbox) -> Result<()>>,
     run: fn(&Sandbox) -> Result<()>,
 }
 
@@ -34,31 +36,37 @@ const SUITES: &[Suite] = &[
     Suite {
         name: "ghc",
         image: RUST,
+        prepare: None,
         run: Sandbox::ghc,
     },
     Suite {
         name: "properties",
         image: RUST,
+        prepare: None,
         run: Sandbox::properties,
     },
     Suite {
         name: "git",
         image: RUST,
+        prepare: None,
         run: Sandbox::git,
     },
     Suite {
         name: "fuzz",
         image: RUST,
+        prepare: Some(Sandbox::prepare_fuzz),
         run: Sandbox::fuzz,
     },
     Suite {
         name: "mutants",
         image: RUST,
+        prepare: Some(mutations::prepare),
         run: mutations::run,
     },
     Suite {
         name: "proofs",
         image: KANI,
+        prepare: Some(Sandbox::prepare_proofs),
         run: Sandbox::proofs,
     },
 ];
@@ -291,7 +299,7 @@ impl Sandbox {
         test_results(std::str::from_utf8(&output.stdout)?, required)
     }
 
-    fn proofs(&self) -> Result<()> {
+    fn prepare_proofs(&self) -> Result<()> {
         let version = super::proofs::verifier_version(&self.read(super::proofs::TOOL_CONFIG)?)?;
         self.prepare(&["rustup", "component", "add", "rustfmt"])?;
         self.prepare(&[
@@ -302,7 +310,10 @@ impl Sandbox {
             &version,
             "kani-verifier",
         ])?;
-        self.prepare(&["cargo", "kani", "setup"])?;
+        self.prepare(&["cargo", "kani", "setup"])
+    }
+
+    fn proofs(&self) -> Result<()> {
         self.check(&[
             "cargo",
             "build",
@@ -410,15 +421,14 @@ impl Sandbox {
         )
     }
 
-    fn fuzz(&self) -> Result<()> {
-        let nightly = "nightly-2026-08-21";
-        let toolchain = format!("+{nightly}");
+    fn prepare_fuzz(&self) -> Result<()> {
+        let toolchain = format!("+{FUZZ_NIGHTLY}");
         self.prepare(&["rustup", "component", "add", "clippy", "rustfmt"])?;
         self.prepare(&[
             "rustup",
             "toolchain",
             "install",
-            nightly,
+            FUZZ_NIGHTLY,
             "--profile",
             "minimal",
             "--component",
@@ -440,7 +450,11 @@ impl Sandbox {
             "--locked",
             "--manifest-path",
             "rust/fuzz/Cargo.toml",
-        ])?;
+        ])
+    }
+
+    fn fuzz(&self) -> Result<()> {
+        let toolchain = format!("+{FUZZ_NIGHTLY}");
         self.check(&[
             "cargo",
             "fmt",
@@ -590,6 +604,9 @@ pub(crate) fn run(root: &Path, args: &[String]) -> Result<()> {
     }
     for group in suites.chunk_by(|a, b| a.image == b.image) {
         let sandbox = Sandbox::new(group[0].image, source.path())?;
+        for prepare in group.iter().filter_map(|suite| suite.prepare) {
+            prepare(&sandbox)?;
+        }
         for suite in group {
             println!("Running {}", suite.name);
             (suite.run)(&sandbox)?;

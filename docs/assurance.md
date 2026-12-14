@@ -139,6 +139,9 @@ Confirm that the matching run has ended before removing an unused volume by its 
 A running check can release a volume between containers.
 
 Tool installation and dependency downloads need network access.
+Each group of checks that shares Docker volumes installs its tools and fetches dependencies before the first build.
+After the first build starts, every container that uses the same volumes runs offline.
+The proof suite uses separate volumes.
 The checks run offline with two CPUs, 2 GiB of memory, a limit of 256 processes, and a 900-second timeout per container.
 The proof suite requires support for Linux on x86-64.
 

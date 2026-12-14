@@ -169,7 +169,7 @@ fn validate(functions: &[&str], plan: &[u8], report: &[u8]) -> Result<usize> {
     Ok(count)
 }
 
-pub(super) fn run(sandbox: &Sandbox) -> Result<()> {
+pub(super) fn prepare(sandbox: &Sandbox) -> Result<()> {
     sandbox.prepare(&[
         "cargo",
         "install",
@@ -178,7 +178,10 @@ pub(super) fn run(sandbox: &Sandbox) -> Result<()> {
         "--version",
         VERSION,
         "cargo-mutants",
-    ])?;
+    ])
+}
+
+pub(super) fn run(sandbox: &Sandbox) -> Result<()> {
     let mut total = 0;
     for group in GROUPS {
         println!("Testing mutations in {}", group.name);
