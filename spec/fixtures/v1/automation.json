@@ -5911,6 +5911,68 @@
         "diagnostics": [],
         "output_utf8": "(* -*- tuareg -*- *)\n                                  \n"
       }
+    },
+    {
+      "id": "dune-script-spans",
+      "language": "dune",
+      "operation": "transform-spans",
+      "options": {
+        "policy": "all",
+        "layout": "compact"
+      },
+      "spans": [
+        {
+          "start": 0,
+          "end": 20,
+          "kind": "block"
+        }
+      ],
+      "source_utf8": "(* -*- tuareg -*- *)\nlet _ = 1; 2\n",
+      "note": "An external scanner cannot remove the OCaml marker at byte zero.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 20,
+            "kind": "load-bearing",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "(* -*- tuareg -*- *)\nlet _ = 1; 2\n"
+      }
+    },
+    {
+      "id": "dune-later-script-span",
+      "language": "dune",
+      "operation": "transform-spans",
+      "options": {
+        "policy": "all",
+        "layout": "compact"
+      },
+      "spans": [
+        {
+          "start": 1,
+          "end": 21,
+          "kind": "block"
+        }
+      ],
+      "source_utf8": "\n(* -*- tuareg -*- *)\n",
+      "note": "A later marker is an ordinary block.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 1,
+            "end": 21,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "\n                    \n"
+      }
     }
   ]
 }

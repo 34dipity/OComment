@@ -104,6 +104,7 @@ impl PreparedScanner {
 ///
 /// This is the safe hand-off point for declarative or WASM scanners.
 /// Spans must be non-empty, sorted, non-overlapping, and contained in `source`.
+/// The OCaml script marker at the start of a Dune file becomes [`CommentKind::LoadBearing`].
 /// Haskell comments that affect line splicing or contain GHC line markers become [`CommentKind::LoadBearing`].
 ///
 /// The report that comes back carries no diagnostics and is always valid: the external scanner, not this crate, judged whether the source lexed.
@@ -178,9 +179,11 @@ fn external_report(
         }
         cursor = span.end;
         let raw = &source[span.start..span.end];
-        let kind = if language == Language::Haskell
-            && (crate::scanner::haskell::guards_line_splice(source, span.start, span.end)
-                || (raw.starts_with(b"{-") && crate::scanner::haskell::line_marker(raw).is_some()))
+        let kind = if crate::scanner::dune_script_marker(language, span.start, raw)
+            || (language == Language::Haskell
+                && (crate::scanner::haskell::guards_line_splice(source, span.start, span.end)
+                    || (raw.starts_with(b"{-")
+                        && crate::scanner::haskell::line_marker(raw).is_some())))
         {
             CommentKind::LoadBearing
         } else {

@@ -924,6 +924,9 @@ let action_pin_line source start raw =
 
 let dune_script = "(* -*- tuareg -*- *)"
 
+let dune_script_marker language start raw =
+  language = Dune && start = 0 && raw = dune_script
+
 let haskell_guards_splice source start finish raw =
   let line = String.starts_with ~prefix:"--" raw in
   if not (line || String.starts_with ~prefix:"{-" raw) then false else
@@ -965,7 +968,7 @@ let classify source language lexical start finish =
   if start = byte_order_mark_width source && String.starts_with ~prefix:"#!" raw then Shebang
   else if (language = Python || language = Ruby) &&
     encoding_declaration source start raw then Encoding
-  else if language = Dune && start = 0 && raw = dune_script then LoadBearing
+  else if dune_script_marker language start raw then LoadBearing
   else if language = Haskell && haskell_guards_splice source start finish raw then LoadBearing
   else if language = Sql && String.starts_with ~prefix:"/*+" raw then OptimizerHint
   else if language = Sql && String.starts_with ~prefix:"/*!" raw then VersionComment
@@ -7985,10 +7988,11 @@ let transform_spans source language spans options =
       else if index > 0 && span.start < cursor then
         Result.Error (Printf.sprintf "external comment #%d is out of order or overlaps its predecessor" index)
       else let raw = Bytes.sub_string source span.start (span.finish - span.start) in
-        let kind = if language = Haskell &&
+        let kind = if dune_script_marker language span.start raw ||
+          (language = Haskell &&
           (haskell_guards_splice source span.start span.finish raw ||
            (String.starts_with ~prefix:"{-" raw &&
-            haskell_line_marker source span.start span.finish))
+            haskell_line_marker source span.start span.finish)))
           then LoadBearing else kind in
         let literate_gaps = Literate.gaps mask span.start span.finish in
         let comment = { span; kind; disposition = disposition options.scan kind raw; shape = None; kept_by_regex = None; literate_gaps; embedded_layout = None } in
