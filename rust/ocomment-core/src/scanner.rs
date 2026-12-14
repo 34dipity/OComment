@@ -5986,6 +5986,8 @@ fn explain_kept_or_removed(
             | CommentKind::LoadBearing => DispositionExplanation::KeptLoadBearing {
                 name: if language == Language::Rego {
                     Some("Rego metadata")
+                } else if language == Language::Fish {
+                    Some("fish line continuation")
                 } else if language == Language::Makefile {
                     Some("Makefile backslash pair")
                 } else if language == Language::Gotemplate {

@@ -287,6 +287,8 @@ OComment does not validate signatures.
 ### Layout and migration
 
 All layouts preserve significant indentation and line boundaries in layout-sensitive proof sources.
+In [fish](https://github.com/fish-shell/fish-shell/blob/4.0.2/src/tokenizer.rs#L300-L339), a backslash at an argument boundary can continue a command across comment lines.
+OComment keeps the comments because a blank line would end the command.
 Makefile removals avoid padding that would change a variable value.
 [GNU Make](https://github.com/mirror/make/blob/4.4.1/src/read.c#L2237-L2250) counts each pair of backslashes immediately before a comment marker as one backslash.
 OComment keeps the comment because removing the marker would change the value.

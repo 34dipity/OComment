@@ -116,6 +116,7 @@ is the only way to give one up.
 
 | Marker | Language | Written as | Kind | Kept because |
 | --- | --- | --- | --- | --- |
+| `fish line continuation` | `fish` | `# continued` | `load-bearing` | required by the language or its build |
 | `Makefile backslash pair` | `makefile` | `# after a backslash pair` | `load-bearing` | required by the language or its build |
 | `Go template whitespace control` | `gotemplate` | `{{- /* trim */ -}}` | `load-bearing` | required by the language or its build |
 | `Jinja whitespace control` | `jinja` | `{#- trim -#}` | `load-bearing` | required by the language or its build |

@@ -33,6 +33,7 @@ protected = [
 ]
 
 load_bearing = [
+  "fish line continuation",
   "Makefile backslash pair",
   "Go template whitespace control",
   "Jinja whitespace control",
@@ -123,7 +124,7 @@ hcl = []
 rego = ["Rego metadata"]
 protobuf = []
 nushell = []
-fish = []
+fish = ["fish line continuation"]
 earthly = []
 dotenv = []
 opam = []

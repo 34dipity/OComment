@@ -717,6 +717,11 @@ fn proof_protection_names_the_reason_in_context() {
             "PowerShell signature",
         ),
         (
+            Language::Fish,
+            "echo ok \\\n# continued\n| string trim\n",
+            "fish line continuation",
+        ),
+        (
             Language::Makefile,
             "X := value\\\\# path\n",
             "Makefile backslash pair",

@@ -48,6 +48,14 @@ class Sample:
 
 
 SAMPLES: dict[str, Sample] = {
+    "fish line continuation": Sample(
+        "fish",
+        None,
+        f"echo ok {SLOT}\nmore # control\n",
+        "\\\n# continued",
+        "# continued",
+        KEPT_AS_LOAD_BEARING,
+    ),
     "Makefile backslash pair": Sample(
         "makefile",
         None,
