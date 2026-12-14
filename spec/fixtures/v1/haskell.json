@@ -4590,6 +4590,108 @@
         "diagnostics": [],
         "output_utf8": "before = 1 \n{- {\\\n- xxx -}-}\nafter = 2 \n"
       }
+    },
+    {
+      "id": "haskell-haddock-flag",
+      "language": "haskell",
+      "operation": "transform",
+      "options": {
+        "policy": "all",
+        "layout": "lines"
+      },
+      "source_utf8": "{-# LANGUAGE MultilineStrings #-}\n{-# OPTIONS_HADDOCK -XNoMultilineStrings #-}\nmodule HaddockFlag where\nx :: String\nx = \"\"\"a\" -- data \"\"\"\ny = x -- trim\n",
+      "note": "Options for Haddock leave GHC language extensions unchanged.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 33,
+            "kind": "load-bearing",
+            "action": "keep"
+          },
+          {
+            "start": 34,
+            "end": 78,
+            "kind": "load-bearing",
+            "action": "keep"
+          },
+          {
+            "start": 144,
+            "end": 151,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "{-# LANGUAGE MultilineStrings #-}\n{-# OPTIONS_HADDOCK -XNoMultilineStrings #-}\nmodule HaddockFlag where\nx :: String\nx = \"\"\"a\" -- data \"\"\"\ny = x \n"
+      }
+    },
+    {
+      "id": "haskell-disable-template-quotation",
+      "language": "haskell",
+      "operation": "transform",
+      "options": {
+        "policy": "all",
+        "layout": "lines"
+      },
+      "source_utf8": "{-# LANGUAGE TemplateHaskellQuotes, NoTemplateHaskellQuotes, QuasiQuotes #-}\nmodule DisabledQuote where\nimport QQ (e)\nx = [e| a {- data -} |] -- trim\n",
+      "note": "Disabling template quotations lets a quasiquoter named e read a literal block.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 76,
+            "kind": "load-bearing",
+            "action": "keep"
+          },
+          {
+            "start": 142,
+            "end": 149,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "{-# LANGUAGE TemplateHaskellQuotes, NoTemplateHaskellQuotes, QuasiQuotes #-}\nmodule DisabledQuote where\nimport QQ (e)\nx = [e| a {- data -} |] \n"
+      }
+    },
+    {
+      "id": "haskell-disable-quasiquotes",
+      "language": "haskell",
+      "operation": "transform",
+      "options": {
+        "policy": "all",
+        "layout": "lines"
+      },
+      "source_utf8": "{-# LANGUAGE QuasiQuotes, NoQuasiQuotes #-}\nmodule DisabledQuasi where\nxs = [x| x <- [\"text\" {- edit -}, \"|]\"]] -- trim\n",
+      "note": "Disabling quasiquotation lets an unspaced list comprehension contain a removable comment.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 43,
+            "kind": "load-bearing",
+            "action": "keep"
+          },
+          {
+            "start": 93,
+            "end": 103,
+            "kind": "block",
+            "action": "remove"
+          },
+          {
+            "start": 112,
+            "end": 119,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "{-# LANGUAGE QuasiQuotes, NoQuasiQuotes #-}\nmodule DisabledQuasi where\nxs = [x| x <- [\"text\"           , \"|]\"]] \n"
+      }
     }
   ]
 }
