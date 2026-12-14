@@ -5610,14 +5610,26 @@ let vue_character_reference, vue_attribute_reference =
   let boundary = Re.alt [Re.eos; Re.compl [alnum; Re.char '=']] in
   pattern prefix, pattern (Re.seq [prefix; boundary])
 
+let vue_block_boundary =
+  let spaces = Re.rep (Re.set " \t\n\r\012") in
+  Re.compile (Re.seq [
+    Re.str "</"; spaces; Re.no_case (Re.str "template"); spaces; Re.char '>';
+    spaces; Re.alt [Re.char '<'; Re.eos]])
+
 let scan_vue_javascript ~attribute ~statements source options accumulator start finish =
   let reference = if attribute then vue_attribute_reference else vue_character_reference in
   let child_source = Bytes.sub source start (finish - start) in
-  if not (Bytes.contains child_source '&'
-          && Re.execp reference (Bytes.to_string child_source)) then begin
-    let child = { comments_rev = []; diagnostics_rev = []; yaml_blocks_rev = [] } in
-    ignore (scan_js_code ~expression:(not statements) child_source JavaScript options child 0 None 0);
-    merge_sfc_child accumulator start child
+  if Bytes.contains child_source '&' && Re.execp reference (Bytes.to_string child_source)
+  then true else
+  let child = { comments_rev = []; diagnostics_rev = []; yaml_blocks_rev = [] } in
+  ignore (scan_js_code ~expression:(not statements) child_source JavaScript options child 0 None 0);
+  let crosses (comment : comment) =
+    let span = comment.span in
+    let raw = Bytes.sub_string child_source span.start (span.finish - span.start) in
+    Re.execp vue_block_boundary raw in
+  if not attribute && List.exists crosses child.comments_rev then false else begin
+    merge_sfc_child accumulator start child;
+    true
   end
 
 let scan_vue_attribute_code source _language options accumulator start finish =
@@ -5633,7 +5645,7 @@ let scan_vue_attribute_code source _language options accumulator start finish =
         let statements =
           (String.starts_with ~prefix:"@" name || String.starts_with ~prefix:"v-on:" name)
           && Bytes.contains (Bytes.sub source value_start (value_finish - value_start)) ';' in
-        scan_vue_javascript ~attribute:true ~statements source options accumulator value_start value_finish)
+        ignore (scan_vue_javascript ~attribute:true ~statements source options accumulator value_start value_finish))
     (parse_tag_attributes ~vue:true attrs)
 
 let svelte_tag_end source language options accumulator start =
@@ -5848,8 +5860,8 @@ and scan_vue_template source language options accumulator context mode text cont
       match find_from source (i + 2) "}}" with
       | None -> None
       | Some finish ->
-        scan_vue_javascript ~attribute:false ~statements:false source options accumulator (i + 2) finish;
-        next (finish + 2)
+        if scan_vue_javascript ~attribute:false ~statements:false source options accumulator (i + 2) finish
+        then next (finish + 2) else None
     else next (i + 1) in
   let rec loop index depth =
     match next index with

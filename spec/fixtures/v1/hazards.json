@@ -15568,6 +15568,152 @@
       }
     },
     {
+      "id": "vue-interpolation-crosses-script",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template>{{ x // note</template><script>// }} </template>\n</script>",
+      "note": "A script line cannot complete a template interpolation.",
+      "expect": {
+        "valid": false,
+        "comments": [],
+        "diagnostics": [
+          {
+            "code": "unterminated-embedded-language",
+            "start": 0,
+            "end": 68
+          }
+        ]
+      }
+    },
+    {
+      "id": "vue-interpolation-crosses-style",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template>{{ x /* note</template>\n<style>/* css */ }} </template></style>",
+      "note": "A CSS comment cannot supply the end of an interpolation comment.",
+      "expect": {
+        "valid": false,
+        "comments": [],
+        "diagnostics": [
+          {
+            "code": "unterminated-embedded-language",
+            "start": 0,
+            "end": 73
+          }
+        ]
+      }
+    },
+    {
+      "id": "vue-interpolation-crosses-custom",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template>{{ x // note</TeMpLaTe >\n<docs> }} </template></docs>",
+      "note": "A custom block cannot close an incomplete interpolation.",
+      "expect": {
+        "valid": false,
+        "comments": [],
+        "diagnostics": [
+          {
+            "code": "unterminated-embedded-language",
+            "start": 0,
+            "end": 63
+          }
+        ]
+      }
+    },
+    {
+      "id": "vue-interpolation-crosses-textarea",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template><textarea>{{ x // note</textarea></template><script>// }} </textarea></template>\n</script>",
+      "note": "A later script cannot close an interpolation in a textarea.",
+      "expect": {
+        "valid": false,
+        "comments": [],
+        "diagnostics": [
+          {
+            "code": "unterminated-embedded-language",
+            "start": 0,
+            "end": 100
+          }
+        ]
+      }
+    },
+    {
+      "id": "vue-interpolation-crosses-sibling",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template>{{ x // note</template><!-- boundary --> <style> }} </template>",
+      "note": "A comment before another block cannot supply a missing delimiter.",
+      "expect": {
+        "valid": false,
+        "comments": [],
+        "diagnostics": [
+          {
+            "code": "unterminated-embedded-language",
+            "start": 0,
+            "end": 73
+          }
+        ]
+      }
+    },
+    {
+      "id": "vue-interpolation-crosses-line",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template>{{ x //note</template>\n<script>const v = '}} </template>';",
+      "note": "An incomplete file still protects the first template boundary.",
+      "expect": {
+        "valid": false,
+        "comments": [],
+        "diagnostics": [
+          {
+            "code": "unterminated-embedded-language",
+            "start": 0,
+            "end": 68
+          }
+        ]
+      }
+    },
+    {
+      "id": "vue-interpolation-crosses-quoted",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template>{{ \"</template>\" /* note */ }}</template>",
+      "note": "A closing tag inside a complete string leaves its sibling comment active.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 27,
+            "end": 37,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "vue-interpolation-crosses-comment",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template>{{ x /* </template> */ }}</template>",
+      "note": "A complete JavaScript block comment can mention the enclosing tag.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 15,
+            "end": 32,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
       "id": "vue-exact-attributes-directives-and-nested-v-pre",
       "language": "vue",
       "operation": "scan",

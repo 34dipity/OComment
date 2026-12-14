@@ -5412,7 +5412,9 @@ impl<'a> Scanner<'a> {
                 if mode == VueMode::Active && starts(bytes, tag, b"{{") {
                     let start = tag + 2;
                     let end = start + find_subslice(&bytes[start..], b"}}")?;
-                    self.scan_vue_javascript(start, end, false, false);
+                    if !self.scan_vue_javascript(start, end, false, false) {
+                        return None;
+                    }
                     index = end + 2;
                 } else {
                     index = tag + 1;
@@ -5483,10 +5485,16 @@ impl<'a> Scanner<'a> {
         None
     }
 
-    fn scan_vue_javascript(&mut self, start: usize, end: usize, attribute: bool, statements: bool) {
+    fn scan_vue_javascript(
+        &mut self,
+        start: usize,
+        end: usize,
+        attribute: bool,
+        statements: bool,
+    ) -> bool {
         let source = &self.source[start..end];
         if vue_may_decode_reference(source, attribute) {
-            return;
+            return true;
         }
         let mut child = Scanner::child(
             source,
@@ -5496,7 +5504,18 @@ impl<'a> Scanner<'a> {
             self.offset + start,
         );
         child.scan_js_region(0, None, 0, statements);
+        if !attribute
+            && child.comments.iter().any(|comment| {
+                let span = comment.span;
+                vue_interpolation_crosses_block(
+                    &source[span.start - child.offset..span.end - child.offset],
+                )
+            })
+        {
+            return false;
+        }
         self.merge_child(child);
+        true
     }
 
     fn scan_vue_attributes(&mut self, start: usize, end: usize) {
@@ -8771,6 +8790,16 @@ fn vue_token_matches(mut value: &[u8], token: &[u8]) -> bool {
         }
     }
     value.is_empty()
+}
+
+fn vue_interpolation_crosses_block(comment: &[u8]) -> bool {
+    static BOUNDARY: LazyLock<regex::bytes::Regex> = LazyLock::new(|| {
+        regex::bytes::Regex::new(
+            r"(?i-u)</[\t\n\x0c\r ]*template[\t\n\x0c\r ]*>[\t\n\x0c\r ]*(?:<|$)",
+        )
+        .expect("valid Vue block boundary pattern")
+    });
+    comment.contains(&b'<') && BOUNDARY.is_match(comment)
 }
 
 fn vue_may_decode_reference(source: &[u8], attribute: bool) -> bool {
