@@ -16894,6 +16894,117 @@
       }
     },
     {
+      "id": "vue-resumed-shift-equal",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template>{{ x // </template><title>\n<limit >= floor }}</template>",
+      "note": "The next comparison can start with a greater-than-or-equal operator.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 15,
+            "end": 36,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "vue-resumed-shift-signed",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template>{{ x /* </template> */ <limit >> 1 }}</template>",
+      "note": "A signed right shift can follow the right operand of a comparison.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 15,
+            "end": 32,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "vue-resumed-shift-unsigned",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template><textarea>{{ x // </template>\n<limit>>>1 }}</textarea></template>",
+      "note": "The expression can continue with an unsigned shift in a textarea.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 25,
+            "end": 39,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "vue-resumed-shift-attribute",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template>{{ x // unfinished</template>\n<style data-limit=\"x>=1\"> }} </template></style>",
+      "note": "A comparison in an attribute does not resume the earlier interpolation.",
+      "expect": {
+        "valid": false,
+        "comments": [],
+        "diagnostics": [
+          {
+            "code": "unterminated-embedded-language",
+            "start": 0,
+            "end": 88
+          }
+        ]
+      }
+    },
+    {
+      "id": "vue-resumed-shift-empty",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template>{{ x // unfinished</template>\n<script>>// }} </template></script>",
+      "note": "The operands of a shift cannot both be missing from the next script.",
+      "expect": {
+        "valid": false,
+        "comments": [],
+        "diagnostics": [
+          {
+            "code": "unterminated-embedded-language",
+            "start": 0,
+            "end": 75
+          }
+        ]
+      }
+    },
+    {
+      "id": "vue-resumed-shift-comment",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template>{{ x // unfinished</template>\n<docs>= /* text */ }} </template></docs>",
+      "note": "A comment after an opening tag does not finish a comparison.",
+      "expect": {
+        "valid": false,
+        "comments": [],
+        "diagnostics": [
+          {
+            "code": "unterminated-embedded-language",
+            "start": 0,
+            "end": 80
+          }
+        ]
+      }
+    },
+    {
       "id": "vue-exact-attributes-directives-and-nested-v-pre",
       "language": "vue",
       "operation": "scan",

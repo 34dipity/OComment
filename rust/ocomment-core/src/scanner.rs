@@ -8840,6 +8840,16 @@ fn vue_terminal_markup(raw: &[u8], tail: &[u8]) -> bool {
         })
 }
 
+fn vue_operand_follows(tail: &[u8]) -> bool {
+    tail.trim_ascii_start().first().is_some_and(|&b| {
+        is_js_identifier_continue(b)
+            || matches!(
+                b,
+                b'(' | b'[' | b'{' | b'"' | b'\'' | b'`' | b'!' | b'~' | b'-' | b'+' | b'.'
+            )
+    })
+}
+
 fn vue_interpolation_opens_tag(rest: &[u8], has_end: bool) -> bool {
     if !has_end || !rest.starts_with(b"<") || !html_tag_candidate(rest, 0) {
         return false;
@@ -8847,7 +8857,16 @@ fn vue_interpolation_opens_tag(rest: &[u8], has_end: bool) -> bool {
     for (i, &byte) in rest.iter().enumerate().skip(1) {
         match byte {
             b'=' => return rest.get(i + 1) != Some(&b'=') && rest[i - 1] != b'!',
-            b'>' => return true,
+            b'>' => {
+                let tail = &rest[i + 1..];
+                let Some(rhs) = [b">>".as_slice(), b">", b"="]
+                    .iter()
+                    .find_map(|op| tail.strip_prefix(*op))
+                else {
+                    return true;
+                };
+                return !vue_operand_follows(rhs);
+            }
             b'<' => return false,
             b'?' if i > 1 => return false,
             b'&' | b'|' if rest.get(i + 1) == Some(&byte) => return false,

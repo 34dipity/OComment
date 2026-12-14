@@ -5647,12 +5647,22 @@ let vue_interpolation_crosses_block source comments =
     else last_tag (pos - 1) in
   let last = last_tag (length - 2) in
   let last_angle = Bytes.rindex_opt source '>' in
+  let operand pos =
+    let first = vue_skip_whitespace source pos in
+    first < length && (match Bytes.get source first with
+      | '(' | '[' | '{' | '"' | '\'' | '`' | '!' | '~' | '-' | '+' | '.' -> true
+      | other -> js_identifier_continue other) in
   let opens_tag start =
     let rec check pos =
       if pos >= length then false else
       match Bytes.get source pos with
       | '=' -> not (starts source pos "==") && Bytes.get source (pos - 1) <> '!'
-      | '>' -> true
+      | '>' ->
+          let width =
+            if starts source pos ">>>" then 3
+            else if starts source pos ">>" || starts source pos ">=" then 2
+            else 0 in
+          width = 0 || not (operand (pos + width))
       | '<' -> false
       | '?' when pos > start + 1 -> false
       | ('&' | '|') as op when pos + 1 < length && Bytes.get source (pos + 1) = op -> false
