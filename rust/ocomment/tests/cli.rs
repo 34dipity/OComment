@@ -233,6 +233,26 @@ fn tidy_dry_run_counts_only_files_with_style_edits() {
 }
 
 #[test]
+fn tidy_preview_exit_status_follows_edits_in_every_format() {
+    let directory = tidy_repository();
+    let root = directory.path();
+    fs::write(root.join("other.rs"), b"let y = 1; // remove\n").unwrap();
+    let help = String::from_utf8(run(root, &["diff", "-h"]).stdout).unwrap();
+    let (_, option) = help.split_once("--format <FORMAT>").unwrap();
+    let (_, choices) = option.split_once("[possible values: ").unwrap();
+    let (formats, _) = choices.split_once(']').unwrap();
+    for format in formats.split(", ") {
+        for (file, expected) in [("other.rs", 0), ("sample.rs", 1)] {
+            let output = run(
+                root,
+                &["fix", "--tidy", "--dry-run", "--format", format, file],
+            );
+            assert_eq!(output.status.code(), Some(expected), "{format} {file}");
+        }
+    }
+}
+
+#[test]
 fn check_diff_and_fix_follow_the_exit_contract() {
     let directory = tempfile::tempdir().unwrap();
     let path = directory.path().join("sample.rs");

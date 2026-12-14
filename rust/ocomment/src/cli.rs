@@ -767,6 +767,7 @@ fn run_target(
         );
     let needs_plan = materialize_output
         || materialize_source_map
+        || matches!(operation, Operation::Diff(Writes::RewritesOnly))
         || matches!(
             common.output.format,
             OutputFormat::Sarif | OutputFormat::Json | OutputFormat::Jsonl
