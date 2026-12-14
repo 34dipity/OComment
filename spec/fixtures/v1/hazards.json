@@ -13330,6 +13330,25 @@
       }
     },
     {
+      "id": "vue-raw-void-directive",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template><input v-pre :x=\"x /* attr */\"><p>{{ x /* next */ }}</p></template>",
+      "note": "A void element with v-pre keeps its attribute values opaque even without a closing slash.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 49,
+            "end": 59,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
       "id": "vue-exact-attributes-directives-and-nested-v-pre",
       "language": "vue",
       "operation": "scan",

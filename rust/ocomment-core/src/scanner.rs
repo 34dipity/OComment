@@ -5396,8 +5396,9 @@ impl<'a> Scanner<'a> {
                         index = html_tag_end(bytes, close).unwrap_or(close);
                         continue;
                     }
+                } else {
+                    self.scan_vue_attributes(name_end, tag_end.saturating_sub(1));
                 }
-                self.scan_vue_attributes(name_end, tag_end.saturating_sub(1));
                 index = tag_end;
                 continue;
             }

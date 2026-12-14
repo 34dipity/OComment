@@ -5757,9 +5757,7 @@ and scan_vue_template source language options accumulator =
            match sfc_balanced_close ~interpolate:false source tag_finish name with
            | Some closing ->
              loop (Option.value ~default:closing (sfc_html_tag_end source closing))
-           | None ->
-             scan_vue_attribute_code source language options accumulator name_finish attrs_finish;
-             loop tag_finish
+           | None -> loop tag_finish
          end else begin
            scan_vue_attribute_code source language options accumulator name_finish attrs_finish;
            loop tag_finish
