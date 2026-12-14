@@ -183,8 +183,13 @@ fn optional_lines(source: &str, library: bool, root: bool) -> Vec<usize> {
             allow(std::slice::from_ref(first));
         }
     }
+    allow_items(&file.items, library, &mut allow);
+    docs.0.into_iter().map(|start| start.line).collect()
+}
+
+fn allow_items(items: &[Item], library: bool, allow: &mut impl FnMut(&[Attribute])) {
     let public = |vis: &Visibility| library && matches!(vis, Visibility::Public(_));
-    for item in &file.items {
+    for item in items {
         if let Item::Mod(module) = item
             && public(&module.vis)
         {
@@ -257,7 +262,6 @@ fn optional_lines(source: &str, library: bool, root: bool) -> Vec<usize> {
             }
         }
     }
-    docs.0.into_iter().map(|start| start.line).collect()
 }
 
 #[test]
