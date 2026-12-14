@@ -5586,7 +5586,7 @@ let merge_sfc_child accumulator offset child =
       start = diagnostic.span.start + offset; finish = diagnostic.span.finish + offset } }
       :: accumulator.diagnostics_rev) (List.rev child.diagnostics_rev)
 
-let vue_character_reference =
+let vue_character_reference, vue_attribute_reference =
   let legacy = [
     "AElig"; "AMP"; "Aacute"; "Acirc"; "Agrave"; "Aring"; "Atilde"; "Auml"; "COPY";
     "Ccedil"; "ETH"; "Eacute"; "Ecirc"; "Egrave"; "Euml"; "GT"; "Iacute"; "Icirc";
@@ -5601,14 +5601,20 @@ let vue_character_reference =
     "sect"; "shy"; "sup1"; "sup2"; "sup3"; "szlig"; "thorn"; "times"; "uacute";
     "ucirc"; "ugrave"; "uml"; "uuml"; "yacute"; "yen"; "yuml";
   ] in
-  let named = Re.seq [Re.alpha; Re.rep1 Re.alnum; Re.char ';'] in
-  let candidates = Re.alt (Re.char '#' :: named :: List.map Re.str legacy) in
-  Re.compile (Re.seq [Re.char '&'; candidates])
+  let alpha = Re.alt [Re.rg 'A' 'Z'; Re.rg 'a' 'z'] in
+  let alnum = Re.alt [alpha; Re.rg '0' '9'] in
+  let named = Re.seq [alpha; Re.rep1 alnum; Re.char ';'] in
+  let prefix = Re.alt (List.map Re.str legacy) in
+  let pattern short =
+    Re.compile (Re.seq [Re.char '&'; Re.alt [Re.char '#'; named; short]]) in
+  let boundary = Re.alt [Re.eos; Re.compl [alnum; Re.char '=']] in
+  pattern prefix, pattern (Re.seq [prefix; boundary])
 
-let scan_vue_javascript ~statements source options accumulator start finish =
+let scan_vue_javascript ~attribute ~statements source options accumulator start finish =
+  let reference = if attribute then vue_attribute_reference else vue_character_reference in
   let child_source = Bytes.sub source start (finish - start) in
   if not (Bytes.contains child_source '&'
-          && Re.execp vue_character_reference (Bytes.to_string child_source)) then begin
+          && Re.execp reference (Bytes.to_string child_source)) then begin
     let child = { comments_rev = []; diagnostics_rev = []; yaml_blocks_rev = [] } in
     ignore (scan_js_code ~expression:(not statements) child_source JavaScript options child 0 None 0);
     merge_sfc_child accumulator start child
@@ -5627,7 +5633,7 @@ let scan_vue_attribute_code source _language options accumulator start finish =
         let statements =
           (String.starts_with ~prefix:"@" name || String.starts_with ~prefix:"v-on:" name)
           && Bytes.contains (Bytes.sub source value_start (value_finish - value_start)) ';' in
-        scan_vue_javascript ~statements source options accumulator value_start value_finish)
+        scan_vue_javascript ~attribute:true ~statements source options accumulator value_start value_finish)
     (parse_tag_attributes ~vue:true attrs)
 
 let svelte_tag_end source language options accumulator start =
@@ -5842,7 +5848,7 @@ and scan_vue_template source language options accumulator context mode text cont
       match find_from source (i + 2) "}}" with
       | None -> None
       | Some finish ->
-        scan_vue_javascript ~statements:false source options accumulator (i + 2) finish;
+        scan_vue_javascript ~attribute:false ~statements:false source options accumulator (i + 2) finish;
         next (finish + 2)
     else next (i + 1) in
   let rec loop index depth =

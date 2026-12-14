@@ -5412,7 +5412,7 @@ impl<'a> Scanner<'a> {
                 if mode == VueMode::Active && starts(bytes, tag, b"{{") {
                     let start = tag + 2;
                     let end = start + find_subslice(&bytes[start..], b"}}")?;
-                    self.scan_vue_javascript(start, end, false);
+                    self.scan_vue_javascript(start, end, false, false);
                     index = end + 2;
                 } else {
                     index = tag + 1;
@@ -5483,9 +5483,9 @@ impl<'a> Scanner<'a> {
         None
     }
 
-    fn scan_vue_javascript(&mut self, start: usize, end: usize, statements: bool) {
+    fn scan_vue_javascript(&mut self, start: usize, end: usize, attribute: bool, statements: bool) {
         let source = &self.source[start..end];
-        if vue_may_decode_reference(source) {
+        if vue_may_decode_reference(source, attribute) {
             return;
         }
         let mut child = Scanner::child(
@@ -5513,7 +5513,7 @@ impl<'a> Scanner<'a> {
             let value_end = start + value.end;
             let statements = (name.starts_with(b"@") || name.starts_with(b"v-on:"))
                 && self.source[value_start..value_end].contains(&b';');
-            self.scan_vue_javascript(value_start, value_end, statements);
+            self.scan_vue_javascript(value_start, value_end, true, statements);
         }
     }
 
@@ -8773,7 +8773,7 @@ fn vue_token_matches(mut value: &[u8], token: &[u8]) -> bool {
     value.is_empty()
 }
 
-fn vue_may_decode_reference(source: &[u8]) -> bool {
+fn vue_may_decode_reference(source: &[u8], attribute: bool) -> bool {
     static REFERENCE: LazyLock<regex::bytes::Regex> = LazyLock::new(|| {
         regex::bytes::Regex::new(concat!(
             "&(?:#|[A-Za-z][A-Za-z0-9]+;",
@@ -8790,7 +8790,15 @@ fn vue_may_decode_reference(source: &[u8]) -> bool {
         ))
         .expect("valid HTML character reference pattern")
     });
-    source.contains(&b'&') && REFERENCE.is_match(source)
+    source.contains(&b'&')
+        && REFERENCE.find_iter(source).any(|candidate| {
+            !attribute
+                || candidate.as_bytes() == b"&#"
+                || candidate.as_bytes().ends_with(b";")
+                || !source
+                    .get(candidate.end())
+                    .is_some_and(|c| c.is_ascii_alphanumeric() || *c == b'=')
+        })
 }
 
 fn vue_directive_attribute(name: &[u8]) -> bool {

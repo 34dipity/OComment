@@ -15475,6 +15475,99 @@
       }
     },
     {
+      "id": "vue-attribute-prefix-and",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template><p :id=\"mask&ampValue /* note */\"/></template>",
+      "note": "A letter after a semicolonless amp leaves a bitwise expression unchanged in an attribute.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 32,
+            "end": 42,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "vue-attribute-prefix-equals",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template><p :id=\"mask&amp===1 /* note */\"/></template>",
+      "note": "An equals sign prevents a semicolonless attribute reference from decoding.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 31,
+            "end": 41,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "vue-attribute-prefix-digit",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template><p :id=\"mask&copy2 /* note */\"/></template>",
+      "note": "A digit after a legacy name belongs to the attribute expression.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 29,
+            "end": 39,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "vue-attribute-prefix-more",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template><p :id=\"mask&ampX + &quot;/* literal */&quot;\"/></template>",
+      "note": "A later quoted reference still protects the entire attribute value.",
+      "expect": {
+        "valid": true,
+        "comments": [],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "vue-attribute-prefix-text",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template>{{ mask&ampValue /* decoded */ }}</template>",
+      "note": "Interpolation still decodes legacy prefixes before letters.",
+      "expect": {
+        "valid": true,
+        "comments": [],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "vue-attribute-prefix-full",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template><p :id=\"mask&amp;flag /* decoded */\"/></template>",
+      "note": "A semicolon ends a named reference before an attribute identifier.",
+      "expect": {
+        "valid": true,
+        "comments": [],
+        "diagnostics": []
+      }
+    },
+    {
       "id": "vue-exact-attributes-directives-and-nested-v-pre",
       "language": "vue",
       "operation": "scan",
