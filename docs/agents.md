@@ -73,6 +73,26 @@ Omit `--stdin-filename` with `--staged` or `--base`.
 The commands `check`, `diff`, and `scan` require the `-` target with `--stdin-filename`.
 The `strip` command always reads standard input.
 
+## Previewing style changes
+
+Use `ocomment diff --tidy` to preview style edits while leaving removal decisions for a separate review.
+The preview reads the selected files, index entries, or buffer without changing the working tree or Git index.
+
+```sh
+ocomment diff --tidy src/lib.rs
+ocomment fix --tidy --dry-run src/lib.rs
+ocomment diff --tidy --staged src/lib.rs
+ocomment diff --tidy --stdin-filename src/lib.rs - < proposed.rs
+```
+
+The first two commands print the same patch.
+For a valid input, exit status 1 means the preview has edits and 0 means it has none.
+A removal candidate alone leaves the status at 0.
+Invalid input or a read error returns 2.
+
+With `--format agent`, the preview lists each proposed replacement under `TIDY`.
+It omits `TIDY-ALL` and `REMOVE-ALL` because a command without the original selection can change unrelated files.
+
 ## Editing hooks
 
 `ocomment hook <SURFACE>` reads an agent host's hook payload on standard input and answers in that host's protocol.
