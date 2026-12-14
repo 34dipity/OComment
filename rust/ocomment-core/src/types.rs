@@ -1904,10 +1904,20 @@ impl fmt::Display for StyleRule {
     }
 }
 
-/// How long a promise has, in days.
+/// A deadline measured in days.
 ///
-/// Written `"14d"` or `"2w"` in a configuration, and `"0d"` for a deadline that starts at the next commit.
-/// Days are the smallest unit because the clock this is measured against is a commit date, and nobody writes a `TODO` with an afternoon in mind.
+/// The parser accepts days (`"14d"`), weeks (`"2w"`), or a number of days without a suffix.
+/// Use `"0d"` for a deadline that starts at the next commit.
+/// Deserialization also accepts an unsigned integer as a day count.
+///
+/// ```
+/// use ocomment_core::Age;
+///
+/// let limit = Age::from_days(14);
+/// assert_eq!("14".parse::<Age>(), Ok(limit));
+/// assert_eq!("2w".parse::<Age>(), Ok(limit));
+/// assert_eq!(serde_json::from_str::<Age>("14").unwrap(), limit);
+/// ```
 #[derive(Clone, Copy, Debug, Default, Eq, Hash, Ord, PartialEq, PartialOrd)]
 pub struct Age {
     days: u32,
