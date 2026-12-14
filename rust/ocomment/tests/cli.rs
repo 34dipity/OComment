@@ -2698,6 +2698,20 @@ fn staged_modes_come_from_the_path_listing() {
 }
 
 #[test]
+fn staged_reads_use_the_listed_object_ids() {
+    let commands = staged_git_trace();
+    let reads = commands
+        .iter()
+        .filter(|cmd| cmd.starts_with("cat-file "))
+        .collect::<Vec<_>>();
+    assert!(!reads.is_empty());
+    assert!(
+        !reads.iter().any(|cmd| cmd.contains(":example")),
+        "{reads:?}"
+    );
+}
+
+#[test]
 fn staged_line_selection_ignores_display_conversions() {
     let directory = repository();
     let root = directory.path();

@@ -15,7 +15,7 @@ use ocomment_core::{
 use std::{
     borrow::Cow,
     collections::{BTreeMap, BTreeSet, HashMap},
-    ffi::{OsStr, OsString},
+    ffi::OsStr,
     fs,
     io::Write,
     path::{Component, Path, PathBuf},
@@ -88,8 +88,13 @@ pub fn run_staged(request: StagedRequest<'_>) -> Result<u8> {
         json.source_map && matches!(format, OutputFormat::Json | OutputFormat::Jsonl);
     let mut scanners = HashMap::new();
     let mut entries = Vec::new();
-    for StagedBlob { path, named, mode } in blobs {
-        let source = index_blob(&root, &path)?;
+    for StagedBlob {
+        path,
+        named,
+        object,
+    } in blobs
+    {
+        let source = index_blob(&root, &path, &object.id)?;
         if source.iter().take(8192).any(|byte| *byte == 0) {
             skipped.push(skipped_blob(
                 path,
@@ -236,7 +241,7 @@ pub fn run_staged(request: StagedRequest<'_>) -> Result<u8> {
             result,
         };
         entries.push(IndexEntry {
-            mode,
+            mode: object.mode,
             path,
             processed,
         });
@@ -404,14 +409,19 @@ fn repository_root() -> Result<PathBuf> {
 }
 
 struct StagedPaths {
-    paths: BTreeMap<PathBuf, String>,
+    paths: BTreeMap<PathBuf, StagedObject>,
     named: BTreeSet<PathBuf>,
+}
+
+struct StagedObject {
+    mode: String,
+    id: String,
 }
 
 struct StagedBlob {
     path: PathBuf,
     named: bool,
-    mode: String,
+    object: StagedObject,
 }
 
 fn staged_paths(root: &Path, filters: &[PathBuf]) -> Result<StagedPaths> {
@@ -432,7 +442,7 @@ fn staged_paths(root: &Path, filters: &[PathBuf]) -> Result<StagedPaths> {
     Ok(StagedPaths { paths, named })
 }
 
-fn list_staged(base: &Path, pathspec: Option<&Path>) -> Result<BTreeMap<PathBuf, String>> {
+fn list_staged(base: &Path, pathspec: Option<&Path>) -> Result<BTreeMap<PathBuf, StagedObject>> {
     let mut command = Command::new("git");
     command.current_dir(base).args([
         "diff",
@@ -450,7 +460,7 @@ fn list_staged(base: &Path, pathspec: Option<&Path>) -> Result<BTreeMap<PathBuf,
     parse_staged_paths(&output)
 }
 
-fn parse_staged_paths(output: &[u8]) -> Result<BTreeMap<PathBuf, String>> {
+fn parse_staged_paths(output: &[u8]) -> Result<BTreeMap<PathBuf, StagedObject>> {
     let mut paths = BTreeMap::new();
     if output.is_empty() {
         return Ok(paths);
@@ -493,10 +503,11 @@ fn parse_staged_paths(output: &[u8]) -> Result<BTreeMap<PathBuf, String>> {
             }
             _ => bail!("unexpected staged diff status"),
         }
-        if paths
-            .insert(bytes_to_path(next_path()?), (*mode).to_owned())
-            .is_some()
-        {
+        let staged = StagedObject {
+            mode: (*mode).to_owned(),
+            id: (*object).to_owned(),
+        };
+        if paths.insert(bytes_to_path(next_path()?), staged).is_some() {
             bail!("duplicate staged destination");
         }
     }
@@ -524,7 +535,7 @@ fn configured_paths(
     let StagedPaths { paths, named } = staged;
     let mut kept = Vec::new();
     let mut skipped = Vec::new();
-    for (path, mode) in paths {
+    for (path, object) in paths {
         let relative = resolved.relative_to_root(&path);
         if (!include.is_empty() && !include.is_match(&relative)) || exclude.is_match(&relative) {
             continue;
@@ -533,7 +544,7 @@ fn configured_paths(
         if !explicit && !resolved.config.files.hidden && has_hidden_component(&path) {
             continue;
         }
-        let special = match mode.as_str() {
+        let special = match object.mode.as_str() {
             "120000" => Some("symbolic link"),
             "160000" => Some("Git submodule link"),
             _ => None,
@@ -542,7 +553,7 @@ fn configured_paths(
             skipped.push(skipped_blob(path, reason.to_owned(), explicit));
             continue;
         }
-        if !explicit && index_blob_size(root, &path)? > max_size {
+        if !explicit && index_blob_size(root, &path, &object.id)? > max_size {
             skipped.push(SkippedFile {
                 path,
                 reason: format!("larger than {max_size} bytes"),
@@ -554,7 +565,7 @@ fn configured_paths(
         kept.push(StagedBlob {
             path,
             named: explicit,
-            mode,
+            object,
         });
     }
     Ok((kept, skipped))
@@ -575,19 +586,13 @@ fn has_hidden_component(path: &Path) -> bool {
     })
 }
 
-fn index_specification(path: &Path) -> OsString {
-    let mut specification = OsString::from(":");
-    specification.push(path_for_git(path));
-    specification
-}
-
-fn index_blob_size(root: &Path, path: &Path) -> Result<u64> {
+fn index_blob_size(root: &Path, path: &Path, object: &str) -> Result<u64> {
     let mut output = command_output(
         Command::new("git")
             .current_dir(root)
             .arg("cat-file")
             .arg("-s")
-            .arg(index_specification(path)),
+            .arg(object),
         &format!("cannot measure staged blob {}", path.display()),
     )?;
     trim_line_ending(&mut output);
@@ -597,13 +602,13 @@ fn index_blob_size(root: &Path, path: &Path) -> Result<u64> {
         .with_context(|| format!("staged blob {} has no size", path.display()))
 }
 
-fn index_blob(root: &Path, path: &Path) -> Result<Vec<u8>> {
+fn index_blob(root: &Path, path: &Path, object: &str) -> Result<Vec<u8>> {
     command_output(
         Command::new("git")
             .current_dir(root)
             .arg("cat-file")
             .arg("blob")
-            .arg(index_specification(path)),
+            .arg(object),
         &format!("cannot read staged blob {}", path.display()),
     )
 }
@@ -729,7 +734,7 @@ fn path_for_git(path: &Path) -> &OsStr {
 
 #[cfg(unix)]
 fn bytes_to_path(bytes: &[u8]) -> PathBuf {
-    use std::os::unix::ffi::OsStringExt;
+    use std::{ffi::OsString, os::unix::ffi::OsStringExt};
     PathBuf::from(OsString::from_vec(bytes.to_vec()))
 }
 
@@ -795,7 +800,9 @@ mod tests {
             let entry = format!(":100644 100755 {id} {id} R100\0before\0after\nname.rs\0");
             let paths = parse_staged_paths(entry.as_bytes()).unwrap();
             assert_eq!(paths.len(), 1);
-            assert_eq!(paths[Path::new("after\nname.rs")], "100755");
+            let object = &paths[Path::new("after\nname.rs")];
+            assert_eq!(object.mode, "100755");
+            assert_eq!(&object.id, id);
         }
     }
 
