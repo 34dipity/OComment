@@ -50,7 +50,7 @@ and literal source depth i =
   | '`' -> i+2
   | '\'' -> repeated_quote source i
   | '"' -> expandable source depth i
-  | '@' when boundary source i && (starts source i "@'" || starts source i "@\"") -> heredoc source i
+  | '@' when (boundary source i || i > 0 && Bytes.get source (i-1) = '=') && (starts source i "@'" || starts source i "@\"") -> heredoc source i
   | _ -> i+1
 
 let help_keyword line =

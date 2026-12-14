@@ -77,7 +77,9 @@ fn literal(bytes: &[u8], i: usize, depth: usize) -> End {
         b'`' => Ok(i + 2),
         b'\'' => repeated_quote(bytes, i),
         b'"' => expandable(bytes, i, depth),
-        b'@' if matches!(bytes.get(i + 1), Some(b'\'' | b'"')) && boundary(bytes, i) => {
+        b'@' if matches!(bytes.get(i + 1), Some(b'\'' | b'"'))
+            && (boundary(bytes, i) || (i > 0 && bytes[i - 1] == b'=')) =>
+        {
             let end = line_end(bytes, i + 2);
             if !bytes[i + 2..end].trim_ascii().is_empty() {
                 return Err(Unclosed::Heredoc(i));

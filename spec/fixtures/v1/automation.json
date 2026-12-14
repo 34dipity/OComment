@@ -4860,6 +4860,52 @@
       }
     },
     {
+      "id": "powershell-assigned-here-single",
+      "language": "powershell",
+      "operation": "transform",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "$x=@'\nx ' # data\ny '\n'@ # trim\n",
+      "note": "A single-quoted here-string can follow the assignment operator directly.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 24,
+            "end": 30,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "$x=@'\nx ' # data\ny '\n'@ \n"
+      }
+    },
+    {
+      "id": "powershell-assigned-here-double",
+      "language": "powershell",
+      "operation": "transform",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "$x=@\"\nx \" # data\ny \"\n\"@ # trim\n",
+      "note": "A double-quoted here-string protects quotation marks on its interior lines.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 24,
+            "end": 30,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "$x=@\"\nx \" # data\ny \"\n\"@ \n"
+      }
+    },
+    {
       "id": "powershell-requires-case",
       "language": "powershell",
       "operation": "scan",
