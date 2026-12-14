@@ -30,8 +30,8 @@ fn command_help(attrs: &[Attribute], roles: &[&str]) -> bool {
     if !derives(attrs, roles) {
         return false;
     }
-    let mut about = false;
-    let mut long_about = false;
+    let mut short_overridden = false;
+    let mut long_overridden = false;
     let mut force_long = false;
     for attr in attrs
         .iter()
@@ -45,25 +45,35 @@ fn command_help(attrs: &[Attribute], roles: &[&str]) -> bool {
             if matches!(option, Meta::Path(_)) {
                 force_long |= option.path().is_ident("long_about");
             } else {
-                about |= option.path().is_ident("about");
-                long_about |= option.path().is_ident("long_about");
+                short_overridden |= option.path().is_ident("about");
+                long_overridden |= option.path().is_ident("long_about");
             }
         }
     }
-    if !about || long_about {
-        return !about;
+    if !short_overridden {
+        return true;
     }
-    let mut text = String::new();
-    for attr in attrs.iter().filter(|a| is_documentation(a)) {
-        if let Meta::NameValue(meta) = &attr.meta
-            && let syn::Expr::Lit(expr) = &meta.value
-            && let syn::Lit::Str(value) = &expr.lit
-        {
-            text.push_str(&value.value());
-            text.push('\n');
-        }
+    if long_overridden {
+        return false;
     }
+    let text = attrs
+        .iter()
+        .filter_map(doc_value)
+        .collect::<Vec<_>>()
+        .join("\n");
     force_long || text.trim().lines().any(|line| line.trim().is_empty())
+}
+
+fn doc_value(attr: &Attribute) -> Option<String> {
+    if attr.path().is_ident("doc")
+        && let Meta::NameValue(meta) = &attr.meta
+        && let syn::Expr::Lit(expr) = &meta.value
+        && let syn::Lit::Str(value) = &expr.lit
+    {
+        Some(value.value())
+    } else {
+        None
+    }
 }
 
 #[derive(Default)]
@@ -134,20 +144,11 @@ fn check_examples(attributes: &[Attribute], docs: &mut Docs) {
     let mut origins = Vec::new();
     let mut fence = None;
     for attr in attributes {
-        if !attr.path().is_ident("doc") {
-            continue;
-        }
-        let Meta::NameValue(meta) = &attr.meta else {
-            continue;
-        };
-        let syn::Expr::Lit(expr) = &meta.value else {
-            continue;
-        };
-        let syn::Lit::Str(value) = &expr.lit else {
+        let Some(value) = doc_value(attr) else {
             continue;
         };
         let start = attr.pound_token.spans[0].start();
-        for (offset, line) in value.value().lines().enumerate() {
+        for (offset, line) in value.lines().enumerate() {
             let trimmed = line.trim();
             if let Some((marker, width, rust)) = fence {
                 if trimmed.len() >= width && trimmed.trim_start_matches(marker).is_empty() {
