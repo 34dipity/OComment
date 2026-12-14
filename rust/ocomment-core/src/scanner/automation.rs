@@ -26,10 +26,9 @@ impl Scanner<'_> {
         ) {
             return self.scan_manifest();
         }
-        if self.language == Language::Xcconfig {
-            return self.scan_xcconfig();
-        }
-        let result = if self.language == Language::Powershell {
+        let result = if self.language == Language::Xcconfig {
+            self.scan_xcconfig()
+        } else if self.language == Language::Powershell {
             self.scan_powershell()
         } else if self.language == Language::Bazelrc {
             self.scan_bazelrc()

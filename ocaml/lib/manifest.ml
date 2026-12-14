@@ -247,20 +247,21 @@ let xcconfig source emit =
           | '=' -> seek (at+1)
           | '[' ->
             let rec condition j =
-              if j < last then
-                if Bytes.get source j = ']' then header (j+1)
-                else condition (j+1)
+              if j = last then fail Uncertain at
+              else if Bytes.get source j = ']' then header (j+1)
+              else condition (j+1)
             in condition (at+1)
           | '/' when starts source at "//" -> emit Line at last
           | _ -> header (at+1)
       in
-      let rec after_path quotes at =
-        if at < last then
-          if Bytes.get source at <> '"' then after_path quotes (at+1)
-          else if quotes = 1 then seek (at+1)
-          else after_path 1 (at+1) in
+      let rec after_path opening at =
+        if at = last then Option.iter (fail Literal) opening
+        else if Bytes.get source at <> '"' then after_path opening (at+1)
+        else match opening with
+          | Some _ -> seek (at+1)
+          | None -> after_path (Some at) (at+1) in
       let first = skip_space source i in
-      if starts source first "#" then after_path 0 (first+1) else header first;
+      if starts source first "#" then after_path None (first+1) else header first;
       read (consume_newline source last)
     end
   in read (byte_order_mark_width source)

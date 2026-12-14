@@ -359,36 +359,41 @@ fn set_recipe_prefix(text: &[u8], prefix: &mut u8) -> bool {
 }
 
 impl Scanner<'_> {
-    pub(super) fn scan_xcconfig(&mut self) {
+    pub(super) fn scan_xcconfig(&mut self) -> Result<(), Unclosed> {
         let source = self.source;
         let mut start = byte_order_mark_width(source);
         while start < source.len() {
             let end = line_end(source, start);
-            let line = &source[start..end];
-            let text = line.trim_ascii_start();
-            let value = if text.starts_with(b"#") {
-                text.splitn(3, |&b| b == b'"').nth(2).unwrap_or_default()
-            } else {
-                let mut condition = false;
-                let mut value = text;
-                for (index, &byte) in text.iter().enumerate() {
-                    if condition {
-                        condition = byte != b']';
-                    } else if byte == b'[' {
-                        condition = true;
-                        value = &[];
-                    } else if byte == b'=' || starts(text, index, b"//") {
-                        value = &text[index..];
-                        break;
-                    }
+            let text = source[start..end].trim_ascii_start();
+            let mut at = end - text.len();
+            if text.starts_with(b"#") {
+                if let Some(offset) = text.iter().position(|&byte| byte == b'"') {
+                    let quote = at + offset;
+                    let close = source[quote + 1..end]
+                        .iter()
+                        .position(|&byte| byte == b'"')
+                        .ok_or(Unclosed::Literal(quote))?;
+                    at = quote + close + 2;
+                } else {
+                    at = end;
                 }
-                value
-            };
-            if let Some(offset) = value.windows(2).position(|pair| pair == b"//") {
-                self.add_comment(end - value.len() + offset, end, CommentKind::Line);
+            } else {
+                while at < end && source[at] != b'=' && !starts(source, at, b"//") {
+                    if source[at] == b'[' {
+                        at += source[at..end]
+                            .iter()
+                            .position(|&byte| byte == b']')
+                            .ok_or(Unclosed::Region(at))?;
+                    }
+                    at += 1;
+                }
+            }
+            if let Some(offset) = source[at..end].windows(2).position(|pair| pair == b"//") {
+                self.add_comment(at + offset, end, CommentKind::Line);
             }
             start = consume_newline(source, end);
         }
+        Ok(())
     }
 
     pub(super) fn scan_bazelrc(&mut self) -> Result<(), Unclosed> {

@@ -6333,6 +6333,50 @@
         "diagnostics": [],
         "output_utf8": "SDK[sdk=mac//os*][arch=arm64] = \"lib[2]\" \nFLAGS = -DLEVEL[1] \nURL = \"https:\n"
       }
+    },
+    {
+      "id": "xcconfig-open-include",
+      "language": "xcconfig",
+      "operation": "transform",
+      "options": {
+        "layout": "compact"
+      },
+      "source_utf8": "#include? \"Dir//Flags.xcconfig\nOTHER = x // untouched\n",
+      "note": "An unfinished include path prevents edits.",
+      "expect": {
+        "valid": false,
+        "comments": [],
+        "diagnostics": [
+          {
+            "code": "unterminated-string",
+            "start": 10,
+            "end": 54
+          }
+        ],
+        "output_utf8": "#include? \"Dir//Flags.xcconfig\nOTHER = x // untouched\n"
+      }
+    },
+    {
+      "id": "xcconfig-open-condition",
+      "language": "xcconfig",
+      "operation": "transform",
+      "options": {
+        "layout": "compact"
+      },
+      "source_utf8": "MODE[sdk=mac//os = debug\nOTHER = x // untouched\n",
+      "note": "An unfinished condition prevents edits.",
+      "expect": {
+        "valid": false,
+        "comments": [],
+        "diagnostics": [
+          {
+            "code": "lexical-ambiguity",
+            "start": 4,
+            "end": 48
+          }
+        ],
+        "output_utf8": "MODE[sdk=mac//os = debug\nOTHER = x // untouched\n"
+      }
     }
   ]
 }
