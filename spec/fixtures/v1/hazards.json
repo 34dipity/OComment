@@ -14749,6 +14749,104 @@
       }
     },
     {
+      "id": "vue-custom-block-before",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<docs><template>{{ msg /* code */ }}</template></docs><template>{{ x /* real */ }}</template>",
+      "note": "A template example inside a custom block belongs to the block.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 69,
+            "end": 79,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "vue-custom-block-after",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template>{{ y /* yes */ }}</template><i18n>{\"key\":\"<template>{{ x /* data */ }}</template>\"}</i18n>",
+      "note": "A later translation block can contain literal template syntax.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 15,
+            "end": 24,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "vue-custom-block-embedded",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<example lang=\"text\"><!-- keep --><script>/* script */</script></example><template><!-- mark --></template>",
+      "options": {
+        "policy": "all"
+      },
+      "note": "An embedded example keeps comment syntax and script tags even under the all policy.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 83,
+            "end": 96,
+            "kind": "html-comment",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "vue-custom-root-incomplete",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template>{{ x /* active */ }}</template>\n<scrip",
+      "note": "Vue does not enter a custom block until the tag name ends.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 15,
+            "end": 27,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "vue-custom-root-void",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template>{{ x /* active */ }}</template><img>",
+      "note": "A top-level void element has no closing tag.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 15,
+            "end": 27,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
       "id": "vue-exact-attributes-directives-and-nested-v-pre",
       "language": "vue",
       "operation": "scan",

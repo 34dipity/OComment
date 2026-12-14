@@ -5723,15 +5723,19 @@ and scan_sfc vue source language options accumulator =
       "unterminated HTML comment" index finish;
     finish in
   let block index =
-    if ascii_case_starts source index "<script"
+    if vue then begin
+      if index + 1 < length && sfc_alphabetic (Bytes.get source (index + 1)) then
+        let stop = sfc_tag_name_end source index in
+        let tag = Bytes.sub_string source (index + 1) (stop - index - 1) in
+        if stop = length && not (List.mem tag ["script"; "style"; "template"]) then None
+        else Some tag
+      else None
+    end else if ascii_case_starts source index "<script"
        && sfc_tag_boundary (if index + 7 < length then Some (Bytes.get source (index + 7)) else None)
     then Some "script"
     else if ascii_case_starts source index "<style"
             && sfc_tag_boundary (if index + 6 < length then Some (Bytes.get source (index + 6)) else None)
     then Some "style"
-    else if vue && ascii_case_starts source index "<template"
-            && sfc_tag_boundary (if index + 9 < length then Some (Bytes.get source (index + 9)) else None)
-    then Some "template"
     else None in
   let resolve name lang = match name with
       | "script" -> vue_script_language lang
@@ -5771,7 +5775,7 @@ and scan_sfc vue source language options accumulator =
          | Some tag_finish ->
            let attrs_start = index + 1 + String.length name in
            let attrs = Bytes.sub source attrs_start (max 0 (tag_finish - 1 - attrs_start)) in
-           if vue && vue_self_closing attrs then loop tag_finish else
+           if vue && (vue_void_tag name || vue_self_closing attrs) then loop tag_finish else
            let lang = tag_attr_value ~vue attrs (Bytes.of_string "lang") in
            let resolved = resolve name lang in
            let close = match resolved with

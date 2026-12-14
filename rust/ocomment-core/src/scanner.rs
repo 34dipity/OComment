@@ -5264,15 +5264,20 @@ impl<'a> Scanner<'a> {
     fn scan_sfc_block(&mut self, start: usize, vue: bool) -> Option<usize> {
         let bytes = self.source;
         let rest = &bytes[start..];
-        let name: &[u8] = if starts_ascii_case(rest, b"<script")
-            && tag_boundary(rest.get(7).copied())
-        {
+        let name: &[u8] = if vue {
+            if !rest.get(1).is_some_and(u8::is_ascii_alphabetic) {
+                return None;
+            }
+            let end = html_tag_name_end(bytes, start);
+            let tag = &bytes[start + 1..end];
+            if end == bytes.len() && !matches!(tag, b"template" | b"script" | b"style") {
+                return None;
+            }
+            tag
+        } else if starts_ascii_case(rest, b"<script") && tag_boundary(rest.get(7).copied()) {
             b"script"
         } else if starts_ascii_case(rest, b"<style") && tag_boundary(rest.get(6).copied()) {
             b"style"
-        } else if vue && starts_ascii_case(rest, b"<template") && tag_boundary(rest.get(9).copied())
-        {
-            b"template"
         } else {
             return None;
         };
@@ -5290,7 +5295,7 @@ impl<'a> Scanner<'a> {
             return Some(bytes.len());
         };
         let attrs = &bytes[start + 1 + name.len()..tag_end.saturating_sub(1)];
-        if vue && vue_self_closing(attrs) {
+        if vue && (vue_void_tag(name) || vue_self_closing(attrs)) {
             return Some(tag_end);
         }
         let lang = tag_attr_value(attrs, b"lang", self.language);
