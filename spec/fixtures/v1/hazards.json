@@ -13015,13 +13015,13 @@
       "language": "vue",
       "operation": "scan",
       "source_utf8": "<template>{{ x /* }}</template><script>/* tail */</script>",
-      "note": "An unfinished JavaScript comment in an interpolation stops at the template boundary.",
+      "note": "An unfinished JavaScript comment in an interpolation stops at the interpolation delimiter.",
       "expect": {
         "valid": false,
         "comments": [
           {
             "start": 15,
-            "end": 20,
+            "end": 18,
             "kind": "block",
             "action": "remove"
           },
@@ -13036,12 +13036,7 @@
           {
             "code": "unterminated-comment",
             "start": 15,
-            "end": 20
-          },
-          {
-            "code": "unterminated-template-expression",
-            "start": 20,
-            "end": 20
+            "end": 18
           }
         ]
       }
@@ -14034,6 +14029,81 @@
             "end": 29,
             "kind": "html-comment",
             "action": "keep"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "vue-delimiter-textarea",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template><textarea>{{ x // unfinished }}</textarea><p :id=\"y /* real */\"/></template>",
+      "note": "The interpolation delimiter ends a line comment before the following directive.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 25,
+            "end": 39,
+            "kind": "line",
+            "action": "remove"
+          },
+          {
+            "start": 62,
+            "end": 72,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "vue-delimiter-siblings",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template>{{ x // trailing }}{{ y /* next */ }}</template><script>/* script */</script>",
+      "note": "A second interpolation on the same line has its own lexical state.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 15,
+            "end": 27,
+            "kind": "line",
+            "action": "remove"
+          },
+          {
+            "start": 34,
+            "end": 44,
+            "kind": "block",
+            "action": "remove"
+          },
+          {
+            "start": 66,
+            "end": 78,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "vue-delimiter-adjacent-braces",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template>{{ {a: {b: 1}} // outside }}<div :id=\"x /* active */\"/></template>",
+      "note": "Vue closes the interpolation at its first double brace even inside nested JavaScript objects.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 50,
+            "end": 62,
+            "kind": "block",
+            "action": "remove"
           }
         ],
         "diagnostics": []

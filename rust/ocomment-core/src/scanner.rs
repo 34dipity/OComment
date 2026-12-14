@@ -4216,7 +4216,17 @@ impl<'a> Scanner<'a> {
         let _ = self.scan_js_code(0, None, 0);
     }
 
-    fn scan_js_code(&mut self, mut index: usize, stop_brace: Option<usize>, depth: usize) -> usize {
+    fn scan_js_code(&mut self, index: usize, stop_brace: Option<usize>, depth: usize) -> usize {
+        self.scan_js_region(index, stop_brace, depth, stop_brace.is_none())
+    }
+
+    fn scan_js_region(
+        &mut self,
+        mut index: usize,
+        stop_brace: Option<usize>,
+        depth: usize,
+        mut statement_start: bool,
+    ) -> usize {
         if depth > 256 {
             self.error(
                 "nesting-limit",
@@ -4231,7 +4241,6 @@ impl<'a> Scanner<'a> {
         let mut control_parentheses = Vec::new();
         let mut pending_control_parenthesis = false;
         let mut brace_blocks = Vec::new();
-        let mut statement_start = stop_brace.is_none();
         let mut pending_block = false;
         while index < bytes.len() && !self.stopped {
             if index == 0 && self.offset == 0 && starts(bytes, index, b"#!") {
@@ -5382,7 +5391,13 @@ impl<'a> Scanner<'a> {
                 continue;
             }
             if interpolate && starts(bytes, index, b"{{") {
-                index = self.scan_js_code(index + 2, Some(2), 0);
+                let start = index + 2;
+                let Some(length) = find_subslice(&bytes[start..], b"}}") else {
+                    return;
+                };
+                let end = start + length;
+                self.scan_vue_expression(start, end);
+                index = end + 2;
                 continue;
             }
             if bytes[index] == b'<'
@@ -5416,6 +5431,18 @@ impl<'a> Scanner<'a> {
             }
             index += 1;
         }
+    }
+
+    fn scan_vue_expression(&mut self, start: usize, end: usize) {
+        let mut child = Scanner::child(
+            &self.source[start..end],
+            Language::JavaScript,
+            self.options.clone(),
+            self.patterns.clone(),
+            self.offset + start,
+        );
+        child.scan_js_region(0, None, 0, false);
+        self.merge_child(child);
     }
 
     fn scan_vue_attributes(&mut self, start: usize, end: usize) {

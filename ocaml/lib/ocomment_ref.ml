@@ -1615,7 +1615,7 @@ let tsx_type_parameter_start source index =
        | HeadIdentifier | HeadConst | HeadExtends | HeadComma | HeadOther -> true)
     | HeadIdentifier | HeadConst | HeadCloseAngle | HeadSlash | HeadOther -> false
 
-let rec scan_js_code source language options accumulator index stop_brace depth =
+let rec scan_js_code ?(expression = false) source language options accumulator index stop_brace depth =
   if depth > 256 then begin
     add_error accumulator "nesting-limit" "JavaScript lexical nesting limit exceeded" index index;
     Bytes.length source
@@ -1722,7 +1722,7 @@ let rec scan_js_code source language options accumulator index stop_brace depth 
     | _ -> loop (index + 1) brace_depth true control_parentheses false
         brace_blocks false false
   in loop index (match stop_brace with Some value -> value | None -> 0)
-    true [] false [] (stop_brace = None) false
+    true [] false [] (not expression && stop_brace = None) false
 
 and scan_js_template source language options accumulator start depth =
   let rec loop index =
@@ -5612,6 +5612,12 @@ let merge_sfc_child accumulator offset child =
       start = diagnostic.span.start + offset; finish = diagnostic.span.finish + offset } }
       :: accumulator.diagnostics_rev) (List.rev child.diagnostics_rev)
 
+let scan_vue_expression source options accumulator start finish =
+  let child_source = Bytes.sub source start (finish - start) in
+  let child = { comments_rev = []; diagnostics_rev = []; yaml_blocks_rev = [] } in
+  ignore (scan_js_code ~expression:true child_source JavaScript options child 0 None 0);
+  merge_sfc_child accumulator start child
+
 let scan_vue_attribute_code source _language options accumulator start finish =
   let attrs = Bytes.sub source start (finish - start) in
   List.iter (fun attribute ->
@@ -5739,6 +5745,12 @@ and scan_sfc vue source language options accumulator =
 
 and scan_vue_template ~interpolate source language options accumulator =
   let length = Bytes.length source in
+  let interpolation start =
+    match find_from source start "}}" with
+    | None -> length
+    | Some finish ->
+      scan_vue_expression source options accumulator start finish;
+      finish + 2 in
   let html_comment index =
     let finish, closed = match find_from source (index + 4) "-->" with
       | Some close -> (close + 3, true) | None -> (length, false) in
@@ -5750,7 +5762,7 @@ and scan_vue_template ~interpolate source language options accumulator =
     if index >= length then ()
     else if starts source index "<!--" then loop (html_comment index)
     else if interpolate && starts source index "{{" then
-      loop (scan_js_code source language options accumulator (index + 2) (Some 2) 0)
+      loop (interpolation (index + 2))
     else if Bytes.get source index = '<' && sfc_tag_candidate source index then
       (match sfc_html_tag_end source index with
        | None -> loop (index + 1)
@@ -5777,7 +5789,7 @@ and scan_vue_template ~interpolate source language options accumulator =
   and text index finish =
     if index >= finish then loop index
     else if interpolate && starts source index "{{" then
-      text (scan_js_code source language options accumulator (index + 2) (Some 2) 0) finish
+      text (interpolation (index + 2)) finish
     else text (index + 1) finish in
   loop 0
 
