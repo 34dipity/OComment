@@ -462,7 +462,7 @@ The candidates a walk finds are sorted before any of them is opened, so two runs
 
 ## The published pre-commit hooks
 
-The [hook manifest](../.pre-commit-hooks.yaml) defines `ocomment-check`, `ocomment-tidy`, and `ocomment-fix`.
+The [hook manifest](https://github.com/P4suta/OComment/blob/main/.pre-commit-hooks.yaml) defines `ocomment-check`, `ocomment-tidy`, and `ocomment-fix`.
 Each hook accepts text files, including proof sources, build scripts, and CI workflows.
 See [choosing a scanner](languages.md#choosing-a-scanner) for ambiguous names such as `Proof.v`.
 See [manifest checks](#keeping-the-hook-manifest-honest) for the validation commands.
