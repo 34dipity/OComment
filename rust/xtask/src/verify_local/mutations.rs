@@ -50,13 +50,7 @@ const GROUPS: &[Group] = &[
             "haddock",
         ],
         targets: &["--test=explain", "--test=names", "--test=spec_fixtures"],
-        tests: &[
-            "every_recorded_expectation_still_holds",
-            "the_policy_table_is_what_a_scan_does",
-            "every_kind_states_its_protection",
-            "the_preamble_is_protected_until_it_is_forced",
-            "a_kept_directive_names_the_matched_directive",
-        ],
+        tests: &[],
     },
     Group {
         name: "incremental scanning",
