@@ -244,6 +244,12 @@ fn allow_items(items: &[Item], library: bool, allow: &mut impl FnMut(&[Attribute
             if let Some((_, contents)) = &module.content {
                 allow_items(contents, visible, allow);
             }
+        } else if let Item::Macro(m) = item
+            && library
+            && m.mac.path.is_ident("macro_rules")
+            && m.attrs.iter().any(|a| a.path().is_ident("macro_export"))
+        {
+            allow(&m.attrs);
         } else if let Item::Fn(f) = item
             && public(&f.vis)
         {
@@ -546,6 +552,21 @@ pub hidden: i32,
         assert_eq!(optional_lines(&restricted, true, false), [2, 4, 6]);
     }
     assert_eq!(optional_lines(source, false, false), [2, 4, 6]);
+}
+
+#[test]
+fn only_exported_library_macros_supply_public_documentation() {
+    let source = r#"/// Public.
+#[macro_export]
+macro_rules! limit { () => { 1 } }
+/// Local.
+macro_rules! other { () => { 2 } }
+/// Hidden.
+#[macro_export]
+#[doc(hidden)]
+macro_rules! hidden { () => { 3 } }"#;
+    assert_eq!(optional_lines(source, true, false), [4, 6]);
+    assert_eq!(optional_lines(source, false, false), [1, 4, 6]);
 }
 
 #[test]
