@@ -6184,15 +6184,11 @@ pub(crate) fn classify_comment(
     if specification_name(raw, language).is_some() {
         return CommentKind::LoadBearing;
     }
-    if matches!(language, proof_languages!() | automation_languages!())
-        && matches!(
-            lexical,
-            CommentKind::LoadBearing | CommentKind::DocLine | CommentKind::DocBlock
-        )
-    {
-        return lexical;
-    }
-    if language == Language::Haskell && lexical == CommentKind::LoadBearing {
+    let intrinsic = matches!(
+        language,
+        Language::Haskell | proof_languages!() | automation_languages!()
+    );
+    if intrinsic && lexical == CommentKind::LoadBearing {
         return lexical;
     }
     if matches!(language, automation_languages!())
@@ -6211,9 +6207,7 @@ pub(crate) fn classify_comment(
     if legal_marker(trimmed).is_some() {
         return CommentKind::License;
     }
-    if language == Language::Haskell
-        && matches!(lexical, CommentKind::DocLine | CommentKind::DocBlock)
-    {
+    if intrinsic && matches!(lexical, CommentKind::DocLine | CommentKind::DocBlock) {
         return lexical;
     }
     if language == Language::Yaml {

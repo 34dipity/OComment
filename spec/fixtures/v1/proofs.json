@@ -5669,6 +5669,472 @@
         "diagnostics": [],
         "output_utf8": "\n\n\n\n\n"
       }
+    },
+    {
+      "id": "lean-doc-block-license",
+      "language": "lean",
+      "operation": "transform",
+      "options": {
+        "policy": "conservative",
+        "layout": "columns",
+        "remove_kinds": [
+          "doc-block",
+          "doc-line"
+        ]
+      },
+      "source_utf8": "/-- SPDX-License-Identifier: MIT -/\n/-- Example -/\n",
+      "note": "A license in documentation survives when the policy removes other documentation.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 35,
+            "kind": "license",
+            "action": "keep"
+          },
+          {
+            "start": 36,
+            "end": 50,
+            "kind": "doc-block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "/-- SPDX-License-Identifier: MIT -/\n              \n"
+      }
+    },
+    {
+      "id": "lean-module-doc-block-license",
+      "language": "lean",
+      "operation": "transform",
+      "options": {
+        "policy": "conservative",
+        "layout": "columns",
+        "remove_kinds": [
+          "doc-block",
+          "doc-line"
+        ]
+      },
+      "source_utf8": "/-! SPDX-License-Identifier: MIT -/\n/-! Example -/\n",
+      "note": "A license in documentation survives when the policy removes other documentation.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 35,
+            "kind": "license",
+            "action": "keep"
+          },
+          {
+            "start": 36,
+            "end": 50,
+            "kind": "doc-block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "/-! SPDX-License-Identifier: MIT -/\n              \n"
+      }
+    },
+    {
+      "id": "rocq-doc-block-license",
+      "language": "rocq",
+      "operation": "transform",
+      "options": {
+        "policy": "conservative",
+        "layout": "columns",
+        "remove_kinds": [
+          "doc-block",
+          "doc-line"
+        ]
+      },
+      "source_utf8": "(** SPDX-License-Identifier: MIT *)\n(** Example *)\n",
+      "note": "A license in documentation survives when the policy removes other documentation.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 35,
+            "kind": "license",
+            "action": "keep"
+          },
+          {
+            "start": 36,
+            "end": 50,
+            "kind": "doc-block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "(** SPDX-License-Identifier: MIT *)\n              \n"
+      }
+    },
+    {
+      "id": "agda-doc-block-license",
+      "language": "agda",
+      "operation": "transform",
+      "options": {
+        "policy": "conservative",
+        "layout": "columns",
+        "remove_kinds": [
+          "doc-block",
+          "doc-line"
+        ]
+      },
+      "source_utf8": "{- | SPDX-License-Identifier: MIT -}\n{- | Example -}\n",
+      "note": "A license in documentation survives when the policy removes other documentation.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 36,
+            "kind": "license",
+            "action": "keep"
+          },
+          {
+            "start": 37,
+            "end": 52,
+            "kind": "doc-block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "{- | SPDX-License-Identifier: MIT -}\n               \n"
+      }
+    },
+    {
+      "id": "idris-doc-line-license",
+      "language": "idris",
+      "operation": "transform",
+      "options": {
+        "policy": "conservative",
+        "layout": "columns",
+        "remove_kinds": [
+          "doc-block",
+          "doc-line"
+        ]
+      },
+      "source_utf8": "||| SPDX-License-Identifier: MIT\n||| Example\n",
+      "note": "A license in documentation survives when the policy removes other documentation.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 32,
+            "kind": "license",
+            "action": "keep"
+          },
+          {
+            "start": 33,
+            "end": 44,
+            "kind": "doc-line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "||| SPDX-License-Identifier: MIT\n           \n"
+      }
+    },
+    {
+      "id": "fstar-doc-line-license",
+      "language": "fstar",
+      "operation": "transform",
+      "options": {
+        "policy": "conservative",
+        "layout": "columns",
+        "remove_kinds": [
+          "doc-block",
+          "doc-line"
+        ]
+      },
+      "source_utf8": "/// SPDX-License-Identifier: MIT\n/// Example\n",
+      "note": "A license in documentation survives when the policy removes other documentation.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 32,
+            "kind": "license",
+            "action": "keep"
+          },
+          {
+            "start": 33,
+            "end": 44,
+            "kind": "doc-line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "/// SPDX-License-Identifier: MIT\n           \n"
+      }
+    },
+    {
+      "id": "fstar-doc-block-license",
+      "language": "fstar",
+      "operation": "transform",
+      "options": {
+        "policy": "conservative",
+        "layout": "columns",
+        "remove_kinds": [
+          "doc-block",
+          "doc-line"
+        ]
+      },
+      "source_utf8": "(** SPDX-License-Identifier: MIT *)\n(** Example *)\n",
+      "note": "A license in documentation survives when the policy removes other documentation.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 35,
+            "kind": "license",
+            "action": "keep"
+          },
+          {
+            "start": 36,
+            "end": 50,
+            "kind": "doc-block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "(** SPDX-License-Identifier: MIT *)\n              \n"
+      }
+    },
+    {
+      "id": "dafny-doc-block-license",
+      "language": "dafny",
+      "operation": "transform",
+      "options": {
+        "policy": "conservative",
+        "layout": "columns",
+        "remove_kinds": [
+          "doc-block",
+          "doc-line"
+        ]
+      },
+      "source_utf8": "/** SPDX-License-Identifier: MIT */\n/** Example */\n",
+      "note": "A license in documentation survives when the policy removes other documentation.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 35,
+            "kind": "license",
+            "action": "keep"
+          },
+          {
+            "start": 36,
+            "end": 50,
+            "kind": "doc-block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "/** SPDX-License-Identifier: MIT */\n              \n"
+      }
+    },
+    {
+      "id": "quint-doc-line-license",
+      "language": "quint",
+      "operation": "transform",
+      "options": {
+        "policy": "conservative",
+        "layout": "columns",
+        "remove_kinds": [
+          "doc-block",
+          "doc-line"
+        ]
+      },
+      "source_utf8": "/// SPDX-License-Identifier: MIT\n/// Example\n",
+      "note": "A license in documentation survives when the policy removes other documentation.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 32,
+            "kind": "license",
+            "action": "keep"
+          },
+          {
+            "start": 33,
+            "end": 44,
+            "kind": "doc-line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "/// SPDX-License-Identifier: MIT\n           \n"
+      }
+    },
+    {
+      "id": "whyml-doc-block-license",
+      "language": "whyml",
+      "operation": "transform",
+      "options": {
+        "policy": "conservative",
+        "layout": "columns",
+        "remove_kinds": [
+          "doc-block",
+          "doc-line"
+        ]
+      },
+      "source_utf8": "(** SPDX-License-Identifier: MIT *)\n(** Example *)\n",
+      "note": "A license in documentation survives when the policy removes other documentation.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 35,
+            "kind": "license",
+            "action": "keep"
+          },
+          {
+            "start": 36,
+            "end": 50,
+            "kind": "doc-block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "(** SPDX-License-Identifier: MIT *)\n              \n"
+      }
+    },
+    {
+      "id": "cryptol-doc-block-license",
+      "language": "cryptol",
+      "operation": "transform",
+      "options": {
+        "policy": "conservative",
+        "layout": "columns",
+        "remove_kinds": [
+          "doc-block",
+          "doc-line"
+        ]
+      },
+      "source_utf8": "/** SPDX-License-Identifier: MIT */\n/** Example */\n",
+      "note": "A license in documentation survives when the policy removes other documentation.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 35,
+            "kind": "license",
+            "action": "keep"
+          },
+          {
+            "start": 36,
+            "end": 50,
+            "kind": "doc-block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "/** SPDX-License-Identifier: MIT */\n              \n"
+      }
+    },
+    {
+      "id": "easycrypt-doc-block-license",
+      "language": "easycrypt",
+      "operation": "transform",
+      "options": {
+        "policy": "conservative",
+        "layout": "columns",
+        "remove_kinds": [
+          "doc-block",
+          "doc-line"
+        ]
+      },
+      "source_utf8": "(*& SPDX-License-Identifier: MIT *)\n(*& Example *)\n",
+      "note": "A license in documentation survives when the policy removes other documentation.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 35,
+            "kind": "license",
+            "action": "keep"
+          },
+          {
+            "start": 36,
+            "end": 50,
+            "kind": "doc-block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "(*& SPDX-License-Identifier: MIT *)\n              \n"
+      }
+    },
+    {
+      "id": "beluga-doc-block-license",
+      "language": "beluga",
+      "operation": "transform",
+      "options": {
+        "policy": "conservative",
+        "layout": "columns",
+        "remove_kinds": [
+          "doc-block",
+          "doc-line"
+        ]
+      },
+      "source_utf8": "%{{ SPDX-License-Identifier: MIT }}%\n%{{ Example }}%\n",
+      "note": "A license in documentation survives when the policy removes other documentation.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 36,
+            "kind": "license",
+            "action": "keep"
+          },
+          {
+            "start": 37,
+            "end": 52,
+            "kind": "doc-block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "%{{ SPDX-License-Identifier: MIT }}%\n               \n"
+      }
+    },
+    {
+      "id": "lean-guard-precedes-license",
+      "language": "lean",
+      "operation": "transform",
+      "options": {
+        "policy": "all",
+        "layout": "lines"
+      },
+      "source_utf8": "/-- info: Copyright 2026 -/\n#guard_msgs in\n#eval IO.println \"Copyright 2026\"\n",
+      "note": "An expected message remains compiler input even when it includes a copyright notice.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 27,
+            "kind": "load-bearing",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "/-- info: Copyright 2026 -/\n#guard_msgs in\n#eval IO.println \"Copyright 2026\"\n"
+      }
     }
   ]
 }

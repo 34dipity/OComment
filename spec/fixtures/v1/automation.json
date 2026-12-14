@@ -5973,6 +5973,273 @@
         "diagnostics": [],
         "output_utf8": "\n                    \n"
       }
+    },
+    {
+      "id": "groovy-doc-block-license",
+      "language": "groovy",
+      "operation": "transform",
+      "options": {
+        "policy": "conservative",
+        "layout": "columns",
+        "remove_kinds": [
+          "doc-block",
+          "doc-line"
+        ]
+      },
+      "source_utf8": "/** SPDX-License-Identifier: MIT */\n/** Example */\n",
+      "note": "A license in documentation survives when the policy removes other documentation.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 35,
+            "kind": "license",
+            "action": "keep"
+          },
+          {
+            "start": 36,
+            "end": 50,
+            "kind": "doc-block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "/** SPDX-License-Identifier: MIT */\n              \n"
+      }
+    },
+    {
+      "id": "nix-doc-block-license",
+      "language": "nix",
+      "operation": "transform",
+      "options": {
+        "policy": "conservative",
+        "layout": "columns",
+        "remove_kinds": [
+          "doc-block",
+          "doc-line"
+        ]
+      },
+      "source_utf8": "/** SPDX-License-Identifier: MIT */\n/** Example */\n",
+      "note": "A license in documentation survives when the policy removes other documentation.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 35,
+            "kind": "license",
+            "action": "keep"
+          },
+          {
+            "start": 36,
+            "end": 50,
+            "kind": "doc-block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "/** SPDX-License-Identifier: MIT */\n              \n"
+      }
+    },
+    {
+      "id": "powershell-doc-block-license",
+      "language": "powershell",
+      "operation": "transform",
+      "options": {
+        "policy": "conservative",
+        "layout": "columns",
+        "remove_kinds": [
+          "doc-block",
+          "doc-line"
+        ]
+      },
+      "source_utf8": "<# .Description\nSPDX-License-Identifier: MIT\n#>\n<# .Description\nExample\n#>\n",
+      "note": "A license in documentation survives when the policy removes other documentation.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 47,
+            "kind": "license",
+            "action": "keep"
+          },
+          {
+            "start": 48,
+            "end": 74,
+            "kind": "doc-block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "<# .Description\nSPDX-License-Identifier: MIT\n#>\n               \n       \n  \n"
+      }
+    },
+    {
+      "id": "makefile-doc-line-license",
+      "language": "makefile",
+      "operation": "transform",
+      "options": {
+        "policy": "conservative",
+        "layout": "columns",
+        "remove_kinds": [
+          "doc-line"
+        ]
+      },
+      "source_utf8": "build: ## Copyright 2026\ncheck: ## Test\n",
+      "note": "Removing help text preserves a copyright notice in the same documentation format.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 7,
+            "end": 24,
+            "kind": "license",
+            "action": "keep"
+          },
+          {
+            "start": 32,
+            "end": 39,
+            "kind": "doc-line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "build: ## Copyright 2026\ncheck: \n"
+      }
+    },
+    {
+      "id": "earthly-doc-line-license",
+      "language": "earthly",
+      "operation": "transform",
+      "options": {
+        "policy": "conservative",
+        "layout": "columns",
+        "remove_kinds": [
+          "doc-line"
+        ]
+      },
+      "source_utf8": "VERSION 0.8\n# Copyright 2026\n# Build\nbuild:\n    RUN true\n",
+      "note": "Removing help text preserves a copyright notice in the same documentation format.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 12,
+            "end": 28,
+            "kind": "license",
+            "action": "keep"
+          },
+          {
+            "start": 29,
+            "end": 36,
+            "kind": "doc-line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "VERSION 0.8\n# Copyright 2026\n       \nbuild:\n    RUN true\n"
+      }
+    },
+    {
+      "id": "just-doc-line-license",
+      "language": "just",
+      "operation": "transform",
+      "options": {
+        "policy": "conservative",
+        "layout": "columns",
+        "remove_kinds": [
+          "doc-line"
+        ]
+      },
+      "source_utf8": "# Copyright 2026\nbuild:\n    true\n# Test\ncheck:\n    true\n",
+      "note": "Removing help text preserves a copyright notice in the same documentation format.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 16,
+            "kind": "license",
+            "action": "keep"
+          },
+          {
+            "start": 33,
+            "end": 39,
+            "kind": "doc-line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "# Copyright 2026\nbuild:\n    true\n      \ncheck:\n    true\n"
+      }
+    },
+    {
+      "id": "puppet-doc-line-license",
+      "language": "puppet",
+      "operation": "transform",
+      "options": {
+        "policy": "conservative",
+        "layout": "columns",
+        "remove_kinds": [
+          "doc-line"
+        ]
+      },
+      "source_utf8": "# Copyright 2026\n# @summary Test\nclass demo {}\n",
+      "note": "Removing help text preserves a copyright notice in the same documentation format.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 16,
+            "kind": "license",
+            "action": "keep"
+          },
+          {
+            "start": 17,
+            "end": 32,
+            "kind": "doc-line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "# Copyright 2026\n               \nclass demo {}\n"
+      }
+    },
+    {
+      "id": "powershell-doc-line-license",
+      "language": "powershell",
+      "operation": "transform",
+      "options": {
+        "policy": "conservative",
+        "layout": "columns",
+        "remove_kinds": [
+          "doc-line"
+        ]
+      },
+      "source_utf8": "# .DESCRIPTION\n# Copyright 2026\nWrite-Output 1\n",
+      "note": "Removing help text preserves a copyright notice in the same documentation format.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 14,
+            "kind": "doc-line",
+            "action": "remove"
+          },
+          {
+            "start": 15,
+            "end": 31,
+            "kind": "license",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "              \n# Copyright 2026\nWrite-Output 1\n"
+      }
     }
   ]
 }

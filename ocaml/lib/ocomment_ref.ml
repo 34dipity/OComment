@@ -949,8 +949,7 @@ let haskell_guards_splice source start finish raw =
     (newline || tail = size || starts source tail "--" || starts source tail "{-" ||
      stop < finish))
 
-let intrinsic_kind language lexical =
-  match language with
+let has_intrinsic_kinds = function
   | Haskell | Lean | Rocq | Agda | Idris | Isabelle | Sml | Fstar | Whyml | Dafny
   | Boogie | Viper | Tla | Quint | Alloy | Smtlib | Pvs | Acl2 | Metamath | Mizar
   | Twelf | Tptp | Nusmv | Promela | Ada | Systemverilog | Cryptol | Saw | Dedukti
@@ -958,8 +957,7 @@ let intrinsic_kind language lexical =
   | Vhdl | Dimacs | Cabal | Ninja | Properties | Ini | Batch | Dockerfile | Makefile
   | Cmake | Meson | Gn | Starlark | Just | Gitconfig | Opam | Dune | Dotenv | Earthly | Fish
   | Nushell | Protobuf | Rego | Hcl | Nix | Dhall | Jsonnet | Cue | Bicep | Groovy
-  | Powershell | Puppet | Xml | Jinja | Gotemplate | Bazelrc ->
-    lexical = LoadBearing || lexical = DocLine || lexical = DocBlock
+  | Powershell | Puppet | Xml | Jinja | Gotemplate | Bazelrc -> true
   | _ -> false
 
 let classify source language lexical start finish =
@@ -975,12 +973,12 @@ let classify source language lexical start finish =
   else if (language = C || language = Cpp || language = Java) &&
     (String.starts_with ~prefix:"//@" raw || String.starts_with ~prefix:"/*@" raw)
   then LoadBearing
-  else if intrinsic_kind language lexical && (language <> Haskell || lexical = LoadBearing) then lexical
+  else if lexical = LoadBearing && has_intrinsic_kinds language then lexical
   else match Automation.instruction language raw with
     | Some Directive when language = Powershell && not (Powershell.leading source start) -> lexical
     | Some kind -> kind
     | None when is_legal text -> License
-    | None when language = Haskell && (lexical = DocLine || lexical = DocBlock) -> lexical
+    | None when (lexical = DocLine || lexical = DocBlock) && has_intrinsic_kinds language -> lexical
     | None when language = Yaml && action_pin_line source start raw -> Directive
     | None when is_directive language text raw ->
       if is_load_bearing language text raw then LoadBearing else Directive
