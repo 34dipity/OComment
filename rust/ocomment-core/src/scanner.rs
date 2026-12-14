@@ -5448,7 +5448,7 @@ impl<'a> Scanner<'a> {
                 context.close(element)?;
             } else if bytes[tag + 1].is_ascii_alphabetic() {
                 let attrs = &bytes[name_end..end - 1];
-                let verbatim = mode == VueMode::Active && vue_has_pre_directive(attrs);
+                let verbatim = mode != VueMode::Opaque && vue_has_pre_directive(attrs);
                 if mode == VueMode::Active && !verbatim {
                     self.scan_vue_attributes(name_end, end - 1);
                 }

@@ -5860,7 +5860,7 @@ and scan_vue_template source language options accumulator context mode text cont
         loop finish depth
       | Some finish ->
         let attrs = Bytes.sub source after_name (finish - 1 - after_name) in
-        let verbatim = mode = `Active && vue_has_pre_directive attrs in
+        let verbatim = mode <> `Opaque && vue_has_pre_directive attrs in
         if mode = `Active && not verbatim then
           scan_vue_attribute_code source language options accumulator after_name (finish - 1);
         let text = not context.vue_xml && vue_rcdata elt in

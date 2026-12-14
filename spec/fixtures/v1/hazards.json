@@ -15109,6 +15109,56 @@
       }
     },
     {
+      "id": "vue-literal-verbatim-child",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template v-pre><!-- root --><div v-pre><!-- literal --></div></template>",
+      "options": {
+        "policy": "all"
+      },
+      "note": "An explicit nested v-pre shields its comments under a literal template.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 16,
+            "end": 29,
+            "kind": "html-comment",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "vue-literal-verbatim-descendant",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template v-pre><p><!-- active --><i v-pre.raw><i><!-- literal --></i></i><!-- after --></p></template>",
+      "options": {
+        "policy": "all"
+      },
+      "note": "Only the explicitly marked descendant and its children hide their comments.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 19,
+            "end": 34,
+            "kind": "html-comment",
+            "action": "remove"
+          },
+          {
+            "start": 74,
+            "end": 88,
+            "kind": "html-comment",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
       "id": "vue-exact-attributes-directives-and-nested-v-pre",
       "language": "vue",
       "operation": "scan",
