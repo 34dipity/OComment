@@ -6,6 +6,7 @@ use cap_std::fs::{Dir, OpenOptions};
 use std::{
     ffi::OsStr,
     fs,
+    io::Write,
     path::{Component, Path},
     process::{Command, Output},
 };
@@ -605,7 +606,14 @@ fn seeds(source: &Path) -> Result<()> {
 
 pub(crate) fn run(root: &Path, args: &[String]) -> Result<()> {
     let suites = selection(args)?;
-    let source = tempfile::tempdir()?;
+    let source = tempfile::Builder::new()
+        .prefix("ocomment-verify-")
+        .tempdir()?;
+    writeln!(
+        std::io::stderr().lock(),
+        "Copying tracked files to {}",
+        source.path().display()
+    )?;
     snapshot(root, source.path())?;
     if suites.iter().any(|suite| suite.name == "fuzz") {
         seeds(source.path())?;

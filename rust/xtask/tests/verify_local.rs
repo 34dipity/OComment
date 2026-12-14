@@ -72,3 +72,46 @@ esac"#,
         }
     }
 }
+
+#[cfg(unix)]
+#[test]
+fn identify_and_clean_the_host_copy_when_snapshot_fails_before_docker() {
+    use std::{fs, os::unix::fs::PermissionsExt, path::Path};
+
+    let tools = tempfile::tempdir().unwrap();
+    let git = tools.path().join("git");
+    fs::write(
+        &git,
+        b"#!/bin/sh\nprintf 'spec/fixtures/v1/haskell.json\\000spec/fixtures/v1/haskell.json/child\\000'\n",
+    )
+    .unwrap();
+    fs::set_permissions(git, fs::Permissions::from_mode(0o755)).unwrap();
+    let output = Command::new(env!("CARGO_BIN_EXE_xtask"))
+        .env("PATH", tools.path())
+        .env("TMPDIR", tools.path())
+        .arg("verify-local")
+        .output()
+        .unwrap();
+    let error = String::from_utf8(output.stderr).unwrap();
+    assert!(!output.status.success());
+    assert!(
+        error.contains("open spec/fixtures/v1/haskell.json/child"),
+        "{error}"
+    );
+    assert!(output.stdout.is_empty());
+    let notice = error.lines().next().unwrap();
+    let path = Path::new(
+        notice
+            .strip_prefix("Copying tracked files to ")
+            .unwrap_or_else(|| panic!("{error}")),
+    );
+    assert_eq!(path.parent(), Some(tools.path()));
+    assert!(
+        path.file_name()
+            .unwrap()
+            .to_str()
+            .unwrap()
+            .starts_with("ocomment-verify-")
+    );
+    assert!(!path.try_exists().unwrap());
+}
