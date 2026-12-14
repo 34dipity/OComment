@@ -6031,7 +6031,7 @@ and scan_vue_template source language options accumulator context mode text cont
             let close = scan_vue_template source language options accumulator context child_mode text finish elt in
             Option.bind close (fun pos ->
               if not (vue_pop context elt) then None else
-              Option.bind (sfc_html_tag_end source pos) (fun end_tag -> loop end_tag depth))
+              Option.bind (vue_close_end source pos) (fun end_tag -> loop end_tag depth))
           else loop finish (depth + 1)
         end in
   loop content_start 1

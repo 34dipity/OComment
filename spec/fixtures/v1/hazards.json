@@ -18544,6 +18544,100 @@
       }
     },
     {
+      "id": "vue-text-end-textarea",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template><textarea>data</textarea label='>{{ x /* active */ }}</template>",
+      "note": "Scanning resumes after the first angle bracket of a textarea end tag.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 48,
+            "end": 60,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "vue-text-end-title",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template><title>x</title note='a>{{ y /* next */ }}b'></template>",
+      "note": "The title end tag cannot quote a following interpolation.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 39,
+            "end": 49,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "vue-text-end-pre",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template><p v-pre>{{ x /* data */ }}</p a=\">{{ y /* active */ }}</template>",
+      "note": "The v-pre region ends before the next interpolation.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 50,
+            "end": 62,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "vue-text-end-style",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template><style>/* literal */</style a='>{{ y /* active */ }}</template>",
+      "note": "An angle bracket after a raw style element restores expression scanning.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 47,
+            "end": 59,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "vue-text-end-open",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template><title>text</title <img>{{ x /* note */ }}</template>",
+      "note": "An adjacent start tag cannot complete a missing title end bracket.",
+      "expect": {
+        "valid": false,
+        "comments": [],
+        "diagnostics": [
+          {
+            "code": "unterminated-embedded-language",
+            "start": 0,
+            "end": 63
+          }
+        ]
+      }
+    },
+    {
       "id": "vue-exact-attributes-directives-and-nested-v-pre",
       "language": "vue",
       "operation": "scan",

@@ -5507,7 +5507,7 @@ impl<'a> Scanner<'a> {
                     };
                     let close = self.scan_vue_template(end, element, child, context, text)?;
                     context.close(element)?;
-                    index = html_tag_end(bytes, close)?;
+                    index = vue_close_end(bytes, close)?;
                     continue;
                 }
             }
