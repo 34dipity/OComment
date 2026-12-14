@@ -5646,17 +5646,17 @@ let vue_interpolation_crosses_block source comments =
     pos < stop && ((starts source pos "</" && closing_name (pos + 2)) || check (pos + 1) stop) in
   let crosses (comment : comment) =
     let span = comment.span in
+    let next = vue_closing_name source span.finish in
+    let opener = next < length && Bytes.get source next = '<'
+      && sfc_tag_candidate source next && Option.fold ~none:false ~some:(fun stop -> stop > next) last_angle in
     let quoted =
-      last < span.finish && starts source span.start "/*" && starts source (span.finish - 2) "*/"
+      (last < span.finish || not opener) && starts source span.start "/*" && starts source (span.finish - 2) "*/"
       && let raw = Bytes.sub source span.start (span.finish - span.start) in
          Option.is_none (find_from raw 2 "/*") in
     let rec after_angle pos =
       if pos <= span.start || Bytes.get source (pos - 1) = '>' then pos else after_angle (pos - 1) in
     let first =
       if not (starts source span.start "//") then span.start else
-      let next = vue_closing_name source span.finish in
-      let opener = next < length && Bytes.get source next = '<'
-        && sfc_tag_candidate source next && Option.fold ~none:false ~some:(fun stop -> stop > next) last_angle in
       if next = length || opener
       then span.start else after_angle span.finish in
     not quoted && check first (min span.finish last) in

@@ -16454,6 +16454,106 @@
       }
     },
     {
+      "id": "vue-completed-block-string",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template>{{ x /* </template><div> */ + \"<p>\" }}</template>",
+      "note": "A later string does not change the boundary of a finished block comment.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 15,
+            "end": 37,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "vue-completed-block-comparison",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template><title>{{ x /* </template> */ <y ? y : 0 }}</title></template>",
+      "note": "The operand of a comparison can immediately follow the less-than sign.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 22,
+            "end": 39,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "vue-completed-block-second",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template>{{ x /* </template> */ /* <p> */ + 2 }}</template>",
+      "note": "A second comment can mention another element.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 15,
+            "end": 32,
+            "kind": "block",
+            "action": "remove"
+          },
+          {
+            "start": 33,
+            "end": 42,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "vue-completed-block-group",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template>{{ x /* </template><script> */ + (y <z ? 1 : 2) }}</template>",
+      "note": "A comparison inside parentheses is part of the expression.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 15,
+            "end": 40,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "vue-completed-block-cross",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template>{{ x /* note</template><style>/* next */ }} </template></style>",
+      "note": "A comment opener in a new style block cannot complete an earlier comment.",
+      "expect": {
+        "valid": false,
+        "comments": [],
+        "diagnostics": [
+          {
+            "code": "unterminated-embedded-language",
+            "start": 0,
+            "end": 73
+          }
+        ]
+      }
+    },
+    {
       "id": "vue-exact-attributes-directives-and-nested-v-pre",
       "language": "vue",
       "operation": "scan",
