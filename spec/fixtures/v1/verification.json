@@ -876,6 +876,29 @@
       }
     },
     {
+      "id": "vhdl-backslash-character",
+      "language": "vhdl",
+      "operation": "transform",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "constant slash : character := '\\'; -- trim\n",
+      "note": "A backslash can be a single VHDL character.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 35,
+            "end": 42,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "constant slash : character := '\\'; \n"
+      }
+    },
+    {
       "id": "vhdl-quote",
       "language": "vhdl",
       "operation": "scan",

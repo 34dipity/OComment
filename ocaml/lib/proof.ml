@@ -306,7 +306,8 @@ let scan source lang emit =
       escaped_quote source i
     | Agda, '\'' ->
       (match character source i with Some stop -> stop | None -> fail Literal i)
-    | (Lean | Idris | Fstar | Dafny | Promela | Ada | Cryptol | Saw | Vhdl), '\'' ->
+    | Vhdl, '\'' when i + 2 < size && at (i + 2) = '\'' -> i + 3
+    | (Lean | Idris | Fstar | Dafny | Promela | Ada | Cryptol | Saw), '\'' ->
       Option.value (character source i) ~default:(i + 1)
     | Acl2, '#' when has i "#\\" -> min size (i + 3)
     | Acl2, '\\' -> min size (i + 2)

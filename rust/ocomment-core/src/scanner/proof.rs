@@ -570,7 +570,8 @@ fn opaque(bytes: &[u8], i: usize, lang: Language) -> Option<End> {
             b'"',
         ) => Some(escaped_quote(bytes, i)),
         (Agda, b'\'') => Some(super::haskell::character_end(bytes, i).ok_or(Unclosed::Literal(i))),
-        (Lean | Idris | Fstar | Dafny | Promela | Ada | Cryptol | Saw | Vhdl, b'\'') => {
+        (Vhdl, b'\'') if s.get(2) == Some(&b'\'') => Some(Ok(i + 3)),
+        (Lean | Idris | Fstar | Dafny | Promela | Ada | Cryptol | Saw, b'\'') => {
             super::haskell::character_end(bytes, i).map(Ok)
         }
         (Lean, _) => lean_name_or_raw(bytes, i),
