@@ -499,6 +499,26 @@ fn tidy_preview_guidance_stays_within_the_selected_files() {
 }
 
 #[test]
+fn tidy_preview_keeps_parse_errors_out_of_unified_diffs() {
+    let directory = tidy_preview_inputs();
+    let root = directory.path();
+    let patch = run(root, &["diff", "--tidy", "-q", "sample.rs"]);
+    assert_eq!(patch.status.code(), Some(1));
+    assert!(!patch.stdout.is_empty());
+    for args in [&["diff", "--tidy"][..], &["fix", "--dry-run", "--tidy"]] {
+        let mixed = run(root, &[args, &["-q", "sample.rs", "broken.rs"]].concat());
+        assert_eq!(mixed.status.code(), Some(2));
+        let diagnostic = String::from_utf8(mixed.stderr).unwrap();
+        assert!(diagnostic.contains("broken.rs:"), "{diagnostic}");
+        assert!(
+            diagnostic.contains("error[unterminated-string]"),
+            "{diagnostic}"
+        );
+        assert_eq!(mixed.stdout, patch.stdout);
+    }
+}
+
+#[test]
 fn check_diff_and_fix_follow_the_exit_contract() {
     let directory = tempfile::tempdir().unwrap();
     let path = directory.path().join("sample.rs");

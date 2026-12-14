@@ -1670,8 +1670,7 @@ fn render_human(
                 .as_ref()
                 .expect("a diagnostic requested a line index")
                 .line_column(diagnostic.span.start);
-            wrote(writeln!(
-                output,
+            let message = format!(
                 "{}:{line}:{column}: {}{}[{}]{}: {}",
                 display_path(&file.path, presentation.hyperlinks),
                 color("\x1b[31m", presentation.color),
@@ -1679,7 +1678,12 @@ fn render_human(
                 sanitize_message(&diagnostic.code),
                 color("\x1b[0m", presentation.color),
                 sanitize_message(&diagnostic.message)
-            ))?;
+            );
+            if operation.is_tidy_preview() {
+                writeln!(io::stderr().lock(), "{message}")?;
+            } else {
+                wrote(writeln!(output, "{message}"))?;
+            }
         }
         let explainer = options
             .explain
