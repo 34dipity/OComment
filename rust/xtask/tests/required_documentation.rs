@@ -238,7 +238,7 @@ fn optional_lines(source: &str, library: bool, root: bool) -> Vec<usize> {
         }
     }
     let exports = Exports::collect(&file.items, library, root);
-    allow_items(&file.items, library, &[], library, &exports, &mut allow);
+    allow_items(&file.items, &[], library, &exports, &mut allow);
     docs.0.into_iter().map(|start| start.line).collect()
 }
 
@@ -298,9 +298,8 @@ fn allow_implementation(
         .and_then(|(path, _)| exports.type_visibility(scope, path));
     let visible = exports.receiver_visibility(scope, implementation);
     if hidden(&implementation.attrs)
-        || !visible.unwrap_or_else(|| {
-            trait_visibility == Some(true) || exports.types.exposed.contains(scope)
-        })
+        || !visible
+            .unwrap_or_else(|| trait_visibility == Some(true) || exports.exposed.contains(scope))
     {
         return;
     }
@@ -430,7 +429,6 @@ struct Binding {
 #[derive(Default)]
 struct Namespace {
     bindings: BTreeMap<Name, Binding>,
-    exposed: BTreeSet<Name>,
     reexports: BTreeSet<Name>,
 }
 
@@ -529,6 +527,8 @@ impl Namespace {
 #[derive(Default)]
 struct Exports {
     root: bool,
+    library: bool,
+    exposed: BTreeSet<Name>,
     types: Namespace,
     values: Namespace,
     aliases: BTreeMap<Name, (syn::Path, syn::Generics)>,
@@ -539,6 +539,7 @@ impl Exports {
     fn collect(items: &[Item], library: bool, root: bool) -> Self {
         let mut api = Self {
             root,
+            library,
             ..Self::default()
         };
         if library {
@@ -684,22 +685,27 @@ impl Exports {
     }
 
     fn expose(&mut self) {
-        self.types.exposed.insert(Vec::new());
+        self.exposed.insert(Vec::new());
         loop {
-            let parents = self.types.exposed.clone();
-            for namespace in [&mut self.types, &mut self.values] {
-                for (name, binding) in &namespace.bindings {
-                    if binding.public && parents.contains(&name[..name.len() - 1]) {
-                        namespace.exposed.insert(binding.target.clone());
-                        if !binding.through.is_empty() {
-                            namespace.reexports.insert(binding.target.clone());
-                            self.selected.extend(&binding.through);
-                        }
-                    }
+            let before = self.exposed.len();
+            for (name, binding) in &self.types.bindings {
+                if binding.public && self.exposed.contains(&name[..name.len() - 1]) {
+                    self.exposed.insert(binding.target.clone());
                 }
             }
-            if parents.len() == self.types.exposed.len() {
+            if self.exposed.len() == before {
                 break;
+            }
+        }
+        for namespace in [&mut self.types, &mut self.values] {
+            for (name, binding) in &namespace.bindings {
+                if binding.public
+                    && !binding.through.is_empty()
+                    && self.exposed.contains(&name[..name.len() - 1])
+                {
+                    namespace.reexports.insert(binding.target.clone());
+                    self.selected.extend(&binding.through);
+                }
             }
         }
     }
@@ -714,7 +720,7 @@ impl Exports {
 
     fn type_visibility(&self, scope: &[syn::Ident], path: &syn::Path) -> Option<bool> {
         let name = self.declaration(scope, path)?;
-        Some(self.types.bindings.get(name)?.public && self.types.exposed.contains(name))
+        Some(self.types.bindings.get(name)?.public && self.exposed.contains(name))
     }
 
     fn contains_hidden(
@@ -736,7 +742,7 @@ impl Exports {
             {
                 return true;
             }
-            if !self.types.exposed.contains(name)
+            if !self.exposed.contains(name)
                 && let Some((alias, params)) = self.aliases.get(name)
                 && visited.insert(name.clone())
                 && self.contains_hidden(&name[..name.len() - 1], alias, params, visited)
@@ -762,7 +768,7 @@ impl Exports {
             if !visited.insert(name) {
                 return Some(false);
             }
-            let public = self.types.exposed.contains(name);
+            let public = self.exposed.contains(name);
             if public && implementation.trait_.is_some() {
                 return Some(true);
             }
@@ -777,13 +783,12 @@ impl Exports {
                 return Some(true);
             }
         }
-        Some(self.types.bindings.get(name)?.public && self.types.exposed.contains(name))
+        Some(self.types.bindings.get(name)?.public && self.exposed.contains(name))
     }
 }
 
 fn allow_items(
     items: &[Item],
-    library: bool,
     scope: &[syn::Ident],
     parent_visible: bool,
     exports: &Exports,
@@ -804,7 +809,6 @@ fn allow_items(
             if let Some((_, contents)) = &module.content {
                 allow_items(
                     contents,
-                    library,
                     &child(scope, &module.ident),
                     visible,
                     exports,
@@ -812,7 +816,7 @@ fn allow_items(
                 );
             }
         } else if let Item::Macro(m) = item
-            && library
+            && exports.library
             && m.mac.path.is_ident("macro_rules")
             && m.attrs.iter().any(|a| a.path().is_ident("macro_export"))
         {
@@ -910,7 +914,7 @@ fn allow_items(
                 }
             }
         } else if let Item::Impl(i) = item
-            && library
+            && exports.library
         {
             allow_implementation(i, scope, exports, allow);
         }
