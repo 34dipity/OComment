@@ -2589,6 +2589,67 @@
         "diagnostics": [],
         "output_utf8": "{-# OPTIONS_GHC -XNoMultilineStrings #-}\n{-# OPTIONS_GHC \"-XMultiline\\x53\\&trings\" #-}\nmodule Example where\nx = \"\"\"a\" -- data \"\"\"\ny = 1 \n"
       }
+    },
+    {
+      "id": "haskell-template-hidden-closer",
+      "language": "haskell",
+      "operation": "transform",
+      "source_utf8": "value = [e| -- raw |] \"unfinished\n",
+      "note": "The Template Haskell reading cannot hide a missing closing bracket inside a line comment.",
+      "expect": {
+        "valid": false,
+        "comments": [],
+        "diagnostics": [
+          {
+            "code": "unterminated-string",
+            "start": 22,
+            "end": 34
+          }
+        ],
+        "output_utf8": "value = [e| -- raw |] \"unfinished\n"
+      }
+    },
+    {
+      "id": "haskell-list-hidden-closer",
+      "language": "haskell",
+      "operation": "transform",
+      "source_utf8": "value = [q| -- raw |] \"unfinished\n",
+      "note": "The list reading cannot hide a missing closing bracket inside a line comment.",
+      "expect": {
+        "valid": false,
+        "comments": [],
+        "diagnostics": [
+          {
+            "code": "unterminated-string",
+            "start": 22,
+            "end": 34
+          }
+        ],
+        "output_utf8": "value = [q| -- raw |] \"unfinished\n"
+      }
+    },
+    {
+      "id": "haskell-template-nested-list",
+      "language": "haskell",
+      "operation": "transform",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "value = [e| [\"|]\"] |]\n-- remove\n",
+      "note": "A nested list closes before the enclosing quotation.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 22,
+            "end": 31,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "value = [e| [\"|]\"] |]\n\n"
+      }
     }
   ]
 }

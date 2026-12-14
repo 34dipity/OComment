@@ -68,6 +68,7 @@ impl Scanner<'_> {
         let source = self.source;
         let bytes = projection.map_or(source, |p| p.bytes.as_slice());
         let mut uncertain = false;
+        let mut brackets = Vec::new();
         let mut pos = byte_order_mark_width(source);
         let mut header = true;
         let mut continuation = None;
@@ -161,10 +162,12 @@ impl Scanner<'_> {
                 && let Some(body) = quasiquote_body(bytes, pos)
             {
                 if template && matches!(&bytes[pos + 1..body - 1], b"e" | b"d" | b"p" | b"t") {
+                    brackets.push((pos, true));
                     pos = body;
                     continue;
                 }
                 if quasi == Some(false) {
+                    brackets.push((pos, false));
                     pos += 1;
                     continue;
                 }
@@ -172,6 +175,7 @@ impl Scanner<'_> {
                 let Some(length) = find_subslice(&bytes[body..], b"|]") else {
                     if quasi.is_none() && bytes[body..].contains(&b']') {
                         quasi = Some(false);
+                        brackets.push((pos, false));
                         pos += 1;
                         continue;
                     }
@@ -183,9 +187,28 @@ impl Scanner<'_> {
                     return false;
                 };
                 pos = body + length + 2;
+            } else if bytes[pos] == b'[' && !brackets.is_empty() {
+                brackets.push((pos, false));
+                pos += 1;
+            } else if bytes[pos] == b']'
+                && let Some(&(start, quote)) = brackets.last()
+            {
+                if !quote || (pos > start + 3 && bytes[pos - 1] == b'|') {
+                    brackets.pop();
+                }
+                pos += 1;
             } else {
                 pos = identifier_end(bytes, pos).unwrap_or(pos + 1);
             }
+        }
+        if pos >= bytes.len()
+            && let Some(&(start, _)) = brackets.first()
+        {
+            self.error(
+                "lexical-ambiguity",
+                "uncertain Haskell quotation boundary",
+                ByteSpan::new(start, bytes.len()),
+            );
         }
         uncertain
     }

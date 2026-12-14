@@ -5438,8 +5438,13 @@ let scan_haskell_mode source language options ambiguous multiline_strings mode a
       else if continuing || (doc < finish && String.contains "|^$*" (at doc))
       then if block then DocBlock else DocLine
       else if block then Block else Line in
+    let brackets = ref [] in
+    let open_bracket start quote = brackets := (start, quote) :: !brackets in
     let rec scan header continuing pos =
-      if pos >= size then ()
+      if pos >= size then
+        (match List.rev !brackets with
+         | [] -> ()
+         | (start, _) :: _ -> error "lexical-ambiguity" "uncertain Haskell quotation boundary" start)
       else if has pos "{-" then
         (match if has pos "{-#" then pragma (pos + 3) else nested (pos + 2) 1 with
          | None -> error "unterminated-comment" "unterminated Haskell block comment" pos
@@ -5454,18 +5459,27 @@ let scan_haskell_mode source language options ambiguous multiline_strings mode a
          | None -> error "unterminated-string" "unterminated Haskell string" pos
          | Some finish -> scan false false finish)
       | '\'' -> scan false false (character pos)
+      | ']' ->
+        (match !brackets with
+         | (start, quote) :: rest when not quote || (pos > start + 3 && at (pos - 1) = '|') ->
+           brackets := rest
+         | _ -> ());
+        scan false false (pos + 1)
       | '[' ->
         (match quasiquote (pos + 1) with
-         | None -> scan false false (pos + 1)
+         | None ->
+           if !brackets <> [] then open_bracket pos false;
+           scan false false (pos + 1)
          | Some body ->
            let named = body = pos + 3 && String.contains "edpt" (at (pos + 1)) in
-           if named && !template_quotes then scan false false body
-           else if !quasi_quotes = Some false then scan false false (pos + 1)
+           if named && !template_quotes then (open_bracket pos true; scan false false body)
+           else if !quasi_quotes = Some false then (open_bracket pos false; scan false false (pos + 1))
            else begin
              ambiguous := true;
              match find_from code body "|]" with
              | None when !quasi_quotes = None && Bytes.contains_from code body ']' ->
                quasi_quotes := Some false;
+               open_bracket pos false;
                scan false false (pos + 1)
              | None ->
                ambiguous := false;
