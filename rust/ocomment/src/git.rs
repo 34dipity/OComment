@@ -18,7 +18,6 @@ use ocomment_core::{
 use std::{
     borrow::Cow,
     collections::{BTreeMap, BTreeSet, HashMap},
-    ffi::OsStr,
     fs,
     io::Write,
     path::{Component, Path, PathBuf},
@@ -370,11 +369,10 @@ fn fix_index(
 
     for entry in &changed {
         let oid = hash_object(entry.processed.result.output())?;
-        let path = path_for_git(&entry.path);
         let status = Command::new("git")
             .env("GIT_INDEX_FILE", &temporary_path)
             .args(["update-index", "--add", "--cacheinfo", &entry.mode, &oid])
-            .arg(path)
+            .arg(&entry.path)
             .status()
             .context("cannot update temporary Git index")?;
         if !status.success() {
@@ -760,10 +758,6 @@ fn command_output(command: &mut Command, context: &str) -> Result<Vec<u8>> {
         ));
     }
     Ok(output.stdout)
-}
-
-fn path_for_git(path: &Path) -> &OsStr {
-    path.as_os_str()
 }
 
 #[cfg(unix)]
