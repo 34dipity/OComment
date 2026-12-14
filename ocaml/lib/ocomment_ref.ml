@@ -5669,7 +5669,7 @@ and scan_sfc vue source language options accumulator =
       let child = { comments_rev = []; diagnostics_rev = []; yaml_blocks_rev = [] } in
       let child_options = { options with dialect } in
       if embedded = Html then
-        scan_sfc_template vue child_source language options child 0 (Bytes.length child_source)
+        scan_vue_template child_source language options child
       else if embedded = JavaScript || embedded = TypeScript then
         scan_javascript ~offset:content_start child_source embedded child_options child
       else if embedded = Css && dialect = Sass then
@@ -5715,7 +5715,7 @@ and scan_sfc vue source language options accumulator =
     else loop (index + 1) in
   loop 0
 
-and scan_sfc_template vue source language options accumulator start finish =
+and scan_vue_template source language options accumulator =
   let length = Bytes.length source in
   let html_comment index =
     let finish, closed = match find_from source (index + 4) "-->" with
@@ -5725,9 +5725,9 @@ and scan_sfc_template vue source language options accumulator start finish =
       "unterminated HTML comment" index finish;
     finish in
   let rec loop index =
-    if index >= finish then ()
+    if index >= length then ()
     else if starts source index "<!--" then loop (html_comment index)
-    else if vue && starts source index "{{" then
+    else if starts source index "{{" then
       loop (scan_js_code source language options accumulator (index + 2) (Some 2) 0)
     else if Bytes.get source index = '<' && sfc_tag_candidate source index then
       (match sfc_vue_tag_end source index with
@@ -5736,7 +5736,7 @@ and scan_sfc_template vue source language options accumulator start finish =
          let name_finish = sfc_tag_name_end source index in
          let attrs_finish = max name_finish (tag_finish - 1) in
          let attrs = Bytes.sub source name_finish (attrs_finish - name_finish) in
-         if vue && tag_has_attribute attrs (Bytes.of_string "v-pre") then begin
+         if tag_has_attribute attrs (Bytes.of_string "v-pre") then begin
            let name = Bytes.sub_string source (index + 1) (name_finish - index - 1) in
            match sfc_balanced_close source tag_finish name with
            | Some closing ->
@@ -5745,12 +5745,11 @@ and scan_sfc_template vue source language options accumulator start finish =
              scan_vue_attribute_code source language options accumulator name_finish attrs_finish;
              loop tag_finish
          end else begin
-           if vue then
-             scan_vue_attribute_code source language options accumulator name_finish attrs_finish;
+           scan_vue_attribute_code source language options accumulator name_finish attrs_finish;
            loop tag_finish
          end)
     else loop (index + 1) in
-  loop start
+  loop 0
 
 let strip_comment_markers raw =
   let openers = comment_openers in

@@ -5304,62 +5304,59 @@ impl<'a> Scanner<'a> {
             b"template" if html => Some((Language::Vue, Dialect::Standard)),
             _ => None,
         };
-        match resolved {
-            Some((language, dialect)) => {
-                let mut child_options = self.options.clone();
-                child_options.dialect = dialect;
-                let mut child = Scanner::child(
-                    &bytes[content_start..content_end],
-                    language,
-                    child_options,
-                    self.patterns.clone(),
-                    self.offset + content_start,
-                );
-                match language {
-                    Language::Vue => child.scan_sfc_template(vue, 0, content_end - content_start),
-                    Language::JavaScript | Language::TypeScript => child.scan_javascript(),
-                    Language::Css if dialect == Dialect::Sass => child.scan_sass(),
-                    Language::Css => child.scan_c_family(),
-                    Language::Rust
-                    | Language::Ocaml
-                    | Language::C
-                    | Language::Cpp
-                    | Language::Go
-                    | Language::Java
-                    | Language::Python
-                    | Language::Shell
-                    | Language::Html
-                    | Language::Jsonc
-                    | Language::Sql
-                    | Language::Kotlin
-                    | Language::Toml
-                    | Language::Lua
-                    | Language::Yaml
-                    | Language::Php
-                    | Language::Ruby
-                    | Language::Zig
-                    | Language::R
-                    | Language::Dart
-                    | Language::Swift
-                    | Language::CSharp
-                    | Language::Scala
-                    | Language::Svelte
-                    | Language::Markdown
-                    | Language::Perl
-                    | Language::Haskell
-                    | Language::Unknown => {}
-                }
-                self.merge_child(child);
+        if let Some((language, dialect)) = resolved {
+            let mut child_options = self.options.clone();
+            child_options.dialect = dialect;
+            let mut child = Scanner::child(
+                &bytes[content_start..content_end],
+                language,
+                child_options,
+                self.patterns.clone(),
+                self.offset + content_start,
+            );
+            match language {
+                Language::Vue => child.scan_vue_template(),
+                Language::JavaScript | Language::TypeScript => child.scan_javascript(),
+                Language::Css if dialect == Dialect::Sass => child.scan_sass(),
+                Language::Css => child.scan_c_family(),
+                Language::Rust
+                | Language::Ocaml
+                | Language::C
+                | Language::Cpp
+                | Language::Go
+                | Language::Java
+                | Language::Python
+                | Language::Shell
+                | Language::Html
+                | Language::Jsonc
+                | Language::Sql
+                | Language::Kotlin
+                | Language::Toml
+                | Language::Lua
+                | Language::Yaml
+                | Language::Php
+                | Language::Ruby
+                | Language::Zig
+                | Language::R
+                | Language::Dart
+                | Language::Swift
+                | Language::CSharp
+                | Language::Scala
+                | Language::Svelte
+                | Language::Markdown
+                | Language::Perl
+                | Language::Haskell
+                | Language::Unknown => {}
             }
-            None => {}
+            self.merge_child(child);
         }
         Some(content_end)
     }
 
-    fn scan_sfc_template(&mut self, vue: bool, start: usize, end: usize) {
+    fn scan_vue_template(&mut self) {
         let bytes = self.source;
-        let mut index = start;
-        while index < end {
+        let mut index = 0;
+        while index < bytes.len() {
             if starts(bytes, index, b"<!--") {
                 let end = if let Some(relative) = find_subslice(&bytes[index + 4..], b"-->") {
                     index + 4 + relative + 3
@@ -5375,7 +5372,7 @@ impl<'a> Scanner<'a> {
                 index = end;
                 continue;
             }
-            if starts(bytes, index, b"{{") && vue {
+            if starts(bytes, index, b"{{") {
                 index = self.scan_js_code(index + 2, Some(2), 0);
                 continue;
             }
@@ -5385,14 +5382,14 @@ impl<'a> Scanner<'a> {
             {
                 let name_end = html_tag_name_end(bytes, index);
                 let attrs = &bytes[name_end..tag_end.saturating_sub(1)];
-                if vue && tag_has_attribute(attrs, b"v-pre") {
+                if tag_has_attribute(attrs, b"v-pre") {
                     let name = &bytes[index + 1..name_end];
                     if let Some(close) = find_balanced_html_close(bytes, tag_end, name) {
                         index = html_tag_end(bytes, close).unwrap_or(close);
                         continue;
                     }
                 }
-                self.scan_sfc_attributes(vue, name_end, tag_end.saturating_sub(1));
+                self.scan_vue_attributes(name_end, tag_end.saturating_sub(1));
                 index = tag_end;
                 continue;
             }
@@ -5400,40 +5397,27 @@ impl<'a> Scanner<'a> {
         }
     }
 
-    fn scan_sfc_attributes(&mut self, vue: bool, start: usize, end: usize) {
+    fn scan_vue_attributes(&mut self, start: usize, end: usize) {
         let parsed = parse_tag_attributes(&self.source[start..end]);
-        if vue {
-            for attribute in parsed {
-                let name = &self.source[start + attribute.name.start..start + attribute.name.end];
-                if !vue_directive_attribute(name) {
-                    continue;
-                }
-                let Some(value) = attribute.value else {
-                    continue;
-                };
-                let value_start = start + value.start;
-                let value_end = start + value.end;
-                let mut child = Scanner::child(
-                    &self.source[value_start..value_end],
-                    Language::JavaScript,
-                    self.options.clone(),
-                    self.patterns.clone(),
-                    self.offset + value_start,
-                );
-                child.scan_javascript();
-                self.merge_child(child);
+        for attribute in parsed {
+            let name = &self.source[start + attribute.name.start..start + attribute.name.end];
+            if !vue_directive_attribute(name) {
+                continue;
             }
-            return;
-        }
-
-        let mut index = start;
-        while index < end {
-            if self.source[index] == b'{' {
-                let next = self.scan_js_code(index + 1, Some(1), 0);
-                index = next.max(index + 1).min(end);
-            } else {
-                index += 1;
-            }
+            let Some(value) = attribute.value else {
+                continue;
+            };
+            let value_start = start + value.start;
+            let value_end = start + value.end;
+            let mut child = Scanner::child(
+                &self.source[value_start..value_end],
+                Language::JavaScript,
+                self.options.clone(),
+                self.patterns.clone(),
+                self.offset + value_start,
+            );
+            child.scan_javascript();
+            self.merge_child(child);
         }
     }
 
