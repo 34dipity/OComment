@@ -6001,7 +6001,7 @@ and scan_vue_template source language options accumulator context mode text cont
          loop (close + 3) depth)
     | Some tag when starts source tag "</" ->
       let elt = vue_closing_name source (tag + 2) in
-      (match sfc_html_tag_end source tag with
+      (match vue_close_end source tag with
        | None -> None
        | Some finish when vue_void_tag elt -> loop finish depth
        | Some _ when depth = 1 ->

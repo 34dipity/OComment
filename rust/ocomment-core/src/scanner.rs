@@ -5471,7 +5471,11 @@ impl<'a> Scanner<'a> {
                 index = tag + 1;
                 continue;
             }
-            let end = html_tag_end(bytes, tag)?;
+            let end = if closing {
+                vue_close_end(bytes, tag)
+            } else {
+                html_tag_end(bytes, tag)
+            }?;
             if closing {
                 let element = vue_closing_name(&bytes[tag + 2..end]);
                 if vue_void_tag(element) {

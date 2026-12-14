@@ -18469,6 +18469,81 @@
       }
     },
     {
+      "id": "vue-tag-end-void",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template><br></br note='>{{ x /* active */ }}</template>",
+      "note": "The first closing angle bracket finishes an ignored void end tag.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 31,
+            "end": 43,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "vue-tag-end-element",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template><div>x</div title='a>{{ y /* active */ }}b'></template>",
+      "note": "A quotation mark in an end tag cannot hide the next interpolation.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 36,
+            "end": 48,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "vue-tag-end-template",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template><p/></template label=\"><script>/* tail */</script>",
+      "note": "The next block starts after the first closing angle bracket.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 41,
+            "end": 51,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "vue-tag-end-open",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template></br <img>{{ x /* note */ }}</template>",
+      "note": "An incomplete end tag cannot consume an adjacent start tag.",
+      "expect": {
+        "valid": false,
+        "comments": [],
+        "diagnostics": [
+          {
+            "code": "unterminated-embedded-language",
+            "start": 0,
+            "end": 49
+          }
+        ]
+      }
+    },
+    {
       "id": "vue-exact-attributes-directives-and-nested-v-pre",
       "language": "vue",
       "operation": "scan",
