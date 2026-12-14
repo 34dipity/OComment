@@ -2733,6 +2733,49 @@ fn staged_contents_share_one_batch() {
     assert_eq!(reads, ["cat-file --batch"]);
 }
 
+#[cfg(unix)]
+fn staged_fix_with_git(root: &Path, behavior: &str) -> Output {
+    use std::os::unix::fs::PermissionsExt;
+
+    let bin = tempfile::tempdir().unwrap();
+    let script = bin.path().join("git");
+    fs::write(
+        &script,
+        format!("#!/bin/sh\n{behavior}\nexec \"$REAL_GIT\" \"$@\"\n"),
+    )
+    .unwrap();
+    fs::set_permissions(&script, fs::Permissions::from_mode(0o755)).unwrap();
+    command()
+        .current_dir(root)
+        .env("PATH", format!("{}:/usr/bin:/bin", bin.path().display()))
+        .env("REAL_GIT", git_program())
+        .args(["fix", "--staged"])
+        .output()
+        .unwrap()
+}
+
+#[cfg(unix)]
+#[test]
+fn staged_fix_rejects_a_size_change_between_batches() {
+    let directory = repository();
+    let root = directory.path();
+    let source = b"let value = 1; // remove\n";
+    fs::write(root.join("value.rs"), source).unwrap();
+    git(root, &["add", "value.rs"]);
+    let output = staged_fix_with_git(
+        root,
+        r#"if [ "$1" = cat-file ] && [ "$2" = --batch-check ]; then
+  read -r oid
+  printf '%s blob 1\n' "$oid"
+  exit 0
+fi"#,
+    );
+    assert_eq!(output.status.code(), Some(2), "{output:?}");
+    assert!(String::from_utf8_lossy(&output.stderr).contains("staged blob size"));
+    assert_eq!(git(root, &["show", ":value.rs"]), source);
+    assert_eq!(fs::read(root.join("value.rs")).unwrap(), source);
+}
+
 #[test]
 fn staged_line_selection_ignores_display_conversions() {
     let directory = repository();

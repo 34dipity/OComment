@@ -93,10 +93,11 @@ pub fn run_staged(request: StagedRequest<'_>) -> Result<u8> {
         path,
         named,
         object,
+        size,
     } in blobs
     {
         let source = contents
-            .blob(&object.id)
+            .blob(&object.id, size)
             .with_context(|| format!("cannot read staged blob {}", path.display()))?;
         if source.iter().take(8192).any(|byte| *byte == 0) {
             skipped.push(skipped_blob(
@@ -426,6 +427,7 @@ struct StagedBlob {
     path: PathBuf,
     named: bool,
     object: StagedObject,
+    size: Option<u64>,
 }
 
 fn staged_paths(root: &Path, filters: &[PathBuf]) -> Result<StagedPaths> {
@@ -558,12 +560,16 @@ fn configured_paths(
             skipped.push(skipped_blob(path, reason.to_owned(), explicit));
             continue;
         }
-        if !explicit
-            && sizes
-                .size(&object.id)
-                .with_context(|| format!("cannot measure staged blob {}", path.display()))?
-                > max_size
-        {
+        let size = if explicit {
+            None
+        } else {
+            Some(
+                sizes
+                    .size(&object.id)
+                    .with_context(|| format!("cannot measure staged blob {}", path.display()))?,
+            )
+        };
+        if size.is_some_and(|bytes| bytes > max_size) {
             skipped.push(SkippedFile {
                 path,
                 reason: format!("larger than {max_size} bytes"),
@@ -576,6 +582,7 @@ fn configured_paths(
             path,
             named: explicit,
             object,
+            size,
         });
     }
     sizes.finish()?;
@@ -616,8 +623,11 @@ impl<'a> ObjectBatch<'a> {
         self.request(object).map(|(size, _)| size)
     }
 
-    fn blob(&mut self, object: &str) -> Result<Vec<u8>> {
+    fn blob(&mut self, object: &str, expected: Option<u64>) -> Result<Vec<u8>> {
         let (size, output) = self.request(object)?;
+        if expected.is_some_and(|bytes| bytes != size) {
+            bail!("staged blob size changed between git cat-file queries");
+        }
         let mut bytes = Vec::new();
         if output.take(size).read_to_end(&mut bytes)? as u64 != size {
             bail!("truncated git cat-file blob");
