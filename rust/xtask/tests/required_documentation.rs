@@ -192,6 +192,10 @@ fn optional_lines(source: &str, library: bool, root: bool) -> Vec<usize> {
             && public(&c.vis)
         {
             allow(&c.attrs);
+        } else if let Item::Trait(t) = item
+            && public(&t.vis)
+        {
+            allow(&t.attrs);
         } else if let Item::Struct(s) = item {
             let help = command(&s.attrs);
             if public(&s.vis) || help {
@@ -279,6 +283,13 @@ fn binary_crate_documentation_can_follow_other_attributes() {
     let source = "#![allow(dead_code)]\n#![doc(test(no_crate_inject))]\n//! Crate.\n//! Extra.\n";
     assert_eq!(optional_lines(source, false, true), [4]);
     assert_eq!(optional_lines(source, false, false), [3, 4]);
+}
+
+#[test]
+fn only_public_library_traits_need_documentation() {
+    let source = "/// API\npub trait Api {}\n/// Private\ntrait Private {}\n/// Internal\npub(crate) trait Internal {}";
+    assert_eq!(optional_lines(source, true, false), [3, 5]);
+    assert_eq!(optional_lines(source, false, false), [1, 3, 5]);
 }
 
 #[test]
