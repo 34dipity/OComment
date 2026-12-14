@@ -208,6 +208,18 @@ The report itself carries them too, beside the comments rather than among them, 
 `--format sarif` and `--format github` are for the tools that read them; see [CI and hooks](ci.md).
 Both carry rewrites as well as removals — a SARIF result for a rewrite carries the replacement as its `fixes[]`, so an editor or a review bot can apply it — and both name a rewrite as a rewrite: a format that called it a removal would be telling a reader their documentation is about to be deleted.
 
+## Previewing style edits
+
+`ocomment diff --tidy` and `ocomment fix --tidy --dry-run` select the edits that `ocomment fix --tidy` would apply.
+In the `human` and `review` formats, standard output contains only the patch.
+Parse errors go to standard error, even with `--quiet`.
+
+In JSON, `files[].edits` and `decisions` describe only the selected style edits.
+The scan report still includes comments marked for removal so callers can inspect every decision.
+JSON Lines keeps the same distinction between the report and edits in each file.
+SARIF and GitHub annotations cover planned edits and diagnostics.
+The agent format gives the replacement at each location.
+
 ## After a fix
 
 `fix` reports what it removed and then what it left.
