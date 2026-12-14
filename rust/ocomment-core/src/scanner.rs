@@ -5309,10 +5309,12 @@ impl<'a> Scanner<'a> {
                 self.patterns.clone(),
                 self.offset + tag_end,
             );
-            child.scan_vue_template(0, name, mode).map(|end| {
-                self.merge_child(child);
-                tag_end + end
-            })
+            child
+                .scan_vue_template(0, name, mode, &mut VueContext::default(), false)
+                .map(|end| {
+                    self.merge_child(child);
+                    tag_end + end
+                })
         } else {
             find_html_close(bytes, tag_end, name)
         };
@@ -5380,10 +5382,16 @@ impl<'a> Scanner<'a> {
         Some(content_end)
     }
 
-    fn scan_vue_template(&mut self, mut index: usize, name: &[u8], mode: VueMode) -> Option<usize> {
+    fn scan_vue_template(
+        &mut self,
+        mut index: usize,
+        name: &[u8],
+        mode: VueMode,
+        context: &mut VueContext<'a>,
+        text: bool,
+    ) -> Option<usize> {
         let bytes = self.source;
         let mut depth = 1usize;
-        let text = vue_rcdata(name);
         while index < bytes.len() {
             let tag = index + memchr2(b'<', b'{', &bytes[index..])?;
             if bytes[tag] == b'{' {
@@ -5433,6 +5441,7 @@ impl<'a> Scanner<'a> {
                         return Some(tag);
                     }
                 }
+                context.close(element);
             } else {
                 let attrs = &bytes[name_end..end - 1];
                 let verbatim = mode == VueMode::Active && vue_has_attribute(attrs, b"v-pre");
@@ -5440,9 +5449,12 @@ impl<'a> Scanner<'a> {
                     self.scan_vue_attributes(name_end, end - 1);
                 }
                 if !vue_void_tag(element) && !vue_self_closing(attrs) {
-                    if verbatim || vue_rcdata(element) {
+                    let text = !context.xml && vue_rcdata(element);
+                    context.open(element);
+                    if verbatim || text {
                         let child = if verbatim { VueMode::Opaque } else { mode };
-                        let close = self.scan_vue_template(end, element, child)?;
+                        let close = self.scan_vue_template(end, element, child, context, text)?;
+                        context.close(element);
                         index = html_tag_end(bytes, close)?;
                         continue;
                     }
@@ -8851,6 +8863,48 @@ fn vue_void_tag(name: &[u8]) -> bool {
 fn vue_rcdata(name: &[u8]) -> bool {
     (name.starts_with(b"ti") && name.eq_ignore_ascii_case(b"title"))
         || (name.starts_with(b"te") && name.eq_ignore_ascii_case(b"textarea"))
+}
+
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum VueNamespace {
+    Html,
+    Svg,
+    Math,
+}
+
+#[derive(Default)]
+struct VueContext<'a> {
+    stack: Vec<(&'a [u8], VueNamespace)>,
+    xml: bool,
+}
+
+impl<'a> VueContext<'a> {
+    fn namespace(&self) -> VueNamespace {
+        self.stack.last().map_or(VueNamespace::Html, |(_, ns)| *ns)
+    }
+
+    fn open(&mut self, name: &'a [u8]) {
+        let namespace = match (self.namespace(), name) {
+            (VueNamespace::Html, b"svg") => VueNamespace::Svg,
+            (VueNamespace::Html, b"math") => VueNamespace::Math,
+            (ns, _) => ns,
+        };
+        self.stack.push((name, namespace));
+        self.xml |= namespace != VueNamespace::Html;
+    }
+
+    fn close(&mut self, name: &[u8]) {
+        if self
+            .stack
+            .last()
+            .is_some_and(|(tag, _)| tag.eq_ignore_ascii_case(name))
+        {
+            self.stack.pop();
+            if self.namespace() == VueNamespace::Html {
+                self.xml = false;
+            }
+        }
+    }
 }
 
 #[derive(Clone, Copy, PartialEq, Eq)]

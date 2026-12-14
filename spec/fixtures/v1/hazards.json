@@ -14298,6 +14298,119 @@
       }
     },
     {
+      "id": "vue-xml-title",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template><svg><title><span :id=\"x /* active */\"/></title></svg><title><span :id=\"y /* literal */\"/></title></template>",
+      "note": "Vue tokenizes the first title in XML mode and the last one as HTML text.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 35,
+            "end": 47,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "vue-xml-textarea",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template><math><textarea><b :id=\"x /* active */\"/></textarea></math><textarea><b :id=\"y /* text */\"/></textarea></template>",
+      "note": "A MathML parent disables the HTML textarea rule until its end tag.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 36,
+            "end": 48,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "vue-xml-nested",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template><svg><svg/><svg><title><b :id=\"x /* deep */\"/></title></svg><title><b :id=\"x /* outer */\"/></title></svg><SVG><title><b :id=\"x /* text */\"/></title></SVG></template>",
+      "note": "Nested SVG elements restore the enclosing mode and the tag that opens SVG is case sensitive.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 43,
+            "end": 53,
+            "kind": "block",
+            "action": "remove"
+          },
+          {
+            "start": 87,
+            "end": 98,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "vue-xml-comment",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template><svg><title><!-- </title></template> --><a :id=\"x /* active */\"/></title></svg></template><script>/* tail */</script>",
+      "note": "A complete comment in an SVG title can contain both end tags.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 22,
+            "end": 50,
+            "kind": "html-comment",
+            "action": "keep"
+          },
+          {
+            "start": 60,
+            "end": 72,
+            "kind": "block",
+            "action": "remove"
+          },
+          {
+            "start": 108,
+            "end": 118,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "vue-xml-opaque",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template><svg><title v-pre><!-- </title></template> --></title><title><g :id=\"x /* active */\"/></title></svg></template>",
+      "note": "A verbatim SVG title hides its comments while preserving the enclosing XML context.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 81,
+            "end": 93,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
       "id": "vue-exact-attributes-directives-and-nested-v-pre",
       "language": "vue",
       "operation": "scan",

@@ -5630,6 +5630,31 @@ let svelte_tag_end source language options accumulator start =
     accumulator.diagnostics_rev <- diagnostics_before;
     None
 
+type vue_namespace = Vue_html | Vue_svg | Vue_math
+
+type vue_context = {
+  mutable vue_stack : (string * vue_namespace) list;
+  mutable vue_xml : bool;
+}
+
+let vue_namespace context =
+  match context.vue_stack with [] -> Vue_html | (_, ns) :: _ -> ns
+
+let vue_push context name =
+  let ns = match vue_namespace context, name with
+    | Vue_html, "svg" -> Vue_svg
+    | Vue_html, "math" -> Vue_math
+    | ns, _ -> ns in
+  context.vue_stack <- (name, ns) :: context.vue_stack;
+  if ns <> Vue_html then context.vue_xml <- true
+
+let vue_pop context name =
+  match context.vue_stack with
+  | (top, _) :: rest when String.lowercase_ascii top = String.lowercase_ascii name ->
+    context.vue_stack <- rest;
+    if vue_namespace context = Vue_html then context.vue_xml <- false
+  | _ -> ()
+
 let rec scan_vue source language options accumulator =
   scan_sfc true source language options accumulator
 and scan_svelte source language options accumulator =
@@ -5698,7 +5723,8 @@ and scan_sfc vue source language options accumulator =
                let child = { comments_rev = []; diagnostics_rev = []; yaml_blocks_rev = [] } in
                let mode = if vue_has_attribute attrs (Bytes.of_string "v-pre")
                  then `Literal else `Active in
-               let end_tag = scan_vue_template source language options child mode tag_finish name in
+               let context = { vue_stack = []; vue_xml = false } in
+               let end_tag = scan_vue_template source language options child context mode false tag_finish name in
                Option.iter (fun _ -> merge_sfc_child accumulator 0 child) end_tag;
                end_tag
              | _ ->
@@ -5720,9 +5746,8 @@ and scan_sfc vue source language options accumulator =
     else loop (index + 1) in
   loop 0
 
-and scan_vue_template source language options accumulator mode content_start name =
+and scan_vue_template source language options accumulator context mode text content_start name =
   let length = Bytes.length source in
-  let text = vue_rcdata name in
   let terminator = "</" ^ name in
   let rec next i =
     if i >= length then None else
@@ -5758,21 +5783,27 @@ and scan_vue_template source language options accumulator mode content_start nam
       let same = String.lowercase_ascii elt = String.lowercase_ascii name in
       match sfc_html_tag_end source tag with
       | None -> None
-      | Some finish when closing && not same -> loop finish depth
+      | Some _ when closing && same && depth = 1 -> Some tag
       | Some finish when closing ->
-        if depth = 1 then Some tag else loop finish (depth - 1)
+        vue_pop context elt;
+        loop finish (if same then depth - 1 else depth)
       | Some finish ->
         let attrs = Bytes.sub source after_name (finish - 1 - after_name) in
         let verbatim = mode = `Active && vue_has_attribute attrs (Bytes.of_string "v-pre") in
         if mode = `Active && not verbatim then
           scan_vue_attribute_code source language options accumulator after_name (finish - 1);
         if vue_void_tag elt || vue_self_closing attrs then loop finish depth
-        else if verbatim || vue_rcdata elt then
-          let child_mode = if verbatim then `Opaque else mode in
-          let close = scan_vue_template source language options accumulator child_mode finish elt in
-          Option.bind close (fun pos ->
-            Option.bind (sfc_html_tag_end source pos) (fun end_tag -> loop end_tag depth))
-        else loop finish (if same then depth + 1 else depth) in
+        else begin
+          let text = not context.vue_xml && vue_rcdata elt in
+          vue_push context elt;
+          if verbatim || text then
+            let child_mode = if verbatim then `Opaque else mode in
+            let close = scan_vue_template source language options accumulator context child_mode text finish elt in
+            Option.bind close (fun pos ->
+              vue_pop context elt;
+              Option.bind (sfc_html_tag_end source pos) (fun end_tag -> loop end_tag depth))
+          else loop finish (if same then depth + 1 else depth)
+        end in
   loop content_start 1
 
 let strip_comment_markers raw =
