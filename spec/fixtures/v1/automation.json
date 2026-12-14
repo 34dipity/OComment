@@ -790,6 +790,54 @@
       "source_base64": "RlJPTSBzY3JhdGNoCkNPUFkLPDxFT0YgL291dAojIGRhdGEKRU9GCiMgcmVtb3ZlCg=="
     },
     {
+      "id": "dockerfile-unicode-operand",
+      "language": "dockerfile",
+      "operation": "transform",
+      "options": {
+        "layout": "lines",
+        "policy": "all"
+      },
+      "note": "BuildKit separates heredoc operands after a nonbreaking space.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 46,
+            "end": 54,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_base64": "RlJPTSBzY3JhdGNoCkNPUFkgaXRlbcKgPDxFT0YgL291dAojIGRhdGEKRU9GCgo="
+      },
+      "source_base64": "RlJPTSBzY3JhdGNoCkNPUFkgaXRlbcKgPDxFT0YgL291dAojIGRhdGEKRU9GCiMgcmVtb3ZlCg=="
+    },
+    {
+      "id": "dockerfile-unicode-delimiter-end",
+      "language": "dockerfile",
+      "operation": "transform",
+      "options": {
+        "layout": "lines",
+        "policy": "all"
+      },
+      "note": "An unquoted ideographic space ends a Dockerfile delimiter.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 38,
+            "end": 46,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_base64": "RlJPTSBzY3JhdGNoCkNPUFkgPDxB44CAL291dAojIGRhdGEKQQoK"
+      },
+      "source_base64": "RlJPTSBzY3JhdGNoCkNPUFkgPDxB44CAL291dAojIGRhdGEKQQojIHJlbW92ZQo="
+    },
+    {
       "id": "dockerfile-quoted",
       "language": "dockerfile",
       "operation": "scan",

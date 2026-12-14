@@ -205,6 +205,11 @@ let lean_string source first =
 
 type heredoc = { operator : int; delimiter : bytes; strip_tabs : bool }
 
+let argument_space source i =
+  let ch = Bytes.get_utf_8_uchar source i in
+  if Uucp.White.is_white_space (Uchar.utf_decode_uchar ch)
+  then Uchar.utf_decode_length ch else 0
+
 let parse_heredoc ?(syntax = `Shell) source index =
   let strip_tabs = index + 2 < Bytes.length source && Bytes.get source (index + 2) = '-' in
   let cursor = ref (index + if strip_tabs then 3 else 2) in
@@ -232,8 +237,9 @@ let parse_heredoc ?(syntax = `Shell) source index =
     (match !quote with
     | Some _ -> true
     | None -> let byte = Bytes.get source !cursor in
-      not (ascii_whitespace byte) &&
-      (match syntax with `Dockerfile -> true | `Shell -> not (String.contains ";|&()<>" byte)))
+      (match syntax with
+      | `Dockerfile -> argument_space source !cursor = 0
+      | `Shell -> not (ascii_whitespace byte || String.contains ";|&()<>" byte)))
   do
     let byte = Bytes.get source !cursor in
     match !quote with

@@ -8096,10 +8096,14 @@ fn parse_heredoc(
             }
             continue;
         }
-        if byte.is_ascii_whitespace()
-            || (matches!(syntax, HeredocSyntax::Shell)
-                && matches!(byte, b';' | b'|' | b'&' | b'(' | b')' | b'<' | b'>'))
-        {
+        let ends_word = match syntax {
+            HeredocSyntax::Shell => {
+                byte.is_ascii_whitespace()
+                    || matches!(byte, b';' | b'|' | b'&' | b'(' | b')' | b'<' | b'>')
+            }
+            HeredocSyntax::Dockerfile => manifests::argument_space(bytes, cursor).is_some(),
+        };
+        if ends_word {
             break;
         }
         match byte {

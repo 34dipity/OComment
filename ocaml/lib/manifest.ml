@@ -83,7 +83,7 @@ let container source emit =
         | None, (('\'' | '"') as c) -> operands (i + 1) (Some c) false pos
         | None, '<' when prefix && starts line i "<<" && not (starts line i "<<<") ->
           let word = i + if starts line i "<<-" then 3 else 2 in
-          let doc = if word >= Bytes.length line || separator (Bytes.get line word)
+          let doc = if word >= Bytes.length line || argument_space line word > 0
             then None else parse_heredoc ~syntax:`Dockerfile line i in
           (match doc with
           | None -> operands (i + 1) None false pos
@@ -95,8 +95,9 @@ let container source emit =
               let joined, original = List.find (fun (j, _) -> j <= i) offsets in
               fail Here (original + (i - joined)))
         | None, c ->
-          let fd = separator c || (prefix && c >= '0' && c <= '9') in
-          operands (i + 1) None fd pos in
+          let width = argument_space line i in
+          if width > 0 then operands (i + width) None true pos
+          else operands (i + 1) None (prefix && c >= '0' && c <= '9') pos in
     operands 0 None true next in
   let rec read offsets pos =
     if pos < Bytes.length source then
