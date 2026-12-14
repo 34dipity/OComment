@@ -389,9 +389,19 @@ fn read_extensions(
         Some(b"OPTIONS_GHC") => b"-X",
         _ => return,
     };
-    while let Some(word) = pragma_word(&mut input, prefix.is_empty()) {
+    let mut comma = prefix.is_empty();
+    if !comma
+        && let Some(list) = input
+            .trim_ascii()
+            .strip_prefix(b"[")
+            .and_then(|s| s.strip_suffix(b"]"))
+    {
+        input = list;
+        comma = true;
+    }
+    while let Some(word) = pragma_word(&mut input, comma) {
         if !prefix.is_empty() && ghc_flag_takes_argument(word) {
-            pragma_word(&mut input, false);
+            pragma_word(&mut input, comma);
             continue;
         }
         let Some(name) = word.strip_prefix(prefix) else {

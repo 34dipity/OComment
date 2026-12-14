@@ -5345,13 +5345,17 @@ let scan_haskell_mode source language options ambiguous multiline_strings mode a
     let read_extensions start finish =
       let limit = finish - 3 in
       let whitespace c = ascii_whitespace c || c = '\011' in
+      let header = skip whitespace (start + 3) in
+      let first = skip whitespace (skip (fun c -> not (whitespace c)) header) in
+      let list = first < limit && at first = '[' in
+      let separator c = whitespace c || (list && String.contains "[]," c) in
       let rec argument_end i =
-        if i >= limit || whitespace (at i) then i
+        if i >= limit || separator (at i) then i
         else if at i = '"' then
           (match quoted i with Some j when j <= limit -> argument_end j | _ -> limit)
         else argument_end (i + 1) in
       let rec arguments acc i =
-        let first = skip whitespace i in
+        let first = skip separator i in
         if first >= limit then List.rev acc
         else
           let last = argument_end first in
