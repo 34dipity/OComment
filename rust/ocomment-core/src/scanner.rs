@@ -5301,13 +5301,10 @@ impl<'a> Scanner<'a> {
         let resolved = match name {
             b"script" => vue_script_language(lang),
             b"style" => vue_style_language(lang),
-            b"template" if html => Some((Language::Html, Dialect::Standard)),
+            b"template" if html => Some((Language::Vue, Dialect::Standard)),
             _ => None,
         };
         match resolved {
-            Some((Language::Html, _)) => {
-                self.scan_sfc_template(vue, content_start, content_end);
-            }
             Some((language, dialect)) => {
                 let mut child_options = self.options.clone();
                 child_options.dialect = dialect;
@@ -5319,6 +5316,7 @@ impl<'a> Scanner<'a> {
                     self.offset + content_start,
                 );
                 match language {
+                    Language::Vue => child.scan_sfc_template(vue, 0, content_end - content_start),
                     Language::JavaScript | Language::TypeScript => child.scan_javascript(),
                     Language::Css if dialect == Dialect::Sass => child.scan_sass(),
                     Language::Css => child.scan_c_family(),
@@ -5345,7 +5343,6 @@ impl<'a> Scanner<'a> {
                     | Language::Swift
                     | Language::CSharp
                     | Language::Scala
-                    | Language::Vue
                     | Language::Svelte
                     | Language::Markdown
                     | Language::Perl

@@ -5664,13 +5664,13 @@ and scan_sfc vue source language options accumulator =
       | _ -> None in
   let run_block resolved content_start content_finish =
     match resolved with
-    | Some (Html, _) ->
-      scan_sfc_template vue source language options accumulator content_start content_finish
     | Some (embedded, dialect) ->
       let child_source = Bytes.sub source content_start (content_finish - content_start) in
       let child = { comments_rev = []; diagnostics_rev = []; yaml_blocks_rev = [] } in
       let child_options = { options with dialect } in
-      if embedded = JavaScript || embedded = TypeScript then
+      if embedded = Html then
+        scan_sfc_template vue child_source language options child 0 (Bytes.length child_source)
+      else if embedded = JavaScript || embedded = TypeScript then
         scan_javascript ~offset:content_start child_source embedded child_options child
       else if embedded = Css && dialect = Sass then
         scan_sass child_source embedded child_options child

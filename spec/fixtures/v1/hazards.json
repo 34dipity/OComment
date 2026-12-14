@@ -13011,6 +13011,42 @@
       }
     },
     {
+      "id": "vue-interpolation-comment-limit",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template>{{ x /* }}</template><script>/* tail */</script>",
+      "note": "An unfinished JavaScript comment in an interpolation stops at the template boundary.",
+      "expect": {
+        "valid": false,
+        "comments": [
+          {
+            "start": 15,
+            "end": 20,
+            "kind": "block",
+            "action": "remove"
+          },
+          {
+            "start": 39,
+            "end": 49,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [
+          {
+            "code": "unterminated-comment",
+            "start": 15,
+            "end": 20
+          },
+          {
+            "code": "unterminated-template-expression",
+            "start": 20,
+            "end": 20
+          }
+        ]
+      }
+    },
+    {
       "id": "vue-exact-attributes-directives-and-nested-v-pre",
       "language": "vue",
       "operation": "scan",
