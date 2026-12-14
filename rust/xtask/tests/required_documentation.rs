@@ -238,7 +238,7 @@ fn optional_lines(source: &str, library: bool, root: bool) -> Vec<usize> {
         }
     }
     let exports = Exports::collect(&file.items, library, root);
-    allow_items(&file.items, library, &[], &exports, &mut allow);
+    allow_items(&file.items, library, &[], library, &exports, &mut allow);
     docs.0.into_iter().map(|start| start.line).collect()
 }
 
@@ -431,6 +431,7 @@ struct Binding {
 struct Namespace {
     bindings: BTreeMap<Name, Binding>,
     exposed: BTreeSet<Name>,
+    reexports: BTreeSet<Name>,
 }
 
 impl Namespace {
@@ -665,7 +666,10 @@ impl Exports {
                 for (name, binding) in &namespace.bindings {
                     if binding.public && parents.contains(&name[..name.len() - 1]) {
                         namespace.exposed.insert(binding.target.clone());
-                        self.selected.extend(&binding.through);
+                        if !binding.through.is_empty() {
+                            namespace.reexports.insert(binding.target.clone());
+                            self.selected.extend(&binding.through);
+                        }
                     }
                 }
             }
@@ -756,14 +760,15 @@ fn allow_items(
     items: &[Item],
     library: bool,
     scope: &[syn::Ident],
+    parent_visible: bool,
     exports: &Exports,
     allow: &mut impl FnMut(&[Attribute]),
 ) {
     let public = |vis: &Visibility, name: &syn::Ident| {
-        is_public(vis) && exports.types.exposed.contains(&child(scope, name))
+        is_public(vis) && (parent_visible || exports.types.reexports.contains(&child(scope, name)))
     };
     let public_value = |vis: &Visibility, name: &syn::Ident| {
-        is_public(vis) && exports.values.exposed.contains(&child(scope, name))
+        is_public(vis) && (parent_visible || exports.values.reexports.contains(&child(scope, name)))
     };
     for item in items {
         if let Item::Mod(module) = item {
@@ -776,6 +781,7 @@ fn allow_items(
                     contents,
                     library,
                     &child(scope, &module.ident),
+                    visible,
                     exports,
                     allow,
                 );
@@ -792,8 +798,7 @@ fn allow_items(
             allow(&f.attrs);
         } else if let Item::Use(import) = item
             && is_public(&import.vis)
-            && (exports.types.exposed.contains(scope)
-                || exports.selected.contains(&import.use_token.span.start()))
+            && (parent_visible || exports.selected.contains(&import.use_token.span.start()))
         {
             allow(&import.attrs);
         } else if let Item::Type(t) = item
@@ -1794,6 +1799,26 @@ mod second {
     pub use crate::original::*;
 }"#;
     assert!(optional_lines(source, true, true).is_empty());
+}
+
+#[test]
+fn a_visible_module_does_not_publish_the_children_of_a_hidden_alternative() {
+    let source = r#"#[cfg(unix)]
+#[doc(hidden)]
+pub mod api {
+    /// Internal.
+    pub fn read() {}
+    /// Only here.
+    pub fn debug() {}
+}
+#[cfg(not(unix))]
+pub mod api {
+    /// Public.
+    pub fn read() {}
+}"#;
+    assert_eq!(optional_lines(source, true, true), [4, 6]);
+    let exported = "#[doc(hidden)] mod api {\n/// Data.\npub struct Data;\n}\npub use api::Data;";
+    assert!(optional_lines(exported, true, true).is_empty());
 }
 
 #[test]
