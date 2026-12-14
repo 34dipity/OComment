@@ -8840,6 +8840,23 @@ fn vue_terminal_markup(raw: &[u8], tail: &[u8]) -> bool {
         })
 }
 
+fn vue_interpolation_opens_tag(rest: &[u8]) -> bool {
+    if !rest.starts_with(b"<") || !html_tag_candidate(rest, 0) {
+        return false;
+    }
+    for (i, &byte) in rest.iter().enumerate().skip(1) {
+        match byte {
+            b'>' => return true,
+            b'<' => return false,
+            b'=' => return rest[i..].contains(&b'>'),
+            b'?' if i > 1 => return false,
+            b'&' | b'|' if rest.get(i + 1) == Some(&byte) => return false,
+            _ => {}
+        }
+    }
+    false
+}
+
 fn vue_interpolation_crosses_block(child: &Scanner<'_>) -> bool {
     let Some(last) = child.comments.last() else {
         return false;
@@ -8855,15 +8872,12 @@ fn vue_interpolation_crosses_block(child: &Scanner<'_>) -> bool {
     else {
         return false;
     };
-    let last_angle = source.iter().rposition(|&b| b == b'>');
     child.comments.iter().any(|comment| {
         let start = comment.span.start - child.offset;
         let end = comment.span.end - child.offset;
         let raw = &source[start..end];
         let rest = source[end..].trim_ascii_start();
-        let opens_tag = rest.starts_with(b"<")
-            && html_tag_candidate(rest, 0)
-            && last_angle.is_some_and(|at| at > source.len() - rest.len());
+        let opens_tag = vue_interpolation_opens_tag(rest);
         if start >= last_tag
             || ((last_tag < end || !opens_tag)
                 && raw.starts_with(b"/*")

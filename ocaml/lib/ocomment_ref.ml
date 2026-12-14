@@ -5646,7 +5646,18 @@ let vue_interpolation_crosses_block source comments =
     if Bytes.get source pos = '<' && (sfc_alphabetic c || c = '!') then pos
     else last_tag (pos - 1) in
   let last = last_tag (length - 2) in
-  let last_angle = Bytes.rindex_opt source '>' in
+  let opens_tag start =
+    let rec check pos =
+      if pos >= length then false else
+      match Bytes.get source pos with
+      | '>' -> true
+      | '<' -> false
+      | '=' -> Bytes.contains_from source pos '>'
+      | '?' when pos > start + 1 -> false
+      | ('&' | '|') as op when pos + 1 < length && Bytes.get source (pos + 1) = op -> false
+      | _ -> check (pos + 1) in
+    start < length && Bytes.get source start = '<' && sfc_tag_candidate source start
+    && check (start + 1) in
   let closing_name pos =
     let name = vue_closing_name source pos in
     ascii_case_starts source name "template" && vue_text_boundary source (name + 8) in
@@ -5655,8 +5666,7 @@ let vue_interpolation_crosses_block source comments =
   let crosses (comment : comment) =
     let span = comment.span in
     let next = vue_closing_name source span.finish in
-    let opener = next < length && Bytes.get source next = '<'
-      && sfc_tag_candidate source next && Option.fold ~none:false ~some:(fun stop -> stop > next) last_angle in
+    let opener = opens_tag next in
     let quoted =
       (last < span.finish || not opener) && starts source span.start "/*" && starts source (span.finish - 2) "*/"
       && let raw = Bytes.sub source span.start (span.finish - span.start) in
