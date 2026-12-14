@@ -2204,6 +2204,76 @@
         ],
         "output_utf8": "before = [x|valid|]\nnext = [xml|-- inside\n-- leave\n"
       }
+    },
+    {
+      "id": "haskell-options-lowercase",
+      "language": "haskell",
+      "operation": "transform",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "{-# OPTIONS_GHC -XNoMultilineStrings #-}\n{-# options_ghc -XMultilineStrings #-}\nmodule Example where\nx = \"\"\"a\" -- data \"\"\"\ny = 1 -- remove\n",
+      "note": "GHC recognizes a lowercase options pragma.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 40,
+            "kind": "load-bearing",
+            "action": "keep"
+          },
+          {
+            "start": 41,
+            "end": 79,
+            "kind": "load-bearing",
+            "action": "keep"
+          },
+          {
+            "start": 129,
+            "end": 138,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "{-# OPTIONS_GHC -XNoMultilineStrings #-}\n{-# options_ghc -XMultilineStrings #-}\nmodule Example where\nx = \"\"\"a\" -- data \"\"\"\ny = 1 \n"
+      }
+    },
+    {
+      "id": "haskell-language-titlecase",
+      "language": "haskell",
+      "operation": "transform",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "{-# OPTIONS_GHC -XNoMultilineStrings #-}\n{-# Language MultilineStrings #-}\nmodule Example where\nx = \"\"\"a\" -- data \"\"\"\ny = 1 -- remove\n",
+      "note": "A mixed case language pragma can change string syntax.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 40,
+            "kind": "load-bearing",
+            "action": "keep"
+          },
+          {
+            "start": 41,
+            "end": 74,
+            "kind": "load-bearing",
+            "action": "keep"
+          },
+          {
+            "start": 124,
+            "end": 133,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "{-# OPTIONS_GHC -XNoMultilineStrings #-}\n{-# Language MultilineStrings #-}\nmodule Example where\nx = \"\"\"a\" -- data \"\"\"\ny = 1 \n"
+      }
     }
   ]
 }

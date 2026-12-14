@@ -387,8 +387,8 @@ fn read_extensions(
 ) {
     let mut input = &raw[3..raw.len() - 3];
     let prefix = match pragma_word(&mut input, false) {
-        Some(b"LANGUAGE") => b"".as_slice(),
-        Some(b"OPTIONS_GHC") => b"-X",
+        Some(name) if name.eq_ignore_ascii_case(b"LANGUAGE") => b"".as_slice(),
+        Some(name) if name.eq_ignore_ascii_case(b"OPTIONS_GHC") => b"-X",
         _ => return,
     };
     let mut comma = prefix.is_empty();

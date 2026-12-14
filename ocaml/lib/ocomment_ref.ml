@@ -5365,8 +5365,9 @@ let scan_haskell_mode source language options ambiguous multiline_strings mode a
             else Bytes.sub_string code first (last - first) in
           arguments (word :: acc) last in
       let names = match arguments [] (start + 3) with
-        | "LANGUAGE" :: names -> List.concat_map (String.split_on_char ',') names
-        | "OPTIONS_GHC" :: flags ->
+        | name :: names when String.uppercase_ascii name = "LANGUAGE" ->
+          List.concat_map (String.split_on_char ',') names
+        | name :: flags when String.uppercase_ascii name = "OPTIONS_GHC" ->
           let rec extensions acc = function
             | flag :: _ :: rest when ghc_argument flag -> extensions acc rest
             | flag :: rest when String.starts_with ~prefix:"-X" flag ->
