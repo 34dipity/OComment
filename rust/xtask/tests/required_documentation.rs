@@ -295,7 +295,7 @@ pub fn example() {}"##;
 
 #[test]
 fn binary_crate_documentation_can_follow_other_attributes() {
-    let source = "#![allow(dead_code)]\n#![doc(test(no_crate_inject))]\n//! Crate.\n//! Extra.\n";
+    let source = "#![warn(dead_code)]\n#![doc(test(no_crate_inject))]\n//! Crate.\n//! Extra.\n";
     assert_eq!(optional_lines(source, false, true), [4]);
     assert_eq!(optional_lines(source, false, false), [3, 4]);
 }
