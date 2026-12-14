@@ -428,6 +428,40 @@ fn github_tidy_previews_annotate_only_planned_edits() {
 }
 
 #[test]
+fn tidy_preview_advice_matches_the_edits_and_keeps_the_scan_report() {
+    let directory = tidy_repository();
+    let root = directory.path();
+    let sample = root.join("sample.rs");
+    let mut broken = fs::read(&sample).unwrap();
+    broken.extend_from_slice(b"let broken = \"unclosed\n");
+    fs::write(root.join("broken.rs"), broken).unwrap();
+    let mixed = run(root, &["diff", "--tidy", "--format", "json", "sample.rs"]);
+    assert_eq!(mixed.status.code(), Some(1));
+    let report: serde_json::Value = serde_json::from_slice(&mixed.stdout).unwrap();
+    let file = &report["files"][0];
+    assert!(
+        file["report"]["comments"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .any(|comment| comment["disposition"]["action"] == "remove")
+    );
+    let choices = report["decisions"].as_array().unwrap();
+    assert_eq!(choices.len(), 1);
+    assert_eq!(choices[0]["decision"], "wrap");
+    assert_eq!(choices[0]["findings"][0]["span"], file["edits"][0]["span"]);
+    let broken = run(root, &["diff", "--tidy", "--format", "json", "broken.rs"]);
+    assert_eq!(broken.status.code(), Some(2));
+    let report: serde_json::Value = serde_json::from_slice(&broken.stdout).unwrap();
+    assert!(report.get("decisions").is_none());
+    let broken = run(root, &["diff", "--tidy", "--format", "agent", "broken.rs"]);
+    assert_eq!(broken.status.code(), Some(2));
+    let plan = String::from_utf8(broken.stdout).unwrap();
+    assert!(plan.lines().any(|line| line.starts_with("BROKEN ")));
+    assert!(!plan.lines().any(|line| line.starts_with("TIDY")));
+}
+
+#[test]
 fn check_diff_and_fix_follow_the_exit_contract() {
     let directory = tempfile::tempdir().unwrap();
     let path = directory.path().join("sample.rs");

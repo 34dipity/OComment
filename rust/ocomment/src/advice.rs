@@ -1,6 +1,6 @@
-use crate::output::{ProcessedFile, sanitize_source_line};
+use crate::output::{Operation, ProcessedFile, sanitize_source_line};
 use ocomment_core::{
-    Age, Comment, CommentKind, Disposition, Language, Policy, ShapeRule, StyleRule,
+    Age, ByteSpan, Comment, CommentKind, Disposition, Language, Policy, ShapeRule, StyleRule,
 };
 use std::collections::BTreeSet;
 use std::path::PathBuf;
@@ -152,11 +152,13 @@ const DOC_PREFIX: [(Language, &str); 8] = [
 ];
 
 #[must_use]
-pub fn plan(files: &[ProcessedFile], policy: Policy) -> Vec<Group> {
+pub fn plan(files: &[ProcessedFile], policy: Policy, operation: Operation) -> Vec<Group> {
     let mut groups: Vec<Group> = Vec::new();
     for file in files {
-        for item in file_items(file, policy) {
-            let (decision, item) = item;
+        for (decision, item) in file_items(file, policy) {
+            if !operation.reports_span(file, ByteSpan::new(item.start, item.end)) {
+                continue;
+            }
             match groups.iter_mut().find(|group| group.decision == decision) {
                 Some(group) => group.items.push(item),
                 None => groups.push(Group {
