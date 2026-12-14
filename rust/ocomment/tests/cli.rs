@@ -259,8 +259,7 @@ fn a_repository_named_by_the_callers_environment_is_left_alone() {
     assert_eq!(fs::read(&config).unwrap(), before);
 }
 
-#[test]
-fn a_tidy_and_a_staged_write_both_exit_one() {
+fn tidy_repository() -> TempDir {
     let directory = repository();
     fs::write(
         directory.path().join(".ocomment.toml"),
@@ -269,7 +268,14 @@ fn a_tidy_and_a_staged_write_both_exit_one() {
     .unwrap();
     let path = directory.path().join("sample.rs");
     let source = b"// NOTE: A first sentence wrapped to a\n// NOTE: column. A second sentence.\nlet x = 1; // NOTE: beside the code\n";
-    fs::write(&path, source).unwrap();
+    fs::write(path, source).unwrap();
+    directory
+}
+
+#[test]
+fn a_tidy_and_a_staged_write_both_exit_one() {
+    let directory = tidy_repository();
+    let path = directory.path().join("sample.rs");
 
     let tidied = run(directory.path(), &["fix", "--tidy", "sample.rs"]);
     assert_eq!(
