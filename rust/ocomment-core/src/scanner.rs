@@ -5508,14 +5508,7 @@ impl<'a> Scanner<'a> {
             self.offset + start,
         );
         child.scan_js_region(0, None, 0, statements);
-        if !attribute
-            && child.comments.iter().any(|comment| {
-                let span = comment.span;
-                vue_interpolation_crosses_block(
-                    &source[span.start - child.offset..span.end - child.offset],
-                )
-            })
-        {
+        if !attribute && vue_interpolation_crosses_block(&child) {
             return false;
         }
         self.merge_child(child);
@@ -8796,14 +8789,37 @@ fn vue_token_matches(mut value: &[u8], token: &[u8]) -> bool {
     value.is_empty()
 }
 
-fn vue_interpolation_crosses_block(comment: &[u8]) -> bool {
-    static BOUNDARY: LazyLock<regex::bytes::Regex> = LazyLock::new(|| {
-        regex::bytes::Regex::new(
-            r"(?i-u)</[\t\n\x0c\r ]*template[\t\n\x0c\r ]*>[\t\n\x0c\r ]*(?:<|$)",
-        )
-        .expect("valid Vue block boundary pattern")
-    });
-    comment.contains(&b'<') && BOUNDARY.is_match(comment)
+fn vue_interpolation_crosses_block(child: &Scanner<'_>) -> bool {
+    let source = child.source;
+    let Some(last_tag) = source
+        .windows(2)
+        .rposition(|w| w[0] == b'<' && (w[1].is_ascii_alphabetic() || w[1] == b'!'))
+    else {
+        return false;
+    };
+    child.comments.iter().any(|comment| {
+        let start = comment.span.start - child.offset;
+        let end = comment.span.end - child.offset;
+        let raw = &source[start..end];
+        if start >= last_tag
+            || (last_tag < end
+                && raw.starts_with(b"/*")
+                && raw.ends_with(b"*/")
+                && find_subslice(&raw[2..], b"/*").is_none())
+        {
+            return false;
+        }
+        source[start..end.min(last_tag)]
+            .iter()
+            .enumerate()
+            .any(|(i, &c)| {
+                if c != b'<' || !starts(source, start + i, b"</") {
+                    return false;
+                }
+                let tail = source[start + i + 2..].trim_ascii_start();
+                starts_ascii_case(tail, b"template") && vue_text_boundary(tail.get(8).copied())
+            })
+    })
 }
 
 fn vue_may_decode_reference(source: &[u8], attribute: bool) -> bool {

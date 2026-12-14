@@ -5610,11 +5610,27 @@ let vue_character_reference, vue_attribute_reference =
   let boundary = Re.alt [Re.eos; Re.compl [alnum; Re.char '=']] in
   pattern prefix, pattern (Re.seq [prefix; boundary])
 
-let vue_block_boundary =
-  let spaces = Re.rep (Re.set " \t\n\r\012") in
-  Re.compile (Re.seq [
-    Re.str "</"; spaces; Re.no_case (Re.str "template"); spaces; Re.char '>';
-    spaces; Re.alt [Re.char '<'; Re.eos]])
+let vue_interpolation_crosses_block source comments =
+  let length = Bytes.length source in
+  let rec last_tag pos =
+    if pos < 0 then -1 else
+    let c = Bytes.get source (pos + 1) in
+    if Bytes.get source pos = '<' && (sfc_alphabetic c || c = '!') then pos
+    else last_tag (pos - 1) in
+  let last = last_tag (length - 2) in
+  let rec closing_name pos =
+    if pos < length && ascii_whitespace (Bytes.get source pos) then closing_name (pos + 1)
+    else ascii_case_starts source pos "template" && vue_text_boundary source (pos + 8) in
+  let rec check pos stop =
+    pos < stop && ((starts source pos "</" && closing_name (pos + 2)) || check (pos + 1) stop) in
+  let crosses (comment : comment) =
+    let span = comment.span in
+    let quoted =
+      last < span.finish && starts source span.start "/*" && starts source (span.finish - 2) "*/"
+      && let raw = Bytes.sub source span.start (span.finish - span.start) in
+         Option.is_none (find_from raw 2 "/*") in
+    span.start < last && not quoted && check span.start (min span.finish last) in
+  List.exists crosses comments
 
 let scan_vue_javascript ~attribute ~statements source options accumulator start finish =
   let reference = if attribute then vue_attribute_reference else vue_character_reference in
@@ -5623,11 +5639,7 @@ let scan_vue_javascript ~attribute ~statements source options accumulator start 
   then true else
   let child = { comments_rev = []; diagnostics_rev = []; yaml_blocks_rev = [] } in
   ignore (scan_js_code ~expression:(not statements) child_source JavaScript options child 0 None 0);
-  let crosses (comment : comment) =
-    let span = comment.span in
-    let raw = Bytes.sub_string child_source span.start (span.finish - span.start) in
-    Re.execp vue_block_boundary raw in
-  if not attribute && List.exists crosses child.comments_rev then false else begin
+  if not attribute && vue_interpolation_crosses_block child_source child.comments_rev then false else begin
     merge_sfc_child accumulator start child;
     true
   end

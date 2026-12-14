@@ -15828,6 +15828,98 @@
       }
     },
     {
+      "id": "vue-interpolation-boundary-break",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template>{{ x // note</TeMpLaTe\n><script>// }} </template>\n</script>",
+      "note": "Vue permits a newline between the closing name and the angle bracket.",
+      "expect": {
+        "valid": false,
+        "comments": [],
+        "diagnostics": [
+          {
+            "code": "unterminated-embedded-language",
+            "start": 0,
+            "end": 69
+          }
+        ]
+      }
+    },
+    {
+      "id": "vue-interpolation-boundary-text",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template>{{ x // note</template> stray <script>// }} </template>\n</script>",
+      "note": "Top-level text before the next block cannot make a crossing edit safe.",
+      "expect": {
+        "valid": false,
+        "comments": [],
+        "diagnostics": [
+          {
+            "code": "unterminated-embedded-language",
+            "start": 0,
+            "end": 75
+          }
+        ]
+      }
+    },
+    {
+      "id": "vue-interpolation-boundary-nested",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template>{{ x /* note</template> stray <style>/* css */ }} </template></style>",
+      "note": "The opening comment marker of the next block cannot complete the first one.",
+      "expect": {
+        "valid": false,
+        "comments": [],
+        "diagnostics": [
+          {
+            "code": "unterminated-embedded-language",
+            "start": 0,
+            "end": 79
+          }
+        ]
+      }
+    },
+    {
+      "id": "vue-interpolation-boundary-line",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template>{{ x // </template>\n + 1 }}</template>",
+      "note": "A newline can end an ordinary line comment that mentions the enclosing tag.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 15,
+            "end": 29,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "vue-interpolation-boundary-example",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template>{{ x /* </template><script> example */ }}</template>",
+      "note": "A complete block comment can quote adjacent tags.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 15,
+            "end": 48,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
       "id": "vue-exact-attributes-directives-and-nested-v-pre",
       "language": "vue",
       "operation": "scan",
