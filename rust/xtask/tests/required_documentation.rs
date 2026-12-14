@@ -237,37 +237,9 @@ fn optional_lines(source: &str, library: bool, root: bool) -> Vec<usize> {
             allow(std::slice::from_ref(first));
         }
     }
-    let mut exports = Exports {
-        root,
-        all: library,
-        ..Exports::default()
-    };
-    exports.collect(&file.items);
-    allow_items(&file.items, library, &[&exports], &mut allow);
+    let exports = Exports::collect(&file.items, library, root);
+    allow_items(&file.items, library, &[], &exports, &mut allow);
     docs.0.into_iter().map(|start| start.line).collect()
-}
-
-fn type_visibility(scopes: &[&Exports], path: &syn::Path) -> Option<bool> {
-    if path.leading_colon.is_some() {
-        return None;
-    }
-    let mut parts = path.segments.iter().map(|part| &part.ident);
-    let name = parts.next_back()?;
-    let mut ancestors = scopes.iter().rev();
-    let mut scope = *ancestors.next()?;
-    for part in parts {
-        scope = if part == "crate" {
-            let root = *scopes.first()?;
-            root.root.then_some(root)?
-        } else if part == "super" {
-            *ancestors.next()?
-        } else if part == "self" {
-            scope
-        } else {
-            scope.modules.get(part)?
-        };
-    }
-    scope.types.get(name).copied()
 }
 
 fn is_public(vis: &Visibility) -> bool {
@@ -290,13 +262,13 @@ fn receiver_path(ty: &syn::Type) -> Option<&syn::Path> {
 
 fn allow_implementation(
     implementation: &syn::ItemImpl,
-    scopes: &[&Exports],
+    scope: &[syn::Ident],
+    exports: &Exports,
     allow: &mut impl FnMut(&[Attribute]),
 ) {
-    let visible =
-        receiver_path(&implementation.self_ty).and_then(|path| type_visibility(scopes, path));
-    if hidden(&implementation.attrs)
-        || !visible.unwrap_or_else(|| scopes.last().is_some_and(|scope| scope.all))
+    let visible = receiver_path(&implementation.self_ty)
+        .and_then(|path| exports.type_visibility(scope, path));
+    if hidden(&implementation.attrs) || !visible.unwrap_or_else(|| exports.exposed.contains(scope))
     {
         return;
     }
@@ -319,132 +291,275 @@ fn allow_implementation(
     let visible_trait = implementation
         .trait_
         .as_ref()
-        .is_some_and(|(path, _)| type_visibility(scopes, path).unwrap_or(true));
+        .is_some_and(|(path, _)| exports.type_visibility(scope, path).unwrap_or(true));
     if has_public_member || visible_trait {
         allow(&implementation.attrs);
     }
 }
 
+type Name = Vec<syn::Ident>;
+type Position = proc_macro2::LineColumn;
+
+fn child(scope: &[syn::Ident], ident: &syn::Ident) -> Name {
+    let mut path = scope.to_vec();
+    path.push(ident.clone());
+    path
+}
+
+struct Import<'a> {
+    item: &'a syn::ItemUse,
+    scope: Name,
+    path: Name,
+    alias: Option<syn::Ident>,
+}
+
+impl<'a> Import<'a> {
+    fn collect(
+        item: &'a syn::ItemUse,
+        scope: &[syn::Ident],
+        tree: &UseTree,
+        prefix: &[syn::Ident],
+        imports: &mut Vec<Self>,
+    ) {
+        let (path, alias) = match tree {
+            UseTree::Path(part) => {
+                Self::collect(
+                    item,
+                    scope,
+                    &part.tree,
+                    &child(prefix, &part.ident),
+                    imports,
+                );
+                return;
+            }
+            UseTree::Group(group) => {
+                for part in &group.items {
+                    Self::collect(item, scope, part, prefix, imports);
+                }
+                return;
+            }
+            UseTree::Name(name) => (child(prefix, &name.ident), Some(name.ident.clone())),
+            UseTree::Rename(rename) => (child(prefix, &rename.ident), Some(rename.rename.clone())),
+            UseTree::Glob(_) => (prefix.to_vec(), None),
+        };
+        imports.push(Self {
+            item,
+            scope: scope.to_vec(),
+            path,
+            alias,
+        });
+    }
+}
+
+#[derive(Clone)]
+struct Binding {
+    target: Name,
+    public: bool,
+    through: Vec<Position>,
+}
+
 #[derive(Default)]
 struct Exports {
     root: bool,
-    all: bool,
-    names: BTreeSet<syn::Ident>,
-    selected: BTreeSet<proc_macro2::LineColumn>,
-    modules: BTreeMap<syn::Ident, Self>,
-    types: BTreeMap<syn::Ident, bool>,
+    bindings: BTreeMap<Name, Binding>,
+    exposed: BTreeSet<Name>,
+    selected: BTreeSet<Position>,
 }
 
 impl Exports {
-    fn collect(&mut self, items: &[Item]) {
-        loop {
-            let before = self.names.len();
-            for item in items {
-                if let Item::Use(import) = item
-                    && is_public(&import.vis)
-                    && !hidden(&import.attrs)
-                    && import.leading_colon.is_none()
-                    && self.include(&import.tree, &mut Vec::new())
-                {
-                    self.selected.insert(import.use_token.span.start());
-                }
-            }
-            if self.all || self.names.len() == before {
-                break;
-            }
+    fn collect(items: &[Item], library: bool, root: bool) -> Self {
+        let mut api = Self {
+            root,
+            ..Self::default()
+        };
+        if library {
+            let mut imports = Vec::new();
+            api.index(&[], items, &mut imports);
+            api.bind(&imports);
+            api.expose(&imports);
         }
+        api
+    }
 
+    fn index<'a>(
+        &mut self,
+        scope: &[syn::Ident],
+        items: &'a [Item],
+        imports: &mut Vec<Import<'a>>,
+    ) {
         for item in items {
+            if let Item::Use(import) = item {
+                if import.leading_colon.is_none() {
+                    Import::collect(import, scope, &import.tree, &[], imports);
+                }
+                continue;
+            }
             if let Item::Mod(module) = item
                 && let Some((_, contents)) = &module.content
             {
-                let visible = self.visible(&module.vis, &module.ident) && !hidden(&module.attrs);
-                let child = self.modules.entry(module.ident.clone()).or_default();
-                child.all |= visible;
-                child.collect(contents);
+                self.index(&child(scope, &module.ident), contents, imports);
             }
-        }
-        for item in items {
-            let (name, vis, attrs) = if let Item::Struct(s) = item {
-                (&s.ident, &s.vis, &s.attrs)
-            } else if let Item::Enum(e) = item {
-                (&e.ident, &e.vis, &e.attrs)
-            } else if let Item::Union(u) = item {
-                (&u.ident, &u.vis, &u.attrs)
-            } else if let Item::Trait(t) = item {
-                (&t.ident, &t.vis, &t.attrs)
-            } else {
-                continue;
+            if let Item::ForeignMod(block) = item {
+                for member in &block.items {
+                    if let syn::ForeignItem::Fn(f) = member {
+                        self.define(scope, &f.sig.ident, &f.vis, &f.attrs);
+                    } else if let syn::ForeignItem::Static(s) = member {
+                        self.define(scope, &s.ident, &s.vis, &s.attrs);
+                    }
+                }
+            }
+            let (name, vis, attrs) = match item {
+                Item::Mod(m) => (&m.ident, &m.vis, &m.attrs),
+                Item::Struct(s) => (&s.ident, &s.vis, &s.attrs),
+                Item::Enum(e) => (&e.ident, &e.vis, &e.attrs),
+                Item::Union(u) => (&u.ident, &u.vis, &u.attrs),
+                Item::Trait(t) => (&t.ident, &t.vis, &t.attrs),
+                Item::Type(t) => (&t.ident, &t.vis, &t.attrs),
+                Item::Const(c) => (&c.ident, &c.vis, &c.attrs),
+                Item::Static(s) => (&s.ident, &s.vis, &s.attrs),
+                Item::Fn(f) => (&f.sig.ident, &f.vis, &f.attrs),
+                Item::Use(_)
+                | Item::Impl(_)
+                | Item::ForeignMod(_)
+                | Item::Macro(_)
+                | Item::ExternCrate(_)
+                | Item::TraitAlias(_)
+                | Item::Verbatim(_) => continue,
+                _ => continue,
             };
-            self.types
-                .insert(name.clone(), self.visible(vis, name) && !hidden(attrs));
+            self.define(scope, name, vis, attrs);
         }
     }
 
-    fn include(&mut self, tree: &UseTree, path: &mut Vec<syn::Ident>) -> bool {
-        let (source, binding) = match tree {
-            UseTree::Path(part) => {
-                path.push(part.ident.clone());
-                let selected = self.include(&part.tree, path);
-                path.pop();
-                return selected;
-            }
-            UseTree::Group(group) => {
-                let mut selected = false;
-                for part in &group.items {
-                    selected |= self.include(part, path);
+    fn define(
+        &mut self,
+        scope: &[syn::Ident],
+        ident: &syn::Ident,
+        vis: &Visibility,
+        attrs: &[Attribute],
+    ) {
+        let target = child(scope, ident);
+        self.bindings.insert(
+            target.clone(),
+            Binding {
+                target,
+                public: is_public(vis) && !hidden(attrs),
+                through: Vec::new(),
+            },
+        );
+    }
+
+    fn resolve<'a>(
+        &self,
+        scope: &[syn::Ident],
+        path: impl IntoIterator<Item = &'a syn::Ident>,
+    ) -> Option<&Binding> {
+        let mut name = scope.to_vec();
+        let mut parts = path.into_iter().peekable();
+        while let Some(part) = parts.next() {
+            if part == "crate" {
+                if !self.root {
+                    return None;
                 }
-                return selected;
-            }
-            UseTree::Name(name) => (&name.ident, &name.ident),
-            UseTree::Rename(alias) => (&alias.ident, &alias.rename),
-            UseTree::Glob(_) => {
-                if !self.all {
-                    return false;
+                name.clear();
+            } else if part == "super" {
+                name.pop()?;
+            } else if part != "self" {
+                let binding = self.bindings.get(&child(&name, part))?;
+                if parts.peek().is_none() {
+                    return Some(binding);
                 }
-                self.target(path).all = true;
-                return true;
-            }
-        };
-        if !self.all && !self.names.contains(binding) {
-            return false;
-        }
-        self.target(path).names.insert(source.clone());
-        true
-    }
-
-    fn target(&mut self, path: &[syn::Ident]) -> &mut Self {
-        let mut scope = self;
-        for part in path {
-            if part != "self" && !(scope.root && part == "crate") {
-                scope = scope.modules.entry(part.clone()).or_default();
+                name.clone_from(&binding.target);
             }
         }
-        scope
+        self.bindings.get(&name)
     }
 
-    fn visible(&self, vis: &Visibility, name: &syn::Ident) -> bool {
-        is_public(vis) && (self.all || self.names.contains(name))
+    fn bind(&mut self, imports: &[Import<'_>]) {
+        loop {
+            let before = self.bindings.len();
+            for import in imports {
+                let Some(alias) = &import.alias else {
+                    continue;
+                };
+                let name = child(&import.scope, alias);
+                if self.bindings.contains_key(&name) {
+                    continue;
+                }
+                let Some(mut binding) = self.resolve(&import.scope, &import.path).cloned() else {
+                    continue;
+                };
+                binding.public = is_public(&import.item.vis) && !hidden(&import.item.attrs);
+                binding.through.push(import.item.use_token.span.start());
+                self.bindings.insert(name, binding);
+            }
+            if self.bindings.len() == before {
+                break;
+            }
+        }
+    }
+
+    fn expose(&mut self, imports: &[Import<'_>]) {
+        self.exposed.insert(Vec::new());
+        loop {
+            let before = self.exposed.len();
+            for (name, binding) in &self.bindings {
+                if binding.public && self.exposed.contains(&name[..name.len() - 1]) {
+                    self.exposed.insert(binding.target.clone());
+                    self.selected.extend(&binding.through);
+                }
+            }
+            for import in imports {
+                if import.alias.is_none()
+                    && is_public(&import.item.vis)
+                    && !hidden(&import.item.attrs)
+                    && self.exposed.contains(&import.scope)
+                    && let Some(source) = self.resolve(&import.scope, &import.path)
+                {
+                    self.exposed.insert(source.target.clone());
+                }
+            }
+            if before == self.exposed.len() {
+                break;
+            }
+        }
+    }
+
+    fn type_visibility(&self, scope: &[syn::Ident], path: &syn::Path) -> Option<bool> {
+        if path.leading_colon.is_some() {
+            return None;
+        }
+        let name = &self
+            .resolve(scope, path.segments.iter().map(|part| &part.ident))?
+            .target;
+        Some(self.bindings.get(name)?.public && self.exposed.contains(name))
     }
 }
 
 fn allow_items(
     items: &[Item],
     library: bool,
-    scopes: &[&Exports],
+    scope: &[syn::Ident],
+    exports: &Exports,
     allow: &mut impl FnMut(&[Attribute]),
 ) {
-    let exports = *scopes.last().expect("root module");
+    let public = |vis: &Visibility, name: &syn::Ident| {
+        is_public(vis) && exports.exposed.contains(&child(scope, name))
+    };
     for item in items {
         if let Item::Mod(module) = item {
-            let visible = exports.visible(&module.vis, &module.ident) && !hidden(&module.attrs);
+            let visible = public(&module.vis, &module.ident) && !hidden(&module.attrs);
             if visible {
                 allow(&module.attrs);
             }
             if let Some((_, contents)) = &module.content {
-                let mut nested = scopes.to_vec();
-                nested.push(&exports.modules[&module.ident]);
-                allow_items(contents, library, &nested, allow);
+                allow_items(
+                    contents,
+                    library,
+                    &child(scope, &module.ident),
+                    exports,
+                    allow,
+                );
             }
         } else if let Item::Macro(m) = item
             && library
@@ -453,28 +568,29 @@ fn allow_items(
         {
             allow(&m.attrs);
         } else if let Item::Fn(f) = item
-            && exports.visible(&f.vis, &f.sig.ident)
+            && public(&f.vis, &f.sig.ident)
         {
             allow(&f.attrs);
         } else if let Item::Use(import) = item
             && is_public(&import.vis)
-            && (exports.all || exports.selected.contains(&import.use_token.span.start()))
+            && (exports.exposed.contains(scope)
+                || exports.selected.contains(&import.use_token.span.start()))
         {
             allow(&import.attrs);
         } else if let Item::Type(t) = item
-            && exports.visible(&t.vis, &t.ident)
+            && public(&t.vis, &t.ident)
         {
             allow(&t.attrs);
         } else if let Item::Const(c) = item
-            && exports.visible(&c.vis, &c.ident)
+            && public(&c.vis, &c.ident)
         {
             allow(&c.attrs);
         } else if let Item::Static(s) = item
-            && exports.visible(&s.vis, &s.ident)
+            && public(&s.vis, &s.ident)
         {
             allow(&s.attrs);
         } else if let Item::Trait(t) = item
-            && exports.visible(&t.vis, &t.ident)
+            && public(&t.vis, &t.ident)
             && !hidden(&t.attrs)
         {
             allow(&t.attrs);
@@ -488,7 +604,7 @@ fn allow_items(
                 }
             }
         } else if let Item::Struct(s) = item {
-            let visible = exports.visible(&s.vis, &s.ident) && !hidden(&s.attrs);
+            let visible = public(&s.vis, &s.ident) && !hidden(&s.attrs);
             let help = command(&s.attrs);
             if visible || help {
                 if visible || command_help(&s.attrs, &["Parser", "Args"]) {
@@ -503,7 +619,7 @@ fn allow_items(
                 }
             }
         } else if let Item::Union(u) = item
-            && exports.visible(&u.vis, &u.ident)
+            && public(&u.vis, &u.ident)
             && !hidden(&u.attrs)
         {
             allow(&u.attrs);
@@ -513,7 +629,7 @@ fn allow_items(
                 }
             }
         } else if let Item::Enum(e) = item {
-            let visible = exports.visible(&e.vis, &e.ident) && !hidden(&e.attrs);
+            let visible = public(&e.vis, &e.ident) && !hidden(&e.attrs);
             let help = command(&e.attrs);
             if !visible && !help {
                 continue;
@@ -535,11 +651,11 @@ fn allow_items(
         {
             for member in &block.items {
                 if let syn::ForeignItem::Fn(f) = member
-                    && exports.visible(&f.vis, &f.sig.ident)
+                    && public(&f.vis, &f.sig.ident)
                 {
                     allow(&f.attrs);
                 } else if let syn::ForeignItem::Static(s) = member
-                    && exports.visible(&s.vis, &s.ident)
+                    && public(&s.vis, &s.ident)
                 {
                     allow(&s.attrs);
                 }
@@ -547,7 +663,7 @@ fn allow_items(
         } else if let Item::Impl(i) = item
             && library
         {
-            allow_implementation(i, scopes, allow);
+            allow_implementation(i, scope, exports, allow);
         }
     }
 }
@@ -1090,6 +1206,57 @@ fn references_and_parentheses_preserve_the_receiver_scope() {
         assert_eq!(optional_lines(&source, true, true), [3], "{ty}");
         let public = source.replace("struct Data", "pub struct Data");
         assert!(optional_lines(&public, true, true).is_empty(), "{ty}");
+    }
+}
+
+#[test]
+fn aliases_in_implementation_paths_follow_their_local_declarations() {
+    let source = r#"pub struct Data;
+pub trait Read {}
+pub mod outer {
+    use super::{Data as Value, Read as Reader};
+    /// Behavior.
+    impl Reader for Value {}
+}
+mod inner {
+    use crate::Data;
+    impl Data {
+        /// Value.
+        pub fn value() {}
+    }
+}"#;
+    assert!(optional_lines(source, true, true).is_empty());
+    for prefix in ["", "pub(crate) ", "#[doc(hidden)] pub "] {
+        let private = source.replace("pub struct", &format!("{prefix}struct"));
+        let restricted = source.replace("pub trait", &format!("{prefix}trait"));
+        assert_eq!(optional_lines(&private, true, true), [5, 11]);
+        assert_eq!(optional_lines(&restricted, true, true), [5]);
+    }
+}
+
+#[test]
+fn reexports_follow_qualified_paths_to_sibling_modules() {
+    for source in ["super::details", "crate::details"] {
+        let input = format!(
+            r#"mod details {{
+    /// Data.
+    pub struct Data;
+    /// Other.
+    pub struct Other;
+}}
+mod middle {{
+    /// Alias.
+    pub use {source}::Data as Alias;
+}}
+pub use middle::Alias;
+mod hidden {{
+    impl crate::Alias {{
+        /// Value.
+        pub fn value() {{}}
+    }}
+}}"#
+        );
+        assert_eq!(optional_lines(&input, true, true), [4], "{source}");
     }
 }
 
