@@ -670,7 +670,7 @@ complete -c ocomment -n "__fish_ocomment_using_subcommand fix" -l summary -d 'Al
 complete -c ocomment -n "__fish_ocomment_using_subcommand fix" -l staged -d 'Read staged files from the Git index, which only `fix` can update'
 complete -c ocomment -n "__fish_ocomment_using_subcommand fix" -l index-only -d 'With `--staged`, do not attempt a uniquely mappable working-tree update'
 complete -c ocomment -n "__fish_ocomment_using_subcommand fix" -l dry-run -d 'Print the patch `fix` would apply and write nothing'
-complete -c ocomment -n "__fish_ocomment_using_subcommand fix" -l tidy -d 'Apply what the style rules rewrote and leave every removal to you'
+complete -c ocomment -n "__fish_ocomment_using_subcommand fix" -l tidy -d 'Apply style edits and leave removal candidates in place'
 complete -c ocomment -n "__fish_ocomment_using_subcommand fix" -s i -l interactive -d 'Ask about each comment in turn and remove only the accepted ones'
 complete -c ocomment -n "__fish_ocomment_using_subcommand fix" -l include-generated -d 'Scan files another tool writes: lock files, recorded seeds, generated output'
 complete -c ocomment -n "__fish_ocomment_using_subcommand fix" -l force-invalid -d 'Edit a file that failed to scan, outside the bytes the failure covers. What the scanner calls a comment inside them is a guess: the code under an unterminated block opener is reported as part of it and is not a comment'

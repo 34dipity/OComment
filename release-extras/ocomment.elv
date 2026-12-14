@@ -129,7 +129,7 @@ set edit:completion:arg-completer[ocomment] = {|@words|
             cand --staged 'Read staged files from the Git index, which only `fix` can update'
             cand --index-only 'With `--staged`, do not attempt a uniquely mappable working-tree update'
             cand --dry-run 'Print the patch `fix` would apply and write nothing'
-            cand --tidy 'Apply what the style rules rewrote and leave every removal to you'
+            cand --tidy 'Apply style edits and leave removal candidates in place'
             cand -i 'Ask about each comment in turn and remove only the accepted ones'
             cand --interactive 'Ask about each comment in turn and remove only the accepted ones'
             cand --include-generated 'Scan files another tool writes: lock files, recorded seeds, generated output'

@@ -763,9 +763,11 @@ Options:
           Print the patch `fix` would apply and write nothing
 
       --tidy
-          Apply what the style rules rewrote and leave every removal to you.
-          
-          The removals are still reported and the run still exits 1 for them; what changes is that none of them reaches the file. This is the half a machine can finish on its own, which is what makes it the half a commit hook may run unattended.
+          Apply style edits and leave removal candidates in place.
+          When writing files, return 1 if removal candidates remain or the Git index changes.
+          With `--dry-run`, preview the same edits as `diff --tidy`.
+          The preview returns 1 for planned style edits.
+          Removal candidates alone leave the preview status at 0.
 
   -i, --interactive
           Ask about each comment in turn and remove only the accepted ones.

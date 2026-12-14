@@ -586,6 +586,23 @@ fn tidy_preview_keeps_diagnostics_when_forced_edits_are_available() {
 }
 
 #[test]
+fn fix_help_distinguishes_tidy_previews_from_writes() {
+    let directory = tempfile::tempdir().unwrap();
+    let output = run(directory.path(), &["fix", "--help"]);
+    assert!(output.status.success());
+    let help = String::from_utf8(output.stdout).unwrap();
+    let help = help.split_whitespace().collect::<Vec<_>>().join(" ");
+    assert!(
+        help.contains("With `--dry-run`, preview the same edits as `diff --tidy`."),
+        "{help}"
+    );
+    assert!(
+        help.contains("Removal candidates alone leave the preview status at 0."),
+        "{help}"
+    );
+}
+
+#[test]
 fn check_diff_and_fix_follow_the_exit_contract() {
     let directory = tempfile::tempdir().unwrap();
     let path = directory.path().join("sample.rs");

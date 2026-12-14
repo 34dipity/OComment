@@ -134,7 +134,7 @@ Register-ArgumentCompleter -Native -CommandName 'ocomment' -ScriptBlock {
             [CompletionResult]::new('--staged', '--staged', [CompletionResultType]::ParameterName, 'Read staged files from the Git index, which only `fix` can update')
             [CompletionResult]::new('--index-only', '--index-only', [CompletionResultType]::ParameterName, 'With `--staged`, do not attempt a uniquely mappable working-tree update')
             [CompletionResult]::new('--dry-run', '--dry-run', [CompletionResultType]::ParameterName, 'Print the patch `fix` would apply and write nothing')
-            [CompletionResult]::new('--tidy', '--tidy', [CompletionResultType]::ParameterName, 'Apply what the style rules rewrote and leave every removal to you')
+            [CompletionResult]::new('--tidy', '--tidy', [CompletionResultType]::ParameterName, 'Apply style edits and leave removal candidates in place')
             [CompletionResult]::new('-i', '-i', [CompletionResultType]::ParameterName, 'Ask about each comment in turn and remove only the accepted ones')
             [CompletionResult]::new('--interactive', '--interactive', [CompletionResultType]::ParameterName, 'Ask about each comment in turn and remove only the accepted ones')
             [CompletionResult]::new('--include-generated', '--include-generated', [CompletionResultType]::ParameterName, 'Scan files another tool writes: lock files, recorded seeds, generated output')
