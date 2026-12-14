@@ -7,6 +7,10 @@ use syn::{
 };
 
 fn command(attrs: &[Attribute]) -> bool {
+    derives(attrs, &["Args", "Parser", "Subcommand", "ValueEnum"])
+}
+
+fn derives(attrs: &[Attribute], names: &[&str]) -> bool {
     attrs
         .iter()
         .filter(|attr| attr.path().is_ident("derive"))
@@ -15,12 +19,9 @@ fn command(attrs: &[Attribute]) -> bool {
                 .expect("derive paths")
                 .iter()
                 .any(|path| {
-                    path.segments.last().is_some_and(|segment| {
-                        matches!(
-                            segment.ident.to_string().as_str(),
-                            "Args" | "Parser" | "Subcommand" | "ValueEnum"
-                        )
-                    })
+                    path.segments
+                        .last()
+                        .is_some_and(|segment| names.iter().any(|name| segment.ident == *name))
                 })
         })
 }
@@ -227,7 +228,7 @@ fn allow_items(items: &[Item], library: bool, allow: &mut impl FnMut(&[Attribute
         } else if let Item::Struct(s) = item {
             let help = command(&s.attrs);
             if public(&s.vis) || help {
-                if public(&s.vis) {
+                if public(&s.vis) || derives(&s.attrs, &["Parser"]) {
                     allow(&s.attrs);
                 }
                 for field in &s.fields {
@@ -241,7 +242,7 @@ fn allow_items(items: &[Item], library: bool, allow: &mut impl FnMut(&[Attribute
         } else if let Item::Enum(e) = item
             && (public(&e.vis) || command(&e.attrs))
         {
-            if public(&e.vis) {
+            if public(&e.vis) || derives(&e.attrs, &["Parser"]) {
                 allow(&e.attrs);
             }
             for variant in &e.variants {
@@ -339,6 +340,16 @@ fn private() {}
     let nested =
         "mod commands { #[derive(clap::Args)] struct Options {\n/// Help.\nforce: bool,\n} }";
     assert!(optional_lines(nested, false, false).is_empty());
+}
+
+#[test]
+fn parser_documentation_supplies_command_help() {
+    for item in ["struct Cli {}", "enum Cli { Status }"] {
+        let source = format!("/// Display status.\n#[derive(clap::Parser)]\n{item}");
+        assert!(optional_lines(&source, false, false).is_empty(), "{item}");
+    }
+    let values = "/// Internal.\n#[derive(clap::ValueEnum)]\nenum Mode {\n/// Help.\nFast,\n}";
+    assert_eq!(optional_lines(values, false, false), [1]);
 }
 
 #[test]
