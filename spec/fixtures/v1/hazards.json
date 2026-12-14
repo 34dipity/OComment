@@ -17884,6 +17884,185 @@
       }
     },
     {
+      "id": "vue-operand-regex-comparison",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template>{{ left /* </template> */ <right > /x/.test(value) }}</template>",
+      "note": "The last comparison operand can begin with a regular expression.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 18,
+            "end": 35,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "vue-operand-regex-line",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template>{{ left // </template><i>\n<right > /x/.test(value) }}</template><script>/* tail */</script>",
+      "note": "A regular expression after a quoted tag leaves the following block visible.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 18,
+            "end": 35,
+            "kind": "line",
+            "action": "remove"
+          },
+          {
+            "start": 82,
+            "end": 92,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "vue-operand-regex-class",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template>{{ x // </template>\n<limit >= /[/>]/.test(input) }}</template>",
+      "note": "A slash in a character class does not close a regular expression.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 15,
+            "end": 29,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "vue-operand-regex-escape",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template>{{ x /* </template> */ <limit >> /a\\/b/i.test(input) }}</template>",
+      "note": "An escaped slash belongs to the pattern after a shift operator.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 15,
+            "end": 32,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "vue-operand-regex-trivia",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template>{{ x // </template>\n<limit >>> /* active */ /x/g.test(y) }}</template>",
+      "note": "A comment can separate the shift operator from the regular expression.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 15,
+            "end": 29,
+            "kind": "line",
+            "action": "remove"
+          },
+          {
+            "start": 41,
+            "end": 53,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "vue-operand-regex-missing",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template>{{ x /* </template> */ <limit > /missing }}</template>",
+      "note": "An unterminated pattern supplies no operand after the tag.",
+      "expect": {
+        "valid": false,
+        "comments": [],
+        "diagnostics": [
+          {
+            "code": "unterminated-embedded-language",
+            "start": 0,
+            "end": 64
+          }
+        ]
+      }
+    },
+    {
+      "id": "vue-operand-regex-open-class",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template>{{ x // </template>\n<limit >= /[/ }}</template>",
+      "note": "A slash inside an open character class cannot complete the pattern.",
+      "expect": {
+        "valid": false,
+        "comments": [],
+        "diagnostics": [
+          {
+            "code": "unterminated-embedded-language",
+            "start": 0,
+            "end": 57
+          }
+        ]
+      }
+    },
+    {
+      "id": "vue-operand-regex-break",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template>{{ x /* </template> */ <limit >> /x\n/y }}</template>",
+      "note": "A line break ends the search for a closing slash.",
+      "expect": {
+        "valid": false,
+        "comments": [],
+        "diagnostics": [
+          {
+            "code": "unterminated-embedded-language",
+            "start": 0,
+            "end": 62
+          }
+        ]
+      }
+    },
+    {
+      "id": "vue-operand-regex-trailing-escape",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template>{{ x // </template>\n<limit > /x\\/ }}</template>",
+      "note": "A final escaped slash cannot close the pattern.",
+      "expect": {
+        "valid": false,
+        "comments": [],
+        "diagnostics": [
+          {
+            "code": "unterminated-embedded-language",
+            "start": 0,
+            "end": 57
+          }
+        ]
+      }
+    },
+    {
       "id": "vue-exact-attributes-directives-and-nested-v-pre",
       "language": "vue",
       "operation": "scan",

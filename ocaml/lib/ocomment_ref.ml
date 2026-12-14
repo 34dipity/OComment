@@ -5659,6 +5659,7 @@ let vue_interpolation_crosses_block source comments =
       if i < length && js_identifier_continue (Bytes.get source i) then word (i + 1)
       else vue_skip_whitespace source i in
     first < length && (match Bytes.get source first with
+      | '/' -> Option.is_some (js_regex_end source first)
       | '(' | '[' | '{' | '"' | '\'' | '`' | '!' | '~' | '-' | '+' | '.' -> true
       | other ->
         let next = word first in

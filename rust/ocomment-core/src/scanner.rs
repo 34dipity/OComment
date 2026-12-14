@@ -8854,6 +8854,9 @@ fn vue_relational_keyword(bytes: &[u8]) -> bool {
 
 fn vue_operand_follows(tail: &[u8]) -> bool {
     let tail = &tail[js_skip_trivia(tail, 0)..];
+    if tail.starts_with(b"/") {
+        return js_regex_end(tail, 0).is_some();
+    }
     let word = vue_expression_word(tail);
     if !word.is_empty() {
         let next = tail[word.len()..].trim_ascii_start();
