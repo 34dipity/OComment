@@ -102,6 +102,14 @@ let slashy source i =
       List.mem (slice source (word j) j) ["return";"case";"in";"throw";"assert";"yield"]
   in before i
 
+let groovy_trivia source i =
+  starts source i "/*" || String.contains " \t\012" (Bytes.get source i)
+
+let groovy_slash_start source i prefix =
+  starts source i "$/" ||
+  (Bytes.get source i = '/' && not (starts source i "/*" || starts source i "//")
+   && Option.fold ~none:false ~some:(slashy source) prefix)
+
 let template source lang first width =
   let at = Bytes.get source and has = starts source and size = Bytes.length source in
   let rec quoted depth start width =
@@ -128,7 +136,7 @@ let template source lang first width =
     let rec loop level i =
       if i >= size then fail Uncertain begin_at;
       let before = !prefix in
-      if lang = Groovy && not (has i "/*" || String.contains " \t\012" (at i)) then
+      if lang = Groovy && not (groovy_trivia source i) then
         prefix := Some (i + 1);
       match at i, lang with
       | ('a'..'z' | 'A'..'Z' | '_' | '/'), Dhall -> loop level (dhall_name source i)
@@ -149,10 +157,9 @@ let template source lang first width =
       | '"', (Hcl | Nix | Dhall | Puppet) -> loop level (quoted (depth + 1) i 1)
       | '/', (Hcl | Nix | Bicep | Groovy | Puppet) when has i "/*" -> loop level (block ~nested:false source i "/*" "*/")
       | '/', (Hcl | Bicep | Groovy) when has i "//" -> loop level (line_end source i)
-      | '/', Groovy when Option.fold ~none:false ~some:(slashy source) before ->
+      | ('/' | '$'), Groovy when groovy_slash_start source i before ->
           prefix := None;
           loop level (slash (depth + 1) i)
-      | '$', Groovy when has i "$/" -> loop level (slash (depth + 1) i)
       | '/', Puppet when slashy source i -> loop level (escaped_quote source i)
       | '#', (Hcl | Nix | Rego | Puppet) -> loop level (line_end source i)
       | _ -> loop level (i + 1)
@@ -333,7 +340,6 @@ let literal source lang i =
   | Cue, ('#'|'\''|'"') -> cue source i
   | Bicep, ('\'' | '$') -> template source lang i 1
   | Groovy, ('\'' | '"') -> template source lang i 1
-  | Groovy, '$' when starts source i "$/" -> template source lang i 1
   | Puppet, '"' -> template source lang i 1
   | Puppet, '\'' -> escaped_quote source i
   | Puppet, '/' when slashy source i -> escaped_quote source i
@@ -435,13 +441,12 @@ let script source lang emit =
   let rec visit before i =
     if i >= Bytes.length source then
       match List.rev !documents with [] -> () | (first,_)::_ -> fail Here first
-    else if lang = Groovy && at i = '/' && not (has i "/*" || has i "//")
-            && Option.fold ~none:false ~some:(slashy source) before then
+    else if lang = Groovy && groovy_slash_start source i before then
       visit None (template source lang i 1)
     else
       let next = step i in
-      let trivia = lang = Groovy && (has i "/*" || String.contains " \t\012" (at i)) in
-      visit (if trivia then before else Some next) next in
+      let prefix = if lang = Groovy && not (groovy_trivia source i) then Some next else before in
+      visit prefix next in
   let start = byte_order_mark_width source in
   if has start "#!" then begin
     let last = line_end source start in

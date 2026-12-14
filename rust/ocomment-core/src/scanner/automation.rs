@@ -176,10 +176,7 @@ impl Scanner<'_> {
                     CommentKind::Line
                 };
                 self.add_comment(start, i, kind);
-            } else if lang == Language::Groovy
-                && b == b'/'
-                && groovy_prefix.is_some_and(|end| slashy(bytes, end))
-            {
+            } else if lang == Language::Groovy && groovy_slash_start(bytes, i, groovy_prefix) {
                 i = groovy_slash(bytes, i, 0)?;
                 groovy_prefix = None;
                 continue;
@@ -274,7 +271,6 @@ fn string_end(lang: Language, bytes: &[u8], i: usize) -> Option<End> {
         (Cue, b'#' | b'\'' | b'"') => Some(cue_string(bytes, i, 0)),
         (Bicep, b'\'' | b'$') => Some(bicep_string(bytes, i, 0)),
         (Groovy, b'"' | b'\'') => Some(groovy_quote(bytes, i, 0)),
-        (Groovy, b'$') if starts(bytes, i, b"$/") => Some(groovy_slash(bytes, i, 0)),
         (Puppet, b'"') => Some(template(lang, bytes, i, 1, 0)),
         (Puppet, b'\'') => Some(escaped_quote(bytes, i)),
         (Puppet, b'/') if slashy(bytes, i) => Some(escaped_quote(bytes, i)),
@@ -674,12 +670,7 @@ fn expression(lang: Language, bytes: &[u8], at: usize, depth: usize) -> End {
                 i = escaped_quote(bytes, i)?;
                 continue;
             }
-            (Language::Groovy, b'/') if groovy_prefix.is_some_and(|end| slashy(bytes, end)) => {
-                i = groovy_slash(bytes, i, depth + 1)?;
-                groovy_prefix = None;
-                continue;
-            }
-            (Language::Groovy, b'$') if starts(bytes, i, b"$/") => {
+            (Language::Groovy, b'/' | b'$') if groovy_slash_start(bytes, i, groovy_prefix) => {
                 i = groovy_slash(bytes, i, depth + 1)?;
                 groovy_prefix = None;
                 continue;
@@ -960,6 +951,10 @@ fn slashy(bytes: &[u8], i: usize) -> bool {
         &before[before.len() - n..],
         b"return" | b"case" | b"in" | b"throw" | b"assert" | b"yield"
     )
+}
+
+fn groovy_slash_start(bytes: &[u8], i: usize, prefix: Option<usize>) -> bool {
+    starts(bytes, i, b"$/") || (bytes[i] == b'/' && prefix.is_some_and(|end| slashy(bytes, end)))
 }
 
 fn groovy_slash(bytes: &[u8], start: usize, depth: usize) -> End {
