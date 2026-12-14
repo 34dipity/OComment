@@ -379,7 +379,7 @@ impl Exports {
             let mut imports = Vec::new();
             api.index(&[], items, &mut imports);
             api.bind(&imports);
-            api.expose(&imports);
+            api.expose();
         }
         api
     }
@@ -452,14 +452,13 @@ impl Exports {
         );
     }
 
-    fn resolve<'a>(
+    fn lookup<'a>(
         &self,
         scope: &[syn::Ident],
         path: impl IntoIterator<Item = &'a syn::Ident>,
-    ) -> Option<&Binding> {
+    ) -> Option<Name> {
         let mut name = scope.to_vec();
-        let mut parts = path.into_iter().peekable();
-        while let Some(part) = parts.next() {
+        for part in path {
             if part == "crate" {
                 if !self.root {
                     return None;
@@ -468,33 +467,61 @@ impl Exports {
             } else if part == "super" {
                 name.pop()?;
             } else if part != "self" {
-                let binding = self.bindings.get(&child(&name, part))?;
-                if parts.peek().is_none() {
-                    return Some(binding);
+                if !name.is_empty() {
+                    name.clone_from(&self.bindings.get(&name)?.target);
                 }
-                name.clone_from(&binding.target);
+                name.push(part.clone());
             }
         }
-        self.bindings.get(&name)
+        Some(name)
     }
 
     fn bind(&mut self, imports: &[Import<'_>]) {
+        let named = imports
+            .iter()
+            .filter_map(|import| {
+                import
+                    .alias
+                    .as_ref()
+                    .map(|alias| child(&import.scope, alias))
+            })
+            .collect::<BTreeSet<_>>();
         loop {
             let before = self.bindings.len();
             for import in imports {
-                let Some(alias) = &import.alias else {
+                let Some(path) = self.lookup(&import.scope, &import.path) else {
                     continue;
                 };
-                let name = child(&import.scope, alias);
-                if self.bindings.contains_key(&name) {
+                let public = is_public(&import.item.vis) && !hidden(&import.item.attrs);
+                let position = import.item.use_token.span.start();
+                if let Some(alias) = &import.alias {
+                    if let Some(mut binding) = self.bindings.get(&path).cloned() {
+                        binding.public = public;
+                        binding.through.push(position);
+                        self.bindings
+                            .entry(child(&import.scope, alias))
+                            .or_insert(binding);
+                    }
                     continue;
                 }
-                let Some(mut binding) = self.resolve(&import.scope, &import.path).cloned() else {
-                    continue;
-                };
-                binding.public = is_public(&import.item.vis) && !hidden(&import.item.attrs);
-                binding.through.push(import.item.use_token.span.start());
-                self.bindings.insert(name, binding);
+                let source = self.bindings.get(&path).map_or(&path, |b| &b.target);
+                let mut additions = Vec::new();
+                for (original, binding) in &self.bindings {
+                    let Some((ident, parent)) = original.split_last() else {
+                        continue;
+                    };
+                    if parent != source {
+                        continue;
+                    }
+                    let name = child(&import.scope, ident);
+                    if !named.contains(&name) && !self.bindings.contains_key(&name) {
+                        let mut binding = binding.clone();
+                        binding.public &= public;
+                        binding.through.push(position);
+                        additions.push((name, binding));
+                    }
+                }
+                self.bindings.extend(additions);
             }
             if self.bindings.len() == before {
                 break;
@@ -502,7 +529,7 @@ impl Exports {
         }
     }
 
-    fn expose(&mut self, imports: &[Import<'_>]) {
+    fn expose(&mut self) {
         self.exposed.insert(Vec::new());
         loop {
             let before = self.exposed.len();
@@ -510,16 +537,6 @@ impl Exports {
                 if binding.public && self.exposed.contains(&name[..name.len() - 1]) {
                     self.exposed.insert(binding.target.clone());
                     self.selected.extend(&binding.through);
-                }
-            }
-            for import in imports {
-                if import.alias.is_none()
-                    && is_public(&import.item.vis)
-                    && !hidden(&import.item.attrs)
-                    && self.exposed.contains(&import.scope)
-                    && let Some(source) = self.resolve(&import.scope, &import.path)
-                {
-                    self.exposed.insert(source.target.clone());
                 }
             }
             if before == self.exposed.len() {
@@ -532,9 +549,8 @@ impl Exports {
         if path.leading_colon.is_some() {
             return None;
         }
-        let name = &self
-            .resolve(scope, path.segments.iter().map(|part| &part.ident))?
-            .target;
+        let path = self.lookup(scope, path.segments.iter().map(|part| &part.ident))?;
+        let name = &self.bindings.get(&path)?.target;
         Some(self.bindings.get(name)?.public && self.exposed.contains(name))
     }
 }
@@ -1274,6 +1290,60 @@ mod helpers {
     impl crate::Write for u32 {}
 }"#;
     assert_eq!(optional_lines(source, true, true), [6]);
+}
+
+#[test]
+fn glob_imports_resolve_the_original_receiver_visibility() {
+    let source = r#"pub struct Api;
+struct Internal;
+mod private {
+    use super::*;
+    impl Api {
+        /// Visible.
+        pub fn read() {}
+    }
+}
+pub mod public {
+    use super::*;
+    impl Internal {
+        /// Private.
+        pub fn read() {}
+    }
+}"#;
+    assert_eq!(optional_lines(source, true, true), [13]);
+}
+
+#[test]
+fn a_selected_glob_import_exposes_only_the_exported_name() {
+    let source = r#"mod details {
+    mod inner {
+        /// Visible.
+        pub struct Api;
+        /// Private.
+        pub struct Internal;
+    }
+    /// Visible.
+    pub use self::inner::*;
+}
+pub use details::Api;"#;
+    assert_eq!(optional_lines(source, true, true), [5]);
+}
+
+#[test]
+fn cyclic_glob_exports_follow_unshadowed_names() {
+    let source = r#"mod first {
+    pub use super::second::*;
+    pub struct Shadow;
+}
+mod second {
+    pub use super::first::*;
+    /// Visible.
+    pub struct Api;
+    /// Private.
+    pub struct Shadow;
+}
+pub use first::{Api, Shadow};"#;
+    assert_eq!(optional_lines(source, true, true), [9]);
 }
 
 #[test]
