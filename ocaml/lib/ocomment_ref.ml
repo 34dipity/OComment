@@ -5998,6 +5998,7 @@ and scan_vue_template source language options accumulator context mode text cont
       let elt = Bytes.sub_string source first (stop first - first) in
       (match sfc_html_tag_end source tag with
        | None -> None
+       | Some finish when vue_void_tag elt -> loop finish depth
        | Some _ when depth = 1 ->
          if String.lowercase_ascii elt = String.lowercase_ascii name then Some tag else None
        | Some finish -> if vue_pop context elt then loop finish (depth - 1) else None)

@@ -18063,6 +18063,161 @@
       }
     },
     {
+      "id": "vue-void-close-child",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template><br></br>{{ x /* active */ }}</template>",
+      "note": "Vue ignores a closing tag for a void element inside a template.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 24,
+            "end": 36,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "vue-void-close-missing-start",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template></img>{{ x /* active */ }}</template><script>/* tail */</script>",
+      "note": "An isolated void end tag does not close the template.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 21,
+            "end": 33,
+            "kind": "block",
+            "action": "remove"
+          },
+          {
+            "start": 55,
+            "end": 65,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "vue-void-close-depth",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template><div></ input >{{ x /* active */ }}</div></template>",
+      "note": "Whitespace around a void name leaves the parent open.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 30,
+            "end": 42,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "vue-void-close-foreign",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template><svg><g></area>{{ x /* active */ }}</g></svg></template>",
+      "note": "The void end tag check also applies in an SVG subtree.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 30,
+            "end": 42,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "vue-void-close-verbatim",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template><p v-pre></wbr>{{ /* data */ }}</p>{{ x /* active */ }}</template>",
+      "note": "Ignoring an end tag inside v-pre preserves the expression boundary.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 50,
+            "end": 62,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "vue-void-close-case",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template></BR>{{ x /* note */ }}</template>",
+      "note": "The void element list is case sensitive.",
+      "expect": {
+        "valid": false,
+        "comments": [],
+        "diagnostics": [
+          {
+            "code": "unterminated-embedded-language",
+            "start": 0,
+            "end": 44
+          }
+        ]
+      }
+    },
+    {
+      "id": "vue-void-close-slash",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template></br/>{{ x /* note */ }}</template>",
+      "note": "A slash attached to the name is part of the closing name.",
+      "expect": {
+        "valid": false,
+        "comments": [],
+        "diagnostics": [
+          {
+            "code": "unterminated-embedded-language",
+            "start": 0,
+            "end": 45
+          }
+        ]
+      }
+    },
+    {
+      "id": "vue-void-close-other",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template><p></span>{{ x /* note */ }}</p></template>",
+      "note": "A mismatched nonvoid closing tag still prevents edits.",
+      "expect": {
+        "valid": false,
+        "comments": [],
+        "diagnostics": [
+          {
+            "code": "unterminated-embedded-language",
+            "start": 0,
+            "end": 53
+          }
+        ]
+      }
+    },
+    {
       "id": "vue-exact-attributes-directives-and-nested-v-pre",
       "language": "vue",
       "operation": "scan",

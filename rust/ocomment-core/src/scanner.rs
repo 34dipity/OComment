@@ -5469,6 +5469,10 @@ impl<'a> Scanner<'a> {
             if closing {
                 let element = bytes[tag + 2..end - 1].trim_ascii_start();
                 let element = element.split(u8::is_ascii_whitespace).next()?;
+                if vue_void_tag(element) {
+                    index = end;
+                    continue;
+                }
                 if context.stack.len() == base {
                     return element.eq_ignore_ascii_case(name).then_some(tag);
                 }
