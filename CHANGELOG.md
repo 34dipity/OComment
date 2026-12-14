@@ -65,7 +65,9 @@ All notable changes to OComment will be documented here. The project follows
 
 - The language server now honors explicit language and dialect settings when a file also matches a configured profile.
 - Vue template scans now respect nested templates, quoted attributes, HTML comments, and `v-pre` regions.
-  The scanner preserves markup displayed as text in `textarea` and `title` elements.
+  The scanner preserves markup displayed as text and recognizes child elements in SVG and MathML.
+  It leaves Vue custom blocks and expressions with possible HTML character references unchanged.
+  The HTML comment policy still applies inside a root `<template v-pre>`.
   An unfinished expression can no longer produce overlapping comment ranges in a later block.
 - The Rust scanner recognizes a vertical tab after a Perl POD directive, matching the OCaml scanner.
 
