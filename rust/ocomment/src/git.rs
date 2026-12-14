@@ -301,12 +301,7 @@ pub fn run_staged(request: StagedRequest<'_>) -> Result<u8> {
             presentation,
             verbosity,
             preview,
-            /* NOTE: A staged run reports index blobs through a path that carries no policy trace, so there is nothing to explain from;
-             * `run_target` refuses the pair before it gets here. */
-            json: crate::output::JsonOptions {
-                explain: false,
-                ..json
-            },
+            json,
             explain: false,
             dry_run,
             annotation_level,
@@ -856,6 +851,32 @@ mod tests {
                 assert_eq!(lines.line_number(offset), expected);
             }
         }
+    }
+
+    #[test]
+    fn mapped_edits_can_touch_but_must_not_overlap() {
+        let context = b"abcdefghijklmnopqrstuvwxyz0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+        let repeated = context.repeat(2);
+        let edit = |start| Edit {
+            span: ByteSpan::new(start, start + 2),
+            replacement: Vec::new(),
+        };
+        let mapped = |offset| {
+            map_edits_uniquely(
+                &repeated,
+                context,
+                &[edit(26), edit(context.len() + offset)],
+            )
+        };
+        assert_eq!(
+            mapped(28).unwrap(),
+            [&context[..26], &context[30..]].concat()
+        );
+        assert_eq!(
+            mapped(29).unwrap(),
+            [&context[..26], &context[28..29], &context[31..]].concat()
+        );
+        assert_eq!(mapped(27).unwrap_err().to_string(), "mapped edits overlap");
     }
 
     #[test]

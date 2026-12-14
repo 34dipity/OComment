@@ -1,0 +1,46 @@
+import json
+import unittest
+from unittest.mock import patch
+
+from tools import differential, fuzz_differential
+
+
+class Protocol(unittest.TestCase):
+    def test_exactly_one_outcome_per_reply(self) -> None:
+        with patch.object(differential.subprocess, "run") as driver:
+            for reply in [{"id": "a"}, {"id": "a", "ok": {}, "error": "failure"}]:
+                driver.return_value.stdout = json.dumps(reply)
+                with self.assertRaisesRegex(SystemExit, "one outcome"):
+                    differential.run("driver", [{"id": "a"}])
+
+    def test_default_policy_is_canonical(self) -> None:
+        case = {"id": "a", "language": "rust", "source_utf8": ""}
+        options = differential.request(case)["options"]
+        self.assertEqual(options, {"policy": "conservative", "layout": "lines"})
+
+    def test_one_reply_per_request_in_order(self) -> None:
+        requests = [{"id": "a"}, {"id": "b"}]
+        replies = [{"id": "a", "ok": {}}, {"id": "b", "ok": {}}]
+        with patch.object(differential.subprocess, "run") as driver:
+            driver.return_value.stdout = "".join(json.dumps(r) + "\n" for r in replies)
+            self.assertEqual(differential.run("driver", requests), replies)
+            for ids in [[], ["a"], ["a", "b", "b"], ["a", "a"], ["b", "a"], ["a", "c"]]:
+                with (
+                    self.subTest(ids=ids),
+                    self.assertRaisesRegex(SystemExit, "driver"),
+                ):
+                    driver.return_value.stdout = "".join(
+                        json.dumps({"id": key, "ok": {}}) + "\n" for key in ids
+                    )
+                    differential.run("driver", requests)
+
+    def test_fuzz_rejects_the_same_invalid_replies_from_both_drivers(self) -> None:
+        with patch.object(differential.subprocess, "run") as driver:
+            driver.return_value.stdout = json.dumps({"id": "a"})
+            with self.assertRaisesRegex(SystemExit, "one outcome"):
+                fuzz_differential.compare([{"id": "a"}])
+
+    def test_fuzz_exercises_the_removal_policies(self) -> None:
+        self.assertCountEqual(
+            fuzz_differential.POLICIES, ("conservative", "standard", "all")
+        )

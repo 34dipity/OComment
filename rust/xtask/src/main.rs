@@ -11,6 +11,7 @@
 use anyhow::{Context, Result, bail};
 mod proof_rules;
 mod proofs;
+mod verify_local;
 use std::{
     ffi::OsStr,
     path::{Path, PathBuf},
@@ -36,6 +37,7 @@ fn run() -> Result<()> {
         Some("preflight") => preflight(&rest),
         Some("differential") => differential(&rest),
         Some("proofs") => proofs::run(&root(), &rest),
+        Some("verify-local") => verify_local::run(&root(), &rest),
         Some("release-check") => release_check(),
         Some("package-list") => package_list(&rest),
         Some("help" | "--help" | "-h") | None => {
@@ -54,6 +56,8 @@ TASKS
                         --quick drops the three slowest steps.
   differential [ARGS]   Run the shared fixture corpus through both
                         implementations and compare them.
+  verify-local [SUITE]  Run all bounded Linux checks or one suite.
+                        Suites include ghc, properties, git, fuzz, mutants, and proofs.
   proofs [--check]      Verify source snapshots with the pinned Kani tool.
                         --check validates the inventory without running proofs.
   release-check         The preflight sweep against a release build, plus the
@@ -356,6 +360,8 @@ fn preflight(arguments: &[String]) -> Result<()> {
         [
             "-m",
             "unittest",
+            "tools/test_differential.py",
+            "tools/test_hooks.py",
             "tools/test_release_metadata.py",
             "tools/test_publish_crates.py",
             "tools/test_sync_release_docs.py",
@@ -400,6 +406,11 @@ fn preflight(arguments: &[String]) -> Result<()> {
                 "Differential driver (OCaml)",
                 "dune",
                 ["build", "--root", "ocaml", "bin/main.exe"],
+            )?;
+            sweep.step(
+                "Driver protocol",
+                &python,
+                ["-m", "unittest", "tools/test_drivers.py"],
             )?;
             sweep.step("Differential", &python, ["tools/differential.py"])?;
         } else {
@@ -460,6 +471,11 @@ fn differential(arguments: &[String]) -> Result<()> {
         "OCaml driver",
         "dune",
         ["build", "--root", "ocaml", "bin/main.exe"],
+    )?;
+    sweep.step(
+        "Driver protocol",
+        &python,
+        ["-m", "unittest", "tools/test_drivers.py"],
     )?;
     let mut compare = vec!["tools/differential.py".to_owned()];
     compare.extend(arguments.iter().cloned());
@@ -594,7 +610,6 @@ const PYTHON_CHECKS: &[(&str, &str, &[&str])] = &[
         "tools/check_advisories.py",
         &["--best-effort"],
     ),
-    ("Gate symmetry", "tools/check_gate_symmetry.py", &[]),
     (
         "Release metadata",
         "tools/release_metadata.py",

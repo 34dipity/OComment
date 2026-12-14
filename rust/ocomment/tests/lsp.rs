@@ -20,11 +20,16 @@ struct LspClient {
 
 impl LspClient {
     fn start(directory: &Path) -> Self {
+        Self::start_with(directory, &[])
+    }
+
+    fn start_with(directory: &Path, args: &[&str]) -> Self {
         /* NOTE: A scratch `XDG_CONFIG_HOME`, because `ocomment` reads a user configuration from it and a suite that let this machine's through would be a suite whose answers depend on whose machine it ran on. */
         static EMPTY: std::sync::OnceLock<tempfile::TempDir> = std::sync::OnceLock::new();
         let empty = EMPTY.get_or_init(|| tempfile::tempdir().expect("a temporary directory"));
         let mut child = common::isolated(env!("CARGO_BIN_EXE_ocomment"))
             .arg("lsp")
+            .args(args)
             .env("XDG_CONFIG_HOME", empty.path())
             .current_dir(directory)
             .stdin(Stdio::piped())
@@ -760,6 +765,98 @@ fn editor_language_ids_name_languages_the_path_alone_would_not() {
     assert_eq!(diagnostics[0]["code"], "removable-comment");
     assert_eq!(diagnostics[0]["range"]["start"]["character"], 11);
 
+    client.stop();
+}
+
+#[test]
+fn haskell_editor_ids_preserve_operators_and_literate_prose() {
+    let workspace = tempfile::tempdir().unwrap();
+    let mut client = LspClient::start(workspace.path());
+    client.initialize(workspace.path(), &["utf-8"]);
+    for (file, id, first, track) in [
+        ("plain", "haskell", "{-# LANGUAGE LambdaCase #-}", ""),
+        ("literate", "literate haskell", "Title -- not code", "> "),
+        ("Boot.lhs-boot", "haskell", "Title -- not code", "> "),
+    ] {
+        let uri = Url::from_file_path(workspace.path().join(file)).unwrap();
+        client.send(json!({
+            "jsonrpc": "2.0", "method": "textDocument/didOpen",
+            "params": { "textDocument": {
+                "uri": uri, "languageId": id, "version": 1,
+                "text": format!("{first}\n\n{track}x <-- y = x + y -- remove\n")
+            }}
+        }));
+        let pushed = client.notification("textDocument/publishDiagnostics");
+        let diagnostics = pushed["params"]["diagnostics"].as_array().unwrap();
+        assert_eq!(diagnostics.len(), 1, "{pushed}");
+        assert_eq!(diagnostics[0]["code"], "removable-comment");
+        assert_eq!(
+            diagnostics[0]["range"]["start"],
+            json!({"line": 2, "character": 16 + track.len()})
+        );
+    }
+    client.stop();
+}
+
+#[test]
+fn explicit_language_and_dialect_precede_profiles_on_save() {
+    let workspace = tempfile::tempdir().unwrap();
+    std::fs::write(
+        workspace.path().join(".ocomment.toml"),
+        "version = 1\n[lsp]\non_save = true\n[profiles.project]\nextensions = ['hs']\nline_comments = [{start = '--'}]\n",
+    ).unwrap();
+    let uri = Url::from_file_path(workspace.path().join("demo.hs")).unwrap();
+    let mut client = LspClient::start_with(
+        workspace.path(),
+        &["--language", "haskell", "--dialect", "literate-haskell"],
+    );
+    client.initialize(workspace.path(), &["utf-8"]);
+    client.send(json!({
+        "jsonrpc": "2.0", "method": "textDocument/didOpen",
+        "params": { "textDocument": {
+            "uri": uri, "languageId": "rust", "version": 1,
+            "text": "Title -- prose\n\n> {-# LANGUAGE LambdaCase #-}\n> x <-- y = x + y -- remove\n"
+        }}
+    }));
+    let pushed = client.notification("textDocument/publishDiagnostics");
+    let diagnostics = pushed["params"]["diagnostics"].as_array().unwrap();
+    assert_eq!(diagnostics.len(), 1, "{pushed}");
+    let start = json!({"line": 3, "character": 18});
+    assert_eq!(diagnostics[0]["range"]["start"], start);
+    client.send(json!({
+        "jsonrpc": "2.0", "id": 8, "method": "textDocument/willSaveWaitUntil",
+        "params": { "textDocument": { "uri": uri }, "reason": 1 }
+    }));
+    let response = client.response(8);
+    assert_eq!(response["result"].as_array().unwrap().len(), 1);
+    assert_eq!(response["result"][0]["range"]["start"], start);
+    client.stop();
+}
+
+#[test]
+fn configured_profiles_precede_editor_detection() {
+    let workspace = tempfile::tempdir().unwrap();
+    std::fs::write(
+        workspace.path().join(".ocomment.toml"),
+        "version = 1\n[profiles.project]\nextensions = ['hs', 'rs']\nline_comments = [{start = ';;'}]\n",
+    ).unwrap();
+    let mut client = LspClient::start(workspace.path());
+    client.initialize(workspace.path(), &["utf-8"]);
+    for (file, id) in [("sample.rs", "rust"), ("sample.hs", "haskell")] {
+        let uri = Url::from_file_path(workspace.path().join(file)).unwrap();
+        client.send(json!({
+            "jsonrpc": "2.0", "method": "textDocument/didOpen",
+            "params": { "textDocument": {
+                "uri": uri, "languageId": id, "version": 1,
+                "text": "x ;; profile // builtin\n"
+            }}
+        }));
+        let pushed = client.notification("textDocument/publishDiagnostics");
+        let diagnostics = pushed["params"]["diagnostics"].as_array().unwrap();
+        assert_eq!(diagnostics.len(), 1, "{pushed}");
+        assert_eq!(diagnostics[0]["code"], "removable-comment");
+        assert_eq!(diagnostics[0]["range"]["start"]["character"], 2);
+    }
     client.stop();
 }
 

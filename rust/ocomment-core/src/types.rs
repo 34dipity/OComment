@@ -1,39 +1,7 @@
 use serde::{Deserialize, Serialize};
 use std::{collections::BTreeMap, fmt, str::FromStr};
 
-/// A half-open byte range `[start, end)`.
-#[derive(Clone, Copy, Debug, Default, Eq, Hash, PartialEq, Serialize, Deserialize)]
-pub struct ByteSpan {
-    /// The first byte of the range.
-    pub start: usize,
-    /// One byte past the last byte of the range.
-    pub end: usize,
-}
-
-impl ByteSpan {
-    /// The span running from `start` up to, but not including, `end`.
-    pub const fn new(start: usize, end: usize) -> Self {
-        Self { start, end }
-    }
-    /// The number of bytes covered, or `0` when `end` precedes `start`.
-    pub const fn len(self) -> usize {
-        self.end.saturating_sub(self.start)
-    }
-    /// Whether the span covers no bytes at all.
-    pub const fn is_empty(self) -> bool {
-        self.start == self.end
-    }
-    /// Whether `offset` falls inside the span.
-    /// The `end` offset does not.
-    pub const fn contains(self, offset: usize) -> bool {
-        self.start <= offset && offset < self.end
-    }
-    /// Whether the two spans overlap: each starts before the other ends.
-    /// For two non-empty spans that is exactly sharing at least one byte.
-    pub const fn intersects(self, other: Self) -> bool {
-        self.start < other.end && other.start < self.end
-    }
-}
+use crate::{ByteSpan, Edit, SourceMap};
 
 /// Fold a spelling to lower case and drop every `-` and `_`.
 fn fold_compact(value: &str) -> String {
@@ -146,6 +114,8 @@ pub enum Language {
     /// Perl, detected from `.pl`, `.pm` and `.t`, and from a `perl` `#!` line.
     /// Its quote words, here-documents and regular expressions hide a `#`, its POD blocks are opaque, and a `/` the parse context alone settles is reported as lexically ambiguous.
     Perl,
+    /// Haskell source, boot modules and signatures.
+    Haskell,
     /// No built-in scanner, and the default.
     ///
     /// Scanning it yields no comments and one `unknown-language` error diagnostic.
@@ -156,7 +126,7 @@ pub enum Language {
 
 impl Language {
     /// Every CLI-visible language; `Unknown` is deliberately excluded.
-    pub const ALL: [Self; 30] = [
+    pub const ALL: [Self; 31] = [
         Self::Rust,
         Self::Ocaml,
         Self::C,
@@ -187,6 +157,7 @@ impl Language {
         Self::Svelte,
         Self::Markdown,
         Self::Perl,
+        Self::Haskell,
     ];
 
     /// The canonical name, identical to the serde representation.
@@ -222,6 +193,7 @@ impl Language {
             Self::Svelte => "svelte",
             Self::Markdown => "markdown",
             Self::Perl => "perl",
+            Self::Haskell => "haskell",
             Self::Unknown => "unknown",
         }
     }
@@ -246,6 +218,7 @@ impl Language {
             | Self::Svelte
             | Self::Markdown
             | Self::Perl
+            | Self::Haskell
             | Self::Unknown => &[],
             Self::Cpp => &["c++", "cxx"],
             Self::Go => &["golang"],
@@ -348,11 +321,13 @@ pub enum Dialect {
     /// The indentation-based Sass syntax.
     /// Silent comments also own their more-deeply-indented body lines.
     Sass,
+    /// Bird tracks and LaTeX code blocks in literate Haskell.
+    LiterateHaskell,
 }
 
 impl Dialect {
     /// Every CLI-visible dialect.
-    pub const ALL: [Self; 18] = [
+    pub const ALL: [Self; 19] = [
         Self::Standard,
         Self::Jsx,
         Self::Tsx,
@@ -371,6 +346,7 @@ impl Dialect {
         Self::Oracle,
         Self::Scss,
         Self::Sass,
+        Self::LiterateHaskell,
     ];
 
     /// The canonical name, identical to the serde representation.
@@ -394,6 +370,7 @@ impl Dialect {
             Self::Oracle => "oracle",
             Self::Scss => "scss",
             Self::Sass => "sass",
+            Self::LiterateHaskell => "literate-haskell",
         }
     }
 
@@ -409,7 +386,8 @@ impl Dialect {
             | Self::Sqlite
             | Self::Oracle
             | Self::Scss
-            | Self::Sass => &[],
+            | Self::Sass
+            | Self::LiterateHaskell => &[],
             Self::ObjectiveC => &["objc"],
             Self::ObjectiveCpp => &["objective-c++", "objcpp"],
             Self::GnuC => &["gnuc"],
@@ -1072,6 +1050,11 @@ pub struct Comment {
     shape: Option<ShapeRule>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     kept_by_regex: Option<RegexKeep>,
+    /// Non-code bytes inside a literate block, relative to the comment start.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub(crate) literate_gaps: Option<Box<[ByteSpan]>>,
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub(crate) embedded_haskell: bool,
 }
 
 impl Comment {
@@ -1085,6 +1068,8 @@ impl Comment {
             disposition,
             shape: None,
             kept_by_regex: None,
+            literate_gaps: None,
+            embedded_haskell: false,
         }
     }
 
@@ -1451,19 +1436,6 @@ impl ScanReport {
     }
 }
 
-/// One replacement of a byte range.
-///
-/// The edits of a [`TransformResult`] are sorted and non-overlapping, so [`apply_edits`](crate::apply_edits) can walk them once.
-#[derive(Clone, Debug, Default, Eq, PartialEq, Serialize, Deserialize)]
-pub struct Edit {
-    /// The bytes to replace.
-    pub span: ByteSpan,
-    /// The bytes to put there, empty to delete.
-    /// Serde renders these as a lossy UTF-8 string.
-    #[serde(with = "bytes_serde")]
-    pub replacement: Vec<u8>,
-}
-
 /// Validation failure for comments supplied by an external scanner.
 #[derive(Clone, Debug, Eq, PartialEq, thiserror::Error)]
 pub enum ExternalSpanError {
@@ -1508,18 +1480,13 @@ pub enum Policy {
     ///
     /// It takes less than [`Self::Conservative`], so it sits at the weak end of the scale the other three already form.
     None,
-    /// The default.
-    /// Removes ordinary and documentation comments; keeps license notices, directives, HTML comments, SQL hints and version comments, and the shebang or encoding preamble.
-    /// A [`CommentKind::LoadBearing`] directive is kept under every policy.
-    ///
-    /// Was spelled `legal`, which named the one kind it adds rather than where it sits, and which left the weaker-sounding `safe` as the default that removed licence notices.
+    /// Removes ordinary line and block comments by default.
+    /// Keeps documentation and license notices, directives, and HTML comments.
     #[default]
     #[serde(alias = "legal")]
     Conservative,
-    /// As [`Self::Conservative`], and license and copyright notices go too.
-    ///
-    /// Was spelled `safe` and was the default.
-    /// It is neither the safest policy nor a safe default for a repository that states its licence in its sources: REUSE compliance does not survive it.
+    /// Also removes documentation and license notices, including copyright notices.
+    /// Keeps directives and HTML comments like [`Self::Conservative`].
     #[serde(alias = "safe")]
     Standard,
     /// Removes every comment, directives and HTML comments included.
@@ -2096,127 +2063,6 @@ impl Default for TransformOptions {
             scan: ScanOptions::default(),
             layout: Layout::Lines,
         }
-    }
-}
-
-/// One unchanged or replaced source-map section.
-#[derive(Clone, Debug, Default, Eq, PartialEq, Serialize, Deserialize)]
-pub struct SourceMapSegment {
-    /// The bytes in the original source.
-    pub original: ByteSpan,
-    /// The bytes they became in the output.
-    pub output: ByteSpan,
-    /// True when the section is unchanged, so an offset maps through it byte for byte; false for a replaced section, where every original offset maps to the start of the replacement.
-    pub exact: bool,
-}
-
-/// Where each byte of the original source ended up in the output.
-///
-/// This is what lets an editor keep a cursor, a diagnostic, or a breakpoint pointing at the right place after a removal.
-///
-/// # Examples
-///
-/// ```
-/// use ocomment_core::{Language, TransformOptions, transform};
-///
-/// let source = b"let x = 1; // note\nlet y = 2;\n";
-/// let result = transform(source, Language::Rust, TransformOptions::default());
-/// let map = &result.source_map;
-///
-/// // The `let y` on the second line survived, at a lower offset.
-/// let original = source.windows(5).position(|w| w == b"let y").unwrap();
-/// let moved = map.original_to_output(original).unwrap();
-/// assert_eq!(&result.output[moved..moved + 5], b"let y");
-/// assert_eq!(map.output_to_original(moved), Some(original));
-/// ```
-#[derive(Clone, Debug, Default, Eq, PartialEq, Serialize, Deserialize)]
-pub struct SourceMap {
-    /// The sections, in order, covering the whole of both sides.
-    pub segments: Vec<SourceMapSegment>,
-}
-
-impl SourceMap {
-    /// Build a byte source map for sorted, non-overlapping edits.
-    ///
-    /// # Panics
-    ///
-    /// Panics if an edit has `start > end`, starts before its predecessor ends, or reaches past `source_len` — the same contract [`apply_edits`](crate::apply_edits) enforces, so a map is never built for edits that could not be applied.
-    pub fn from_edits(source_len: usize, edits: &[Edit]) -> Self {
-        let mut original = 0;
-        let mut output = 0;
-        let mut segments = Vec::with_capacity(edits.len() * 2 + 1);
-        for edit in edits {
-            assert!(
-                edit.span.start <= edit.span.end,
-                "edit has an inverted span"
-            );
-            assert!(
-                edit.span.start >= original,
-                "edits overlap or are not sorted"
-            );
-            assert!(edit.span.end <= source_len, "edit is outside the source");
-            if original < edit.span.start {
-                let length = edit.span.start - original;
-                segments.push(SourceMapSegment {
-                    original: ByteSpan::new(original, edit.span.start),
-                    output: ByteSpan::new(output, output + length),
-                    exact: true,
-                });
-                output += length;
-            }
-            segments.push(SourceMapSegment {
-                original: edit.span,
-                output: ByteSpan::new(output, output + edit.replacement.len()),
-                exact: false,
-            });
-            output += edit.replacement.len();
-            original = edit.span.end;
-        }
-        if original < source_len || segments.is_empty() {
-            segments.push(SourceMapSegment {
-                original: ByteSpan::new(original, source_len),
-                output: ByteSpan::new(output, output + source_len - original),
-                exact: true,
-            });
-        }
-        Self { segments }
-    }
-
-    /// Where an original offset landed in the output.
-    ///
-    /// An offset inside a replaced section maps to the start of that replacement, and the end of the source maps to the end of the output.
-    /// `None` when `offset` is past the end of the original.
-    pub fn original_to_output(&self, offset: usize) -> Option<usize> {
-        for segment in &self.segments {
-            if segment.original.contains(offset) {
-                return if segment.exact {
-                    Some(segment.output.start + offset - segment.original.start)
-                } else {
-                    Some(segment.output.start)
-                };
-            }
-        }
-        self.segments
-            .last()
-            .and_then(|segment| (offset == segment.original.end).then_some(segment.output.end))
-    }
-
-    /// Where an output offset came from in the original.
-    ///
-    /// The mirror of [`Self::original_to_output`], with the same rule for replaced sections and the same `None` past the end.
-    pub fn output_to_original(&self, offset: usize) -> Option<usize> {
-        for segment in &self.segments {
-            if segment.output.contains(offset) {
-                return if segment.exact {
-                    Some(segment.original.start + offset - segment.output.start)
-                } else {
-                    Some(segment.original.start)
-                };
-            }
-        }
-        self.segments
-            .last()
-            .and_then(|segment| (offset == segment.output.end).then_some(segment.original.end))
     }
 }
 

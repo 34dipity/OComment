@@ -28,6 +28,7 @@ load_bearing = [
   "go:", "+build", "triple-slash-reference", "syntax=",
   "frozen_string_literal:", "warn_indent:", "shareable_constant_value:",
   "@dart", "swift-tools-version:", "//> using",
+  "{-#", "GHC line marker", "cabal:", "project:", "stack",
   # NOTE: SQL's two: the server executes one and plans by the other.
   "optimizer-hint", "version-comment",
   # NOTE: The bundlers': each decides what comes out of the build.
@@ -62,6 +63,7 @@ csharp = []
 zig = []
 php = []
 perl = []
+haskell = ["{-#", "GHC line marker", "cabal:", "project:", "stack"]
 # NOTE: Python's one candidate is the encoding declaration, and that is its own kind with its own protection; `# type: ignore` addresses a checker.
 python = []
 # NOTE: The data and markup languages.
@@ -94,6 +96,7 @@ go = ["lint:ignore"]
 java = ["$non-nls", "checkstyle:"]
 lua = ["---@diagnostic", "luacheck:", "selene:", "stylua:", "luacov:"]
 perl = ["no critic", "use critic"]
+haskell = []
 php = ["phpcs:", "@phpstan-ignore", "@psalm-suppress", "@codeCoverageIgnore"]
 python = ["pylint:", "pragma:"]
 r = ["styler:", "nocov"]
@@ -137,8 +140,8 @@ remove = []
 keep = ["line", "block", "doc-line", "doc-block", "license", "directive", "load-bearing", "html-comment", "shebang", "encoding", "optimizer-hint", "version-comment"]
 
 [policy.conservative]
-remove = ["line", "block", "doc-line", "doc-block"]
-keep = ["license", "directive", "load-bearing", "html-comment", "shebang", "encoding", "optimizer-hint", "version-comment"]
+remove = ["line", "block"]
+keep = ["doc-line", "doc-block", "license", "directive", "load-bearing", "html-comment", "shebang", "encoding", "optimizer-hint", "version-comment"]
 
 [policy.standard]
 remove = ["line", "block", "doc-line", "doc-block", "license"]

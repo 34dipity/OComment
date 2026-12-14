@@ -235,40 +235,18 @@ impl IncrementalDocument {
                 current: self.version,
             });
         }
-        let earliest = changes
-            .first()
-            .map_or(self.source.len(), |change| change.span.start);
-        let mut cursor = 0usize;
-        for change in changes {
-            if change.span.start > change.span.end
-                || change.span.start < cursor
-                || change.span.end > self.source.len()
-            {
-                return Err(IncrementalError::InvalidSpan);
-            }
-            cursor = change.span.end;
-        }
-        if changes.is_empty() {
+        let Some(first) = changes.first() else {
             self.version = version;
             self.last_rescan = ByteSpan::new(self.source.len(), self.source.len());
             return Ok(&self.report);
-        }
-        let output_len = changes.iter().fold(self.source.len(), |length, change| {
-            length
-                .saturating_sub(change.span.len())
-                .saturating_add(change.replacement.len())
-        });
-        let mut next = Vec::with_capacity(output_len);
-        cursor = 0;
-        for change in changes {
-            next.extend_from_slice(&self.source[cursor..change.span.start]);
-            next.extend_from_slice(&change.replacement);
-            cursor = change.span.end;
-        }
-        let old_tail_start = cursor;
-        let new_tail_start = next.len();
-        next.extend_from_slice(&self.source[cursor..]);
-        let can_reuse = self.report.valid;
+        };
+        let earliest = first.span.start;
+        let (next, old_tail_start, new_tail_start) =
+            crate::edits::apply_batch(&self.source, changes, |change| {
+                (change.span, &change.replacement)
+            })
+            .map_err(|_| IncrementalError::InvalidSpan)?;
+        let can_reuse = self.report.diagnostics.is_empty();
         let safe_start = if !can_reuse {
             0
         } else {
@@ -330,7 +308,7 @@ impl IncrementalDocument {
         let mut comments: Vec<_> = self
             .scanned
             .iter()
-            .take_while(|comment| comment.span.start < safe_start && comment.span.end <= safe_start)
+            .take_while(|comment| comment.span.end <= safe_start)
             .cloned()
             .collect();
         comments.append(&mut suffix.comments);
@@ -347,30 +325,6 @@ impl IncrementalDocument {
                     }),
             );
         }
-        let mut diagnostics: Vec<_> = self
-            .report
-            .diagnostics
-            .iter()
-            .take_while(|diagnostic| {
-                diagnostic.span.start < safe_start && diagnostic.span.end <= safe_start
-            })
-            .cloned()
-            .collect();
-        diagnostics.append(&mut suffix.diagnostics);
-        if let Some((old_convergence, new_convergence)) = reused_tail {
-            diagnostics.extend(
-                self.report
-                    .diagnostics
-                    .iter()
-                    .filter(|diagnostic| diagnostic.span.start >= old_convergence)
-                    .cloned()
-                    .map(|mut diagnostic| {
-                        diagnostic.span =
-                            shift_tail_span(diagnostic.span, old_convergence, new_convergence);
-                        diagnostic
-                    }),
-            );
-        }
         /* NOTE: Recompute contextual rules from lexical comments over the whole document.
          * A removed match must release previously protected continuation lines on both sides of the rescan. */
         let scanned = comments.clone();
@@ -383,13 +337,9 @@ impl IncrementalDocument {
         let runs =
             crate::scanner::apply_style_rules(&next, self.language, &mut comments, &self.options);
         let report = ScanReport {
-            language: self.language,
-            valid: !diagnostics
-                .iter()
-                .any(|diagnostic| diagnostic.severity.is_failure()),
             comments,
             runs,
-            diagnostics,
+            ..suffix
         };
         let mut safe_checkpoints: Vec<_> = self
             .safe_checkpoints
@@ -411,7 +361,7 @@ impl IncrementalDocument {
                     .filter(|point| rules.permit_restart_at(&next, *point)),
             );
         }
-        safe_checkpoints.dedup();
+        debug_assert!(safe_checkpoints.is_sorted_by(|a, b| a < b));
         let checkpoints = line_checkpoints(&next);
         self.last_rescan = ByteSpan::new(safe_start, rescan_end);
         self.source = next;
@@ -803,16 +753,19 @@ mod tests {
     /// A tag's attributes can hold `<` of their own — `<div a="<b>"` reads the second `<` as text inside the first tag's quotes — so a walk back to the nearest `<` alone stands inside the outer tag once the edit supplies its `>`; every `<` before the offset has to close.
     #[test]
     fn an_edit_that_closes_a_tag_withdraws_the_checkpoints_inside_it() {
-        let source = b"<div a=\"<b>\"\nline2\n".to_vec();
-        assert_eq!(source.len(), 19);
+        check_closed_tag(b"<E { >\n", b"}>");
+        check_closed_tag(b"<div a=\"<b>\"\nline2\n", b">");
+    }
+
+    fn check_closed_tag(source: &[u8], suffix: &[u8]) {
+        let end = source.len();
         let mut document =
-            IncrementalDocument::new(source, Language::Vue, ScanOptions::default(), 1);
-        /* NOTE: the span is the document's end, and the replacement is the `>` the outer tag had been missing, which closes the tag across both checkpoints the unclosed tag had let stand. */
+            IncrementalDocument::new(source.to_vec(), Language::Vue, ScanOptions::default(), 1);
         document
             .apply_changes(
                 &[DocumentChange {
-                    span: ByteSpan::new(19, 19),
-                    replacement: b">".to_vec(),
+                    span: ByteSpan::new(end, end),
+                    replacement: suffix.to_vec(),
                 }],
                 2,
             )
@@ -1164,6 +1117,106 @@ z: 1
             scan_with_checkpoints(document.source(), Language::Rust, ScanOptions::default(), 0);
         assert_eq!(document.report(), &expected);
         assert_eq!(document.safe_checkpoints(), expected_checkpoints);
+    }
+
+    #[test]
+    fn moving_the_third_line_into_the_preamble_delays_convergence() {
+        let input = b"first\nsecond\nthird\nfourth\nfifth\n";
+        let mut document =
+            IncrementalDocument::new(input.to_vec(), Language::Rust, ScanOptions::default(), 1);
+        document
+            .apply_changes(
+                &[DocumentChange {
+                    span: ByteSpan::new(0, b"first\n".len()),
+                    replacement: Vec::new(),
+                }],
+                2,
+            )
+            .unwrap();
+        let after_preamble = b"second\nthird\n".len();
+        assert_eq!(
+            document.last_rescan_span(),
+            ByteSpan::new(0, after_preamble)
+        );
+        assert_eq!(document.safe_checkpoints(), document.checkpoints());
+    }
+
+    #[test]
+    fn a_repaired_diagnostic_does_not_survive_an_edit_or_a_retry() {
+        let broken = b"line\nline\n/* unclosed\n";
+        let mut document =
+            IncrementalDocument::new(broken.to_vec(), Language::Rust, ScanOptions::default(), 4);
+        assert!(!document.report().valid);
+        let change = DocumentChange {
+            span: ByteSpan::new(broken.len(), broken.len()),
+            replacement: b"*/\n".to_vec(),
+        };
+        let previous = document.report().clone();
+        let points = document.safe_checkpoints().to_vec();
+        for revision in [3, 4] {
+            assert_eq!(
+                document.apply_changes(std::slice::from_ref(&change), revision),
+                Err(IncrementalError::StaleVersion {
+                    current: 4,
+                    received: revision
+                })
+            );
+            assert_eq!(document.report(), &previous);
+            assert_eq!(document.safe_checkpoints(), points);
+            assert_eq!(document.source(), broken);
+        }
+        document.apply_changes(&[change], 5).unwrap();
+        assert!(document.report().diagnostics.is_empty());
+        assert_eq!(
+            document.last_rescan_span(),
+            ByteSpan::new(0, document.source().len())
+        );
+        assert_eq!(
+            document.report(),
+            &crate::scan(document.source(), Language::Rust, ScanOptions::default())
+        );
+    }
+
+    #[test]
+    fn incremental_edits_recompute_prose_runs_across_comment_boundaries() {
+        let options = ScanOptions {
+            policy: crate::Policy::None,
+            style: crate::StyleRules {
+                wrap: crate::Wrap::Sentence,
+                ..Default::default()
+            },
+            ..ScanOptions::default()
+        };
+        let start = b"fn x() {}\nfn y() {}\n/// A sentence";
+        let mut document = IncrementalDocument::new(
+            [start.as_slice(), b".\n/// across two lines.\nfn f() {}\n"].concat(),
+            Language::Rust,
+            options.clone(),
+            1,
+        );
+        document
+            .apply_changes(
+                &[DocumentChange {
+                    span: ByteSpan::new(start.len(), start.len() + 1),
+                    replacement: b" split".to_vec(),
+                }],
+                2,
+            )
+            .unwrap();
+        let full = crate::scan(document.source(), Language::Rust, options.clone());
+        assert_eq!(full.runs.len(), 1);
+        assert_eq!(document.report(), &full);
+        assert_eq!(
+            document.transform(Layout::Lines),
+            crate::transform(
+                document.source(),
+                Language::Rust,
+                TransformOptions {
+                    scan: options,
+                    layout: Layout::Lines
+                }
+            )
+        );
     }
 
     #[test]

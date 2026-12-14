@@ -71,7 +71,9 @@ So a green `preflight` on a train is a weaker claim than a green CI, and the lin
 
 ## Required checks
 
-Run the checks relevant to your change; scanner or policy changes should run all of them.
+Run the checks relevant to your change.
+Run all checks for scanner or policy changes.
+Use `mise x -- cargo xtask verify-local` for the [local verification suites](docs/assurance.md#local-verification) in Docker.
 
 ```sh
 cargo fmt --manifest-path rust/Cargo.toml --all -- --check
@@ -80,7 +82,8 @@ cargo test --manifest-path rust/Cargo.toml --workspace --all-targets --locked
 opam exec -- dune runtest --root ocaml
 opam exec -- cargo xtask differential
 python3 tools/check_embedded_specs.py
-python3 tools/check_hooks.py
+mise x -- uv run --with-requirements tools/requirements-ci.txt python tools/check_hooks.py
+mise x -- uv run --with-requirements tools/requirements-ci.txt python -m unittest tools/test_hooks.py
 python3 tools/check_editor_ids.py
 python3 tools/check_ci_contracts.py
 python3 -m unittest tools/test_release_metadata.py tools/test_publish_crates.py
@@ -237,9 +240,9 @@ All user-facing text is English.
   A `#!` line is a preamble only at the first byte, and a source-encoding declaration only inside the first two lines, so a language that declares one —
   Python and Ruby are the two — belongs in `the_preamble_permits_a_restart`,
   which is what refuses a restart at a line a full scan would have classified differently.
-  The proptest `arbitrary_incremental_edits_match_full_scans_for_every_builtin` covers every language automatically, but only over the byte fragments its generator knows,
-  so add the tokens that open the new state to `ocomment_core::lexical_pool` —
-  `BYTES` for a single byte and `TOKENS` for a whole opener, with the reason written beside the list — and run the incremental properties five times over with `PROPTEST_CASES=5000`, all five green:
+  The property `arbitrary_incremental_edits_match_full_scans_for_every_builtin` covers every language using the fragments in `ocomment_core::lexical_pool`.
+  Add the opening tokens to `BYTES` for single bytes or `TOKENS` for longer sequences.
+  Run the incremental properties five times with `PROPTEST_CASES=5000` and check that all five runs pass.
 
   ```sh
   for i in 1 2 3 4 5; do

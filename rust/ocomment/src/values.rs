@@ -148,6 +148,7 @@ value_enum_wrapper!(LanguageArg, Language, |value| match value {
     Language::Markdown =>
         "Markdown documents, whose fenced code blocks are scanned as their named languages",
     Language::Perl => "Perl scripts and modules, whose quote words and regexes hide a `#`",
+    Language::Haskell => "Haskell source, boot modules and signatures with protected GHC pragmas",
     Language::Unknown => "An undetected language",
 });
 
@@ -170,6 +171,7 @@ value_enum_wrapper!(DialectArg, Dialect, |value| match value {
     Dialect::Oracle => "Oracle SQL and PL/SQL",
     Dialect::Scss => "SCSS",
     Dialect::Sass => "The indentation-based Sass syntax",
+    Dialect::LiterateHaskell => "Haskell code in Bird tracks or LaTeX code blocks",
 });
 
 value_enum_wrapper!(CommentKindArg, CommentKind, |value| match value {

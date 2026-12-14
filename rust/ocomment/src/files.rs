@@ -596,32 +596,54 @@ pub fn plugin_for_path(path: &Path, resolved: &ResolvedConfig) -> Option<String>
         .cloned()
 }
 
-/// The built-in language of the file at `path`, unless a profile claims the path and only HTML markers in its contents point elsewhere.
+/// Project profiles outrank automatic detection, and bundled profiles outrank markup guesses.
 pub fn detect_for_path(path: &Path, source: &[u8], resolved: &ResolvedConfig) -> Option<Detection> {
-    detect_language(Some(path), source)
-        .filter(|found| !found.from_markup_markers() || profile_for_path(path, resolved).is_none())
+    detect_language(Some(path), source).filter(|found| {
+        profile_claim(path, resolved).is_none_or(|(name, _)| {
+            !resolved.configured_profiles.contains(name) && !found.from_markup_markers()
+        })
+    })
 }
 
 pub fn profile_for_path(path: &Path, resolved: &ResolvedConfig) -> Option<DeclarativeProfile> {
+    profile_claim(path, resolved).map(|(_, profile)| profile.clone())
+}
+
+pub fn has_configured_profile(path: &Path, resolved: &ResolvedConfig) -> bool {
+    profile_claim(path, resolved)
+        .is_some_and(|(name, _)| resolved.configured_profiles.contains(name))
+}
+
+fn profile_claim<'a>(
+    path: &Path,
+    resolved: &'a ResolvedConfig,
+) -> Option<(&'a String, &'a DeclarativeProfile)> {
     let name = path.file_name().and_then(|value| value.to_str());
     let extension = path.extension().and_then(|value| value.to_str());
     resolved
         .config
         .profiles
-        .values()
-        .find(|profile| {
-            /* NOTE: The whole name is tried first, so that a profile claiming `dune-project` wins over one claiming `.project`.
-             * A name is the more specific claim of the two. */
-            name.is_some_and(|name| profile.filenames.iter().any(|candidate| candidate == name))
+        .iter()
+        .filter_map(|(key, profile)| {
+            let exact = name
+                .is_some_and(|name| profile.filenames.iter().any(|candidate| candidate == name));
+            let matches = exact
                 || extension.is_some_and(|extension| {
                     profile.extensions.iter().any(|candidate| {
                         candidate
                             .trim_start_matches('.')
                             .eq_ignore_ascii_case(extension)
                     })
-                })
+                });
+            matches.then(|| {
+                (
+                    (!resolved.configured_profiles.contains(key), !exact),
+                    (key, profile),
+                )
+            })
         })
-        .cloned()
+        .min_by_key(|(rank, _)| *rank)
+        .map(|(_, claim)| claim)
 }
 
 /// Compile one of the `[files]` glob lists.

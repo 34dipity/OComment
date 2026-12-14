@@ -42,7 +42,7 @@ enum Spelling {
 /// Only the executable basename is compared.
 /// Interpreter-looking parent directories and arguments are data, not evidence.
 /// `env` is handled before this table: its options and assignments are consumed until the executable it will launch is reached.
-const SHEBANGS: [(&str, Language, Dialect, Spelling); 20] = [
+const SHEBANGS: [(&str, Language, Dialect, Spelling); 22] = [
     (
         "python",
         Language::Python,
@@ -77,6 +77,18 @@ const SHEBANGS: [(&str, Language, Dialect, Spelling); 20] = [
         Spelling::Exact,
     ),
     ("perl", Language::Perl, Dialect::Standard, Spelling::Exact),
+    (
+        "runghc",
+        Language::Haskell,
+        Dialect::Standard,
+        Spelling::Exact,
+    ),
+    (
+        "runhaskell",
+        Language::Haskell,
+        Dialect::Standard,
+        Spelling::Exact,
+    ),
     (
         "scala-cli",
         Language::Scala,
@@ -404,6 +416,8 @@ pub fn detect_language(path: Option<&Path>, source: &[u8]) -> Option<Detection> 
             /* NOTE: `.pl`, `.pm` and `.t` are Perl — a program, a module and a test — and so is a `perl` `#!` line.
              * `.pod` is deliberately absent: a POD document is documentation only, with no code to scan. */
             "pl" | "pm" | "t" => Some((Language::Perl, Dialect::Standard)),
+            "hs" | "hs-boot" | "hsig" => Some((Language::Haskell, Dialect::Standard)),
+            "lhs" | "lhs-boot" => Some((Language::Haskell, Dialect::LiterateHaskell)),
             /* NOTE: Single-file components: an HTML template with code in it, whose script and style bodies scan as their own languages. */
             "vue" => Some((Language::Vue, Dialect::Standard)),
             "svelte" => Some((Language::Svelte, Dialect::Standard)),

@@ -145,29 +145,31 @@ Policy:
           - svelte:     Svelte components, whose templates are HTML with `{ ... }` code
           - markdown:   Markdown documents, whose fenced code blocks are scanned as their named languages
           - perl:       Perl scripts and modules, whose quote words and regexes hide a `#`
+          - haskell:    Haskell source, boot modules and signatures with protected GHC pragmas
 
       --dialect <DIALECT>
           Force this dialect of the selected language
 
           Possible values:
-          - standard:      The default lexical rules of the language
-          - jsx:           JavaScript with JSX elements
-          - tsx:           TypeScript with JSX elements
-          - objective-c:   Objective-C extensions to C
-          - objective-cpp: Objective-C++ extensions to C++
-          - gnu-c:         GNU extensions to C
-          - gnu-cpp:       GNU extensions to C++
-          - cuda:          CUDA extensions to C++
-          - posix-sh:      The POSIX shell command language
-          - bash53:        Bash 5.3
-          - zsh:           The Z shell
-          - postgresql:    PostgreSQL, with dollar-quoted bodies
-          - mysql:         MySQL, including its executable versioned comments
-          - sqlite:        SQLite
-          - t-sql:         Microsoft Transact-SQL
-          - oracle:        Oracle SQL and PL/SQL
-          - scss:          SCSS
-          - sass:          The indentation-based Sass syntax
+          - standard:         The default lexical rules of the language
+          - jsx:              JavaScript with JSX elements
+          - tsx:              TypeScript with JSX elements
+          - objective-c:      Objective-C extensions to C
+          - objective-cpp:    Objective-C++ extensions to C++
+          - gnu-c:            GNU extensions to C
+          - gnu-cpp:          GNU extensions to C++
+          - cuda:             CUDA extensions to C++
+          - posix-sh:         The POSIX shell command language
+          - bash53:           Bash 5.3
+          - zsh:              The Z shell
+          - postgresql:       PostgreSQL, with dollar-quoted bodies
+          - mysql:            MySQL, including its executable versioned comments
+          - sqlite:           SQLite
+          - t-sql:            Microsoft Transact-SQL
+          - oracle:           Oracle SQL and PL/SQL
+          - scss:             SCSS
+          - sass:             The indentation-based Sass syntax
+          - literate-haskell: Haskell code in Bird tracks or LaTeX code blocks
 
       --keep-kind <KIND>
           Comma-separated comment kinds to protect on top of the policy
@@ -401,29 +403,31 @@ Policy:
           - svelte:     Svelte components, whose templates are HTML with `{ ... }` code
           - markdown:   Markdown documents, whose fenced code blocks are scanned as their named languages
           - perl:       Perl scripts and modules, whose quote words and regexes hide a `#`
+          - haskell:    Haskell source, boot modules and signatures with protected GHC pragmas
 
       --dialect <DIALECT>
           Force this dialect of the selected language
 
           Possible values:
-          - standard:      The default lexical rules of the language
-          - jsx:           JavaScript with JSX elements
-          - tsx:           TypeScript with JSX elements
-          - objective-c:   Objective-C extensions to C
-          - objective-cpp: Objective-C++ extensions to C++
-          - gnu-c:         GNU extensions to C
-          - gnu-cpp:       GNU extensions to C++
-          - cuda:          CUDA extensions to C++
-          - posix-sh:      The POSIX shell command language
-          - bash53:        Bash 5.3
-          - zsh:           The Z shell
-          - postgresql:    PostgreSQL, with dollar-quoted bodies
-          - mysql:         MySQL, including its executable versioned comments
-          - sqlite:        SQLite
-          - t-sql:         Microsoft Transact-SQL
-          - oracle:        Oracle SQL and PL/SQL
-          - scss:          SCSS
-          - sass:          The indentation-based Sass syntax
+          - standard:         The default lexical rules of the language
+          - jsx:              JavaScript with JSX elements
+          - tsx:              TypeScript with JSX elements
+          - objective-c:      Objective-C extensions to C
+          - objective-cpp:    Objective-C++ extensions to C++
+          - gnu-c:            GNU extensions to C
+          - gnu-cpp:          GNU extensions to C++
+          - cuda:             CUDA extensions to C++
+          - posix-sh:         The POSIX shell command language
+          - bash53:           Bash 5.3
+          - zsh:              The Z shell
+          - postgresql:       PostgreSQL, with dollar-quoted bodies
+          - mysql:            MySQL, including its executable versioned comments
+          - sqlite:           SQLite
+          - t-sql:            Microsoft Transact-SQL
+          - oracle:           Oracle SQL and PL/SQL
+          - scss:             SCSS
+          - sass:             The indentation-based Sass syntax
+          - literate-haskell: Haskell code in Bird tracks or LaTeX code blocks
 
       --keep-kind <KIND>
           Comma-separated comment kinds to protect on top of the policy
@@ -644,29 +648,31 @@ Policy:
           - svelte:     Svelte components, whose templates are HTML with `{ ... }` code
           - markdown:   Markdown documents, whose fenced code blocks are scanned as their named languages
           - perl:       Perl scripts and modules, whose quote words and regexes hide a `#`
+          - haskell:    Haskell source, boot modules and signatures with protected GHC pragmas
 
       --dialect <DIALECT>
           Force this dialect of the selected language
 
           Possible values:
-          - standard:      The default lexical rules of the language
-          - jsx:           JavaScript with JSX elements
-          - tsx:           TypeScript with JSX elements
-          - objective-c:   Objective-C extensions to C
-          - objective-cpp: Objective-C++ extensions to C++
-          - gnu-c:         GNU extensions to C
-          - gnu-cpp:       GNU extensions to C++
-          - cuda:          CUDA extensions to C++
-          - posix-sh:      The POSIX shell command language
-          - bash53:        Bash 5.3
-          - zsh:           The Z shell
-          - postgresql:    PostgreSQL, with dollar-quoted bodies
-          - mysql:         MySQL, including its executable versioned comments
-          - sqlite:        SQLite
-          - t-sql:         Microsoft Transact-SQL
-          - oracle:        Oracle SQL and PL/SQL
-          - scss:          SCSS
-          - sass:          The indentation-based Sass syntax
+          - standard:         The default lexical rules of the language
+          - jsx:              JavaScript with JSX elements
+          - tsx:              TypeScript with JSX elements
+          - objective-c:      Objective-C extensions to C
+          - objective-cpp:    Objective-C++ extensions to C++
+          - gnu-c:            GNU extensions to C
+          - gnu-cpp:          GNU extensions to C++
+          - cuda:             CUDA extensions to C++
+          - posix-sh:         The POSIX shell command language
+          - bash53:           Bash 5.3
+          - zsh:              The Z shell
+          - postgresql:       PostgreSQL, with dollar-quoted bodies
+          - mysql:            MySQL, including its executable versioned comments
+          - sqlite:           SQLite
+          - t-sql:            Microsoft Transact-SQL
+          - oracle:           Oracle SQL and PL/SQL
+          - scss:             SCSS
+          - sass:             The indentation-based Sass syntax
+          - literate-haskell: Haskell code in Bird tracks or LaTeX code blocks
 
       --keep-kind <KIND>
           Comma-separated comment kinds to protect on top of the policy
@@ -874,29 +880,31 @@ Policy:
           - svelte:     Svelte components, whose templates are HTML with `{ ... }` code
           - markdown:   Markdown documents, whose fenced code blocks are scanned as their named languages
           - perl:       Perl scripts and modules, whose quote words and regexes hide a `#`
+          - haskell:    Haskell source, boot modules and signatures with protected GHC pragmas
 
       --dialect <DIALECT>
           Force this dialect of the selected language
 
           Possible values:
-          - standard:      The default lexical rules of the language
-          - jsx:           JavaScript with JSX elements
-          - tsx:           TypeScript with JSX elements
-          - objective-c:   Objective-C extensions to C
-          - objective-cpp: Objective-C++ extensions to C++
-          - gnu-c:         GNU extensions to C
-          - gnu-cpp:       GNU extensions to C++
-          - cuda:          CUDA extensions to C++
-          - posix-sh:      The POSIX shell command language
-          - bash53:        Bash 5.3
-          - zsh:           The Z shell
-          - postgresql:    PostgreSQL, with dollar-quoted bodies
-          - mysql:         MySQL, including its executable versioned comments
-          - sqlite:        SQLite
-          - t-sql:         Microsoft Transact-SQL
-          - oracle:        Oracle SQL and PL/SQL
-          - scss:          SCSS
-          - sass:          The indentation-based Sass syntax
+          - standard:         The default lexical rules of the language
+          - jsx:              JavaScript with JSX elements
+          - tsx:              TypeScript with JSX elements
+          - objective-c:      Objective-C extensions to C
+          - objective-cpp:    Objective-C++ extensions to C++
+          - gnu-c:            GNU extensions to C
+          - gnu-cpp:          GNU extensions to C++
+          - cuda:             CUDA extensions to C++
+          - posix-sh:         The POSIX shell command language
+          - bash53:           Bash 5.3
+          - zsh:              The Z shell
+          - postgresql:       PostgreSQL, with dollar-quoted bodies
+          - mysql:            MySQL, including its executable versioned comments
+          - sqlite:           SQLite
+          - t-sql:            Microsoft Transact-SQL
+          - oracle:           Oracle SQL and PL/SQL
+          - scss:             SCSS
+          - sass:             The indentation-based Sass syntax
+          - literate-haskell: Haskell code in Bird tracks or LaTeX code blocks
 
       --keep-kind <KIND>
           Comma-separated comment kinds to protect on top of the policy
@@ -1104,29 +1112,31 @@ Policy:
           - svelte:     Svelte components, whose templates are HTML with `{ ... }` code
           - markdown:   Markdown documents, whose fenced code blocks are scanned as their named languages
           - perl:       Perl scripts and modules, whose quote words and regexes hide a `#`
+          - haskell:    Haskell source, boot modules and signatures with protected GHC pragmas
 
       --dialect <DIALECT>
           Force this dialect of the selected language
 
           Possible values:
-          - standard:      The default lexical rules of the language
-          - jsx:           JavaScript with JSX elements
-          - tsx:           TypeScript with JSX elements
-          - objective-c:   Objective-C extensions to C
-          - objective-cpp: Objective-C++ extensions to C++
-          - gnu-c:         GNU extensions to C
-          - gnu-cpp:       GNU extensions to C++
-          - cuda:          CUDA extensions to C++
-          - posix-sh:      The POSIX shell command language
-          - bash53:        Bash 5.3
-          - zsh:           The Z shell
-          - postgresql:    PostgreSQL, with dollar-quoted bodies
-          - mysql:         MySQL, including its executable versioned comments
-          - sqlite:        SQLite
-          - t-sql:         Microsoft Transact-SQL
-          - oracle:        Oracle SQL and PL/SQL
-          - scss:          SCSS
-          - sass:          The indentation-based Sass syntax
+          - standard:         The default lexical rules of the language
+          - jsx:              JavaScript with JSX elements
+          - tsx:              TypeScript with JSX elements
+          - objective-c:      Objective-C extensions to C
+          - objective-cpp:    Objective-C++ extensions to C++
+          - gnu-c:            GNU extensions to C
+          - gnu-cpp:          GNU extensions to C++
+          - cuda:             CUDA extensions to C++
+          - posix-sh:         The POSIX shell command language
+          - bash53:           Bash 5.3
+          - zsh:              The Z shell
+          - postgresql:       PostgreSQL, with dollar-quoted bodies
+          - mysql:            MySQL, including its executable versioned comments
+          - sqlite:           SQLite
+          - t-sql:            Microsoft Transact-SQL
+          - oracle:           Oracle SQL and PL/SQL
+          - scss:             SCSS
+          - sass:             The indentation-based Sass syntax
+          - literate-haskell: Haskell code in Bird tracks or LaTeX code blocks
 
       --keep-kind <KIND>
           Comma-separated comment kinds to protect on top of the policy
@@ -1321,29 +1331,31 @@ Policy:
           - svelte:     Svelte components, whose templates are HTML with `{ ... }` code
           - markdown:   Markdown documents, whose fenced code blocks are scanned as their named languages
           - perl:       Perl scripts and modules, whose quote words and regexes hide a `#`
+          - haskell:    Haskell source, boot modules and signatures with protected GHC pragmas
 
       --dialect <DIALECT>
           Force this dialect of the selected language
 
           Possible values:
-          - standard:      The default lexical rules of the language
-          - jsx:           JavaScript with JSX elements
-          - tsx:           TypeScript with JSX elements
-          - objective-c:   Objective-C extensions to C
-          - objective-cpp: Objective-C++ extensions to C++
-          - gnu-c:         GNU extensions to C
-          - gnu-cpp:       GNU extensions to C++
-          - cuda:          CUDA extensions to C++
-          - posix-sh:      The POSIX shell command language
-          - bash53:        Bash 5.3
-          - zsh:           The Z shell
-          - postgresql:    PostgreSQL, with dollar-quoted bodies
-          - mysql:         MySQL, including its executable versioned comments
-          - sqlite:        SQLite
-          - t-sql:         Microsoft Transact-SQL
-          - oracle:        Oracle SQL and PL/SQL
-          - scss:          SCSS
-          - sass:          The indentation-based Sass syntax
+          - standard:         The default lexical rules of the language
+          - jsx:              JavaScript with JSX elements
+          - tsx:              TypeScript with JSX elements
+          - objective-c:      Objective-C extensions to C
+          - objective-cpp:    Objective-C++ extensions to C++
+          - gnu-c:            GNU extensions to C
+          - gnu-cpp:          GNU extensions to C++
+          - cuda:             CUDA extensions to C++
+          - posix-sh:         The POSIX shell command language
+          - bash53:           Bash 5.3
+          - zsh:              The Z shell
+          - postgresql:       PostgreSQL, with dollar-quoted bodies
+          - mysql:            MySQL, including its executable versioned comments
+          - sqlite:           SQLite
+          - t-sql:            Microsoft Transact-SQL
+          - oracle:           Oracle SQL and PL/SQL
+          - scss:             SCSS
+          - sass:             The indentation-based Sass syntax
+          - literate-haskell: Haskell code in Bird tracks or LaTeX code blocks
 
       --keep-kind <KIND>
           Comma-separated comment kinds to protect on top of the policy
@@ -1538,29 +1550,31 @@ Policy:
           - svelte:     Svelte components, whose templates are HTML with `{ ... }` code
           - markdown:   Markdown documents, whose fenced code blocks are scanned as their named languages
           - perl:       Perl scripts and modules, whose quote words and regexes hide a `#`
+          - haskell:    Haskell source, boot modules and signatures with protected GHC pragmas
 
       --dialect <DIALECT>
           Force this dialect of the selected language
 
           Possible values:
-          - standard:      The default lexical rules of the language
-          - jsx:           JavaScript with JSX elements
-          - tsx:           TypeScript with JSX elements
-          - objective-c:   Objective-C extensions to C
-          - objective-cpp: Objective-C++ extensions to C++
-          - gnu-c:         GNU extensions to C
-          - gnu-cpp:       GNU extensions to C++
-          - cuda:          CUDA extensions to C++
-          - posix-sh:      The POSIX shell command language
-          - bash53:        Bash 5.3
-          - zsh:           The Z shell
-          - postgresql:    PostgreSQL, with dollar-quoted bodies
-          - mysql:         MySQL, including its executable versioned comments
-          - sqlite:        SQLite
-          - t-sql:         Microsoft Transact-SQL
-          - oracle:        Oracle SQL and PL/SQL
-          - scss:          SCSS
-          - sass:          The indentation-based Sass syntax
+          - standard:         The default lexical rules of the language
+          - jsx:              JavaScript with JSX elements
+          - tsx:              TypeScript with JSX elements
+          - objective-c:      Objective-C extensions to C
+          - objective-cpp:    Objective-C++ extensions to C++
+          - gnu-c:            GNU extensions to C
+          - gnu-cpp:          GNU extensions to C++
+          - cuda:             CUDA extensions to C++
+          - posix-sh:         The POSIX shell command language
+          - bash53:           Bash 5.3
+          - zsh:              The Z shell
+          - postgresql:       PostgreSQL, with dollar-quoted bodies
+          - mysql:            MySQL, including its executable versioned comments
+          - sqlite:           SQLite
+          - t-sql:            Microsoft Transact-SQL
+          - oracle:           Oracle SQL and PL/SQL
+          - scss:             SCSS
+          - sass:             The indentation-based Sass syntax
+          - literate-haskell: Haskell code in Bird tracks or LaTeX code blocks
 
       --keep-kind <KIND>
           Comma-separated comment kinds to protect on top of the policy
@@ -1778,29 +1792,31 @@ Policy:
           - svelte:     Svelte components, whose templates are HTML with `{ ... }` code
           - markdown:   Markdown documents, whose fenced code blocks are scanned as their named languages
           - perl:       Perl scripts and modules, whose quote words and regexes hide a `#`
+          - haskell:    Haskell source, boot modules and signatures with protected GHC pragmas
 
       --dialect <DIALECT>
           Force this dialect of the selected language
 
           Possible values:
-          - standard:      The default lexical rules of the language
-          - jsx:           JavaScript with JSX elements
-          - tsx:           TypeScript with JSX elements
-          - objective-c:   Objective-C extensions to C
-          - objective-cpp: Objective-C++ extensions to C++
-          - gnu-c:         GNU extensions to C
-          - gnu-cpp:       GNU extensions to C++
-          - cuda:          CUDA extensions to C++
-          - posix-sh:      The POSIX shell command language
-          - bash53:        Bash 5.3
-          - zsh:           The Z shell
-          - postgresql:    PostgreSQL, with dollar-quoted bodies
-          - mysql:         MySQL, including its executable versioned comments
-          - sqlite:        SQLite
-          - t-sql:         Microsoft Transact-SQL
-          - oracle:        Oracle SQL and PL/SQL
-          - scss:          SCSS
-          - sass:          The indentation-based Sass syntax
+          - standard:         The default lexical rules of the language
+          - jsx:              JavaScript with JSX elements
+          - tsx:              TypeScript with JSX elements
+          - objective-c:      Objective-C extensions to C
+          - objective-cpp:    Objective-C++ extensions to C++
+          - gnu-c:            GNU extensions to C
+          - gnu-cpp:          GNU extensions to C++
+          - cuda:             CUDA extensions to C++
+          - posix-sh:         The POSIX shell command language
+          - bash53:           Bash 5.3
+          - zsh:              The Z shell
+          - postgresql:       PostgreSQL, with dollar-quoted bodies
+          - mysql:            MySQL, including its executable versioned comments
+          - sqlite:           SQLite
+          - t-sql:            Microsoft Transact-SQL
+          - oracle:           Oracle SQL and PL/SQL
+          - scss:             SCSS
+          - sass:             The indentation-based Sass syntax
+          - literate-haskell: Haskell code in Bird tracks or LaTeX code blocks
 
       --keep-kind <KIND>
           Comma-separated comment kinds to protect on top of the policy
@@ -2002,29 +2018,31 @@ Policy:
           - svelte:     Svelte components, whose templates are HTML with `{ ... }` code
           - markdown:   Markdown documents, whose fenced code blocks are scanned as their named languages
           - perl:       Perl scripts and modules, whose quote words and regexes hide a `#`
+          - haskell:    Haskell source, boot modules and signatures with protected GHC pragmas
 
       --dialect <DIALECT>
           Force this dialect of the selected language
 
           Possible values:
-          - standard:      The default lexical rules of the language
-          - jsx:           JavaScript with JSX elements
-          - tsx:           TypeScript with JSX elements
-          - objective-c:   Objective-C extensions to C
-          - objective-cpp: Objective-C++ extensions to C++
-          - gnu-c:         GNU extensions to C
-          - gnu-cpp:       GNU extensions to C++
-          - cuda:          CUDA extensions to C++
-          - posix-sh:      The POSIX shell command language
-          - bash53:        Bash 5.3
-          - zsh:           The Z shell
-          - postgresql:    PostgreSQL, with dollar-quoted bodies
-          - mysql:         MySQL, including its executable versioned comments
-          - sqlite:        SQLite
-          - t-sql:         Microsoft Transact-SQL
-          - oracle:        Oracle SQL and PL/SQL
-          - scss:          SCSS
-          - sass:          The indentation-based Sass syntax
+          - standard:         The default lexical rules of the language
+          - jsx:              JavaScript with JSX elements
+          - tsx:              TypeScript with JSX elements
+          - objective-c:      Objective-C extensions to C
+          - objective-cpp:    Objective-C++ extensions to C++
+          - gnu-c:            GNU extensions to C
+          - gnu-cpp:          GNU extensions to C++
+          - cuda:             CUDA extensions to C++
+          - posix-sh:         The POSIX shell command language
+          - bash53:           Bash 5.3
+          - zsh:              The Z shell
+          - postgresql:       PostgreSQL, with dollar-quoted bodies
+          - mysql:            MySQL, including its executable versioned comments
+          - sqlite:           SQLite
+          - t-sql:            Microsoft Transact-SQL
+          - oracle:           Oracle SQL and PL/SQL
+          - scss:             SCSS
+          - sass:             The indentation-based Sass syntax
+          - literate-haskell: Haskell code in Bird tracks or LaTeX code blocks
 
       --keep-kind <KIND>
           Comma-separated comment kinds to protect on top of the policy
@@ -2219,29 +2237,31 @@ Policy:
           - svelte:     Svelte components, whose templates are HTML with `{ ... }` code
           - markdown:   Markdown documents, whose fenced code blocks are scanned as their named languages
           - perl:       Perl scripts and modules, whose quote words and regexes hide a `#`
+          - haskell:    Haskell source, boot modules and signatures with protected GHC pragmas
 
       --dialect <DIALECT>
           Force this dialect of the selected language
 
           Possible values:
-          - standard:      The default lexical rules of the language
-          - jsx:           JavaScript with JSX elements
-          - tsx:           TypeScript with JSX elements
-          - objective-c:   Objective-C extensions to C
-          - objective-cpp: Objective-C++ extensions to C++
-          - gnu-c:         GNU extensions to C
-          - gnu-cpp:       GNU extensions to C++
-          - cuda:          CUDA extensions to C++
-          - posix-sh:      The POSIX shell command language
-          - bash53:        Bash 5.3
-          - zsh:           The Z shell
-          - postgresql:    PostgreSQL, with dollar-quoted bodies
-          - mysql:         MySQL, including its executable versioned comments
-          - sqlite:        SQLite
-          - t-sql:         Microsoft Transact-SQL
-          - oracle:        Oracle SQL and PL/SQL
-          - scss:          SCSS
-          - sass:          The indentation-based Sass syntax
+          - standard:         The default lexical rules of the language
+          - jsx:              JavaScript with JSX elements
+          - tsx:              TypeScript with JSX elements
+          - objective-c:      Objective-C extensions to C
+          - objective-cpp:    Objective-C++ extensions to C++
+          - gnu-c:            GNU extensions to C
+          - gnu-cpp:          GNU extensions to C++
+          - cuda:             CUDA extensions to C++
+          - posix-sh:         The POSIX shell command language
+          - bash53:           Bash 5.3
+          - zsh:              The Z shell
+          - postgresql:       PostgreSQL, with dollar-quoted bodies
+          - mysql:            MySQL, including its executable versioned comments
+          - sqlite:           SQLite
+          - t-sql:            Microsoft Transact-SQL
+          - oracle:           Oracle SQL and PL/SQL
+          - scss:             SCSS
+          - sass:             The indentation-based Sass syntax
+          - literate-haskell: Haskell code in Bird tracks or LaTeX code blocks
 
       --keep-kind <KIND>
           Comma-separated comment kinds to protect on top of the policy
@@ -2436,29 +2456,31 @@ Policy:
           - svelte:     Svelte components, whose templates are HTML with `{ ... }` code
           - markdown:   Markdown documents, whose fenced code blocks are scanned as their named languages
           - perl:       Perl scripts and modules, whose quote words and regexes hide a `#`
+          - haskell:    Haskell source, boot modules and signatures with protected GHC pragmas
 
       --dialect <DIALECT>
           Force this dialect of the selected language
 
           Possible values:
-          - standard:      The default lexical rules of the language
-          - jsx:           JavaScript with JSX elements
-          - tsx:           TypeScript with JSX elements
-          - objective-c:   Objective-C extensions to C
-          - objective-cpp: Objective-C++ extensions to C++
-          - gnu-c:         GNU extensions to C
-          - gnu-cpp:       GNU extensions to C++
-          - cuda:          CUDA extensions to C++
-          - posix-sh:      The POSIX shell command language
-          - bash53:        Bash 5.3
-          - zsh:           The Z shell
-          - postgresql:    PostgreSQL, with dollar-quoted bodies
-          - mysql:         MySQL, including its executable versioned comments
-          - sqlite:        SQLite
-          - t-sql:         Microsoft Transact-SQL
-          - oracle:        Oracle SQL and PL/SQL
-          - scss:          SCSS
-          - sass:          The indentation-based Sass syntax
+          - standard:         The default lexical rules of the language
+          - jsx:              JavaScript with JSX elements
+          - tsx:              TypeScript with JSX elements
+          - objective-c:      Objective-C extensions to C
+          - objective-cpp:    Objective-C++ extensions to C++
+          - gnu-c:            GNU extensions to C
+          - gnu-cpp:          GNU extensions to C++
+          - cuda:             CUDA extensions to C++
+          - posix-sh:         The POSIX shell command language
+          - bash53:           Bash 5.3
+          - zsh:              The Z shell
+          - postgresql:       PostgreSQL, with dollar-quoted bodies
+          - mysql:            MySQL, including its executable versioned comments
+          - sqlite:           SQLite
+          - t-sql:            Microsoft Transact-SQL
+          - oracle:           Oracle SQL and PL/SQL
+          - scss:             SCSS
+          - sass:             The indentation-based Sass syntax
+          - literate-haskell: Haskell code in Bird tracks or LaTeX code blocks
 
       --keep-kind <KIND>
           Comma-separated comment kinds to protect on top of the policy
@@ -2662,29 +2684,31 @@ Policy:
           - svelte:     Svelte components, whose templates are HTML with `{ ... }` code
           - markdown:   Markdown documents, whose fenced code blocks are scanned as their named languages
           - perl:       Perl scripts and modules, whose quote words and regexes hide a `#`
+          - haskell:    Haskell source, boot modules and signatures with protected GHC pragmas
 
       --dialect <DIALECT>
           Force this dialect of the selected language
 
           Possible values:
-          - standard:      The default lexical rules of the language
-          - jsx:           JavaScript with JSX elements
-          - tsx:           TypeScript with JSX elements
-          - objective-c:   Objective-C extensions to C
-          - objective-cpp: Objective-C++ extensions to C++
-          - gnu-c:         GNU extensions to C
-          - gnu-cpp:       GNU extensions to C++
-          - cuda:          CUDA extensions to C++
-          - posix-sh:      The POSIX shell command language
-          - bash53:        Bash 5.3
-          - zsh:           The Z shell
-          - postgresql:    PostgreSQL, with dollar-quoted bodies
-          - mysql:         MySQL, including its executable versioned comments
-          - sqlite:        SQLite
-          - t-sql:         Microsoft Transact-SQL
-          - oracle:        Oracle SQL and PL/SQL
-          - scss:          SCSS
-          - sass:          The indentation-based Sass syntax
+          - standard:         The default lexical rules of the language
+          - jsx:              JavaScript with JSX elements
+          - tsx:              TypeScript with JSX elements
+          - objective-c:      Objective-C extensions to C
+          - objective-cpp:    Objective-C++ extensions to C++
+          - gnu-c:            GNU extensions to C
+          - gnu-cpp:          GNU extensions to C++
+          - cuda:             CUDA extensions to C++
+          - posix-sh:         The POSIX shell command language
+          - bash53:           Bash 5.3
+          - zsh:              The Z shell
+          - postgresql:       PostgreSQL, with dollar-quoted bodies
+          - mysql:            MySQL, including its executable versioned comments
+          - sqlite:           SQLite
+          - t-sql:            Microsoft Transact-SQL
+          - oracle:           Oracle SQL and PL/SQL
+          - scss:             SCSS
+          - sass:             The indentation-based Sass syntax
+          - literate-haskell: Haskell code in Bird tracks or LaTeX code blocks
 
       --keep-kind <KIND>
           Comma-separated comment kinds to protect on top of the policy
@@ -2892,29 +2916,31 @@ Policy:
           - svelte:     Svelte components, whose templates are HTML with `{ ... }` code
           - markdown:   Markdown documents, whose fenced code blocks are scanned as their named languages
           - perl:       Perl scripts and modules, whose quote words and regexes hide a `#`
+          - haskell:    Haskell source, boot modules and signatures with protected GHC pragmas
 
       --dialect <DIALECT>
           Force this dialect of the selected language
 
           Possible values:
-          - standard:      The default lexical rules of the language
-          - jsx:           JavaScript with JSX elements
-          - tsx:           TypeScript with JSX elements
-          - objective-c:   Objective-C extensions to C
-          - objective-cpp: Objective-C++ extensions to C++
-          - gnu-c:         GNU extensions to C
-          - gnu-cpp:       GNU extensions to C++
-          - cuda:          CUDA extensions to C++
-          - posix-sh:      The POSIX shell command language
-          - bash53:        Bash 5.3
-          - zsh:           The Z shell
-          - postgresql:    PostgreSQL, with dollar-quoted bodies
-          - mysql:         MySQL, including its executable versioned comments
-          - sqlite:        SQLite
-          - t-sql:         Microsoft Transact-SQL
-          - oracle:        Oracle SQL and PL/SQL
-          - scss:          SCSS
-          - sass:          The indentation-based Sass syntax
+          - standard:         The default lexical rules of the language
+          - jsx:              JavaScript with JSX elements
+          - tsx:              TypeScript with JSX elements
+          - objective-c:      Objective-C extensions to C
+          - objective-cpp:    Objective-C++ extensions to C++
+          - gnu-c:            GNU extensions to C
+          - gnu-cpp:          GNU extensions to C++
+          - cuda:             CUDA extensions to C++
+          - posix-sh:         The POSIX shell command language
+          - bash53:           Bash 5.3
+          - zsh:              The Z shell
+          - postgresql:       PostgreSQL, with dollar-quoted bodies
+          - mysql:            MySQL, including its executable versioned comments
+          - sqlite:           SQLite
+          - t-sql:            Microsoft Transact-SQL
+          - oracle:           Oracle SQL and PL/SQL
+          - scss:             SCSS
+          - sass:             The indentation-based Sass syntax
+          - literate-haskell: Haskell code in Bird tracks or LaTeX code blocks
 
       --keep-kind <KIND>
           Comma-separated comment kinds to protect on top of the policy
@@ -3113,29 +3139,31 @@ Policy:
           - svelte:     Svelte components, whose templates are HTML with `{ ... }` code
           - markdown:   Markdown documents, whose fenced code blocks are scanned as their named languages
           - perl:       Perl scripts and modules, whose quote words and regexes hide a `#`
+          - haskell:    Haskell source, boot modules and signatures with protected GHC pragmas
 
       --dialect <DIALECT>
           Force this dialect of the selected language
 
           Possible values:
-          - standard:      The default lexical rules of the language
-          - jsx:           JavaScript with JSX elements
-          - tsx:           TypeScript with JSX elements
-          - objective-c:   Objective-C extensions to C
-          - objective-cpp: Objective-C++ extensions to C++
-          - gnu-c:         GNU extensions to C
-          - gnu-cpp:       GNU extensions to C++
-          - cuda:          CUDA extensions to C++
-          - posix-sh:      The POSIX shell command language
-          - bash53:        Bash 5.3
-          - zsh:           The Z shell
-          - postgresql:    PostgreSQL, with dollar-quoted bodies
-          - mysql:         MySQL, including its executable versioned comments
-          - sqlite:        SQLite
-          - t-sql:         Microsoft Transact-SQL
-          - oracle:        Oracle SQL and PL/SQL
-          - scss:          SCSS
-          - sass:          The indentation-based Sass syntax
+          - standard:         The default lexical rules of the language
+          - jsx:              JavaScript with JSX elements
+          - tsx:              TypeScript with JSX elements
+          - objective-c:      Objective-C extensions to C
+          - objective-cpp:    Objective-C++ extensions to C++
+          - gnu-c:            GNU extensions to C
+          - gnu-cpp:          GNU extensions to C++
+          - cuda:             CUDA extensions to C++
+          - posix-sh:         The POSIX shell command language
+          - bash53:           Bash 5.3
+          - zsh:              The Z shell
+          - postgresql:       PostgreSQL, with dollar-quoted bodies
+          - mysql:            MySQL, including its executable versioned comments
+          - sqlite:           SQLite
+          - t-sql:            Microsoft Transact-SQL
+          - oracle:           Oracle SQL and PL/SQL
+          - scss:             SCSS
+          - sass:             The indentation-based Sass syntax
+          - literate-haskell: Haskell code in Bird tracks or LaTeX code blocks
 
       --keep-kind <KIND>
           Comma-separated comment kinds to protect on top of the policy
@@ -3330,29 +3358,31 @@ Policy:
           - svelte:     Svelte components, whose templates are HTML with `{ ... }` code
           - markdown:   Markdown documents, whose fenced code blocks are scanned as their named languages
           - perl:       Perl scripts and modules, whose quote words and regexes hide a `#`
+          - haskell:    Haskell source, boot modules and signatures with protected GHC pragmas
 
       --dialect <DIALECT>
           Force this dialect of the selected language
 
           Possible values:
-          - standard:      The default lexical rules of the language
-          - jsx:           JavaScript with JSX elements
-          - tsx:           TypeScript with JSX elements
-          - objective-c:   Objective-C extensions to C
-          - objective-cpp: Objective-C++ extensions to C++
-          - gnu-c:         GNU extensions to C
-          - gnu-cpp:       GNU extensions to C++
-          - cuda:          CUDA extensions to C++
-          - posix-sh:      The POSIX shell command language
-          - bash53:        Bash 5.3
-          - zsh:           The Z shell
-          - postgresql:    PostgreSQL, with dollar-quoted bodies
-          - mysql:         MySQL, including its executable versioned comments
-          - sqlite:        SQLite
-          - t-sql:         Microsoft Transact-SQL
-          - oracle:        Oracle SQL and PL/SQL
-          - scss:          SCSS
-          - sass:          The indentation-based Sass syntax
+          - standard:         The default lexical rules of the language
+          - jsx:              JavaScript with JSX elements
+          - tsx:              TypeScript with JSX elements
+          - objective-c:      Objective-C extensions to C
+          - objective-cpp:    Objective-C++ extensions to C++
+          - gnu-c:            GNU extensions to C
+          - gnu-cpp:          GNU extensions to C++
+          - cuda:             CUDA extensions to C++
+          - posix-sh:         The POSIX shell command language
+          - bash53:           Bash 5.3
+          - zsh:              The Z shell
+          - postgresql:       PostgreSQL, with dollar-quoted bodies
+          - mysql:            MySQL, including its executable versioned comments
+          - sqlite:           SQLite
+          - t-sql:            Microsoft Transact-SQL
+          - oracle:           Oracle SQL and PL/SQL
+          - scss:             SCSS
+          - sass:             The indentation-based Sass syntax
+          - literate-haskell: Haskell code in Bird tracks or LaTeX code blocks
 
       --keep-kind <KIND>
           Comma-separated comment kinds to protect on top of the policy
@@ -3551,29 +3581,31 @@ Policy:
           - svelte:     Svelte components, whose templates are HTML with `{ ... }` code
           - markdown:   Markdown documents, whose fenced code blocks are scanned as their named languages
           - perl:       Perl scripts and modules, whose quote words and regexes hide a `#`
+          - haskell:    Haskell source, boot modules and signatures with protected GHC pragmas
 
       --dialect <DIALECT>
           Force this dialect of the selected language
 
           Possible values:
-          - standard:      The default lexical rules of the language
-          - jsx:           JavaScript with JSX elements
-          - tsx:           TypeScript with JSX elements
-          - objective-c:   Objective-C extensions to C
-          - objective-cpp: Objective-C++ extensions to C++
-          - gnu-c:         GNU extensions to C
-          - gnu-cpp:       GNU extensions to C++
-          - cuda:          CUDA extensions to C++
-          - posix-sh:      The POSIX shell command language
-          - bash53:        Bash 5.3
-          - zsh:           The Z shell
-          - postgresql:    PostgreSQL, with dollar-quoted bodies
-          - mysql:         MySQL, including its executable versioned comments
-          - sqlite:        SQLite
-          - t-sql:         Microsoft Transact-SQL
-          - oracle:        Oracle SQL and PL/SQL
-          - scss:          SCSS
-          - sass:          The indentation-based Sass syntax
+          - standard:         The default lexical rules of the language
+          - jsx:              JavaScript with JSX elements
+          - tsx:              TypeScript with JSX elements
+          - objective-c:      Objective-C extensions to C
+          - objective-cpp:    Objective-C++ extensions to C++
+          - gnu-c:            GNU extensions to C
+          - gnu-cpp:          GNU extensions to C++
+          - cuda:             CUDA extensions to C++
+          - posix-sh:         The POSIX shell command language
+          - bash53:           Bash 5.3
+          - zsh:              The Z shell
+          - postgresql:       PostgreSQL, with dollar-quoted bodies
+          - mysql:            MySQL, including its executable versioned comments
+          - sqlite:           SQLite
+          - t-sql:            Microsoft Transact-SQL
+          - oracle:           Oracle SQL and PL/SQL
+          - scss:             SCSS
+          - sass:             The indentation-based Sass syntax
+          - literate-haskell: Haskell code in Bird tracks or LaTeX code blocks
 
       --keep-kind <KIND>
           Comma-separated comment kinds to protect on top of the policy
@@ -3772,29 +3804,31 @@ Policy:
           - svelte:     Svelte components, whose templates are HTML with `{ ... }` code
           - markdown:   Markdown documents, whose fenced code blocks are scanned as their named languages
           - perl:       Perl scripts and modules, whose quote words and regexes hide a `#`
+          - haskell:    Haskell source, boot modules and signatures with protected GHC pragmas
 
       --dialect <DIALECT>
           Force this dialect of the selected language
 
           Possible values:
-          - standard:      The default lexical rules of the language
-          - jsx:           JavaScript with JSX elements
-          - tsx:           TypeScript with JSX elements
-          - objective-c:   Objective-C extensions to C
-          - objective-cpp: Objective-C++ extensions to C++
-          - gnu-c:         GNU extensions to C
-          - gnu-cpp:       GNU extensions to C++
-          - cuda:          CUDA extensions to C++
-          - posix-sh:      The POSIX shell command language
-          - bash53:        Bash 5.3
-          - zsh:           The Z shell
-          - postgresql:    PostgreSQL, with dollar-quoted bodies
-          - mysql:         MySQL, including its executable versioned comments
-          - sqlite:        SQLite
-          - t-sql:         Microsoft Transact-SQL
-          - oracle:        Oracle SQL and PL/SQL
-          - scss:          SCSS
-          - sass:          The indentation-based Sass syntax
+          - standard:         The default lexical rules of the language
+          - jsx:              JavaScript with JSX elements
+          - tsx:              TypeScript with JSX elements
+          - objective-c:      Objective-C extensions to C
+          - objective-cpp:    Objective-C++ extensions to C++
+          - gnu-c:            GNU extensions to C
+          - gnu-cpp:          GNU extensions to C++
+          - cuda:             CUDA extensions to C++
+          - posix-sh:         The POSIX shell command language
+          - bash53:           Bash 5.3
+          - zsh:              The Z shell
+          - postgresql:       PostgreSQL, with dollar-quoted bodies
+          - mysql:            MySQL, including its executable versioned comments
+          - sqlite:           SQLite
+          - t-sql:            Microsoft Transact-SQL
+          - oracle:           Oracle SQL and PL/SQL
+          - scss:             SCSS
+          - sass:             The indentation-based Sass syntax
+          - literate-haskell: Haskell code in Bird tracks or LaTeX code blocks
 
       --keep-kind <KIND>
           Comma-separated comment kinds to protect on top of the policy
@@ -3993,29 +4027,31 @@ Policy:
           - svelte:     Svelte components, whose templates are HTML with `{ ... }` code
           - markdown:   Markdown documents, whose fenced code blocks are scanned as their named languages
           - perl:       Perl scripts and modules, whose quote words and regexes hide a `#`
+          - haskell:    Haskell source, boot modules and signatures with protected GHC pragmas
 
       --dialect <DIALECT>
           Force this dialect of the selected language
 
           Possible values:
-          - standard:      The default lexical rules of the language
-          - jsx:           JavaScript with JSX elements
-          - tsx:           TypeScript with JSX elements
-          - objective-c:   Objective-C extensions to C
-          - objective-cpp: Objective-C++ extensions to C++
-          - gnu-c:         GNU extensions to C
-          - gnu-cpp:       GNU extensions to C++
-          - cuda:          CUDA extensions to C++
-          - posix-sh:      The POSIX shell command language
-          - bash53:        Bash 5.3
-          - zsh:           The Z shell
-          - postgresql:    PostgreSQL, with dollar-quoted bodies
-          - mysql:         MySQL, including its executable versioned comments
-          - sqlite:        SQLite
-          - t-sql:         Microsoft Transact-SQL
-          - oracle:        Oracle SQL and PL/SQL
-          - scss:          SCSS
-          - sass:          The indentation-based Sass syntax
+          - standard:         The default lexical rules of the language
+          - jsx:              JavaScript with JSX elements
+          - tsx:              TypeScript with JSX elements
+          - objective-c:      Objective-C extensions to C
+          - objective-cpp:    Objective-C++ extensions to C++
+          - gnu-c:            GNU extensions to C
+          - gnu-cpp:          GNU extensions to C++
+          - cuda:             CUDA extensions to C++
+          - posix-sh:         The POSIX shell command language
+          - bash53:           Bash 5.3
+          - zsh:              The Z shell
+          - postgresql:       PostgreSQL, with dollar-quoted bodies
+          - mysql:            MySQL, including its executable versioned comments
+          - sqlite:           SQLite
+          - t-sql:            Microsoft Transact-SQL
+          - oracle:           Oracle SQL and PL/SQL
+          - scss:             SCSS
+          - sass:             The indentation-based Sass syntax
+          - literate-haskell: Haskell code in Bird tracks or LaTeX code blocks
 
       --keep-kind <KIND>
           Comma-separated comment kinds to protect on top of the policy
@@ -4216,29 +4252,31 @@ Policy:
           - svelte:     Svelte components, whose templates are HTML with `{ ... }` code
           - markdown:   Markdown documents, whose fenced code blocks are scanned as their named languages
           - perl:       Perl scripts and modules, whose quote words and regexes hide a `#`
+          - haskell:    Haskell source, boot modules and signatures with protected GHC pragmas
 
       --dialect <DIALECT>
           Force this dialect of the selected language
 
           Possible values:
-          - standard:      The default lexical rules of the language
-          - jsx:           JavaScript with JSX elements
-          - tsx:           TypeScript with JSX elements
-          - objective-c:   Objective-C extensions to C
-          - objective-cpp: Objective-C++ extensions to C++
-          - gnu-c:         GNU extensions to C
-          - gnu-cpp:       GNU extensions to C++
-          - cuda:          CUDA extensions to C++
-          - posix-sh:      The POSIX shell command language
-          - bash53:        Bash 5.3
-          - zsh:           The Z shell
-          - postgresql:    PostgreSQL, with dollar-quoted bodies
-          - mysql:         MySQL, including its executable versioned comments
-          - sqlite:        SQLite
-          - t-sql:         Microsoft Transact-SQL
-          - oracle:        Oracle SQL and PL/SQL
-          - scss:          SCSS
-          - sass:          The indentation-based Sass syntax
+          - standard:         The default lexical rules of the language
+          - jsx:              JavaScript with JSX elements
+          - tsx:              TypeScript with JSX elements
+          - objective-c:      Objective-C extensions to C
+          - objective-cpp:    Objective-C++ extensions to C++
+          - gnu-c:            GNU extensions to C
+          - gnu-cpp:          GNU extensions to C++
+          - cuda:             CUDA extensions to C++
+          - posix-sh:         The POSIX shell command language
+          - bash53:           Bash 5.3
+          - zsh:              The Z shell
+          - postgresql:       PostgreSQL, with dollar-quoted bodies
+          - mysql:            MySQL, including its executable versioned comments
+          - sqlite:           SQLite
+          - t-sql:            Microsoft Transact-SQL
+          - oracle:           Oracle SQL and PL/SQL
+          - scss:             SCSS
+          - sass:             The indentation-based Sass syntax
+          - literate-haskell: Haskell code in Bird tracks or LaTeX code blocks
 
       --keep-kind <KIND>
           Comma-separated comment kinds to protect on top of the policy
@@ -4446,29 +4484,31 @@ Policy:
           - svelte:     Svelte components, whose templates are HTML with `{ ... }` code
           - markdown:   Markdown documents, whose fenced code blocks are scanned as their named languages
           - perl:       Perl scripts and modules, whose quote words and regexes hide a `#`
+          - haskell:    Haskell source, boot modules and signatures with protected GHC pragmas
 
       --dialect <DIALECT>
           Force this dialect of the selected language
 
           Possible values:
-          - standard:      The default lexical rules of the language
-          - jsx:           JavaScript with JSX elements
-          - tsx:           TypeScript with JSX elements
-          - objective-c:   Objective-C extensions to C
-          - objective-cpp: Objective-C++ extensions to C++
-          - gnu-c:         GNU extensions to C
-          - gnu-cpp:       GNU extensions to C++
-          - cuda:          CUDA extensions to C++
-          - posix-sh:      The POSIX shell command language
-          - bash53:        Bash 5.3
-          - zsh:           The Z shell
-          - postgresql:    PostgreSQL, with dollar-quoted bodies
-          - mysql:         MySQL, including its executable versioned comments
-          - sqlite:        SQLite
-          - t-sql:         Microsoft Transact-SQL
-          - oracle:        Oracle SQL and PL/SQL
-          - scss:          SCSS
-          - sass:          The indentation-based Sass syntax
+          - standard:         The default lexical rules of the language
+          - jsx:              JavaScript with JSX elements
+          - tsx:              TypeScript with JSX elements
+          - objective-c:      Objective-C extensions to C
+          - objective-cpp:    Objective-C++ extensions to C++
+          - gnu-c:            GNU extensions to C
+          - gnu-cpp:          GNU extensions to C++
+          - cuda:             CUDA extensions to C++
+          - posix-sh:         The POSIX shell command language
+          - bash53:           Bash 5.3
+          - zsh:              The Z shell
+          - postgresql:       PostgreSQL, with dollar-quoted bodies
+          - mysql:            MySQL, including its executable versioned comments
+          - sqlite:           SQLite
+          - t-sql:            Microsoft Transact-SQL
+          - oracle:           Oracle SQL and PL/SQL
+          - scss:             SCSS
+          - sass:             The indentation-based Sass syntax
+          - literate-haskell: Haskell code in Bird tracks or LaTeX code blocks
 
       --keep-kind <KIND>
           Comma-separated comment kinds to protect on top of the policy
@@ -4676,29 +4716,31 @@ Policy:
           - svelte:     Svelte components, whose templates are HTML with `{ ... }` code
           - markdown:   Markdown documents, whose fenced code blocks are scanned as their named languages
           - perl:       Perl scripts and modules, whose quote words and regexes hide a `#`
+          - haskell:    Haskell source, boot modules and signatures with protected GHC pragmas
 
       --dialect <DIALECT>
           Force this dialect of the selected language
 
           Possible values:
-          - standard:      The default lexical rules of the language
-          - jsx:           JavaScript with JSX elements
-          - tsx:           TypeScript with JSX elements
-          - objective-c:   Objective-C extensions to C
-          - objective-cpp: Objective-C++ extensions to C++
-          - gnu-c:         GNU extensions to C
-          - gnu-cpp:       GNU extensions to C++
-          - cuda:          CUDA extensions to C++
-          - posix-sh:      The POSIX shell command language
-          - bash53:        Bash 5.3
-          - zsh:           The Z shell
-          - postgresql:    PostgreSQL, with dollar-quoted bodies
-          - mysql:         MySQL, including its executable versioned comments
-          - sqlite:        SQLite
-          - t-sql:         Microsoft Transact-SQL
-          - oracle:        Oracle SQL and PL/SQL
-          - scss:          SCSS
-          - sass:          The indentation-based Sass syntax
+          - standard:         The default lexical rules of the language
+          - jsx:              JavaScript with JSX elements
+          - tsx:              TypeScript with JSX elements
+          - objective-c:      Objective-C extensions to C
+          - objective-cpp:    Objective-C++ extensions to C++
+          - gnu-c:            GNU extensions to C
+          - gnu-cpp:          GNU extensions to C++
+          - cuda:             CUDA extensions to C++
+          - posix-sh:         The POSIX shell command language
+          - bash53:           Bash 5.3
+          - zsh:              The Z shell
+          - postgresql:       PostgreSQL, with dollar-quoted bodies
+          - mysql:            MySQL, including its executable versioned comments
+          - sqlite:           SQLite
+          - t-sql:            Microsoft Transact-SQL
+          - oracle:           Oracle SQL and PL/SQL
+          - scss:             SCSS
+          - sass:             The indentation-based Sass syntax
+          - literate-haskell: Haskell code in Bird tracks or LaTeX code blocks
 
       --keep-kind <KIND>
           Comma-separated comment kinds to protect on top of the policy
@@ -4909,29 +4951,31 @@ Policy:
           - svelte:     Svelte components, whose templates are HTML with `{ ... }` code
           - markdown:   Markdown documents, whose fenced code blocks are scanned as their named languages
           - perl:       Perl scripts and modules, whose quote words and regexes hide a `#`
+          - haskell:    Haskell source, boot modules and signatures with protected GHC pragmas
 
       --dialect <DIALECT>
           Force this dialect of the selected language
 
           Possible values:
-          - standard:      The default lexical rules of the language
-          - jsx:           JavaScript with JSX elements
-          - tsx:           TypeScript with JSX elements
-          - objective-c:   Objective-C extensions to C
-          - objective-cpp: Objective-C++ extensions to C++
-          - gnu-c:         GNU extensions to C
-          - gnu-cpp:       GNU extensions to C++
-          - cuda:          CUDA extensions to C++
-          - posix-sh:      The POSIX shell command language
-          - bash53:        Bash 5.3
-          - zsh:           The Z shell
-          - postgresql:    PostgreSQL, with dollar-quoted bodies
-          - mysql:         MySQL, including its executable versioned comments
-          - sqlite:        SQLite
-          - t-sql:         Microsoft Transact-SQL
-          - oracle:        Oracle SQL and PL/SQL
-          - scss:          SCSS
-          - sass:          The indentation-based Sass syntax
+          - standard:         The default lexical rules of the language
+          - jsx:              JavaScript with JSX elements
+          - tsx:              TypeScript with JSX elements
+          - objective-c:      Objective-C extensions to C
+          - objective-cpp:    Objective-C++ extensions to C++
+          - gnu-c:            GNU extensions to C
+          - gnu-cpp:          GNU extensions to C++
+          - cuda:             CUDA extensions to C++
+          - posix-sh:         The POSIX shell command language
+          - bash53:           Bash 5.3
+          - zsh:              The Z shell
+          - postgresql:       PostgreSQL, with dollar-quoted bodies
+          - mysql:            MySQL, including its executable versioned comments
+          - sqlite:           SQLite
+          - t-sql:            Microsoft Transact-SQL
+          - oracle:           Oracle SQL and PL/SQL
+          - scss:             SCSS
+          - sass:             The indentation-based Sass syntax
+          - literate-haskell: Haskell code in Bird tracks or LaTeX code blocks
 
       --keep-kind <KIND>
           Comma-separated comment kinds to protect on top of the policy
@@ -5133,29 +5177,31 @@ Policy:
           - svelte:     Svelte components, whose templates are HTML with `{ ... }` code
           - markdown:   Markdown documents, whose fenced code blocks are scanned as their named languages
           - perl:       Perl scripts and modules, whose quote words and regexes hide a `#`
+          - haskell:    Haskell source, boot modules and signatures with protected GHC pragmas
 
       --dialect <DIALECT>
           Force this dialect of the selected language
 
           Possible values:
-          - standard:      The default lexical rules of the language
-          - jsx:           JavaScript with JSX elements
-          - tsx:           TypeScript with JSX elements
-          - objective-c:   Objective-C extensions to C
-          - objective-cpp: Objective-C++ extensions to C++
-          - gnu-c:         GNU extensions to C
-          - gnu-cpp:       GNU extensions to C++
-          - cuda:          CUDA extensions to C++
-          - posix-sh:      The POSIX shell command language
-          - bash53:        Bash 5.3
-          - zsh:           The Z shell
-          - postgresql:    PostgreSQL, with dollar-quoted bodies
-          - mysql:         MySQL, including its executable versioned comments
-          - sqlite:        SQLite
-          - t-sql:         Microsoft Transact-SQL
-          - oracle:        Oracle SQL and PL/SQL
-          - scss:          SCSS
-          - sass:          The indentation-based Sass syntax
+          - standard:         The default lexical rules of the language
+          - jsx:              JavaScript with JSX elements
+          - tsx:              TypeScript with JSX elements
+          - objective-c:      Objective-C extensions to C
+          - objective-cpp:    Objective-C++ extensions to C++
+          - gnu-c:            GNU extensions to C
+          - gnu-cpp:          GNU extensions to C++
+          - cuda:             CUDA extensions to C++
+          - posix-sh:         The POSIX shell command language
+          - bash53:           Bash 5.3
+          - zsh:              The Z shell
+          - postgresql:       PostgreSQL, with dollar-quoted bodies
+          - mysql:            MySQL, including its executable versioned comments
+          - sqlite:           SQLite
+          - t-sql:            Microsoft Transact-SQL
+          - oracle:           Oracle SQL and PL/SQL
+          - scss:             SCSS
+          - sass:             The indentation-based Sass syntax
+          - literate-haskell: Haskell code in Bird tracks or LaTeX code blocks
 
       --keep-kind <KIND>
           Comma-separated comment kinds to protect on top of the policy
@@ -5350,29 +5396,31 @@ Policy:
           - svelte:     Svelte components, whose templates are HTML with `{ ... }` code
           - markdown:   Markdown documents, whose fenced code blocks are scanned as their named languages
           - perl:       Perl scripts and modules, whose quote words and regexes hide a `#`
+          - haskell:    Haskell source, boot modules and signatures with protected GHC pragmas
 
       --dialect <DIALECT>
           Force this dialect of the selected language
 
           Possible values:
-          - standard:      The default lexical rules of the language
-          - jsx:           JavaScript with JSX elements
-          - tsx:           TypeScript with JSX elements
-          - objective-c:   Objective-C extensions to C
-          - objective-cpp: Objective-C++ extensions to C++
-          - gnu-c:         GNU extensions to C
-          - gnu-cpp:       GNU extensions to C++
-          - cuda:          CUDA extensions to C++
-          - posix-sh:      The POSIX shell command language
-          - bash53:        Bash 5.3
-          - zsh:           The Z shell
-          - postgresql:    PostgreSQL, with dollar-quoted bodies
-          - mysql:         MySQL, including its executable versioned comments
-          - sqlite:        SQLite
-          - t-sql:         Microsoft Transact-SQL
-          - oracle:        Oracle SQL and PL/SQL
-          - scss:          SCSS
-          - sass:          The indentation-based Sass syntax
+          - standard:         The default lexical rules of the language
+          - jsx:              JavaScript with JSX elements
+          - tsx:              TypeScript with JSX elements
+          - objective-c:      Objective-C extensions to C
+          - objective-cpp:    Objective-C++ extensions to C++
+          - gnu-c:            GNU extensions to C
+          - gnu-cpp:          GNU extensions to C++
+          - cuda:             CUDA extensions to C++
+          - posix-sh:         The POSIX shell command language
+          - bash53:           Bash 5.3
+          - zsh:              The Z shell
+          - postgresql:       PostgreSQL, with dollar-quoted bodies
+          - mysql:            MySQL, including its executable versioned comments
+          - sqlite:           SQLite
+          - t-sql:            Microsoft Transact-SQL
+          - oracle:           Oracle SQL and PL/SQL
+          - scss:             SCSS
+          - sass:             The indentation-based Sass syntax
+          - literate-haskell: Haskell code in Bird tracks or LaTeX code blocks
 
       --keep-kind <KIND>
           Comma-separated comment kinds to protect on top of the policy
@@ -5567,29 +5615,31 @@ Policy:
           - svelte:     Svelte components, whose templates are HTML with `{ ... }` code
           - markdown:   Markdown documents, whose fenced code blocks are scanned as their named languages
           - perl:       Perl scripts and modules, whose quote words and regexes hide a `#`
+          - haskell:    Haskell source, boot modules and signatures with protected GHC pragmas
 
       --dialect <DIALECT>
           Force this dialect of the selected language
 
           Possible values:
-          - standard:      The default lexical rules of the language
-          - jsx:           JavaScript with JSX elements
-          - tsx:           TypeScript with JSX elements
-          - objective-c:   Objective-C extensions to C
-          - objective-cpp: Objective-C++ extensions to C++
-          - gnu-c:         GNU extensions to C
-          - gnu-cpp:       GNU extensions to C++
-          - cuda:          CUDA extensions to C++
-          - posix-sh:      The POSIX shell command language
-          - bash53:        Bash 5.3
-          - zsh:           The Z shell
-          - postgresql:    PostgreSQL, with dollar-quoted bodies
-          - mysql:         MySQL, including its executable versioned comments
-          - sqlite:        SQLite
-          - t-sql:         Microsoft Transact-SQL
-          - oracle:        Oracle SQL and PL/SQL
-          - scss:          SCSS
-          - sass:          The indentation-based Sass syntax
+          - standard:         The default lexical rules of the language
+          - jsx:              JavaScript with JSX elements
+          - tsx:              TypeScript with JSX elements
+          - objective-c:      Objective-C extensions to C
+          - objective-cpp:    Objective-C++ extensions to C++
+          - gnu-c:            GNU extensions to C
+          - gnu-cpp:          GNU extensions to C++
+          - cuda:             CUDA extensions to C++
+          - posix-sh:         The POSIX shell command language
+          - bash53:           Bash 5.3
+          - zsh:              The Z shell
+          - postgresql:       PostgreSQL, with dollar-quoted bodies
+          - mysql:            MySQL, including its executable versioned comments
+          - sqlite:           SQLite
+          - t-sql:            Microsoft Transact-SQL
+          - oracle:           Oracle SQL and PL/SQL
+          - scss:             SCSS
+          - sass:             The indentation-based Sass syntax
+          - literate-haskell: Haskell code in Bird tracks or LaTeX code blocks
 
       --keep-kind <KIND>
           Comma-separated comment kinds to protect on top of the policy
@@ -5784,29 +5834,31 @@ Policy:
           - svelte:     Svelte components, whose templates are HTML with `{ ... }` code
           - markdown:   Markdown documents, whose fenced code blocks are scanned as their named languages
           - perl:       Perl scripts and modules, whose quote words and regexes hide a `#`
+          - haskell:    Haskell source, boot modules and signatures with protected GHC pragmas
 
       --dialect <DIALECT>
           Force this dialect of the selected language
 
           Possible values:
-          - standard:      The default lexical rules of the language
-          - jsx:           JavaScript with JSX elements
-          - tsx:           TypeScript with JSX elements
-          - objective-c:   Objective-C extensions to C
-          - objective-cpp: Objective-C++ extensions to C++
-          - gnu-c:         GNU extensions to C
-          - gnu-cpp:       GNU extensions to C++
-          - cuda:          CUDA extensions to C++
-          - posix-sh:      The POSIX shell command language
-          - bash53:        Bash 5.3
-          - zsh:           The Z shell
-          - postgresql:    PostgreSQL, with dollar-quoted bodies
-          - mysql:         MySQL, including its executable versioned comments
-          - sqlite:        SQLite
-          - t-sql:         Microsoft Transact-SQL
-          - oracle:        Oracle SQL and PL/SQL
-          - scss:          SCSS
-          - sass:          The indentation-based Sass syntax
+          - standard:         The default lexical rules of the language
+          - jsx:              JavaScript with JSX elements
+          - tsx:              TypeScript with JSX elements
+          - objective-c:      Objective-C extensions to C
+          - objective-cpp:    Objective-C++ extensions to C++
+          - gnu-c:            GNU extensions to C
+          - gnu-cpp:          GNU extensions to C++
+          - cuda:             CUDA extensions to C++
+          - posix-sh:         The POSIX shell command language
+          - bash53:           Bash 5.3
+          - zsh:              The Z shell
+          - postgresql:       PostgreSQL, with dollar-quoted bodies
+          - mysql:            MySQL, including its executable versioned comments
+          - sqlite:           SQLite
+          - t-sql:            Microsoft Transact-SQL
+          - oracle:           Oracle SQL and PL/SQL
+          - scss:             SCSS
+          - sass:             The indentation-based Sass syntax
+          - literate-haskell: Haskell code in Bird tracks or LaTeX code blocks
 
       --keep-kind <KIND>
           Comma-separated comment kinds to protect on top of the policy

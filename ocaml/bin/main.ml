@@ -1,37 +1,11 @@
 open Ocomment_ref
 
-let base64_table = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/"
-
 let base64_decode input =
-  let value character =
-    match String.index_opt base64_table character with Some index -> index | None -> -1 in
-  let cleaned = String.to_seq input |> Seq.filter (fun character -> character <> '\r' && character <> '\n' && character <> ' ') |> String.of_seq in
-  let output = Buffer.create (String.length cleaned * 3 / 4) in
-  let rec loop index =
-    if index >= String.length cleaned then () else
-    let a = value cleaned.[index] and b = value cleaned.[index + 1] in
-    let c = if index + 2 < String.length cleaned && cleaned.[index + 2] <> '=' then value cleaned.[index + 2] else -1 in
-    let d = if index + 3 < String.length cleaned && cleaned.[index + 3] <> '=' then value cleaned.[index + 3] else -1 in
-    if a < 0 || b < 0 then invalid_arg "invalid base64";
-    Buffer.add_char output (Char.chr ((a lsl 2) lor (b lsr 4)));
-    if c >= 0 then Buffer.add_char output (Char.chr (((b land 15) lsl 4) lor (c lsr 2)));
-    if d >= 0 then Buffer.add_char output (Char.chr (((c land 3) lsl 6) lor d));
-    loop (index + 4)
-  in loop 0; Bytes.of_string (Buffer.contents output)
+  match Base64.decode ~pad:true input with
+  | Ok decoded when Base64.encode_string decoded = input -> Bytes.of_string decoded
+  | Ok _ | Error _ -> invalid_arg "invalid base64"
 
-let base64_encode bytes =
-  let output = Buffer.create ((Bytes.length bytes + 2) / 3 * 4) in
-  let rec loop index =
-    if index >= Bytes.length bytes then () else
-    let a = Char.code (Bytes.get bytes index) in
-    let b = if index + 1 < Bytes.length bytes then Char.code (Bytes.get bytes (index + 1)) else 0 in
-    let c = if index + 2 < Bytes.length bytes then Char.code (Bytes.get bytes (index + 2)) else 0 in
-    Buffer.add_char output base64_table.[a lsr 2];
-    Buffer.add_char output base64_table.[((a land 3) lsl 4) lor (b lsr 4)];
-    Buffer.add_char output (if index + 1 < Bytes.length bytes then base64_table.[((b land 15) lsl 2) lor (c lsr 6)] else '=');
-    Buffer.add_char output (if index + 2 < Bytes.length bytes then base64_table.[c land 63] else '=');
-    loop (index + 3)
-  in loop 0; Buffer.contents output
+let base64_encode bytes = Base64.encode_string (Bytes.to_string bytes)
 
 let span_json (span : byte_span) = `Assoc ["start", `Int span.start; "end", `Int span.finish]
 (* NOTE: The replacement is rendered as a string, exactly as the Rust field is: a rewrite only ever reaches a comment whose bytes decode, so there is nothing lossy about it on either side. *)
@@ -57,6 +31,9 @@ let comment_json (comment : comment) =
   `Assoc (["span", span_json comment.span; "kind", `String (string_of_comment_kind comment.kind);
     "disposition", disposition_json comment.disposition]
     @ (match comment.shape with None -> [] | Some rule -> ["shape", shape_json rule])
+    @ (if comment.embedded_haskell then ["embedded_haskell", `Bool true] else [])
+    @ (match comment.literate_gaps with [] -> [] | gaps ->
+        ["literate_gaps", `List (List.map span_json gaps)])
     @ inherited)
 
 (* NOTE: Absent when nothing rewrote a run, exactly as the Rust field is skipped when the list is empty, so the two encodings stay comparable. *)
@@ -98,6 +75,7 @@ let dialect_of_string = function
   | "posix-sh" -> PosixSh | "bash53" -> Bash53 | "zsh" -> Zsh
   | "postgresql" -> PostgreSql | "mysql" -> MySql | "sqlite" -> Sqlite
   | "t-sql" -> TSql | "oracle" -> Oracle | "scss" -> Scss | "sass" -> Sass
+  | "literate-haskell" -> LiterateHaskell
   | value -> failwith ("unknown dialect `" ^ value ^ "`")
 
 let strings name json =

@@ -233,7 +233,8 @@
         "vue",
         "svelte",
         "markdown",
-        "perl"
+        "perl",
+        "haskell"
       ]
     },
     "kind": {
@@ -358,7 +359,8 @@
         "t-sql",
         "oracle",
         "scss",
-        "sass"
+        "sass",
+        "literate-haskell"
       ]
     },
     "nonEmptyStrings": {

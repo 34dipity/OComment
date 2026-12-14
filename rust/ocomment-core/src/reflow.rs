@@ -133,9 +133,8 @@ fn opens_an_item(line: &str) -> Option<Marker> {
         return None;
     }
     let indent = &line[..line.len() - trimmed.len()];
-    let width = trimmed.find(' ').map_or(trimmed.len(), |at| {
-        trimmed[at..].len() - trimmed[at..].trim_start().len() + at
-    });
+    let at = trimmed.find(' ')?;
+    let width = trimmed.len() - trimmed[at..].trim_start().len();
     let marker = &trimmed[..width];
     Some(Marker {
         first: format!("{indent}{marker}"),
@@ -326,7 +325,7 @@ fn ends_in_a_drawn_run(bytes: &[u8]) -> bool {
 /// Whether a line opens a list item.
 fn opens_a_list_item(trimmed: &str) -> bool {
     let bytes = trimmed.as_bytes();
-    if matches!(bytes[0], b'-' | b'*' | b'+') && matches!(bytes.get(1), Some(b' ')) {
+    if matches!(bytes[0], b'-' | b'*' | b'+') && matches!(bytes.get(1), None | Some(b' ')) {
         return true;
     }
     let digits = bytes
@@ -335,7 +334,7 @@ fn opens_a_list_item(trimmed: &str) -> bool {
         .count();
     digits > 0
         && matches!(bytes.get(digits), Some(b'.' | b')'))
-        && matches!(bytes.get(digits + 1), Some(b' '))
+        && matches!(bytes.get(digits + 1), None | Some(b' '))
 }
 
 /// Whether a line opens a named section of a documentation convention.

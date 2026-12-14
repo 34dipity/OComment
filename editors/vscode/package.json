@@ -1,7 +1,7 @@
 {
   "name": "ocomment",
   "displayName": "OComment",
-  "description": "Fast, byte-preserving comment checker and remover for 30 languages.",
+  "description": "Fast, byte-preserving comment checker and remover for 31 languages.",
   "version": "0.1.0",
   "publisher": "P4suta",
   "license": "MIT",
@@ -74,6 +74,8 @@
     "onLanguage:svelte",
     "onLanguage:markdown",
     "onLanguage:perl",
+    "onLanguage:haskell",
+    "onLanguage:literate haskell",
     "workspaceContains:**/.ocomment.toml"
   ],
   "contributes": {
@@ -141,7 +143,9 @@
             "vue",
             "svelte",
             "markdown",
-            "perl"
+            "perl",
+            "haskell",
+            "literate haskell"
           ],
           "description": "Language identifiers the server is attached to.",
           "scope": "window"

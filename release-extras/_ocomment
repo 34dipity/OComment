@@ -52,7 +52,8 @@ scala\:"Scala source and script files, whose block comments nest and whose XML l
 vue\:"Vue single-file components, whose templates are HTML with \`{{ ... }}\` code"
 svelte\:"Svelte components, whose templates are HTML with \`{ ... }\` code"
 markdown\:"Markdown documents, whose fenced code blocks are scanned as their named languages"
-perl\:"Perl scripts and modules, whose quote words and regexes hide a \`#\`"))' \
+perl\:"Perl scripts and modules, whose quote words and regexes hide a \`#\`"
+haskell\:"Haskell source, boot modules and signatures with protected GHC pragmas"))' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
 tsx\:"TypeScript with JSX elements"
@@ -70,7 +71,8 @@ sqlite\:"SQLite"
 t-sql\:"Microsoft Transact-SQL"
 oracle\:"Oracle SQL and PL/SQL"
 scss\:"SCSS"
-sass\:"The indentation-based Sass syntax"))' \
+sass\:"The indentation-based Sass syntax"
+literate-haskell\:"Haskell code in Bird tracks or LaTeX code blocks"))' \
 '*--keep-kind=[Comma-separated comment kinds to protect on top of the policy]:KIND:((line\:"An ordinary comment running to the end of the line"
 block\:"An ordinary delimited comment"
 doc-line\:"A documentation comment running to the end of the line"
@@ -183,7 +185,8 @@ scala\:"Scala source and script files, whose block comments nest and whose XML l
 vue\:"Vue single-file components, whose templates are HTML with \`{{ ... }}\` code"
 svelte\:"Svelte components, whose templates are HTML with \`{ ... }\` code"
 markdown\:"Markdown documents, whose fenced code blocks are scanned as their named languages"
-perl\:"Perl scripts and modules, whose quote words and regexes hide a \`#\`"))' \
+perl\:"Perl scripts and modules, whose quote words and regexes hide a \`#\`"
+haskell\:"Haskell source, boot modules and signatures with protected GHC pragmas"))' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
 tsx\:"TypeScript with JSX elements"
@@ -201,7 +204,8 @@ sqlite\:"SQLite"
 t-sql\:"Microsoft Transact-SQL"
 oracle\:"Oracle SQL and PL/SQL"
 scss\:"SCSS"
-sass\:"The indentation-based Sass syntax"))' \
+sass\:"The indentation-based Sass syntax"
+literate-haskell\:"Haskell code in Bird tracks or LaTeX code blocks"))' \
 '*--keep-kind=[Comma-separated comment kinds to protect on top of the policy]:KIND:((line\:"An ordinary comment running to the end of the line"
 block\:"An ordinary delimited comment"
 doc-line\:"A documentation comment running to the end of the line"
@@ -307,7 +311,8 @@ scala\:"Scala source and script files, whose block comments nest and whose XML l
 vue\:"Vue single-file components, whose templates are HTML with \`{{ ... }}\` code"
 svelte\:"Svelte components, whose templates are HTML with \`{ ... }\` code"
 markdown\:"Markdown documents, whose fenced code blocks are scanned as their named languages"
-perl\:"Perl scripts and modules, whose quote words and regexes hide a \`#\`"))' \
+perl\:"Perl scripts and modules, whose quote words and regexes hide a \`#\`"
+haskell\:"Haskell source, boot modules and signatures with protected GHC pragmas"))' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
 tsx\:"TypeScript with JSX elements"
@@ -325,7 +330,8 @@ sqlite\:"SQLite"
 t-sql\:"Microsoft Transact-SQL"
 oracle\:"Oracle SQL and PL/SQL"
 scss\:"SCSS"
-sass\:"The indentation-based Sass syntax"))' \
+sass\:"The indentation-based Sass syntax"
+literate-haskell\:"Haskell code in Bird tracks or LaTeX code blocks"))' \
 '*--keep-kind=[Comma-separated comment kinds to protect on top of the policy]:KIND:((line\:"An ordinary comment running to the end of the line"
 block\:"An ordinary delimited comment"
 doc-line\:"A documentation comment running to the end of the line"
@@ -435,7 +441,8 @@ scala\:"Scala source and script files, whose block comments nest and whose XML l
 vue\:"Vue single-file components, whose templates are HTML with \`{{ ... }}\` code"
 svelte\:"Svelte components, whose templates are HTML with \`{ ... }\` code"
 markdown\:"Markdown documents, whose fenced code blocks are scanned as their named languages"
-perl\:"Perl scripts and modules, whose quote words and regexes hide a \`#\`"))' \
+perl\:"Perl scripts and modules, whose quote words and regexes hide a \`#\`"
+haskell\:"Haskell source, boot modules and signatures with protected GHC pragmas"))' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
 tsx\:"TypeScript with JSX elements"
@@ -453,7 +460,8 @@ sqlite\:"SQLite"
 t-sql\:"Microsoft Transact-SQL"
 oracle\:"Oracle SQL and PL/SQL"
 scss\:"SCSS"
-sass\:"The indentation-based Sass syntax"))' \
+sass\:"The indentation-based Sass syntax"
+literate-haskell\:"Haskell code in Bird tracks or LaTeX code blocks"))' \
 '*--keep-kind=[Comma-separated comment kinds to protect on top of the policy]:KIND:((line\:"An ordinary comment running to the end of the line"
 block\:"An ordinary delimited comment"
 doc-line\:"A documentation comment running to the end of the line"
@@ -559,7 +567,8 @@ scala\:"Scala source and script files, whose block comments nest and whose XML l
 vue\:"Vue single-file components, whose templates are HTML with \`{{ ... }}\` code"
 svelte\:"Svelte components, whose templates are HTML with \`{ ... }\` code"
 markdown\:"Markdown documents, whose fenced code blocks are scanned as their named languages"
-perl\:"Perl scripts and modules, whose quote words and regexes hide a \`#\`"))' \
+perl\:"Perl scripts and modules, whose quote words and regexes hide a \`#\`"
+haskell\:"Haskell source, boot modules and signatures with protected GHC pragmas"))' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
 tsx\:"TypeScript with JSX elements"
@@ -577,7 +586,8 @@ sqlite\:"SQLite"
 t-sql\:"Microsoft Transact-SQL"
 oracle\:"Oracle SQL and PL/SQL"
 scss\:"SCSS"
-sass\:"The indentation-based Sass syntax"))' \
+sass\:"The indentation-based Sass syntax"
+literate-haskell\:"Haskell code in Bird tracks or LaTeX code blocks"))' \
 '*--keep-kind=[Comma-separated comment kinds to protect on top of the policy]:KIND:((line\:"An ordinary comment running to the end of the line"
 block\:"An ordinary delimited comment"
 doc-line\:"A documentation comment running to the end of the line"
@@ -682,7 +692,8 @@ scala\:"Scala source and script files, whose block comments nest and whose XML l
 vue\:"Vue single-file components, whose templates are HTML with \`{{ ... }}\` code"
 svelte\:"Svelte components, whose templates are HTML with \`{ ... }\` code"
 markdown\:"Markdown documents, whose fenced code blocks are scanned as their named languages"
-perl\:"Perl scripts and modules, whose quote words and regexes hide a \`#\`"))' \
+perl\:"Perl scripts and modules, whose quote words and regexes hide a \`#\`"
+haskell\:"Haskell source, boot modules and signatures with protected GHC pragmas"))' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
 tsx\:"TypeScript with JSX elements"
@@ -700,7 +711,8 @@ sqlite\:"SQLite"
 t-sql\:"Microsoft Transact-SQL"
 oracle\:"Oracle SQL and PL/SQL"
 scss\:"SCSS"
-sass\:"The indentation-based Sass syntax"))' \
+sass\:"The indentation-based Sass syntax"
+literate-haskell\:"Haskell code in Bird tracks or LaTeX code blocks"))' \
 '*--keep-kind=[Comma-separated comment kinds to protect on top of the policy]:KIND:((line\:"An ordinary comment running to the end of the line"
 block\:"An ordinary delimited comment"
 doc-line\:"A documentation comment running to the end of the line"
@@ -802,7 +814,8 @@ scala\:"Scala source and script files, whose block comments nest and whose XML l
 vue\:"Vue single-file components, whose templates are HTML with \`{{ ... }}\` code"
 svelte\:"Svelte components, whose templates are HTML with \`{ ... }\` code"
 markdown\:"Markdown documents, whose fenced code blocks are scanned as their named languages"
-perl\:"Perl scripts and modules, whose quote words and regexes hide a \`#\`"))' \
+perl\:"Perl scripts and modules, whose quote words and regexes hide a \`#\`"
+haskell\:"Haskell source, boot modules and signatures with protected GHC pragmas"))' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
 tsx\:"TypeScript with JSX elements"
@@ -820,7 +833,8 @@ sqlite\:"SQLite"
 t-sql\:"Microsoft Transact-SQL"
 oracle\:"Oracle SQL and PL/SQL"
 scss\:"SCSS"
-sass\:"The indentation-based Sass syntax"))' \
+sass\:"The indentation-based Sass syntax"
+literate-haskell\:"Haskell code in Bird tracks or LaTeX code blocks"))' \
 '*--keep-kind=[Comma-separated comment kinds to protect on top of the policy]:KIND:((line\:"An ordinary comment running to the end of the line"
 block\:"An ordinary delimited comment"
 doc-line\:"A documentation comment running to the end of the line"
@@ -922,7 +936,8 @@ scala\:"Scala source and script files, whose block comments nest and whose XML l
 vue\:"Vue single-file components, whose templates are HTML with \`{{ ... }}\` code"
 svelte\:"Svelte components, whose templates are HTML with \`{ ... }\` code"
 markdown\:"Markdown documents, whose fenced code blocks are scanned as their named languages"
-perl\:"Perl scripts and modules, whose quote words and regexes hide a \`#\`"))' \
+perl\:"Perl scripts and modules, whose quote words and regexes hide a \`#\`"
+haskell\:"Haskell source, boot modules and signatures with protected GHC pragmas"))' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
 tsx\:"TypeScript with JSX elements"
@@ -940,7 +955,8 @@ sqlite\:"SQLite"
 t-sql\:"Microsoft Transact-SQL"
 oracle\:"Oracle SQL and PL/SQL"
 scss\:"SCSS"
-sass\:"The indentation-based Sass syntax"))' \
+sass\:"The indentation-based Sass syntax"
+literate-haskell\:"Haskell code in Bird tracks or LaTeX code blocks"))' \
 '*--keep-kind=[Comma-separated comment kinds to protect on top of the policy]:KIND:((line\:"An ordinary comment running to the end of the line"
 block\:"An ordinary delimited comment"
 doc-line\:"A documentation comment running to the end of the line"
@@ -1047,7 +1063,8 @@ scala\:"Scala source and script files, whose block comments nest and whose XML l
 vue\:"Vue single-file components, whose templates are HTML with \`{{ ... }}\` code"
 svelte\:"Svelte components, whose templates are HTML with \`{ ... }\` code"
 markdown\:"Markdown documents, whose fenced code blocks are scanned as their named languages"
-perl\:"Perl scripts and modules, whose quote words and regexes hide a \`#\`"))' \
+perl\:"Perl scripts and modules, whose quote words and regexes hide a \`#\`"
+haskell\:"Haskell source, boot modules and signatures with protected GHC pragmas"))' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
 tsx\:"TypeScript with JSX elements"
@@ -1065,7 +1082,8 @@ sqlite\:"SQLite"
 t-sql\:"Microsoft Transact-SQL"
 oracle\:"Oracle SQL and PL/SQL"
 scss\:"SCSS"
-sass\:"The indentation-based Sass syntax"))' \
+sass\:"The indentation-based Sass syntax"
+literate-haskell\:"Haskell code in Bird tracks or LaTeX code blocks"))' \
 '*--keep-kind=[Comma-separated comment kinds to protect on top of the policy]:KIND:((line\:"An ordinary comment running to the end of the line"
 block\:"An ordinary delimited comment"
 doc-line\:"A documentation comment running to the end of the line"
@@ -1168,7 +1186,8 @@ scala\:"Scala source and script files, whose block comments nest and whose XML l
 vue\:"Vue single-file components, whose templates are HTML with \`{{ ... }}\` code"
 svelte\:"Svelte components, whose templates are HTML with \`{ ... }\` code"
 markdown\:"Markdown documents, whose fenced code blocks are scanned as their named languages"
-perl\:"Perl scripts and modules, whose quote words and regexes hide a \`#\`"))' \
+perl\:"Perl scripts and modules, whose quote words and regexes hide a \`#\`"
+haskell\:"Haskell source, boot modules and signatures with protected GHC pragmas"))' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
 tsx\:"TypeScript with JSX elements"
@@ -1186,7 +1205,8 @@ sqlite\:"SQLite"
 t-sql\:"Microsoft Transact-SQL"
 oracle\:"Oracle SQL and PL/SQL"
 scss\:"SCSS"
-sass\:"The indentation-based Sass syntax"))' \
+sass\:"The indentation-based Sass syntax"
+literate-haskell\:"Haskell code in Bird tracks or LaTeX code blocks"))' \
 '*--keep-kind=[Comma-separated comment kinds to protect on top of the policy]:KIND:((line\:"An ordinary comment running to the end of the line"
 block\:"An ordinary delimited comment"
 doc-line\:"A documentation comment running to the end of the line"
@@ -1288,7 +1308,8 @@ scala\:"Scala source and script files, whose block comments nest and whose XML l
 vue\:"Vue single-file components, whose templates are HTML with \`{{ ... }}\` code"
 svelte\:"Svelte components, whose templates are HTML with \`{ ... }\` code"
 markdown\:"Markdown documents, whose fenced code blocks are scanned as their named languages"
-perl\:"Perl scripts and modules, whose quote words and regexes hide a \`#\`"))' \
+perl\:"Perl scripts and modules, whose quote words and regexes hide a \`#\`"
+haskell\:"Haskell source, boot modules and signatures with protected GHC pragmas"))' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
 tsx\:"TypeScript with JSX elements"
@@ -1306,7 +1327,8 @@ sqlite\:"SQLite"
 t-sql\:"Microsoft Transact-SQL"
 oracle\:"Oracle SQL and PL/SQL"
 scss\:"SCSS"
-sass\:"The indentation-based Sass syntax"))' \
+sass\:"The indentation-based Sass syntax"
+literate-haskell\:"Haskell code in Bird tracks or LaTeX code blocks"))' \
 '*--keep-kind=[Comma-separated comment kinds to protect on top of the policy]:KIND:((line\:"An ordinary comment running to the end of the line"
 block\:"An ordinary delimited comment"
 doc-line\:"A documentation comment running to the end of the line"
@@ -1408,7 +1430,8 @@ scala\:"Scala source and script files, whose block comments nest and whose XML l
 vue\:"Vue single-file components, whose templates are HTML with \`{{ ... }}\` code"
 svelte\:"Svelte components, whose templates are HTML with \`{ ... }\` code"
 markdown\:"Markdown documents, whose fenced code blocks are scanned as their named languages"
-perl\:"Perl scripts and modules, whose quote words and regexes hide a \`#\`"))' \
+perl\:"Perl scripts and modules, whose quote words and regexes hide a \`#\`"
+haskell\:"Haskell source, boot modules and signatures with protected GHC pragmas"))' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
 tsx\:"TypeScript with JSX elements"
@@ -1426,7 +1449,8 @@ sqlite\:"SQLite"
 t-sql\:"Microsoft Transact-SQL"
 oracle\:"Oracle SQL and PL/SQL"
 scss\:"SCSS"
-sass\:"The indentation-based Sass syntax"))' \
+sass\:"The indentation-based Sass syntax"
+literate-haskell\:"Haskell code in Bird tracks or LaTeX code blocks"))' \
 '*--keep-kind=[Comma-separated comment kinds to protect on top of the policy]:KIND:((line\:"An ordinary comment running to the end of the line"
 block\:"An ordinary delimited comment"
 doc-line\:"A documentation comment running to the end of the line"
@@ -1539,7 +1563,8 @@ scala\:"Scala source and script files, whose block comments nest and whose XML l
 vue\:"Vue single-file components, whose templates are HTML with \`{{ ... }}\` code"
 svelte\:"Svelte components, whose templates are HTML with \`{ ... }\` code"
 markdown\:"Markdown documents, whose fenced code blocks are scanned as their named languages"
-perl\:"Perl scripts and modules, whose quote words and regexes hide a \`#\`"))' \
+perl\:"Perl scripts and modules, whose quote words and regexes hide a \`#\`"
+haskell\:"Haskell source, boot modules and signatures with protected GHC pragmas"))' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
 tsx\:"TypeScript with JSX elements"
@@ -1557,7 +1582,8 @@ sqlite\:"SQLite"
 t-sql\:"Microsoft Transact-SQL"
 oracle\:"Oracle SQL and PL/SQL"
 scss\:"SCSS"
-sass\:"The indentation-based Sass syntax"))' \
+sass\:"The indentation-based Sass syntax"
+literate-haskell\:"Haskell code in Bird tracks or LaTeX code blocks"))' \
 '*--keep-kind=[Comma-separated comment kinds to protect on top of the policy]:KIND:((line\:"An ordinary comment running to the end of the line"
 block\:"An ordinary delimited comment"
 doc-line\:"A documentation comment running to the end of the line"
@@ -1660,7 +1686,8 @@ scala\:"Scala source and script files, whose block comments nest and whose XML l
 vue\:"Vue single-file components, whose templates are HTML with \`{{ ... }}\` code"
 svelte\:"Svelte components, whose templates are HTML with \`{ ... }\` code"
 markdown\:"Markdown documents, whose fenced code blocks are scanned as their named languages"
-perl\:"Perl scripts and modules, whose quote words and regexes hide a \`#\`"))' \
+perl\:"Perl scripts and modules, whose quote words and regexes hide a \`#\`"
+haskell\:"Haskell source, boot modules and signatures with protected GHC pragmas"))' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
 tsx\:"TypeScript with JSX elements"
@@ -1678,7 +1705,8 @@ sqlite\:"SQLite"
 t-sql\:"Microsoft Transact-SQL"
 oracle\:"Oracle SQL and PL/SQL"
 scss\:"SCSS"
-sass\:"The indentation-based Sass syntax"))' \
+sass\:"The indentation-based Sass syntax"
+literate-haskell\:"Haskell code in Bird tracks or LaTeX code blocks"))' \
 '*--keep-kind=[Comma-separated comment kinds to protect on top of the policy]:KIND:((line\:"An ordinary comment running to the end of the line"
 block\:"An ordinary delimited comment"
 doc-line\:"A documentation comment running to the end of the line"
@@ -1781,7 +1809,8 @@ scala\:"Scala source and script files, whose block comments nest and whose XML l
 vue\:"Vue single-file components, whose templates are HTML with \`{{ ... }}\` code"
 svelte\:"Svelte components, whose templates are HTML with \`{ ... }\` code"
 markdown\:"Markdown documents, whose fenced code blocks are scanned as their named languages"
-perl\:"Perl scripts and modules, whose quote words and regexes hide a \`#\`"))' \
+perl\:"Perl scripts and modules, whose quote words and regexes hide a \`#\`"
+haskell\:"Haskell source, boot modules and signatures with protected GHC pragmas"))' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
 tsx\:"TypeScript with JSX elements"
@@ -1799,7 +1828,8 @@ sqlite\:"SQLite"
 t-sql\:"Microsoft Transact-SQL"
 oracle\:"Oracle SQL and PL/SQL"
 scss\:"SCSS"
-sass\:"The indentation-based Sass syntax"))' \
+sass\:"The indentation-based Sass syntax"
+literate-haskell\:"Haskell code in Bird tracks or LaTeX code blocks"))' \
 '*--keep-kind=[Comma-separated comment kinds to protect on top of the policy]:KIND:((line\:"An ordinary comment running to the end of the line"
 block\:"An ordinary delimited comment"
 doc-line\:"A documentation comment running to the end of the line"
@@ -1901,7 +1931,8 @@ scala\:"Scala source and script files, whose block comments nest and whose XML l
 vue\:"Vue single-file components, whose templates are HTML with \`{{ ... }}\` code"
 svelte\:"Svelte components, whose templates are HTML with \`{ ... }\` code"
 markdown\:"Markdown documents, whose fenced code blocks are scanned as their named languages"
-perl\:"Perl scripts and modules, whose quote words and regexes hide a \`#\`"))' \
+perl\:"Perl scripts and modules, whose quote words and regexes hide a \`#\`"
+haskell\:"Haskell source, boot modules and signatures with protected GHC pragmas"))' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
 tsx\:"TypeScript with JSX elements"
@@ -1919,7 +1950,8 @@ sqlite\:"SQLite"
 t-sql\:"Microsoft Transact-SQL"
 oracle\:"Oracle SQL and PL/SQL"
 scss\:"SCSS"
-sass\:"The indentation-based Sass syntax"))' \
+sass\:"The indentation-based Sass syntax"
+literate-haskell\:"Haskell code in Bird tracks or LaTeX code blocks"))' \
 '*--keep-kind=[Comma-separated comment kinds to protect on top of the policy]:KIND:((line\:"An ordinary comment running to the end of the line"
 block\:"An ordinary delimited comment"
 doc-line\:"A documentation comment running to the end of the line"
@@ -2022,7 +2054,8 @@ scala\:"Scala source and script files, whose block comments nest and whose XML l
 vue\:"Vue single-file components, whose templates are HTML with \`{{ ... }}\` code"
 svelte\:"Svelte components, whose templates are HTML with \`{ ... }\` code"
 markdown\:"Markdown documents, whose fenced code blocks are scanned as their named languages"
-perl\:"Perl scripts and modules, whose quote words and regexes hide a \`#\`"))' \
+perl\:"Perl scripts and modules, whose quote words and regexes hide a \`#\`"
+haskell\:"Haskell source, boot modules and signatures with protected GHC pragmas"))' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
 tsx\:"TypeScript with JSX elements"
@@ -2040,7 +2073,8 @@ sqlite\:"SQLite"
 t-sql\:"Microsoft Transact-SQL"
 oracle\:"Oracle SQL and PL/SQL"
 scss\:"SCSS"
-sass\:"The indentation-based Sass syntax"))' \
+sass\:"The indentation-based Sass syntax"
+literate-haskell\:"Haskell code in Bird tracks or LaTeX code blocks"))' \
 '*--keep-kind=[Comma-separated comment kinds to protect on top of the policy]:KIND:((line\:"An ordinary comment running to the end of the line"
 block\:"An ordinary delimited comment"
 doc-line\:"A documentation comment running to the end of the line"
@@ -2143,7 +2177,8 @@ scala\:"Scala source and script files, whose block comments nest and whose XML l
 vue\:"Vue single-file components, whose templates are HTML with \`{{ ... }}\` code"
 svelte\:"Svelte components, whose templates are HTML with \`{ ... }\` code"
 markdown\:"Markdown documents, whose fenced code blocks are scanned as their named languages"
-perl\:"Perl scripts and modules, whose quote words and regexes hide a \`#\`"))' \
+perl\:"Perl scripts and modules, whose quote words and regexes hide a \`#\`"
+haskell\:"Haskell source, boot modules and signatures with protected GHC pragmas"))' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
 tsx\:"TypeScript with JSX elements"
@@ -2161,7 +2196,8 @@ sqlite\:"SQLite"
 t-sql\:"Microsoft Transact-SQL"
 oracle\:"Oracle SQL and PL/SQL"
 scss\:"SCSS"
-sass\:"The indentation-based Sass syntax"))' \
+sass\:"The indentation-based Sass syntax"
+literate-haskell\:"Haskell code in Bird tracks or LaTeX code blocks"))' \
 '*--keep-kind=[Comma-separated comment kinds to protect on top of the policy]:KIND:((line\:"An ordinary comment running to the end of the line"
 block\:"An ordinary delimited comment"
 doc-line\:"A documentation comment running to the end of the line"
@@ -2312,7 +2348,8 @@ scala\:"Scala source and script files, whose block comments nest and whose XML l
 vue\:"Vue single-file components, whose templates are HTML with \`{{ ... }}\` code"
 svelte\:"Svelte components, whose templates are HTML with \`{ ... }\` code"
 markdown\:"Markdown documents, whose fenced code blocks are scanned as their named languages"
-perl\:"Perl scripts and modules, whose quote words and regexes hide a \`#\`"))' \
+perl\:"Perl scripts and modules, whose quote words and regexes hide a \`#\`"
+haskell\:"Haskell source, boot modules and signatures with protected GHC pragmas"))' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
 tsx\:"TypeScript with JSX elements"
@@ -2330,7 +2367,8 @@ sqlite\:"SQLite"
 t-sql\:"Microsoft Transact-SQL"
 oracle\:"Oracle SQL and PL/SQL"
 scss\:"SCSS"
-sass\:"The indentation-based Sass syntax"))' \
+sass\:"The indentation-based Sass syntax"
+literate-haskell\:"Haskell code in Bird tracks or LaTeX code blocks"))' \
 '*--keep-kind=[Comma-separated comment kinds to protect on top of the policy]:KIND:((line\:"An ordinary comment running to the end of the line"
 block\:"An ordinary delimited comment"
 doc-line\:"A documentation comment running to the end of the line"
@@ -2434,7 +2472,8 @@ scala\:"Scala source and script files, whose block comments nest and whose XML l
 vue\:"Vue single-file components, whose templates are HTML with \`{{ ... }}\` code"
 svelte\:"Svelte components, whose templates are HTML with \`{ ... }\` code"
 markdown\:"Markdown documents, whose fenced code blocks are scanned as their named languages"
-perl\:"Perl scripts and modules, whose quote words and regexes hide a \`#\`"))' \
+perl\:"Perl scripts and modules, whose quote words and regexes hide a \`#\`"
+haskell\:"Haskell source, boot modules and signatures with protected GHC pragmas"))' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
 tsx\:"TypeScript with JSX elements"
@@ -2452,7 +2491,8 @@ sqlite\:"SQLite"
 t-sql\:"Microsoft Transact-SQL"
 oracle\:"Oracle SQL and PL/SQL"
 scss\:"SCSS"
-sass\:"The indentation-based Sass syntax"))' \
+sass\:"The indentation-based Sass syntax"
+literate-haskell\:"Haskell code in Bird tracks or LaTeX code blocks"))' \
 '*--keep-kind=[Comma-separated comment kinds to protect on top of the policy]:KIND:((line\:"An ordinary comment running to the end of the line"
 block\:"An ordinary delimited comment"
 doc-line\:"A documentation comment running to the end of the line"
@@ -2558,7 +2598,8 @@ scala\:"Scala source and script files, whose block comments nest and whose XML l
 vue\:"Vue single-file components, whose templates are HTML with \`{{ ... }}\` code"
 svelte\:"Svelte components, whose templates are HTML with \`{ ... }\` code"
 markdown\:"Markdown documents, whose fenced code blocks are scanned as their named languages"
-perl\:"Perl scripts and modules, whose quote words and regexes hide a \`#\`"))' \
+perl\:"Perl scripts and modules, whose quote words and regexes hide a \`#\`"
+haskell\:"Haskell source, boot modules and signatures with protected GHC pragmas"))' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
 tsx\:"TypeScript with JSX elements"
@@ -2576,7 +2617,8 @@ sqlite\:"SQLite"
 t-sql\:"Microsoft Transact-SQL"
 oracle\:"Oracle SQL and PL/SQL"
 scss\:"SCSS"
-sass\:"The indentation-based Sass syntax"))' \
+sass\:"The indentation-based Sass syntax"
+literate-haskell\:"Haskell code in Bird tracks or LaTeX code blocks"))' \
 '*--keep-kind=[Comma-separated comment kinds to protect on top of the policy]:KIND:((line\:"An ordinary comment running to the end of the line"
 block\:"An ordinary delimited comment"
 doc-line\:"A documentation comment running to the end of the line"
@@ -2682,7 +2724,8 @@ scala\:"Scala source and script files, whose block comments nest and whose XML l
 vue\:"Vue single-file components, whose templates are HTML with \`{{ ... }}\` code"
 svelte\:"Svelte components, whose templates are HTML with \`{ ... }\` code"
 markdown\:"Markdown documents, whose fenced code blocks are scanned as their named languages"
-perl\:"Perl scripts and modules, whose quote words and regexes hide a \`#\`"))' \
+perl\:"Perl scripts and modules, whose quote words and regexes hide a \`#\`"
+haskell\:"Haskell source, boot modules and signatures with protected GHC pragmas"))' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
 tsx\:"TypeScript with JSX elements"
@@ -2700,7 +2743,8 @@ sqlite\:"SQLite"
 t-sql\:"Microsoft Transact-SQL"
 oracle\:"Oracle SQL and PL/SQL"
 scss\:"SCSS"
-sass\:"The indentation-based Sass syntax"))' \
+sass\:"The indentation-based Sass syntax"
+literate-haskell\:"Haskell code in Bird tracks or LaTeX code blocks"))' \
 '*--keep-kind=[Comma-separated comment kinds to protect on top of the policy]:KIND:((line\:"An ordinary comment running to the end of the line"
 block\:"An ordinary delimited comment"
 doc-line\:"A documentation comment running to the end of the line"
@@ -2806,7 +2850,8 @@ scala\:"Scala source and script files, whose block comments nest and whose XML l
 vue\:"Vue single-file components, whose templates are HTML with \`{{ ... }}\` code"
 svelte\:"Svelte components, whose templates are HTML with \`{ ... }\` code"
 markdown\:"Markdown documents, whose fenced code blocks are scanned as their named languages"
-perl\:"Perl scripts and modules, whose quote words and regexes hide a \`#\`"))' \
+perl\:"Perl scripts and modules, whose quote words and regexes hide a \`#\`"
+haskell\:"Haskell source, boot modules and signatures with protected GHC pragmas"))' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
 tsx\:"TypeScript with JSX elements"
@@ -2824,7 +2869,8 @@ sqlite\:"SQLite"
 t-sql\:"Microsoft Transact-SQL"
 oracle\:"Oracle SQL and PL/SQL"
 scss\:"SCSS"
-sass\:"The indentation-based Sass syntax"))' \
+sass\:"The indentation-based Sass syntax"
+literate-haskell\:"Haskell code in Bird tracks or LaTeX code blocks"))' \
 '*--keep-kind=[Comma-separated comment kinds to protect on top of the policy]:KIND:((line\:"An ordinary comment running to the end of the line"
 block\:"An ordinary delimited comment"
 doc-line\:"A documentation comment running to the end of the line"
@@ -2927,7 +2973,8 @@ scala\:"Scala source and script files, whose block comments nest and whose XML l
 vue\:"Vue single-file components, whose templates are HTML with \`{{ ... }}\` code"
 svelte\:"Svelte components, whose templates are HTML with \`{ ... }\` code"
 markdown\:"Markdown documents, whose fenced code blocks are scanned as their named languages"
-perl\:"Perl scripts and modules, whose quote words and regexes hide a \`#\`"))' \
+perl\:"Perl scripts and modules, whose quote words and regexes hide a \`#\`"
+haskell\:"Haskell source, boot modules and signatures with protected GHC pragmas"))' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
 tsx\:"TypeScript with JSX elements"
@@ -2945,7 +2992,8 @@ sqlite\:"SQLite"
 t-sql\:"Microsoft Transact-SQL"
 oracle\:"Oracle SQL and PL/SQL"
 scss\:"SCSS"
-sass\:"The indentation-based Sass syntax"))' \
+sass\:"The indentation-based Sass syntax"
+literate-haskell\:"Haskell code in Bird tracks or LaTeX code blocks"))' \
 '*--keep-kind=[Comma-separated comment kinds to protect on top of the policy]:KIND:((line\:"An ordinary comment running to the end of the line"
 block\:"An ordinary delimited comment"
 doc-line\:"A documentation comment running to the end of the line"
@@ -3047,7 +3095,8 @@ scala\:"Scala source and script files, whose block comments nest and whose XML l
 vue\:"Vue single-file components, whose templates are HTML with \`{{ ... }}\` code"
 svelte\:"Svelte components, whose templates are HTML with \`{ ... }\` code"
 markdown\:"Markdown documents, whose fenced code blocks are scanned as their named languages"
-perl\:"Perl scripts and modules, whose quote words and regexes hide a \`#\`"))' \
+perl\:"Perl scripts and modules, whose quote words and regexes hide a \`#\`"
+haskell\:"Haskell source, boot modules and signatures with protected GHC pragmas"))' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
 tsx\:"TypeScript with JSX elements"
@@ -3065,7 +3114,8 @@ sqlite\:"SQLite"
 t-sql\:"Microsoft Transact-SQL"
 oracle\:"Oracle SQL and PL/SQL"
 scss\:"SCSS"
-sass\:"The indentation-based Sass syntax"))' \
+sass\:"The indentation-based Sass syntax"
+literate-haskell\:"Haskell code in Bird tracks or LaTeX code blocks"))' \
 '*--keep-kind=[Comma-separated comment kinds to protect on top of the policy]:KIND:((line\:"An ordinary comment running to the end of the line"
 block\:"An ordinary delimited comment"
 doc-line\:"A documentation comment running to the end of the line"
@@ -3167,7 +3217,8 @@ scala\:"Scala source and script files, whose block comments nest and whose XML l
 vue\:"Vue single-file components, whose templates are HTML with \`{{ ... }}\` code"
 svelte\:"Svelte components, whose templates are HTML with \`{ ... }\` code"
 markdown\:"Markdown documents, whose fenced code blocks are scanned as their named languages"
-perl\:"Perl scripts and modules, whose quote words and regexes hide a \`#\`"))' \
+perl\:"Perl scripts and modules, whose quote words and regexes hide a \`#\`"
+haskell\:"Haskell source, boot modules and signatures with protected GHC pragmas"))' \
 '--dialect=[Force this dialect of the selected language]:DIALECT:((standard\:"The default lexical rules of the language"
 jsx\:"JavaScript with JSX elements"
 tsx\:"TypeScript with JSX elements"
@@ -3185,7 +3236,8 @@ sqlite\:"SQLite"
 t-sql\:"Microsoft Transact-SQL"
 oracle\:"Oracle SQL and PL/SQL"
 scss\:"SCSS"
-sass\:"The indentation-based Sass syntax"))' \
+sass\:"The indentation-based Sass syntax"
+literate-haskell\:"Haskell code in Bird tracks or LaTeX code blocks"))' \
 '*--keep-kind=[Comma-separated comment kinds to protect on top of the policy]:KIND:((line\:"An ordinary comment running to the end of the line"
 block\:"An ordinary delimited comment"
 doc-line\:"A documentation comment running to the end of the line"

@@ -1,0 +1,4826 @@
+{
+  "version": 1,
+  "cases": [
+    {
+      "id": "markdown-haskell-haddock-with-prose",
+      "language": "markdown",
+      "operation": "transform",
+      "options": {
+        "layout": "lines",
+        "remove_regex": [
+          "^<!-- trim -->$"
+        ],
+        "style": {
+          "wrap": "sentence"
+        }
+      },
+      "source_utf8": "A <!-- trim -->sentence.\n\n~~~haskell\n-- | A long\n--   description\nx = 1 -- remove\n~~~\n",
+      "note": "Markdown and Haskell edits preserve the Haddock continuation inside the fence.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 2,
+            "end": 15,
+            "kind": "html-comment",
+            "action": "remove"
+          },
+          {
+            "start": 37,
+            "end": 48,
+            "kind": "doc-line",
+            "action": "keep"
+          },
+          {
+            "start": 49,
+            "end": 65,
+            "kind": "doc-line",
+            "action": "keep"
+          },
+          {
+            "start": 72,
+            "end": 81,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "A sentence.\n\n~~~haskell\n-- | A long\n--   description\nx = 1 \n~~~\n"
+      }
+    },
+    {
+      "id": "markdown-haskell-layout-lines",
+      "language": "markdown",
+      "operation": "transform",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "Example\n\n~~~haskell\nf = let {- x -} a = 1\n                b = 2\n    in a + b\n~~~\n",
+      "note": "A fenced Haskell block keeps both bindings in the same column.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 28,
+            "end": 35,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "Example\n\n~~~haskell\nf = let         a = 1\n                b = 2\n    in a + b\n~~~\n"
+      }
+    },
+    {
+      "id": "markdown-haskell-layout-columns",
+      "language": "markdown",
+      "operation": "transform",
+      "options": {
+        "layout": "columns"
+      },
+      "source_utf8": "Example\n\n  ```haskell\n  f = let {- x -} a = 1\n                  b = 2\n      in a + b\n  ```\n",
+      "note": "A fenced Haskell block keeps both bindings in the same column.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 32,
+            "end": 39,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "Example\n\n  ```haskell\n  f = let         a = 1\n                  b = 2\n      in a + b\n  ```\n"
+      }
+    },
+    {
+      "id": "markdown-haskell-layout-compact",
+      "language": "markdown",
+      "operation": "transform",
+      "options": {
+        "layout": "compact"
+      },
+      "source_utf8": "Example\n\n```haskell\nf = let {- x -} a = 1\n                b = 2\n    in a + b\n```\n",
+      "note": "A fenced Haskell block keeps both bindings in the same column.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 28,
+            "end": 35,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "Example\n\n```haskell\nf = let         a = 1\n                b = 2\n    in a + b\n```\n"
+      }
+    },
+    {
+      "id": "haskell-quasiquotation-leading-bar",
+      "language": "haskell",
+      "operation": "transform",
+      "source_utf8": "value = [QQ.raw|| first\n-- literal\n{- kept -}|] -- remove\n",
+      "note": "The first payload character of a quasiquotation can be a vertical bar.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 48,
+            "end": 57,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "value = [QQ.raw|| first\n-- literal\n{- kept -}|] \n"
+      }
+    },
+    {
+      "id": "haskell-ghc-pragmas",
+      "language": "haskell",
+      "operation": "transform",
+      "options": {
+        "policy": "all"
+      },
+      "source_utf8": "{-# LANGUAGE LambdaCase #-}\n{-# INLINE f #-}\nx <-- y = x + y -- remove\n",
+      "note": "Removing a language or optimization pragma changes compilation.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 27,
+            "kind": "load-bearing",
+            "action": "keep"
+          },
+          {
+            "start": 28,
+            "end": 44,
+            "kind": "load-bearing",
+            "action": "keep"
+          },
+          {
+            "start": 61,
+            "end": 70,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "{-# LANGUAGE LambdaCase #-}\n{-# INLINE f #-}\nx <-- y = x + y \n"
+      }
+    },
+    {
+      "id": "haskell-unicode-operators",
+      "language": "haskell",
+      "operation": "transform",
+      "source_utf8": "x --⊕ y = x ⊕-- y -- remove\nx ---→ y = y\nδ = 1 --δ\n",
+      "note": "A Unicode symbol on either side of the dashes makes an operator.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 22,
+            "end": 31,
+            "kind": "line",
+            "action": "remove"
+          },
+          {
+            "start": 54,
+            "end": 58,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "x --⊕ y = x ⊕-- y \nx ---→ y = y\nδ = 1 \n"
+      }
+    },
+    {
+      "id": "haskell-unicode-prime-and-character",
+      "language": "haskell",
+      "operation": "transform",
+      "source_utf8": "α'='\"' -- remove\nx ⊕ y = y\nletter = True ⊕'\"' -- remove\n",
+      "note": "A prime belongs to the preceding identifier even when an equals sign touches the next character literal.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 8,
+            "end": 17,
+            "kind": "line",
+            "action": "remove"
+          },
+          {
+            "start": 51,
+            "end": 60,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "α'='\"' \nx ⊕ y = y\nletter = True ⊕'\"' \n"
+      }
+    },
+    {
+      "id": "haskell-primes-characters-and-gaps",
+      "language": "haskell",
+      "operation": "transform",
+      "source_utf8": "f' '\"' = \"one\\\n   \\-- two\" -- remove\ns = '\\'' -- more\n",
+      "note": "An identifier prime, a character literal and a string gap each have a different closing rule.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 27,
+            "end": 36,
+            "kind": "line",
+            "action": "remove"
+          },
+          {
+            "start": 46,
+            "end": 53,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "f' '\"' = \"one\\\n   \\-- two\" \ns = '\\'' \n"
+      }
+    },
+    {
+      "id": "haskell-multiline-string",
+      "language": "haskell",
+      "operation": "transform",
+      "source_utf8": "s = \"\"\"\n  \" -- text\n  {- also text -}\n  \"\"\" -- remove\n",
+      "note": "A multiline string can contain quotes and both comment openers.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 44,
+            "end": 53,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "s = \"\"\"\n  \" -- text\n  {- also text -}\n  \"\"\" \n"
+      }
+    },
+    {
+      "id": "haskell-quasiquotation",
+      "language": "haskell",
+      "operation": "transform",
+      "source_utf8": "a = [Xml.html|\" -- text\n{- raw -}|] -- remove\nb = [q|-- raw|]\n",
+      "note": "A qualified quasiquoter consumes its raw payload.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 36,
+            "end": 45,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "a = [Xml.html|\" -- text\n{- raw -}|] \nb = [q|-- raw|]\n"
+      }
+    },
+    {
+      "id": "haskell-open-quasiquotation",
+      "language": "haskell",
+      "operation": "transform",
+      "options": {
+        "force_invalid": true
+      },
+      "source_utf8": "a = [xml|-- inside\n-- also inside\n",
+      "note": "An uncertain quotation protects the rest of the file even under forced editing.",
+      "expect": {
+        "valid": false,
+        "comments": [],
+        "diagnostics": [
+          {
+            "code": "lexical-ambiguity",
+            "start": 4,
+            "end": 34
+          }
+        ],
+        "output_utf8": "a = [xml|-- inside\n-- also inside\n"
+      }
+    },
+    {
+      "id": "haskell-open-comment",
+      "language": "haskell",
+      "operation": "scan",
+      "source_utf8": "a = {- one {- two -}\n-- inside\n",
+      "note": "An unfinished nested comment cannot supply a safe edit.",
+      "expect": {
+        "valid": false,
+        "comments": [],
+        "diagnostics": [
+          {
+            "code": "unterminated-comment",
+            "start": 4,
+            "end": 31
+          }
+        ]
+      }
+    },
+    {
+      "id": "haskell-open-string",
+      "language": "haskell",
+      "operation": "scan",
+      "source_utf8": "s = \"x -- inside\n-- rest\n",
+      "note": "The scanner cannot establish another comment after an open string.",
+      "expect": {
+        "valid": false,
+        "comments": [],
+        "diagnostics": [
+          {
+            "code": "unterminated-string",
+            "start": 4,
+            "end": 25
+          }
+        ]
+      }
+    },
+    {
+      "id": "haskell-script-headers",
+      "language": "haskell",
+      "operation": "transform",
+      "options": {
+        "policy": "all"
+      },
+      "source_utf8": "#!/usr/bin/env runghc\n{- cabal:\nbuild-depends: base\n-}\n{- project:\npackages: .\n-}\n-- stack script --resolver lts-22.0\nmain = pure () -- remove\n",
+      "note": "Script metadata belongs to the build tools even under the all policy.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 21,
+            "kind": "shebang",
+            "action": "keep"
+          },
+          {
+            "start": 22,
+            "end": 54,
+            "kind": "load-bearing",
+            "action": "keep"
+          },
+          {
+            "start": 55,
+            "end": 81,
+            "kind": "load-bearing",
+            "action": "keep"
+          },
+          {
+            "start": 82,
+            "end": 117,
+            "kind": "load-bearing",
+            "action": "keep"
+          },
+          {
+            "start": 133,
+            "end": 142,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "#!/usr/bin/env runghc\n{- cabal:\nbuild-depends: base\n-}\n{- project:\npackages: .\n-}\n-- stack script --resolver lts-22.0\nmain = pure () \n"
+      }
+    },
+    {
+      "id": "haskell-stack-block",
+      "language": "haskell",
+      "operation": "transform",
+      "source_utf8": "{- stack\n  script --resolver lts-22.0\n-}\n-- stacked values\nmain = pure ()\n",
+      "note": "A multiline Stack command is a header and a longer word is ordinary prose.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 40,
+            "kind": "load-bearing",
+            "action": "keep"
+          },
+          {
+            "start": 41,
+            "end": 58,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "{- stack\n  script --resolver lts-22.0\n-}\n\nmain = pure ()\n"
+      }
+    },
+    {
+      "id": "haskell-haddock-roles",
+      "language": "haskell",
+      "operation": "transform",
+      "source_utf8": "-- * API\n-- $intro\n--   preformatted\nf = 1 -- ^ Result\n--   second line\n\n-- remove\n",
+      "note": "Headings, named chunks and backward references introduce Haddock text.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 8,
+            "kind": "doc-line",
+            "action": "keep"
+          },
+          {
+            "start": 9,
+            "end": 18,
+            "kind": "doc-line",
+            "action": "keep"
+          },
+          {
+            "start": 19,
+            "end": 36,
+            "kind": "doc-line",
+            "action": "keep"
+          },
+          {
+            "start": 43,
+            "end": 54,
+            "kind": "doc-line",
+            "action": "keep"
+          },
+          {
+            "start": 55,
+            "end": 71,
+            "kind": "doc-line",
+            "action": "keep"
+          },
+          {
+            "start": 73,
+            "end": 82,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "-- * API\n-- $intro\n--   preformatted\nf = 1 -- ^ Result\n--   second line\n\n\n"
+      }
+    },
+    {
+      "id": "haskell-layout-lines",
+      "language": "haskell",
+      "operation": "transform",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "f = let {- 中 -} x = 1\r\n                y = 2\r\n    in x+y\r\n",
+      "note": "A layout list begins in the column of its first binding.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 8,
+            "end": 17,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "f = let         x = 1\r\n                y = 2\r\n    in x+y\r\n"
+      }
+    },
+    {
+      "id": "haskell-layout-columns",
+      "language": "haskell",
+      "operation": "transform",
+      "options": {
+        "layout": "columns"
+      },
+      "source_utf8": "f = let {- 中 -} x = 1\r\n                y = 2\r\n    in x+y\r\n",
+      "note": "A layout list begins in the column of its first binding.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 8,
+            "end": 17,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "f = let         x = 1\r\n                y = 2\r\n    in x+y\r\n"
+      }
+    },
+    {
+      "id": "haskell-layout-compact",
+      "language": "haskell",
+      "operation": "transform",
+      "options": {
+        "layout": "compact"
+      },
+      "source_utf8": "f = let {- 中 -} x = 1\r\n                y = 2\r\n    in x+y\r\n",
+      "note": "A layout list begins in the column of its first binding.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 8,
+            "end": 17,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "f = let         x = 1\r\n                y = 2\r\n    in x+y\r\n"
+      }
+    },
+    {
+      "id": "haskell-literate-bird",
+      "language": "haskell",
+      "operation": "transform",
+      "options": {
+        "dialect": "literate-haskell",
+        "layout": "compact"
+      },
+      "source_utf8": "Title -- prose\n\n> f = {- one\n>       two -} 2 -- remove\n\nText {- raw -}\n",
+      "note": "Bird tracks and prose survive deletion of a multiline block.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 22,
+            "end": 43,
+            "kind": "block",
+            "action": "remove"
+          },
+          {
+            "start": 46,
+            "end": 55,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "Title -- prose\n\n> f =       \n>              2 \n\nText {- raw -}\n"
+      }
+    },
+    {
+      "id": "haskell-literate-latex",
+      "language": "haskell",
+      "operation": "transform",
+      "options": {
+        "dialect": "literate-haskell"
+      },
+      "source_utf8": "Text -- prose\r\n\\begin{code}\r\nx = \"--\" -- remove\r\n\\end{code}\r\n{- text -}\r\n",
+      "note": "Only the code environment contains Haskell.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 38,
+            "end": 47,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "Text -- prose\r\n\\begin{code}\r\nx = \"--\" \r\n\\end{code}\r\n{- text -}\r\n"
+      }
+    },
+    {
+      "id": "haskell-unclosed-literate-code",
+      "language": "haskell",
+      "operation": "transform",
+      "options": {
+        "dialect": "literate-haskell",
+        "force_invalid": true
+      },
+      "source_utf8": "Text\n\\begin{code}\nx = 1 -- keep\n",
+      "note": "An unmatched code boundary leaves the environment untouched even in forced mode.",
+      "expect": {
+        "valid": false,
+        "comments": [],
+        "diagnostics": [
+          {
+            "code": "lexical-ambiguity",
+            "start": 5,
+            "end": 32
+          }
+        ],
+        "output_utf8": "Text\n\\begin{code}\nx = 1 -- keep\n"
+      }
+    },
+    {
+      "id": "haskell-template-expression",
+      "language": "haskell",
+      "operation": "transform",
+      "source_utf8": "{-# LANGUAGE TemplateHaskell #-}\nmodule Exp where\nimport Language.Haskell.TH\npayload :: Q Exp\npayload = [e| \"|]\" ++ \"-- text\" |] -- discard\n",
+      "note": "The expression contains a string with a closing bracket and another with dashes.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 32,
+            "kind": "load-bearing",
+            "action": "keep"
+          },
+          {
+            "start": 129,
+            "end": 139,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "{-# LANGUAGE TemplateHaskell #-}\nmodule Exp where\nimport Language.Haskell.TH\npayload :: Q Exp\npayload = [e| \"|]\" ++ \"-- text\" |] \n"
+      }
+    },
+    {
+      "id": "haskell-template-forms",
+      "language": "haskell",
+      "operation": "transform",
+      "source_utf8": "{-# LANGUAGE QuasiQuotes, TemplateHaskellQuotes #-}\npat = [p| (\"|]\", \"-- pattern\") |] -- drop\ndecls = [d| example = \"|]\" ++ \"{- literal -}\" |]\nty = [t| Maybe {- drop -} String |]\nraw = [QQ.e|-- kept|] -- drop\n",
+      "note": "Template brackets contain Haskell tokens while a qualified quoter consumes raw text.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 51,
+            "kind": "load-bearing",
+            "action": "keep"
+          },
+          {
+            "start": 86,
+            "end": 93,
+            "kind": "line",
+            "action": "remove"
+          },
+          {
+            "start": 158,
+            "end": 168,
+            "kind": "block",
+            "action": "remove"
+          },
+          {
+            "start": 201,
+            "end": 208,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "{-# LANGUAGE QuasiQuotes, TemplateHaskellQuotes #-}\npat = [p| (\"|]\", \"-- pattern\") |] \ndecls = [d| example = \"|]\" ++ \"{- literal -}\" |]\nty = [t| Maybe            String |]\nraw = [QQ.e|-- kept|] \n"
+      }
+    },
+    {
+      "id": "haskell-raw-e",
+      "language": "haskell",
+      "operation": "transform",
+      "source_utf8": "{-# LANGUAGE QuasiQuotes #-}\nvalue = [e|-- text|]\n",
+      "note": "A raw quoter can use the name e when Template Haskell quotes are off.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 28,
+            "kind": "load-bearing",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "{-# LANGUAGE QuasiQuotes #-}\nvalue = [e|-- text|]\n"
+      }
+    },
+    {
+      "id": "haskell-external-template-options",
+      "language": "haskell",
+      "operation": "transform",
+      "source_utf8": "module Exp where\nimport Language.Haskell.TH\npayload :: Q Exp\npayload = [e| \"|]\" ++ \"-- text\" |]\n-- discard\n",
+      "note": "Without a language pragma, both readings agree only on the separate comment line.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 96,
+            "end": 106,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "module Exp where\nimport Language.Haskell.TH\npayload :: Q Exp\npayload = [e| \"|]\" ++ \"-- text\" |]\n\n"
+      }
+    },
+    {
+      "id": "haskell-control-escape",
+      "language": "haskell",
+      "operation": "transform",
+      "source_utf8": "control = \"\\^\\\\\" -- literal text\" -- remove\n",
+      "note": "A control escape can consume a backslash before an escaped quotation mark.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 34,
+            "end": 43,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "control = \"\\^\\\\\" -- literal text\" \n"
+      }
+    },
+    {
+      "id": "haskell-vertical-string-gap",
+      "language": "haskell",
+      "operation": "transform",
+      "source_utf8": "vertical = \"\\\u000b\\\\\" -- literal text\" -- remove\n",
+      "note": "A vertical tab can separate the slashes of a Haskell string gap.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 35,
+            "end": 44,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "vertical = \"\\\u000b\\\\\" -- literal text\" \n"
+      }
+    },
+    {
+      "id": "haskell-unicode-string-gap",
+      "language": "haskell",
+      "operation": "transform",
+      "source_utf8": "spaceGap = \"\\ \\\\\" -- literal text\" -- remove\n",
+      "note": "A nonbreaking space in a string gap precedes an escaped quotation mark.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 36,
+            "end": 45,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "spaceGap = \"\\ \\\\\" -- literal text\" \n"
+      }
+    },
+    {
+      "id": "haskell-list-comprehension-with-quote-closer",
+      "language": "haskell",
+      "operation": "transform",
+      "source_utf8": "xs = [x|x <- [\"|] -- data\"]]\n-- remove\n",
+      "note": "Without QuasiQuotes, a list comprehension can contain a closing quotation marker inside a string.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 29,
+            "end": 38,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "xs = [x|x <- [\"|] -- data\"]]\n\n"
+      }
+    },
+    {
+      "id": "haskell-compact-list-comprehension",
+      "language": "haskell",
+      "operation": "transform",
+      "source_utf8": "ys = [x|x <- [1, 2, 3]] -- remove\n",
+      "note": "The bar after an identifier can introduce a list comprehension without a quotation terminator.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 24,
+            "end": 33,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "ys = [x|x <- [1, 2, 3]] \n"
+      }
+    },
+    {
+      "id": "haskell-explicit-unclosed-quote",
+      "language": "haskell",
+      "operation": "transform",
+      "options": {
+        "force_invalid": true
+      },
+      "source_utf8": "{-# LANGUAGE QuasiQuotes #-}\na = [xml|] -- inside\n",
+      "note": "With QuasiQuotes enabled, a bracket alone cannot end a quotation.",
+      "expect": {
+        "valid": false,
+        "comments": [
+          {
+            "start": 0,
+            "end": 28,
+            "kind": "load-bearing",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": [
+          {
+            "code": "lexical-ambiguity",
+            "start": 33,
+            "end": 50
+          }
+        ],
+        "output_utf8": "{-# LANGUAGE QuasiQuotes #-}\na = [xml|] -- inside\n"
+      }
+    },
+    {
+      "id": "haskell-external-literate-bird",
+      "language": "haskell",
+      "operation": "transform-spans",
+      "options": {
+        "dialect": "literate-haskell",
+        "layout": "compact"
+      },
+      "spans": [
+        {
+          "start": 6,
+          "end": 33,
+          "kind": "block"
+        }
+      ],
+      "source_utf8": "> f = {- a\n\nProse -- keep\n\n> b -} 1\n",
+      "note": "External spans must preserve Bird markers and the prose inside a multiline comment.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 6,
+            "end": 33,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "> f =     \n\nProse -- keep\n\n>      1\n"
+      }
+    },
+    {
+      "id": "haskell-external-literate-latex",
+      "language": "haskell",
+      "operation": "transform-spans",
+      "options": {
+        "dialect": "literate-haskell",
+        "layout": "columns"
+      },
+      "spans": [
+        {
+          "start": 17,
+          "end": 68,
+          "kind": "block"
+        }
+      ],
+      "source_utf8": "\\begin{code}\nf = {- a\n\\end{code}\nKeep these words\n\\begin{code}\n b -} 1\n\\end{code}\n",
+      "note": "External spans must preserve TeX code delimiters and the prose inside a multiline comment.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 17,
+            "end": 68,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "\\begin{code}\nf =     \n\\end{code}\nKeep these words\n\\begin{code}\n      1\n\\end{code}\n"
+      }
+    },
+    {
+      "id": "haskell-external-partial-prose",
+      "language": "haskell",
+      "operation": "transform-spans",
+      "options": {
+        "dialect": "literate-haskell"
+      },
+      "spans": [
+        {
+          "start": 2,
+          "end": 10,
+          "kind": "block"
+        }
+      ],
+      "source_utf8": "Text -- stay intact\n> x = 1\n",
+      "note": "An external range can start and end inside prose.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 2,
+            "end": 10,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "Text -- stay intact\n> x = 1\n"
+      }
+    },
+    {
+      "id": "haskell-external-unmatched-code",
+      "language": "haskell",
+      "operation": "transform-spans",
+      "options": {
+        "dialect": "literate-haskell"
+      },
+      "spans": [
+        {
+          "start": 17,
+          "end": 27,
+          "kind": "block"
+        }
+      ],
+      "source_utf8": "\\begin{code}\nx = {- keep -} 1\n",
+      "note": "An unmatched delimiter leaves the regions of literate code uncertain.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 17,
+            "end": 27,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "\\begin{code}\nx = {- keep -} 1\n"
+      }
+    },
+    {
+      "id": "haskell-block-comment-body",
+      "language": "haskell",
+      "operation": "transform",
+      "options": {
+        "allow": {
+          "tags": [
+            "NOTE"
+          ]
+        }
+      },
+      "source_utf8": "{- NOTE: keep -}\n-- NOTE: keep\n{- region -}\nf = 1\n",
+      "note": "A block opener and closer must leave the same tag or directive as a line marker.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 16,
+            "kind": "block",
+            "action": "keep"
+          },
+          {
+            "start": 17,
+            "end": 30,
+            "kind": "line",
+            "action": "keep"
+          },
+          {
+            "start": 31,
+            "end": 43,
+            "kind": "directive",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "{- NOTE: keep -}\n-- NOTE: keep\n{- region -}\nf = 1\n"
+      }
+    },
+    {
+      "id": "haskell-external-terminators-lines",
+      "language": "haskell",
+      "operation": "transform-spans",
+      "options": {
+        "layout": "lines"
+      },
+      "spans": [
+        {
+          "start": 6,
+          "end": 12,
+          "kind": "line"
+        },
+        {
+          "start": 18,
+          "end": 23,
+          "kind": "line"
+        },
+        {
+          "start": 29,
+          "end": 34,
+          "kind": "line"
+        }
+      ],
+      "source_utf8": "a = 1 -- x\r\nb = 2 -- y\nc = 3 -- z\rd = 4\n",
+      "note": "Line terminators in external spans keep successive bindings on distinct lines.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 6,
+            "end": 12,
+            "kind": "line",
+            "action": "remove"
+          },
+          {
+            "start": 18,
+            "end": 23,
+            "kind": "line",
+            "action": "remove"
+          },
+          {
+            "start": 29,
+            "end": 34,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "a = 1 \r\nb = 2 \nc = 3 \rd = 4\n"
+      }
+    },
+    {
+      "id": "haskell-external-terminators-compact",
+      "language": "haskell",
+      "operation": "transform-spans",
+      "options": {
+        "layout": "compact"
+      },
+      "spans": [
+        {
+          "start": 6,
+          "end": 12,
+          "kind": "line"
+        },
+        {
+          "start": 18,
+          "end": 23,
+          "kind": "line"
+        },
+        {
+          "start": 29,
+          "end": 34,
+          "kind": "line"
+        }
+      ],
+      "source_utf8": "a = 1 -- x\r\nb = 2 -- y\nc = 3 -- z\rd = 4\n",
+      "note": "Line terminators in external spans keep successive bindings on distinct lines.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 6,
+            "end": 12,
+            "kind": "line",
+            "action": "remove"
+          },
+          {
+            "start": 18,
+            "end": 23,
+            "kind": "line",
+            "action": "remove"
+          },
+          {
+            "start": 29,
+            "end": 34,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "a = 1 \r\nb = 2 \nc = 3 \rd = 4\n"
+      }
+    },
+    {
+      "id": "haskell-external-terminators-columns",
+      "language": "haskell",
+      "operation": "transform-spans",
+      "options": {
+        "layout": "columns"
+      },
+      "spans": [
+        {
+          "start": 6,
+          "end": 12,
+          "kind": "line"
+        },
+        {
+          "start": 18,
+          "end": 23,
+          "kind": "line"
+        },
+        {
+          "start": 29,
+          "end": 34,
+          "kind": "line"
+        }
+      ],
+      "source_utf8": "a = 1 -- x\r\nb = 2 -- y\nc = 3 -- z\rd = 4\n",
+      "note": "Line terminators in external spans keep successive bindings on distinct lines.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 6,
+            "end": 12,
+            "kind": "line",
+            "action": "remove"
+          },
+          {
+            "start": 18,
+            "end": 23,
+            "kind": "line",
+            "action": "remove"
+          },
+          {
+            "start": 29,
+            "end": 34,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "a = 1     \r\nb = 2     \nc = 3     \rd = 4\n"
+      }
+    },
+    {
+      "id": "haskell-bird-standalone",
+      "language": "haskell",
+      "operation": "transform",
+      "options": {
+        "dialect": "literate-haskell",
+        "layout": "compact",
+        "allow": {
+          "tags": [
+            "NOTE"
+          ],
+          "trailing": false
+        }
+      },
+      "source_utf8": "> -- NOTE: retain\r\n> value = 1 -- NOTE: trailing\r\n",
+      "note": "A Bird marker is outside the code that decides whether a comment trails a binding.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 2,
+            "end": 17,
+            "kind": "line",
+            "action": "keep"
+          },
+          {
+            "start": 31,
+            "end": 48,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "> -- NOTE: retain\r\n> value = 1 \r\n"
+      }
+    },
+    {
+      "id": "haskell-bird-tex-operator",
+      "language": "haskell",
+      "operation": "transform",
+      "options": {
+        "dialect": "literate-haskell",
+        "layout": "compact",
+        "allow": {
+          "tags": [
+            "NOTE"
+          ],
+          "trailing": false
+        }
+      },
+      "source_utf8": "\\begin{code}\nvalue = 1\n> -- NOTE: operator\n\\end{code}\n",
+      "note": "Inside a TeX code block a greater-than symbol remains code.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 25,
+            "end": 42,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "\\begin{code}\nvalue = 1\n> \n\\end{code}\n"
+      }
+    },
+    {
+      "id": "haskell-bird-max-lines",
+      "language": "haskell",
+      "operation": "transform",
+      "options": {
+        "dialect": "literate-haskell",
+        "layout": "compact",
+        "allow": {
+          "tags": [
+            "NOTE"
+          ],
+          "max_lines": 1
+        }
+      },
+      "source_utf8": "> -- NOTE: first\n> -- NOTE: second\n>\n> -- NOTE: third\n> x = 1\n> -- NOTE: fourth\n",
+      "note": "Consecutive Bird tracks form one comment run until a blank line or code intervenes.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 2,
+            "end": 16,
+            "kind": "line",
+            "action": "remove"
+          },
+          {
+            "start": 19,
+            "end": 34,
+            "kind": "line",
+            "action": "remove"
+          },
+          {
+            "start": 39,
+            "end": 53,
+            "kind": "line",
+            "action": "keep"
+          },
+          {
+            "start": 64,
+            "end": 79,
+            "kind": "line",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "> \n> \n>\n> -- NOTE: third\n> x = 1\n> -- NOTE: fourth\n"
+      }
+    },
+    {
+      "id": "haskell-bird-regex-block",
+      "language": "haskell",
+      "operation": "transform",
+      "options": {
+        "dialect": "literate-haskell",
+        "layout": "compact",
+        "keep_regex": [
+          "^-- special"
+        ]
+      },
+      "source_utf8": "> -- before\n> -- special\n> -- after\n\n> -- drop\n",
+      "note": "A matching pattern retains adjacent comments in literate code without claiming the next paragraph.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 2,
+            "end": 11,
+            "kind": "line",
+            "action": "keep"
+          },
+          {
+            "start": 14,
+            "end": 24,
+            "kind": "line",
+            "action": "keep"
+          },
+          {
+            "start": 27,
+            "end": 35,
+            "kind": "line",
+            "action": "keep"
+          },
+          {
+            "start": 39,
+            "end": 46,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "> -- before\n> -- special\n> -- after\n\n> \n"
+      }
+    },
+    {
+      "id": "haskell-strings-no-multiline",
+      "language": "haskell",
+      "operation": "transform",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "{-# LANGUAGE NoMultilineStrings #-}\nmodule Adjacent where\nvalue = const \"\"\"\"\nnext = const \"\"\"-- literal\"\nafter = \"ok\" -- remove\n",
+      "note": "Without multiline strings two adjacent strings retain the dashes inside the second one.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 35,
+            "kind": "load-bearing",
+            "action": "keep"
+          },
+          {
+            "start": 118,
+            "end": 127,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "{-# LANGUAGE NoMultilineStrings #-}\nmodule Adjacent where\nvalue = const \"\"\"\"\nnext = const \"\"\"-- literal\"\nafter = \"ok\" \n"
+      }
+    },
+    {
+      "id": "haskell-strings-enabled",
+      "language": "haskell",
+      "operation": "transform",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "{-# LANGUAGE MultilineStrings #-}\nmodule Enabled where\ntext = \"\"\"\n  -- keep\n  {- keep -}\n  \"\"\" -- remove\n",
+      "note": "A multiline string protects both kinds of comment opener.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 33,
+            "kind": "load-bearing",
+            "action": "keep"
+          },
+          {
+            "start": 95,
+            "end": 104,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "{-# LANGUAGE MultilineStrings #-}\nmodule Enabled where\ntext = \"\"\"\n  -- keep\n  {- keep -}\n  \"\"\" \n"
+      }
+    },
+    {
+      "id": "haskell-strings-last-wins",
+      "language": "haskell",
+      "operation": "transform",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "{-# LANGUAGE MultilineStrings, NoMultilineStrings #-}\nmodule Adjacent where\nvalue = const \"\"\"\"\nnext = const \"\"\"-- literal\"\nafter = \"ok\" -- remove\n",
+      "note": "The final extension setting in a header takes precedence.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 53,
+            "kind": "load-bearing",
+            "action": "keep"
+          },
+          {
+            "start": 136,
+            "end": 145,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "{-# LANGUAGE MultilineStrings, NoMultilineStrings #-}\nmodule Adjacent where\nvalue = const \"\"\"\"\nnext = const \"\"\"-- literal\"\nafter = \"ok\" \n"
+      }
+    },
+    {
+      "id": "haskell-strings-options-off",
+      "language": "haskell",
+      "operation": "transform",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "{-# OPTIONS_GHC -XNoMultilineStrings #-}\nmodule Options where\nvalue = const \"\"\"\"\nnext = const \"\"\"-- literal\"\nafter = \"ok\" -- remove\n",
+      "note": "A file option can disable multiline strings while the program still has adjacent literals.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 40,
+            "kind": "load-bearing",
+            "action": "keep"
+          },
+          {
+            "start": 122,
+            "end": 131,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "{-# OPTIONS_GHC -XNoMultilineStrings #-}\nmodule Options where\nvalue = const \"\"\"\"\nnext = const \"\"\"-- literal\"\nafter = \"ok\" \n"
+      }
+    },
+    {
+      "id": "haskell-strings-options-on",
+      "language": "haskell",
+      "operation": "transform",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "{-# OPTIONS_GHC -XMultilineStrings #-}\nmodule Options where\nvalue = const \"\"\"\"\nnext = const \"\"\"-- literal\"\nafter = \"ok\" -- remove\n",
+      "note": "The same bytes contain a comment when a header flag selects a multiline string.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 38,
+            "kind": "load-bearing",
+            "action": "keep"
+          },
+          {
+            "start": 95,
+            "end": 106,
+            "kind": "line",
+            "action": "remove"
+          },
+          {
+            "start": 120,
+            "end": 129,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "{-# OPTIONS_GHC -XMultilineStrings #-}\nmodule Options where\nvalue = const \"\"\"\"\nnext = const \"\"\"\nafter = \"ok\" \n"
+      }
+    },
+    {
+      "id": "haskell-strings-uncertain",
+      "language": "haskell",
+      "operation": "transform",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "module Unknown where\nvalue = const \"\"\"\"\nnext = const \"\"\"-- literal\"\nafter = \"ok\" -- remove\n",
+      "note": "Both string modes accept the module and agree only on the last comment.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 81,
+            "end": 90,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "module Unknown where\nvalue = const \"\"\"\"\nnext = const \"\"\"-- literal\"\nafter = \"ok\" \n"
+      }
+    },
+    {
+      "id": "haskell-strings-only-ordinary",
+      "language": "haskell",
+      "operation": "transform",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "module Pair where\nvalue = const \"\"\"\" -- remove\n",
+      "note": "With no header, adjacent complete ordinary literals can end at a token that starts an incomplete multiline literal.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 37,
+            "end": 46,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "module Pair where\nvalue = const \"\"\"\" \n"
+      }
+    },
+    {
+      "id": "haskell-strings-forced-on",
+      "language": "haskell",
+      "operation": "transform",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "{-# LANGUAGE MultilineStrings #-}\nmodule Unknown where\nvalue = const \"\"\"\"\nnext = const \"\"\"-- literal\"\nafter = \"ok\" -- remove\n",
+      "note": "An explicit pragma makes the second line part of a multiline literal.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 33,
+            "kind": "load-bearing",
+            "action": "keep"
+          },
+          {
+            "start": 90,
+            "end": 101,
+            "kind": "line",
+            "action": "remove"
+          },
+          {
+            "start": 115,
+            "end": 124,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "{-# LANGUAGE MultilineStrings #-}\nmodule Unknown where\nvalue = const \"\"\"\"\nnext = const \"\"\"\nafter = \"ok\" \n"
+      }
+    },
+    {
+      "id": "haskell-bird-initial-bom",
+      "language": "haskell",
+      "operation": "transform",
+      "options": {
+        "dialect": "literate-haskell",
+        "layout": "compact",
+        "allow": {
+          "tags": [
+            "NOTE"
+          ],
+          "trailing": false
+        }
+      },
+      "source_base64": "77u/PiAtLSBOT1RFOiByZXRhaW4KPiBhID0gMQo=",
+      "note": "The byte order mark and the Bird marker are outside a standalone comment.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 5,
+            "end": 20,
+            "kind": "line",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": [],
+        "output_base64": "77u/PiAtLSBOT1RFOiByZXRhaW4KPiBhID0gMQo="
+      }
+    },
+    {
+      "id": "haskell-bird-bare-cr",
+      "language": "haskell",
+      "operation": "transform",
+      "options": {
+        "dialect": "literate-haskell",
+        "layout": "compact",
+        "allow": {
+          "tags": [
+            "NOTE"
+          ],
+          "trailing": false
+        }
+      },
+      "source_utf8": "> a = 1\r> -- NOTE: first\r> -- NOTE: second\r",
+      "note": "A bare carriage return can leave the following Bird track inside a line comment.",
+      "expect": {
+        "valid": true,
+        "comments": [],
+        "diagnostics": [],
+        "output_utf8": "> a = 1\r> -- NOTE: first\r> -- NOTE: second\r"
+      }
+    },
+    {
+      "id": "haskell-bird-cr-length",
+      "language": "haskell",
+      "operation": "transform",
+      "options": {
+        "dialect": "literate-haskell",
+        "layout": "compact",
+        "allow": {
+          "tags": [
+            "NOTE"
+          ],
+          "max_lines": 1
+        }
+      },
+      "source_utf8": "> -- NOTE: first\r> -- NOTE: second\r",
+      "note": "A length limit cannot force an edit across ambiguous carriage returns.",
+      "expect": {
+        "valid": true,
+        "comments": [],
+        "diagnostics": [],
+        "output_utf8": "> -- NOTE: first\r> -- NOTE: second\r"
+      }
+    },
+    {
+      "id": "haskell-external-form-feed-lines",
+      "language": "haskell",
+      "operation": "transform-spans",
+      "options": {
+        "layout": "lines"
+      },
+      "spans": [
+        {
+          "start": 10,
+          "end": 18,
+          "kind": "line"
+        }
+      ],
+      "source_utf8": "value = id-- note\f1\n",
+      "note": "A form feed inside a reported span separates an identifier from its argument.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 10,
+            "end": 18,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "value = id\f1\n"
+      }
+    },
+    {
+      "id": "haskell-external-form-feed-columns",
+      "language": "haskell",
+      "operation": "transform-spans",
+      "options": {
+        "layout": "columns"
+      },
+      "spans": [
+        {
+          "start": 10,
+          "end": 18,
+          "kind": "line"
+        }
+      ],
+      "source_utf8": "value = id-- note\f1\n",
+      "note": "A form feed inside a reported span separates an identifier from its argument.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 10,
+            "end": 18,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "value = id       \f1\n"
+      }
+    },
+    {
+      "id": "haskell-external-form-feed-compact",
+      "language": "haskell",
+      "operation": "transform-spans",
+      "options": {
+        "layout": "compact"
+      },
+      "spans": [
+        {
+          "start": 10,
+          "end": 18,
+          "kind": "line"
+        }
+      ],
+      "source_utf8": "value = id-- note\f1\n",
+      "note": "A form feed inside a reported span separates an identifier from its argument.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 10,
+            "end": 18,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "value = id\f1\n"
+      }
+    },
+    {
+      "id": "haskell-options-follow-warning",
+      "language": "haskell",
+      "operation": "transform",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "{-# OPTIONS_GHC -XNoMultilineStrings #-}\n{-# OPTIONS_GHC -Wall -XMultilineStrings #-}\nmodule Example where\nx = \"\"\"a\" -- data \"\"\"\ny = 1 -- remove\n",
+      "note": "A warning flag before the extension must leave the entire multiline string intact.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 40,
+            "kind": "load-bearing",
+            "action": "keep"
+          },
+          {
+            "start": 41,
+            "end": 85,
+            "kind": "load-bearing",
+            "action": "keep"
+          },
+          {
+            "start": 135,
+            "end": 144,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "{-# OPTIONS_GHC -XNoMultilineStrings #-}\n{-# OPTIONS_GHC -Wall -XMultilineStrings #-}\nmodule Example where\nx = \"\"\"a\" -- data \"\"\"\ny = 1 \n"
+      }
+    },
+    {
+      "id": "haskell-options-last-disables",
+      "language": "haskell",
+      "operation": "transform",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "{-# OPTIONS_GHC -XMultilineStrings -Wall -XNoMultilineStrings #-}\nmodule Options where\nvalue = const \"\"\"\"\nnext = const \"\"\"-- literal\"\nafter = \"ok\" -- remove\n",
+      "note": "The last extension flag selects adjacent strings even after a warning flag.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 65,
+            "kind": "load-bearing",
+            "action": "keep"
+          },
+          {
+            "start": 147,
+            "end": 156,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "{-# OPTIONS_GHC -XMultilineStrings -Wall -XNoMultilineStrings #-}\nmodule Options where\nvalue = const \"\"\"\"\nnext = const \"\"\"-- literal\"\nafter = \"ok\" \n"
+      }
+    },
+    {
+      "id": "haskell-options-last-enables",
+      "language": "haskell",
+      "operation": "transform",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "{-# OPTIONS_GHC -XNoMultilineStrings -XMultilineStrings -O #-}\nmodule Options where\nvalue = const \"\"\"\"\nnext = const \"\"\"-- literal\"\nafter = \"ok\" -- remove\n",
+      "note": "A trailing optimization flag preserves the extension order.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 62,
+            "kind": "load-bearing",
+            "action": "keep"
+          },
+          {
+            "start": 119,
+            "end": 130,
+            "kind": "line",
+            "action": "remove"
+          },
+          {
+            "start": 144,
+            "end": 153,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "{-# OPTIONS_GHC -XNoMultilineStrings -XMultilineStrings -O #-}\nmodule Options where\nvalue = const \"\"\"\"\nnext = const \"\"\"\nafter = \"ok\" \n"
+      }
+    },
+    {
+      "id": "haskell-compiler-quoted-value",
+      "language": "haskell",
+      "operation": "transform",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "{-# OPTIONS_GHC -XMultilineStrings -DNAME=\"foo -XNoMultilineStrings bar\" #-}\nmodule Example where\nx = \"\"\"a\" -- data \"\"\"\ny = 1 -- remove\n",
+      "note": "An extension name in a quoted macro value belongs to the macro.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 76,
+            "kind": "load-bearing",
+            "action": "keep"
+          },
+          {
+            "start": 126,
+            "end": 135,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "{-# OPTIONS_GHC -XMultilineStrings -DNAME=\"foo -XNoMultilineStrings bar\" #-}\nmodule Example where\nx = \"\"\"a\" -- data \"\"\"\ny = 1 \n"
+      }
+    },
+    {
+      "id": "haskell-compiler-quoted-argument",
+      "language": "haskell",
+      "operation": "transform",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "{-# OPTIONS_GHC -XMultilineStrings \"-DNAME=foo -XNoMultilineStrings bar\" #-}\nmodule Example where\nx = \"\"\"a\" -- data \"\"\"\ny = 1 -- remove\n",
+      "note": "An option in quotes forms one argument even when the value contains spaces.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 76,
+            "kind": "load-bearing",
+            "action": "keep"
+          },
+          {
+            "start": 126,
+            "end": 135,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "{-# OPTIONS_GHC -XMultilineStrings \"-DNAME=foo -XNoMultilineStrings bar\" #-}\nmodule Example where\nx = \"\"\"a\" -- data \"\"\"\ny = 1 \n"
+      }
+    },
+    {
+      "id": "haskell-compiler-quoted-extension",
+      "language": "haskell",
+      "operation": "transform",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "{-# OPTIONS_GHC -XNoMultilineStrings \"-XMultilineStrings\" #-}\nmodule Example where\nx = \"\"\"a\" -- data \"\"\"\ny = 1 -- remove\n",
+      "note": "A quoted extension still selects the syntax of the string.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 61,
+            "kind": "load-bearing",
+            "action": "keep"
+          },
+          {
+            "start": 111,
+            "end": 120,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "{-# OPTIONS_GHC -XNoMultilineStrings \"-XMultilineStrings\" #-}\nmodule Example where\nx = \"\"\"a\" -- data \"\"\"\ny = 1 \n"
+      }
+    },
+    {
+      "id": "haskell-compiler-comma-in-argument",
+      "language": "haskell",
+      "operation": "transform",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "{-# OPTIONS_GHC -XMultilineStrings -DORIGIN=a,-XNoMultilineStrings,b #-}\nmodule Example where\nx = \"\"\"a\" -- data \"\"\"\ny = 1 -- remove\n",
+      "note": "A comma inside a compiler argument does not start another flag.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 72,
+            "kind": "load-bearing",
+            "action": "keep"
+          },
+          {
+            "start": 122,
+            "end": 131,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "{-# OPTIONS_GHC -XMultilineStrings -DORIGIN=a,-XNoMultilineStrings,b #-}\nmodule Example where\nx = \"\"\"a\" -- data \"\"\"\ny = 1 \n"
+      }
+    },
+    {
+      "id": "haskell-options-forwarded-flag",
+      "language": "haskell",
+      "operation": "transform",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "{-# OPTIONS_GHC -XMultilineStrings -optP -XNoMultilineStrings #-}\nmodule Example where\nx = \"\"\"a\" -- data \"\"\"\ny = 1 -- remove\n",
+      "note": "The flag after -optP goes to the preprocessor.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 65,
+            "kind": "load-bearing",
+            "action": "keep"
+          },
+          {
+            "start": 115,
+            "end": 124,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "{-# OPTIONS_GHC -XMultilineStrings -optP -XNoMultilineStrings #-}\nmodule Example where\nx = \"\"\"a\" -- data \"\"\"\ny = 1 \n"
+      }
+    },
+    {
+      "id": "haskell-options-forwarded-affix",
+      "language": "haskell",
+      "operation": "transform",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "{-# OPTIONS_GHC -XNoMultilineStrings -optP-DNAME -XMultilineStrings #-}\nmodule Example where\nx = \"\"\"a\" -- data \"\"\"\ny = 1 -- remove\n",
+      "note": "A preprocessor flag with an attached value leaves the following option for GHC.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 71,
+            "kind": "load-bearing",
+            "action": "keep"
+          },
+          {
+            "start": 121,
+            "end": 130,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "{-# OPTIONS_GHC -XNoMultilineStrings -optP-DNAME -XMultilineStrings #-}\nmodule Example where\nx = \"\"\"a\" -- data \"\"\"\ny = 1 \n"
+      }
+    },
+    {
+      "id": "haskell-options-forwarded-then-extension",
+      "language": "haskell",
+      "operation": "transform",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "{-# OPTIONS_GHC -XNoMultilineStrings -optc -DNAME -XMultilineStrings #-}\nmodule Example where\nx = \"\"\"a\" -- data \"\"\"\ny = 1 -- remove\n",
+      "note": "Only the first argument after -optc goes to the C compiler.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 72,
+            "kind": "load-bearing",
+            "action": "keep"
+          },
+          {
+            "start": 122,
+            "end": 131,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "{-# OPTIONS_GHC -XNoMultilineStrings -optc -DNAME -XMultilineStrings #-}\nmodule Example where\nx = \"\"\"a\" -- data \"\"\"\ny = 1 \n"
+      }
+    },
+    {
+      "id": "haskell-options-argument-list",
+      "language": "haskell",
+      "operation": "transform",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "{-# OPTIONS_GHC -XNoMultilineStrings #-}\n{-# OPTIONS_GHC [\"-Wall\", \"-XMultilineStrings\"] #-}\nmodule Example where\nx = \"\"\"a\" -- data \"\"\"\ny = 1 -- remove\n",
+      "note": "An explicit list of compiler arguments can enable multiline strings.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 40,
+            "kind": "load-bearing",
+            "action": "keep"
+          },
+          {
+            "start": 41,
+            "end": 92,
+            "kind": "load-bearing",
+            "action": "keep"
+          },
+          {
+            "start": 142,
+            "end": 151,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "{-# OPTIONS_GHC -XNoMultilineStrings #-}\n{-# OPTIONS_GHC [\"-Wall\", \"-XMultilineStrings\"] #-}\nmodule Example where\nx = \"\"\"a\" -- data \"\"\"\ny = 1 \n"
+      }
+    },
+    {
+      "id": "haskell-options-forwarded-in-list",
+      "language": "haskell",
+      "operation": "transform",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "{-# OPTIONS_GHC -XNoMultilineStrings #-}\n{-# OPTIONS_GHC [\"-XMultilineStrings\",\"-optP\",\"-XNoMultilineStrings\"] #-}\nmodule Example where\nx = \"\"\"a\" -- data \"\"\"\ny = 1 -- remove\n",
+      "note": "A preprocessor argument inside a compact list leaves string syntax unchanged.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 40,
+            "kind": "load-bearing",
+            "action": "keep"
+          },
+          {
+            "start": 41,
+            "end": 114,
+            "kind": "load-bearing",
+            "action": "keep"
+          },
+          {
+            "start": 164,
+            "end": 173,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "{-# OPTIONS_GHC -XNoMultilineStrings #-}\n{-# OPTIONS_GHC [\"-XMultilineStrings\",\"-optP\",\"-XNoMultilineStrings\"] #-}\nmodule Example where\nx = \"\"\"a\" -- data \"\"\"\ny = 1 \n"
+      }
+    },
+    {
+      "id": "haskell-external-quote-string",
+      "language": "haskell",
+      "operation": "transform",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "module ExternalQuote where\nimport Language.Haskell.TH\npayload :: Q Exp\npayload = [e| \"|]\" |]\n-- remove\n",
+      "note": "A closing delimiter inside a quoted expression must leave later comments editable.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 93,
+            "end": 102,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "module ExternalQuote where\nimport Language.Haskell.TH\npayload :: Q Exp\npayload = [e| \"|]\" |]\n\n"
+      }
+    },
+    {
+      "id": "haskell-external-list-string",
+      "language": "haskell",
+      "operation": "transform",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "value = [x|x <- [\"|]\"]]\n-- remove\n",
+      "note": "The list reading can recognize a quoted delimiter when a raw quotation cannot.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 24,
+            "end": 33,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "value = [x|x <- [\"|]\"]]\n\n"
+      }
+    },
+    {
+      "id": "haskell-broken-readings",
+      "language": "haskell",
+      "operation": "transform",
+      "source_utf8": "value = [e| \"|]\" |]\nx = \"unclosed\n-- leave\n",
+      "note": "An invalid string in both readings keeps the original diagnostic and blocks edits.",
+      "expect": {
+        "valid": false,
+        "comments": [],
+        "diagnostics": [
+          {
+            "code": "unterminated-string",
+            "start": 15,
+            "end": 43
+          }
+        ],
+        "output_utf8": "value = [e| \"|]\" |]\nx = \"unclosed\n-- leave\n"
+      }
+    },
+    {
+      "id": "haskell-uncertain-then-open",
+      "language": "haskell",
+      "operation": "transform",
+      "source_utf8": "before = [x|valid|]\nnext = [xml|-- inside\n-- leave\n",
+      "note": "A closed quotation cannot legitimize an unmatched quotation that follows.",
+      "expect": {
+        "valid": false,
+        "comments": [],
+        "diagnostics": [
+          {
+            "code": "lexical-ambiguity",
+            "start": 27,
+            "end": 51
+          }
+        ],
+        "output_utf8": "before = [x|valid|]\nnext = [xml|-- inside\n-- leave\n"
+      }
+    },
+    {
+      "id": "haskell-options-lowercase",
+      "language": "haskell",
+      "operation": "transform",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "{-# OPTIONS_GHC -XNoMultilineStrings #-}\n{-# options_ghc -XMultilineStrings #-}\nmodule Example where\nx = \"\"\"a\" -- data \"\"\"\ny = 1 -- remove\n",
+      "note": "GHC recognizes a lowercase options pragma.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 40,
+            "kind": "load-bearing",
+            "action": "keep"
+          },
+          {
+            "start": 41,
+            "end": 79,
+            "kind": "load-bearing",
+            "action": "keep"
+          },
+          {
+            "start": 129,
+            "end": 138,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "{-# OPTIONS_GHC -XNoMultilineStrings #-}\n{-# options_ghc -XMultilineStrings #-}\nmodule Example where\nx = \"\"\"a\" -- data \"\"\"\ny = 1 \n"
+      }
+    },
+    {
+      "id": "haskell-language-titlecase",
+      "language": "haskell",
+      "operation": "transform",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "{-# OPTIONS_GHC -XNoMultilineStrings #-}\n{-# Language MultilineStrings #-}\nmodule Example where\nx = \"\"\"a\" -- data \"\"\"\ny = 1 -- remove\n",
+      "note": "A mixed case language pragma can change string syntax.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 40,
+            "kind": "load-bearing",
+            "action": "keep"
+          },
+          {
+            "start": 41,
+            "end": 74,
+            "kind": "load-bearing",
+            "action": "keep"
+          },
+          {
+            "start": 124,
+            "end": 133,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "{-# OPTIONS_GHC -XNoMultilineStrings #-}\n{-# Language MultilineStrings #-}\nmodule Example where\nx = \"\"\"a\" -- data \"\"\"\ny = 1 \n"
+      }
+    },
+    {
+      "id": "haskell-options-short-name",
+      "language": "haskell",
+      "operation": "transform",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "{-# OPTIONS_GHC -XNoMultilineStrings #-}\n{-# OPTIONS -XMultilineStrings #-}\nmodule Example where\nx = \"\"\"a\" -- data \"\"\"\ny = 1 -- remove\n",
+      "note": "GHC still accepts the deprecated OPTIONS pragma.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 40,
+            "kind": "load-bearing",
+            "action": "keep"
+          },
+          {
+            "start": 41,
+            "end": 75,
+            "kind": "load-bearing",
+            "action": "keep"
+          },
+          {
+            "start": 125,
+            "end": 134,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "{-# OPTIONS_GHC -XNoMultilineStrings #-}\n{-# OPTIONS -XMultilineStrings #-}\nmodule Example where\nx = \"\"\"a\" -- data \"\"\"\ny = 1 \n"
+      }
+    },
+    {
+      "id": "haskell-options-escape-hex",
+      "language": "haskell",
+      "operation": "transform",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "{-# OPTIONS_GHC -XNoMultilineStrings #-}\n{-# OPTIONS_GHC \"-XMultiline\\x53trings\" #-}\nmodule Example where\nx = \"\"\"a\" -- data \"\"\"\ny = 1 -- remove\n",
+      "note": "An ASCII character in a quoted extension can use hexadecimal digits.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 40,
+            "kind": "load-bearing",
+            "action": "keep"
+          },
+          {
+            "start": 41,
+            "end": 84,
+            "kind": "load-bearing",
+            "action": "keep"
+          },
+          {
+            "start": 134,
+            "end": 143,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "{-# OPTIONS_GHC -XNoMultilineStrings #-}\n{-# OPTIONS_GHC \"-XMultiline\\x53trings\" #-}\nmodule Example where\nx = \"\"\"a\" -- data \"\"\"\ny = 1 \n"
+      }
+    },
+    {
+      "id": "haskell-options-escape-octal",
+      "language": "haskell",
+      "operation": "transform",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "{-# OPTIONS_GHC -XNoMultilineStrings #-}\n{-# OPTIONS_GHC \"-XMultiline\\o123trings\" #-}\nmodule Example where\nx = \"\"\"a\" -- data \"\"\"\ny = 1 -- remove\n",
+      "note": "GHC decodes octal escapes before choosing extensions.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 40,
+            "kind": "load-bearing",
+            "action": "keep"
+          },
+          {
+            "start": 41,
+            "end": 85,
+            "kind": "load-bearing",
+            "action": "keep"
+          },
+          {
+            "start": 135,
+            "end": 144,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "{-# OPTIONS_GHC -XNoMultilineStrings #-}\n{-# OPTIONS_GHC \"-XMultiline\\o123trings\" #-}\nmodule Example where\nx = \"\"\"a\" -- data \"\"\"\ny = 1 \n"
+      }
+    },
+    {
+      "id": "haskell-options-escape-decimal",
+      "language": "haskell",
+      "operation": "transform",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "{-# OPTIONS_GHC -XNoMultilineStrings #-}\n{-# OPTIONS_GHC [\"-XMultiline\\83trings\"] #-}\nmodule Example where\nx = \"\"\"a\" -- data \"\"\"\ny = 1 -- remove\n",
+      "note": "An argument list can contain a decimal escape inside a quoted flag.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 40,
+            "kind": "load-bearing",
+            "action": "keep"
+          },
+          {
+            "start": 41,
+            "end": 85,
+            "kind": "load-bearing",
+            "action": "keep"
+          },
+          {
+            "start": 135,
+            "end": 144,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "{-# OPTIONS_GHC -XNoMultilineStrings #-}\n{-# OPTIONS_GHC [\"-XMultiline\\83trings\"] #-}\nmodule Example where\nx = \"\"\"a\" -- data \"\"\"\ny = 1 \n"
+      }
+    },
+    {
+      "id": "haskell-options-escape-preprocessor",
+      "language": "haskell",
+      "operation": "transform",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "{-# OPTIONS_GHC -XNoMultilineStrings #-}\n{-# OPTIONS_GHC -XMultilineStrings \"-opt\\80\" -XNoMultilineStrings #-}\nmodule Example where\nx = \"\"\"a\" -- data \"\"\"\ny = 1 -- remove\n",
+      "note": "A quoted flag can pass the next argument to a preprocessor.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 40,
+            "kind": "load-bearing",
+            "action": "keep"
+          },
+          {
+            "start": 41,
+            "end": 110,
+            "kind": "load-bearing",
+            "action": "keep"
+          },
+          {
+            "start": 160,
+            "end": 169,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "{-# OPTIONS_GHC -XNoMultilineStrings #-}\n{-# OPTIONS_GHC -XMultilineStrings \"-opt\\80\" -XNoMultilineStrings #-}\nmodule Example where\nx = \"\"\"a\" -- data \"\"\"\ny = 1 \n"
+      }
+    },
+    {
+      "id": "haskell-options-large-escape",
+      "language": "haskell",
+      "operation": "transform",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "{-# OPTIONS_GHC -XNoMultilineStrings #-}\n{-# OPTIONS_GHC -XMultilineStrings \"-DVAL=\\1114111\" #-}\nmodule Example where\nx = \"\"\"a\" -- data \"\"\"\ny = 1 -- remove\n",
+      "note": "A non-ASCII macro value leaves the current extension settings unchanged.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 40,
+            "kind": "load-bearing",
+            "action": "keep"
+          },
+          {
+            "start": 41,
+            "end": 96,
+            "kind": "load-bearing",
+            "action": "keep"
+          },
+          {
+            "start": 146,
+            "end": 155,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "{-# OPTIONS_GHC -XNoMultilineStrings #-}\n{-# OPTIONS_GHC -XMultilineStrings \"-DVAL=\\1114111\" #-}\nmodule Example where\nx = \"\"\"a\" -- data \"\"\"\ny = 1 \n"
+      }
+    },
+    {
+      "id": "haskell-options-empty-escape",
+      "language": "haskell",
+      "operation": "transform",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "{-# OPTIONS_GHC -XNoMultilineStrings #-}\n{-# OPTIONS_GHC \"-XMultiline\\&Strings\" #-}\nmodule Example where\nx = \"\"\"a\" -- data \"\"\"\ny = 1 -- remove\n",
+      "note": "An empty escape splits a quoted extension without adding a character.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 40,
+            "kind": "load-bearing",
+            "action": "keep"
+          },
+          {
+            "start": 41,
+            "end": 83,
+            "kind": "load-bearing",
+            "action": "keep"
+          },
+          {
+            "start": 133,
+            "end": 142,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "{-# OPTIONS_GHC -XNoMultilineStrings #-}\n{-# OPTIONS_GHC \"-XMultiline\\&Strings\" #-}\nmodule Example where\nx = \"\"\"a\" -- data \"\"\"\ny = 1 \n"
+      }
+    },
+    {
+      "id": "haskell-options-argument-gap",
+      "language": "haskell",
+      "operation": "transform",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "{-# OPTIONS_GHC -XNoMultilineStrings #-}\n{-# OPTIONS_GHC \"-XMultiline\\\n\\Strings\" #-}\nmodule Example where\nx = \"\"\"a\" -- data \"\"\"\ny = 1 -- remove\n",
+      "note": "A string gap can split a compiler flag across lines.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 40,
+            "kind": "load-bearing",
+            "action": "keep"
+          },
+          {
+            "start": 41,
+            "end": 84,
+            "kind": "load-bearing",
+            "action": "keep"
+          },
+          {
+            "start": 134,
+            "end": 143,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "{-# OPTIONS_GHC -XNoMultilineStrings #-}\n{-# OPTIONS_GHC \"-XMultiline\\\n\\Strings\" #-}\nmodule Example where\nx = \"\"\"a\" -- data \"\"\"\ny = 1 \n"
+      }
+    },
+    {
+      "id": "haskell-options-hex-terminator",
+      "language": "haskell",
+      "operation": "transform",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "{-# OPTIONS_GHC -XNoMultilineStrings #-}\n{-# OPTIONS_GHC \"-XMultiline\\x53\\&trings\" #-}\nmodule Example where\nx = \"\"\"a\" -- data \"\"\"\ny = 1 -- remove\n",
+      "note": "An empty escape can terminate a numeric escape inside a flag.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 40,
+            "kind": "load-bearing",
+            "action": "keep"
+          },
+          {
+            "start": 41,
+            "end": 86,
+            "kind": "load-bearing",
+            "action": "keep"
+          },
+          {
+            "start": 136,
+            "end": 145,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "{-# OPTIONS_GHC -XNoMultilineStrings #-}\n{-# OPTIONS_GHC \"-XMultiline\\x53\\&trings\" #-}\nmodule Example where\nx = \"\"\"a\" -- data \"\"\"\ny = 1 \n"
+      }
+    },
+    {
+      "id": "haskell-template-hidden-closer",
+      "language": "haskell",
+      "operation": "transform",
+      "source_utf8": "value = [e| -- raw |] \"unfinished\n",
+      "note": "The Template Haskell reading cannot hide a missing closing bracket inside a line comment.",
+      "expect": {
+        "valid": false,
+        "comments": [],
+        "diagnostics": [
+          {
+            "code": "unterminated-string",
+            "start": 22,
+            "end": 34
+          }
+        ],
+        "output_utf8": "value = [e| -- raw |] \"unfinished\n"
+      }
+    },
+    {
+      "id": "haskell-list-hidden-closer",
+      "language": "haskell",
+      "operation": "transform",
+      "source_utf8": "value = [q| -- raw |] \"unfinished\n",
+      "note": "The list reading cannot hide a missing closing bracket inside a line comment.",
+      "expect": {
+        "valid": false,
+        "comments": [],
+        "diagnostics": [
+          {
+            "code": "unterminated-string",
+            "start": 22,
+            "end": 34
+          }
+        ],
+        "output_utf8": "value = [q| -- raw |] \"unfinished\n"
+      }
+    },
+    {
+      "id": "haskell-template-nested-list",
+      "language": "haskell",
+      "operation": "transform",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "value = [e| [\"|]\"] |]\n-- remove\n",
+      "note": "A nested list closes before the enclosing quotation.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 22,
+            "end": 31,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "value = [e| [\"|]\"] |]\n\n"
+      }
+    },
+    {
+      "id": "haskell-line-marker-nested",
+      "language": "haskell",
+      "operation": "transform",
+      "options": {
+        "policy": "all",
+        "layout": "lines"
+      },
+      "source_utf8": "x = 1\n{- outer {- generated\n#line 50 \"Generated.hs\"\n-} -}\ny = x -- remove\n",
+      "note": "GHC reads a line pragma inside a nested block and attributes the following declaration to the designated file.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 6,
+            "end": 57,
+            "kind": "load-bearing",
+            "action": "keep"
+          },
+          {
+            "start": 64,
+            "end": 73,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "x = 1\n{- outer {- generated\n#line 50 \"Generated.hs\"\n-} -}\ny = x \n"
+      }
+    },
+    {
+      "id": "haskell-line-marker-spaced",
+      "language": "haskell",
+      "operation": "transform",
+      "options": {
+        "policy": "all",
+        "layout": "columns"
+      },
+      "source_utf8": "x = 1\r\n{- header\r\n# 92 \"Source.hs\"\r\n-}\r\ny = x -- remove\r\n",
+      "note": "A preprocessor line marker inside a block still controls the following source location.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 7,
+            "end": 38,
+            "kind": "load-bearing",
+            "action": "keep"
+          },
+          {
+            "start": 46,
+            "end": 55,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "x = 1\r\n{- header\r\n# 92 \"Source.hs\"\r\n-}\r\ny = x          \r\n"
+      }
+    },
+    {
+      "id": "haskell-line-marker-numeric",
+      "language": "haskell",
+      "operation": "transform",
+      "options": {
+        "policy": "all",
+        "layout": "compact"
+      },
+      "source_utf8": "x = 1\n{-\n#123 refers to a change\n-}\ny = x -- remove\n",
+      "note": "A number at the start of a line marker changes the implicit separators even without a file name.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 6,
+            "end": 35,
+            "kind": "load-bearing",
+            "action": "keep"
+          },
+          {
+            "start": 42,
+            "end": 51,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "x = 1\n{-\n#123 refers to a change\n-}\ny = x \n"
+      }
+    },
+    {
+      "id": "haskell-line-marker-indented",
+      "language": "haskell",
+      "operation": "transform",
+      "options": {
+        "policy": "all",
+        "layout": "lines"
+      },
+      "source_utf8": "x = 1\n{-\n #line 2 \"File.hs\"\n# Heading\n#  42\n-}\ny = x -- remove\n",
+      "note": "Indented hashes, headings and two spaces after a hash leave the layout tokens unchanged.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 6,
+            "end": 46,
+            "kind": "block",
+            "action": "remove"
+          },
+          {
+            "start": 53,
+            "end": 62,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "x = 1\n  \n                  \n         \n     \n  \ny = x \n"
+      }
+    },
+    {
+      "id": "haskell-line-marker-haddock",
+      "language": "haskell",
+      "operation": "transform",
+      "options": {
+        "policy": "all",
+        "layout": "columns"
+      },
+      "source_utf8": "x = 1\n{- | Description\n#42 \"Source.hs\"\n-}\ny = x -- remove\n",
+      "note": "The compiler reads a line marker inside documentation even under the all policy.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 6,
+            "end": 41,
+            "kind": "load-bearing",
+            "action": "keep"
+          },
+          {
+            "start": 48,
+            "end": 57,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "x = 1\n{- | Description\n#42 \"Source.hs\"\n-}\ny = x          \n"
+      }
+    },
+    {
+      "id": "haskell-line-marker-prefix",
+      "language": "haskell",
+      "operation": "transform",
+      "options": {
+        "policy": "all",
+        "layout": "compact"
+      },
+      "source_utf8": "x = 1\n{-\n#lineage\n-}\ny = x -- remove\n",
+      "note": "GHC enters the line pragma lexer on the prefix before checking the rest of the line.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 6,
+            "end": 20,
+            "kind": "load-bearing",
+            "action": "keep"
+          },
+          {
+            "start": 27,
+            "end": 36,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "x = 1\n{-\n#lineage\n-}\ny = x \n"
+      }
+    },
+    {
+      "id": "haskell-splice-fixity",
+      "language": "haskell",
+      "operation": "transform",
+      "options": {
+        "policy": "all",
+        "layout": "lines"
+      },
+      "source_utf8": "{-# LANGUAGE CPP #-}\ninfixl 9 \\\\ -- guard\nx \\\\ y = x + y -- remove\n",
+      "note": "A trailing comment keeps the preprocessor from consuming the last backslash of the operator.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 20,
+            "kind": "load-bearing",
+            "action": "keep"
+          },
+          {
+            "start": 33,
+            "end": 41,
+            "kind": "load-bearing",
+            "action": "keep"
+          },
+          {
+            "start": 57,
+            "end": 66,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "{-# LANGUAGE CPP #-}\ninfixl 9 \\\\ -- guard\nx \\\\ y = x + y \n"
+      }
+    },
+    {
+      "id": "haskell-splice-compact",
+      "language": "haskell",
+      "operation": "transform",
+      "options": {
+        "policy": "all",
+        "layout": "compact"
+      },
+      "source_utf8": "infixl 9 \\\\\t--\r\nx \\\\ y = x + y\r\n",
+      "note": "An external compiler flag can enable preprocessing even without a source pragma.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 12,
+            "end": 14,
+            "kind": "load-bearing",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "infixl 9 \\\\\t--\r\nx \\\\ y = x + y\r\n"
+      }
+    },
+    {
+      "id": "haskell-splice-block",
+      "language": "haskell",
+      "operation": "transform",
+      "options": {
+        "policy": "all",
+        "layout": "columns"
+      },
+      "source_utf8": "infixl 9 \\\\ {- barrier -} \t\nx \\\\ y = x + y\n",
+      "note": "A column of spaces cannot prevent a preprocessor line splice.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 12,
+            "end": 25,
+            "kind": "load-bearing",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "infixl 9 \\\\ {- barrier -} \t\nx \\\\ y = x + y\n"
+      }
+    },
+    {
+      "id": "haskell-splice-several",
+      "language": "haskell",
+      "operation": "transform",
+      "options": {
+        "policy": "all",
+        "layout": "lines"
+      },
+      "source_utf8": "infixl 9 \\\\ {- barrier -} -- remove\nx \\\\ y = x + y\n",
+      "note": "Only the first comment after the backslash must remain when a second comment is removable.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 12,
+            "end": 25,
+            "kind": "load-bearing",
+            "action": "keep"
+          },
+          {
+            "start": 26,
+            "end": 35,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "infixl 9 \\\\ {- barrier -} \nx \\\\ y = x + y\n"
+      }
+    },
+    {
+      "id": "haskell-splice-lambda",
+      "language": "haskell",
+      "operation": "transform",
+      "options": {
+        "policy": "all",
+        "layout": "lines"
+      },
+      "source_utf8": "v = \\ {- note -} x -> x\n",
+      "note": "Code after a block on the same line still separates the lambda from the newline.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 6,
+            "end": 16,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "v = \\            x -> x\n"
+      }
+    },
+    {
+      "id": "haskell-splice-multiline",
+      "language": "haskell",
+      "operation": "transform",
+      "options": {
+        "policy": "all",
+        "layout": "lines"
+      },
+      "source_utf8": "v = \\ {- note\nhere -} x -> x\n",
+      "note": "The first line of a block can separate a lambda from a newline even when the last line contains code.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 6,
+            "end": 21,
+            "kind": "load-bearing",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "v = \\ {- note\nhere -} x -> x\n"
+      }
+    },
+    {
+      "id": "haskell-splice-independent",
+      "language": "haskell",
+      "operation": "transform",
+      "options": {
+        "policy": "all",
+        "layout": "lines"
+      },
+      "source_utf8": "infixl 9 \\\\\n\n-- remove\nx \\\\ y = x + y\n",
+      "note": "A blank line separates the comment from the operator even after line splicing.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 13,
+            "end": 22,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "infixl 9 \\\\\n\n\nx \\\\ y = x + y\n"
+      }
+    },
+    {
+      "id": "haskell-splice-continuation",
+      "language": "haskell",
+      "operation": "transform",
+      "options": {
+        "policy": "all",
+        "layout": "lines"
+      },
+      "source_utf8": "x = 1 -- join \\\ninvalid binding\ny = x -- remove\n",
+      "note": "Splicing the next physical line keeps its text inside the comment.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 6,
+            "end": 15,
+            "kind": "load-bearing",
+            "action": "keep"
+          },
+          {
+            "start": 38,
+            "end": 47,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "x = 1 -- join \\\ninvalid binding\ny = x \n"
+      }
+    },
+    {
+      "id": "haskell-splice-padded-continuation",
+      "language": "haskell",
+      "operation": "transform",
+      "options": {
+        "policy": "all",
+        "layout": "compact"
+      },
+      "source_utf8": "x = 1 -- join \\ \t\r\ninvalid binding\ny = x -- remove\n",
+      "note": "Whitespace between the backslash and the line ending still allows the preprocessor to join the lines.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 6,
+            "end": 17,
+            "kind": "load-bearing",
+            "action": "keep"
+          },
+          {
+            "start": 41,
+            "end": 50,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "x = 1 -- join \\ \t\r\ninvalid binding\ny = x \n"
+      }
+    },
+    {
+      "id": "haskell-splice-ordinary-path",
+      "language": "haskell",
+      "operation": "transform",
+      "options": {
+        "policy": "all",
+        "layout": "lines"
+      },
+      "source_utf8": "x = 1 -- path\\to\\file\n",
+      "note": "A backslash inside a path does not join the following line.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 6,
+            "end": 21,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "x = 1 \n"
+      }
+    },
+    {
+      "id": "haskell-splice-external-operator",
+      "language": "haskell",
+      "operation": "transform-spans",
+      "options": {
+        "policy": "all",
+        "layout": "lines"
+      },
+      "spans": [
+        {
+          "start": 12,
+          "end": 20,
+          "kind": "line"
+        }
+      ],
+      "source_utf8": "infixl 9 \\\\ -- guard\nx \\\\ y = x + y\n",
+      "note": "The comment keeps a backslash apart from the newline even when a plugin found it.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 12,
+            "end": 20,
+            "kind": "load-bearing",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "infixl 9 \\\\ -- guard\nx \\\\ y = x + y\n"
+      }
+    },
+    {
+      "id": "haskell-splice-external-block",
+      "language": "haskell",
+      "operation": "transform-spans",
+      "options": {
+        "policy": "all",
+        "layout": "compact"
+      },
+      "spans": [
+        {
+          "start": 11,
+          "end": 22,
+          "kind": "block"
+        }
+      ],
+      "source_utf8": "infixl 9 \\\\{- guard -}\t\r\nx \\\\ y = x + y\r\n",
+      "note": "A plugin can report the block before a carriage return and a newline.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 11,
+            "end": 22,
+            "kind": "load-bearing",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "infixl 9 \\\\{- guard -}\t\r\nx \\\\ y = x + y\r\n"
+      }
+    },
+    {
+      "id": "haskell-splice-external-continued",
+      "language": "haskell",
+      "operation": "transform-spans",
+      "options": {
+        "policy": "all",
+        "layout": "columns"
+      },
+      "spans": [
+        {
+          "start": 6,
+          "end": 15,
+          "kind": "line"
+        }
+      ],
+      "source_utf8": "x = 3 -- join \\\ninvalid binding\n",
+      "note": "The preprocessor reads the second line as part of the comment.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 6,
+            "end": 15,
+            "kind": "load-bearing",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "x = 3 -- join \\\ninvalid binding\n"
+      }
+    },
+    {
+      "id": "haskell-splice-external-terminator",
+      "language": "haskell",
+      "operation": "transform-spans",
+      "options": {
+        "policy": "all",
+        "layout": "lines"
+      },
+      "spans": [
+        {
+          "start": 6,
+          "end": 17,
+          "kind": "line"
+        }
+      ],
+      "source_utf8": "x = 3 -- join \\\r\ninvalid binding\r\n",
+      "note": "An external scanner can include both line terminators in a continued comment.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 6,
+            "end": 17,
+            "kind": "load-bearing",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "x = 3 -- join \\\r\ninvalid binding\r\n"
+      }
+    },
+    {
+      "id": "haskell-splice-external-forced",
+      "language": "haskell",
+      "operation": "transform-spans",
+      "options": {
+        "policy": "all",
+        "layout": "lines",
+        "force_protected": true
+      },
+      "spans": [
+        {
+          "start": 12,
+          "end": 20,
+          "kind": "line"
+        }
+      ],
+      "source_utf8": "infixl 9 \\\\ -- guard\n",
+      "note": "An explicit override can remove a protected external span.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 12,
+            "end": 20,
+            "kind": "load-bearing",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "infixl 9 \\\\ \n"
+      }
+    },
+    {
+      "id": "haskell-splice-external-ordinary",
+      "language": "haskell",
+      "operation": "transform-spans",
+      "options": {
+        "policy": "all",
+        "layout": "lines"
+      },
+      "spans": [
+        {
+          "start": 6,
+          "end": 17,
+          "kind": "line"
+        }
+      ],
+      "source_utf8": "x = 3 -- ordinary\n",
+      "note": "An external span without a splice still follows the selected policy.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 6,
+            "end": 17,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "x = 3 \n"
+      }
+    },
+    {
+      "id": "haskell-external-marker-line",
+      "language": "haskell",
+      "operation": "transform-spans",
+      "options": {
+        "policy": "all",
+        "layout": "lines"
+      },
+      "spans": [
+        {
+          "start": 6,
+          "end": 37,
+          "kind": "block"
+        }
+      ],
+      "source_utf8": "x = 1 {- begin\n#line 9 \"Origin.hs\"\n-}\ny = 2\n",
+      "note": "A block from an external scanner still changes the file and line seen by GHC.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 6,
+            "end": 37,
+            "kind": "load-bearing",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "x = 1 {- begin\n#line 9 \"Origin.hs\"\n-}\ny = 2\n"
+      }
+    },
+    {
+      "id": "haskell-external-marker-numeric",
+      "language": "haskell",
+      "operation": "transform-spans",
+      "options": {
+        "policy": "all",
+        "layout": "compact"
+      },
+      "spans": [
+        {
+          "start": 6,
+          "end": 16,
+          "kind": "block"
+        }
+      ],
+      "source_utf8": "x = 1 {-\n# 25\n-}\ny = 2\n",
+      "note": "A numeric line marker in an external block affects implicit layout tokens.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 6,
+            "end": 16,
+            "kind": "load-bearing",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "x = 1 {-\n# 25\n-}\ny = 2\n"
+      }
+    },
+    {
+      "id": "haskell-external-marker-indent",
+      "language": "haskell",
+      "operation": "transform-spans",
+      "options": {
+        "policy": "all",
+        "layout": "lines"
+      },
+      "spans": [
+        {
+          "start": 6,
+          "end": 26,
+          "kind": "block"
+        }
+      ],
+      "source_utf8": "x = 1 {- begin\n #line 8\n-}\ny = 2\n",
+      "note": "An indented marker leaves the external block removable.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 6,
+            "end": 26,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "x = 1         \n        \n  \ny = 2\n"
+      }
+    },
+    {
+      "id": "haskell-splice-last-line",
+      "language": "haskell",
+      "operation": "transform",
+      "options": {
+        "policy": "all",
+        "layout": "lines"
+      },
+      "source_utf8": "v = 1 -- path\\",
+      "note": "A final backslash cannot join a comment to another line at the end of the file.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 6,
+            "end": 14,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "v = 1 "
+      }
+    },
+    {
+      "id": "haskell-splice-form-feed",
+      "language": "haskell",
+      "operation": "transform",
+      "options": {
+        "policy": "all",
+        "layout": "lines"
+      },
+      "source_utf8": "x = id-- path\\\f1\n",
+      "note": "GHC and Haskell 2010 disagree on the form feed, so neither the comment nor the following digit can be edited.",
+      "expect": {
+        "valid": true,
+        "comments": [],
+        "diagnostics": [],
+        "output_utf8": "x = id-- path\\\f1\n"
+      }
+    },
+    {
+      "id": "haskell-haddock-license-block",
+      "language": "haskell",
+      "operation": "transform",
+      "options": {
+        "policy": "conservative",
+        "layout": "lines",
+        "remove_kinds": [
+          "doc-block",
+          "doc-line"
+        ]
+      },
+      "source_utf8": "{-| Copyright 2026 Example. -}\n{-| Ordinary docs. -}\n",
+      "note": "A copyright notice survives removal of block documentation.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 30,
+            "kind": "license",
+            "action": "keep"
+          },
+          {
+            "start": 31,
+            "end": 52,
+            "kind": "doc-block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "{-| Copyright 2026 Example. -}\n                     \n"
+      }
+    },
+    {
+      "id": "haskell-haddock-license-line",
+      "language": "haskell",
+      "operation": "transform",
+      "options": {
+        "policy": "conservative",
+        "layout": "lines",
+        "remove_kinds": [
+          "doc-block",
+          "doc-line"
+        ]
+      },
+      "source_utf8": "-- | SPDX-License-Identifier: MIT\nf = 1\n-- | A plain description.\ng = 2\n",
+      "note": "A license identifier survives removal of line documentation.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 33,
+            "kind": "license",
+            "action": "keep"
+          },
+          {
+            "start": 40,
+            "end": 65,
+            "kind": "doc-line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "-- | SPDX-License-Identifier: MIT\nf = 1\n\ng = 2\n"
+      }
+    },
+    {
+      "id": "haskell-pragma-license-precedence",
+      "language": "haskell",
+      "operation": "transform",
+      "options": {
+        "policy": "all",
+        "layout": "lines"
+      },
+      "source_utf8": "{-# OPTIONS_GHC -DNAME=Copyright #-}\nf = 1\n",
+      "note": "A legal marker inside a compiler option does not make its pragma removable.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 36,
+            "kind": "load-bearing",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "{-# OPTIONS_GHC -DNAME=Copyright #-}\nf = 1\n"
+      }
+    },
+    {
+      "id": "haskell-forward-pragma",
+      "language": "haskell",
+      "operation": "transform",
+      "options": {
+        "policy": "all",
+        "layout": "lines"
+      },
+      "source_utf8": "{-# OPTIONS_GHC -XMultilineStrings -optP #-}\n{-# OPTIONS_GHC -XNoMultilineStrings #-}\nmodule Forward where\nx :: String\nx = \"\"\"a\" -- data \"\"\"\ny = x -- remove\n",
+      "note": "A forwarded argument can appear in the next header pragma.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 44,
+            "kind": "load-bearing",
+            "action": "keep"
+          },
+          {
+            "start": 45,
+            "end": 85,
+            "kind": "load-bearing",
+            "action": "keep"
+          },
+          {
+            "start": 147,
+            "end": 156,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "{-# OPTIONS_GHC -XMultilineStrings -optP #-}\n{-# OPTIONS_GHC -XNoMultilineStrings #-}\nmodule Forward where\nx :: String\nx = \"\"\"a\" -- data \"\"\"\ny = x \n"
+      }
+    },
+    {
+      "id": "haskell-forward-language",
+      "language": "haskell",
+      "operation": "transform",
+      "options": {
+        "policy": "all",
+        "layout": "lines"
+      },
+      "source_utf8": "{-# OPTIONS_GHC -XMultilineStrings -optP #-}\n{-# LANGUAGE NoMultilineStrings #-}\nmodule ForwardLanguage where\nx :: String\nx = \"\"\"a\" -- data \"\"\"\ny = x -- remove\n",
+      "note": "A forwarded argument can appear in the next header pragma.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 44,
+            "kind": "load-bearing",
+            "action": "keep"
+          },
+          {
+            "start": 45,
+            "end": 80,
+            "kind": "load-bearing",
+            "action": "keep"
+          },
+          {
+            "start": 150,
+            "end": 159,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "{-# OPTIONS_GHC -XMultilineStrings -optP #-}\n{-# LANGUAGE NoMultilineStrings #-}\nmodule ForwardLanguage where\nx :: String\nx = \"\"\"a\" -- data \"\"\"\ny = x \n"
+      }
+    },
+    {
+      "id": "haskell-forward-quoted",
+      "language": "haskell",
+      "operation": "transform",
+      "options": {
+        "policy": "all",
+        "layout": "lines"
+      },
+      "source_utf8": "{-# OPTIONS_GHC -XMultilineStrings -optP #-}\n{-# OPTIONS_GHC [\"-XNoMultilineStrings\"] #-}\nmodule ForwardQuoted where\nx :: String\nx = \"\"\"a\" -- data \"\"\"\ny = x -- remove\n",
+      "note": "A forwarded argument can appear in the next header pragma.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 44,
+            "kind": "load-bearing",
+            "action": "keep"
+          },
+          {
+            "start": 45,
+            "end": 89,
+            "kind": "load-bearing",
+            "action": "keep"
+          },
+          {
+            "start": 157,
+            "end": 166,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "{-# OPTIONS_GHC -XMultilineStrings -optP #-}\n{-# OPTIONS_GHC [\"-XNoMultilineStrings\"] #-}\nmodule ForwardQuoted where\nx :: String\nx = \"\"\"a\" -- data \"\"\"\ny = x \n"
+      }
+    },
+    {
+      "id": "haskell-attached-across-pragmas",
+      "language": "haskell",
+      "operation": "transform",
+      "options": {
+        "policy": "all",
+        "layout": "lines"
+      },
+      "source_utf8": "{-# OPTIONS_GHC -XMultilineStrings -optP-DNAME #-}\n{-# OPTIONS_GHC -XNoMultilineStrings #-}\nx = \"\"\"\" -- ordinary\n",
+      "note": "An attached value leaves the next extension flag independent.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 50,
+            "kind": "load-bearing",
+            "action": "keep"
+          },
+          {
+            "start": 51,
+            "end": 91,
+            "kind": "load-bearing",
+            "action": "keep"
+          },
+          {
+            "start": 101,
+            "end": 112,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "{-# OPTIONS_GHC -XMultilineStrings -optP-DNAME #-}\n{-# OPTIONS_GHC -XNoMultilineStrings #-}\nx = \"\"\"\" \n"
+      }
+    },
+    {
+      "id": "haskell-forward-gap",
+      "language": "haskell",
+      "operation": "transform",
+      "options": {
+        "policy": "all",
+        "layout": "lines"
+      },
+      "source_utf8": "{-# OPTIONS_GHC -XMultilineStrings -optP #-}\n{- intervening -}\n{-# OPTIONS_GHC -XNoMultilineStrings -Wall #-}\nmodule Forward where\nx :: String\nx = \"\"\"a\" -- data \"\"\"\ny = x -- remove\n",
+      "note": "An ordinary comment does not fill a pending compiler argument.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 44,
+            "kind": "load-bearing",
+            "action": "keep"
+          },
+          {
+            "start": 45,
+            "end": 62,
+            "kind": "block",
+            "action": "remove"
+          },
+          {
+            "start": 63,
+            "end": 109,
+            "kind": "load-bearing",
+            "action": "keep"
+          },
+          {
+            "start": 171,
+            "end": 180,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "{-# OPTIONS_GHC -XMultilineStrings -optP #-}\n                 \n{-# OPTIONS_GHC -XNoMultilineStrings -Wall #-}\nmodule Forward where\nx :: String\nx = \"\"\"a\" -- data \"\"\"\ny = x \n"
+      }
+    },
+    {
+      "id": "haskell-comment-form-lines",
+      "language": "haskell",
+      "operation": "transform",
+      "options": {
+        "policy": "all",
+        "layout": "lines"
+      },
+      "source_utf8": "module Form where\nx :: a -> a\nx = id-- path\\\f1\nz = x -- remove\n",
+      "note": "A disputed line ending cannot expose the apparent argument of id.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 53,
+            "end": 62,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "module Form where\nx :: a -> a\nx = id-- path\\\f1\nz = x \n"
+      }
+    },
+    {
+      "id": "haskell-comment-form-compact",
+      "language": "haskell",
+      "operation": "transform",
+      "options": {
+        "policy": "all",
+        "layout": "compact"
+      },
+      "source_utf8": "module Form where\nx :: a -> a\nx = id-- path\\\f1\nz = x -- remove\n",
+      "note": "A disputed line ending cannot expose the apparent argument of id.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 53,
+            "end": 62,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "module Form where\nx :: a -> a\nx = id-- path\\\f1\nz = x \n"
+      }
+    },
+    {
+      "id": "haskell-comment-form-columns",
+      "language": "haskell",
+      "operation": "transform",
+      "options": {
+        "policy": "all",
+        "layout": "columns"
+      },
+      "source_utf8": "module Form where\nx :: a -> a\nx = id-- path\\\f1\nz = x -- remove\n",
+      "note": "A disputed line ending cannot expose the apparent argument of id.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 53,
+            "end": 62,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "module Form where\nx :: a -> a\nx = id-- path\\\f1\nz = x          \n"
+      }
+    },
+    {
+      "id": "haskell-comment-return-lines",
+      "language": "haskell",
+      "operation": "transform",
+      "options": {
+        "policy": "all",
+        "layout": "lines"
+      },
+      "source_utf8": "module Return where\nx :: a -> a\nx = id-- path\r1\nz = x -- remove\n",
+      "note": "A disputed line ending cannot expose the apparent argument of id.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 54,
+            "end": 63,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "module Return where\nx :: a -> a\nx = id-- path\r1\nz = x \n"
+      }
+    },
+    {
+      "id": "haskell-comment-return-compact",
+      "language": "haskell",
+      "operation": "transform",
+      "options": {
+        "policy": "all",
+        "layout": "compact"
+      },
+      "source_utf8": "module Return where\nx :: a -> a\nx = id-- path\r1\nz = x -- remove\n",
+      "note": "A disputed line ending cannot expose the apparent argument of id.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 54,
+            "end": 63,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "module Return where\nx :: a -> a\nx = id-- path\r1\nz = x \n"
+      }
+    },
+    {
+      "id": "haskell-comment-return-columns",
+      "language": "haskell",
+      "operation": "transform",
+      "options": {
+        "policy": "all",
+        "layout": "columns"
+      },
+      "source_utf8": "module Return where\nx :: a -> a\nx = id-- path\r1\nz = x -- remove\n",
+      "note": "A disputed line ending cannot expose the apparent argument of id.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 54,
+            "end": 63,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "module Return where\nx :: a -> a\nx = id-- path\r1\nz = x          \n"
+      }
+    },
+    {
+      "id": "haskell-comment-crlf-lines",
+      "language": "haskell",
+      "operation": "transform",
+      "options": {
+        "policy": "all",
+        "layout": "lines"
+      },
+      "source_utf8": "module CRLF where\r\nx :: a -> a\r\nx = id-- path\r\nz = x -- remove\r\n",
+      "note": "The carriage return in CRLF stays outside a removable line comment.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 38,
+            "end": 45,
+            "kind": "line",
+            "action": "remove"
+          },
+          {
+            "start": 53,
+            "end": 62,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "module CRLF where\r\nx :: a -> a\r\nx = id\r\nz = x \r\n"
+      }
+    },
+    {
+      "id": "haskell-comment-crlf-compact",
+      "language": "haskell",
+      "operation": "transform",
+      "options": {
+        "policy": "all",
+        "layout": "compact"
+      },
+      "source_utf8": "module CRLF where\r\nx :: a -> a\r\nx = id-- path\r\nz = x -- remove\r\n",
+      "note": "The carriage return in CRLF stays outside a removable line comment.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 38,
+            "end": 45,
+            "kind": "line",
+            "action": "remove"
+          },
+          {
+            "start": 53,
+            "end": 62,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "module CRLF where\r\nx :: a -> a\r\nx = id\r\nz = x \r\n"
+      }
+    },
+    {
+      "id": "haskell-comment-crlf-columns",
+      "language": "haskell",
+      "operation": "transform",
+      "options": {
+        "policy": "all",
+        "layout": "columns"
+      },
+      "source_utf8": "module CRLF where\r\nx :: a -> a\r\nx = id-- path\r\nz = x -- remove\r\n",
+      "note": "The carriage return in CRLF stays outside a removable line comment.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 38,
+            "end": 45,
+            "kind": "line",
+            "action": "remove"
+          },
+          {
+            "start": 53,
+            "end": 62,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "module CRLF where\r\nx :: a -> a\r\nx = id       \r\nz = x          \r\n"
+      }
+    },
+    {
+      "id": "haskell-comment-form-block",
+      "language": "haskell",
+      "operation": "transform",
+      "options": {
+        "policy": "all",
+        "layout": "lines"
+      },
+      "source_utf8": "x = 1 -- guard\f{-\ny = 2\n-- -}\nz = y -- remove\n",
+      "note": "A block opener that GHC reads inside a line comment cannot hide a binding.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 36,
+            "end": 45,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "x = 1 -- guard\f{-\ny = 2\n-- -}\nz = y \n"
+      }
+    },
+    {
+      "id": "haskell-comment-cr-block",
+      "language": "haskell",
+      "operation": "transform",
+      "options": {
+        "policy": "all",
+        "layout": "lines"
+      },
+      "source_utf8": "x = 1 -- guard\r{-\ny = 2\n-- -}\nz = y -- remove\n",
+      "note": "A block opener that GHC reads inside a line comment cannot hide a binding.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 36,
+            "end": 45,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "x = 1 -- guard\r{-\ny = 2\n-- -}\nz = y \n"
+      }
+    },
+    {
+      "id": "haskell-bird-crlf",
+      "language": "haskell",
+      "operation": "transform",
+      "options": {
+        "dialect": "literate-haskell",
+        "layout": "compact",
+        "allow": {
+          "tags": [
+            "NOTE"
+          ],
+          "trailing": false
+        }
+      },
+      "source_utf8": "> a = 1\r\n> -- NOTE: first\r\n> -- NOTE: second\r\n",
+      "note": "A CRLF separates a binding from an allowed standalone comment.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 11,
+            "end": 25,
+            "kind": "line",
+            "action": "keep"
+          },
+          {
+            "start": 29,
+            "end": 44,
+            "kind": "line",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "> a = 1\r\n> -- NOTE: first\r\n> -- NOTE: second\r\n"
+      }
+    },
+    {
+      "id": "haskell-bird-crlf-length",
+      "language": "haskell",
+      "operation": "transform",
+      "options": {
+        "dialect": "literate-haskell",
+        "layout": "compact",
+        "allow": {
+          "tags": [
+            "NOTE"
+          ],
+          "max_lines": 1
+        }
+      },
+      "source_utf8": "> -- NOTE: first\r\n> -- NOTE: second\r\n",
+      "note": "Adjacent Bird comments with CRLF endings count as two lines.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 2,
+            "end": 16,
+            "kind": "line",
+            "action": "remove"
+          },
+          {
+            "start": 20,
+            "end": 35,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "> \r\n> \r\n"
+      }
+    },
+    {
+      "id": "haskell-joined-binding-lines",
+      "language": "haskell",
+      "operation": "transform",
+      "options": {
+        "policy": "all",
+        "layout": "lines"
+      },
+      "source_utf8": "{-# LANGUAGE CPP #-}\nmodule Joined where\nx = 1 -- join \\\n{-\ny = 2\n-- -}\nz = y -- remove\n",
+      "note": "Only comments that agree before and after line splicing can be removed.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 20,
+            "kind": "load-bearing",
+            "action": "keep"
+          },
+          {
+            "start": 47,
+            "end": 56,
+            "kind": "load-bearing",
+            "action": "keep"
+          },
+          {
+            "start": 78,
+            "end": 87,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "{-# LANGUAGE CPP #-}\nmodule Joined where\nx = 1 -- join \\\n{-\ny = 2\n-- -}\nz = y \n"
+      }
+    },
+    {
+      "id": "haskell-joined-binding-columns",
+      "language": "haskell",
+      "operation": "transform",
+      "options": {
+        "policy": "all",
+        "layout": "columns"
+      },
+      "source_utf8": "{-# LANGUAGE CPP #-}\nmodule Joined where\nx = 1 -- join \\\n{-\ny = 2\n-- -}\nz = y -- remove\n",
+      "note": "Only comments that agree before and after line splicing can be removed.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 20,
+            "kind": "load-bearing",
+            "action": "keep"
+          },
+          {
+            "start": 47,
+            "end": 56,
+            "kind": "load-bearing",
+            "action": "keep"
+          },
+          {
+            "start": 78,
+            "end": 87,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "{-# LANGUAGE CPP #-}\nmodule Joined where\nx = 1 -- join \\\n{-\ny = 2\n-- -}\nz = y          \n"
+      }
+    },
+    {
+      "id": "haskell-joined-binding-compact",
+      "language": "haskell",
+      "operation": "transform",
+      "options": {
+        "policy": "all",
+        "layout": "compact"
+      },
+      "source_utf8": "{-# LANGUAGE CPP #-}\nmodule Joined where\nx = 1 -- join \\\n{-\ny = 2\n-- -}\nz = y -- remove\n",
+      "note": "Only comments that agree before and after line splicing can be removed.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 20,
+            "kind": "load-bearing",
+            "action": "keep"
+          },
+          {
+            "start": 47,
+            "end": 56,
+            "kind": "load-bearing",
+            "action": "keep"
+          },
+          {
+            "start": 78,
+            "end": 87,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "{-# LANGUAGE CPP #-}\nmodule Joined where\nx = 1 -- join \\\n{-\ny = 2\n-- -}\nz = y \n"
+      }
+    },
+    {
+      "id": "haskell-joined-implicit-lines",
+      "language": "haskell",
+      "operation": "transform",
+      "options": {
+        "policy": "all",
+        "layout": "lines"
+      },
+      "source_utf8": "module Implicit where\nx = 1 -- join \\\n{-\ny = 2\n-- -}\nz = y -- remove\n",
+      "note": "Only comments that agree before and after line splicing can be removed.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 28,
+            "end": 37,
+            "kind": "load-bearing",
+            "action": "keep"
+          },
+          {
+            "start": 59,
+            "end": 68,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "module Implicit where\nx = 1 -- join \\\n{-\ny = 2\n-- -}\nz = y \n"
+      }
+    },
+    {
+      "id": "haskell-joined-repeated-lines",
+      "language": "haskell",
+      "operation": "transform",
+      "options": {
+        "policy": "all",
+        "layout": "lines"
+      },
+      "source_utf8": "{-# LANGUAGE CPP #-}\nmodule Joined where\nx = 1 -- join \\\ncontinued \\\n{-\ny = 2\n-- -}\nz = y -- remove\n",
+      "note": "Only comments that agree before and after line splicing can be removed.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 20,
+            "kind": "load-bearing",
+            "action": "keep"
+          },
+          {
+            "start": 47,
+            "end": 56,
+            "kind": "load-bearing",
+            "action": "keep"
+          },
+          {
+            "start": 90,
+            "end": 99,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "{-# LANGUAGE CPP #-}\nmodule Joined where\nx = 1 -- join \\\ncontinued \\\n{-\ny = 2\n-- -}\nz = y \n"
+      }
+    },
+    {
+      "id": "haskell-joined-padded-lines",
+      "language": "haskell",
+      "operation": "transform",
+      "options": {
+        "policy": "all",
+        "layout": "lines"
+      },
+      "source_utf8": "{-# LANGUAGE CPP #-}\nmodule Joined where\nx = 1 -- join \\ \t\r\n{-\ny = 2\n-- -}\nz = y -- remove\n",
+      "note": "Only comments that agree before and after line splicing can be removed.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 20,
+            "kind": "load-bearing",
+            "action": "keep"
+          },
+          {
+            "start": 47,
+            "end": 58,
+            "kind": "load-bearing",
+            "action": "keep"
+          },
+          {
+            "start": 81,
+            "end": 90,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "{-# LANGUAGE CPP #-}\nmodule Joined where\nx = 1 -- join \\ \t\r\n{-\ny = 2\n-- -}\nz = y \n"
+      }
+    },
+    {
+      "id": "haskell-joined-operator-lines",
+      "language": "haskell",
+      "operation": "transform",
+      "options": {
+        "policy": "all",
+        "layout": "lines"
+      },
+      "source_utf8": "{-# LANGUAGE CPP #-}\nmodule Joined where\nx = 1 -\\\n- {-\ny = 2\n-- -}\nz = y -- remove\n",
+      "note": "Only comments that agree before and after line splicing can be removed.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 20,
+            "kind": "load-bearing",
+            "action": "keep"
+          },
+          {
+            "start": 73,
+            "end": 82,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "{-# LANGUAGE CPP #-}\nmodule Joined where\nx = 1 -\\\n- {-\ny = 2\n-- -}\nz = y \n"
+      }
+    },
+    {
+      "id": "haskell-joined-operator-crlf",
+      "language": "haskell",
+      "operation": "transform",
+      "options": {
+        "policy": "all",
+        "layout": "lines"
+      },
+      "source_utf8": "{-# LANGUAGE CPP #-}\nmodule Joined where\nx = 1 -\\\r\n- {-\ny = 2\n-- -}\nz = y -- remove\n",
+      "note": "Only comments that agree before and after line splicing can be removed.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 20,
+            "kind": "load-bearing",
+            "action": "keep"
+          },
+          {
+            "start": 74,
+            "end": 83,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "{-# LANGUAGE CPP #-}\nmodule Joined where\nx = 1 -\\\r\n- {-\ny = 2\n-- -}\nz = y \n"
+      }
+    },
+    {
+      "id": "haskell-joined-ordinary-lines",
+      "language": "haskell",
+      "operation": "transform",
+      "options": {
+        "policy": "all",
+        "layout": "lines"
+      },
+      "source_utf8": "{-# LANGUAGE CPP #-}\nmodule Joined where\nx = 1 -- join \\\n{-\ny = 2\n-- -}\nz = y {- remove -}\n",
+      "note": "Only comments that agree before and after line splicing can be removed.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 20,
+            "kind": "load-bearing",
+            "action": "keep"
+          },
+          {
+            "start": 47,
+            "end": 56,
+            "kind": "load-bearing",
+            "action": "keep"
+          },
+          {
+            "start": 78,
+            "end": 90,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "{-# LANGUAGE CPP #-}\nmodule Joined where\nx = 1 -- join \\\n{-\ny = 2\n-- -}\nz = y             \n"
+      }
+    },
+    {
+      "id": "haskell-joined-bird-lines",
+      "language": "haskell",
+      "operation": "transform",
+      "options": {
+        "policy": "all",
+        "layout": "lines"
+      },
+      "dialect": "literate-haskell",
+      "source_utf8": "> {-# LANGUAGE CPP #-}\n> module Joined where\n> x = 1 -- join \\\n> {-\n> y = 2\n> -- -}\n> z = y -- remove\n",
+      "note": "Only comments that agree before and after line splicing can be removed.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 2,
+            "end": 22,
+            "kind": "load-bearing",
+            "action": "keep"
+          },
+          {
+            "start": 53,
+            "end": 62,
+            "kind": "load-bearing",
+            "action": "keep"
+          },
+          {
+            "start": 92,
+            "end": 101,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "> {-# LANGUAGE CPP #-}\n> module Joined where\n> x = 1 -- join \\\n> {-\n> y = 2\n> -- -}\n> z = y \n"
+      }
+    },
+    {
+      "id": "haskell-joined-hidden-lines",
+      "language": "haskell",
+      "operation": "transform",
+      "options": {
+        "policy": "all",
+        "layout": "lines"
+      },
+      "source_utf8": "{-# LANGUAGE CPP #-}\nmodule Joined where\nx = 1 -- join \\\n-- ignored\ny = 2\nz = y -- remove\n",
+      "note": "Only comments that agree before and after line splicing can be removed.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 20,
+            "kind": "load-bearing",
+            "action": "keep"
+          },
+          {
+            "start": 47,
+            "end": 56,
+            "kind": "load-bearing",
+            "action": "keep"
+          },
+          {
+            "start": 80,
+            "end": 89,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "{-# LANGUAGE CPP #-}\nmodule Joined where\nx = 1 -- join \\\n-- ignored\ny = 2\nz = y \n"
+      }
+    },
+    {
+      "id": "haskell-splice-attached",
+      "language": "haskell",
+      "operation": "transform",
+      "options": {
+        "policy": "all",
+        "layout": "lines"
+      },
+      "source_utf8": "infixl 9 \\\\\n-- remove\nx \\\\ y = x + y\n",
+      "note": "Splicing joins the dashes to the remaining backslash in the operator.",
+      "expect": {
+        "valid": true,
+        "comments": [],
+        "diagnostics": [],
+        "output_utf8": "infixl 9 \\\\\n-- remove\nx \\\\ y = x + y\n"
+      }
+    },
+    {
+      "id": "haskell-splice-guard-after-join",
+      "language": "haskell",
+      "operation": "transform",
+      "options": {
+        "policy": "all",
+        "layout": "lines"
+      },
+      "source_utf8": "infixl 9 \\\\\n -- remove\nx \\\\ y = x + y\n",
+      "note": "After splicing, the comment separates the remaining backslash from a newline.",
+      "expect": {
+        "valid": true,
+        "comments": [],
+        "diagnostics": [],
+        "output_utf8": "infixl 9 \\\\\n -- remove\nx \\\\ y = x + y\n"
+      }
+    },
+    {
+      "id": "haskell-mixed-endings",
+      "language": "haskell",
+      "operation": "transform",
+      "options": {
+        "policy": "all",
+        "layout": "lines"
+      },
+      "source_utf8": "x = id-- path\f1\ny = x -- remove\r\nz = y -- trim\n",
+      "note": "A disputed form feed does not prevent edits on other lines with CRLF or LF endings.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 22,
+            "end": 31,
+            "kind": "line",
+            "action": "remove"
+          },
+          {
+            "start": 39,
+            "end": 46,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "x = id-- path\f1\ny = x \r\nz = y \n"
+      }
+    },
+    {
+      "id": "haskell-joined-disputed-haddock",
+      "language": "haskell",
+      "operation": "transform",
+      "options": {
+        "policy": "conservative",
+        "layout": "lines"
+      },
+      "source_utf8": "module Implicit where\nx = 1 -- join \\\n{- | docs\ny = 2\n-- -}\nz = y -- remove\n",
+      "note": "The scanner omits a disputed block even when the policy would keep documentation.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 28,
+            "end": 37,
+            "kind": "load-bearing",
+            "action": "keep"
+          },
+          {
+            "start": 66,
+            "end": 75,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "module Implicit where\nx = 1 -- join \\\n{- | docs\ny = 2\n-- -}\nz = y \n"
+      }
+    },
+    {
+      "id": "markdown-haskell-joined-offset",
+      "language": "markdown",
+      "operation": "transform",
+      "options": {
+        "policy": "all",
+        "layout": "lines"
+      },
+      "source_utf8": "Example\n\n~~~haskell\nmodule Implicit where\nx = 1 -- join \\\n{-\ny = 2\n-- -}\nz = y -- remove\n~~~\n",
+      "note": "The scanner maps comments in a spliced code fence back to the Markdown source.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 48,
+            "end": 57,
+            "kind": "load-bearing",
+            "action": "keep"
+          },
+          {
+            "start": 79,
+            "end": 88,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "Example\n\n~~~haskell\nmodule Implicit where\nx = 1 -- join \\\n{-\ny = 2\n-- -}\nz = y \n~~~\n"
+      }
+    },
+    {
+      "id": "haskell-joined-adjacent",
+      "language": "haskell",
+      "operation": "transform",
+      "options": {
+        "policy": "all",
+        "layout": "lines"
+      },
+      "source_utf8": "x = 1 {- edit -}\\\n + 2 -- trim\n",
+      "note": "A comment that ends immediately before a splice has the same boundaries after preprocessing.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 6,
+            "end": 16,
+            "kind": "block",
+            "action": "remove"
+          },
+          {
+            "start": 23,
+            "end": 30,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "x = 1           \\\n + 2 \n"
+      }
+    },
+    {
+      "id": "haskell-joined-equal-width",
+      "language": "haskell",
+      "operation": "transform",
+      "options": {
+        "policy": "all",
+        "layout": "lines"
+      },
+      "source_utf8": "before = 1 -- remove\n{- {\\\n- xxx -}-}\nafter = 2 -- trim\n",
+      "note": "Splicing opens a nested comment, so equal byte counts hide different closing delimiters.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 11,
+            "end": 20,
+            "kind": "line",
+            "action": "remove"
+          },
+          {
+            "start": 48,
+            "end": 55,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "before = 1 \n{- {\\\n- xxx -}-}\nafter = 2 \n"
+      }
+    },
+    {
+      "id": "haskell-haddock-flag",
+      "language": "haskell",
+      "operation": "transform",
+      "options": {
+        "policy": "all",
+        "layout": "lines"
+      },
+      "source_utf8": "{-# LANGUAGE MultilineStrings #-}\n{-# OPTIONS_HADDOCK -XNoMultilineStrings #-}\nmodule HaddockFlag where\nx :: String\nx = \"\"\"a\" -- data \"\"\"\ny = x -- trim\n",
+      "note": "Options for Haddock leave GHC language extensions unchanged.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 33,
+            "kind": "load-bearing",
+            "action": "keep"
+          },
+          {
+            "start": 34,
+            "end": 78,
+            "kind": "load-bearing",
+            "action": "keep"
+          },
+          {
+            "start": 144,
+            "end": 151,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "{-# LANGUAGE MultilineStrings #-}\n{-# OPTIONS_HADDOCK -XNoMultilineStrings #-}\nmodule HaddockFlag where\nx :: String\nx = \"\"\"a\" -- data \"\"\"\ny = x \n"
+      }
+    },
+    {
+      "id": "haskell-disable-template-quotation",
+      "language": "haskell",
+      "operation": "transform",
+      "options": {
+        "policy": "all",
+        "layout": "lines"
+      },
+      "source_utf8": "{-# LANGUAGE TemplateHaskellQuotes, NoTemplateHaskellQuotes, QuasiQuotes #-}\nmodule DisabledQuote where\nimport QQ (e)\nx = [e| a {- data -} |] -- trim\n",
+      "note": "Disabling template quotations lets a quasiquoter named e read a literal block.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 76,
+            "kind": "load-bearing",
+            "action": "keep"
+          },
+          {
+            "start": 142,
+            "end": 149,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "{-# LANGUAGE TemplateHaskellQuotes, NoTemplateHaskellQuotes, QuasiQuotes #-}\nmodule DisabledQuote where\nimport QQ (e)\nx = [e| a {- data -} |] \n"
+      }
+    },
+    {
+      "id": "haskell-disable-quasiquotes",
+      "language": "haskell",
+      "operation": "transform",
+      "options": {
+        "policy": "all",
+        "layout": "lines"
+      },
+      "source_utf8": "{-# LANGUAGE QuasiQuotes, NoQuasiQuotes #-}\nmodule DisabledQuasi where\nxs = [x| x <- [\"text\" {- edit -}, \"|]\"]] -- trim\n",
+      "note": "Disabling quasiquotation lets an unspaced list comprehension contain a removable comment.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 43,
+            "kind": "load-bearing",
+            "action": "keep"
+          },
+          {
+            "start": 93,
+            "end": 103,
+            "kind": "block",
+            "action": "remove"
+          },
+          {
+            "start": 112,
+            "end": 119,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "{-# LANGUAGE QuasiQuotes, NoQuasiQuotes #-}\nmodule DisabledQuasi where\nxs = [x| x <- [\"text\"           , \"|]\"]] \n"
+      }
+    },
+    {
+      "id": "haskell-quote-end-in-string",
+      "language": "haskell",
+      "operation": "transform",
+      "options": {
+        "policy": "all",
+        "layout": "lines"
+      },
+      "source_utf8": "{-# LANGUAGE TemplateHaskellQuotes, NoTemplateHaskell, QuasiQuotes #-}\nmodule Example where\nimport Language.Haskell.TH (Exp, Q)\nx :: Q Exp\nx = [e| \"|] -- data\" |]\n",
+      "note": "Disabling Template Haskell leaves quotation syntax enabled inside an expression bracket.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 70,
+            "kind": "load-bearing",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "{-# LANGUAGE TemplateHaskellQuotes, NoTemplateHaskell, QuasiQuotes #-}\nmodule Example where\nimport Language.Haskell.TH (Exp, Q)\nx :: Q Exp\nx = [e| \"|] -- data\" |]\n"
+      }
+    },
+    {
+      "id": "haskell-quote-marker-after-string",
+      "language": "haskell",
+      "operation": "transform",
+      "options": {
+        "policy": "all",
+        "layout": "lines"
+      },
+      "source_utf8": "{-# LANGUAGE TemplateHaskellQuotes, NoTemplateHaskell, QuasiQuotes #-}\nmodule Example where\nimport Language.Haskell.TH (Exp, Q)\npayload :: Q Exp\npayload = [e| \"|]\" ++ \"-- literal\" |] -- remove\n",
+      "note": "A string after a quoted delimiter stays in the expression until its closing bracket.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 70,
+            "kind": "load-bearing",
+            "action": "keep"
+          },
+          {
+            "start": 183,
+            "end": 192,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "{-# LANGUAGE TemplateHaskellQuotes, NoTemplateHaskell, QuasiQuotes #-}\nmodule Example where\nimport Language.Haskell.TH (Exp, Q)\npayload :: Q Exp\npayload = [e| \"|]\" ++ \"-- literal\" |] \n"
+      }
+    },
+    {
+      "id": "haskell-bird-cr-multiline-string",
+      "language": "haskell",
+      "operation": "transform",
+      "options": {
+        "policy": "all",
+        "layout": "lines",
+        "dialect": "literate-haskell"
+      },
+      "source_utf8": "> {-# LANGUAGE MultilineStrings #-}\n> module Example where\n> x =\r\"\"\"\n> -- data \"\"\"\n",
+      "note": "A bare carriage return inside a Bird track leaves the string opener in the code.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 2,
+            "end": 35,
+            "kind": "load-bearing",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "> {-# LANGUAGE MultilineStrings #-}\n> module Example where\n> x =\r\"\"\"\n> -- data \"\"\"\n"
+      }
+    },
+    {
+      "id": "haskell-bird-cr-prose",
+      "language": "haskell",
+      "operation": "transform",
+      "options": {
+        "policy": "all",
+        "layout": "lines",
+        "dialect": "literate-haskell"
+      },
+      "source_utf8": "A paragraph.\r> -- prose\r\n\r\n> x = 1 -- remove\r\n",
+      "note": "Only a line feed starts a new Bird track after prose.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 35,
+            "end": 44,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "A paragraph.\r> -- prose\r\n\r\n> x = 1 \r\n"
+      }
+    },
+    {
+      "id": "haskell-latex-cr-inline-marker",
+      "language": "haskell",
+      "operation": "transform",
+      "options": {
+        "policy": "all",
+        "layout": "lines",
+        "dialect": "literate-haskell"
+      },
+      "source_utf8": "A paragraph.\r\\begin{code}\n-- prose\n\n> x = 1 -- remove\n",
+      "note": "A LaTeX code marker after a bare carriage return belongs to the same paragraph.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 44,
+            "end": 53,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "A paragraph.\r\\begin{code}\n-- prose\n\n> x = 1 \n"
+      }
+    }
+  ]
+}

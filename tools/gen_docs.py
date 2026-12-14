@@ -169,6 +169,11 @@ PROTECTED_SAMPLES: dict[str, tuple[str, str | None, bytes]] = {
     "dart format": ("dart", None, b"// dart format off\n"),
     "ignore:": ("dart", None, b"// ignore: unused_local_variable\n"),
     "ignore_for_file:": ("dart", None, b"// ignore_for_file: unused_import\n"),
+    "{-#": ("haskell", None, b"{-# LANGUAGE LambdaCase #-}\n"),
+    "GHC line marker": ("haskell", None, b'{-\n#line 42 "Source.hs"\n-}\n'),
+    "cabal:": ("haskell", None, b"{- cabal: build-depends: base -}\n"),
+    "project:": ("haskell", None, b"{- project: packages: . -}\n"),
+    "stack": ("haskell", None, b"-- stack script --snapshot lts-22.0\n"),
     "swift-tools-version:": ("swift", None, b"// swift-tools-version:5.9\n"),
     "swiftlint:": ("swift", None, b"// swiftlint:disable force_cast\n"),
     "swiftformat:": ("swift", None, b"// swiftformat:disable redundantSelf\n"),
@@ -257,7 +262,7 @@ def anchor(heading: str) -> str:
 
 def cell(text: str) -> str:
     """One table cell: a pipe inside it would end the column early."""
-    return text.replace("|", "\\|")
+    return text.replace("|", "\\|").replace("\n", "\\n")
 
 
 def count(number: int, singular: str, plural: str | None = None) -> str:
@@ -375,7 +380,7 @@ def languages_page() -> str:
         BANNER,
         "",
         LANGUAGES_INTRO,
-        f"OComment has {count(len(entries), 'built-in language')} covering",
+        f"OComment has {count(len(entries), 'built-in language')} covering "
         f"{count(len(extensions), 'file extension')} and"
         f" {count(len(dialects), 'named dialect')}.",
         "",
@@ -632,6 +637,21 @@ def languages_page() -> str:
             "names — ```rust, `{r}` and `c++` all reach their scanners — and an",
             "inline code span or an indented code block is opaque, so a `//` or",
             "a `/*` inside one is code text, not a comment.",
+            "",
+            "Haskell reads each [operator](https://www.haskell.org/onlinereport/haskell2010/haskellch2.html) as a whole, so `<--` and `--⊕` remain code.",
+            "GHC pragmas and Cabal and Stack headers are load-bearing.",
+            "GHC also reads line markers inside block comments.",
+            "OComment preserves the whole block when a line starts with `#line`, a hash followed by a digit, or a hash followed by one space and a digit.",
+            "A backslash before a newline can join two lines during preprocessing.",
+            "OComment keeps comments that prevent a line splice and line comments that continue across a newline.",
+            "OComment also checks external Haskell spans for line markers and backslashes at line breaks.",
+            "The built-in scanner compares the physical lines with the text after line splicing.",
+            "It edits only comments with matching boundaries and kinds.",
+            "[Haskell 2010](https://www.haskell.org/onlinereport/haskell2010/haskellch2.html) and GHC 9.14.1 disagree on whether a form feed or a lone carriage return ends a line comment.",
+            "OComment leaves comments with ambiguous endings untouched.",
+            "All layouts preserve [binding columns](https://www.haskell.org/onlinereport/haskell2010/haskellch10.html), tabs and line endings.",
+            "Haddock continuations belong to the preceding documentation comment.",
+            "In [literate source](https://www.haskell.org/onlinereport/literate.html), only Bird tracks and LaTeX code blocks are scanned.",
             "",
             "Perl is scanned conservatively: a `#` runs to the end of its",
             "line, a POD block is opaque, and every quote word — the single",

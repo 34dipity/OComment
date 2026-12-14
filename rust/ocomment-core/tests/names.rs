@@ -69,7 +69,7 @@ macro_rules! check_stable_names {
 #[test]
 fn language_names_are_stable() {
     let seen = check_stable_names!(Language);
-    assert_eq!(Language::ALL.len(), 30);
+    assert_eq!(Language::ALL.len(), 31);
     assert!(
         !seen.contains("unknown"),
         "Unknown must stay out of the parseable set"
@@ -83,7 +83,7 @@ fn language_names_are_stable() {
 #[test]
 fn dialect_names_are_stable() {
     check_stable_names!(Dialect);
-    assert_eq!(Dialect::ALL.len(), 18);
+    assert_eq!(Dialect::ALL.len(), 19);
 }
 
 #[test]
@@ -170,6 +170,7 @@ fn language_aliases_are_pinned() {
         ("svelte", Language::Svelte),
         ("markdown", Language::Markdown),
         ("perl", Language::Perl),
+        ("haskell", Language::Haskell),
     ];
     for (text, expected) in cases {
         assert_eq!(Language::from_str(text), Ok(expected), "`{text}`");
@@ -240,6 +241,7 @@ fn dialect_aliases_are_pinned() {
         ("oracle", Dialect::Oracle),
         ("scss", Dialect::Scss),
         ("sass", Dialect::Sass),
+        ("literate-haskell", Dialect::LiterateHaskell),
     ];
     for (text, expected) in cases {
         assert_eq!(Dialect::from_str(text), Ok(expected), "`{text}`");

@@ -1158,3 +1158,74 @@ fn a_policy_removal_does_not_say_the_same_thing_about_every_kind() {
         );
     }
 }
+
+fn haskell_spacing(language: Language, source: &[u8], expected: Action) {
+    let options = ScanOptions {
+        policy: Policy::None,
+        style: StyleRules {
+            space_after_marker: Some(true),
+            trailing_whitespace: Some(false),
+            ..Default::default()
+        },
+        ..Default::default()
+    };
+    let patterns = DispositionPatterns::compile(&options).unwrap();
+    let report = scan(source, language, options.clone());
+    assert!(report.valid);
+    assert_eq!(report.comments.len(), 1);
+    let comment = &report.comments[0];
+    let raw = &source[comment.span.start..comment.span.end];
+    assert_eq!(comment.action(), expected);
+    assert_eq!(
+        explain_comment(comment, raw, language, &options).action(),
+        expected
+    );
+    assert_eq!(
+        explain_comment_with(&patterns, comment, raw, language, &options).action(),
+        expected
+    );
+    if language == Language::Haskell {
+        assert_eq!(
+            explain_disposition(comment.kind, raw, language, &options).action(),
+            expected
+        );
+    }
+}
+
+#[test]
+fn haskell_explanations_respect_block_layout() {
+    haskell_spacing(Language::Haskell, b"{-notes-}\n", Action::Keep);
+}
+
+#[test]
+fn haskell_explanations_respect_markdown_fences() {
+    haskell_spacing(
+        Language::Markdown,
+        b"~~~haskell\n--notes  \n~~~\n",
+        Action::Keep,
+    );
+}
+
+#[test]
+fn haskell_explanations_keep_ordinary_line_rewrites() {
+    haskell_spacing(Language::Haskell, b"--notes  \n", Action::Rewrite);
+}
+
+#[test]
+fn haskell_explanations_name_nested_line_markers() {
+    for (raw, name) in [
+        ("{-\n#line 32 \"A.hs\"\n-}", "#line"),
+        ("{-\n# 9 \"B.hs\"\n-}", "#"),
+        ("{-\n#123\n-}", "#"),
+    ] {
+        assert_eq!(
+            explain(
+                CommentKind::LoadBearing,
+                raw,
+                Language::Haskell,
+                &ScanOptions::default(),
+            ),
+            DispositionExplanation::KeptLoadBearing { name: Some(name) }
+        );
+    }
+}

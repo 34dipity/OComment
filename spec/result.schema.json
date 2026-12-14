@@ -456,6 +456,7 @@
         "svelte",
         "markdown",
         "perl",
+        "haskell",
         "unknown"
       ]
     },

@@ -1,7 +1,7 @@
 type language =
   | Rust | Ocaml | C | Cpp | Go | Java | JavaScript | TypeScript | Python
   | Shell | Html | Css | Jsonc | Sql | Kotlin | Toml | Lua | Yaml | Php | Ruby
-  | Zig | R | Dart | Swift | CSharp | Scala | Vue | Svelte | Markdown | Perl | Unknown
+  | Zig | R | Dart | Swift | CSharp | Scala | Vue | Svelte | Markdown | Perl | Haskell | Unknown
 
 (** Declared before `dialect` for the reason the implementation gives: both carry a `Standard`, and the dialect's is the one worth leaving unannotated. *)
 (* NOTE: `RemoveNothing` rather than `None`, which is taken: a constructor by that name shadows `option`'s wherever this type is open.
@@ -11,7 +11,7 @@ type policy = RemoveNothing | Conservative | Standard | All
 type dialect =
   | Standard | Jsx | Tsx | ObjectiveC | ObjectiveCpp | GnuC | GnuCpp | Cuda
   | PosixSh | Bash53 | Zsh | PostgreSql | MySql | Sqlite | TSql | Oracle | Scss
-  | Sass
+  | Sass | LiterateHaskell
 
 type byte_span = { start : int; finish : int }
 
@@ -44,7 +44,9 @@ type shape_rule = Tagged of string | Trailing | TooLong of int * int
 
 type comment =
   { span : byte_span; kind : comment_kind; disposition : disposition;
-    shape : shape_rule option; kept_by_regex : (int * string) option }
+    shape : shape_rule option; kept_by_regex : (int * string) option;
+    literate_gaps : byte_span list;
+    embedded_haskell : bool }
 type layout = Lines | Columns | Compact
 
 (** How a comment that survives is written.

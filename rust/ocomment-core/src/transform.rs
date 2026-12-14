@@ -1,6 +1,7 @@
 use crate::{
     Action, ByteSpan, Comment, CommentKind, Edit, ExternalSpanError, Language, Layout,
     PreparedScanner, ScanReport, SourceMap, TransformOptions, TransformPlan, TransformResult,
+    apply_edits,
     scanner::{
         disposition, keep_yaml_structural_trails, lines_a_removal_must_swallow, scan,
         unicode_line_terminator_width,
@@ -104,6 +105,7 @@ impl PreparedScanner {
 ///
 /// This is the safe hand-off point for declarative or WASM scanners.
 /// Spans must be non-empty, sorted, non-overlapping, and contained in `source`.
+/// Haskell comments that affect line splicing or contain GHC line markers become [`CommentKind::LoadBearing`].
 ///
 /// The report that comes back carries no diagnostics and is always valid: the external scanner, not this crate, judged whether the source lexed.
 ///
@@ -177,19 +179,28 @@ fn external_report(
             return Err(ExternalSpanError::OrderOrOverlap { index });
         }
         cursor = span.end;
+        let raw = &source[span.start..span.end];
+        let kind = if language == Language::Haskell
+            && (crate::scanner::haskell::guards_line_splice(source, span.start, span.end)
+                || (raw.starts_with(b"{-") && crate::scanner::haskell::line_marker(raw).is_some()))
+        {
+            CommentKind::LoadBearing
+        } else {
+            kind
+        };
         comments.push(Comment::new(
             span,
             kind,
-            disposition(
-                kind,
-                prepared.options(),
-                &source[span.start..span.end],
-                &prepared.patterns,
-            ),
+            disposition(kind, prepared.options(), raw, &prepared.patterns),
         ));
     }
     /* NOTE: The one verdict a comment's own bytes cannot reach, so it is applied to the hand-off as a built-in scan applies it: a YAML block scalar leaning on the comment that ends it keeps that comment, whoever found it.
      * Without this the report would promise a removal that `lines_a_removal_must_swallow` cannot make safe. */
+    if language == Language::Haskell
+        && prepared.options().dialect == crate::Dialect::LiterateHaskell
+    {
+        crate::scanner::haskell::project_literate_spans(source, &mut comments);
+    }
     keep_yaml_structural_trails(source, language, &mut comments);
     Ok(ScanReport {
         language,
@@ -269,17 +280,20 @@ fn plan_edits(
             )
         };
         let mut edits = match plan {
-            Edits::All(layout) => {
-                /* NOTE: The one hole whose own bytes carry meaning, so every layout has to be told where not to leave one.
-                 * `compact` takes the line already;
-                 * what it does not know on its own is how far past the line to go under a `|+` body. */
-                let swallow = lines_a_removal_must_swallow(source, report.language, &considered);
-                match layout {
-                    Layout::Lines => line_edits(source, &considered, &swallow),
-                    Layout::Columns => column_edits(source, &considered, &swallow),
-                    Layout::Compact => compact_edits(source, &considered, &swallow),
-                }
+            Edits::All(layout) if report.language == Language::Haskell => {
+                haskell_edits(source, &considered, layout)
             }
+            Edits::All(layout)
+                if report.language == Language::Markdown
+                    && considered.iter().any(|c| c.embedded_haskell) =>
+            {
+                let (code, other): (Vec<_>, Vec<_>) =
+                    considered.iter().cloned().partition(|c| c.embedded_haskell);
+                let mut edits = haskell_edits(source, &code, layout);
+                edits.extend(ordinary_edits(source, report.language, &other, layout));
+                edits
+            }
+            Edits::All(layout) => ordinary_edits(source, report.language, &considered, layout),
             Edits::Rewrites => considered.iter().filter_map(rewrite_edit).collect(),
         };
         /* NOTE: A run's edit cannot collide with a comment's.
@@ -348,52 +362,70 @@ fn rewrite_edit(comment: &Comment) -> Option<Edit> {
     })
 }
 
-/// Apply sorted, non-overlapping half-open edits.
-///
-/// The bytes outside the edited spans are copied through untouched, which is what makes a transformation byte-preserving: a BOM, CRLF line endings, a missing final newline, and bytes that are not UTF-8 at all all survive.
-///
-/// # Panics
-///
-/// Panics if an edit has `start > end`, starts before its predecessor ends, or reaches past the end of `source`.
-/// The edits of a [`TransformResult`] always satisfy that contract; edits assembled by hand have to be sorted first.
-///
-/// # Examples
-///
-/// ```
-/// use ocomment_core::{ByteSpan, Edit, Language, TransformOptions, apply_edits, transform};
-///
-/// let edits = [Edit {
-///     span: ByteSpan::new(3, 8),
-///     replacement: b"there".to_vec(),
-/// }];
-/// assert_eq!(apply_edits(b"hi world", &edits), b"hi there");
-///
-/// // Re-applying a transformation's own edits reproduces its output.
-/// let source = b"let x = 1; // note\n";
-/// let result = transform(source, Language::Rust, TransformOptions::default());
-/// assert_eq!(apply_edits(source, &result.edits), result.output);
-/// ```
-pub fn apply_edits(source: &[u8], edits: &[Edit]) -> Vec<u8> {
-    let mut cursor = 0;
-    let output_len = edits.iter().fold(source.len(), |length, edit| {
-        length
-            .saturating_sub(edit.span.len())
-            .saturating_add(edit.replacement.len())
-    });
-    let mut output = Vec::with_capacity(output_len);
-    for edit in edits {
-        assert!(
-            edit.span.start <= edit.span.end,
-            "edit has an inverted span"
-        );
-        assert!(edit.span.start >= cursor, "edits overlap or are not sorted");
-        assert!(edit.span.end <= source.len(), "edit is outside the source");
-        output.extend_from_slice(&source[cursor..edit.span.start]);
-        output.extend_from_slice(&edit.replacement);
-        cursor = edit.span.end;
+fn ordinary_edits(
+    source: &[u8],
+    language: Language,
+    comments: &[Comment],
+    layout: Layout,
+) -> Vec<Edit> {
+    let swallow = lines_a_removal_must_swallow(source, language, comments);
+    match layout {
+        Layout::Lines => line_edits(source, comments, &swallow),
+        Layout::Columns => column_edits(source, comments, &swallow),
+        Layout::Compact => compact_edits(source, comments, &swallow),
     }
-    output.extend_from_slice(&source[cursor..]);
-    output
+}
+
+fn haskell_edits(source: &[u8], comments: &[Comment], layout: Layout) -> Vec<Edit> {
+    let mut edits = Vec::new();
+    for comment in comments {
+        match comment.action() {
+            Action::Keep => continue,
+            Action::Rewrite => {
+                edits.extend(rewrite_edit(comment));
+                continue;
+            }
+            Action::Remove => {}
+        }
+        let span = comment.span;
+        let pad = layout == Layout::Columns || source[span.start..span.end].starts_with(b"{-");
+        let mut from = span.start;
+        for gap in comment.literate_gaps.as_deref().unwrap_or_default() {
+            let to = span.start + gap.start;
+            push_haskell_edit(source, from, to, pad, &mut edits);
+            from = span.start + gap.end;
+        }
+        push_haskell_edit(source, from, span.end, pad, &mut edits);
+    }
+    edits
+}
+
+fn push_haskell_edit(source: &[u8], start: usize, end: usize, pad: bool, edits: &mut Vec<Edit>) {
+    if start >= end {
+        return;
+    }
+    let mut replacement = Vec::new();
+    if pad {
+        let mut pos = start;
+        while pos < end {
+            replacement.push(match source[pos] {
+                byte @ (b'\r' | b'\n' | b'\t' | 12) => byte,
+                _ => b' ',
+            });
+            pos += utf8_character(source, pos, end).map_or(1, |(_, width)| width);
+        }
+    } else {
+        replacement.extend(
+            source[start..end]
+                .iter()
+                .copied()
+                .filter(|b| matches!(b, b'\r' | b'\n' | 12)),
+        );
+    }
+    edits.push(Edit {
+        span: ByteSpan::new(start, end),
+        replacement,
+    });
 }
 
 /// The edits [`Layout::Lines`] makes: one per removed comment, over exactly the bytes that comment covers — save where `swallow` names a whole line,
@@ -860,7 +892,7 @@ fn advance_display_column(source: &[u8], mut index: usize, end: usize, mut colum
     column
 }
 
-fn utf8_character(source: &[u8], index: usize, end: usize) -> Option<(char, usize)> {
+pub(crate) fn utf8_character(source: &[u8], index: usize, end: usize) -> Option<(char, usize)> {
     let length = match *source.get(index)? {
         0xc2..=0xdf => 2,
         0xe0..=0xef => 3,

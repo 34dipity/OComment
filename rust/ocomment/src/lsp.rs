@@ -61,6 +61,7 @@ struct Backend {
     workspace_contexts: RwLock<Vec<Arc<WorkspaceContext>>>,
     standalone_contexts: RwLock<HashMap<PathBuf, Arc<WorkspaceContext>>>,
     explicit_config: Option<PathBuf>,
+    cli_overrides: config::CliOverrides,
     encoding: RwLock<PositionEncodingKind>,
     workspace_folders: RwLock<Vec<WorkspaceFolder>>,
     configuration_generation: AtomicU64,
@@ -68,8 +69,11 @@ struct Backend {
     dynamic_file_watching: AtomicBool,
 }
 
-pub fn run(explicit_config: Option<&Path>) -> AnyResult<u8> {
-    let configuration = config::load(explicit_config)?;
+pub fn run(common: &crate::cli::CommonArgs) -> AnyResult<u8> {
+    let mut configuration = config::load(common.config())?;
+    configuration.cli_overrides.language = common.language();
+    configuration.cli_overrides.dialect = common.dialect();
+    let cli_overrides = configuration.cli_overrides;
     let plugins = PluginHost::load(&configuration.root, &configuration.config.plugins)?;
     let scope_root = configuration.cwd.clone();
     let explicit_config = configuration.trace.explicit.clone();
@@ -91,6 +95,7 @@ pub fn run(explicit_config: Option<&Path>) -> AnyResult<u8> {
             workspace_contexts: RwLock::new(Vec::new()),
             standalone_contexts: RwLock::new(HashMap::new()),
             explicit_config,
+            cli_overrides,
             encoding: RwLock::new(PositionEncodingKind::UTF16),
             workspace_folders: RwLock::new(Vec::new()),
             configuration_generation: AtomicU64::new(0),
@@ -104,7 +109,8 @@ pub fn run(explicit_config: Option<&Path>) -> AnyResult<u8> {
 
 impl Backend {
     fn load_context(&self, scope_root: &Path) -> AnyResult<Arc<WorkspaceContext>> {
-        let configuration = config::load_from(scope_root, self.explicit_config.as_deref())?;
+        let mut configuration = config::load_from(scope_root, self.explicit_config.as_deref())?;
+        configuration.cli_overrides = self.cli_overrides;
         let plugins = PluginHost::load(&configuration.root, &configuration.config.plugins)?;
         Ok(Arc::new(WorkspaceContext {
             scope_root: scope_root.to_path_buf(),
@@ -177,17 +183,16 @@ impl Backend {
             );
         };
         let configuration = &context.configuration;
-        let (language, options) =
-            match configuration.for_path(&path, document.language, document.dialect) {
-                Ok(value) => value,
-                Err(error) => {
-                    return failure_result(
-                        document.text.as_bytes(),
-                        "configuration-error",
-                        format!("invalid effective file configuration: {error:#}"),
-                    );
-                }
-            };
+        let (language, options) = match document_options(&path, document, configuration) {
+            Ok(value) => value,
+            Err(error) => {
+                return failure_result(
+                    document.text.as_bytes(),
+                    "configuration-error",
+                    format!("invalid effective file configuration: {error:#}"),
+                );
+            }
+        };
         if !configuration.language_is_enabled(language) {
             return unchanged_result(document.text.as_bytes(), language);
         }
@@ -1306,6 +1311,11 @@ fn language_from_lsp(id: &str, uri: &Url, source: &[u8]) -> (Language, Dialect) 
         "typescriptreact" => (Language::TypeScript, Dialect::Tsx),
         "objective-c" => (Language::C, Dialect::ObjectiveC),
         "objective-cpp" => (Language::Cpp, Dialect::ObjectiveCpp),
+        "literate haskell" => (Language::Haskell, Dialect::LiterateHaskell),
+        "haskell" => (
+            Language::Haskell,
+            detected_dialect(uri, source, Language::Haskell).unwrap_or(Dialect::Standard),
+        ),
         "cuda-cpp" => (Language::Cpp, Dialect::Cuda),
         /* NOTE: One editor id covers sh, Bash, and zsh alike, and the dialects differ — `$'...'` is an ANSI-C quoted string in the last two only.
          * The id settles the language, so the dialect is taken from the path and the bytes whenever they agree it is a shell script at all, and falls back to the language default when a buffer offers neither. */
@@ -1335,6 +1345,20 @@ fn detected_dialect(uri: &Url, source: &[u8], language: Language) -> Option<Dial
         .map(|detection| detection.dialect)
 }
 
+fn document_options(
+    path: &Path,
+    document: &Document,
+    configuration: &ResolvedConfig,
+) -> AnyResult<(Language, ocomment_core::TransformOptions)> {
+    if configuration.cli_overrides.language.is_none()
+        && files::has_configured_profile(path, configuration)
+    {
+        configuration.for_path(path, Language::Unknown, Dialect::Standard)
+    } else {
+        configuration.for_path(path, document.language, document.dialect)
+    }
+}
+
 fn incremental_for_document(
     uri: &Url,
     document: &Document,
@@ -1343,9 +1367,7 @@ fn incremental_for_document(
     let path = uri
         .to_file_path()
         .unwrap_or_else(|_| PathBuf::from(uri.path()));
-    let (language, options) = configuration
-        .for_path(&path, document.language, document.dialect)
-        .ok()?;
+    let (language, options) = document_options(&path, document, configuration).ok()?;
     (language != Language::Unknown && configuration.language_is_enabled(language)).then(|| {
         IncrementalDocument::new(
             document.text.as_bytes().to_vec(),

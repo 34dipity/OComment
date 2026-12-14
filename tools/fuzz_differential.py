@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Fuzz the Rust engine against the OCaml reference over the differential protocol.
+r"""Fuzz the Rust engine against the OCaml reference over the differential protocol.
 
 `tools/differential.py` asks the two implementations the questions
 `spec/fixtures/v1` already knows to ask. This asks them questions nobody thought
@@ -88,9 +88,13 @@ import base64
 import json
 import pathlib
 import random
-import subprocess
 import sys
 import tomllib
+
+if __package__:
+    from .differential import run
+else:
+    from differential import run
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 RUST = ROOT / "rust/target/debug/examples/ref_driver"
@@ -218,6 +222,11 @@ SCSS_STRUCTURE = [
     "// c", "/* c */", "a {", "}",
 ]
 
+HASKELL_STRUCTURE = [
+    "<--", "-->", "--⊕", "--", "{-", "-}", "{-#", "#-}", "-- |", "[q|", "|]",
+    "\\begin{code}", "\\end{code}", "\n> ", "f'", '"', '"""', "\\\n\\",
+]
+
 PERL_STRUCTURE = [
     "#", "q{", "q}", "qq{", "qw(", "qx`", "m/", "s/", "tr{", "y{", "/",
     "<<'EOF'", "<<EOF", "=head1", "=cut", "=begin", "=pod", "//", "=>",
@@ -251,13 +260,14 @@ TOKENS = (
     + SVELTE_STRUCTURE
     + SCSS_STRUCTURE
     + PERL_STRUCTURE
+    + HASKELL_STRUCTURE
     + AWKWARD_BYTES
 )
 
 INVALID_UTF8 = [b"\xff", b"\xc0\xa0", b"\xed\xa0\x80", b"\xf5\x80\x80\x80"]
 
 OPERATIONS = ["scan", "transform"]
-POLICIES = ["safe", "all", "legal"]
+POLICIES = ["conservative", "standard", "all"]
 LAYOUTS = ["lines", "columns", "compact"]
 
 
@@ -306,28 +316,14 @@ def random_options(rng, dialects):
     return options
 
 
-def run(executable, requests):
-    """Feed a batch to one implementation and parse the responses."""
-    payload = "".join(json.dumps(item, separators=(",", ":")) + "\n" for item in requests)
-    completed = subprocess.run(
-        [str(executable)], input=payload, text=True, capture_output=True, check=True
-    )
-    return [json.loads(line) for line in completed.stdout.splitlines()]
-
-
 def compare(requests):
     """Every request of the batch whose two responses differ, as
     `(request, rust, ocaml)`."""
     rust = run(RUST, requests)
     ocaml = run(OCAML, requests)
-    if not len(rust) == len(ocaml) == len(requests):
-        raise SystemExit(
-            f"response count {len(rust)} (rust) vs {len(ocaml)} (ocaml) "
-            f"for {len(requests)} request(s)"
-        )
     return [
         (item, left, right)
-        for item, left, right in zip(requests, rust, ocaml)
+        for item, left, right in zip(requests, rust, ocaml, strict=True)
         if left != right
     ]
 

@@ -6,6 +6,8 @@ use memchr::{memchr, memchr2, memchr3, memmem};
 use regex::bytes::RegexSet;
 use std::cmp::Ordering;
 
+pub(crate) mod haskell;
+
 /// Scan options with their policy regular expressions compiled once.
 ///
 /// A scanner can be shared between threads.
@@ -229,14 +231,22 @@ pub(crate) fn apply_allow_rules(
     options: &ScanOptions,
     patterns: &DispositionPatterns,
 ) {
-    apply_keep_blocks(source, comments, options, patterns);
+    let rules = &options.allow;
+    let projected = if options.dialect == Dialect::LiterateHaskell
+        && (patterns.keep_active || rules.trailing == Some(false) || rules.max_lines.is_some())
+    {
+        haskell::projected_code(source)
+    } else {
+        None
+    };
+    let code = projected.as_deref().unwrap_or(source);
+    apply_keep_blocks(source, code, comments, options, patterns);
     /* NOTE: `none` answers before these rules for the reason it answers before the policy table in `Policy::keeps`: the mode whose whole meaning is that it removes nothing cannot carry an axis that removes something anyway.
      * `tags` alone would be harmless, since it keeps what the policy would have taken and this policy takes nothing, but the other three name removals. */
     if options.policy == Policy::None {
         return;
     }
 
-    let rules = &options.allow;
     if rules.is_empty() {
         return;
     }
@@ -266,7 +276,7 @@ pub(crate) fn apply_allow_rules(
              * The style rules run after this one and can leave a comment neither removed nor as written, and a rule that asked the negative question would have started reaching those the day they arrived. */
             if comment.action() == Action::Keep
                 && reachable(source, comment, options, patterns)
-                && has_code_before_it(source, comment.span.start)
+                && has_code_before_it(code, comment.span.start)
             {
                 decide(comment, ShapeRule::Trailing);
             }
@@ -274,11 +284,11 @@ pub(crate) fn apply_allow_rules(
     }
 
     if let Some(limit) = rules.max_lines {
-        for (start, end) in comment_runs(source, comments) {
+        for (start, end) in comment_runs(code, comments) {
             let run = &mut comments[start..end];
             let first = run[0].span.start;
             let last = run[run.len() - 1].span.end;
-            let lines = line_span(source, first, last);
+            let lines = line_span(code, first, last);
             if lines <= limit {
                 continue;
             }
@@ -312,6 +322,7 @@ fn reachable(
 
 fn apply_keep_blocks(
     source: &[u8],
+    code: &[u8],
     comments: &mut [Comment],
     options: &ScanOptions,
     patterns: &DispositionPatterns,
@@ -330,7 +341,7 @@ fn apply_keep_blocks(
                 .checked_sub(1)
                 .and_then(|previous| comments.get(previous))
                 .filter(|previous| previous.kind == comment.kind)
-                .and_then(|previous| source.get(previous.span.end..comment.span.start))
+                .and_then(|previous| code.get(previous.span.end..comment.span.start))
                 .is_some_and(crate::keep_blocks::adjacent);
             crate::keep_blocks::Member {
                 joins_previous,
@@ -503,7 +514,10 @@ pub(crate) fn apply_style_rules_with(
         }
     }
     for comment in comments.iter_mut() {
-        if subject_to_style(comment.kind) && !covered_by(&runs, comment.span) {
+        if !comment.embedded_haskell
+            && restyles_individually(language, comment.kind)
+            && !covered_by(&runs, comment.span)
+        {
             comment.restyle(source, &options.style, markers);
         }
     }
@@ -516,6 +530,10 @@ pub(crate) fn apply_style_rules_with(
     ));
     runs.sort_by_key(|run| run.span.start);
     runs
+}
+
+fn restyles_individually(language: Language, kind: CommentKind) -> bool {
+    (language != Language::Haskell || kind == CommentKind::Line) && subject_to_style(kind)
 }
 
 /// The stretches of a run the style rules reach, as index pairs into the comments `offset` begins at.
@@ -531,12 +549,9 @@ fn eligible_stretches(
     let mut stretches = Vec::new();
     let mut open: Option<usize> = None;
     for (index, comment) in run.iter().enumerate() {
-        /* NOTE: "not going", and not `== Keep`, which is the opposite of the choice two rules above.
-         * Those run before the style rules and cannot meet a rewritten comment; this one can, because an incremental rescan hands the style pass the comments of the previous revision and some of them have already been through it.
-         * A comment that is being rewritten is a comment that is staying, and reading it as unreachable cut the paragraph in half at the line an earlier edit had touched. */
-        let reachable = !comment.action().removes() && subject_to_style(comment.kind);
-        /* NOTE: A delimited comment is a paragraph on its own.
-         * It carries its own opener, closer and continuation prefix, and a line comment written directly under one is a separate remark rather than more of it -- which is what a `///` under a `/* ... */` is, and grouping the two refused both. */
+        let reachable = !comment.embedded_haskell
+            && !comment.action().removes()
+            && subject_to_style(comment.kind);
         let alone = crate::style::is_block(
             source
                 .get(comment.span.start..comment.span.end)
@@ -578,7 +593,8 @@ fn eligible_stretches(
 ///   What holds the body open is the comment under it, and the indentation of the lines between them is the whole of the reason.
 ///   A reflow rewrites exactly those lines.
 fn safe_to_reflow(source: &[u8], language: Language, run: &[Comment]) -> bool {
-    !run.iter().any(Comment::is_structural_keep)
+    language != Language::Haskell
+        && !run.iter().any(Comment::is_structural_keep)
         && (!reads_a_preamble(language) || line_span(source, 0, run[0].span.start) > 2)
 }
 
@@ -621,6 +637,7 @@ const fn reads_a_preamble(language: Language) -> bool {
         | Language::Svelte
         | Language::Markdown
         | Language::Perl
+        | Language::Haskell
         | Language::Unknown => false,
     }
 }
@@ -932,6 +949,7 @@ impl<'a> Scanner<'a> {
             Language::Svelte => self.scan_svelte(),
             Language::Markdown => self.scan_markdown(),
             Language::Perl => self.scan_perl(),
+            Language::Haskell => self.scan_haskell(),
             Language::Unknown => self.error(
                 "unknown-language",
                 "a language is required",
@@ -1469,6 +1487,7 @@ impl<'a> Scanner<'a> {
             | Language::Svelte
             | Language::Markdown
             | Language::Perl
+            | Language::Haskell
             | Language::Unknown => {}
         }
         None
@@ -5754,6 +5773,7 @@ impl<'a> Scanner<'a> {
                 Language::Html | Language::Vue | Language::Svelte | Language::Markdown
             )
         {
+            let first = self.comments.len();
             let content = &bytes[info_end..content_end];
             if indent == 0 {
                 let mut child = Scanner::child(
@@ -5776,6 +5796,11 @@ impl<'a> Scanner<'a> {
                 );
                 child.scan_language();
                 self.merge_mapped(child, &mapped, info_end);
+            }
+            if language == Language::Haskell {
+                for comment in &mut self.comments[first..] {
+                    comment.embedded_haskell = true;
+                }
             }
         }
         closer.map_or(bytes.len(), |(_, resume)| resume)
@@ -5845,6 +5870,10 @@ impl<'a> Scanner<'a> {
                         index = end;
                         continue;
                     }
+                    /* INVARIANT: An append can close a tag whose braced attribute hid an earlier `>`. */
+                    let mut reach = Reach::default();
+                    reach.end_of(bytes);
+                    self.consult(reach);
                 }
             }
             if matches!(bytes[index], b'\r' | b'\n') {
@@ -5959,6 +5988,7 @@ impl<'a> Scanner<'a> {
                     | Language::Svelte
                     | Language::Markdown
                     | Language::Perl
+                    | Language::Haskell
                     | Language::Unknown => {}
                 }
                 self.merge_child(child);
@@ -6216,6 +6246,7 @@ fn is_load_bearing(name: &str, language: Language) -> bool {
         | Language::Svelte
         | Language::Markdown
         | Language::Perl
+        | Language::Haskell
         | Language::Unknown => false,
     }
 }
@@ -6350,6 +6381,11 @@ fn first_match(set: &RegexSet, raw: &[u8], sources: &[String]) -> Option<(usize,
 
 /// Recover a directive name that the comment's own bytes identify.
 fn directive_name_of(raw: &[u8], language: Language) -> Option<&'static str> {
+    if language == Language::Haskell
+        && let Some(name) = haskell::directive(raw)
+    {
+        return Some(name);
+    }
     let lower = String::from_utf8_lossy(strip_comment_markers(raw)).to_ascii_lowercase();
     directive_name(lower.trim(), language, raw)
 }
@@ -6425,7 +6461,7 @@ pub fn explain_disposition_with(
      * A comment named outright by `keep_kind` or `keep_regex` is not exempt: those settings say which comments survive,
      * and surviving is not the same as being spelled a particular way. */
     if verdict.action() == Action::Keep
-        && subject_to_style(kind)
+        && restyles_individually(language, kind)
         /* NOTE: The built-in set, because this entry point is asked about a comment by its bytes alone and has no file to know a profile from.
          * A profile-scanned comment is explained through the comment itself,
          * which carries the verdict the profile's own markers reached. */
@@ -6518,8 +6554,8 @@ fn explain_kept_or_removed(
 /// Name the rule that decided the fate of a comment a scan actually found.
 ///
 /// [`explain_disposition`] accounts for every rule a comment's own bytes can trigger.
-/// One rule is not one of those: a YAML block scalar leaning on the comment that ends it keeps that comment because of where it sits, and no amount of reading its bytes could say so.
-/// This is that answer, and for every other comment it is exactly [`explain_disposition`].
+/// The scanned comment records decisions that depend on its context.
+/// Examples include a comment that ends a YAML block scalar and the layout of Haskell inside a Markdown fence.
 ///
 /// `comment` must be one the scan of `raw`'s file produced, and `raw` its complete bytes as [`Comment::span`](crate::Comment::span) delimits them.
 ///
@@ -6581,6 +6617,9 @@ pub fn explain_comment_with(
     if is_yaml_structural_trail(comment.disposition()) {
         return DispositionExplanation::KeptStructural { language };
     }
+    if comment.embedded_haskell {
+        return explain_kept_or_removed(patterns, comment.kind, raw, Language::Haskell, options);
+    }
     explain_disposition_with(patterns, comment.kind, raw, language, options)
 }
 
@@ -6638,14 +6677,25 @@ pub(crate) fn classify_comment(
     {
         return CommentKind::Encoding;
     }
+    if language == Language::Haskell && haskell::guards_line_splice(source, start, end) {
+        return CommentKind::LoadBearing;
+    }
     if language == Language::Sql && raw.starts_with(b"/*+") {
         return CommentKind::OptimizerHint;
     }
     if raw.starts_with(b"/*!") && language == Language::Sql {
         return CommentKind::VersionComment;
     }
+    if language == Language::Haskell && lexical == CommentKind::LoadBearing {
+        return lexical;
+    }
     if legal_marker(trimmed).is_some() {
         return CommentKind::License;
+    }
+    if language == Language::Haskell
+        && matches!(lexical, CommentKind::DocLine | CommentKind::DocBlock)
+    {
+        return lexical;
     }
     if language == Language::Yaml {
         let prefix = source[..start.min(source.len())]
@@ -6910,11 +6960,12 @@ pub(crate) fn strip_comment_markers(raw: &[u8]) -> &[u8] {
 /// Every spelling any of the thirty reach for, in one list rather than per language: a rule about what a comment *says* has to be asked the same question in every language, and one written against a per-language list worked in some and not others — a `keep_regex` matching `^#\s*NOTE` protects a Python comment and silently fails on the identical rule in Lua,
 /// where the token opens `--`.
 pub(crate) const BUILTIN_OPENERS: &[&[u8]] = &[
-    b"<!--", b"///", b"//!", b"//", b"/**", b"/*", b"(**", b"(*", b";;", b";", b"--", b"%", b"#",
+    b"<!--", b"///", b"//!", b"//", b"/**", b"/*", b"(**", b"(*", b"{-", b";;", b";", b"--", b"%",
+    b"#",
 ];
 
 /// The delimiters the built-in languages close one with.
-pub(crate) const BUILTIN_CLOSERS: &[&[u8]] = &[b"-->", b"*/", b"*)"];
+pub(crate) const BUILTIN_CLOSERS: &[&[u8]] = &[b"-->", b"*/", b"*)", b"-}"];
 
 /// Where a comment's delimiters end and begin again: the byte after the opening marker, and the byte the closing marker starts at.
 ///
@@ -7282,6 +7333,7 @@ fn directive_name(text: &str, language: Language, raw: &[u8]) -> Option<&'static
         | Language::Vue
         | Language::Svelte
         | Language::Markdown
+        | Language::Haskell
         | Language::Unknown => None,
     }
 }
@@ -9626,7 +9678,7 @@ fn perl_pod_directive(bytes: &[u8], index: usize, name: &[u8]) -> bool {
         && starts(bytes, index + 1, name)
         && bytes
             .get(index + 1 + name.len())
-            .is_none_or(|byte| byte.is_ascii_whitespace())
+            .is_none_or(|byte| byte.is_ascii_whitespace() || *byte == 0x0b)
 }
 
 /// Past a Perl scalar, array or hash variable, including the punctuation that names special variables and the `#` in `$#array`.
@@ -10845,6 +10897,7 @@ fn next_c_family_trigger(
         | Language::Svelte
         | Language::Markdown
         | Language::Perl
+        | Language::Haskell
         | Language::Unknown => memchr3(b'/', b'"', b'\'', remaining),
     }?;
     Some(start + primary)

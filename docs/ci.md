@@ -136,14 +136,16 @@ Use a separate entry without `--staged` for those stages, or gate the `--staged`
 
 ### Keeping the hook manifest honest
 
-Both published hooks use `types: [text]` and intentionally have no `files:` regex.
+All three published hooks use `types: [text]` without a `files` filter.
 Pre-commit selects the text files and OComment's own detector decides which ones it understands.
 That keeps reserved names such as `Dockerfile` and extensionless shebang scripts on the same path as an ordinary CLI run.
-`tools/check_hooks.py` rejects any manifest-level `files:` filter, an unknown manifest key, or a hook missing `id`, `name`, `entry`, or `language`.
-CI runs it next to `tools/check_embedded_specs.py`.
+`tools/check_hooks.py` runs [pre-commit validate-manifest](https://pre-commit.com/#pre-commit-validate-manifest) and checks the three entries, text selection, and serial writes.
+The hook tests run pre-commit with the debug build in a temporary Git repository.
 
 ```sh
-python3 tools/check_hooks.py
+mise x -- cargo build --manifest-path rust/Cargo.toml --locked -p ocomment
+mise x -- uv run --with-requirements tools/requirements-ci.txt python tools/check_hooks.py
+mise x -- uv run --with-requirements tools/requirements-ci.txt python -m unittest tools/test_hooks.py
 ```
 
 ## GitHub Action

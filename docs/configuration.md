@@ -350,6 +350,9 @@ include_generated = true      # NOTE: scan them anyway
 ## Declarative language profiles
 
 Profiles cover delimiter-based syntaxes.
+An explicit language setting takes precedence over a configured profile.
+A configured profile takes precedence over automatic detection, including the editor language identifier.
+Within each set of profiles, an exact filename takes precedence over an extension.
 Empty definitions are rejected while loading configuration, and so are two delimiters spelled the same way — nothing could choose between them.
 
 One comment token being the *start* of another is not ambiguous and is not refused.
@@ -438,11 +441,37 @@ keep_kind = ["line"]
 - **`gleam`** has three line comment forms and nothing else: `//` is a remark,
   `///` documents the item below it, and `////` documents the module.
   All three share a prefix, which is exactly what the longest-token rule exists for.
-- **`haskell`** is the one that needed new vocabulary.
-  Its comment opener is a *run* of dashes, and whether it opens a comment depends on what follows the run: `-- x` is a comment, `-->` and `---->` are operators, and `---x` is a comment again.
-  `forbidden_after` states that clause (Haskell 2010 §2.2).
-  Haddock marks only the first line of a documentation comment and continues it with the plain opener, so the profile sets `doc_continuation`; without it the conservative policy would keep the first line of a published page and remove the rest.
-  `{-|` and `{-` both close with `-}` and both nest, and the nesting count is kept against the closing token rather than the opener — a remark nested inside documentation still has to be got past.
-  Literate Haskell is deliberately absent: a `.lhs` file is a different format, where code is what is marked up rather than prose.
 
-A `[profiles.<name>]` entry in your configuration wins over the shipped profile of the same name, so a project that disagrees with one can replace it rather than work around it.
+A `[profiles.<name>]` entry in your configuration wins over the shipped profile of the same name.
+
+### Migrating from the bundled Haskell profile
+
+OComment now detects `.hs`, `.hs-boot`, `.hsig` and scripts with a `runghc` or `runhaskell` shebang as `haskell`.
+The `.lhs` and `.lhs-boot` extensions select the `literate-haskell` dialect.
+Selecting `--language haskell` keeps the dialect inferred from the filename.
+Use `--dialect standard` to read a literate file as plain Haskell.
+Use `ocomment strip --language haskell --dialect literate-haskell` for literate source on standard input.
+OComment runs without GHC.
+
+OComment reads `TemplateHaskell`, `TemplateHaskellQuotes`, `QuasiQuotes`, and `MultilineStrings` in leading `LANGUAGE` pragmas.
+It reads `-X` flags in order in `OPTIONS_GHC` pragmas, even when other options appear between them.
+Pragma names can use any letter case, including the deprecated spelling `OPTIONS`.
+The scanner recognizes quoted arguments and lists such as `["-Wall", "-XMultilineStrings"]`.
+A flag passed to another tool through `-optP` leaves the Haskell extensions unchanged.
+An option at the end of a pragma can take its argument from the next `OPTIONS_GHC` or `LANGUAGE` pragma.
+`TemplateHaskell` and `TemplateHaskellQuotes` enable [Template Haskell brackets](https://downloads.haskell.org/ghc/9.14.1/docs/users_guide/exts/template_haskell.html) such as `[e| … |]`.
+A qualified quasiquoter such as `[QQ.e| … |]` takes raw text.
+A compact list comprehension such as `[x|x <- xs]` can start like a quasiquotation.
+
+[MultilineStrings](https://downloads.haskell.org/~ghc/9.14.1/docs/users_guide/exts/multiline_strings.html) gives three consecutive double quotes a single role as a delimiter.
+With `NoMultilineStrings`, adjacent quoted strings remain separate.
+When project settings could change the interpretation, OComment edits only comments shared by the valid readings.
+
+The line count, trailing comment, and `keep_regex` rules ignore Bird prefixes when deciding which comments belong together or share a line with code.
+External scanners determine the comment boundaries for their compiler settings.
+External scanner spans preserve line endings even when a span includes a line terminator.
+
+Reports from the built-in scanner use `haskell` in place of `unknown`.
+Update language filters and exhaustive Rust matches for `Language::Haskell` and `Dialect::LiterateHaskell`.
+A project profile for the same paths still wins over automatic detection.
+Remove that profile to use the built-in scanner, or select `--language haskell` explicitly.

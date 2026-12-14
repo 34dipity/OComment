@@ -47,13 +47,24 @@ All notable changes to OComment will be documented here. The project follows
   a page's own paragraphs, which are not comments, and `docs/` is where the rule
   was first proved on something other than a comment.
 
-- Haskell and Gleam, as declarative profiles rather than as hand-written
-  scanners. Haskell needed the rule that a run of dashes opens a comment only
-  when what follows it is not an operator character (Haskell 2010 §2.2) and the
-  rule that keeps the rest of a Haddock page from being read as a remark; both
-  are now things a profile can state, so the next language costs a table entry.
+- Haskell has a built-in scanner for scripts, modules, signatures, and literate source.
+  GHC pragmas, script metadata, and Haddock documentation survive the default policy.
+  Reports and Rust enums have changed as described in the [migration guide](docs/configuration.md#migrating-from-the-bundled-haskell-profile).
+- The Gleam profile distinguishes ordinary, item, and module comments.
 
 ### Fixed
+
+- Sentence wrapping keeps an isolated list marker separate from the following paragraph.
+- The differential runner now uses `conservative` for fixtures that omit the policy.
+- The previous policy table incorrectly listed `doc-line` and `doc-block` for removal under `conservative`.
+  The CLI kept both kinds and license notices by default.
+  The corrected table matches the existing behavior of the CLI and `Policy::default()`.
+  To remove documentation and keep license notices, pass `--remove-kind doc-line --remove-kind doc-block`.
+  `ScanOptions::default()` and `TransformOptions::default()` still use `standard` and remove both.
+  To remove both with the CLI, pass `--policy standard`.
+
+- The language server now honors explicit language and dialect settings when a file also matches a configured profile.
+- The Rust scanner recognizes a vertical tab after a Perl POD directive, matching the OCaml scanner.
 
 Compact layout now retains the longer whitespace run around an inline block comment.
 Removing `1 + /* note */ 2` produces `1 + 2` while preserving indentation, token boundaries, and the other layouts.
@@ -426,12 +437,8 @@ HTML comments keep their existing whitespace behavior.
   directions, so a layout that stopped conforming fails and so does one that
   started.
 
-- `tools/check_gate_symmetry.py` fails when a test suite has never once watched
-  anything be refused. A gate observed only accepting is half a gate, and the
-  half nobody watched is the half that silently stops working — which has
-  happened here. It found one suite: the property tests, which now carry
-  witnesses that their generators reach the case each property is about, and a
-  negative control for the one property whose claim is that nothing was found.
+- `cargo xtask verify-local` checks edits, comment protection, incremental scans, and write recovery with targeted mutations.
+  Rejection tests exercise invalid inputs and incomplete results directly.
 
 - `cargo xtask preflight` runs everything CI checks that a laptop can, in the
   order that fails soonest, and `lefthook install` wires it into `pre-push`.
@@ -690,8 +697,7 @@ HTML comments keep their existing whitespace behavior.
   guess.
 
 
-- Byte-oriented scanners and transformations for 30 built-in languages and the
-  documented dialects.
+- Byte-oriented scanners and transformations for 31 built-in languages and the documented dialects.
 - CLI, staged Git fixes, LSP 3.18 server, declarative profiles, and sandboxed
   WASM component plugins.
 - Independent OCaml reference implementation and byte-for-byte differential
@@ -750,7 +756,7 @@ HTML comments keep their existing whitespace behavior.
   for the OCaml reference. `CONTRIBUTING.md` documents the tags.
 - A source-only VS Code extension under `editors/vscode`. It is a client only:
   it launches the separately installed `ocomment lsp`,
-  attaches it to the thirty-five language identifiers OComment scans, and
+  attaches it to the thirty-seven language identifiers OComment scans, and
   exposes the server's quick fixes, `source.fixAll.ocomment`, code lens, and
   pull diagnostics, plus `OComment: Remove comments in file`, `... in
   workspace`, `OComment: Restart server`, `OComment: Show output`, and a status

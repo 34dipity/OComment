@@ -37,6 +37,19 @@ pub const BYTES: &[u8] = b"\n\r/*'\"#`{}<>=[]-|?\\$%()@:!~";
 /// Each is a state a restart must not land inside, and none of them is a shape a per-byte alphabet assembles.
 #[doc(hidden)]
 pub const TOKENS: &[&[u8]] = &[
+    b"<--",
+    b"-->",
+    b"--",
+    b"{-",
+    b"-}",
+    b"{-#",
+    b"#-}",
+    b"-- |",
+    b"[q|",
+    b"|]",
+    b"\\begin{code}",
+    b"\\end{code}",
+    b"\n> ",
     b"coding:",
     b"# -*- coding: utf-8 -*-",
     b"# coding: latin-1",

@@ -6881,3 +6881,21 @@ fn markdown_indentation_line_endings_and_fence_headers_match_commonmark() {
         b"<!-- real HTML comment -->"
     );
 }
+
+#[test]
+fn haskell_string_readings_preserve_policy_errors() {
+    for source in [
+        b"{-# LANGUAGE NoMultilineStrings #-}\nvalue = const \"\"\"\" -- note\n".as_slice(),
+        b"value = const \"\"\"\" -- note\n",
+        b"value = \"\"\"a\" -- data \"\"\" -- note\n",
+    ] {
+        let mut options = TransformOptions::default();
+        options.scan.keep_regex.push("[".into());
+        let result = transform(source, Language::Haskell, options);
+        assert!(!result.report.valid);
+        assert_eq!(result.report.diagnostics.len(), 1);
+        assert_eq!(result.report.diagnostics[0].code, "invalid-policy-regex");
+        assert!(result.edits.is_empty());
+        assert_eq!(result.output, source);
+    }
+}

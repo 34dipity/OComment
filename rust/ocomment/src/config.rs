@@ -6,7 +6,7 @@ use ocomment_core::{
 };
 use serde::{Deserialize, Serialize};
 use std::{
-    collections::BTreeMap,
+    collections::{BTreeMap, BTreeSet},
     env, fs,
     path::{Component, Path, PathBuf},
 };
@@ -411,6 +411,7 @@ pub struct ConfigTrace {
 
 pub struct ResolvedConfig {
     pub config: Config,
+    pub configured_profiles: BTreeSet<String>,
     pub trace: ConfigTrace,
     /// Where the project starts: the directory `.ocomment.toml` was found in,
     /// the repository above the working directory, or the working directory itself.
@@ -514,6 +515,13 @@ impl ResolvedConfig {
         {
             chosen_language = value;
             chosen_dialect = Dialect::Standard;
+        }
+        if chosen_language == Language::Haskell
+            && chosen_dialect == Dialect::Standard
+            && let Some(found) = ocomment_core::detect_language(Some(path), &[])
+            && found.language == chosen_language
+        {
+            chosen_dialect = found.dialect;
         }
         let mut policy = self.config.policy.mode;
         let mut layout = self.config.policy.layout;
@@ -775,6 +783,7 @@ pub fn load_from(cwd: &Path, explicit: Option<&Path>) -> Result<ResolvedConfig> 
         .context("cannot resolve merged configuration")?;
     /* NOTE: Under the configuration's own, never over it: a project that disagrees with a shipped profile replaces it by declaring one of the same name, which is the ordinary way every other setting is overridden.
      * They are added after the merge because they are not a configuration layer -- no `[profiles]` table in any file should be able to delete one by being silent about it. */
+    let configured_profiles = config.profiles.keys().cloned().collect();
     for (name, profile) in bundled_profiles()? {
         config.profiles.entry(name).or_insert(profile);
     }
@@ -789,6 +798,7 @@ pub fn load_from(cwd: &Path, explicit: Option<&Path>) -> Result<ResolvedConfig> 
     let overrides = compile_overrides(&config.overrides)?;
     Ok(ResolvedConfig {
         config,
+        configured_profiles,
         trace,
         root,
         cwd,
@@ -872,6 +882,7 @@ pub fn supported_dialects(language: Language) -> &'static [Dialect] {
             Dialect::Cuda,
         ],
         Language::Css => &[Dialect::Standard, Dialect::Scss, Dialect::Sass],
+        Language::Haskell => &[Dialect::Standard, Dialect::LiterateHaskell],
         Language::Shell => &[
             Dialect::Standard,
             Dialect::PosixSh,
@@ -1147,29 +1158,18 @@ fn unknown_key_hint(message: &str) -> String {
                     .chars()
                     .all(|ch| ch.is_ascii_alphanumeric() || ch == '_' || ch == '-')
         });
-    let suggestion = candidates.min_by_key(|candidate| edit_distance(unknown, candidate));
-    suggestion
-        .filter(|candidate| edit_distance(unknown, candidate) <= 3)
-        .map_or_else(String::new, |candidate| {
+    let unknown = unknown.as_bytes().to_vec();
+    candidates
+        .filter(|candidate| candidate.len().abs_diff(unknown.len()) <= 3)
+        .map(|candidate| {
+            let distance = strsim::generic_levenshtein(&unknown, &candidate.as_bytes().to_vec());
+            (candidate, distance)
+        })
+        .min_by_key(|(_, distance)| *distance)
+        .filter(|(_, distance)| *distance <= 3)
+        .map_or_else(String::new, |(candidate, _)| {
             format!("; did you mean `{candidate}`?")
         })
-}
-
-fn edit_distance(left: &str, right: &str) -> usize {
-    let right_length = right.len();
-    let mut row: Vec<usize> = (0..=right_length).collect();
-    for (i, a) in left.bytes().enumerate() {
-        let mut diagonal = row[0];
-        row[0] = i + 1;
-        for (j, b) in right.bytes().enumerate() {
-            let old = row[j + 1];
-            row[j + 1] = (row[j + 1] + 1)
-                .min(row[j] + 1)
-                .min(diagonal + usize::from(a != b));
-            diagonal = old;
-        }
-    }
-    row[right_length]
 }
 
 #[cfg(test)]
@@ -1179,7 +1179,21 @@ mod tests {
     #[test]
     fn typo_hint_uses_nearest_key() {
         let message = "unknown field `layuot`, expected one of `mode`, `layout`, `keep_kind`";
-        assert!(unknown_key_hint(message).contains("layout"));
+        assert_eq!(unknown_key_hint(message), "; did you mean `layout`?");
+    }
+
+    #[test]
+    fn typo_hint_uses_byte_distance_and_the_first_closest_candidate() {
+        for (key, expected) in [
+            ("mat", "; did you mean `map`?"),
+            ("map中", "; did you mean `map`?"),
+            ("map中x", ""),
+            ("map😀", ""),
+            ("", "; did you mean `map`?"),
+        ] {
+            let message = format!("unknown field `{key}`, expected one of `map`, `max`");
+            assert_eq!(unknown_key_hint(&message), expected, "{key:?}");
+        }
     }
 
     /// `for_path_traced` must not become a second copy of the merge that can drift from it: the values it returns are `for_path`'s own, and the trace beside them lines up with those values position for position.
@@ -1207,6 +1221,7 @@ mod tests {
         let overrides = compile_overrides(&config.overrides).unwrap();
         let resolved = ResolvedConfig {
             config,
+            configured_profiles: BTreeSet::new(),
             trace: ConfigTrace::default(),
             root: root.clone(),
             cwd: root.clone(),

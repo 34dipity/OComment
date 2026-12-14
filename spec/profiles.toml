@@ -85,24 +85,3 @@ line_comments = [
     { start = "//", kind = "line" },
 ]
 strings = [{ start = '"', end = '"', escape = '\', multiline = true }]
-
-# NOTE: Haskell.
-# NOTE: The opener is a run of dashes and what follows the run decides whether it opens a comment at all: `forbidden_after` states Haskell 2010 section 2.2, and `doc_continuation` is what keeps the rest of a Haddock page from being read as a remark.
-# NOTE: Literate Haskell is deliberately absent.
-# NOTE: See docs/configuration.md.
-[profiles.haskell]
-name = "haskell"
-extensions = ["hs"]
-doc_continuation = true
-line_comments = [
-    { start = "-- |", kind = "doc-line" },
-    { start = "-- ^", kind = "doc-line" },
-    { start = "--", forbidden_after = "!#$%&*+./<=>?@\\^|~:-", kind = "line" },
-]
-# NOTE: `{-|` is Haddock and `{-` is a remark.
-# NOTE: Both nest, and the count is kept against the closing token, so one nested in the other is got past.
-block_comments = [
-    { start = "{-|", end = "-}", nested = true, kind = "doc-block" },
-    { start = "{-", end = "-}", nested = true, kind = "block" },
-]
-strings = [{ start = '"', end = '"', escape = '\' }]

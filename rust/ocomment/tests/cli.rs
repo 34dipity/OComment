@@ -106,6 +106,19 @@ fn run(directory: &Path, arguments: &[&str]) -> Output {
         .unwrap()
 }
 
+#[test]
+fn early_argument_errors_survive_a_large_stdin_write() {
+    let root = tempfile::tempdir().unwrap();
+    let output = run_stdin(
+        root.path(),
+        &["strip", "--invalid-argument"],
+        &vec![b'x'; 2 * 1024 * 1024],
+    );
+    assert_eq!(output.status.code(), Some(2));
+    assert!(String::from_utf8_lossy(&output.stderr).contains("--invalid-argument"));
+    assert!(output.stdout.is_empty());
+}
+
 /// Run the binary with `input` piped to its standard input.
 fn run_stdin(directory: &Path, arguments: &[&str], input: &[u8]) -> Output {
     let mut arguments: Vec<&str> = arguments.to_vec();
@@ -125,13 +138,17 @@ fn run_stdin(directory: &Path, arguments: &[&str], input: &[u8]) -> Output {
         .stderr(Stdio::piped())
         .spawn()
         .unwrap();
-    child
+    let write = child
         .stdin
         .take()
         .expect("standard input was piped")
-        .write_all(input)
-        .unwrap();
-    child.wait_with_output().unwrap()
+        .write_all(input);
+    let output = child.wait_with_output().unwrap();
+    if let Err(error) = write {
+        assert_eq!(error.kind(), std::io::ErrorKind::BrokenPipe);
+        assert_eq!(output.status.code(), Some(2), "{error}: {output:?}");
+    }
+    output
 }
 
 /// The Git the suite drives.
@@ -1183,6 +1200,141 @@ fn disabled_path_language_is_skipped_but_explicit_cli_language_wins() {
 }
 
 #[test]
+fn haskell_fix_keeps_ghc_pragmas_and_whole_operators() {
+    let directory = repository();
+    let root = directory.path();
+    let input = "{-# LANGUAGE LambdaCase #-}\n{-# INLINE f #-}\nx <-- y = x + y -- remove\n";
+    let expected = input.replace("-- remove", "");
+    for name in ["Math.hs", "Math.hs-boot", "Math.hsig"] {
+        fs::write(root.join(name), input).unwrap();
+        let fixed = run(root, &["fix", name]);
+        assert!(fixed.status.success(), "{fixed:?}");
+        assert_eq!(fs::read_to_string(root.join(name)).unwrap(), expected);
+    }
+    let stripped = run_stdin(root, &["strip", "--language", "haskell"], input.as_bytes());
+    assert!(stripped.status.success(), "{stripped:?}");
+    assert_eq!(stripped.stdout, expected.as_bytes());
+    fs::write(root.join("Math.hs"), input).unwrap();
+    git(root, &["add", "Math.hs"]);
+    let staged = run(root, &["fix", "--staged", "--index-only", "Math.hs"]);
+    assert_eq!(staged.status.code(), Some(1), "{staged:?}");
+    assert_eq!(git(root, &["show", ":Math.hs"]), expected.as_bytes());
+    assert_eq!(fs::read_to_string(root.join("Math.hs")).unwrap(), input);
+}
+
+#[test]
+fn selecting_haskell_keeps_the_literate_dialect_unless_the_dialect_is_forced() {
+    let directory = repository();
+    let root = directory.path();
+    fs::write(
+        root.join(".ocomment.toml"),
+        r#"version = 1
+[profiles.project]
+extensions = ["lhs", "lhs-boot"]
+line_comments = [{ start = ";;" }]
+[[overrides]]
+paths = ["Configured.lhs"]
+language = "haskell"
+"#,
+    )
+    .unwrap();
+    let input = b"Title -- prose\n\n> f = 1 -- remove\n";
+    let expected = b"Title -- prose\n\n> f = 1 \n";
+    for (name, selection) in [
+        ("Explicit.lhs", &["--language", "haskell"][..]),
+        ("Boot.lhs-boot", &["--language", "haskell"][..]),
+        ("Configured.lhs", &[][..]),
+    ] {
+        let path = root.join(name);
+        fs::write(&path, input).unwrap();
+        git(root, &["add", name]);
+        let mut args = vec!["fix", name];
+        args.extend_from_slice(selection);
+        let output = run(root, &args);
+        assert!(output.status.success(), "{output:?}");
+        assert_eq!(fs::read(&path).unwrap(), expected, "{name}");
+        args.extend(["--staged", "--index-only"]);
+        let staged = run(root, &args);
+        assert_eq!(staged.status.code(), Some(1), "{staged:?}");
+        assert_eq!(git(root, &["show", &format!(":{name}")]), expected);
+    }
+    let standard = run(
+        root,
+        &[
+            "fix",
+            "--language",
+            "haskell",
+            "--dialect",
+            "standard",
+            "Explicit.lhs",
+        ],
+    );
+    assert!(standard.status.success(), "{standard:?}");
+    assert_eq!(
+        fs::read(root.join("Explicit.lhs")).unwrap(),
+        b"Title \n\n> f = 1 \n"
+    );
+}
+
+#[test]
+fn haskell_tidy_preserves_haddock_and_literate_structure() {
+    let directory = repository();
+    let root = directory.path();
+    fs::write(
+        root.join(".ocomment.toml"),
+        b"version = 1\n[policy]\nmode = 'none'\n[style]\nwrap = 'sentence'\nspace_after_marker = true\ntrailing_whitespace = false\n",
+    ).unwrap();
+    for (name, marker) in [("Doc.hs", ""), ("Doc.lhs", "> "), ("Doc.lhs-boot", "> ")] {
+        let input = format!(
+            "{marker}-- | A long description.\n{marker}--   More text. With a list.\n{marker}--\n{marker}-- > print 1  \n{marker}f = 1\n{marker}--ordinary  \n"
+        );
+        let path = root.join(name);
+        fs::write(&path, &input).unwrap();
+        let fixed = run(root, &["fix", "--tidy", name]);
+        assert!(fixed.status.success(), "{fixed:?}");
+        assert_eq!(
+            fs::read_to_string(&path).unwrap(),
+            input.replace("--ordinary  ", "-- ordinary")
+        );
+        assert!(run(root, &["fix", "--tidy", name]).status.success());
+    }
+}
+
+#[test]
+fn configured_profiles_precede_detection_but_yield_to_explicit_languages() {
+    let directory = repository();
+    let root = directory.path();
+    fs::write(
+        root.join(".ocomment.toml"),
+        r#"version = 1
+[profiles.project]
+extensions = ["rs", "hs"]
+line_comments = [{ start = ";;" }]
+"#,
+    )
+    .unwrap();
+    let input = b"value ;; profile // rust\n";
+    for name in ["custom.rs", "custom.hs"] {
+        let path = root.join(name);
+        fs::write(&path, input).unwrap();
+        git(root, &["add", name]);
+        let staged = run(root, &["fix", "--staged", "--index-only", name]);
+        assert_eq!(staged.status.code(), Some(1), "{staged:?}");
+        assert_eq!(git(root, &["show", &format!(":{name}")]), b"value \n");
+        assert_eq!(fs::read(&path).unwrap(), input);
+        assert!(run(root, &["fix", name]).status.success());
+        assert_eq!(fs::read(&path).unwrap(), b"value \n");
+        fs::write(&path, input).unwrap();
+        assert!(
+            run(root, &["fix", "--language", "rust", name])
+                .status
+                .success()
+        );
+        assert_eq!(fs::read(&path).unwrap(), b"value ;; profile \n");
+    }
+}
+
+#[test]
 fn declarative_profile_is_used_by_extension() {
     let directory = tempfile::tempdir().unwrap();
     fs::write(
@@ -1508,6 +1660,60 @@ fn staged_fix_does_not_stage_unrelated_working_tree_changes() {
     ))
     .unwrap();
     assert!(!cached.contains("// unstaged"));
+}
+
+#[test]
+fn staged_haskell_retry_preserves_changes_outside_the_edit_context() {
+    let directory = repository();
+    let root = directory.path();
+    let source = root.join("Math.hs");
+    let other = root.join("Main.hs");
+    let prefix = "{-# LANGUAGE LambdaCase #-}\nmodule Math where\nx = 1 ";
+    let suffix = "\ny = x + 1\nz = x + 2\nw = x + 3\n";
+    let staged = format!("{prefix}-- remove{suffix}lastValue = 4\n");
+    let partial = format!("\n{prefix}-- remove{suffix}lastValue = 5\n");
+    let second = b"module Main where\nmain = pure () -- remove\n";
+    fs::write(&source, &staged).unwrap();
+    fs::write(&other, second).unwrap();
+    git(root, &["add", "Math.hs", "Main.hs"]);
+
+    let conflict = partial.replace("-- remove", "-- local edit");
+    fs::write(&source, &conflict).unwrap();
+    let lock = root.join(".git/index.lock");
+    fs::write(&lock, b"busy").unwrap();
+    for reason in ["Git index is locked", "make the staged fix ambiguous"] {
+        let result = run(root, &["fix", "--staged"]);
+        assert_eq!(result.status.code(), Some(2));
+        assert!(
+            String::from_utf8_lossy(&result.stderr).contains(reason),
+            "{result:?}"
+        );
+        assert_eq!(fs::read_to_string(&source).unwrap(), conflict);
+        assert_eq!(fs::read(&other).unwrap(), second);
+        assert_eq!(git(root, &["show", ":Math.hs"]), staged.as_bytes());
+        assert_eq!(git(root, &["show", ":Main.hs"]), second);
+        if lock.exists() {
+            assert_eq!(fs::read(&lock).unwrap(), b"busy");
+            fs::remove_file(&lock).unwrap();
+        }
+    }
+
+    fs::write(&source, &partial).unwrap();
+    let result = run(root, &["fix", "--staged"]);
+    assert_eq!(result.status.code(), Some(1), "{result:?}");
+    assert_eq!(
+        fs::read_to_string(&source).unwrap(),
+        partial.replace("-- remove", "")
+    );
+    assert_eq!(
+        git(root, &["show", ":Math.hs"]),
+        staged.replace("-- remove", "").as_bytes()
+    );
+    assert_eq!(
+        fs::read(&other).unwrap(),
+        b"module Main where\nmain = pure () \n"
+    );
+    assert_eq!(git(root, &["show", ":Main.hs"]), fs::read(other).unwrap());
 }
 
 /// `--staged` reads its paths from the index rather than from a walk, but `[files]` says which of the project's files OComment is allowed to touch either way.

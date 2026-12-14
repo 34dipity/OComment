@@ -11,7 +11,7 @@ What follows is the shape of the repository and the handful of rules that are ea
 
 | Path | What it is |
 | --- | --- |
-| `spec/` | The contract. Schemas, the language table, the directive catalogue, the WIT interface, and 501 differential fixtures. Everything else follows it. |
+| `spec/` | Schemas, the language table, the directive catalogue, the [scanner interface](spec/ocomment-scanner.wit), and [shared differential fixtures](spec/fixtures/v1/). |
 | `rust/ocomment-core/` | The engine. Performs **no I/O** and has no clock; it turns bytes into a report. |
 | `rust/ocomment/` | The CLI. Files, Git, plugins, output, hooks — everything with a side effect. |
 | `rust/ocomment-plugin-sdk/` | The guest side of the WASM scanner interface. |

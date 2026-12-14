@@ -34,7 +34,7 @@ CORPUS = ROOT / "spec/fixtures/v1"
 # INVARIANT: `rust/ocomment-core/tests/spec_fixtures.rs` reads the same file, so the two runners cannot hold the corpus to different floors.
 FLOOR = CORPUS / "floor.txt"
 
-DEFAULT_OPTIONS = {"policy": "safe", "layout": "lines"}
+DEFAULT_OPTIONS = {"policy": "conservative", "layout": "lines"}
 PAYLOAD_KEYS = ("spans", "edits", "profile")
 FIELD_ORDER = ("id", "language", "dialect", "operation", "options", "spans", "edits", "profile",
                "source_utf8", "source_base64", "note", "expect")
@@ -216,7 +216,18 @@ def run(executable, requests):
     """Feed every request to one implementation and parse its responses."""
     payload = "".join(json.dumps(item, separators=(",", ":")) + "\n" for item in requests)
     completed = subprocess.run([str(executable)], input=payload, text=True, capture_output=True, check=True)
-    return [json.loads(line) for line in completed.stdout.splitlines()]
+    replies = [json.loads(line) for line in completed.stdout.split("\n") if line]
+    if len(replies) != len(requests):
+        message = f"{executable}: {len(replies)} replies to {len(requests)} requests"
+        raise SystemExit(message)
+    for item, reply in zip(requests, replies, strict=True):
+        if not isinstance(reply, dict) or reply.get("id") != item["id"]:
+            message = f"{executable}: expected reply for {item['id']!r}, got {reply!r}"
+            raise SystemExit(message)
+        if ("ok" in reply) == ("error" in reply):
+            message = f"{executable}: expected one outcome for {item['id']!r}"
+            raise SystemExit(message)
+    return replies
 
 
 def text_safe(raw):
@@ -284,7 +295,7 @@ def main(argv):
     ocaml = run(OCAML, requests)
     failures = 0
     expected = 0
-    for case, left, right in zip(cases, rust, ocaml):
+    for case, left, right in zip(cases, rust, ocaml, strict=True):
         label = f"{case['id']} ({case['language']})"
         if left != right:
             failures += 1
@@ -307,7 +318,9 @@ def main(argv):
         return 1
     print(f"{len(requests)} Rust/OCaml differential fixtures passed, {expected} against a recorded expectation")
     if "--record" in argv:
-        agreed = {case["id"]: response["ok"] for case, response in zip(cases, rust)}
+        agreed = {
+            case["id"]: response["ok"] for case, response in zip(cases, rust, strict=True)
+        }
         added = record(documents, agreed)
         print(f"recorded {added} new expectation(s); {expected} were already recorded")
     return 0
