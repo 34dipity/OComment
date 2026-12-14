@@ -18400,6 +18400,75 @@
       }
     },
     {
+      "id": "vue-void-root-end-quote",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "</br note=\"><template>{{ x /* active */ }}</template>",
+      "note": "A quote after a void closing name does not open an attribute value.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 27,
+            "end": 39,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "vue-void-root-end-raw",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template>{{ x /* active */ }}</template></br note='><script>/* tail */</script>",
+      "note": "The angle bracket after an ignored name leaves the next script visible.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 15,
+            "end": 27,
+            "kind": "block",
+            "action": "remove"
+          },
+          {
+            "start": 61,
+            "end": 71,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "vue-void-root-end-missing",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template>{{ x /* active */ }}</template></br <script>",
+      "note": "A second opening bracket cannot finish the first end tag.",
+      "expect": {
+        "valid": false,
+        "comments": [
+          {
+            "start": 15,
+            "end": 27,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [
+          {
+            "code": "lexical-ambiguity",
+            "start": 41,
+            "end": 54
+          }
+        ]
+      }
+    },
+    {
       "id": "vue-exact-attributes-directives-and-nested-v-pre",
       "language": "vue",
       "operation": "scan",

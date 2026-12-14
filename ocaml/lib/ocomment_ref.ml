@@ -5919,7 +5919,7 @@ and scan_sfc vue source language options accumulator =
     else if vue && starts source index "</"
          && (let name = vue_skip_whitespace source (index + 2) in
              name < length && sfc_alphabetic (Bytes.get source name)) then
-      (match sfc_html_tag_end source index with
+      (match vue_close_end source index with
        | Some finish when vue_void_tag (vue_closing_name source (index + 2)) -> loop finish
        | _ -> add_error accumulator "lexical-ambiguity" "unmatched single-file component end tag" index length)
     else if Bytes.get source index = '<' then begin

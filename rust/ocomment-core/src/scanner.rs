@@ -5242,7 +5242,7 @@ impl<'a> Scanner<'a> {
                         .is_some_and(u8::is_ascii_alphabetic)
                 {
                     if vue_void_tag(vue_closing_name(&bytes[index + 2..]))
-                        && let Some(end) = html_tag_end(bytes, index)
+                        && let Some(end) = vue_close_end(bytes, index)
                     {
                         index = end;
                         continue;
