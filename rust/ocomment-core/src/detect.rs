@@ -510,6 +510,12 @@ pub fn detect_language(path: Option<&Path>, source: &[u8]) -> Option<Detection> 
             _ => None,
         };
         let content = source.strip_prefix(b"\xef\xbb\xbf").unwrap_or(source);
+        if extension == "plist"
+            && !content.is_empty()
+            && !content.trim_ascii_start().starts_with(b"<")
+        {
+            return None;
+        }
         if extension == "v" && crate::scanner::hardware_source(source) {
             return Some(Detection::new(
                 Language::Systemverilog,
@@ -678,6 +684,28 @@ mod tests {
     use super::*;
 
     type ExpectedDetection = Option<(Language, Dialect)>;
+
+    #[test]
+    fn property_list_detection_keeps_non_xml_data_out_of_the_xml_scanner() {
+        let language = |source: &[u8]| {
+            detect_language(Some(Path::new("Config.PLIST")), source).map(|found| found.language)
+        };
+        for source in [
+            &b"\xef\xbb\xbf<?xml version=\"1.0\"?><plist/>"[..],
+            b"\n<plist version=\"1.0\"><dict/></plist>",
+            b"<!-- optional --><plist/>",
+            b"<!DOCTYPE plist><plist/>",
+        ] {
+            assert_eq!(language(source), Some(Language::Xml));
+        }
+        for source in [
+            &b"{ Endpoint = \"data <!--literal-->\"; }"[..],
+            b"(\"<!--literal-->\")",
+            b"bplist00\0<!--literal-->",
+        ] {
+            assert_eq!(language(source), None);
+        }
+    }
 
     #[test]
     fn metamath_tokens_disambiguate_objective_cpp_files() {
