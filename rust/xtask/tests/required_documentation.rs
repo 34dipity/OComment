@@ -1,7 +1,7 @@
 //! Check the purpose of Rust documentation that the file policy allows.
 
 use std::{
-    collections::{BTreeMap, BTreeSet},
+    collections::{BTreeMap, BTreeSet, btree_map::Entry},
     fs,
     path::Path,
 };
@@ -469,20 +469,21 @@ impl Namespace {
         path: &[syn::Ident],
         source: &[syn::Ident],
         named: &BTreeSet<Name>,
-    ) {
+    ) -> bool {
         let public = is_public(&import.item.vis) && !hidden(&import.item.attrs);
         let access = access_root(&import.scope, &import.item.vis);
         let position = import.item.use_token.span.start();
         if let Some(alias) = &import.alias {
-            if let Some(mut binding) = self.bindings.get(path).cloned() {
+            if let Some(mut binding) = self.bindings.get(path).cloned()
+                && let Entry::Vacant(slot) = self.bindings.entry(child(&import.scope, alias))
+            {
                 binding.access = access;
                 binding.public = public;
                 binding.through.push(position);
-                self.bindings
-                    .entry(child(&import.scope, alias))
-                    .or_insert(binding);
+                slot.insert(binding);
+                return true;
             }
-            return;
+            return false;
         }
         let mut additions = Vec::new();
         for (original, binding) in &self.bindings {
@@ -493,17 +494,26 @@ impl Namespace {
                 continue;
             }
             let name = child(&import.scope, ident);
-            if !named.contains(&name) && !self.bindings.contains_key(&name) {
+            if !named.contains(&name) {
                 let mut binding = binding.clone();
                 if access.len() > binding.access.len() {
                     binding.access.clone_from(&access);
                 }
                 binding.public &= public;
+                if let Some(previous) = self.bindings.get(&name) {
+                    let wider = (binding.public && !previous.public)
+                        || binding.access.len() < previous.access.len();
+                    if !wider || previous.target != binding.target || previous.through.is_empty() {
+                        continue;
+                    }
+                }
                 binding.through.push(position);
                 additions.push((name, binding));
             }
         }
+        let changed = !additions.is_empty();
         self.bindings.extend(additions);
+        changed
     }
 }
 
@@ -624,7 +634,7 @@ impl Exports {
             })
             .collect::<BTreeSet<_>>();
         loop {
-            let before = self.types.bindings.len() + self.values.bindings.len();
+            let mut changed = false;
             for import in imports {
                 let Some(path) = self.lookup(&import.scope, &import.path) else {
                     continue;
@@ -635,13 +645,13 @@ impl Exports {
                     .get(&path)
                     .map_or(&path, |b| &b.target)
                     .clone();
-                self.types.bind(import, &path, &source, &named);
+                changed |= self.types.bind(import, &path, &source, &named);
                 if !import.path.last().is_some_and(|part| part == "self") || import.alias.is_none()
                 {
-                    self.values.bind(import, &path, &source, &named);
+                    changed |= self.values.bind(import, &path, &source, &named);
                 }
             }
-            if self.types.bindings.len() + self.values.bindings.len() == before {
+            if !changed {
                 break;
             }
         }
@@ -1744,6 +1754,46 @@ pub use right::*;"#
             "{visibility}"
         );
     }
+}
+
+#[test]
+fn glob_imports_of_the_same_item_keep_the_widest_visibility() {
+    let header = r#"mod original {
+    /// Public data.
+    pub struct Api;
+    impl Api {
+        /// Read.
+        pub fn read() {}
+    }
+}
+mod mirror { pub use super::original::Api; }"#;
+    let local = "use mirror::*;";
+    let public = "pub use original::*;";
+    for (first, second) in [(local, public), (public, local)] {
+        let source = format!("{header}\n{first}\n{second}");
+        assert!(optional_lines(&source, true, true).is_empty(), "{source}");
+    }
+    let private = format!("{header}\n{local}\nuse original::*;");
+    assert_eq!(optional_lines(&private, true, true), [2, 5]);
+}
+
+#[test]
+fn wider_glob_visibility_propagates_through_earlier_exports() {
+    let source = r#"mod original {
+    /// Public data.
+    pub struct Api;
+}
+mod mirror { pub use crate::original::Api; }
+pub use relay::*;
+mod relay {
+    use crate::mirror::*;
+    pub use crate::second::*;
+}
+mod second {
+    use crate::mirror::*;
+    pub use crate::original::*;
+}"#;
+    assert!(optional_lines(source, true, true).is_empty());
 }
 
 #[test]
