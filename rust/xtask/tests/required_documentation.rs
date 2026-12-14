@@ -338,29 +338,46 @@ struct Exports {
 }
 
 impl Exports {
-    fn include(&mut self, tree: &UseTree) {
-        match tree {
-            UseTree::Path(path) if path.ident == "self" || (self.root && path.ident == "crate") => {
-                self.include(&path.tree);
-            }
-            UseTree::Path(path) => self
-                .modules
-                .entry(path.ident.clone())
-                .or_default()
-                .include(&path.tree),
-            UseTree::Name(name) => {
-                self.names.insert(name.ident.clone());
+    fn include(&mut self, tree: &UseTree, path: &mut Vec<syn::Ident>) -> bool {
+        let (source, binding) = match tree {
+            UseTree::Path(part) => {
+                path.push(part.ident.clone());
+                let selected = self.include(&part.tree, path);
+                path.pop();
+                return selected;
             }
             UseTree::Group(group) => {
-                for member in &group.items {
-                    self.include(member);
+                let mut selected = false;
+                for part in &group.items {
+                    selected |= self.include(part, path);
                 }
+                return selected;
             }
-            UseTree::Rename(alias) => {
-                self.names.insert(alias.ident.clone());
+            UseTree::Name(name) => (&name.ident, &name.ident),
+            UseTree::Rename(alias) => (&alias.ident, &alias.rename),
+            UseTree::Glob(_) => {
+                if !self.all {
+                    return false;
+                }
+                self.target(path).all = true;
+                return true;
             }
-            UseTree::Glob(_) => self.all = true,
+        };
+        if !self.all && !self.names.contains(binding) {
+            return false;
         }
+        self.target(path).names.insert(source.clone());
+        true
+    }
+
+    fn target(&mut self, path: &[syn::Ident]) -> &mut Self {
+        let mut scope = self;
+        for part in path {
+            if part != "self" && !(scope.root && part == "crate") {
+                scope = scope.modules.entry(part.clone()).or_default();
+            }
+        }
+        scope
     }
 
     fn visible(&self, vis: &Visibility, name: &syn::Ident) -> bool {
@@ -374,15 +391,15 @@ fn allow_items(
     mut exports: Exports,
     allow: &mut impl FnMut(&[Attribute]),
 ) {
-    if exports.all {
-        for item in items {
-            if let Item::Use(import) = item
-                && is_public(&import.vis)
-                && !hidden(&import.attrs)
-                && import.leading_colon.is_none()
-            {
-                exports.include(&import.tree);
-            }
+    let mut selected = BTreeSet::new();
+    for item in items {
+        if let Item::Use(import) = item
+            && is_public(&import.vis)
+            && !hidden(&import.attrs)
+            && import.leading_colon.is_none()
+            && exports.include(&import.tree, &mut Vec::new())
+        {
+            selected.insert(import.use_token.span.start());
         }
     }
     let private_types = private_type_names(items);
@@ -408,8 +425,8 @@ fn allow_items(
         {
             allow(&f.attrs);
         } else if let Item::Use(import) = item
-            && exports.all
             && is_public(&import.vis)
+            && (exports.all || selected.contains(&import.use_token.span.start()))
         {
             allow(&import.attrs);
         } else if let Item::Type(t) = item
@@ -960,6 +977,23 @@ impl crate::Secret for Api {}"#;
     assert!(optional_lines(&public, true, true).is_empty());
     let hidden = format!("#[doc(hidden)] {public}");
     assert_eq!(optional_lines(&hidden, true, true), [3]);
+}
+
+#[test]
+fn a_selected_import_keeps_its_own_and_the_original_documentation() {
+    let source = r#"mod details {
+    /// Data.
+    pub struct Data;
+    /// Alias.
+    pub use self::Data as Alias;
+    /// Other.
+    pub struct Other;
+    /// Unused alias.
+    pub use self::Other as Unused;
+}
+pub use details::Alias;"#;
+    assert_eq!(optional_lines(source, true, true), [6, 8]);
+    assert_eq!(optional_lines(source, false, true), [2, 4, 6, 8]);
 }
 
 #[test]
