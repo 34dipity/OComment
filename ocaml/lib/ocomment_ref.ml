@@ -967,13 +967,14 @@ let haskell_guards_splice source start finish raw =
     | _ -> false in
   let rec before i = i >= 0 &&
     (if space i then before (i - 1) else Bytes.get source i = '\\') in
-  let rec follows i =
-    i >= size || (if space i then follows (i + 1)
-    else match Bytes.get source i with
-      | '\r' | '\n' -> true
-      | _ -> starts source i "--" || starts source i "{-") in
-  before (start - 1) &&
-    (String.contains raw '\n' || String.contains raw '\r' || follows finish)
+  let rec next i = if i < size && space i then next (i + 1) else i in
+  let tail = next finish in
+  let newline = tail < size && match Bytes.get source tail with
+    | '\r' | '\n' -> true | _ -> false in
+  (newline && starts source start "--" && before (finish - 1)) ||
+  (before (start - 1) &&
+    (newline || tail = size || starts source tail "--" || starts source tail "{-" ||
+     String.contains raw '\n' || String.contains raw '\r'))
 
 let classify source language lexical start finish =
   let raw = Bytes.sub_string source start (finish - start) in

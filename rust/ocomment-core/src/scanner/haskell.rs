@@ -266,21 +266,23 @@ fn haddock(body: &[u8]) -> bool {
 
 pub(crate) fn guards_line_splice(source: &[u8], start: usize, end: usize) -> bool {
     let padding = |byte: &u8| matches!(byte, b' ' | b'\t' | 11 | 12);
-    if source[..start].iter().rev().find(|byte| !padding(byte)) != Some(&b'\\') {
-        return false;
-    }
-    let after = &source[end..];
-    let next = after
+    let ends_in_backslash =
+        |bytes: &[u8]| bytes.iter().rev().find(|byte| !padding(byte)) == Some(&b'\\');
+    let raw = &source[start..end];
+    let rest = &source[end..];
+    let next = rest
         .iter()
         .position(|byte| !padding(byte))
-        .unwrap_or(after.len());
-    let rest = &after[next..];
-    source[start..end]
-        .iter()
-        .any(|&byte| matches!(byte, b'\r' | b'\n'))
-        || matches!(rest.first(), None | Some(b'\r' | b'\n'))
-        || rest.starts_with(b"--")
-        || rest.starts_with(b"{-")
+        .unwrap_or(rest.len());
+    let tail = &rest[next..];
+    let newline = matches!(tail.first(), Some(b'\r' | b'\n'));
+    (newline && raw.starts_with(b"--") && ends_in_backslash(raw))
+        || (ends_in_backslash(&source[..start])
+            && (newline
+                || tail.is_empty()
+                || tail.starts_with(b"--")
+                || tail.starts_with(b"{-")
+                || raw.iter().any(|&byte| matches!(byte, b'\r' | b'\n'))))
 }
 
 fn line_marker(raw: &[u8]) -> Option<&'static str> {

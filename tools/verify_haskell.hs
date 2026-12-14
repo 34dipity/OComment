@@ -55,6 +55,9 @@ samples =
       , "module Splice where"
       , "infixl 9 \\\\ -- guard"
       , "x \\\\ y = x + y -- remove"
+      , "a = 1 -- join \\"
+      , "invalid binding"
+      , "b = a -- remove"
       ], ["{-# LANGUAGE CPP #-}"])
   , ("LineMarkers.hs", unlines
       [ "module LineMarkers where"
