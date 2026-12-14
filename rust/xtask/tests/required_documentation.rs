@@ -185,7 +185,11 @@ fn optional_lines(source: &str, library: bool, root: bool) -> Vec<usize> {
     }
     let public = |vis: &Visibility| library && matches!(vis, Visibility::Public(_));
     for item in &file.items {
-        if let Item::Fn(f) = item
+        if let Item::Mod(module) = item
+            && public(&module.vis)
+        {
+            allow(&module.attrs);
+        } else if let Item::Fn(f) = item
             && public(&f.vis)
         {
             allow(&f.attrs);
@@ -298,6 +302,13 @@ fn binary_crate_documentation_can_follow_other_attributes() {
     let source = "#![warn(dead_code)]\n#![doc(test(no_crate_inject))]\n//! Crate.\n//! Extra.\n";
     assert_eq!(optional_lines(source, false, true), [4]);
     assert_eq!(optional_lines(source, false, false), [3, 4]);
+}
+
+#[test]
+fn module_documentation_requires_public_visibility() {
+    let source = "/// Library\npub mod api {}\n/// External\npub mod other;\n/// Private\nmod inner {}\n/// Restricted\npub(crate) mod shared {}\n#[doc(hidden)]\n/// Hidden\npub mod hidden {}";
+    assert_eq!(optional_lines(source, true, false), [5, 7, 10]);
+    assert_eq!(optional_lines(source, false, false), [1, 3, 5, 7, 10]);
 }
 
 #[test]
