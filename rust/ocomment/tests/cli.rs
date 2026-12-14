@@ -519,6 +519,25 @@ fn tidy_preview_keeps_parse_errors_out_of_unified_diffs() {
 }
 
 #[test]
+fn tidy_preview_skips_removal_statistics_and_force_protected_advice() {
+    let directory = tidy_preview_inputs();
+    let root = directory.path();
+    let source = format!("#!/usr/bin/env python3\n{}", "x = 1 # remove\n".repeat(12));
+    fs::write(root.join("other.py"), source).unwrap();
+    let preview = run(
+        root,
+        &["diff", "--tidy", "--policy", "all", "-v", "other.py"],
+    );
+    assert_eq!(preview.status.code(), Some(0));
+    assert!(preview.stdout.is_empty());
+    let report = String::from_utf8(preview.stderr).unwrap();
+    assert!(report.contains("Nothing to tidy"), "{report}");
+    for text in ["removable", "where they are", "--force-protected"] {
+        assert!(!report.contains(text), "{report}");
+    }
+}
+
+#[test]
 fn check_diff_and_fix_follow_the_exit_contract() {
     let directory = tempfile::tempdir().unwrap();
     let path = directory.path().join("sample.rs");

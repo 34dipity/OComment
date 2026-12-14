@@ -1798,7 +1798,9 @@ fn write_commentary(
     }
     let summary = Summary::compute(files, skipped, operation);
     let folded = !verbose && skipped.iter().any(|item| !item.error && !item.explicit);
-    if let Some(line) = kind_breakdown(files, options) {
+    if !operation.is_tidy_preview()
+        && let Some(line) = kind_breakdown(files, options)
+    {
         note(&mut report, options.verbosity, Detail::Verbose, &line)?;
     }
     note(
@@ -1807,10 +1809,12 @@ fn write_commentary(
         Detail::Normal,
         &summary_report(&summary, options, folded),
     )?;
-    for line in concentration(files, options) {
-        note(&mut report, options.verbosity, Detail::Normal, &line)?;
+    if !operation.is_tidy_preview() {
+        for line in concentration(files, options) {
+            note(&mut report, options.verbosity, Detail::Normal, &line)?;
+        }
     }
-    if options.policy == Policy::All {
+    if !operation.is_tidy_preview() && options.policy == Policy::All {
         for (protection, adjective) in [
             (PROTECTED_PREAMBLE, "protected preamble"),
             (LOAD_BEARING, "load-bearing"),
