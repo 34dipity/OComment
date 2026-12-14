@@ -260,6 +260,12 @@ fn receiver_path(ty: &syn::Type) -> Option<&syn::Path> {
     }
 }
 
+fn is_parameter(generics: &syn::Generics, path: &syn::Path) -> bool {
+    generics
+        .type_params()
+        .any(|param| path.is_ident(&param.ident))
+}
+
 fn argument_paths(path: &syn::Path) -> impl Iterator<Item = &syn::Path> {
     path.segments
         .iter()
@@ -313,13 +319,16 @@ fn allow_implementation(
         allow(attrs);
         has_public_member |= !hidden(attrs);
     }
+    let generics = &implementation.generics;
+    let concealed =
+        |path: &syn::Path| exports.contains_hidden(scope, path, generics, &mut BTreeSet::new());
     let visible_trait = implementation.trait_.as_ref().is_some_and(|(path, _)| {
         trait_visibility != Some(false)
-            && argument_paths(path).all(|arg| exports.type_visibility(scope, arg) != Some(false))
-            && !exports.contains_hidden(scope, path, &mut BTreeSet::new())
-            && !receiver_path(&implementation.self_ty).is_some_and(|receiver| {
-                exports.contains_hidden(scope, receiver, &mut BTreeSet::new())
+            && argument_paths(path).all(|arg| {
+                is_parameter(generics, arg) || exports.type_visibility(scope, arg) != Some(false)
             })
+            && !concealed(path)
+            && !receiver_path(&implementation.self_ty).is_some_and(concealed)
     });
     if has_public_member || visible_trait {
         allow(&implementation.attrs);
@@ -391,7 +400,7 @@ struct Binding {
 struct Exports {
     root: bool,
     bindings: BTreeMap<Name, Binding>,
-    aliases: BTreeMap<Name, syn::Path>,
+    aliases: BTreeMap<Name, (syn::Path, syn::Generics)>,
     concealed: BTreeSet<Name>,
     exposed: BTreeSet<Name>,
     selected: BTreeSet<Position>,
@@ -447,9 +456,10 @@ impl Exports {
                 Item::Trait(t) => (&t.ident, &t.vis, &t.attrs),
                 Item::Type(t) => {
                     if let Some(path) = receiver_path(&t.ty)
-                        && !t.generics.type_params().any(|p| path.is_ident(&p.ident))
+                        && !is_parameter(&t.generics, path)
                     {
-                        self.aliases.insert(child(scope, &t.ident), path.clone());
+                        self.aliases
+                            .insert(child(scope, &t.ident), (path.clone(), t.generics.clone()));
                     }
                     (&t.ident, &t.vis, &t.attrs)
                 }
@@ -600,21 +610,25 @@ impl Exports {
         &self,
         scope: &[syn::Ident],
         path: &syn::Path,
+        generics: &syn::Generics,
         visited: &mut BTreeSet<Name>,
     ) -> bool {
+        if is_parameter(generics, path) {
+            return false;
+        }
         if let Some(name) = self.declaration(scope, path) {
             if self.concealed.contains(name) {
                 return true;
             }
             if !self.exposed.contains(name)
-                && let Some(alias) = self.aliases.get(name)
+                && let Some((alias, params)) = self.aliases.get(name)
                 && visited.insert(name.clone())
-                && self.contains_hidden(&name[..name.len() - 1], alias, visited)
+                && self.contains_hidden(&name[..name.len() - 1], alias, params, visited)
             {
                 return true;
             }
         }
-        argument_paths(path).any(|arg| self.contains_hidden(scope, arg, visited))
+        argument_paths(path).any(|arg| self.contains_hidden(scope, arg, generics, visited))
     }
 
     fn receiver_visibility(
@@ -622,9 +636,13 @@ impl Exports {
         scope: &[syn::Ident],
         implementation: &syn::ItemImpl,
     ) -> Option<bool> {
-        let mut name = self.declaration(scope, receiver_path(&implementation.self_ty)?)?;
+        let path = receiver_path(&implementation.self_ty)?;
+        if is_parameter(&implementation.generics, path) {
+            return None;
+        }
+        let mut name = self.declaration(scope, path)?;
         let mut visited = BTreeSet::new();
-        while let Some(alias) = self.aliases.get(name) {
+        while let Some((alias, _)) = self.aliases.get(name) {
             if !visited.insert(name) {
                 return Some(false);
             }
@@ -1514,6 +1532,22 @@ impl Read for Box<Alias> {}
 /// Hidden.
 impl Read for Wrapped {}"#;
     assert_eq!(optional_lines(source, true, true), [5, 7]);
+}
+
+#[test]
+fn generic_parameters_shadow_module_types_in_implementations() {
+    let source = r#"#[doc(hidden)] pub struct T;
+pub trait Read<A> {} pub trait Inspect {}
+pub struct Wrapper<A>(A);
+/// Visible.
+impl<T> Read<T> for u32 {}
+/// Visible.
+impl<T> Read<u32> for Wrapper<T> {}
+/// Visible.
+impl<T> Inspect for T {}
+/// Hidden.
+impl<T> Read<crate::T> for Wrapper<T> {}"#;
+    assert_eq!(optional_lines(source, true, true), [10]);
 }
 
 #[test]
