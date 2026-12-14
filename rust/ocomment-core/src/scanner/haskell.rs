@@ -24,14 +24,16 @@ impl Scanner<'_> {
             None
         };
         let view = projection.as_ref();
+        let prepared = self.diagnostics.len();
         self.scan_haskell_strings(view, true);
         if find_subslice(source, b"\"\"\"").is_some() {
             let primary = std::mem::take(&mut self.comments);
-            let errors = std::mem::take(&mut self.diagnostics);
+            let errors = self.diagnostics.split_off(prepared);
             self.scan_haskell_strings(view, false);
-            if !self.diagnostics.is_empty() {
+            if self.diagnostics.len() > prepared {
                 self.comments = primary;
-                self.diagnostics = errors;
+                self.diagnostics.truncate(prepared);
+                self.diagnostics.extend(errors);
             } else if errors.is_empty() {
                 retain_shared(&mut self.comments, &primary);
             }
