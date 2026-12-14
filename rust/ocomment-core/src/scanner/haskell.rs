@@ -621,12 +621,7 @@ fn read_extensions(
         _ => return,
     };
     let mut comma = prefix.is_empty();
-    if !comma
-        && let Some(list) = input
-            .trim_ascii()
-            .strip_prefix(b"[")
-            .and_then(|s| s.strip_suffix(b"]"))
-    {
+    if let (false, [b'[', list @ .., b']']) = (comma, input.trim_ascii()) {
         input = list;
         comma = true;
     }
