@@ -5317,14 +5317,23 @@ impl<'a> Scanner<'a> {
             );
             child
                 .scan_vue_template(0, name, mode, &mut VueContext::default(), false)
-                .map(|end| {
+                .and_then(|end| {
+                    let close = tag_end + end;
+                    let after = vue_close_end(bytes, close)?;
                     self.merge_child(child);
-                    tag_end + end
+                    Some((close, after))
                 })
         } else {
-            find_html_close(bytes, tag_end, name, vue)
+            find_html_close(bytes, tag_end, name, vue).and_then(|close| {
+                let after = if vue {
+                    vue_close_end(bytes, close)?
+                } else {
+                    close
+                };
+                Some((close, after))
+            })
         };
-        let Some(close) = close else {
+        let Some((content_end, after)) = close else {
             self.error(
                 "unterminated-embedded-language",
                 "unterminated single-file component element",
@@ -5333,7 +5342,6 @@ impl<'a> Scanner<'a> {
             return Some(bytes.len());
         };
         let content_start = tag_end;
-        let content_end = close;
         let resolved = match name {
             b"script" => vue_script_language(lang),
             b"style" => vue_style_language(lang),
@@ -5385,7 +5393,7 @@ impl<'a> Scanner<'a> {
             }
             self.merge_child(child);
         }
-        Some(content_end)
+        Some(after)
     }
 
     fn scan_vue_template(
@@ -8858,6 +8866,11 @@ fn html_embedded_start(bytes: &[u8], start: usize) -> Option<&'static [u8]> {
     } else {
         None
     }
+}
+
+fn vue_close_end(bytes: &[u8], start: usize) -> Option<usize> {
+    let end = start + 2 + memchr2(b'<', b'>', &bytes[start + 2..])?;
+    (bytes[end] == b'>').then_some(end + 1)
 }
 
 fn vue_text_boundary(byte: Option<u8>) -> bool {

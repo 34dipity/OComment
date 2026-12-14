@@ -15232,6 +15232,121 @@
       }
     },
     {
+      "id": "vue-raw-end-script",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<script>/* note */</script ",
+      "note": "The script closing tag needs a final angle bracket.",
+      "expect": {
+        "valid": false,
+        "comments": [],
+        "diagnostics": [
+          {
+            "code": "unterminated-embedded-language",
+            "start": 0,
+            "end": 27
+          }
+        ]
+      }
+    },
+    {
+      "id": "vue-raw-end-style",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<style>/* note */</style\n",
+      "note": "A line break cannot finish the style end tag.",
+      "expect": {
+        "valid": false,
+        "comments": [],
+        "diagnostics": [
+          {
+            "code": "unterminated-embedded-language",
+            "start": 0,
+            "end": 25
+          }
+        ]
+      }
+    },
+    {
+      "id": "vue-raw-end-custom",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<docs>text</docs\t",
+      "note": "A custom block requires a complete end tag.",
+      "expect": {
+        "valid": false,
+        "comments": [],
+        "diagnostics": [
+          {
+            "code": "unterminated-embedded-language",
+            "start": 0,
+            "end": 17
+          }
+        ]
+      }
+    },
+    {
+      "id": "vue-raw-end-pug",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template lang=pug>p Hi</template ",
+      "note": "The closing tag of a non-HTML template cannot end in a space.",
+      "expect": {
+        "valid": false,
+        "comments": [],
+        "diagnostics": [
+          {
+            "code": "unterminated-embedded-language",
+            "start": 0,
+            "end": 34
+          }
+        ]
+      }
+    },
+    {
+      "id": "vue-raw-end-next",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<script>/* note */</script <style>/* css */</style>",
+      "note": "An opening tag cannot complete an unfinished script end tag.",
+      "expect": {
+        "valid": false,
+        "comments": [],
+        "diagnostics": [
+          {
+            "code": "unterminated-embedded-language",
+            "start": 0,
+            "end": 51
+          }
+        ]
+      }
+    },
+    {
+      "id": "vue-raw-end-closed",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<script>/* note */</script ><style>/* css */</style\n>",
+      "note": "Whitespace may precede the closing angle bracket of a raw block.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 8,
+            "end": 18,
+            "kind": "block",
+            "action": "remove"
+          },
+          {
+            "start": 35,
+            "end": 44,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
       "id": "vue-exact-attributes-directives-and-nested-v-pre",
       "language": "vue",
       "operation": "scan",

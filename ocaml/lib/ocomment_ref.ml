@@ -5523,6 +5523,15 @@ let sfc_tag_name_end source start =
     then loop (index + 1) else index in
   loop (start + 1)
 
+let vue_close_end source start =
+  let rec loop i =
+    if i >= Bytes.length source then None else
+    match Bytes.get source i with
+    | '<' -> None
+    | '>' -> Some (i + 1)
+    | _ -> loop (i + 1) in
+  loop (start + 2)
+
 let vue_text_boundary source after =
   after < Bytes.length source
   && (Bytes.get source after = '>' || ascii_whitespace (Bytes.get source after))
@@ -5790,16 +5799,18 @@ and scan_sfc vue source language options accumulator =
                  then `Literal else `Active in
                let context = { vue_stack = []; vue_xml = false } in
                let end_tag = scan_vue_template source language options child context mode false tag_finish name in
-               Option.iter (fun _ -> merge_sfc_child accumulator 0 child) end_tag;
-               end_tag
+               let after = Option.bind end_tag (vue_close_end source) in
+               Option.iter (fun _ -> merge_sfc_child accumulator 0 child) after;
+               after
              | _ ->
-               let end_tag = sfc_find_close ~vue source tag_finish name in
-               Option.iter (run_block resolved tag_finish) end_tag;
-               end_tag in
+               Option.bind (sfc_find_close ~vue source tag_finish name) (fun pos ->
+                 let after = if vue then vue_close_end source pos else Some pos in
+                 Option.iter (fun _ -> run_block resolved tag_finish pos) after;
+                 after) in
            (match close with
             | None -> add_error accumulator "unterminated-embedded-language"
                 "unterminated single-file component element" index length
-            | Some closing -> loop closing))
+            | Some after -> loop after))
       | None ->
         if not (sfc_tag_candidate source index) then loop (index + 1)
         else
