@@ -102,6 +102,15 @@ a.rs:2:16: removable line comment: // staged comment
 Found 1 removable comment in 1 file (1 file scanned). Run `ocomment fix` to remove it.
 ```
 
+OComment reads staged blobs by object ID and checks size limits before loading file contents.
+It uses one batch for sizes and another for contents.
+For files with comments or edits, OComment asks Git which lines the staged change added.
+OComment ignores `diff.interHunkContext`, text conversion, and external diff tools when selecting lines.
+
+A staged fix locks the selected Git index while it prepares and writes the changes.
+If the index has changed since the scan began, inspect `git diff --cached` and retry the fix.
+If another Git process holds the lock, wait for it to finish.
+
 Two caveats come with `--staged`, and both are worth knowing before you enable it.
 
 **pre-commit cannot see that `fix --staged` changed anything, so the exit code is what stops the commit.** pre-commit decides that "files were modified by this hook" by comparing the unstaged diff before and after the hook.
