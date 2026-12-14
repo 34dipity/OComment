@@ -15975,6 +15975,84 @@
       }
     },
     {
+      "id": "vue-stray-end-quotation",
+      "language": "vue",
+      "operation": "transform",
+      "source_utf8": "<template>{{ \"raw </template><script>const s = \"}} {{ y /* literal */ }} </template>\";</script>",
+      "note": "An unmatched script end tag prevents a rewrite after an apparent template end inside a string.",
+      "expect": {
+        "valid": false,
+        "comments": [
+          {
+            "start": 56,
+            "end": 69,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [
+          {
+            "code": "lexical-ambiguity",
+            "start": 86,
+            "end": 95
+          }
+        ],
+        "output_utf8": "<template>{{ \"raw </template><script>const s = \"}} {{ y /* literal */ }} </template>\";</script>"
+      }
+    },
+    {
+      "id": "vue-stray-end-custom",
+      "language": "vue",
+      "operation": "transform",
+      "source_utf8": "<template>{{ x /* active */ }}</template></ docs>",
+      "note": "A root closing tag without a matching block makes the component unsafe to edit.",
+      "expect": {
+        "valid": false,
+        "comments": [
+          {
+            "start": 15,
+            "end": 27,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [
+          {
+            "code": "lexical-ambiguity",
+            "start": 41,
+            "end": 49
+          }
+        ],
+        "output_utf8": "<template>{{ x /* active */ }}</template></ docs>"
+      }
+    },
+    {
+      "id": "vue-stray-end-script",
+      "language": "vue",
+      "operation": "transform",
+      "source_utf8": "<script>/* active */</script></style>",
+      "note": "A stray style end tag stops the default rewrite.",
+      "expect": {
+        "valid": false,
+        "comments": [
+          {
+            "start": 8,
+            "end": 20,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [
+          {
+            "code": "lexical-ambiguity",
+            "start": 29,
+            "end": 37
+          }
+        ],
+        "output_utf8": "<script>/* active */</script></style>"
+      }
+    },
+    {
       "id": "vue-exact-attributes-directives-and-nested-v-pre",
       "language": "vue",
       "operation": "scan",

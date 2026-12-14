@@ -5532,6 +5532,10 @@ let vue_close_end source start =
     | _ -> loop (i + 1) in
   loop (start + 2)
 
+let rec vue_closing_name source pos =
+  if pos < Bytes.length source && ascii_whitespace (Bytes.get source pos)
+  then vue_closing_name source (pos + 1) else pos
+
 let vue_text_boundary source after =
   after < Bytes.length source
   && (Bytes.get source after = '>' || ascii_whitespace (Bytes.get source after))
@@ -5618,9 +5622,9 @@ let vue_interpolation_crosses_block source comments =
     if Bytes.get source pos = '<' && (sfc_alphabetic c || c = '!') then pos
     else last_tag (pos - 1) in
   let last = last_tag (length - 2) in
-  let rec closing_name pos =
-    if pos < length && ascii_whitespace (Bytes.get source pos) then closing_name (pos + 1)
-    else ascii_case_starts source pos "template" && vue_text_boundary source (pos + 8) in
+  let closing_name pos =
+    let name = vue_closing_name source pos in
+    ascii_case_starts source name "template" && vue_text_boundary source (name + 8) in
   let rec check pos stop =
     pos < stop && ((starts source pos "</" && closing_name (pos + 2)) || check (pos + 1) stop) in
   let crosses (comment : comment) =
@@ -5814,6 +5818,10 @@ and scan_sfc vue source language options accumulator =
     else if starts source index "<!--" then loop (html_comment index)
     else if not vue && Bytes.get source index = '{' then
       loop (scan_js_code source language options accumulator (index + 1) (Some 1) 0)
+    else if vue && starts source index "</"
+         && (let name = vue_closing_name source (index + 2) in
+             name < length && sfc_alphabetic (Bytes.get source name)) then
+      add_error accumulator "lexical-ambiguity" "unmatched single-file component end tag" index length
     else if Bytes.get source index = '<' then begin
       match block index with
       | Some name ->
@@ -5892,11 +5900,9 @@ and scan_vue_template source language options accumulator context mode text cont
          if mode <> `Opaque then add_comment accumulator source language options HtmlComment tag (close + 3);
          loop (close + 3) depth)
     | Some tag when starts source tag "</" ->
-      let rec skip i =
-        if i < length && ascii_whitespace (Bytes.get source i) then skip (i + 1) else i in
       let rec stop i =
         if i = length || vue_text_boundary source i then i else stop (i + 1) in
-      let first = skip (tag + 2) in
+      let first = vue_closing_name source (tag + 2) in
       let elt = Bytes.sub_string source first (stop first - first) in
       (match sfc_html_tag_end source tag with
        | None -> None

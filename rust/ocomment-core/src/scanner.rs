@@ -5234,6 +5234,20 @@ impl<'a> Scanner<'a> {
                 continue;
             }
             if bytes[index] == b'<' {
+                if vue
+                    && starts(bytes, index, b"</")
+                    && bytes[index + 2..]
+                        .trim_ascii_start()
+                        .first()
+                        .is_some_and(u8::is_ascii_alphabetic)
+                {
+                    self.error(
+                        "lexical-ambiguity",
+                        "unmatched single-file component end tag",
+                        ByteSpan::new(index, bytes.len()),
+                    );
+                    return;
+                }
                 if let Some(end) = self.scan_sfc_block(index, vue) {
                     index = end;
                     continue;
