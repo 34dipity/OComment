@@ -723,11 +723,11 @@ impl<'a> ObjectBatch<'a> {
 
 impl Drop for ObjectBatch<'_> {
     fn drop(&mut self) {
-        if let Some((child, _)) = &mut self.process {
-            if !matches!(child.try_wait(), Ok(Some(_))) {
-                let _ = child.kill();
-                let _ = child.wait();
-            }
+        if let Some((child, _)) = &mut self.process
+            && !matches!(child.try_wait(), Ok(Some(_)))
+        {
+            let _ = child.kill();
+            let _ = child.wait();
         }
     }
 }
