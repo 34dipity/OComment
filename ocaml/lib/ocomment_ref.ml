@@ -5549,10 +5549,18 @@ let sfc_find_close source start name =
       then Some candidate else loop after in
   loop start
 
-let sfc_balanced_close source content_start name =
+let rec sfc_balanced_close ~interpolate source content_start name =
   let length = Bytes.length source in
+  let rec next i =
+    if i >= length then None else
+    if Bytes.get source i = '<' then Some i
+    else if interpolate && starts source i "{{" then
+      match find_from source (i + 2) "}}" with
+      | None -> None
+      | Some finish -> next (finish + 2)
+    else next (i + 1) in
   let rec loop index depth =
-    match find_from source index "<" with
+    match next index with
     | None -> None
     | Some tag when starts source tag "<!--" ->
       let resume = match find_from source (tag + 4) "-->" with
@@ -5571,7 +5579,7 @@ let sfc_balanced_close source content_start name =
       if not same && not (sfc_tag_candidate source tag) then loop (tag + 1) depth else
       match sfc_html_tag_end source tag with
       | None -> None
-      | Some finish when not same -> loop finish depth
+      | Some finish when closing && not same -> loop finish depth
       | Some finish when closing ->
         if depth = 1 then Some tag else loop finish (depth - 1)
       | Some finish ->
@@ -5580,7 +5588,17 @@ let sfc_balanced_close source content_start name =
           then before (index - 1) else index in
         let before = before (finish - 1) in
         let self_closing = before > tag && Bytes.get source (before - 1) = '/' in
-        loop finish (if self_closing then depth else depth + 1) in
+        let raw =
+          if self_closing || not interpolate then None else
+          let after_name = sfc_tag_name_end source tag in
+          let attrs = Bytes.sub source after_name (finish - 1 - after_name) in
+          if tag_has_attribute attrs (Bytes.of_string "v-pre") then
+            let elt = Bytes.sub_string source name_start (after_name - name_start) in
+            sfc_balanced_close ~interpolate:false source finish elt
+          else None in
+        match raw with
+        | Some close -> Option.bind (sfc_html_tag_end source close) (fun end_tag -> loop end_tag depth)
+        | None -> loop finish (if self_closing || not same then depth else depth + 1) in
   loop content_start 1
 
 let merge_sfc_child accumulator offset child =
@@ -5697,7 +5715,7 @@ and scan_sfc vue source language options accumulator =
            let lang = tag_attr_value attrs (Bytes.of_string "lang") in
            let resolved = resolve name lang in
            let close = match resolved with
-             | Some (Html, _) -> sfc_balanced_close
+             | Some (Html, _) -> sfc_balanced_close ~interpolate:true
              | _ -> sfc_find_close in
            (match close source tag_finish name with
             | None -> add_error accumulator "unterminated-embedded-language"
@@ -5739,7 +5757,7 @@ and scan_vue_template source language options accumulator =
          let attrs = Bytes.sub source name_finish (attrs_finish - name_finish) in
          if tag_has_attribute attrs (Bytes.of_string "v-pre") then begin
            let name = Bytes.sub_string source (index + 1) (name_finish - index - 1) in
-           match sfc_balanced_close source tag_finish name with
+           match sfc_balanced_close ~interpolate:false source tag_finish name with
            | Some closing ->
              loop (Option.value ~default:closing (sfc_html_tag_end source closing))
            | None ->

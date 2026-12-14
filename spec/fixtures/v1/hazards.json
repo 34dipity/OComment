@@ -13085,6 +13085,106 @@
       }
     },
     {
+      "id": "vue-expression-closing-tag",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template>{{ x /* </template> */ }}</template><script>/* x */</script>",
+      "note": "A closing tag inside a JavaScript comment belongs to the interpolation.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 15,
+            "end": 32,
+            "kind": "block",
+            "action": "remove"
+          },
+          {
+            "start": 54,
+            "end": 61,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "vue-expression-opening-tag",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template>{{ \"<template>\" /* expression */ }}</template>",
+      "note": "Template text inside a quoted JavaScript value leaves the depth unchanged.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 26,
+            "end": 42,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "vue-expression-unfinished",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template>{{ x /*</template><script> /*x*/ </script>",
+      "note": "No following block is established when the interpolation lacks its end marker.",
+      "expect": {
+        "valid": false,
+        "comments": [],
+        "diagnostics": [
+          {
+            "code": "unterminated-embedded-language",
+            "start": 0,
+            "end": 52
+          }
+        ]
+      }
+    },
+    {
+      "id": "vue-expression-verbatim",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template><p v-pre>{{ </p></template><script>// tail\n</script>",
+      "note": "A v-pre region keeps literal opening braces and ends before the next block.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 45,
+            "end": 52,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "vue-expression-literal",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template><p v-pre>{{</p>{{ x /* </template> */ }}</template>",
+      "note": "Literal braces under v-pre do not start an interpolation that extends past the element.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 30,
+            "end": 47,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
       "id": "vue-exact-attributes-directives-and-nested-v-pre",
       "language": "vue",
       "operation": "scan",

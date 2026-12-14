@@ -5284,7 +5284,7 @@ impl<'a> Scanner<'a> {
         let html =
             name == b"template" && lang.is_none_or(|value| value.eq_ignore_ascii_case(b"html"));
         let close = if html {
-            find_balanced_html_close(bytes, tag_end, name)
+            find_balanced_html_close(bytes, tag_end, name, true)
         } else {
             find_html_close(bytes, tag_end, name)
         };
@@ -5384,7 +5384,7 @@ impl<'a> Scanner<'a> {
                 let attrs = &bytes[name_end..tag_end.saturating_sub(1)];
                 if tag_has_attribute(attrs, b"v-pre") {
                     let name = &bytes[index + 1..name_end];
-                    if let Some(close) = find_balanced_html_close(bytes, tag_end, name) {
+                    if let Some(close) = find_balanced_html_close(bytes, tag_end, name, false) {
                         index = html_tag_end(bytes, close).unwrap_or(close);
                         continue;
                     }
@@ -8758,18 +8758,42 @@ fn find_html_close(bytes: &[u8], content_start: usize, name: &[u8]) -> Option<us
     None
 }
 
-fn find_balanced_html_close(bytes: &[u8], content_start: usize, name: &[u8]) -> Option<usize> {
+fn find_balanced_html_close(
+    bytes: &[u8],
+    content_start: usize,
+    name: &[u8],
+    interpolate: bool,
+) -> Option<usize> {
     let mut index = content_start;
     let mut depth = 1usize;
     while index < bytes.len() {
-        let relative = memchr(b'<', &bytes[index..])?;
-        let tag = index + relative;
+        let tag = index + memchr2(b'<', b'{', &bytes[index..])?;
+        if bytes[tag] == b'{' {
+            index = if interpolate && starts(bytes, tag, b"{{") {
+                tag + 2 + find_subslice(&bytes[tag + 2..], b"}}")? + 2
+            } else {
+                tag + 1
+            };
+            continue;
+        }
         if starts(bytes, tag, b"<!--") {
             index = find_subslice(&bytes[tag + 4..], b"-->")
                 .map_or(bytes.len(), |offset| tag + 4 + offset + 3);
             continue;
         }
         let closing = bytes.get(tag + 1) == Some(&b'/');
+        if interpolate && !closing && html_tag_candidate(bytes, tag) {
+            let end = html_tag_end(bytes, tag)?;
+            let name_end = html_tag_name_end(bytes, tag);
+            if !bytes[tag..end - 1].trim_ascii_end().ends_with(b"/")
+                && tag_has_attribute(&bytes[name_end..end - 1], b"v-pre")
+                && let Some(close) =
+                    find_balanced_html_close(bytes, end, &bytes[tag + 1..name_end], false)
+            {
+                index = html_tag_end(bytes, close)?;
+                continue;
+            }
+        }
         let name_start = tag + if closing { 2 } else { 1 };
         if name_start + name.len() <= bytes.len()
             && bytes[name_start..name_start + name.len()].eq_ignore_ascii_case(name)
