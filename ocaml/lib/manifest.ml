@@ -269,8 +269,8 @@ let xcconfig source ~line_end ~terminator_width emit =
           | Some _ -> seek false (at+1)
           | None -> after_path (Some at) (at+1) in
       let first = skip_space source i in
-      let more = if continued then seek true first
-        else if starts source first "#" then after_path None (first+1)
+      let more = if starts source first "#" then after_path None (first+1)
+        else if continued then seek true first
         else header first in
       read (last + Option.value ~default:1 (terminator_width source last)) more
     end

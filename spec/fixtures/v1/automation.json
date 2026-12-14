@@ -6426,8 +6426,8 @@
       "options": {
         "layout": "lines"
       },
-      "source_utf8": "PROBE_CONDITIONS = flags \\ // more settings\n    [sdk=macosx*// setting\nPROBE_DIRECTIVES = long \\; // semicolon\n    #include \"Config//Base.xcconfig\" // string\nPROBE_TWICE = before \\\\ // again\n   command \\ // end\n [// part\nPROBE_END = value \\ // start\n   // end\n#include \"Config//Base.xcconfig\" // include\nPROBE_LAST = last // last\n",
-      "note": "A continued assignment treats condition brackets and include text as values until the first line without a continuation.",
+      "source_utf8": "PROBE_CONDITIONS = flags \\ // more settings\n    [sdk=macosx*// setting\nPROBE_TWICE = before \\\\ // again\n   command \\ // end\n [// part\nPROBE_END = value \\ // start\n   // end\n#include \"Config//Base.xcconfig\" // include\nPROBE_LAST = last // last\n",
+      "note": "Continued assignment values can contain literal brackets until a line ends without a continuation.",
       "expect": {
         "valid": true,
         "comments": [
@@ -6444,62 +6444,79 @@
             "action": "remove"
           },
           {
-            "start": 98,
-            "end": 110,
+            "start": 95,
+            "end": 103,
             "kind": "line",
             "action": "remove"
           },
           {
-            "start": 131,
-            "end": 157,
+            "start": 117,
+            "end": 123,
             "kind": "line",
             "action": "remove"
           },
           {
-            "start": 182,
-            "end": 190,
+            "start": 126,
+            "end": 133,
             "kind": "line",
             "action": "remove"
           },
           {
-            "start": 204,
-            "end": 210,
+            "start": 154,
+            "end": 162,
             "kind": "line",
             "action": "remove"
           },
           {
-            "start": 213,
-            "end": 220,
+            "start": 166,
+            "end": 172,
             "kind": "line",
             "action": "remove"
           },
           {
-            "start": 241,
-            "end": 249,
+            "start": 206,
+            "end": 216,
             "kind": "line",
             "action": "remove"
           },
           {
-            "start": 253,
-            "end": 259,
-            "kind": "line",
-            "action": "remove"
-          },
-          {
-            "start": 293,
-            "end": 303,
-            "kind": "line",
-            "action": "remove"
-          },
-          {
-            "start": 322,
-            "end": 329,
+            "start": 235,
+            "end": 242,
             "kind": "line",
             "action": "remove"
           }
         ],
         "diagnostics": [],
-        "output_utf8": "PROBE_CONDITIONS = flags \\ \n    [sdk=macosx*\nPROBE_DIRECTIVES = long \\; \n    #include \"Config\nPROBE_TWICE = before \\\\ \n   command \\ \n [\nPROBE_END = value \\ \n   \n#include \"Config//Base.xcconfig\" \nPROBE_LAST = last \n"
+        "output_utf8": "PROBE_CONDITIONS = flags \\ \n    [sdk=macosx*\nPROBE_TWICE = before \\\\ \n   command \\ \n [\nPROBE_END = value \\ \n   \n#include \"Config//Base.xcconfig\" \nPROBE_LAST = last \n"
+      }
+    },
+    {
+      "id": "xcconfig-preprocessed-include",
+      "language": "xcconfig",
+      "operation": "transform",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "PROBE_DIRECTIVES = long \\; // semicolon\n    #include \"Config//Base.xcconfig\" // string\n",
+      "note": "Xcode preprocesses quoted include paths even on continued assignment lines.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 27,
+            "end": 39,
+            "kind": "line",
+            "action": "remove"
+          },
+          {
+            "start": 77,
+            "end": 86,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "PROBE_DIRECTIVES = long \\; \n    #include \"Config//Base.xcconfig\" \n"
       }
     }
   ]

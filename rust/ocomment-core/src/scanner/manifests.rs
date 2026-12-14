@@ -367,7 +367,7 @@ impl Scanner<'_> {
             let end = super::js_line_end(source, start);
             let text = source[start..end].trim_ascii_start();
             let mut at = end - text.len();
-            let directive = !continued && text.starts_with(b"#");
+            let directive = text.starts_with(b"#");
             if directive {
                 if let Some(offset) = text.iter().position(|&byte| byte == b'"') {
                     let quote = at + offset;
@@ -398,7 +398,8 @@ impl Scanner<'_> {
                 self.add_comment(comment, end, CommentKind::Line);
             }
             let value = source[at..comment].trim_ascii_end();
-            continued = (continued || (!directive && value.starts_with(b"=")))
+            continued = !directive
+                && (continued || value.starts_with(b"="))
                 && value
                     .strip_suffix(b";")
                     .unwrap_or(value)
