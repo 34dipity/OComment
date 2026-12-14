@@ -237,12 +237,13 @@ fn optional_lines(source: &str, library: bool, root: bool) -> Vec<usize> {
             allow(std::slice::from_ref(first));
         }
     }
-    let exports = Exports {
+    let mut exports = Exports {
         root,
         all: library,
         ..Exports::default()
     };
-    allow_items(&file.items, library, exports, &mut allow);
+    exports.collect(&file.items);
+    allow_items(&file.items, library, &exports, &mut allow);
     docs.0.into_iter().map(|start| start.line).collect()
 }
 
@@ -334,10 +335,41 @@ struct Exports {
     root: bool,
     all: bool,
     names: BTreeSet<syn::Ident>,
+    selected: BTreeSet<proc_macro2::LineColumn>,
     modules: BTreeMap<syn::Ident, Self>,
 }
 
 impl Exports {
+    fn collect(&mut self, items: &[Item]) {
+        loop {
+            let before = self.names.len();
+            for item in items {
+                if let Item::Use(import) = item
+                    && is_public(&import.vis)
+                    && !hidden(&import.attrs)
+                    && import.leading_colon.is_none()
+                    && self.include(&import.tree, &mut Vec::new())
+                {
+                    self.selected.insert(import.use_token.span.start());
+                }
+            }
+            if self.all || self.names.len() == before {
+                break;
+            }
+        }
+
+        for item in items {
+            if let Item::Mod(module) = item
+                && let Some((_, contents)) = &module.content
+            {
+                let visible = self.visible(&module.vis, &module.ident) && !hidden(&module.attrs);
+                let child = self.modules.entry(module.ident.clone()).or_default();
+                child.all |= visible;
+                child.collect(contents);
+            }
+        }
+    }
+
     fn include(&mut self, tree: &UseTree, path: &mut Vec<syn::Ident>) -> bool {
         let (source, binding) = match tree {
             UseTree::Path(part) => {
@@ -388,26 +420,9 @@ impl Exports {
 fn allow_items(
     items: &[Item],
     library: bool,
-    mut exports: Exports,
+    exports: &Exports,
     allow: &mut impl FnMut(&[Attribute]),
 ) {
-    let mut selected = BTreeSet::new();
-    loop {
-        let before = exports.names.len();
-        for item in items {
-            if let Item::Use(import) = item
-                && is_public(&import.vis)
-                && !hidden(&import.attrs)
-                && import.leading_colon.is_none()
-                && exports.include(&import.tree, &mut Vec::new())
-            {
-                selected.insert(import.use_token.span.start());
-            }
-        }
-        if exports.all || exports.names.len() == before {
-            break;
-        }
-    }
     let private_types = private_type_names(items);
     for item in items {
         if let Item::Mod(module) = item {
@@ -416,9 +431,7 @@ fn allow_items(
                 allow(&module.attrs);
             }
             if let Some((_, contents)) = &module.content {
-                let mut child = exports.modules.remove(&module.ident).unwrap_or_default();
-                child.all |= visible;
-                allow_items(contents, library, child, allow);
+                allow_items(contents, library, &exports.modules[&module.ident], allow);
             }
         } else if let Item::Macro(m) = item
             && library
@@ -432,7 +445,7 @@ fn allow_items(
             allow(&f.attrs);
         } else if let Item::Use(import) = item
             && is_public(&import.vis)
-            && (exports.all || selected.contains(&import.use_token.span.start()))
+            && (exports.all || exports.selected.contains(&import.use_token.span.start()))
         {
             allow(&import.attrs);
         } else if let Item::Type(t) = item
