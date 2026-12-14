@@ -16053,6 +16053,96 @@
       }
     },
     {
+      "id": "vue-terminal-markup-textarea",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template><textarea>{{ x // note</textarea><p> }} </textarea></template>",
+      "note": "A line comment cannot consume the end of a textarea and a following paragraph.",
+      "expect": {
+        "valid": false,
+        "comments": [],
+        "diagnostics": [
+          {
+            "code": "unterminated-embedded-language",
+            "start": 0,
+            "end": 72
+          }
+        ]
+      }
+    },
+    {
+      "id": "vue-terminal-markup-sibling",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template>{{ x // <span> }} <b>hi</b></template>",
+      "note": "A line comment reaching the interpolation delimiter cannot remove an opening tag.",
+      "expect": {
+        "valid": false,
+        "comments": [],
+        "diagnostics": [
+          {
+            "code": "unterminated-embedded-language",
+            "start": 0,
+            "end": 48
+          }
+        ]
+      }
+    },
+    {
+      "id": "vue-terminal-markup-closer",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template><div>{{ x // </div> }}</div></template>",
+      "note": "A repeated closing tag cannot justify removing the first one.",
+      "expect": {
+        "valid": false,
+        "comments": [],
+        "diagnostics": [
+          {
+            "code": "unterminated-embedded-language",
+            "start": 0,
+            "end": 49
+          }
+        ]
+      }
+    },
+    {
+      "id": "vue-terminal-markup-title",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template><title>{{ title // text</title>\n  }}</title></template>",
+      "note": "Trailing whitespace does not resume the expression.",
+      "expect": {
+        "valid": false,
+        "comments": [],
+        "diagnostics": [
+          {
+            "code": "unterminated-embedded-language",
+            "start": 0,
+            "end": 65
+          }
+        ]
+      }
+    },
+    {
+      "id": "vue-terminal-markup-script",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template>{{ x /* note</template><script>// */ // </script>\n}}</template>",
+      "note": "Two adjacent comments cannot swallow a complete script before the interpolation ends.",
+      "expect": {
+        "valid": false,
+        "comments": [],
+        "diagnostics": [
+          {
+            "code": "unterminated-embedded-language",
+            "start": 0,
+            "end": 73
+          }
+        ]
+      }
+    },
+    {
       "id": "vue-exact-attributes-directives-and-nested-v-pre",
       "language": "vue",
       "operation": "scan",

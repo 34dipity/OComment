@@ -8810,11 +8810,26 @@ fn vue_token_matches(mut value: &[u8], token: &[u8]) -> bool {
     value.is_empty()
 }
 
+fn vue_terminal_markup(raw: &[u8], tail: &[u8]) -> bool {
+    raw.starts_with(b"//")
+        && tail.iter().all(|&byte| js_is_space(byte))
+        && raw.iter().rposition(|&b| b == b'>').is_some_and(|stop| {
+            raw[..stop]
+                .iter()
+                .enumerate()
+                .any(|(i, &b)| b == b'<' && html_tag_candidate(raw, i))
+        })
+}
+
 fn vue_interpolation_crosses_block(child: &Scanner<'_>) -> bool {
-    if child.comments.is_empty() {
+    let Some(last) = child.comments.last() else {
         return false;
-    }
+    };
     let source = child.source;
+    let end = last.span.end - child.offset;
+    if vue_terminal_markup(&source[last.span.start - child.offset..end], &source[end..]) {
+        return true;
+    }
     let Some(last_tag) = source
         .windows(2)
         .rposition(|w| w[0] == b'<' && (w[1].is_ascii_alphabetic() || w[1] == b'!'))

@@ -5614,6 +5614,18 @@ let vue_character_reference, vue_attribute_reference =
   let boundary = Re.alt [Re.eos; Re.compl [alnum; Re.char '=']] in
   pattern prefix, pattern (Re.seq [prefix; boundary])
 
+let vue_terminal_markup source (comment : comment) =
+  let span = comment.span in
+  let rec spaces pos =
+    pos = Bytes.length source || (js_is_space (Bytes.get source pos) && spaces (pos + 1)) in
+  let rec tag pos seen =
+    if pos >= span.finish then false else
+    match Bytes.get source pos with
+    | '>' when seen -> true
+    | '<' -> tag (pos + 1) (seen || sfc_tag_candidate source pos)
+    | _ -> tag (pos + 1) seen in
+  starts source span.start "//" && spaces span.finish && tag span.start false
+
 let vue_interpolation_crosses_block source comments =
   let length = Bytes.length source in
   let rec last_tag pos =
@@ -5634,7 +5646,9 @@ let vue_interpolation_crosses_block source comments =
       && let raw = Bytes.sub source span.start (span.finish - span.start) in
          Option.is_none (find_from raw 2 "/*") in
     span.start < last && not quoted && check span.start (min span.finish last) in
-  List.exists crosses comments
+  match comments with
+  | [] -> false
+  | last :: _ -> vue_terminal_markup source last || List.exists crosses comments
 
 let scan_vue_javascript kind source options accumulator start finish =
   let attribute, statements = match kind with
