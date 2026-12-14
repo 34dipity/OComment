@@ -5479,9 +5479,10 @@ let html_style_language kind =
   | None -> Some Css
   | Some essence -> if essence = "text/css" then Some Css else None
 
-let vue_has_attribute attrs name =
-  let expected = Bytes.to_string name in
-  List.exists (fun attribute -> tag_name_equals attrs attribute expected)
+let vue_has_pre_directive attrs =
+  List.exists (fun attr ->
+    let name = Bytes.sub_string attrs attr.tag_name_start (attr.tag_name_finish - attr.tag_name_start) in
+    name = "v-pre" || String.starts_with ~prefix:"v-pre:" name || String.starts_with ~prefix:"v-pre." name)
     (parse_tag_attributes ~vue:true attrs)
 
 let vue_directive_attribute name =
@@ -5776,7 +5777,7 @@ and scan_sfc vue source language options accumulator =
            let close = match resolved with
              | Some (Html, _) ->
                let child = { comments_rev = []; diagnostics_rev = []; yaml_blocks_rev = [] } in
-               let mode = if vue_has_attribute attrs (Bytes.of_string "v-pre")
+               let mode = if vue_has_pre_directive attrs
                  then `Literal else `Active in
                let context = { vue_stack = []; vue_xml = false } in
                let end_tag = scan_vue_template source language options child context mode false tag_finish name in
@@ -5848,7 +5849,7 @@ and scan_vue_template source language options accumulator context mode text cont
         loop finish (if same then depth - 1 else depth)
       | Some finish ->
         let attrs = Bytes.sub source after_name (finish - 1 - after_name) in
-        let verbatim = mode = `Active && vue_has_attribute attrs (Bytes.of_string "v-pre") in
+        let verbatim = mode = `Active && vue_has_pre_directive attrs in
         if mode = `Active && not verbatim then
           scan_vue_attribute_code source language options accumulator after_name (finish - 1);
         let text = not context.vue_xml && vue_rcdata elt in

@@ -5297,7 +5297,7 @@ impl<'a> Scanner<'a> {
         let html = name == b"template"
             && lang.is_none_or(|value| value.is_empty() || vue_token_matches(value, b"html"));
         let close = if html {
-            let mode = if vue_has_attribute(attrs, b"v-pre") {
+            let mode = if vue_has_pre_directive(attrs) {
                 VueMode::Literal
             } else {
                 VueMode::Active
@@ -5448,7 +5448,7 @@ impl<'a> Scanner<'a> {
                 context.close(element);
             } else {
                 let attrs = &bytes[name_end..end - 1];
-                let verbatim = mode == VueMode::Active && vue_has_attribute(attrs, b"v-pre");
+                let verbatim = mode == VueMode::Active && vue_has_pre_directive(attrs);
                 if mode == VueMode::Active && !verbatim {
                     self.scan_vue_attributes(name_end, end - 1);
                 }
@@ -8721,10 +8721,15 @@ fn tag_attr_value<'a>(attrs: &'a [u8], name: &[u8], language: Language) -> Optio
         })
 }
 
-fn vue_has_attribute(attrs: &[u8], name: &[u8]) -> bool {
+fn vue_has_pre_directive(attrs: &[u8]) -> bool {
     parse_tag_attributes(attrs, Language::Vue)
         .into_iter()
-        .any(|attribute| attrs[attribute.name].eq_ignore_ascii_case(name))
+        .any(|attribute| {
+            attrs[attribute.name]
+                .split(|b| matches!(*b, b':' | b'.'))
+                .next()
+                == Some(b"v-pre")
+        })
 }
 
 fn vue_token_matches(mut value: &[u8], token: &[u8]) -> bool {

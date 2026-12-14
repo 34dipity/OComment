@@ -14680,6 +14680,75 @@
       }
     },
     {
+      "id": "vue-pre-name-case",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template><b V-PRE :id=\"x /* bind */\"/><span v-Pre>{{ x /* active */ }}</span></template>",
+      "note": "Vue matches the directive name case sensitively.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 26,
+            "end": 36,
+            "kind": "block",
+            "action": "remove"
+          },
+          {
+            "start": 56,
+            "end": 68,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "vue-pre-name-argument",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template><b v-pre:literal :id=\"x /* text */\">{{ x /* literal */ }}</b><i v-preview :id=\"y /* active */\"/></template>",
+      "note": "An argument follows the directive name and a longer directive keeps its own meaning.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 91,
+            "end": 103,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "vue-pre-name-modifier",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template v-pre.raw><!-- keep -->{{ x /* text */ }}</template><script>/* tail */</script>",
+      "note": "A modifier leaves the directive name intact on a root template.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 20,
+            "end": 33,
+            "kind": "html-comment",
+            "action": "keep"
+          },
+          {
+            "start": 70,
+            "end": 80,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
       "id": "vue-exact-attributes-directives-and-nested-v-pre",
       "language": "vue",
       "operation": "scan",
