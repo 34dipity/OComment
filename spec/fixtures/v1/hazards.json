@@ -14510,6 +14510,50 @@
       }
     },
     {
+      "id": "vue-cdata-svg",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template><svg><![CDATA[><a :id=\"x /* text */\"/>{{ y /* text */ }}</template>]]><title><g :id=\"x /* active */\"/></title></svg></template><script>/* next */</script>",
+      "note": "CDATA in SVG protects literal template syntax and embedded end tags.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 97,
+            "end": 109,
+            "kind": "block",
+            "action": "remove"
+          },
+          {
+            "start": 145,
+            "end": 155,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "vue-cdata-math",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template><math><![CDATA[> <!-- written --> {{ x /* literal */ }}]]></math>{{ y /* next */ }}</template>",
+      "note": "CDATA in MathML is text even if it contains comment and interpolation markers.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 80,
+            "end": 90,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
       "id": "vue-exact-attributes-directives-and-nested-v-pre",
       "language": "vue",
       "operation": "scan",

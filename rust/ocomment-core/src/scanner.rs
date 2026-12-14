@@ -5417,6 +5417,10 @@ impl<'a> Scanner<'a> {
                 index = tag + 1;
                 continue;
             }
+            if context.foreign_element() && starts(bytes, tag, b"<![CDATA[") {
+                index = tag + 9 + find_subslice(&bytes[tag + 9..], b"]]>")? + 3;
+                continue;
+            }
             if starts(bytes, tag, b"<!--") {
                 index = tag + 4 + find_subslice(&bytes[tag + 4..], b"-->")? + 3;
                 if mode != VueMode::Opaque {
@@ -8932,6 +8936,12 @@ impl<'a> VueContext<'a> {
         self.xml |= namespace != VueNamespace::Html;
     }
 
+    fn foreign_element(&self) -> bool {
+        self.stack
+            .last()
+            .is_some_and(|el| el.namespace != VueNamespace::Html)
+    }
+
     fn close(&mut self, name: &[u8]) {
         if self
             .stack
@@ -8939,11 +8949,7 @@ impl<'a> VueContext<'a> {
             .is_some_and(|el| el.name.eq_ignore_ascii_case(name))
         {
             self.stack.pop();
-            if self
-                .stack
-                .last()
-                .is_none_or(|el| el.namespace == VueNamespace::Html)
-            {
+            if !self.foreign_element() {
                 self.xml = false;
             }
         }

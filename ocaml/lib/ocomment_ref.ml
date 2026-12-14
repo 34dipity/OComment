@@ -5665,11 +5665,14 @@ let vue_push context name attrs =
   context.vue_stack <- (name, kind) :: context.vue_stack;
   if ns <> Vue_html then context.vue_xml <- true
 
+let vue_foreign_element context =
+  match context.vue_stack with [] | (_, Vue_html) :: _ -> false | _ -> true
+
 let vue_pop context name =
   match context.vue_stack with
   | (top, _) :: rest when String.lowercase_ascii top = String.lowercase_ascii name ->
     context.vue_stack <- rest;
-    (match rest with [] | (_, Vue_html) :: _ -> context.vue_xml <- false | _ -> ())
+    if not (vue_foreign_element context) then context.vue_xml <- false
   | _ -> ()
 
 let rec scan_vue source language options accumulator =
@@ -5785,6 +5788,10 @@ and scan_vue_template source language options accumulator context mode text cont
     match next index with
     | None -> None
     | Some tag when text -> Some tag
+    | Some tag when vue_foreign_element context && starts source tag "<![CDATA[" ->
+      (match find_from source (tag + 9) "]]>" with
+       | None -> None
+       | Some close -> loop (close + 3) depth)
     | Some tag when starts source tag "<!--" ->
       (match find_from source (tag + 4) "-->" with
        | None -> None
