@@ -4470,6 +4470,126 @@
         "diagnostics": [],
         "output_utf8": "x = id-- path\f1\ny = x \r\nz = y \n"
       }
+    },
+    {
+      "id": "haskell-joined-disputed-haddock",
+      "language": "haskell",
+      "operation": "transform",
+      "options": {
+        "policy": "conservative",
+        "layout": "lines"
+      },
+      "source_utf8": "module Implicit where\nx = 1 -- join \\\n{- | docs\ny = 2\n-- -}\nz = y -- remove\n",
+      "note": "The scanner omits a disputed block even when the policy would keep documentation.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 28,
+            "end": 37,
+            "kind": "load-bearing",
+            "action": "keep"
+          },
+          {
+            "start": 66,
+            "end": 75,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "module Implicit where\nx = 1 -- join \\\n{- | docs\ny = 2\n-- -}\nz = y \n"
+      }
+    },
+    {
+      "id": "markdown-haskell-joined-offset",
+      "language": "markdown",
+      "operation": "transform",
+      "options": {
+        "policy": "all",
+        "layout": "lines"
+      },
+      "source_utf8": "Example\n\n~~~haskell\nmodule Implicit where\nx = 1 -- join \\\n{-\ny = 2\n-- -}\nz = y -- remove\n~~~\n",
+      "note": "The scanner maps comments in a spliced code fence back to the Markdown source.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 48,
+            "end": 57,
+            "kind": "load-bearing",
+            "action": "keep"
+          },
+          {
+            "start": 79,
+            "end": 88,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "Example\n\n~~~haskell\nmodule Implicit where\nx = 1 -- join \\\n{-\ny = 2\n-- -}\nz = y \n~~~\n"
+      }
+    },
+    {
+      "id": "haskell-joined-adjacent",
+      "language": "haskell",
+      "operation": "transform",
+      "options": {
+        "policy": "all",
+        "layout": "lines"
+      },
+      "source_utf8": "x = 1 {- edit -}\\\n + 2 -- trim\n",
+      "note": "A comment that ends immediately before a splice has the same boundaries after preprocessing.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 6,
+            "end": 16,
+            "kind": "block",
+            "action": "remove"
+          },
+          {
+            "start": 23,
+            "end": 30,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "x = 1           \\\n + 2 \n"
+      }
+    },
+    {
+      "id": "haskell-joined-equal-width",
+      "language": "haskell",
+      "operation": "transform",
+      "options": {
+        "policy": "all",
+        "layout": "lines"
+      },
+      "source_utf8": "before = 1 -- remove\n{- {\\\n- xxx -}-}\nafter = 2 -- trim\n",
+      "note": "Splicing opens a nested comment, so equal byte counts hide different closing delimiters.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 11,
+            "end": 20,
+            "kind": "line",
+            "action": "remove"
+          },
+          {
+            "start": 48,
+            "end": 55,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "before = 1 \n{- {\\\n- xxx -}-}\nafter = 2 \n"
+      }
     }
   ]
 }
