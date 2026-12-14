@@ -5435,7 +5435,9 @@ let scan_haskell_mode source language options ambiguous multiline_strings mode a
              | None when !quasi_quotes = None && Bytes.contains_from code body ']' ->
                quasi_quotes := Some false;
                scan false false (pos + 1)
-             | None -> error "lexical-ambiguity" "uncertain Haskell quotation boundary" pos
+             | None ->
+               ambiguous := false;
+               error "lexical-ambiguity" "uncertain Haskell quotation boundary" pos
              | Some closing -> scan false false (closing + 2)
            end)
       | _ ->
@@ -5464,6 +5466,13 @@ let scan_haskell source language options accumulator =
     List.iter (fun (c : comment) -> Hashtbl.replace recognized c.span.start c) alternative.comments_rev;
     primary.comments_rev <- List.filter (fun (c : comment) ->
       Hashtbl.find_opt recognized c.span.start = Some c) primary.comments_rev in
+  let combine primary alternative =
+    if alternative.diagnostics_rev = [] then
+      if primary.diagnostics_rev = [] then intersect primary alternative
+      else begin
+        primary.comments_rev <- alternative.comments_rev;
+        primary.diagnostics_rev <- []
+      end in
   let read multiline result =
     let ambiguous = ref false in
     let scan = scan_haskell_mode source language options ambiguous multiline in
@@ -5472,18 +5481,13 @@ let scan_haskell source language options accumulator =
       List.iter (fun mode ->
         let alternative = empty () in
         scan mode alternative;
-        if alternative.diagnostics_rev = [] then intersect result alternative)
+        combine result alternative)
         [`Template; `List] in
   read true accumulator;
   if Option.is_some (find_from source 0 "\"\"\"") then begin
     let ordinary = empty () in
     read false ordinary;
-    if ordinary.diagnostics_rev = [] then
-      if accumulator.diagnostics_rev = [] then intersect accumulator ordinary
-      else begin
-        accumulator.comments_rev <- ordinary.comments_rev;
-        accumulator.diagnostics_rev <- []
-      end
+    combine accumulator ordinary
   end
 
 (** One Perl document.

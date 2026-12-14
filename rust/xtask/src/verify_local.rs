@@ -498,6 +498,7 @@ const GHC_MODULES: &[&str] = &[
     "Mixed.hs",
     "Adjacent.hs",
     "External.hs",
+    "ExternalQuote.hs",
     "Quotation.hs",
     "Brackets.hs",
     "Bindings.hs",
@@ -675,6 +676,7 @@ mod tests {
         assert!(GHC_MODULES.contains(&"Brackets.hs"));
         assert!(GHC_MODULES.contains(&"Adjacent.hs"));
         assert!(GHC_MODULES.contains(&"External.hs"));
+        assert!(GHC_MODULES.contains(&"ExternalQuote.hs"));
         assert!(GHC_MODULES.contains(&"Mixed.hs"));
         for sample in GHC_MODULES {
             for layout in ["lines", "columns", "compact"] {

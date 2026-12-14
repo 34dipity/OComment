@@ -2120,6 +2120,90 @@
         "diagnostics": [],
         "output_utf8": "{-# OPTIONS_GHC -XNoMultilineStrings #-}\n{-# OPTIONS_GHC [\"-XMultilineStrings\",\"-optP\",\"-XNoMultilineStrings\"] #-}\nmodule Example where\nx = \"\"\"a\" -- data \"\"\"\ny = 1 \n"
       }
+    },
+    {
+      "id": "haskell-external-quote-string",
+      "language": "haskell",
+      "operation": "transform",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "module ExternalQuote where\nimport Language.Haskell.TH\npayload :: Q Exp\npayload = [e| \"|]\" |]\n-- remove\n",
+      "note": "A closing delimiter inside a quoted expression must leave later comments editable.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 93,
+            "end": 102,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "module ExternalQuote where\nimport Language.Haskell.TH\npayload :: Q Exp\npayload = [e| \"|]\" |]\n\n"
+      }
+    },
+    {
+      "id": "haskell-external-list-string",
+      "language": "haskell",
+      "operation": "transform",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "value = [x|x <- [\"|]\"]]\n-- remove\n",
+      "note": "The list reading can recognize a quoted delimiter when a raw quotation cannot.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 24,
+            "end": 33,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "value = [x|x <- [\"|]\"]]\n\n"
+      }
+    },
+    {
+      "id": "haskell-broken-readings",
+      "language": "haskell",
+      "operation": "transform",
+      "source_utf8": "value = [e| \"|]\" |]\nx = \"unclosed\n-- leave\n",
+      "note": "An invalid string in both readings keeps the original diagnostic and blocks edits.",
+      "expect": {
+        "valid": false,
+        "comments": [],
+        "diagnostics": [
+          {
+            "code": "unterminated-string",
+            "start": 15,
+            "end": 43
+          }
+        ],
+        "output_utf8": "value = [e| \"|]\" |]\nx = \"unclosed\n-- leave\n"
+      }
+    },
+    {
+      "id": "haskell-uncertain-then-open",
+      "language": "haskell",
+      "operation": "transform",
+      "source_utf8": "before = [x|valid|]\nnext = [xml|-- inside\n-- leave\n",
+      "note": "A closed quotation cannot legitimize an unmatched quotation that follows.",
+      "expect": {
+        "valid": false,
+        "comments": [],
+        "diagnostics": [
+          {
+            "code": "lexical-ambiguity",
+            "start": 27,
+            "end": 51
+          }
+        ],
+        "output_utf8": "before = [x|valid|]\nnext = [xml|-- inside\n-- leave\n"
+      }
     }
   ]
 }

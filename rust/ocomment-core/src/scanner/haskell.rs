@@ -27,30 +27,32 @@ impl Scanner<'_> {
         let prepared = self.diagnostics.len();
         self.scan_haskell_strings(view, true);
         if find_subslice(source, b"\"\"\"").is_some() {
-            let primary = std::mem::take(&mut self.comments);
-            let errors = self.diagnostics.split_off(prepared);
-            self.scan_haskell_strings(view, false);
-            if self.diagnostics.len() > prepared {
-                self.comments = primary;
-                self.diagnostics.truncate(prepared);
-                self.diagnostics.extend(errors);
-            } else if errors.is_empty() {
-                retain_shared(&mut self.comments, &primary);
-            }
+            self.alternative(prepared, |scanner| {
+                scanner.scan_haskell_strings(view, false)
+            });
+        }
+    }
+
+    fn alternative(&mut self, prepared: usize, scan: impl FnOnce(&mut Self)) {
+        let primary = std::mem::take(&mut self.comments);
+        let errors = self.diagnostics.split_off(prepared);
+        scan(self);
+        if self.diagnostics.len() > prepared {
+            self.comments = primary;
+            self.diagnostics.truncate(prepared);
+            self.diagnostics.extend(errors);
+        } else if errors.is_empty() {
+            retain_shared(&mut self.comments, &primary);
         }
     }
 
     fn scan_haskell_strings(&mut self, view: Option<&Literate>, multiline: bool) {
+        let prepared = self.diagnostics.len();
         if self.scan_haskell_code(view, Reading::Raw, multiline) {
             for reading in [Reading::Template, Reading::List] {
-                let mut raw = std::mem::take(&mut self.comments);
-                let diagnostics = self.diagnostics.len();
-                self.scan_haskell_code(view, reading, multiline);
-                if self.diagnostics.len() == diagnostics {
-                    retain_shared(&mut raw, &self.comments);
-                }
-                self.diagnostics.truncate(diagnostics);
-                self.comments = raw;
+                self.alternative(prepared, |scanner| {
+                    scanner.scan_haskell_code(view, reading, multiline);
+                });
             }
         }
     }
@@ -178,7 +180,7 @@ impl Scanner<'_> {
                         "uncertain Haskell quotation boundary",
                         ByteSpan::new(pos, bytes.len()),
                     );
-                    break;
+                    return false;
                 };
                 pos = body + length + 2;
             } else {

@@ -114,6 +114,13 @@ samples =
       , "{- kept -}|] -- remove"
       , "simple = [raw|-- unqualified|]"
       ], ["-- text", "{- literal -}", "-- literal", "{- kept -}", "-- unqualified"])
+  , ("ExternalQuote.hs", unlines
+      [ "module ExternalQuote where"
+      , "import Language.Haskell.TH"
+      , "payload :: Q Exp"
+      , "payload = [e| \"|]\" |]"
+      , "-- remove"
+      ], ["\"|]\""])
   , ("Brackets.hs", unlines
       [ "{-# LANGUAGE QuasiQuotes, TemplateHaskellQuotes #-}"
       , "module Brackets where"
@@ -235,6 +242,7 @@ main = do
         checkFlagArguments binary
         forM_ samples $ \sample@(name, source, _) -> do
           let modes
+                | name == "ExternalQuote.hs" = [(initParserOpts (xopt_set base TemplateHaskellQuotes), ["-XTemplateHaskellQuotes"])]
                 | name == "External.hs" = [(opts, ["-XNoMultilineStrings"]), (multiline, ["-XMultilineStrings"])]
                 | name `elem` ["Strings.hs", "Mixed.hs"] = [(multiline, [])]
                 | "QuasiQuotes" `isInfixOf` source = [(quoted, [])]
