@@ -335,16 +335,26 @@ fn fix_index(
         bytes: original_index,
     } = snapshot.context("Git index changed during the scan; no files were modified")?;
     let _lock = match tempfile::Builder::new()
-        .prefix("index")
+        .prefix(
+            index_path
+                .file_name()
+                .context("missing Git index filename")?,
+        )
         .suffix(".lock")
         .rand_bytes(0)
         .tempfile_in(index_path.parent().unwrap_or(root))
     {
         Ok(lock) => lock,
         Err(error) if error.kind() == std::io::ErrorKind::AlreadyExists => {
+            let index = if index_path == root.join(".git/index") {
+                Path::new(".git/index")
+            } else {
+                &index_path
+            };
             bail!(
                 "Git index is locked; no files were modified; another Git process may be \
-                 running, or remove a stale .git/index.lock"
+                 running, or remove a stale {}.lock",
+                index.display()
             );
         }
         Err(error) => return Err(error).context("cannot lock Git index"),

@@ -2866,6 +2866,46 @@ fi"#,
 }
 
 #[test]
+fn staged_fix_obeys_the_lock_of_the_selected_index() {
+    let directory = repository();
+    let root = directory.path();
+    let source = b"let value = 1; // remove\n";
+    fs::write(root.join("value.rs"), source).unwrap();
+    git(root, &["add", "value.rs"]);
+    let index = root.join(".git/alternate.index");
+    fs::copy(root.join(".git/index"), &index).unwrap();
+    let before = fs::read(&index).unwrap();
+    let lock = root.join(".git/alternate.index.lock");
+    fs::write(&lock, b"busy").unwrap();
+    let fix = || {
+        command()
+            .current_dir(root)
+            .env("PATH", test_path())
+            .env("GIT_INDEX_FILE", &index)
+            .args(["fix", "--staged", "--index-only"])
+            .output()
+            .unwrap()
+    };
+    let blocked = fix();
+    assert_eq!(blocked.status.code(), Some(2), "{blocked:?}");
+    assert!(String::from_utf8_lossy(&blocked.stderr).contains("alternate.index.lock"));
+    assert_eq!(fs::read(&lock).unwrap(), b"busy");
+    assert_eq!(fs::read(&index).unwrap(), before);
+    fs::remove_file(&lock).unwrap();
+    fs::write(root.join(".git/index.lock"), b"unrelated").unwrap();
+    let fixed = fix();
+    assert_eq!(fixed.status.code(), Some(1), "{fixed:?}");
+    assert_ne!(fs::read(&index).unwrap(), before);
+    assert!(!lock.exists());
+    assert_eq!(
+        fs::read(root.join(".git/index.lock")).unwrap(),
+        b"unrelated"
+    );
+    assert_eq!(git(root, &["show", ":value.rs"]), source);
+    assert_eq!(fs::read(root.join("value.rs")).unwrap(), source);
+}
+
+#[test]
 fn staged_line_selection_ignores_display_conversions() {
     let directory = repository();
     let root = directory.path();
