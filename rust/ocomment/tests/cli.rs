@@ -2943,6 +2943,30 @@ fn staged_fix_obeys_the_lock_of_the_selected_index() {
     assert_eq!(fs::read(root.join("value.rs")).unwrap(), source);
 }
 
+fn staged_from_subdirectory(directory: &Path, args: &[&str]) -> Output {
+    command()
+        .current_dir(directory)
+        .env("PATH", test_path())
+        .env("GIT_DIR", "../.git")
+        .env("GIT_WORK_TREE", "..")
+        .args(args)
+        .output()
+        .unwrap()
+}
+
+#[test]
+fn staged_batch_reads_resolve_relative_git_directories_at_the_call_site() {
+    let directory = repository();
+    let root = directory.path();
+    let sub = root.join("sub");
+    fs::create_dir(&sub).unwrap();
+    fs::write(root.join("value.rs"), b"let value = 1;\n").unwrap();
+    git(root, &["add", "value.rs"]);
+    let checked = staged_from_subdirectory(&sub, &["check", "--staged"]);
+    assert_eq!(checked.status.code(), Some(0), "{checked:?}");
+    assert!(String::from_utf8_lossy(&checked.stderr).contains("1 file"));
+}
+
 #[test]
 fn staged_filenames_stay_root_relative_when_git_prefers_relative_diffs() {
     let directory = repository();

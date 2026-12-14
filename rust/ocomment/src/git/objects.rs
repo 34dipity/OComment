@@ -1,20 +1,17 @@
 use anyhow::{Context, Result, bail};
 use std::{
     io::{BufRead, BufReader, Read, Write},
-    path::Path,
     process::{Child, ChildStdout, Command, Stdio},
 };
 
-pub(super) struct ObjectBatch<'a> {
-    root: &'a Path,
+pub(super) struct ObjectBatch {
     option: &'static str,
     process: Option<(Child, BufReader<ChildStdout>)>,
 }
 
-impl<'a> ObjectBatch<'a> {
-    pub(super) fn new(root: &'a Path, option: &'static str) -> Self {
+impl ObjectBatch {
+    pub(super) fn new(option: &'static str) -> Self {
         Self {
-            root,
             option,
             process: None,
         }
@@ -44,7 +41,6 @@ impl<'a> ObjectBatch<'a> {
     fn request(&mut self, object: &str) -> Result<(u64, &mut BufReader<ChildStdout>)> {
         if self.process.is_none() {
             let mut child = Command::new("git")
-                .current_dir(self.root)
                 .args(["cat-file", self.option])
                 .stdin(Stdio::piped())
                 .stdout(Stdio::piped())
@@ -80,7 +76,7 @@ impl<'a> ObjectBatch<'a> {
     }
 }
 
-impl Drop for ObjectBatch<'_> {
+impl Drop for ObjectBatch {
     fn drop(&mut self) {
         if let Some((child, _)) = &mut self.process
             && !matches!(child.try_wait(), Ok(Some(_)))

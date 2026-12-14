@@ -77,7 +77,7 @@ pub fn run_staged(request: StagedRequest<'_>) -> Result<u8> {
     } else {
         None
     };
-    let (blobs, mut skipped) = configured_paths(&root, staged_paths(&root, paths)?, resolved)?;
+    let (blobs, mut skipped) = configured_paths(staged_paths(&root, paths)?, resolved)?;
     if blobs.is_empty() && skipped.is_empty() {
         let stderr = std::io::stderr();
         let mut sink = stderr.lock();
@@ -96,7 +96,7 @@ pub fn run_staged(request: StagedRequest<'_>) -> Result<u8> {
         json.source_map && matches!(format, OutputFormat::Json | OutputFormat::Jsonl);
     let mut scanners = HashMap::new();
     let mut entries = Vec::new();
-    let mut contents = ObjectBatch::new(&root, "--batch");
+    let mut contents = ObjectBatch::new("--batch");
     for StagedBlob {
         path,
         named,
@@ -576,7 +576,6 @@ fn names_whole_tree(pathspec: &Path, base: &Path, root: &Path) -> bool {
 }
 
 fn configured_paths(
-    root: &Path,
     staged: StagedPaths,
     resolved: &ResolvedConfig,
 ) -> Result<(Vec<StagedBlob>, Vec<SkippedFile>)> {
@@ -586,7 +585,7 @@ fn configured_paths(
     let StagedPaths { paths, named } = staged;
     let mut kept = Vec::new();
     let mut skipped = Vec::new();
-    let mut sizes = ObjectBatch::new(root, "--batch-check");
+    let mut sizes = ObjectBatch::new("--batch-check");
     for (path, object) in paths {
         let relative = resolved.relative_to_root(&path);
         if (!include.is_empty() && !include.is_match(&relative)) || exclude.is_match(&relative) {
