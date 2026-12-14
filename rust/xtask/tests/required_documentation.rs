@@ -2,7 +2,8 @@
 
 use std::{collections::BTreeSet, fs, path::Path};
 use syn::{
-    Attribute, ImplItem, Item, Meta, Token, Visibility, punctuated::Punctuated, visit::Visit,
+    Attribute, ImplItem, Item, Meta, Token, TraitItem, Visibility, punctuated::Punctuated,
+    visit::Visit,
 };
 
 fn command(attrs: &[Attribute]) -> bool {
@@ -153,17 +154,21 @@ fn check_examples(attributes: &[Attribute], docs: &mut Docs) {
     }
 }
 
+fn hidden(attributes: &[Attribute]) -> bool {
+    attributes.iter().any(|attr| {
+        attr.path().is_ident("doc")
+            && attr
+                .parse_args::<syn::Ident>()
+                .is_ok_and(|name| name == "hidden")
+    })
+}
+
 fn optional_lines(source: &str, library: bool, root: bool) -> Vec<usize> {
     let file = syn::parse_file(source).expect("Rust source");
     let mut docs = Docs::default();
     docs.visit_file(&file);
     let mut allow = |attributes: &[Attribute]| {
-        if attributes.iter().any(|attr| {
-            attr.path().is_ident("doc")
-                && attr
-                    .parse_args::<syn::Ident>()
-                    .is_ok_and(|name| name == "hidden")
-        }) {
+        if hidden(attributes) {
             return;
         }
         for attr in attributes {
@@ -194,8 +199,18 @@ fn optional_lines(source: &str, library: bool, root: bool) -> Vec<usize> {
             allow(&c.attrs);
         } else if let Item::Trait(t) = item
             && public(&t.vis)
+            && !hidden(&t.attrs)
         {
             allow(&t.attrs);
+            for member in &t.items {
+                match member {
+                    TraitItem::Const(c) => allow(&c.attrs),
+                    TraitItem::Fn(f) => allow(&f.attrs),
+                    TraitItem::Type(ty) => allow(&ty.attrs),
+                    TraitItem::Macro(_) | TraitItem::Verbatim(_) => {}
+                    _ => continue,
+                }
+            }
         } else if let Item::Struct(s) = item {
             let help = command(&s.attrs);
             if public(&s.vis) || help {
@@ -290,6 +305,20 @@ fn only_public_library_traits_need_documentation() {
     let source = "/// API\npub trait Api {}\n/// Private\ntrait Private {}\n/// Internal\npub(crate) trait Internal {}";
     assert_eq!(optional_lines(source, true, false), [3, 5]);
     assert_eq!(optional_lines(source, false, false), [1, 3, 5]);
+}
+
+#[test]
+fn trait_members_follow_the_visibility_of_the_trait() {
+    let members = "/// Type\n type Key;\n/// Limit\n const LIMIT: usize;\n/// Read\n fn read();\n/// Default\n fn fallback() {}\n";
+    let source = format!("pub trait Api {{\n{members}}}");
+    assert!(optional_lines(&source, true, false).is_empty());
+    assert_eq!(optional_lines(&source, false, false), [2, 4, 6, 8]);
+    let private = format!("trait Private {{\n{members}}}");
+    assert_eq!(optional_lines(&private, true, false), [2, 4, 6, 8]);
+    let hidden = format!("#[doc(hidden)]\n{source}");
+    assert_eq!(optional_lines(&hidden, true, false), [3, 5, 7, 9]);
+    let hidden_method = "pub trait Api {\n#[doc(hidden)]\n/// Internal\n fn internal();\n}";
+    assert_eq!(optional_lines(hidden_method, true, false), [3]);
 }
 
 #[test]
