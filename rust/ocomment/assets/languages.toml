@@ -774,6 +774,8 @@ extensions = [
   "xsl",
   "xsd",
   "plist",
+  "xcscheme",
+  "xcworkspacedata",
 ]
 dialects = ["standard"]
 reserved_names = ["NuGet.Config", "packages.config", "App.config", "Web.config"]
