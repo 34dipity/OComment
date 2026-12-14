@@ -368,7 +368,7 @@ let script source lang emit =
     emit kind i last;
     last in
   let documents = ref [] in
-  let step before i = match lang, at i with
+  let step i = match lang, at i with
     | (Nix | Puppet | Jsonnet | Meson | Gn | Starlark | Just), '#' -> line i
     | Just, (' ' | '\t') when line_start source i -> line_end source i
     | Dune, ';' | Gitconfig, (';' | '#') -> line i
@@ -400,7 +400,6 @@ let script source lang emit =
         emit (if doc then DocBlock else Block) i last;
         last
     | (Protobuf | Hcl | Jsonnet | Cue | Bicep | Groovy), '/' when has i "//" -> line i
-    | Groovy, '/' when slashy source before -> template source lang i 1
     | (Hcl | Rego), '#' -> line i
     | Dhall, '-' when has i "--" -> line i
     | Dhall, '{' when has i "{-" ->
@@ -428,17 +427,21 @@ let script source lang emit =
        | None -> line i)
     | _ -> literal source lang i in
   let rec visit before i =
-    if i < Bytes.length source then begin
-      let next = step before i in
+    if i >= Bytes.length source then
+      match List.rev !documents with [] -> () | (first,_)::_ -> fail Here first
+    else if lang = Groovy && at i = '/' && not (has i "/*" || has i "//")
+            && Option.fold ~none:false ~some:(slashy source) before then
+      visit None (template source lang i 1)
+    else
+      let next = step i in
       let trivia = lang = Groovy && (has i "/*" || String.contains " \t\012" (at i)) in
-      visit (if trivia then before else next) next
-    end else match List.rev !documents with [] -> () | (first,_)::_ -> fail Here first in
+      visit (if trivia then before else Some next) next in
   let start = byte_order_mark_width source in
   if has start "#!" then begin
     let last = line_end source start in
     emit Shebang start last;
-    visit last last
-  end else visit start start
+    visit (Some last) last
+  end else visit (Some start) start
 
 let header text =
   let skip = if String.starts_with ~prefix:"//" text then 2

@@ -4691,6 +4691,69 @@
       }
     },
     {
+      "id": "groovy-division-after-slashy",
+      "language": "groovy",
+      "operation": "scan",
+      "source_utf8": "def amount = /rate/ / 2 // trim\n",
+      "note": "A slashy string ends an operand before a division sign.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 24,
+            "end": 31,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "groovy-division-after-slashy-note",
+      "language": "groovy",
+      "operation": "scan",
+      "source_utf8": "def amount = /rate/ /* unit */ / 2 // trim\n",
+      "note": "An inline comment after a slashy string does not start another string.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 20,
+            "end": 30,
+            "kind": "block",
+            "action": "remove"
+          },
+          {
+            "start": 35,
+            "end": 42,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "groovy-division-after-slashy-escape",
+      "language": "groovy",
+      "operation": "scan",
+      "source_utf8": "def amount = /rate\\/day/ / 2 // trim\n",
+      "note": "An escaped slash stays inside the left operand.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 29,
+            "end": 36,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
       "id": "groovy-division",
       "language": "groovy",
       "operation": "scan",

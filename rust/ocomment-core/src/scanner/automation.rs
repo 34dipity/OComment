@@ -84,7 +84,7 @@ impl Scanner<'_> {
         let mut doc_group = (0, false);
         let mut rego_annotation = None;
         let mut heredocs = Vec::new();
-        let mut groovy_prefix = i;
+        let mut groovy_prefix = Some(i);
         while i < bytes.len() {
             let start = i;
             let b = bytes[i];
@@ -176,15 +176,20 @@ impl Scanner<'_> {
                     CommentKind::Line
                 };
                 self.add_comment(start, i, kind);
-            } else if lang == Language::Groovy && b == b'/' && slashy(bytes, groovy_prefix) {
+            } else if lang == Language::Groovy
+                && b == b'/'
+                && groovy_prefix.is_some_and(|end| slashy(bytes, end))
+            {
                 i = groovy_slash(bytes, i, 0)?;
+                groovy_prefix = None;
+                continue;
             } else if let Some(end) = string_end(lang, bytes, i) {
                 i = end?;
             } else {
                 i += 1;
             }
             if lang == Language::Groovy && !matches!(b, b' ' | b'\t' | 0x0c) {
-                groovy_prefix = i;
+                groovy_prefix = Some(i);
             }
         }
         if let Some(&(first, _)) = heredocs.first() {
