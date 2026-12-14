@@ -298,8 +298,9 @@ fn allow_implementation(
         .and_then(|(path, _)| exports.type_visibility(scope, path));
     let visible = exports.receiver_visibility(scope, implementation);
     if hidden(&implementation.attrs)
-        || !visible
-            .unwrap_or_else(|| trait_visibility == Some(true) || exports.exposed.contains(scope))
+        || !visible.unwrap_or_else(|| {
+            trait_visibility == Some(true) || exports.types.exposed.contains(scope)
+        })
     {
         return;
     }
@@ -405,11 +406,81 @@ struct Binding {
 }
 
 #[derive(Default)]
+struct Namespace {
+    bindings: BTreeMap<Name, Binding>,
+    exposed: BTreeSet<Name>,
+}
+
+impl Namespace {
+    fn define(
+        &mut self,
+        scope: &[syn::Ident],
+        ident: &syn::Ident,
+        vis: &Visibility,
+        attrs: &[Attribute],
+    ) {
+        let target = child(scope, ident);
+        let concealed = hidden(attrs);
+        let public = is_public(vis) && !concealed;
+        self.bindings
+            .entry(target.clone())
+            .and_modify(|binding| {
+                binding.public |= public;
+                binding.concealed &= concealed;
+            })
+            .or_insert(Binding {
+                public,
+                concealed,
+                target,
+                through: Vec::new(),
+            });
+    }
+
+    fn bind(
+        &mut self,
+        import: &Import<'_>,
+        path: &[syn::Ident],
+        source: &[syn::Ident],
+        named: &BTreeSet<Name>,
+    ) {
+        let public = is_public(&import.item.vis) && !hidden(&import.item.attrs);
+        let position = import.item.use_token.span.start();
+        if let Some(alias) = &import.alias {
+            if let Some(mut binding) = self.bindings.get(path).cloned() {
+                binding.public = public;
+                binding.through.push(position);
+                self.bindings
+                    .entry(child(&import.scope, alias))
+                    .or_insert(binding);
+            }
+            return;
+        }
+        let mut additions = Vec::new();
+        for (original, binding) in &self.bindings {
+            let Some((ident, parent)) = original.split_last() else {
+                continue;
+            };
+            if parent != source {
+                continue;
+            }
+            let name = child(&import.scope, ident);
+            if !named.contains(&name) && !self.bindings.contains_key(&name) {
+                let mut binding = binding.clone();
+                binding.public &= public;
+                binding.through.push(position);
+                additions.push((name, binding));
+            }
+        }
+        self.bindings.extend(additions);
+    }
+}
+
+#[derive(Default)]
 struct Exports {
     root: bool,
-    bindings: BTreeMap<Name, Binding>,
+    types: Namespace,
+    values: Namespace,
     aliases: BTreeMap<Name, (syn::Path, syn::Generics)>,
-    exposed: BTreeSet<Name>,
     selected: BTreeSet<Position>,
 }
 
@@ -449,18 +520,18 @@ impl Exports {
             if let Item::ForeignMod(block) = item {
                 for member in &block.items {
                     if let syn::ForeignItem::Fn(f) = member {
-                        self.define(scope, &f.sig.ident, &f.vis, &f.attrs);
+                        self.values.define(scope, &f.sig.ident, &f.vis, &f.attrs);
                     } else if let syn::ForeignItem::Static(s) = member {
-                        self.define(scope, &s.ident, &s.vis, &s.attrs);
+                        self.values.define(scope, &s.ident, &s.vis, &s.attrs);
                     }
                 }
             }
-            let (name, vis, attrs) = match item {
-                Item::Mod(m) => (&m.ident, &m.vis, &m.attrs),
-                Item::Struct(s) => (&s.ident, &s.vis, &s.attrs),
-                Item::Enum(e) => (&e.ident, &e.vis, &e.attrs),
-                Item::Union(u) => (&u.ident, &u.vis, &u.attrs),
-                Item::Trait(t) => (&t.ident, &t.vis, &t.attrs),
+            let (namespace, name, vis, attrs) = match item {
+                Item::Mod(m) => (&mut self.types, &m.ident, &m.vis, &m.attrs),
+                Item::Struct(s) => (&mut self.types, &s.ident, &s.vis, &s.attrs),
+                Item::Enum(e) => (&mut self.types, &e.ident, &e.vis, &e.attrs),
+                Item::Union(u) => (&mut self.types, &u.ident, &u.vis, &u.attrs),
+                Item::Trait(t) => (&mut self.types, &t.ident, &t.vis, &t.attrs),
                 Item::Type(t) => {
                     if let Some(path) = receiver_path(&t.ty)
                         && !is_parameter(&t.generics, path)
@@ -468,11 +539,11 @@ impl Exports {
                         self.aliases
                             .insert(child(scope, &t.ident), (path.clone(), t.generics.clone()));
                     }
-                    (&t.ident, &t.vis, &t.attrs)
+                    (&mut self.types, &t.ident, &t.vis, &t.attrs)
                 }
-                Item::Const(c) => (&c.ident, &c.vis, &c.attrs),
-                Item::Static(s) => (&s.ident, &s.vis, &s.attrs),
-                Item::Fn(f) => (&f.sig.ident, &f.vis, &f.attrs),
+                Item::Const(c) => (&mut self.values, &c.ident, &c.vis, &c.attrs),
+                Item::Static(s) => (&mut self.values, &s.ident, &s.vis, &s.attrs),
+                Item::Fn(f) => (&mut self.values, &f.sig.ident, &f.vis, &f.attrs),
                 Item::Use(_)
                 | Item::Impl(_)
                 | Item::ForeignMod(_)
@@ -482,32 +553,8 @@ impl Exports {
                 | Item::Verbatim(_) => continue,
                 _ => continue,
             };
-            self.define(scope, name, vis, attrs);
+            namespace.define(scope, name, vis, attrs);
         }
-    }
-
-    fn define(
-        &mut self,
-        scope: &[syn::Ident],
-        ident: &syn::Ident,
-        vis: &Visibility,
-        attrs: &[Attribute],
-    ) {
-        let target = child(scope, ident);
-        let concealed = hidden(attrs);
-        let public = is_public(vis) && !concealed;
-        self.bindings
-            .entry(target.clone())
-            .and_modify(|binding| {
-                binding.public |= public;
-                binding.concealed &= concealed;
-            })
-            .or_insert(Binding {
-                public,
-                concealed,
-                target,
-                through: Vec::new(),
-            });
     }
 
     fn lookup<'a>(
@@ -526,7 +573,7 @@ impl Exports {
                 name.pop()?;
             } else if part != "self" {
                 if !name.is_empty() {
-                    name.clone_from(&self.bindings.get(&name)?.target);
+                    name.clone_from(&self.types.bindings.get(&name)?.target);
                 }
                 name.push(part.clone());
             }
@@ -545,59 +592,42 @@ impl Exports {
             })
             .collect::<BTreeSet<_>>();
         loop {
-            let before = self.bindings.len();
+            let before = self.types.bindings.len() + self.values.bindings.len();
             for import in imports {
                 let Some(path) = self.lookup(&import.scope, &import.path) else {
                     continue;
                 };
-                let public = is_public(&import.item.vis) && !hidden(&import.item.attrs);
-                let position = import.item.use_token.span.start();
-                if let Some(alias) = &import.alias {
-                    if let Some(mut binding) = self.bindings.get(&path).cloned() {
-                        binding.public = public;
-                        binding.through.push(position);
-                        self.bindings
-                            .entry(child(&import.scope, alias))
-                            .or_insert(binding);
-                    }
-                    continue;
+                let source = self
+                    .types
+                    .bindings
+                    .get(&path)
+                    .map_or(&path, |b| &b.target)
+                    .clone();
+                self.types.bind(import, &path, &source, &named);
+                if !import.path.last().is_some_and(|part| part == "self") || import.alias.is_none()
+                {
+                    self.values.bind(import, &path, &source, &named);
                 }
-                let source = self.bindings.get(&path).map_or(&path, |b| &b.target);
-                let mut additions = Vec::new();
-                for (original, binding) in &self.bindings {
-                    let Some((ident, parent)) = original.split_last() else {
-                        continue;
-                    };
-                    if parent != source {
-                        continue;
-                    }
-                    let name = child(&import.scope, ident);
-                    if !named.contains(&name) && !self.bindings.contains_key(&name) {
-                        let mut binding = binding.clone();
-                        binding.public &= public;
-                        binding.through.push(position);
-                        additions.push((name, binding));
-                    }
-                }
-                self.bindings.extend(additions);
             }
-            if self.bindings.len() == before {
+            if self.types.bindings.len() + self.values.bindings.len() == before {
                 break;
             }
         }
     }
 
     fn expose(&mut self) {
-        self.exposed.insert(Vec::new());
+        self.types.exposed.insert(Vec::new());
         loop {
-            let before = self.exposed.len();
-            for (name, binding) in &self.bindings {
-                if binding.public && self.exposed.contains(&name[..name.len() - 1]) {
-                    self.exposed.insert(binding.target.clone());
-                    self.selected.extend(&binding.through);
+            let parents = self.types.exposed.clone();
+            for namespace in [&mut self.types, &mut self.values] {
+                for (name, binding) in &namespace.bindings {
+                    if binding.public && parents.contains(&name[..name.len() - 1]) {
+                        namespace.exposed.insert(binding.target.clone());
+                        self.selected.extend(&binding.through);
+                    }
                 }
             }
-            if before == self.exposed.len() {
+            if parents.len() == self.types.exposed.len() {
                 break;
             }
         }
@@ -608,12 +638,12 @@ impl Exports {
             return None;
         }
         let path = self.lookup(scope, path.segments.iter().map(|part| &part.ident))?;
-        Some(&self.bindings.get(&path)?.target)
+        Some(&self.types.bindings.get(&path)?.target)
     }
 
     fn type_visibility(&self, scope: &[syn::Ident], path: &syn::Path) -> Option<bool> {
         let name = self.declaration(scope, path)?;
-        Some(self.bindings.get(name)?.public && self.exposed.contains(name))
+        Some(self.types.bindings.get(name)?.public && self.types.exposed.contains(name))
     }
 
     fn contains_hidden(
@@ -628,13 +658,14 @@ impl Exports {
         }
         if let Some(name) = self.declaration(scope, path) {
             if self
+                .types
                 .bindings
                 .get(name)
                 .is_some_and(|binding| binding.concealed)
             {
                 return true;
             }
-            if !self.exposed.contains(name)
+            if !self.types.exposed.contains(name)
                 && let Some((alias, params)) = self.aliases.get(name)
                 && visited.insert(name.clone())
                 && self.contains_hidden(&name[..name.len() - 1], alias, params, visited)
@@ -660,13 +691,14 @@ impl Exports {
             if !visited.insert(name) {
                 return Some(false);
             }
-            let public = self.exposed.contains(name);
+            let public = self.types.exposed.contains(name);
             if public && implementation.trait_.is_some() {
                 return Some(true);
             }
             name = self.declaration(&name[..name.len() - 1], alias)?;
             if public
                 && self
+                    .types
                     .bindings
                     .get(name)
                     .is_some_and(|binding| binding.concealed)
@@ -674,7 +706,7 @@ impl Exports {
                 return Some(true);
             }
         }
-        Some(self.bindings.get(name)?.public && self.exposed.contains(name))
+        Some(self.types.bindings.get(name)?.public && self.types.exposed.contains(name))
     }
 }
 
@@ -686,7 +718,10 @@ fn allow_items(
     allow: &mut impl FnMut(&[Attribute]),
 ) {
     let public = |vis: &Visibility, name: &syn::Ident| {
-        is_public(vis) && exports.exposed.contains(&child(scope, name))
+        is_public(vis) && exports.types.exposed.contains(&child(scope, name))
+    };
+    let public_value = |vis: &Visibility, name: &syn::Ident| {
+        is_public(vis) && exports.values.exposed.contains(&child(scope, name))
     };
     for item in items {
         if let Item::Mod(module) = item {
@@ -710,12 +745,12 @@ fn allow_items(
         {
             allow(&m.attrs);
         } else if let Item::Fn(f) = item
-            && public(&f.vis, &f.sig.ident)
+            && public_value(&f.vis, &f.sig.ident)
         {
             allow(&f.attrs);
         } else if let Item::Use(import) = item
             && is_public(&import.vis)
-            && (exports.exposed.contains(scope)
+            && (exports.types.exposed.contains(scope)
                 || exports.selected.contains(&import.use_token.span.start()))
         {
             allow(&import.attrs);
@@ -724,11 +759,11 @@ fn allow_items(
         {
             allow(&t.attrs);
         } else if let Item::Const(c) = item
-            && public(&c.vis, &c.ident)
+            && public_value(&c.vis, &c.ident)
         {
             allow(&c.attrs);
         } else if let Item::Static(s) = item
-            && public(&s.vis, &s.ident)
+            && public_value(&s.vis, &s.ident)
         {
             allow(&s.attrs);
         } else if let Item::Trait(t) = item
@@ -793,11 +828,11 @@ fn allow_items(
         {
             for member in &block.items {
                 if let syn::ForeignItem::Fn(f) = member
-                    && public(&f.vis, &f.sig.ident)
+                    && public_value(&f.vis, &f.sig.ident)
                 {
                     allow(&f.attrs);
                 } else if let syn::ForeignItem::Static(s) = member
-                    && public(&s.vis, &s.ident)
+                    && public_value(&s.vis, &s.ident)
                 {
                     allow(&s.attrs);
                 }
@@ -1599,6 +1634,44 @@ fn hidden_and_visible_alternatives_keep_their_own_documentation() {
         optional_lines(&format!("{hidden}\n{private}"), true, true),
         [3, 6]
     );
+}
+
+#[test]
+fn methods_follow_type_visibility_even_when_a_function_has_the_same_name() {
+    let source = r#"/// Data.
+pub struct Api {}
+/// Function.
+fn Api() {}
+impl Api {
+    /// Read.
+    pub fn read() {}
+}"#;
+    assert_eq!(optional_lines(source, true, true), [3]);
+    let reverse = source
+        .replace("pub struct", "struct")
+        .replace("fn Api", "pub fn Api");
+    assert_eq!(optional_lines(&reverse, true, true), [1, 6]);
+    let hidden = source
+        .replace("pub struct", "#[doc(hidden)] pub struct")
+        .replace("fn Api", "pub fn Api");
+    assert_eq!(optional_lines(&hidden, true, true), [1, 6]);
+}
+
+#[test]
+fn a_grouped_self_reexport_selects_only_the_type_namespace() {
+    let source = r#"mod details {
+    /// Public module.
+    pub mod api {
+        /// Public function.
+        pub fn read() {}
+    }
+    /// A function with the same name.
+    pub fn api() {}
+}
+pub use details::api::{self as public};"#;
+    assert_eq!(optional_lines(source, true, true), [7]);
+    let both = source.replace("::{self as public}", " as public");
+    assert!(optional_lines(&both, true, true).is_empty());
 }
 
 #[test]
