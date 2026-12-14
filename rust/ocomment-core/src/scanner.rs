@@ -514,12 +514,10 @@ pub(crate) fn apply_style_rules_with(
         }
     }
     for comment in comments.iter_mut() {
-        if comment.embedded_haskell
-            || (language == Language::Haskell && comment.kind != CommentKind::Line)
+        if !comment.embedded_haskell
+            && restyles_individually(language, comment.kind)
+            && !covered_by(&runs, comment.span)
         {
-            continue;
-        }
-        if subject_to_style(comment.kind) && !covered_by(&runs, comment.span) {
             comment.restyle(source, &options.style, markers);
         }
     }
@@ -532,6 +530,10 @@ pub(crate) fn apply_style_rules_with(
     ));
     runs.sort_by_key(|run| run.span.start);
     runs
+}
+
+fn restyles_individually(language: Language, kind: CommentKind) -> bool {
+    (language != Language::Haskell || kind == CommentKind::Line) && subject_to_style(kind)
 }
 
 /// The stretches of a run the style rules reach, as index pairs into the comments `offset` begins at.
@@ -6459,7 +6461,7 @@ pub fn explain_disposition_with(
      * A comment named outright by `keep_kind` or `keep_regex` is not exempt: those settings say which comments survive,
      * and surviving is not the same as being spelled a particular way. */
     if verdict.action() == Action::Keep
-        && subject_to_style(kind)
+        && restyles_individually(language, kind)
         /* NOTE: The built-in set, because this entry point is asked about a comment by its bytes alone and has no file to know a profile from.
          * A profile-scanned comment is explained through the comment itself,
          * which carries the verdict the profile's own markers reached. */
@@ -6552,8 +6554,8 @@ fn explain_kept_or_removed(
 /// Name the rule that decided the fate of a comment a scan actually found.
 ///
 /// [`explain_disposition`] accounts for every rule a comment's own bytes can trigger.
-/// One rule is not one of those: a YAML block scalar leaning on the comment that ends it keeps that comment because of where it sits, and no amount of reading its bytes could say so.
-/// This is that answer, and for every other comment it is exactly [`explain_disposition`].
+/// The scanned comment records decisions that depend on its context.
+/// Examples include a comment that ends a YAML block scalar and the layout of Haskell inside a Markdown fence.
 ///
 /// `comment` must be one the scan of `raw`'s file produced, and `raw` its complete bytes as [`Comment::span`](crate::Comment::span) delimits them.
 ///
@@ -6614,6 +6616,9 @@ pub fn explain_comment_with(
     }
     if is_yaml_structural_trail(comment.disposition()) {
         return DispositionExplanation::KeptStructural { language };
+    }
+    if comment.embedded_haskell {
+        return explain_kept_or_removed(patterns, comment.kind, raw, Language::Haskell, options);
     }
     explain_disposition_with(patterns, comment.kind, raw, language, options)
 }
