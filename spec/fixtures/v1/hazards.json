@@ -13937,6 +13937,50 @@
       }
     },
     {
+      "id": "vue-void-raw-script",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template><input v-pre :id=\"x /* raw */\">{{ x /* active */ }}</template><script>const s = \"</input>\"; /* tail */</script>",
+      "note": "An input ends at its start tag even if a later script contains a matching end tag.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 46,
+            "end": 58,
+            "kind": "block",
+            "action": "remove"
+          },
+          {
+            "start": 102,
+            "end": 112,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "vue-void-raw-sibling",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template><br v-pre>{{ x /* active */ }}{{ \"</br>\" }}</template>",
+      "note": "An end tag inside a sibling expression can't give a br element a body.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 25,
+            "end": 37,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
       "id": "vue-exact-attributes-directives-and-nested-v-pre",
       "language": "vue",
       "operation": "scan",

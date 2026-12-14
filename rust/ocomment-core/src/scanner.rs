@@ -5392,11 +5392,11 @@ impl<'a> Scanner<'a> {
                 let name_end = html_tag_name_end(bytes, index);
                 let attrs = &bytes[name_end..tag_end.saturating_sub(1)];
                 if vue_has_attribute(attrs, b"v-pre") {
-                    if vue_self_closing(attrs) {
+                    let name = &bytes[index + 1..name_end];
+                    if vue_void_tag(name) || vue_self_closing(attrs) {
                         index = tag_end;
                         continue;
                     }
-                    let name = &bytes[index + 1..name_end];
                     if let Some(close) = find_balanced_html_close(bytes, tag_end, name, false) {
                         index = html_tag_end(bytes, close).unwrap_or(close);
                         continue;
@@ -8758,6 +8758,26 @@ fn vue_self_closing(attrs: &[u8]) -> bool {
             .is_none_or(|value| value.end != attrs.len())
 }
 
+fn vue_void_tag(name: &[u8]) -> bool {
+    matches!(
+        name,
+        b"area"
+            | b"base"
+            | b"br"
+            | b"col"
+            | b"embed"
+            | b"hr"
+            | b"img"
+            | b"input"
+            | b"link"
+            | b"meta"
+            | b"param"
+            | b"source"
+            | b"track"
+            | b"wbr"
+    )
+}
+
 fn vue_rcdata(name: &[u8]) -> bool {
     (name.starts_with(b"ti") && name.eq_ignore_ascii_case(b"title"))
         || (name.starts_with(b"te") && name.eq_ignore_ascii_case(b"textarea"))
@@ -8816,7 +8836,7 @@ fn find_balanced_html_close(
                     return Some(tag);
                 }
             }
-        } else if !vue_self_closing(&bytes[name_end..end - 1]) {
+        } else if !vue_void_tag(element) && !vue_self_closing(&bytes[name_end..end - 1]) {
             let verbatim = interpolate && vue_has_attribute(&bytes[name_end..end - 1], b"v-pre");
             if vue_rcdata(element) {
                 let close =
