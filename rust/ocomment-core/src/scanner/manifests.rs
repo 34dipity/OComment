@@ -85,7 +85,7 @@ impl Scanner<'_> {
 }
 
 pub(super) fn container_directive(raw: &[u8]) -> Option<(&'static str, &[u8])> {
-    let tail = raw.strip_prefix(b"#")?;
+    let tail = trim_container_start(raw.strip_prefix(b"#")?);
     let eq = tail.iter().position(|&b| b == b'=')?;
     let key = tail[..eq].trim_ascii();
     let value = tail[eq + 1..].trim_ascii();

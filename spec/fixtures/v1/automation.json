@@ -862,6 +862,36 @@
       "source_base64": "RlJPTSBzY3JhdGNoCsKgQ09QWSA8PEVPRiAvb3V0CiMgZGF0YQpFT0YKIyByZW1vdmUK"
     },
     {
+      "id": "dockerfile-unicode-parser-directive",
+      "language": "dockerfile",
+      "operation": "transform",
+      "options": {
+        "layout": "lines",
+        "policy": "all"
+      },
+      "note": "BuildKit skips Unicode whitespace between the hash and the directive name.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 30,
+            "kind": "load-bearing",
+            "action": "keep"
+          },
+          {
+            "start": 31,
+            "end": 39,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_base64": "I+OAgHN5bnRheD1kb2NrZXIvZG9ja2VyZmlsZToxCgpGUk9NIHNjcmF0Y2gK"
+      },
+      "source_base64": "I+OAgHN5bnRheD1kb2NrZXIvZG9ja2VyZmlsZToxCiMgcmVtb3ZlCkZST00gc2NyYXRjaAo="
+    },
+    {
       "id": "dockerfile-quoted",
       "language": "dockerfile",
       "operation": "scan",

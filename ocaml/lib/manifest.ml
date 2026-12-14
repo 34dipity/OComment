@@ -60,7 +60,7 @@ let container source emit =
   let instruction = first_word ~space:separator in
   let header = ref true and escape = ref '\\' in
   let directive start finish =
-    let text = slice source (start + 1) finish in
+    let text = slice source (skip (start + 1) finish) finish in
     match String.index_opt text '=' with
     | None -> Line
     | Some eq ->
