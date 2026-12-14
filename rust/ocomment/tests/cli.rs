@@ -7419,6 +7419,15 @@ fn editorconfig_profile_recognizes_indented_comments_and_preserves_values() {
 }
 
 #[test]
+fn attributes_profile_retains_pattern_hashes_and_indented_paths() {
+    assert_profile_rewrite(
+        ".gitattributes",
+        " \t# trim\n\"#file\" text\npath#file -text\n  ;file export-ignore\n",
+        " \t\n\"#file\" text\npath#file -text\n  ;file export-ignore\n",
+    );
+}
+
+#[test]
 fn a_hash_inside_a_pattern_is_not_a_comment() {
     let directory = tempfile::tempdir().unwrap();
     let path = directory.path();

@@ -8,7 +8,6 @@ filenames = [
     ".gitignore",
     ".ignore",
     ".rgignore",
-    ".gitattributes",
     ".dockerignore",
     ".bazelignore",
     ".npmignore",
@@ -19,6 +18,11 @@ filenames = [
     ".ocomment-ledger",
 ]
 line_comments = [{ start = "#", requires_line_start = true, kind = "line" }]
+
+[profiles.indented-hash]
+name = "indented-hash"
+filenames = [".gitattributes"]
+line_comments = [{ start = "#", requires_first_nonblank = true, kind = "line" }]
 
 [profiles.editorconfig]
 name = "editorconfig"
