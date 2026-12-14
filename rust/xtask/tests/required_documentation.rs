@@ -350,7 +350,7 @@ impl Exports {
             UseTree::Rename(alias) => {
                 self.names.insert(alias.ident.clone());
             }
-            UseTree::Glob(_) => {}
+            UseTree::Glob(_) => self.all = true,
         }
     }
 
@@ -895,6 +895,24 @@ pub struct Value;
 pub struct Public;
 }"#;
     assert_eq!(optional_lines(source, true, true), [5]);
+}
+
+#[test]
+fn glob_exports_include_public_members_only() {
+    let source = r#"mod details {
+/// Data.
+pub struct Data;
+/// Private.
+struct Private;
+/// Internal.
+pub(crate) struct Shared;
+/// Hidden.
+#[doc(hidden)]
+pub struct Hidden;
+}
+pub use details::*;"#;
+    assert_eq!(optional_lines(source, true, true), [4, 6, 8]);
+    assert_eq!(optional_lines(source, false, true), [2, 4, 6, 8]);
 }
 
 #[test]
