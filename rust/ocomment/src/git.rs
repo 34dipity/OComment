@@ -461,10 +461,15 @@ fn parse_staged_paths(output: &[u8]) -> Result<BTreeMap<PathBuf, String>> {
     let mut fields = records.split(|byte| *byte == 0);
     while let Some(header) = fields.next() {
         let parts: Vec<_> = std::str::from_utf8(header)?.split(' ').collect();
-        let [_, mode, _, object, status] = parts.as_slice() else {
+        let [source, mode, previous, object, status] = parts.as_slice() else {
             bail!("invalid staged entry header");
         };
-        if !matches!(*mode, "100644" | "100755" | "120000" | "160000")
+        if !matches!(
+            *source,
+            ":000000" | ":100644" | ":100755" | ":120000" | ":160000"
+        ) || previous.len() != object.len()
+            || !previous.bytes().all(|b| b.is_ascii_hexdigit())
+            || !matches!(*mode, "100644" | "100755" | "120000" | "160000")
             || !matches!(object.len(), 40 | 64)
             || !object.bytes().all(|b| b.is_ascii_hexdigit())
             || object.bytes().all(|b| b == b'0')
@@ -477,10 +482,23 @@ fn parse_staged_paths(output: &[u8]) -> Result<BTreeMap<PathBuf, String>> {
                 .filter(|name| !name.is_empty())
                 .context("missing staged path")
         };
-        if status.starts_with(['R', 'C']) {
-            next_path()?;
+        match status.as_bytes() {
+            b"A" | b"M" => {}
+            [kind @ (b'C' | b'R' | b'M'), score @ ..]
+                if !score.is_empty() && score.iter().all(u8::is_ascii_digit) =>
+            {
+                if *kind != b'M' {
+                    next_path()?;
+                }
+            }
+            _ => bail!("unexpected staged diff status"),
         }
-        paths.insert(bytes_to_path(next_path()?), (*mode).to_owned());
+        if paths
+            .insert(bytes_to_path(next_path()?), (*mode).to_owned())
+            .is_some()
+        {
+            bail!("duplicate staged destination");
+        }
     }
     Ok(paths)
 }
@@ -779,6 +797,27 @@ mod tests {
             assert_eq!(paths.len(), 1);
             assert_eq!(paths[Path::new("after\nname.rs")], "100755");
         }
+    }
+
+    #[test]
+    fn staged_records_require_a_complete_destination_for_the_requested_status() {
+        let oid = "a".repeat(40);
+        let header = format!(":100644 100644 {oid} {oid}");
+        for entry in [
+            format!("{header} D\0removed.rs\0"),
+            format!("{header} A1\0src.rs\0"),
+            format!("{header} M\0src.rs"),
+            format!("{header} R100\0src.rs\0"),
+            format!("{header} C100\0src.rs\0\0"),
+            format!("{header} M\0same.rs\0{header} M\0same.rs\0"),
+            format!("{header} M\0src.rs\0garbage\0"),
+            format!("{} M\0src.rs\0", &header[1..]),
+        ] {
+            assert!(parse_staged_paths(entry.as_bytes()).is_err(), "{entry:?}");
+        }
+        let copy = format!("{header} C075\0source.rs\0copy.rs\0");
+        let paths = parse_staged_paths(copy.as_bytes()).unwrap();
+        assert_eq!(paths.keys().collect::<Vec<_>>(), [Path::new("copy.rs")]);
     }
 
     #[test]
