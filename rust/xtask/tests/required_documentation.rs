@@ -584,34 +584,28 @@ id: u8,
     }
 }
 
+fn check_item_visibility(item: &str) {
+    let source = format!("/// Public.\npub {item}");
+    assert!(optional_lines(&source, true, false).is_empty());
+    assert_eq!(optional_lines(&source, false, false), [1]);
+    for prefix in ["", "pub(crate) ", "#[doc(hidden)] pub "] {
+        let restricted = format!("/// Internal.\n{prefix}{item}");
+        assert_eq!(
+            optional_lines(&restricted, true, false),
+            [1],
+            "{prefix}{item}"
+        );
+    }
+}
+
 #[test]
 fn static_documentation_requires_public_visibility() {
-    let source = r#"/// Limit.
-pub static LIMIT: u32 = 1;
-/// Private.
-static OTHER: u32 = 2;
-/// Internal.
-pub(crate) static VALUE: u32 = 3;
-#[doc(hidden)]
-/// Hidden.
-pub static SECRET: u32 = 4;"#;
-    assert_eq!(optional_lines(source, true, false), [3, 5, 8]);
-    assert_eq!(optional_lines(source, false, false), [1, 3, 5, 8]);
+    check_item_visibility("static LIMIT: u32 = 1;");
 }
 
 #[test]
 fn only_public_library_unions_need_documentation() {
-    let source = r#"/// Bits.
-pub union Bits { pub word: u32 }
-/// Local.
-union Local { word: u32 }
-/// Internal.
-pub(crate) union Shared { word: u32 }
-/// Hidden.
-#[doc(hidden)]
-pub union Hidden { pub word: u32 }"#;
-    assert_eq!(optional_lines(source, true, false), [3, 5, 7]);
-    assert_eq!(optional_lines(source, false, false), [1, 3, 5, 7]);
+    check_item_visibility("union Bits { pub word: u32 }");
 }
 
 #[test]
@@ -661,51 +655,33 @@ fn macro_export_places_the_macro_at_the_crate_root() {
 
 #[test]
 fn documentation_on_a_public_reexport_belongs_to_the_api() {
-    let source = r#"/// Public.
-pub use details::Data;
-/// Local.
-use details::Local;
-/// Internal.
-pub(crate) use details::Shared;
-/// Hidden.
-#[doc(hidden)]
-pub use details::Hidden;"#;
-    assert_eq!(optional_lines(source, true, false), [3, 5, 7]);
-    assert_eq!(optional_lines(source, false, false), [1, 3, 5, 7]);
+    check_item_visibility("use details::Data;");
+}
+
+fn check_foreign_visibility(item: &str) {
+    let block = |prefix: &str| format!("unsafe extern \"C\" {{\n/// Entry.\n{prefix}{item}\n}}");
+    let source = block("pub ");
+    assert!(optional_lines(&source, true, false).is_empty());
+    assert_eq!(optional_lines(&source, false, false), [2]);
+    let hidden = format!("#[doc(hidden)] {source}");
+    assert_eq!(optional_lines(&hidden, true, false), [2]);
+    for prefix in ["", "pub(crate) ", "#[doc(hidden)] pub "] {
+        assert_eq!(
+            optional_lines(&block(prefix), true, false),
+            [2],
+            "{prefix}{item}"
+        );
+    }
 }
 
 #[test]
 fn foreign_functions_need_public_visibility() {
-    let source = r#"unsafe extern "C" {
-/// Public.
-pub fn increment(count: u32) -> u32;
-/// Local.
-fn local();
-/// Hidden.
-#[doc(hidden)]
-pub fn internal();
-}"#;
-    assert_eq!(optional_lines(source, true, false), [4, 6]);
-    assert_eq!(optional_lines(source, false, false), [2, 4, 6]);
-    let hidden = format!("#[doc(hidden)] {source}");
-    assert_eq!(optional_lines(&hidden, true, false), [2, 4, 6]);
+    check_foreign_visibility("fn increment(count: u32) -> u32;");
 }
 
 #[test]
 fn foreign_statics_need_public_visibility() {
-    let source = r#"unsafe extern "C" {
-/// Public.
-pub static TOTAL: u32;
-/// Local.
-static LOCAL: u32;
-/// Hidden.
-#[doc(hidden)]
-pub static INTERNAL: u32;
-}"#;
-    assert_eq!(optional_lines(source, true, false), [4, 6]);
-    assert_eq!(optional_lines(source, false, false), [2, 4, 6]);
-    let hidden = format!("#[doc(hidden)] {source}");
-    assert_eq!(optional_lines(&hidden, true, false), [2, 4, 6]);
+    check_foreign_visibility("static TOTAL: u32;");
 }
 
 #[test]
