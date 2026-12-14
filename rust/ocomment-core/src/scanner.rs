@@ -8196,7 +8196,7 @@ enum TypeHeadToken {
     Other,
 }
 
-fn tsx_space_width(bytes: &[u8], index: usize) -> Option<usize> {
+fn js_space_width(bytes: &[u8], index: usize) -> Option<usize> {
     const UTF8_SCALAR_WIDTHS: [(std::ops::RangeInclusive<u8>, usize); 3] =
         [(0xc2..=0xdf, 2), (0xe0..=0xef, 3), (0xf0..=0xf4, 4)];
     let byte = *bytes.get(index)?;
@@ -8211,23 +8211,23 @@ fn tsx_space_width(bytes: &[u8], index: usize) -> Option<usize> {
     (scalar == '\u{feff}' || scalar != '\u{85}' && scalar.is_whitespace()).then_some(width)
 }
 
-fn tsx_head_token(bytes: &[u8], mut index: usize) -> (TypeHeadToken, usize) {
+fn js_skip_trivia(bytes: &[u8], mut index: usize) -> usize {
     loop {
-        while let Some(width) = tsx_space_width(bytes, index) {
+        while let Some(width) = js_space_width(bytes, index) {
             index += width;
         }
         if starts(bytes, index, b"//") {
             index = js_line_end(bytes, index + 2);
         } else if starts(bytes, index, b"/*") {
-            let (end, closed) = block_end(bytes, index, b"/*", b"*/", false);
-            if !closed {
-                return (TypeHeadToken::Other, end);
-            }
-            index = end;
+            index = block_end(bytes, index, b"/*", b"*/", false).0;
         } else {
-            break;
+            return index;
         }
     }
+}
+
+fn tsx_head_token(bytes: &[u8], index: usize) -> (TypeHeadToken, usize) {
+    let mut index = js_skip_trivia(bytes, index);
     let Some(&byte) = bytes.get(index) else {
         return (TypeHeadToken::Other, index);
     };
@@ -8238,7 +8238,7 @@ fn tsx_head_token(bytes: &[u8], mut index: usize) -> (TypeHeadToken, usize) {
             if bytes
                 .get(index)
                 .is_some_and(|byte| is_js_identifier_continue(*byte))
-                && tsx_space_width(bytes, index).is_none()
+                && js_space_width(bytes, index).is_none()
             {
                 index += 1;
                 continue;

@@ -1526,7 +1526,7 @@ type type_head_token =
   | HeadIdentifier | HeadConst | HeadExtends | HeadComma | HeadEquals
   | HeadCloseAngle | HeadSlash | HeadOther
 
-let tsx_space_width source index =
+let js_space_width source index =
   if index >= Bytes.length source then None
   else if js_is_space (Bytes.get source index) then Some 1
   else
@@ -1559,23 +1559,24 @@ let tsx_unicode_escape source start =
     then None
     else Some (finish + (if braced then 1 else 0), scalar)
 
+let rec js_skip_trivia source index =
+  match js_space_width source index with
+  | Some width -> js_skip_trivia source (index + width)
+  | None ->
+    if starts source index "//" then js_skip_trivia source (js_line_end source (index + 2))
+    else if starts source index "/*" then
+      let finish, _ = block_end source index false in
+      js_skip_trivia source finish
+    else index
+
 let tsx_head_token source start =
   let length = Bytes.length source in
-  let rec trivia index =
-    match tsx_space_width source index with
-    | Some width -> trivia (index + width)
-    | None ->
-      if starts source index "//" then trivia (js_line_end source (index + 2))
-      else if starts source index "/*" then
-        let finish, closed = block_end source index false in
-        if closed then trivia finish else finish
-      else index in
-  let index = trivia start in
+  let index = js_skip_trivia source start in
   if index >= length then (HeadOther, index)
   else if js_identifier_start (Bytes.get source index) then
     let rec identifier finish =
       if finish < length && js_identifier_continue (Bytes.get source finish)
-        && tsx_space_width source finish = None
+        && js_space_width source finish = None
       then identifier (finish + 1)
       else match tsx_unicode_escape source finish with
         | Some (next, scalar) when
