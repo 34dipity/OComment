@@ -1210,3 +1210,22 @@ fn haskell_explanations_respect_markdown_fences() {
 fn haskell_explanations_keep_ordinary_line_rewrites() {
     haskell_spacing(Language::Haskell, b"--notes  \n", Action::Rewrite);
 }
+
+#[test]
+fn haskell_explanations_name_nested_line_markers() {
+    for (raw, name) in [
+        ("{-\n#line 32 \"A.hs\"\n-}", "#line"),
+        ("{-\n# 9 \"B.hs\"\n-}", "#"),
+        ("{-\n#123\n-}", "#"),
+    ] {
+        assert_eq!(
+            explain(
+                CommentKind::LoadBearing,
+                raw,
+                Language::Haskell,
+                &ScanOptions::default(),
+            ),
+            DispositionExplanation::KeptLoadBearing { name: Some(name) }
+        );
+    }
+}

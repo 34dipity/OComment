@@ -102,7 +102,10 @@ impl Scanner<'_> {
                 if header && pragma {
                     read_extensions(raw, &mut template, &mut quasi, &mut multiline);
                 }
-                let kind = if pragma || (header && directive(raw).is_some()) {
+                let kind = if pragma
+                    || line_marker(raw).is_some()
+                    || (header && script_directive(raw).is_some())
+                {
                     CommentKind::LoadBearing
                 } else if haddock(&raw[2..]) {
                     CommentKind::DocBlock
@@ -125,7 +128,7 @@ impl Scanner<'_> {
                     .position(|b| matches!(b, b'\r' | b'\n' | 12))
                     .map_or(bytes.len(), |length| run + length);
                 let raw = &bytes[start..end];
-                let kind = if header && directive(raw).is_some() {
+                let kind = if header && script_directive(raw).is_some() {
                     CommentKind::LoadBearing
                 } else if continuation == Some(start) || haddock(&bytes[run..end]) {
                     CommentKind::DocLine
@@ -261,10 +264,24 @@ fn haddock(body: &[u8]) -> bool {
     )
 }
 
+fn line_marker(raw: &[u8]) -> Option<&'static str> {
+    raw.split(|&byte| byte == b'\n')
+        .skip(1)
+        .find_map(|line| match line {
+            [b'#', b'0'..=b'9', ..] | [b'#', b' ', b'0'..=b'9', ..] => Some("#"),
+            _ if line.starts_with(b"#line") => Some("#line"),
+            _ => None,
+        })
+}
+
 pub(super) fn directive(raw: &[u8]) -> Option<&'static str> {
     if raw.starts_with(b"{-#") {
         return Some("{-#");
     }
+    line_marker(raw).or_else(|| script_directive(raw))
+}
+
+fn script_directive(raw: &[u8]) -> Option<&'static str> {
     let block = raw.strip_prefix(b"{-");
     let body = block
         .or_else(|| raw.strip_prefix(b"--"))?

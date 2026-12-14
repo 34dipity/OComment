@@ -50,6 +50,18 @@ layout gap = unlines
 samples :: [(FilePath, String, [String])]
 samples =
   [ ("Layout.hs", layout "{- 中 -} ", [])
+  , ("LineMarkers.hs", unlines
+      [ "module LineMarkers where"
+      , "x = 1"
+      , "{- nested {- block"
+      , "#line 50 \"Generated.hs\""
+      , "-} -}"
+      , "y = x -- remove"
+      , "{-"
+      , "#123 refers to a change"
+      , "-}"
+      , "z = y"
+      ], ["#line 50", "#123"])
   , ("Symbols.hs", unlines
       [ "{-# LANGUAGE LambdaCase #-}"
       , "module Symbols where"

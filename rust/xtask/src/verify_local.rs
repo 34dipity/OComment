@@ -507,6 +507,7 @@ impl Sandbox {
 
 const GHC_MODULES: &[&str] = &[
     "Layout.hs",
+    "LineMarkers.hs",
     "Symbols.hs",
     "Strings.hs",
     "StringFlags.hs",
@@ -697,6 +698,7 @@ mod tests {
         assert!(GHC_MODULES.contains(&"ExternalQuote.hs"));
         assert!(GHC_MODULES.contains(&"Mixed.hs"));
         assert!(GHC_MODULES.contains(&"StringFlags.hs"));
+        assert!(GHC_MODULES.contains(&"LineMarkers.hs"));
         for sample in GHC_MODULES {
             for layout in ["lines", "columns", "compact"] {
                 output.push_str(&format!("Checked {sample} ({layout})\n"));

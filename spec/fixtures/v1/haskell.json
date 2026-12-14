@@ -2650,6 +2650,186 @@
         "diagnostics": [],
         "output_utf8": "value = [e| [\"|]\"] |]\n\n"
       }
+    },
+    {
+      "id": "haskell-line-marker-nested",
+      "language": "haskell",
+      "operation": "transform",
+      "options": {
+        "policy": "all",
+        "layout": "lines"
+      },
+      "source_utf8": "x = 1\n{- outer {- generated\n#line 50 \"Generated.hs\"\n-} -}\ny = x -- remove\n",
+      "note": "GHC reads a line pragma inside a nested block and attributes the following declaration to the designated file.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 6,
+            "end": 57,
+            "kind": "load-bearing",
+            "action": "keep"
+          },
+          {
+            "start": 64,
+            "end": 73,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "x = 1\n{- outer {- generated\n#line 50 \"Generated.hs\"\n-} -}\ny = x \n"
+      }
+    },
+    {
+      "id": "haskell-line-marker-spaced",
+      "language": "haskell",
+      "operation": "transform",
+      "options": {
+        "policy": "all",
+        "layout": "columns"
+      },
+      "source_utf8": "x = 1\r\n{- header\r\n# 92 \"Source.hs\"\r\n-}\r\ny = x -- remove\r\n",
+      "note": "A preprocessor line marker inside a block still controls the following source location.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 7,
+            "end": 38,
+            "kind": "load-bearing",
+            "action": "keep"
+          },
+          {
+            "start": 46,
+            "end": 55,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "x = 1\r\n{- header\r\n# 92 \"Source.hs\"\r\n-}\r\ny = x          \r\n"
+      }
+    },
+    {
+      "id": "haskell-line-marker-numeric",
+      "language": "haskell",
+      "operation": "transform",
+      "options": {
+        "policy": "all",
+        "layout": "compact"
+      },
+      "source_utf8": "x = 1\n{-\n#123 refers to a change\n-}\ny = x -- remove\n",
+      "note": "A number at the start of a line marker changes the implicit separators even without a file name.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 6,
+            "end": 35,
+            "kind": "load-bearing",
+            "action": "keep"
+          },
+          {
+            "start": 42,
+            "end": 51,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "x = 1\n{-\n#123 refers to a change\n-}\ny = x \n"
+      }
+    },
+    {
+      "id": "haskell-line-marker-indented",
+      "language": "haskell",
+      "operation": "transform",
+      "options": {
+        "policy": "all",
+        "layout": "lines"
+      },
+      "source_utf8": "x = 1\n{-\n #line 2 \"File.hs\"\n# Heading\n#  42\n-}\ny = x -- remove\n",
+      "note": "Indented hashes, headings and two spaces after a hash leave the layout tokens unchanged.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 6,
+            "end": 46,
+            "kind": "block",
+            "action": "remove"
+          },
+          {
+            "start": 53,
+            "end": 62,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "x = 1\n  \n                  \n         \n     \n  \ny = x \n"
+      }
+    },
+    {
+      "id": "haskell-line-marker-haddock",
+      "language": "haskell",
+      "operation": "transform",
+      "options": {
+        "policy": "all",
+        "layout": "columns"
+      },
+      "source_utf8": "x = 1\n{- | Description\n#42 \"Source.hs\"\n-}\ny = x -- remove\n",
+      "note": "The compiler reads a line marker inside documentation even under the all policy.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 6,
+            "end": 41,
+            "kind": "load-bearing",
+            "action": "keep"
+          },
+          {
+            "start": 48,
+            "end": 57,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "x = 1\n{- | Description\n#42 \"Source.hs\"\n-}\ny = x          \n"
+      }
+    },
+    {
+      "id": "haskell-line-marker-prefix",
+      "language": "haskell",
+      "operation": "transform",
+      "options": {
+        "policy": "all",
+        "layout": "compact"
+      },
+      "source_utf8": "x = 1\n{-\n#lineage\n-}\ny = x -- remove\n",
+      "note": "GHC enters the line pragma lexer on the prefix before checking the rest of the line.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 6,
+            "end": 20,
+            "kind": "load-bearing",
+            "action": "keep"
+          },
+          {
+            "start": 27,
+            "end": 36,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "x = 1\n{-\n#lineage\n-}\ny = x \n"
+      }
     }
   ]
 }
