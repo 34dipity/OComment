@@ -5473,8 +5473,7 @@ impl<'a> Scanner<'a> {
             }
             let end = html_tag_end(bytes, tag)?;
             if closing {
-                let element = bytes[tag + 2..end - 1].trim_ascii_start();
-                let element = element.split(u8::is_ascii_whitespace).next()?;
+                let element = vue_closing_name(&bytes[tag + 2..end]);
                 if vue_void_tag(element) {
                     index = end;
                     continue;

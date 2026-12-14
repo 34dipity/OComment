@@ -6000,10 +6000,7 @@ and scan_vue_template source language options accumulator context mode text cont
          if mode <> `Opaque then add_comment accumulator source language options HtmlComment tag (close + 3);
          loop (close + 3) depth)
     | Some tag when starts source tag "</" ->
-      let rec stop i =
-        if i = length || vue_text_boundary source i then i else stop (i + 1) in
-      let first = vue_skip_whitespace source (tag + 2) in
-      let elt = Bytes.sub_string source first (stop first - first) in
+      let elt = vue_closing_name source (tag + 2) in
       (match sfc_html_tag_end source tag with
        | None -> None
        | Some finish when vue_void_tag elt -> loop finish depth
