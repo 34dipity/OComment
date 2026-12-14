@@ -639,7 +639,7 @@ fn read_extensions(
         };
         match name {
             b"TemplateHaskell" | b"TemplateHaskellQuotes" => *template = true,
-            b"NoTemplateHaskell" | b"NoTemplateHaskellQuotes" => *template = false,
+            b"NoTemplateHaskellQuotes" => *template = false,
             b"QuasiQuotes" => *quasi = Some(true),
             b"NoQuasiQuotes" => *quasi = Some(false),
             b"MultilineStrings" => *multiline = true,

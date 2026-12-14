@@ -4692,6 +4692,60 @@
         "diagnostics": [],
         "output_utf8": "{-# LANGUAGE QuasiQuotes, NoQuasiQuotes #-}\nmodule DisabledQuasi where\nxs = [x| x <- [\"text\"           , \"|]\"]] \n"
       }
+    },
+    {
+      "id": "haskell-quote-end-in-string",
+      "language": "haskell",
+      "operation": "transform",
+      "options": {
+        "policy": "all",
+        "layout": "lines"
+      },
+      "source_utf8": "{-# LANGUAGE TemplateHaskellQuotes, NoTemplateHaskell, QuasiQuotes #-}\nmodule Example where\nimport Language.Haskell.TH (Exp, Q)\nx :: Q Exp\nx = [e| \"|] -- data\" |]\n",
+      "note": "Disabling Template Haskell leaves quotation syntax enabled inside an expression bracket.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 70,
+            "kind": "load-bearing",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "{-# LANGUAGE TemplateHaskellQuotes, NoTemplateHaskell, QuasiQuotes #-}\nmodule Example where\nimport Language.Haskell.TH (Exp, Q)\nx :: Q Exp\nx = [e| \"|] -- data\" |]\n"
+      }
+    },
+    {
+      "id": "haskell-quote-marker-after-string",
+      "language": "haskell",
+      "operation": "transform",
+      "options": {
+        "policy": "all",
+        "layout": "lines"
+      },
+      "source_utf8": "{-# LANGUAGE TemplateHaskellQuotes, NoTemplateHaskell, QuasiQuotes #-}\nmodule Example where\nimport Language.Haskell.TH (Exp, Q)\npayload :: Q Exp\npayload = [e| \"|]\" ++ \"-- literal\" |] -- remove\n",
+      "note": "A string after a quoted delimiter stays in the expression until its closing bracket.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 70,
+            "kind": "load-bearing",
+            "action": "keep"
+          },
+          {
+            "start": 183,
+            "end": 192,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "{-# LANGUAGE TemplateHaskellQuotes, NoTemplateHaskell, QuasiQuotes #-}\nmodule Example where\nimport Language.Haskell.TH (Exp, Q)\npayload :: Q Exp\npayload = [e| \"|]\" ++ \"-- literal\" |] \n"
+      }
     }
   ]
 }
