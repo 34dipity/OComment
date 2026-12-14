@@ -233,11 +233,12 @@ let bazelrc source emit =
   in read None false (byte_order_mark_width source)
 
 let xcconfig source ~line_end ~terminator_width emit =
+  let space = function ' ' | '\t' | '\011' | '\012' -> true | _ -> false in
   let rec read i continued =
     if i < Bytes.length source then begin
       let last = line_end source i in
       let rec trim at =
-        if at > i && ascii_whitespace (Bytes.get source (at-1)) then trim (at-1)
+        if at > i && space (Bytes.get source (at-1)) then trim (at-1)
         else at in
       let rec seek rhs at =
         if at < last && not (starts source at "//") then seek rhs (at+1)
@@ -268,7 +269,7 @@ let xcconfig source ~line_end ~terminator_width emit =
         else match opening with
           | Some _ -> seek false (at+1)
           | None -> after_path (Some at) (at+1) in
-      let first = skip_space source i in
+      let first = advance source space i in
       let more = if starts source first "#" then after_path None (first+1)
         else if continued then seek true first
         else header first in

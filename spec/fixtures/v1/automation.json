@@ -6518,6 +6518,41 @@
         "diagnostics": [],
         "output_utf8": "PROBE_DIRECTIVES = long \\; \n    #include \"Config//Base.xcconfig\" \n"
       }
+    },
+    {
+      "id": "xcconfig-vertical-tab",
+      "language": "xcconfig",
+      "operation": "transform",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "\u000b#include \"Config//Base.xcconfig\" // path\nPROBE_LAST = last\nPROBE_VALUE = a \\\u000b; // one\n  [// two\n",
+      "note": "A vertical tab can precede an include directive or follow the backslash that continues a setting value.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 34,
+            "end": 41,
+            "kind": "line",
+            "action": "remove"
+          },
+          {
+            "start": 80,
+            "end": 86,
+            "kind": "line",
+            "action": "remove"
+          },
+          {
+            "start": 90,
+            "end": 96,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "\u000b#include \"Config//Base.xcconfig\" \nPROBE_LAST = last\nPROBE_VALUE = a \\\u000b; \n  [\n"
+      }
     }
   ]
 }

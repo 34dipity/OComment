@@ -360,13 +360,17 @@ fn set_recipe_prefix(text: &[u8], prefix: &mut u8) -> bool {
 
 impl Scanner<'_> {
     pub(super) fn scan_xcconfig(&mut self) -> Result<(), Unclosed> {
+        let space = |b: u8| matches!(b, b' ' | b'\t' | 0x0b | 0x0c);
         let source = self.source;
         let mut start = byte_order_mark_width(source);
         let mut continued = false;
         while start < source.len() {
             let end = super::js_line_end(source, start);
-            let text = source[start..end].trim_ascii_start();
-            let mut at = end - text.len();
+            let mut at = start;
+            while at < end && space(source[at]) {
+                at += 1;
+            }
+            let text = &source[at..end];
             let directive = text.starts_with(b"#");
             if directive {
                 if let Some(offset) = text.iter().position(|&byte| byte == b'"') {
@@ -397,14 +401,13 @@ impl Scanner<'_> {
             if comment < end {
                 self.add_comment(comment, end, CommentKind::Line);
             }
-            let value = source[at..comment].trim_ascii_end();
-            continued = !directive
-                && (continued || value.starts_with(b"="))
-                && value
-                    .strip_suffix(b";")
-                    .unwrap_or(value)
-                    .trim_ascii_end()
-                    .ends_with(b"\\");
+            let value = &source[at..comment];
+            let mut tail = value.iter().rev().copied().filter(|&b| !space(b));
+            let last = match tail.next() {
+                Some(b';') => tail.next(),
+                byte => byte,
+            };
+            continued = !directive && (continued || value.starts_with(b"=")) && last == Some(b'\\');
             start = end + super::unicode_line_terminator_width(source, end).unwrap_or(1);
         }
         Ok(())
