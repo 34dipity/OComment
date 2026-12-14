@@ -76,7 +76,8 @@ repos:
       - id: ocomment-check
 ```
 
-Both hooks accept the full CLI surface through `args`, for example `args: ["--policy", "standard"]` or `args: ["--config", "ci/.ocomment.toml"]`.
+All three hooks pass `args` to the command in their `entry` field.
+Use options supported by the selected command, such as `args: ["--policy", "standard"]` or `args: ["--config", "ci/.ocomment.toml"]`.
 
 ### Judging the commit rather than the disk
 
@@ -461,12 +462,10 @@ The candidates a walk finds are sorted before any of them is opened, so two runs
 
 ## The published pre-commit hooks
 
-`.pre-commit-hooks.yaml` is what pre-commit reads when this repository is used as a `repo:` entry.
-Both hooks deliberately receive every text file pre-commit selects: OComment's detector, not a second extension list, decides which files are supported, and that is what lets reserved names and extensionless shebang scripts reach the same detector an ordinary CLI run uses.
-`tools/check_hooks.py` rejects a manifest-level filter that would undo it.
-
-`language: system` requires `ocomment` to already be on `PATH`.
-pre-commit's `language: rust` runs `cargo install --path .` at the checkout root, and this repository's manifest lives in `rust/`, so it cannot build these hooks.
+The [hook manifest](../.pre-commit-hooks.yaml) defines `ocomment-check`, `ocomment-tidy`, and `ocomment-fix`.
+Each hook accepts text files, including proof sources, build scripts, and CI workflows.
+See [choosing a scanner](languages.md#choosing-a-scanner) for ambiguous names such as `Proof.v`.
+See [manifest checks](#keeping-the-hook-manifest-honest) for the validation commands.
 
 ## The YAML round trip
 
