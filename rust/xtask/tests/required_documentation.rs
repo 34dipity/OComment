@@ -1969,9 +1969,14 @@ fn unexpected_docs(rust: &Path) -> Vec<String> {
                     let path = entry.path();
                     if entry.file_type().unwrap().is_dir() {
                         let upstream = current.ends_with("ocomment/src/runtime")
-                            && entry.file_name().to_str().is_some_and(|name| {
-                                name.starts_with("wasm") && name.ends_with("_layer")
-                            });
+                            && matches!(
+                                entry.file_name().to_str(),
+                                Some(
+                                    "wasm_component_layer"
+                                        | "wasm_runtime_layer"
+                                        | "wasmi_runtime_layer"
+                                )
+                            );
                         if !upstream {
                             directories.push(path);
                         }
@@ -2038,12 +2043,24 @@ fn only_upstream_layers_are_exempt_in_the_runtime() {
         "[workspace]\nmembers = ['ocomment']\n",
     )
     .unwrap();
-    for name in ["host", "wasm_component_layer"] {
+    for name in [
+        "host",
+        "wasm_host_layer",
+        "wasm_component_layer",
+        "wasm_runtime_layer",
+        "wasmi_runtime_layer",
+    ] {
         let source = root.join("ocomment/src/runtime").join(name);
         fs::create_dir_all(&source).unwrap();
         fs::write(source.join("mod.rs"), "/// optional\nfn internal() {}").unwrap();
     }
-    let failures = unexpected_docs(root);
-    assert_eq!(failures.len(), 1);
-    assert!(failures[0].contains("host"));
+    let mut failures = unexpected_docs(root);
+    failures.sort();
+    assert_eq!(
+        failures,
+        ["host", "wasm_host_layer"].map(|name| {
+            let file = Path::new("ocomment/src/runtime").join(name).join("mod.rs");
+            format!("{} [1]", file.display())
+        })
+    );
 }
