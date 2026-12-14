@@ -815,6 +815,40 @@ mod tests {
     use super::*;
 
     #[test]
+    fn missing_index_directory_reports_the_lock_error_without_stale_lock_advice() {
+        let root = tempfile::tempdir().unwrap();
+        let path = PathBuf::from("value.rs");
+        let source = b"let value = 1; // remove\n".to_vec();
+        let language = ocomment_core::Language::Rust;
+        let result = ProcessedResult::complete(ocomment_core::transform(
+            &source,
+            language,
+            ocomment_core::TransformOptions::default(),
+        ));
+        let entry = IndexEntry {
+            path: path.clone(),
+            mode: "100644".into(),
+            processed: ProcessedFile {
+                path,
+                source,
+                language,
+                read_by: ReadBy::Language,
+                result,
+            },
+        };
+        let snapshot = IndexSnapshot {
+            path: root.path().join("missing/index"),
+            bytes: Vec::new(),
+        };
+        let error = fix_index(root.path(), &[entry], true, Some(snapshot)).unwrap_err();
+        assert_eq!(error.to_string(), "cannot lock Git index");
+        assert_eq!(
+            error.downcast_ref::<std::io::Error>().unwrap().kind(),
+            std::io::ErrorKind::NotFound
+        );
+    }
+
+    #[test]
     fn staged_headers_require_a_valid_mode_and_full_object_id() {
         let oid = "a".repeat(40);
         let header = |mode: &str, id: &str| format!(":100644 {mode} {oid} {id} M\0file.rs\0");
