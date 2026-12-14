@@ -266,9 +266,15 @@ fn allow_implementation(
     exports: &Exports,
     allow: &mut impl FnMut(&[Attribute]),
 ) {
+    let trait_visibility = implementation
+        .trait_
+        .as_ref()
+        .and_then(|(path, _)| exports.type_visibility(scope, path));
     let visible = receiver_path(&implementation.self_ty)
         .and_then(|path| exports.type_visibility(scope, path));
-    if hidden(&implementation.attrs) || !visible.unwrap_or_else(|| exports.exposed.contains(scope))
+    if hidden(&implementation.attrs)
+        || !visible
+            .unwrap_or_else(|| trait_visibility == Some(true) || exports.exposed.contains(scope))
     {
         return;
     }
@@ -288,10 +294,7 @@ fn allow_implementation(
         allow(attrs);
         has_public_member |= !hidden(attrs);
     }
-    let visible_trait = implementation
-        .trait_
-        .as_ref()
-        .is_some_and(|(path, _)| exports.type_visibility(scope, path).unwrap_or(true));
+    let visible_trait = implementation.trait_.is_some() && trait_visibility != Some(false);
     if has_public_member || visible_trait {
         allow(&implementation.attrs);
     }
@@ -1258,6 +1261,19 @@ mod hidden {{
         );
         assert_eq!(optional_lines(&input, true, true), [4], "{source}");
     }
+}
+
+#[test]
+fn public_traits_on_primitives_are_documented_even_in_private_modules() {
+    let source = r#"pub trait Read {}
+trait Write {}
+mod helpers {
+    /// Visible.
+    impl crate::Read for u32 {}
+    /// Private.
+    impl crate::Write for u32 {}
+}"#;
+    assert_eq!(optional_lines(source, true, true), [6]);
 }
 
 #[test]
