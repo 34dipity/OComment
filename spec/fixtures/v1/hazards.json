@@ -17005,6 +17005,118 @@
       }
     },
     {
+      "id": "vue-resumed-group-call",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template>{{ x // </template><i>\n<test(a > b) }}</template>",
+      "note": "The next line calls a predicate with a comparison as its argument.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 15,
+            "end": 32,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "vue-resumed-group-method",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template>{{ x /* </template> */ <test.value (a > b) }}</template>",
+      "note": "The comparison inside a method call does not start a tag.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 15,
+            "end": 32,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "vue-resumed-group-index",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template>{{ x // </template>\n<list[actual > floor] }}</template>",
+      "note": "An index expression can contain a greater-than sign.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 15,
+            "end": 29,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "vue-resumed-group-shift",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template>{{ x // </template>\n<items[0] > y }}</template>",
+      "note": "A comparison can follow an indexed value.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 15,
+            "end": 29,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "vue-resumed-group-dynamic",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template>{{ x // unfinished</template>\n<script :[prop]=\"x\">// }} </template></script>",
+      "note": "A dynamic binding on the next script belongs to the tag.",
+      "expect": {
+        "valid": false,
+        "comments": [],
+        "diagnostics": [
+          {
+            "code": "unterminated-embedded-language",
+            "start": 0,
+            "end": 86
+          }
+        ]
+      }
+    },
+    {
+      "id": "vue-resumed-group-attr",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template>{{ x // unfinished</template>\n<docs data-title=\"check(x)\"> }} </template></docs>",
+      "note": "Parentheses in a quoted attribute do not continue JavaScript.",
+      "expect": {
+        "valid": false,
+        "comments": [],
+        "diagnostics": [
+          {
+            "code": "unterminated-embedded-language",
+            "start": 0,
+            "end": 90
+          }
+        ]
+      }
+    },
+    {
       "id": "vue-exact-attributes-directives-and-nested-v-pre",
       "language": "vue",
       "operation": "scan",

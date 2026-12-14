@@ -8854,6 +8854,16 @@ fn vue_interpolation_opens_tag(rest: &[u8], has_end: bool) -> bool {
     if !has_end || !rest.starts_with(b"<") || !html_tag_candidate(rest, 0) {
         return false;
     }
+    let name = rest[1..]
+        .iter()
+        .take_while(|&&c| is_js_identifier_continue(c) || c == b'.')
+        .count();
+    if matches!(
+        rest[1 + name..].trim_ascii_start().first(),
+        Some(b'(' | b'[')
+    ) {
+        return false;
+    }
     for (i, &byte) in rest.iter().enumerate().skip(1) {
         match byte {
             b'=' => return rest.get(i + 1) != Some(&b'=') && rest[i - 1] != b'!',
