@@ -332,6 +332,16 @@ fn allow_items(
                     allow(&field.attrs);
                 }
             }
+        } else if let Item::ForeignMod(block) = item
+            && !hidden(&block.attrs)
+        {
+            for member in &block.items {
+                if let syn::ForeignItem::Fn(f) = member
+                    && public(&f.vis)
+                {
+                    allow(&f.attrs);
+                }
+            }
         } else if let Item::Impl(i) = item
             && library
         {
@@ -602,6 +612,23 @@ pub(crate) use details::Shared;
 pub use details::Hidden;"#;
     assert_eq!(optional_lines(source, true, false), [3, 5, 7]);
     assert_eq!(optional_lines(source, false, false), [1, 3, 5, 7]);
+}
+
+#[test]
+fn foreign_functions_need_public_visibility() {
+    let source = r#"unsafe extern "C" {
+/// Public.
+pub fn increment(count: u32) -> u32;
+/// Local.
+fn local();
+/// Hidden.
+#[doc(hidden)]
+pub fn internal();
+}"#;
+    assert_eq!(optional_lines(source, true, false), [4, 6]);
+    assert_eq!(optional_lines(source, false, false), [2, 4, 6]);
+    let hidden = format!("#[doc(hidden)] {source}");
+    assert_eq!(optional_lines(&hidden, true, false), [2, 4, 6]);
 }
 
 #[test]
