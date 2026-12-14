@@ -921,6 +921,52 @@
       }
     },
     {
+      "id": "vhdl-qualified-slash",
+      "language": "vhdl",
+      "operation": "transform",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "constant value : character := character'('\\'); -- trim\n",
+      "note": "A qualified expression can contain a backslash character.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 47,
+            "end": 54,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "constant value : character := character'('\\'); \n"
+      }
+    },
+    {
+      "id": "vhdl-qualified-quote",
+      "language": "vhdl",
+      "operation": "transform",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "constant value : character := character'('\"'); -- trim\n",
+      "note": "A qualified expression can contain a double quote character.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 47,
+            "end": 54,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "constant value : character := character'('\"'); \n"
+      }
+    },
+    {
       "id": "vhdl-open-name",
       "language": "vhdl",
       "operation": "transform",
