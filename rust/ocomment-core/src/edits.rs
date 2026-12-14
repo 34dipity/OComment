@@ -1,5 +1,3 @@
-//! Byte edits and their source maps.
-
 /// A half-open byte range `[start, end)`.
 #[derive(Clone, Copy, Debug, Default, Eq, Hash, PartialEq)]
 #[cfg_attr(not(kani), derive(serde::Serialize, serde::Deserialize))]
@@ -74,7 +72,6 @@ pub struct SourceMapSegment {
 /// let result = transform(source, Language::Rust, TransformOptions::default());
 /// let map = &result.source_map;
 ///
-/// // The `let y` on the second line survived, at a lower offset.
 /// let original = source.windows(5).position(|w| w == b"let y").unwrap();
 /// let moved = map.original_to_output(original).unwrap();
 /// assert_eq!(&result.output[moved..moved + 5], b"let y");
@@ -185,7 +182,6 @@ impl SourceMap {
 /// }];
 /// assert_eq!(apply_edits(b"hi world", &edits), b"hi there");
 ///
-/// // Re-applying a transformation's own edits reproduces its output.
 /// let source = b"let x = 1; // note\n";
 /// let result = transform(source, Language::Rust, TransformOptions::default());
 /// assert_eq!(apply_edits(source, &result.edits), result.output);
@@ -196,7 +192,6 @@ pub fn apply_edits(source: &[u8], edits: &[Edit]) -> Vec<u8> {
     output
 }
 
-/// Return the edited bytes and the offsets where the unchanged tail begins on each side.
 pub(crate) fn apply_batch<T>(
     source: &[u8],
     edits: &[T],

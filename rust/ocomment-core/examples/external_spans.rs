@@ -1,18 +1,10 @@
-//! Put comment spans found elsewhere through the OComment policy.
-//!
-//! `transform_spans` is the hand-off point for a scanner this crate does not have — a WebAssembly plugin, or the two-line one below.
-//! The policy, the layout, the edit validation, and the source map are the built-in ones.
-//!
-//! ```sh
-//! cargo run -p ocomment-core --example external_spans
-//! ```
+//! Transform comments from an external scanner.
 
 use ocomment_core::{ByteSpan, CommentKind, Language, TransformOptions, transform_spans};
 
 const SOURCE: &[u8] =
     b"(display x) ;; prints it\n(exit 0) ;; ocomment-keep: the exit code matters\n";
 
-/// Find every `;;` comment, which is all this pretend scanner knows how to do.
 fn find_comments(source: &[u8]) -> Vec<(ByteSpan, CommentKind)> {
     let mut spans = Vec::new();
     let mut index = 0;
@@ -24,7 +16,6 @@ fn find_comments(source: &[u8]) -> Vec<(ByteSpan, CommentKind)> {
                     .position(|byte| *byte == b'\n')
                     .unwrap_or(source.len() - index);
             let text = &source[index..end];
-            // NOTE: The kind is the scanner's job; whether it survives is the policy's.
             let kind = if text.windows(14).any(|window| window == b"ocomment-keep:") {
                 CommentKind::Directive
             } else {

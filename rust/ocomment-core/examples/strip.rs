@@ -1,11 +1,4 @@
-//! Remove the comments the policy allows removing, and show what changed.
-//!
-//! Run it over the built-in sample, or over a file of your own:
-//!
-//! ```sh
-//! cargo run -p ocomment-core --example strip
-//! cargo run -p ocomment-core --example strip -- src/lib.rs
-//! ```
+//! Strip comments from a source file.
 
 use ocomment_core::{Language, TransformOptions, detect_language, transform};
 use std::{env, fs, path::PathBuf, process::ExitCode};
@@ -41,7 +34,6 @@ fn main() -> ExitCode {
     };
 
     let mut options = TransformOptions::default();
-    /* NOTE: A keep_regex override is tested before the policy, so it protects a comment the policy would otherwise remove. */
     options.scan.keep_regex.push(r"^//\s*NOTE\b".into());
 
     let result = transform(&source, language, options);
@@ -56,7 +48,6 @@ fn main() -> ExitCode {
         );
     }
     println!("---");
-    // NOTE: The output is bytes and need not be UTF-8; printing is the lossy step.
     print!("{}", String::from_utf8_lossy(&result.output));
     ExitCode::SUCCESS
 }

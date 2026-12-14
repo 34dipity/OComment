@@ -189,14 +189,14 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: read
-      security-events: write # NOTE: Upload the SARIF file to code scanning.
+      security-events: write
     steps:
       - uses: actions/checkout@v7
       - uses: P4suta/OComment@v0.1.0
         with:
           format: sarif
           upload-sarif: "true"
-          fail-on-findings: "false" # NOTE: Let the code-scanning alerts carry the result.
+          fail-on-findings: "false"
 ```
 
 `upload-sarif: "true"` requires `format: sarif`; any other format is a usage error rather than a silent skip.

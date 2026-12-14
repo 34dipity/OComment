@@ -1,22 +1,5 @@
 #!/usr/bin/env python3
-"""Build the corpus `ocomment selftest` carries inside the binary.
-
-The self-test re-runs the shared fixtures on the installed executable, where
-`spec/` is not on disk, so the cases have to travel with it. Embedding the two
-canonical files verbatim would carry 533 KB, and more than half of that is
-material the self-test has no use for: the `note` explaining each case to a
-reader, the `diagnostics` block, the recorded `edits` and `source_map` of the
-differential protocol, and the indentation.
-
-So this writes a derived file holding exactly what the check compares -- the
-input, the options, and the recorded comments and output -- with no formatting.
-It is a derivation rather than a second source: `--check` fails when it no
-longer matches what `spec/fixtures/v1` would produce, which is what stops the
-binary from certifying itself against cases the project has moved on from.
-
-Only the standard library is used, because this runs in a job that installs
-nothing beyond the toolchain.
-"""
+"""Build the corpus `ocomment selftest` carries inside the binary."""
 
 from __future__ import annotations
 
@@ -30,9 +13,6 @@ CORPUS = ROOT / "spec/fixtures/v1"
 FLOOR = CORPUS / "floor.txt"
 TARGET = ROOT / "rust/ocomment/assets/selftest-corpus.json"
 
-# NOTE: The keys the self-test reads.
-# NOTE: `operation` decides which entry point runs,
-# NOTE: `profile` is needed by the two profile operations, and a case carries its source as one of the two spellings.
 CASE_KEYS = (
     "id",
     "language",
@@ -44,13 +24,10 @@ CASE_KEYS = (
     "source_base64",
 )
 
-# NOTE: What it compares against.
-# NOTE: `diagnostics` is deliberately absent: the self-test asks whether this binary classifies and rewrites the way the corpus records, and the diagnostic codes are checked by the library test and the differential run, which both have the whole file.
 EXPECT_KEYS = ("valid", "comments", "output_utf8", "output_base64")
 
 
 def floors() -> dict[str, int]:
-    """The floors recorded beside the corpus, which travel with it."""
     found: dict[str, int] = {}
     for number, line in enumerate(FLOOR.read_text(encoding="utf-8").splitlines(), 1):
         stripped = line.strip()
@@ -67,7 +44,6 @@ def floors() -> dict[str, int]:
 
 
 def corpus() -> str:
-    """The derived corpus, as the bytes that belong in the asset."""
     cases = []
     for path in sorted(CORPUS.glob("*.json")):
         document = json.loads(path.read_text(encoding="utf-8"))

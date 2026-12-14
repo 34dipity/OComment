@@ -3,22 +3,18 @@ use std::{collections::BTreeMap, fmt, str::FromStr};
 
 use crate::{ByteSpan, Edit, SourceMap};
 
-/// Fold a spelling to lower case and drop every `-` and `_`.
 fn fold_compact(value: &str) -> String {
     value.to_ascii_lowercase().replace(['_', '-'], "")
 }
 
-/// Fold a spelling to lower case and normalise `_` to the canonical `-`.
 fn fold_kebab(value: &str) -> String {
     value.to_ascii_lowercase().replace('_', "-")
 }
 
-/// Fold a spelling to lower case.
 fn fold_lower(value: &str) -> String {
     value.to_ascii_lowercase()
 }
 
-/// Find the variant whose canonical name or alias equals the folded spelling.
 fn lookup<T: Copy>(
     all: &[T],
     folded: &str,
@@ -231,11 +227,7 @@ impl Language {
             Self::Kotlin => &["kt", "kts"],
             Self::Yaml => &["yml"],
             Self::Ruby => &["rb"],
-            /* NOTE: `Rscript` is the front end that runs an R script and the name a `#!` line carries, so someone naming the language after the command they type reaches the same scanner.
-             * GitHub Linguist publishes it as an alias of R for the same reason. */
             Self::R => &["rscript"],
-            /* NOTE: `c#` is the language's own name, and `cs` the suffix its files carry and the identifier every editor knows it by.
-             * The third spelling a project writes, `c-sharp`, needs no row of its own: [`FromStr`] folds `-` and `_` out of a spelling before it looks it up, so those letters already reach the canonical name. */
             Self::CSharp => &["cs", "c#"],
         }
     }
@@ -504,7 +496,6 @@ impl CommentKind {
     pub const fn protection(self) -> Protection {
         match self {
             Self::Shebang | Self::Encoding => Protection::Preamble,
-            // NOTE: The SQL pair is here because the server reads them as part of the statement: one is executed and one decides the plan.
             Self::LoadBearing | Self::OptimizerHint | Self::VersionComment => {
                 Protection::LoadBearing
             }
@@ -630,9 +621,6 @@ impl fmt::Display for Disposition {
     }
 }
 
-/// The reason a comment kept for where it sits carries.
-///
-/// Part of the wire format: the differential compares keep reasons between the two implementations byte for byte, so this string is a shared contract and not a message.
 pub(crate) const STRUCTURAL_TRAIL: &str = "structural in a YAML block scalar trail";
 
 /// A rule about a comment's *shape* rather than its kind, and the verdict it reached.
@@ -914,15 +902,6 @@ impl DispositionExplanation {
     }
 }
 
-/// What a policy decided about, named as the kind rather than as "comments".
-///
-/// A policy default reaches more than one kind and reaches them for different reasons, and a reader who is told only that "the policy removes ordinary comments" cannot tell whether the comment in front of them was ordinary.
-/// Naming the kind is what makes the sentence checkable against the kind the same line already reports.
-///
-/// The kinds a policy default cannot reach — a shebang, a load-bearing directive — are spelled generically rather than omitted, so that adding a kind cannot silently produce a sentence with a hole in it.
-///
-/// Was `removed_noun`, which named the only verdict a policy default could reach at the time.
-/// [`Policy::None`] reaches the other one with the same nouns.
 const fn kind_noun(kind: CommentKind) -> &'static str {
     match kind {
         CommentKind::Line | CommentKind::Block => "ordinary comments",
@@ -964,7 +943,6 @@ impl fmt::Display for DispositionExplanation {
                 Some(name) => write!(f, "kept: tool or language directive `{name}`"),
                 None => write!(f, "kept: `{kind}` is a tool or language directive"),
             },
-            /* NOTE: The policy is spelled through `Policy` rather than written out, so that renaming one cannot leave this sentence naming a policy the binary no longer accepts. */
             Self::KeptDocumentation { kind } => write!(
                 f,
                 "kept: policy {} protects documentation comments, and this is a `{kind}`",
@@ -1037,20 +1015,11 @@ pub struct Comment {
     pub span: ByteSpan,
     /// What the comment turned out to be.
     pub kind: CommentKind,
-    /// Whether it is removed, and why if it is not.
-    ///
-    /// Private, with [`Self::disposition`] and [`Self::action`] to read it and [`Self::decide_by_shape`] and [`Self::restyle`] to write it.
-    /// A public field is a public invitation to set it without setting the rule that justifies it, and the two then serialise a comment whose verdict and whose explanation say different things.
     disposition: Disposition,
-    /// The shape rule that settled it, when one did.
-    ///
-    /// `None` is the ordinary case: the policy, the kind lists and the pattern lists decided, and all three can be read back off the comment's own bytes.
-    /// A [`ShapeRule`] cannot, so it is carried rather than guessed at.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     shape: Option<ShapeRule>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     kept_by_regex: Option<RegexKeep>,
-    /// Non-code bytes inside a literate block, relative to the comment start.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub(crate) literate_gaps: Option<Box<[ByteSpan]>>,
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
@@ -1058,9 +1027,6 @@ pub struct Comment {
 }
 
 impl Comment {
-    /// One comment as the scan first found it, before any rule about its shape or its spelling has been asked.
-    ///
-    /// Crate-private, because outside the crate there is no such thing as a comment somebody found: a [`Comment`] is what a scan produces, and one built by hand could carry a [`Disposition::Rewrite`] whose replacement nothing computed.
     pub(crate) const fn new(span: ByteSpan, kind: CommentKind, disposition: Disposition) -> Self {
         Self {
             span,
@@ -1142,15 +1108,6 @@ impl Comment {
         matches!(&self.disposition, Disposition::Keep { reason } if reason == STRUCTURAL_TRAIL)
     }
 
-    /// Settle a comment that is staying with the style rules, reading its own bytes out of the source it was found in.
-    ///
-    /// The replacement is not a parameter.
-    /// It was, and a parameter is a way to record a verdict whose bytes nothing computed: the rule would say one thing, the bytes another, and the file on disk would follow the bytes.
-    /// Given a source and a set of rules there is now exactly one verdict this can reach, and the span it reads is its own.
-    ///
-    /// Exhaustive on purpose, and the two arms that do nothing are the invariant: a comment that is going has no spelling to correct, and a comment already being rewritten has been through this once.
-    /// A style rule therefore cannot contradict the verdict the policy reached,
-    /// because it cannot reach a comment the policy took.
     pub(crate) fn restyle(
         &mut self,
         source: &[u8],
@@ -1537,8 +1494,6 @@ impl Policy {
     ///
     /// The match is exhaustive, which is the point: a new [`CommentKind`] does not compile until every policy has an answer for it.
     pub const fn keeps(self, kind: CommentKind) -> bool {
-        /* NOTE: `none` answers before the table rather than inside it.
-         * Every row would otherwise have to name it, and a row that forgot would be a policy that removes something under the mode whose whole meaning is that it removes nothing. */
         if matches!(self, Self::None) {
             return true;
         }
@@ -1548,9 +1503,6 @@ impl Policy {
                 matches!(self, Self::Conservative)
             }
             CommentKind::Directive | CommentKind::HtmlComment => !matches!(self, Self::All),
-            /* NOTE: False, and not "true because every policy keeps them".
-             * The protection keeps them and is tested first; this is what the policy would do if the protection were lifted, which is exactly what `--force-protected` asks for.
-             * Answering `true` closed that door, and the test comparing this table against the explanation branch table is what said so. */
             CommentKind::Shebang
             | CommentKind::Encoding
             | CommentKind::LoadBearing
@@ -1952,10 +1904,20 @@ impl fmt::Display for StyleRule {
     }
 }
 
-/// How long a promise has, in days.
+/// A deadline measured in days.
 ///
-/// Written `"14d"` or `"2w"` in a configuration, and `"0d"` for a deadline that starts at the next commit.
-/// Days are the smallest unit because the clock this is measured against is a commit date, and nobody writes a `TODO` with an afternoon in mind.
+/// The parser accepts days (`"14d"`), weeks (`"2w"`), or a number of days without a suffix.
+/// Use `"0d"` for a deadline that starts at the next commit.
+/// Deserialization also accepts an unsigned integer as a day count.
+///
+/// ```
+/// use ocomment_core::Age;
+///
+/// let limit = Age::from_days(14);
+/// assert_eq!("14".parse::<Age>(), Ok(limit));
+/// assert_eq!("2w".parse::<Age>(), Ok(limit));
+/// assert_eq!(serde_json::from_str::<Age>("14").unwrap(), limit);
+/// ```
 #[derive(Clone, Copy, Debug, Default, Eq, Hash, Ord, PartialEq, PartialOrd)]
 pub struct Age {
     days: u32,
@@ -1985,10 +1947,6 @@ impl fmt::Display for Age {
 impl FromStr for Age {
     type Err = String;
 
-    /// `14d`, `2w`, or a bare number of days.
-    ///
-    /// The unit is required to be one a commit date can answer: an hour is not a meaningful deadline for a line of source, and a month is not a fixed number of days.
-    /// Weeks are offered because that is how the deadline is usually said out loud.
     fn from_str(value: &str) -> Result<Self, Self::Err> {
         let trimmed = value.trim();
         let (digits, multiplier) = match trimmed.strip_suffix(['d', 'D']) {
@@ -2014,7 +1972,6 @@ impl Serialize for Age {
 }
 
 impl<'de> Deserialize<'de> for Age {
-    /// Read from a string, and from a bare integer for the configuration that writes `TODO = 14`.
     fn deserialize<D: serde::Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
         #[derive(Deserialize)]
         #[serde(untagged)]

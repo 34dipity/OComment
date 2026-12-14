@@ -1,6 +1,4 @@
 #!/usr/bin/env python3
-"""Generate the shell completions and the manual page for release archives."""
-
 from __future__ import annotations
 
 import argparse

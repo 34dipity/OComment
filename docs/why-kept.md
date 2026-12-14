@@ -264,13 +264,11 @@ paths = ["vendor/**"]
 policy = "conservative"
 ```
 
-`keep_kind` names whole kinds from the first column of the table above,
-so `keep_kind = ["doc-line", "doc-block"]` takes documentation out of
-reach of every policy. `keep_regex` matches the comment token itself,
-delimiters included, which is what lets `^//` anchor a rule to the start
-of the comment; this repository uses exactly that to require a tag on
-every explanatory comment it keeps. Both are lists, and `--explain`
-reports the index it matched, so `keep_regex #0` is the first entry.
+`keep_kind` matches whole kinds from the first column of the table above.
+For example, `keep_kind = ["doc-line", "doc-block"]` keeps documentation under every policy.
+`keep_regex` matches the entire token, including delimiters, so `^//` matches the start of a line comment.
+Both settings take lists.
+`--explain` reports the matching index, starting with `keep_regex #0` for the first pattern.
 
 That the pattern is matched against the whole token is the detail
 worth reading twice, because a pattern written against the text

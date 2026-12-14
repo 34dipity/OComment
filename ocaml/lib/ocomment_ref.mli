@@ -3,9 +3,6 @@ type language =
   | Shell | Html | Css | Jsonc | Sql | Kotlin | Toml | Lua | Yaml | Php | Ruby
   | Zig | R | Dart | Swift | CSharp | Scala | Vue | Svelte | Markdown | Perl | Haskell | Unknown
 
-(** Declared before `dialect` for the reason the implementation gives: both carry a `Standard`, and the dialect's is the one worth leaving unannotated. *)
-(* NOTE: `RemoveNothing` rather than `None`, which is taken: a constructor by that name shadows `option`'s wherever this type is open.
-   The name on the wire is still `none`. *)
 type policy = RemoveNothing | Conservative | Standard | All
 
 type dialect =
@@ -65,10 +62,6 @@ type allow_rules = {
   tags : string list;
   max_lines : int option;
   trailing : bool option;
-  (* NOTE: Tags that carry a deadline.
-     Allowed here exactly as `tags` are:
-     measuring the age of a line means reading a repository, and neither this implementation nor the Rust scanner does any I/O, so the verdict that takes one back is reached by a caller with a clock.
-     The names are still needed, because until the deadline passes these are ordinary allowed tags and the two implementations have to agree about that. *)
   expiring_tags : string list;
 }
 
@@ -90,17 +83,10 @@ type scan_options = {
   remove_regex : string list;
   allow : allow_rules;
   style : style_rules;
-  (* NOTE: Markers this project's own tools read.
-     The catalogue this implementation ships knows the tools everybody uses and cannot know yours,
-     and a keep pattern preserves comments without changing their kinds.
-     A pattern here decides what the comment is. *)
   protected : protected_pattern list;
 }
 
 type transform_options = { scan : scan_options; layout : layout }
-(* NOTE: A run of comments on consecutive lines, and the bytes a style rule makes of it.
-   Recorded against the run because the bytes it replaces are not any one comment's. *)
-(* NOTE: Where a stretch of prose was found. *)
 type prose_origin = Comments | Document
 
 val prose_origin_name : prose_origin -> string

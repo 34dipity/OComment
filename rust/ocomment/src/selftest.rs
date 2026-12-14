@@ -1,16 +1,3 @@
-//! What this binary can show about itself, on the machine it was installed on.
-//!
-//! The test suite proves the source is correct on the machine that ran it.
-//! It says nothing about the artefact somebody downloaded: an archive that lost bytes, a build for an architecture the project has never run a test on, a package a distributor patched.
-//! Those produce a binary that starts, answers `--version`, and is wrong.
-//!
-//! So the shared corpus travels inside the binary and can be re-run on demand.
-//! `ocomment selftest` scans every case and compares the result against the expectation recorded with it — the same cases `tools/differential.py` gives to the OCaml reference and `spec_fixtures.rs` gives to the library, asked of the executable in the reader's hands.
-//!
-//! The corpus earns its place here because of what it is.
-//! `hazards.json` is not a set of examples: every case in it is a form that was got wrong once — a `#` inside a Perl regex, a Swift regex literal that looks like division, a Rust lifetime that looks like a character.
-//! A binary that still gets all of those right is a binary whose lexer arrived intact.
-
 use crate::output::{Detail, OutputFormat, Verbosity, note, stdout, wrote};
 use anyhow::{Context, Result};
 use base64::{Engine as _, engine::general_purpose::STANDARD};
@@ -21,29 +8,18 @@ use ocomment_core::{
 use serde_json::{Value, json};
 use std::{io::Write, str::FromStr};
 
-/// The corpus, embedded so that it is present wherever the binary is.
-///
-/// Derived from `spec/fixtures/v1` by `tools/gen_selftest_corpus.py`, which keeps the input, the options and the recorded result and drops what the check has no use for -- the prose explaining each case, the diagnostics and edits of the differential protocol, and the indentation.
-/// That is 239 KB rather than 533 KB, for the same 486 cases.
-///
-/// It is a derivation rather than a second source.
-/// `--check` on that script fails when it no longer matches what `spec/fixtures/v1` would produce,
-/// which is what stops the binary from certifying itself against cases the project has moved on from.
 const CORPUS: &str = include_str!("../assets/selftest-corpus.json");
 
-/// One case that did not do what was recorded for it.
 struct Failure {
     id: String,
     detail: String,
 }
 
-/// What a case produced.
 struct Outcome {
     report: Option<ScanReport>,
     output: Option<Vec<u8>>,
 }
 
-/// Run every embedded case and report whether this binary still agrees.
 pub fn run(format: OutputFormat, verbosity: Verbosity) -> Result<u8> {
     let document = parse_corpus()?;
     let case_floor = floor(&document, "cases")?;
@@ -86,8 +62,6 @@ pub fn run(format: OutputFormat, verbosity: Verbosity) -> Result<u8> {
         }
     }
 
-    /* NOTE: A corpus that shrank is a corpus that stopped asking something, and a self-test happily reporting "all 3 cases passed" is the failure this guards against.
-     * The floors are the same two `tools/differential.py` and the library test read, so none of the three can be lowered alone. */
     if cases.len() < case_floor {
         failures.push(Failure {
             id: "<corpus>".to_owned(),
@@ -97,7 +71,6 @@ pub fn run(format: OutputFormat, verbosity: Verbosity) -> Result<u8> {
             ),
         });
     }
-    /* NOTE: Compared against every case that carries an expectation, not just the ones this binary can reach, because the floor counts what the corpus records rather than what any one runner asks. */
     let recorded = checked + out_of_reach;
     if recorded < expectation_floor {
         failures.push(Failure {
@@ -119,14 +92,10 @@ pub fn run(format: OutputFormat, verbosity: Verbosity) -> Result<u8> {
     Ok(u8::from(!failures.is_empty()) * 2)
 }
 
-/// The embedded corpus, parsed once.
 fn parse_corpus() -> Result<Value> {
     serde_json::from_str(CORPUS).context("the embedded self-test corpus is not JSON")
 }
 
-/// One of the floors recorded beside the corpus and carried with it.
-///
-/// They are the same two `tools/differential.py` and the library test read, so none of the three runners can be lowered on its own.
 fn floor(document: &Value, name: &str) -> Result<usize> {
     document
         .get("floors")
@@ -136,10 +105,6 @@ fn floor(document: &Value, name: &str) -> Result<usize> {
         .with_context(|| format!("the embedded corpus records no `{name}` floor"))
 }
 
-/// Run one case through the operation it names.
-///
-/// Only the operations a shipped binary can answer for are run.
-/// A case built around a caller-supplied edit list or an externally supplied span is asking about an API rather than about this executable, and is left to the library test that can call it.
 fn execute(case: &Value) -> Result<Option<Outcome>> {
     let source = source_bytes(case)?;
     let options = options(case)?;
@@ -178,14 +143,10 @@ fn execute(case: &Value) -> Result<Option<Outcome>> {
                 output: Some(result.output),
             }
         }
-        /* NOTE: `transform-spans` and `apply_edits` take a caller-supplied span list or edit list.
-         * They ask about the library's API rather than about this executable, and there is no command that reaches them, so they are not failures here -- but they are not silently dropped either.
-         * The count is reported, because "484 checked" and "486 checked" are different claims and only one of them is true. */
         _ => return Ok(None),
     }))
 }
 
-/// The bytes a case scans.
 fn source_bytes(case: &Value) -> Result<Vec<u8>> {
     if let Some(text) = case.get("source_utf8").and_then(Value::as_str) {
         return Ok(text.as_bytes().to_vec());
@@ -197,7 +158,6 @@ fn source_bytes(case: &Value) -> Result<Vec<u8>> {
     STANDARD.decode(encoded).context("invalid source_base64")
 }
 
-/// The options a case asks for; `layout` belongs to the transformation and `dialect` may sit beside `language` rather than inside `options`.
 fn options(case: &Value) -> Result<TransformOptions> {
     let mut value = case.get("options").cloned().unwrap_or_else(|| json!({}));
     let object = value
@@ -236,7 +196,6 @@ fn profile(case: &Value) -> Result<DeclarativeProfile> {
     .context("`profile`")
 }
 
-/// What differs between an outcome and the expectation recorded for it.
 fn compare(outcome: &Outcome, expect: &Value) -> Option<String> {
     if let Some(valid) = expect.get("valid").and_then(Value::as_bool) {
         let observed = outcome.report.as_ref()?.valid;
@@ -294,7 +253,6 @@ fn compare(outcome: &Outcome, expect: &Value) -> Option<String> {
     None
 }
 
-/// The output bytes an expectation pins, if it pins any.
 fn expected_output(expect: &Value) -> Result<Option<Vec<u8>>> {
     if let Some(text) = expect.get("output_utf8").and_then(Value::as_str) {
         return Ok(Some(text.as_bytes().to_vec()));
@@ -308,7 +266,6 @@ fn expected_output(expect: &Value) -> Result<Option<Vec<u8>>> {
         .transpose()
 }
 
-/// Say what the run found, in the shape the format asks for.
 fn report(
     format: OutputFormat,
     verbosity: Verbosity,

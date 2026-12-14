@@ -41,7 +41,6 @@
 //! ```
 //! use ocomment_core::{Language, TransformOptions, transform};
 //!
-//! // A BOM, a CRLF ending, and a comment to take out.
 //! let source = "\u{feff}fn main() {} // trailing\r\n".as_bytes();
 //! let result = transform(source, Language::Rust, TransformOptions::default());
 //! assert_eq!(result.output, "\u{feff}fn main() {} \r\n".as_bytes());
@@ -53,7 +52,6 @@
 //! let source = b"let x = 1; // note\nlet y = 2; // and\n";
 //! let result = transform(source, Language::Rust, TransformOptions::default());
 //!
-//! // Sorted and non-overlapping, so one pass applies them.
 //! assert!(
 //!     result
 //!         .edits
@@ -119,7 +117,6 @@
 //!     1,
 //! );
 //!
-//! // A span past the end of the document is refused, and nothing moves.
 //! let outside = ByteSpan::new(0, document.source().len() + 1);
 //! assert_eq!(
 //!     document.apply_changes(

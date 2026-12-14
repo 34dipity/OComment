@@ -85,7 +85,7 @@ python3 tools/check_embedded_specs.py
 mise x -- uv run --with-requirements tools/requirements-ci.txt python tools/check_hooks.py
 mise x -- uv run --with-requirements tools/requirements-ci.txt python -m unittest tools/test_hooks.py
 python3 tools/check_editor_ids.py
-python3 tools/check_ci_contracts.py
+mise x -- uv run --with-requirements tools/requirements-ci.txt python tools/check_ci_contracts.py
 python3 -m unittest tools/test_release_metadata.py tools/test_publish_crates.py
 python3 tools/check_directives.py
 python3 tools/validate_schemas.py
@@ -96,7 +96,7 @@ actionlint
 lefthook validate
 ```
 
-A bare `ocomment` from the repository root is the gate CI runs; see [comments carry a tag](#comments-carry-a-tag).
+CI runs a bare `ocomment` at the repository root to enforce the [comment policy](#required-comments).
 
 When behavior changes, add the smallest fixture that proves the lexical edge case.
 Keep byte spans half-open, edits sorted and non-overlapping, and output deterministic.
@@ -118,9 +118,9 @@ A document PyYAML rejects *before* the removal is skipped: YAML has shapes a lex
 ```sh
 python3 -m pip install pyyaml
 cargo build --manifest-path rust/Cargo.toml --locked -p ocomment
-python3 tools/yaml_roundtrip.py                          # NOTE: the full sweep
-python3 tools/yaml_roundtrip.py --cases 200              # NOTE: what CI runs
-python3 tools/yaml_roundtrip.py --cases 20000 --seed 7   # NOTE: a longer sweep
+python3 tools/yaml_roundtrip.py
+python3 tools/yaml_roundtrip.py --cases 200
+python3 tools/yaml_roundtrip.py --cases 20000 --seed 7
 ```
 
 CI runs `python3 tools/yaml_roundtrip.py --cases 200` in the `dogfood` job: the corpus and both enumerated sweeps run in full there — they are where the hazard lives and they are the same documents on every run — and only the pseudo-random set is cut, because its cost is linear and its value is not.
@@ -137,8 +137,8 @@ escapes, quotes and directive words the built-in scanners care about, across eve
 ```sh
 cargo build --manifest-path rust/Cargo.toml -p ocomment-core --example ref_driver --locked
 opam exec -- dune build --root ocaml bin/main.exe
-python3 tools/fuzz_differential.py --seed 1 --seed 2      # NOTE: ~2 minutes
-python3 tools/fuzz_differential.py --cases 200            # NOTE: a quicker sweep
+python3 tools/fuzz_differential.py --seed 1 --seed 2
+python3 tools/fuzz_differential.py --cases 200
 ```
 
 The pool it draws from is one pool for every language, so a scanner meets the delimiters it does not own — but it is a pool of *tokens*, and a lexical state that only a whole word opens is never reached by a per-byte draw.
@@ -148,45 +148,24 @@ Adding a language means adding its own group, or the sweep runs its scanner over
 It is not wired into CI and is not meant to be: it is random, so a green run is weaker evidence than a corpus case and a red one is not reproducible from the pipeline alone.
 Run it after a scanner change, and turn whatever it finds into a named case in `spec/fixtures/v1/hazards.json` — that is what makes the finding a permanent gate rather than a run someone remembers.
 
-## Comments carry a tag
+## Required comments
 
-OComment checks its own repository.
-`.ocomment.toml` runs the `conservative` policy with `doc-line` and `doc-block` kept, so documentation is never at risk, and it keeps any comment whose first word is one of these tags:
+Keep a comment only when the build, a public API, CLI help, a license, or a tool requires it.
+Preserve comments that form part of a test or specification input.
+Put design rationale in the project documentation.
+A tag such as `NOTE`, `SAFETY`, or `INVARIANT` grants no exception.
 
-| Tag | What it introduces |
-| --- | --- |
-| `NOTE` | Why the code is the way it is, where the code cannot say so itself. |
-| `SAFETY` | Why an `unsafe` block upholds what the compiler cannot check. It is reserved for that Rust-wide meaning; the workspace has no `unsafe` today. |
-| `INVARIANT` | A property the surrounding code must preserve for the next reader to be able to change it — why an operation cannot lose a user's bytes or be spoofed included. |
-| `PERF` | A measurement or a hot path that explains a shape which would otherwise look convoluted. |
-| `TODO` / `FIXME` / `HACK` | Work that is known to be left, in decreasing order of how deliberate it was. |
+The root configuration uses the `all` policy.
+It preserves source preambles and executable directives and limits documentation to the relevant paths.
+Rust requires crate documentation under the workspace lints.
+Use one line for a binary or test crate.
+The workspace tests check Rust documentation on public declarations and the command definitions that generate CLI help.
+Python tools may use module docstrings for CLI help.
+The CI contract check rejects unused module docstrings and docstrings on classes and functions.
+It uses [shfmt](https://github.com/mvdan/sh) to distinguish optional Bash comments in workflow scripts from ShellCheck directives and script input.
 
-An untagged explanatory comment fails the `dogfood` CI job and the pre-commit hook.
-The rule is not that comments are unwelcome — it is that a comment worth keeping is worth saying *why* it is there, and a comment that cannot be given one of these tags is usually restating what the line below it already says.
-
-The tag is matched against the head of a single comment token, so a rationale that runs past one line is one block comment rather than a run of `//` lines:
-
-```rust
-/* INVARIANT: a Rust string literal carries a bare newline as content, unlike its C, Go, and Java cousins, so only the closing quote or the end of the file ends one. */
-```
-
-Keep the continuation lines on ` * `; `rustfmt` reflows the other block-comment shapes.
-In OCaml the same rationale is `(* INVARIANT: ... *)`.
-
-A language whose only comment is `#` — shell, Python, the Dockerfile — has no block form to run a rationale through, and every `#` line is a comment token of its own, so every one of them carries the tag:
-
-```dockerfile
-# NOTE: musl-dev is deliberately unpinned: the version that matters is the one
-# NOTE: the pinned `rust:1.88-alpine` tag resolves to, and pinning a package
-# NOTE: version on top of that only breaks the build when the base image moves.
-```
-
-Prose that documents a Python object belongs in its docstring instead, which is not a comment at all.
-
-A comment that a machine reads and rewrites is the one thing this rule has no tag for, and `[policy] keep_regex` in `.ocomment.toml` is where such a shape is named instead: the version beside a SHA-pinned action is required by this document, is maintained by Renovate rather than by a reader, and is kept by a pattern that matches the whole comment.
-Adding a language can bring more files under the gate and so more such shapes; a bare `ocomment` is what finds them.
-
-`ocomment config explain` names the setting behind each of these rules, and `ocomment --explain` names the rule that decided any one comment.
+Run `ocomment` at the repository root to check the tree.
+Use `ocomment --explain` to inspect a decision.
 
 ## CLI output conventions
 
@@ -206,7 +185,7 @@ All user-facing text is English.
 - Add tests for observable behavior and update user-facing documentation.
 - Regenerate checked-in schemas, WIT, man pages, or completions when their source changes; `tools/check_embedded_specs.py` checks shared embedded assets.
 - Adding a language to `spec/languages.toml` does not require a second pre-commit extension list: `.pre-commit-hooks.yaml` sends every text file to the CLI detector, and `tools/check_hooks.py` rejects a filter that would hide reserved names or extensionless shebang scripts.
-  It changes what this repository checks about itself as well: a file the new scanner now reads is a file whose comments have to carry a tag, so run a bare `ocomment` before opening the change.
+  Run `ocomment` before opening the change to check the files the scanner now reads.
   Two more things count the languages rather than reading the table: `spec/fixtures/v1/floor.txt`, the floors that stop a later change from quietly dropping the fixtures the language brings — `cases` and `expectations`, both read by `tools/differential.py` and by `rust/ocomment-core/tests/spec_fixtures.rs`, and both raised by the number of fixtures the language adds in the same commit that adds them — and the editor clients: `editors/vscode/package.json` lists the identifiers the extension attaches to in both `activationEvents` and the `ocomment.languages` default, and `docs/editors.md` names and counts them.
   An editor identifier is written in the editor's vocabulary rather than in this one, so it also has to *reach* the language: `language_from_lsp` in `rust/ocomment/src/lsp.rs` parses it as a `Language` and carries an arm for each one that does not agree —
   `objective-c`, `cuda-cpp`, `javascriptreact`, `shellscript`.
@@ -279,7 +258,8 @@ All user-facing text is English.
   through a near-miss derived from the name, that it protects nothing more —
   and one in `PROTECTED_SAMPLES` of `tools/gen_docs.py`, which is the row the published table of protected markers is generated from.
   Each is checked against `spec/directives.toml` on its own, so a marker with only one of the two fails the run that needs the other.
-  Both run the binary where this repository's own `.ocomment.toml` applies, so write the near-miss as a comment kind that configuration does not keep: a `doc-line` one comes back kept for a reason that has nothing to do with the marker under test.
+  The directive check runs in a temporary directory to isolate the default behavior from the project policy.
+  Use an ordinary comment for the near miss to isolate the directive rule.
 - A new CI job must be added to `.github/rulesets/main.json` in the same change,
   and every `uses:` must be SHA-pinned with a version comment.
 - Do not include build output, credentials, or unrelated formatting changes.

@@ -1,7 +1,5 @@
-/** The `source` the OComment language server stamps on every diagnostic. */
 export const DIAGNOSTIC_SOURCE = "ocomment";
 
-/** What the status bar is reporting about the server. */
 export type ServerState =
 	| "running"
 	| "starting"
@@ -9,19 +7,12 @@ export type ServerState =
 	| "unavailable"
 	| "disabled";
 
-/** The only part of a diagnostic the count depends on. */
 export interface SourcedDiagnostic {
 	readonly source?: string | undefined;
 }
 
-/** One entry of `vscode.languages.getDiagnostics()`. */
 export type DiagnosticEntry = readonly [unknown, readonly SourcedDiagnostic[]];
 
-/**
- * The part of `vscode.StatusBarItem` this module drives.
- *
- * Declaring it structurally keeps `vscode` out of this file's imports, so the unit suite can exercise the item without an extension host.
- */
 export interface StatusItem {
 	text: string;
 	tooltip?: unknown;
@@ -30,7 +21,6 @@ export interface StatusItem {
 	hide(): void;
 }
 
-/** How many of the workspace's diagnostics this server produced. */
 export function countOwned(entries: readonly DiagnosticEntry[]): number {
 	let total = 0;
 	for (const [, diagnostics] of entries) {
@@ -43,7 +33,6 @@ export function countOwned(entries: readonly DiagnosticEntry[]): number {
 	return total;
 }
 
-/** The status bar entry for the OComment server. */
 export class CommentStatus {
 	private readonly item: StatusItem;
 
@@ -51,7 +40,6 @@ export class CommentStatus {
 		this.item = item;
 	}
 
-	/** Redraw the entry for a server state and the current diagnostics. */
 	update(state: ServerState, entries: readonly DiagnosticEntry[]): void {
 		if (state === "disabled") {
 			this.item.hide();

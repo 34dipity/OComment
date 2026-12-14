@@ -1,6 +1,4 @@
 #!/usr/bin/env python3
-"""Keep the canonical editor IDs, VS Code selectors, and LSP aliases aligned."""
-
 from __future__ import annotations
 
 import json

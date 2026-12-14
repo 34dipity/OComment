@@ -53,7 +53,7 @@ python3 tools/validate_schemas.py
 python3 tools/check_embedded_specs.py
 python3 tools/check_directives.py --binary rust/target/debug/ocomment
 python3 tools/gen_docs.py --binary rust/target/debug/ocomment --check
-ocomment                                   # NOTE: this repository under its own gate
+ocomment
 ```
 
 `lefthook install` wires the last one into `pre-commit`, built from this workspace rather than taken from `PATH` — a tool that gates its own repository has to be the version in that repository.
@@ -66,21 +66,14 @@ cp release-extras/ocomment.1 docs/
 python3 tools/gen_docs.py --binary rust/target/debug/ocomment
 ```
 
-## This repository is under its own gate, at zero
+## Required comments
 
-`.ocomment.toml` sets a tag list, `max_lines = 8`, `trailing = false`, and deadlines on `TODO`, `FIXME` and `HACK`.
-A comment you add has to carry a tag,
-fit in a paragraph, and sit above the code it is about; a promise you leave has a fortnight or a month before it becomes a finding.
-A bare `ocomment` over this tree exits 0, and the CI job that runs it is a gate rather than a report.
-
-There is no ledger here and no exemption for the tool's own source.
-Both would be the same dodge: a tool whose own repository cannot pass its own rules is arguing that the rules are unreasonable.
-
-The length rule is not "explain less".
-Documentation is exempt from it because it is documentation — a `///`, an OCaml `(**`, a Python module docstring, a page under `docs/`.
-Reaching zero here meant moving long rationale into those,
-which is where a reader finds it anyway, and compressing the rest.
-If your change needs more than a paragraph of prose, that is where it goes.
+Keep only comments required by the build, public API documentation, CLI help, licenses, or tools.
+Preserve comments used as test or specification inputs.
+Put other explanations in the documentation.
+Tags grant no exceptions.
+Run the workspace tests and a bare `ocomment` at the repository root.
+See [Required comments](CONTRIBUTING.md#required-comments).
 
 ## Adding a language
 
