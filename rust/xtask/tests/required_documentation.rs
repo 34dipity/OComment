@@ -229,12 +229,17 @@ fn optional_lines(source: &str, library: bool, root: bool) -> Vec<usize> {
             allow(std::slice::from_ref(first));
         }
     }
-    allow_items(&file.items, library, &mut allow);
+    allow_items(&file.items, library, true, &mut allow);
     docs.0.into_iter().map(|start| start.line).collect()
 }
 
-fn allow_items(items: &[Item], library: bool, allow: &mut impl FnMut(&[Attribute])) {
-    let public = |vis: &Visibility| library && matches!(vis, Visibility::Public(_));
+fn allow_items(
+    items: &[Item],
+    library: bool,
+    visible_path: bool,
+    allow: &mut impl FnMut(&[Attribute]),
+) {
+    let public = |vis: &Visibility| library && visible_path && matches!(vis, Visibility::Public(_));
     for item in items {
         if let Item::Mod(module) = item {
             let visible = public(&module.vis) && !hidden(&module.attrs);
@@ -242,7 +247,7 @@ fn allow_items(items: &[Item], library: bool, allow: &mut impl FnMut(&[Attribute
                 allow(&module.attrs);
             }
             if let Some((_, contents)) = &module.content {
-                allow_items(contents, visible, allow);
+                allow_items(contents, library, visible, allow);
             }
         } else if let Item::Macro(m) = item
             && library
@@ -567,6 +572,17 @@ macro_rules! other { () => { 2 } }
 macro_rules! hidden { () => { 3 } }"#;
     assert_eq!(optional_lines(source, true, false), [4, 6]);
     assert_eq!(optional_lines(source, false, false), [1, 4, 6]);
+}
+
+#[test]
+fn macro_export_places_the_macro_at_the_crate_root() {
+    for module in ["mod details", "#[doc(hidden)] pub mod details"] {
+        let source = format!(
+            "{module} {{\n/// Exported.\n#[macro_export(local_inner_macros)]\nmacro_rules! say {{ () => {{ 1 }} }}\n/// Internal.\npub fn local() {{}}\n}}"
+        );
+        assert_eq!(optional_lines(&source, true, false), [5]);
+        assert_eq!(optional_lines(&source, false, false), [2, 5]);
+    }
 }
 
 #[test]
