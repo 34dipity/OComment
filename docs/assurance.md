@@ -149,6 +149,8 @@ The `ghc` suite compares GHC tokens, including implicit layout tokens, and typec
 The `Adjacent.hs` example disables multiline strings.
 The `Mixed.hs` example enables multiline strings after a warning flag in a second `OPTIONS_GHC` pragma.
 The `External.hs` example must preserve the token stream and pass type checking with multiline strings enabled and disabled.
+The verifier reads the argument types of dynamic flags from GHC.
+It checks that passing an extension name as a flag argument leaves the selected string syntax unchanged.
 The `git` suite tests partial staging, conflicting edits, index locks, rollback, and retries in temporary repositories and directories.
 
 The `properties` suite runs the incremental scanning properties five times with `PROPTEST_CASES=5000`.

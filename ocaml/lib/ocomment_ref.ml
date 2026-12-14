@@ -5251,6 +5251,26 @@ let haskell_gaps mask start finish =
       gaps ({ start = i - start; finish = j - start } :: acc) j in
   if Bytes.length mask = 0 then [] else gaps [] start
 
+let ghc_argument = function
+      "-#include" | "-H" | "-ddump-file-prefix" | "-dep-makefile" | "-dep-suffix"
+      | "-dinline-check" | "-drule-check" | "-dumpdir" | "-dylib-install-name" | "-dynhisuf"
+      | "-dynload" | "-dyno" | "-dynohi" | "-dynosuf" | "-exclude-module"
+      | "-fblock-layout-weights" | "-ffrontend-opt" | "-fghci-browser-host"
+      | "-fghci-browser-playwright-browser-type" | "-fghci-browser-playwright-launch-opts"
+      | "-fghci-browser-puppeteer-launch-opts" | "-fplugin" | "-fplugin-library"
+      | "-fplugin-opt" | "-fprof-callers" | "-framework" | "-framework-path" | "-ghci-script"
+      | "-ghcversion-file" | "-haddock-opts" | "-hcsuf" | "-hidir" | "-hiedir" | "-hiesuf"
+      | "-hisuf" | "-hpcdir" | "-instantiated-with" | "-interactive-print" | "-jsem" | "-l"
+      | "-main-is" | "-o" | "-odir" | "-ohi" | "-optCmmP" | "-optF" | "-optJSP" | "-optL"
+      | "-optP" | "-opta" | "-optc" | "-optcxx" | "-opti" | "-optl" | "-optlas" | "-optlc"
+      | "-optlm" | "-optlo" | "-optwindres" | "-osuf" | "-outputdir" | "-pgmCmmP" | "-pgmF"
+      | "-pgmJSP" | "-pgmL" | "-pgmP" | "-pgma" | "-pgmar" | "-pgmc" | "-pgmcxx" | "-pgmi"
+      | "-pgminstall_name_tool" | "-pgml" | "-pgmlas" | "-pgmlc" | "-pgmlm" | "-pgmlo"
+      | "-pgmotool" | "-pgmranlib" | "-pgms" | "-pgmwindres" | "-stubdir"
+      | "-this-component-id" | "-tmpdir" | "-with-rtsopts"
+      -> true
+  | _ -> false
+
 let scan_haskell_mode source language options ambiguous multiline_strings mode accumulator =
   let size = Bytes.length source in
   let error code message start = add_error accumulator code message start size in
@@ -5343,10 +5363,13 @@ let scan_haskell_mode source language options ambiguous multiline_strings mode a
       let names = match arguments [] (start + 3) with
         | "LANGUAGE" :: names -> List.concat_map (String.split_on_char ',') names
         | "OPTIONS_GHC" :: flags ->
-          List.filter_map (fun flag ->
-            if String.starts_with ~prefix:"-X" flag then
-              Some (String.sub flag 2 (String.length flag - 2))
-            else None) flags
+          let rec extensions acc = function
+            | flag :: _ :: rest when ghc_argument flag -> extensions acc rest
+            | flag :: rest when String.starts_with ~prefix:"-X" flag ->
+              extensions (String.sub flag 2 (String.length flag - 2) :: acc) rest
+            | _ :: rest -> extensions acc rest
+            | [] -> List.rev acc in
+          extensions [] flags
         | _ -> [] in
       List.iter (function
           | "TemplateHaskell" | "TemplateHaskellQuotes" -> template_quotes := true

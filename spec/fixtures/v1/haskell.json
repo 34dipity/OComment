@@ -1963,6 +1963,93 @@
         "diagnostics": [],
         "output_utf8": "{-# OPTIONS_GHC -XMultilineStrings -DORIGIN=a,-XNoMultilineStrings,b #-}\nmodule Example where\nx = \"\"\"a\" -- data \"\"\"\ny = 1 \n"
       }
+    },
+    {
+      "id": "haskell-options-forwarded-flag",
+      "language": "haskell",
+      "operation": "transform",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "{-# OPTIONS_GHC -XMultilineStrings -optP -XNoMultilineStrings #-}\nmodule Example where\nx = \"\"\"a\" -- data \"\"\"\ny = 1 -- remove\n",
+      "note": "The flag after -optP goes to the preprocessor.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 65,
+            "kind": "load-bearing",
+            "action": "keep"
+          },
+          {
+            "start": 115,
+            "end": 124,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "{-# OPTIONS_GHC -XMultilineStrings -optP -XNoMultilineStrings #-}\nmodule Example where\nx = \"\"\"a\" -- data \"\"\"\ny = 1 \n"
+      }
+    },
+    {
+      "id": "haskell-options-forwarded-affix",
+      "language": "haskell",
+      "operation": "transform",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "{-# OPTIONS_GHC -XNoMultilineStrings -optP-DNAME -XMultilineStrings #-}\nmodule Example where\nx = \"\"\"a\" -- data \"\"\"\ny = 1 -- remove\n",
+      "note": "A preprocessor flag with an attached value leaves the following option for GHC.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 71,
+            "kind": "load-bearing",
+            "action": "keep"
+          },
+          {
+            "start": 121,
+            "end": 130,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "{-# OPTIONS_GHC -XNoMultilineStrings -optP-DNAME -XMultilineStrings #-}\nmodule Example where\nx = \"\"\"a\" -- data \"\"\"\ny = 1 \n"
+      }
+    },
+    {
+      "id": "haskell-options-forwarded-then-extension",
+      "language": "haskell",
+      "operation": "transform",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "{-# OPTIONS_GHC -XNoMultilineStrings -optc -DNAME -XMultilineStrings #-}\nmodule Example where\nx = \"\"\"a\" -- data \"\"\"\ny = 1 -- remove\n",
+      "note": "Only the first argument after -optc goes to the C compiler.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 72,
+            "kind": "load-bearing",
+            "action": "keep"
+          },
+          {
+            "start": 122,
+            "end": 131,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "{-# OPTIONS_GHC -XNoMultilineStrings -optc -DNAME -XMultilineStrings #-}\nmodule Example where\nx = \"\"\"a\" -- data \"\"\"\ny = 1 \n"
+      }
     }
   ]
 }

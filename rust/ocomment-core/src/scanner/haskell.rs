@@ -286,6 +286,97 @@ fn pragma_word<'a>(input: &mut &'a [u8], comma: bool) -> Option<&'a [u8]> {
     )
 }
 
+fn ghc_flag_takes_argument(flag: &[u8]) -> bool {
+    matches!(
+        flag,
+        b"-#include"
+            | b"-H"
+            | b"-ddump-file-prefix"
+            | b"-dep-makefile"
+            | b"-dep-suffix"
+            | b"-dinline-check"
+            | b"-drule-check"
+            | b"-dumpdir"
+            | b"-dylib-install-name"
+            | b"-dynhisuf"
+            | b"-dynload"
+            | b"-dyno"
+            | b"-dynohi"
+            | b"-dynosuf"
+            | b"-exclude-module"
+            | b"-fblock-layout-weights"
+            | b"-ffrontend-opt"
+            | b"-fghci-browser-host"
+            | b"-fghci-browser-playwright-browser-type"
+            | b"-fghci-browser-playwright-launch-opts"
+            | b"-fghci-browser-puppeteer-launch-opts"
+            | b"-fplugin"
+            | b"-fplugin-library"
+            | b"-fplugin-opt"
+            | b"-fprof-callers"
+            | b"-framework"
+            | b"-framework-path"
+            | b"-ghci-script"
+            | b"-ghcversion-file"
+            | b"-haddock-opts"
+            | b"-hcsuf"
+            | b"-hidir"
+            | b"-hiedir"
+            | b"-hiesuf"
+            | b"-hisuf"
+            | b"-hpcdir"
+            | b"-instantiated-with"
+            | b"-interactive-print"
+            | b"-jsem"
+            | b"-l"
+            | b"-main-is"
+            | b"-o"
+            | b"-odir"
+            | b"-ohi"
+            | b"-optCmmP"
+            | b"-optF"
+            | b"-optJSP"
+            | b"-optL"
+            | b"-optP"
+            | b"-opta"
+            | b"-optc"
+            | b"-optcxx"
+            | b"-opti"
+            | b"-optl"
+            | b"-optlas"
+            | b"-optlc"
+            | b"-optlm"
+            | b"-optlo"
+            | b"-optwindres"
+            | b"-osuf"
+            | b"-outputdir"
+            | b"-pgmCmmP"
+            | b"-pgmF"
+            | b"-pgmJSP"
+            | b"-pgmL"
+            | b"-pgmP"
+            | b"-pgma"
+            | b"-pgmar"
+            | b"-pgmc"
+            | b"-pgmcxx"
+            | b"-pgmi"
+            | b"-pgminstall_name_tool"
+            | b"-pgml"
+            | b"-pgmlas"
+            | b"-pgmlc"
+            | b"-pgmlm"
+            | b"-pgmlo"
+            | b"-pgmotool"
+            | b"-pgmranlib"
+            | b"-pgms"
+            | b"-pgmwindres"
+            | b"-stubdir"
+            | b"-this-component-id"
+            | b"-tmpdir"
+            | b"-with-rtsopts"
+    )
+}
+
 fn read_extensions(
     raw: &[u8],
     template: &mut bool,
@@ -299,6 +390,10 @@ fn read_extensions(
         _ => return,
     };
     while let Some(word) = pragma_word(&mut input, prefix.is_empty()) {
+        if !prefix.is_empty() && ghc_flag_takes_argument(word) {
+            pragma_word(&mut input, false);
+            continue;
+        }
         let Some(name) = word.strip_prefix(prefix) else {
             continue;
         };

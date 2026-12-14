@@ -8,7 +8,8 @@ import GHC (getSessionDynFlags, runGhc)
 import GHC.Data.FastString (fsLit)
 import GHC.Data.StringBuffer (hGetStringBuffer)
 import GHC.Driver.Config.Parser (initParserOpts)
-import GHC.Driver.Session (xopt_set)
+import GHC.Driver.CmdLine (Flag (flagName, flagOptKind), OptKind (HasArg, SepArg))
+import GHC.Driver.Session (flagsDynamic, xopt_set)
 import GHC.LanguageExtensions.Type (Extension (LambdaCase, MultilineStrings, QuasiQuotes, TemplateHaskellQuotes))
 import GHC.Parser.Lexer (P, ParseResult (PFailed, POk), ParserOpts, Token (ITeof, ITqQuasiQuote, ITquasiQuote), initParserState, lexer, unP)
 import GHC.Types.SrcLoc (GenLocated (L), mkRealSrcLoc, psRealSpan)
@@ -177,6 +178,23 @@ check modes binary (name, source, protected) = do
     typecheck
     putStrLn ("Checked " ++ label)
 
+checkFlagArguments :: FilePath -> IO ()
+checkFlagArguments binary = do
+  let takesArgument flag = case flagOptKind flag of
+        HasArg _ -> True
+        SepArg _ -> True
+        _ -> False
+  let flags = filter takesArgument flagsDynamic
+  unless (any ((== "optP") . flagName) flags) (fail "Missing GHC flag metadata")
+  forM_ flags $ \flag -> do
+    let option = '-' : flagName flag
+    let source = unlines
+          [ "{-# OPTIONS_GHC -XMultilineStrings " ++ option ++ " -XNoMultilineStrings #-}"
+          , "x = \"\"\"a\" -- data \"\"\""
+          ]
+    result <- readProcess binary ["strip", "--config", "check.toml", "--language", "haskell"] source
+    unless (source == result) (fail ("Treated the argument of " ++ option ++ " as an extension"))
+
 negativeControl :: ParserOpts -> IO ()
 negativeControl opts = do
   let name = "Layout.hs"
@@ -214,6 +232,7 @@ main = do
           , "  where reject = const (fail \"expression only\")"
           ]
         negativeControl opts
+        checkFlagArguments binary
         forM_ samples $ \sample@(name, source, _) -> do
           let modes
                 | name == "External.hs" = [(opts, ["-XNoMultilineStrings"]), (multiline, ["-XMultilineStrings"])]
