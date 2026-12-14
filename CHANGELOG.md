@@ -55,7 +55,10 @@ All notable changes to OComment will be documented here. The project follows
 ### Fixed
 
 - The differential runner now uses `conservative` for fixtures that omit the policy.
-  Before and after the update, the CLI and `Policy::default()` use `conservative` and keep documentation and license notices.
+- The previous policy table incorrectly listed `doc-line` and `doc-block` for removal under `conservative`.
+  The CLI kept both kinds and license notices by default.
+  The corrected table matches the existing behavior of the CLI and `Policy::default()`.
+  To remove documentation and keep license notices, pass `--remove-kind doc-line --remove-kind doc-block`.
   `ScanOptions::default()` and `TransformOptions::default()` still use `standard` and remove both.
   To remove both with the CLI, pass `--policy standard`.
 
