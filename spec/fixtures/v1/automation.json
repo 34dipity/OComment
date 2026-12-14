@@ -1028,6 +1028,42 @@
       }
     },
     {
+      "id": "makefile-backslashes-before-comment",
+      "language": "makefile",
+      "operation": "transform",
+      "options": {
+        "layout": "compact",
+        "policy": "all"
+      },
+      "source_utf8": "X := prefix\\\\# keep\nY = value\\\\\\\\## keep\nZ := x\\#y # trim\n",
+      "note": "GNU Make collapses pairs of backslashes before a comment marker.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 13,
+            "end": 19,
+            "kind": "load-bearing",
+            "action": "keep"
+          },
+          {
+            "start": 33,
+            "end": 40,
+            "kind": "load-bearing",
+            "action": "keep"
+          },
+          {
+            "start": 51,
+            "end": 57,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "X := prefix\\\\# keep\nY = value\\\\\\\\## keep\nZ := x\\#y \n"
+      }
+    },
+    {
       "id": "makefile-refs",
       "language": "makefile",
       "operation": "scan",

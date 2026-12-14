@@ -195,7 +195,11 @@ let make source emit =
       | [] ->
         prefix := make_prefix text i !prefix;
         Option.iter (fun hash ->
-          emit (if starts source hash "##" then DocLine else Line) hash finish)
+          let kind =
+            if hash > i && Bytes.get source (hash - 1) = '\\' then LoadBearing
+            else if starts source hash "##" then DocLine
+            else Line in
+          emit kind hash finish)
           (make_hash source i last);
         read [] next
   in read [] (byte_order_mark_width source)

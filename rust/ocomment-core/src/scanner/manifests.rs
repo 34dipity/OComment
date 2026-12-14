@@ -241,7 +241,9 @@ impl Scanner<'_> {
                     && let Some(hash) = make_comment(line)
                 {
                     let start = i + hash;
-                    let kind = if starts(bytes, start, b"##") {
+                    let kind = if line[..hash].ends_with(b"\\") {
+                        CommentKind::LoadBearing
+                    } else if starts(bytes, start, b"##") {
                         CommentKind::DocLine
                     } else {
                         CommentKind::Line
