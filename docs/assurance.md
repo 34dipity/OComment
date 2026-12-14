@@ -153,11 +153,15 @@ The `Adjacent.hs` example disables multiline strings.
 The `ExternalQuote.hs` example uses an external Template Haskell flag and a closing delimiter inside a string.
 The `LineMarkers.hs` example checks the line markers GHC reads inside block comments and the implicit separators they produce.
 The `Splice.hs` example checks comments that separate an operator from a newline or continue across lines during preprocessing.
+The `Joined.hs` example keeps bindings that would look like part of a block comment before preprocessing.
+The `CommentEnds.hs` example checks form feeds, carriage returns, and CRLF line endings.
+The `Forward.hs` example passes a flag to the preprocessor across two pragmas.
 The `StringFlags.hs` example uses quoted compiler flags with a numeric escape.
 The `Mixed.hs` example enables multiline strings after a warning flag in a second `OPTIONS_GHC` pragma.
 The `External.hs` example must preserve the token stream and pass type checking with multiline strings enabled and disabled.
 The verifier reads the argument types of dynamic flags from GHC.
 It checks that passing an extension name as a flag argument leaves the selected string syntax unchanged.
+The argument can appear in the same pragma or the following one.
 The `git` suite tests partial staging, conflicting edits, index locks, rollback, and retries in temporary repositories and directories.
 
 The `properties` suite runs the incremental scanning properties five times with `PROPTEST_CASES=5000`.
