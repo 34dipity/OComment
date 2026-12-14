@@ -4952,6 +4952,98 @@
       }
     },
     {
+      "id": "powershell-typographic-single",
+      "language": "powershell",
+      "operation": "transform",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "$x = ‘isn’’t # data’ # trim\n",
+      "note": "Two single quotation marks inside a typographic string represent a literal quote.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 29,
+            "end": 35,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "$x = ‘isn’’t # data’ \n"
+      }
+    },
+    {
+      "id": "powershell-typographic-double",
+      "language": "powershell",
+      "operation": "transform",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "$x = “$(Get-Date) # data” # trim\n",
+      "note": "Typographic double quotes delimit an expandable string.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 30,
+            "end": 36,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "$x = “$(Get-Date) # data” \n"
+      }
+    },
+    {
+      "id": "powershell-mixed-quotes",
+      "language": "powershell",
+      "operation": "transform",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "$x = \"x # data” # trim\n",
+      "note": "A closing quotation mark can have a different spelling from the opening mark.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 18,
+            "end": 24,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "$x = \"x # data” \n"
+      }
+    },
+    {
+      "id": "powershell-quote-end",
+      "language": "powershell",
+      "operation": "transform",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "‘abc’# trim\n",
+      "note": "An adjacent hash starts a comment after a complete string literal.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 9,
+            "end": 15,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "‘abc’\n"
+      }
+    },
+    {
       "id": "powershell-requires-case",
       "language": "powershell",
       "operation": "scan",

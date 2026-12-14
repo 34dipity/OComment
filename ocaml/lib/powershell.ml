@@ -7,8 +7,20 @@ let rec leading source i =
   | '\n' | '\r' -> true
   | c -> ascii_whitespace c && leading source (i-1)
 
+let quotation source i =
+  if i >= Bytes.length source then None else
+  match Bytes.get source i with
+  | ('\'' | '"') as q -> Some (q, i+1)
+  | '\xe2' when i+2 < Bytes.length source && Bytes.get source (i+1) = '\x80' ->
+      (match Bytes.get source (i+2) with
+       | '\x98'..'\x9b' -> Some ('\'', i+3)
+       | '\x9c'..'\x9e' -> Some ('"', i+3)
+       | _ -> None)
+  | _ -> None
+
 let boundary source i =
   i = byte_order_mark_width source ||
+  i >= 3 && Option.fold ~none:false ~some: (fun (_, last) -> last = i) (quotation source (i-3)) ||
   i > 0 && (let c = Bytes.get source (i-1) in ascii_whitespace c || String.contains ";|(){}[],'\"" c)
 
 let rec heredoc source depth first =
@@ -28,17 +40,19 @@ let rec heredoc source depth first =
       else search (i+1)
     in search (consume_newline source eol)
 
-and expandable source depth first =
+and quoted source depth first mark next =
   if depth > 48 then fail Uncertain first;
   let rec loop i =
     if i >= Bytes.length source then fail Literal first;
-    match Bytes.get source i with
-    | '`' -> loop (i+2)
-    | '$' when starts source i "$(" -> loop (expression source depth (i+1))
-    | '"' when starts source i "\"\"" -> loop (i+2)
-    | '"' -> i+1
+    match quotation source i with
+    | Some (q,last) when q = mark ->
+        (match quotation source last with
+         | Some (other,after) when other = q -> loop after
+         | _ -> last)
+    | _ when mark = '"' && Bytes.get source i = '`' -> loop (i+2)
+    | _ when mark = '"' && starts source i "$(" -> loop (expression source depth (i+1))
     | _ -> loop (i+1)
-  in loop (first+1)
+  in loop next
 
 and expression source depth start =
   let rec loop balance i =
@@ -55,10 +69,11 @@ and expression source depth start =
 and literal source depth i =
   match Bytes.get source i with
   | '`' -> i+2
-  | '\'' -> repeated_quote source i
-  | '"' -> expandable source depth i
   | '@' when (boundary source i || i > 0 && Bytes.get source (i-1) = '=') && (starts source i "@'" || starts source i "@\"") -> heredoc source depth i
-  | _ -> i+1
+  | _ ->
+      match quotation source i with
+      | None -> i+1
+      | Some (mark, next) -> quoted source depth i mark next
 
 let help_keyword line =
   List.mem (String.uppercase_ascii (first_word line))

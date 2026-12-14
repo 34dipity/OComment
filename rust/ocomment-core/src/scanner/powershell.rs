@@ -1,6 +1,6 @@
 use super::{
     CommentKind, Scanner, byte_order_mark_width, consume_newline, line_end,
-    regions::{End, Unclosed, block, first_word, repeated_quote},
+    regions::{End, Unclosed, block, first_word},
     starts,
 };
 
@@ -67,16 +67,27 @@ impl Scanner<'_> {
     }
 }
 
+fn quotation(bytes: &[u8], i: usize) -> Option<(u8, usize)> {
+    match bytes.get(i..)? {
+        [q @ (b'\'' | b'"'), ..] => Some((*q, i + 1)),
+        [0xe2, 0x80, 0x98..=0x9b, ..] => Some((b'\'', i + 3)),
+        [0xe2, 0x80, 0x9c..=0x9e, ..] => Some((b'"', i + 3)),
+        _ => None,
+    }
+}
+
 fn boundary(bytes: &[u8], i: usize) -> bool {
     i == byte_order_mark_width(bytes)
+        || i >= 3 && quotation(bytes, i - 3).is_some_and(|(_, end)| end == i)
         || i > 0 && (bytes[i - 1].is_ascii_whitespace() || b";|(){}[],'\"".contains(&bytes[i - 1]))
 }
 
 fn literal(bytes: &[u8], i: usize, depth: usize) -> End {
+    if let Some((quote, next)) = quotation(bytes, i) {
+        return quoted(bytes, i, next, quote, depth);
+    }
     match bytes[i] {
         b'`' => Ok(i + 2),
-        b'\'' => repeated_quote(bytes, i),
-        b'"' => expandable(bytes, i, depth),
         b'@' if matches!(bytes.get(i + 1), Some(b'\'' | b'"'))
             && (boundary(bytes, i) || (i > 0 && bytes[i - 1] == b'=')) =>
         {
@@ -96,18 +107,27 @@ fn literal(bytes: &[u8], i: usize, depth: usize) -> End {
     }
 }
 
-fn expandable(bytes: &[u8], start: usize, depth: usize) -> End {
+fn quoted(bytes: &[u8], start: usize, mut i: usize, quote: u8, depth: usize) -> End {
     if depth > 48 {
         return Err(Unclosed::Region(start));
     }
-    let mut i = start + 1;
     while let Some(&c) = bytes.get(i) {
-        match c {
-            b'`' => i += 2,
-            b'$' if bytes.get(i + 1) == Some(&b'(') => i = expression(bytes, i + 1, depth)?,
-            b'"' if bytes.get(i + 1) == Some(&b'"') => i += 2,
-            b'"' => return Ok(i + 1),
-            _ => i += 1,
+        if let Some((mark, end)) = quotation(bytes, i)
+            && mark == quote
+        {
+            if let Some((next, after)) = quotation(bytes, end)
+                && next == quote
+            {
+                i = after;
+            } else {
+                return Ok(end);
+            }
+        } else if quote == b'"' && c == b'`' {
+            i += 2;
+        } else if quote == b'"' && starts(bytes, i, b"$(") {
+            i = expression(bytes, i + 1, depth)?;
+        } else {
+            i += 1;
         }
     }
     Err(Unclosed::Literal(start))
