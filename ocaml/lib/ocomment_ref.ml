@@ -5706,6 +5706,7 @@ and scan_sfc vue source language options accumulator =
          | Some tag_finish ->
            let attrs_start = index + 1 + String.length name in
            let attrs = Bytes.sub source attrs_start (max 0 (tag_finish - 1 - attrs_start)) in
+           if vue && String.ends_with ~suffix:"/" (String.trim (Bytes.to_string attrs)) then loop tag_finish else
            let lang = tag_attr_value attrs (Bytes.of_string "lang") in
            let resolved = resolve name lang in
            let verbatim = name = "template" && tag_has_attribute attrs (Bytes.of_string "v-pre") in

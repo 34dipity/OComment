@@ -13273,6 +13273,63 @@
       }
     },
     {
+      "id": "vue-empty-template-external",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template src=\"./form.html\"/><script>/* active */</script>",
+      "note": "An external template has no inline body to scan before the next script.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 37,
+            "end": 49,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "vue-empty-template-inline",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template/><script>/* active */</script>",
+      "note": "A self-closing template ends at the start tag.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 19,
+            "end": 31,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "vue-empty-template-adjacent",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<script src=\"./setup.js\"/><template>{{ x /* inline */ }}</template><style src=\"./layout.css\"/>",
+      "note": "An external script before the template and an external style after it each close in place.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 41,
+            "end": 53,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
       "id": "vue-exact-attributes-directives-and-nested-v-pre",
       "language": "vue",
       "operation": "scan",

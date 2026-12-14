@@ -5280,6 +5280,9 @@ impl<'a> Scanner<'a> {
             return Some(bytes.len());
         };
         let attrs = &bytes[start + 1 + name.len()..tag_end.saturating_sub(1)];
+        if vue && attrs.trim_ascii_end().ends_with(b"/") {
+            return Some(tag_end);
+        }
         let lang = tag_attr_value(attrs, b"lang");
         let html =
             name == b"template" && lang.is_none_or(|value| value.eq_ignore_ascii_case(b"html"));
