@@ -211,6 +211,28 @@ fn tidy_dry_run_keeps_removal_findings_out_of_the_patch() {
 }
 
 #[test]
+fn tidy_dry_run_counts_only_files_with_style_edits() {
+    let directory = tidy_repository();
+    let root = directory.path();
+    fs::write(root.join("other.rs"), b"let y = 1; // remove\n").unwrap();
+    let mixed = run(
+        root,
+        &["fix", "--tidy", "--dry-run", "sample.rs", "other.rs"],
+    );
+    assert_eq!(mixed.status.code(), Some(1));
+    assert_eq!(
+        String::from_utf8(mixed.stderr).unwrap(),
+        "Would rewrite comments in 1 file.\n"
+    );
+    let no_edits = run(root, &["fix", "--tidy", "--dry-run", "other.rs"]);
+    assert_eq!(no_edits.status.code(), Some(0));
+    assert_eq!(
+        String::from_utf8(no_edits.stderr).unwrap(),
+        "Nothing to tidy in 1 file.\n"
+    );
+}
+
+#[test]
 fn check_diff_and_fix_follow_the_exit_contract() {
     let directory = tempfile::tempdir().unwrap();
     let path = directory.path().join("sample.rs");

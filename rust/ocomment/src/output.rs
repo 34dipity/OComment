@@ -2026,7 +2026,16 @@ fn summary_line(summary: &Summary, options: &RenderOptions) -> String {
         )
     };
     match options.operation {
-        Operation::Diff(_) if options.dry_run => {
+        Operation::Diff(Writes::RewritesOnly) => {
+            if summary.files_changed == 0 {
+                return format!("Nothing to tidy in {scanned}.");
+            }
+            format!(
+                "Would rewrite comments in {}.",
+                plural(summary.files_changed, "file")
+            )
+        }
+        Operation::Diff(Writes::Everything) if options.dry_run => {
             if summary.findings() == 0 {
                 return format!("Nothing to fix in {scanned}.");
             }
