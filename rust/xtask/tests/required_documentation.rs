@@ -270,8 +270,7 @@ fn allow_implementation(
         .trait_
         .as_ref()
         .and_then(|(path, _)| exports.type_visibility(scope, path));
-    let visible = receiver_path(&implementation.self_ty)
-        .and_then(|path| exports.type_visibility(scope, path));
+    let visible = exports.receiver_visibility(scope, implementation);
     if hidden(&implementation.attrs)
         || !visible
             .unwrap_or_else(|| trait_visibility == Some(true) || exports.exposed.contains(scope))
@@ -365,6 +364,8 @@ struct Binding {
 struct Exports {
     root: bool,
     bindings: BTreeMap<Name, Binding>,
+    aliases: BTreeMap<Name, syn::Path>,
+    concealed: BTreeSet<Name>,
     exposed: BTreeSet<Name>,
     selected: BTreeSet<Position>,
 }
@@ -417,7 +418,14 @@ impl Exports {
                 Item::Enum(e) => (&e.ident, &e.vis, &e.attrs),
                 Item::Union(u) => (&u.ident, &u.vis, &u.attrs),
                 Item::Trait(t) => (&t.ident, &t.vis, &t.attrs),
-                Item::Type(t) => (&t.ident, &t.vis, &t.attrs),
+                Item::Type(t) => {
+                    if let Some(path) = receiver_path(&t.ty)
+                        && !t.generics.type_params().any(|p| path.is_ident(&p.ident))
+                    {
+                        self.aliases.insert(child(scope, &t.ident), path.clone());
+                    }
+                    (&t.ident, &t.vis, &t.attrs)
+                }
                 Item::Const(c) => (&c.ident, &c.vis, &c.attrs),
                 Item::Static(s) => (&s.ident, &s.vis, &s.attrs),
                 Item::Fn(f) => (&f.sig.ident, &f.vis, &f.attrs),
@@ -442,11 +450,14 @@ impl Exports {
         attrs: &[Attribute],
     ) {
         let target = child(scope, ident);
+        if hidden(attrs) {
+            self.concealed.insert(target.clone());
+        }
         self.bindings.insert(
             target.clone(),
             Binding {
+                public: is_public(vis) && !self.concealed.contains(&target),
                 target,
-                public: is_public(vis) && !hidden(attrs),
                 through: Vec::new(),
             },
         );
@@ -545,12 +556,39 @@ impl Exports {
         }
     }
 
-    fn type_visibility(&self, scope: &[syn::Ident], path: &syn::Path) -> Option<bool> {
+    fn declaration(&self, scope: &[syn::Ident], path: &syn::Path) -> Option<&Name> {
         if path.leading_colon.is_some() {
             return None;
         }
         let path = self.lookup(scope, path.segments.iter().map(|part| &part.ident))?;
-        let name = &self.bindings.get(&path)?.target;
+        Some(&self.bindings.get(&path)?.target)
+    }
+
+    fn type_visibility(&self, scope: &[syn::Ident], path: &syn::Path) -> Option<bool> {
+        let name = self.declaration(scope, path)?;
+        Some(self.bindings.get(name)?.public && self.exposed.contains(name))
+    }
+
+    fn receiver_visibility(
+        &self,
+        scope: &[syn::Ident],
+        implementation: &syn::ItemImpl,
+    ) -> Option<bool> {
+        let mut name = self.declaration(scope, receiver_path(&implementation.self_ty)?)?;
+        let mut visited = BTreeSet::new();
+        while let Some(alias) = self.aliases.get(name) {
+            if !visited.insert(name) {
+                return Some(false);
+            }
+            let public = self.exposed.contains(name);
+            if public && implementation.trait_.is_some() {
+                return Some(true);
+            }
+            name = self.declaration(&name[..name.len() - 1], alias)?;
+            if public && self.concealed.contains(name) {
+                return Some(true);
+            }
+        }
         Some(self.bindings.get(name)?.public && self.exposed.contains(name))
     }
 }
@@ -1344,6 +1382,48 @@ mod second {
 }
 pub use first::{Api, Shadow};"#;
     assert_eq!(optional_lines(source, true, true), [9]);
+}
+
+#[test]
+fn method_documentation_follows_type_aliases_to_their_receiver() {
+    let source = r#"pub struct Api;
+type Alias = Api;
+mod private {
+    type Local = crate::Alias;
+    impl Local {
+        /// Visible.
+        pub fn read() {}
+    }
+}"#;
+    assert!(optional_lines(source, true, true).is_empty());
+}
+
+#[test]
+fn a_type_alias_does_not_publish_methods_on_private_types() {
+    let source = r#"struct Internal;
+pub type Alias = Internal;
+impl Alias {
+    /// Private.
+    pub fn read() {}
+}"#;
+    assert_eq!(optional_lines(source, true, true), [4]);
+}
+
+#[test]
+fn a_public_alias_can_carry_an_implementation_on_a_hidden_type() {
+    let source = r#"#[doc(hidden)] pub struct Internal;
+pub type Alias = Internal;
+mod helpers {
+    impl crate::Internal {
+        /// Hidden.
+        pub fn read() {}
+    }
+    impl crate::Alias {
+        /// Visible.
+        pub fn clear() {}
+    }
+}"#;
+    assert_eq!(optional_lines(source, true, true), [5]);
 }
 
 #[test]
