@@ -2688,6 +2688,16 @@ fn staged_files_without_comments_skip_line_diffs() {
 }
 
 #[test]
+fn staged_modes_come_from_the_path_listing() {
+    let commands = staged_git_trace();
+    let modes = commands
+        .iter()
+        .filter(|cmd| cmd.starts_with("ls-files "))
+        .count();
+    assert_eq!(modes, 0, "{commands:?}");
+}
+
+#[test]
 fn staged_line_selection_ignores_display_conversions() {
     let directory = repository();
     let root = directory.path();

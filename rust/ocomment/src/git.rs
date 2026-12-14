@@ -14,7 +14,7 @@ use ocomment_core::{
 };
 use std::{
     borrow::Cow,
-    collections::{BTreeSet, HashMap},
+    collections::{BTreeMap, BTreeSet, HashMap},
     ffi::{OsStr, OsString},
     fs,
     io::Write,
@@ -404,7 +404,7 @@ fn repository_root() -> Result<PathBuf> {
 }
 
 struct StagedPaths {
-    paths: Vec<PathBuf>,
+    paths: BTreeMap<PathBuf, String>,
     named: BTreeSet<PathBuf>,
 }
 
@@ -416,7 +416,7 @@ struct StagedBlob {
 
 fn staged_paths(root: &Path, filters: &[PathBuf]) -> Result<StagedPaths> {
     let base = pathspec_base(root);
-    let mut paths = Vec::new();
+    let mut paths = BTreeMap::new();
     let mut named = BTreeSet::new();
     if filters.is_empty() {
         paths = list_staged(&base, None)?;
@@ -424,22 +424,21 @@ fn staged_paths(root: &Path, filters: &[PathBuf]) -> Result<StagedPaths> {
         for pathspec in filters {
             let listed = list_staged(&base, Some(pathspec))?;
             if !names_whole_tree(pathspec, &base, root) {
-                named.extend(listed.iter().cloned());
+                named.extend(listed.keys().cloned());
             }
             paths.extend(listed);
         }
     }
-    paths.sort();
-    paths.dedup();
     Ok(StagedPaths { paths, named })
 }
 
-fn list_staged(base: &Path, pathspec: Option<&Path>) -> Result<Vec<PathBuf>> {
+fn list_staged(base: &Path, pathspec: Option<&Path>) -> Result<BTreeMap<PathBuf, String>> {
     let mut command = Command::new("git");
     command.current_dir(base).args([
         "diff",
         "--cached",
-        "--name-only",
+        "--raw",
+        "--no-abbrev",
         "-z",
         "--diff-filter=ACMR",
         "--",
@@ -448,11 +447,35 @@ fn list_staged(base: &Path, pathspec: Option<&Path>) -> Result<Vec<PathBuf>> {
         command.arg(pathspec);
     }
     let output = command_output(&mut command, "cannot list staged paths")?;
-    Ok(output
-        .split(|byte| *byte == 0)
-        .filter(|bytes| !bytes.is_empty())
-        .map(bytes_to_path)
-        .collect())
+    parse_staged_paths(&output)
+}
+
+fn parse_staged_paths(output: &[u8]) -> Result<BTreeMap<PathBuf, String>> {
+    let mut paths = BTreeMap::new();
+    if output.is_empty() {
+        return Ok(paths);
+    }
+    let records = output
+        .strip_suffix(&[0])
+        .context("unterminated staged path")?;
+    let mut fields = records.split(|byte| *byte == 0);
+    while let Some(header) = fields.next() {
+        let parts: Vec<_> = std::str::from_utf8(header)?.split(' ').collect();
+        let [_, mode, _, _, status] = parts.as_slice() else {
+            bail!("invalid staged entry header");
+        };
+        let mut next_path = || {
+            fields
+                .next()
+                .filter(|name| !name.is_empty())
+                .context("missing staged path")
+        };
+        if status.starts_with(['R', 'C']) {
+            next_path()?;
+        }
+        paths.insert(bytes_to_path(next_path()?), (*mode).to_owned());
+    }
+    Ok(paths)
 }
 
 fn pathspec_base(root: &Path) -> PathBuf {
@@ -476,7 +499,7 @@ fn configured_paths(
     let StagedPaths { paths, named } = staged;
     let mut kept = Vec::new();
     let mut skipped = Vec::new();
-    for path in paths {
+    for (path, mode) in paths {
         let relative = resolved.relative_to_root(&path);
         if (!include.is_empty() && !include.is_match(&relative)) || exclude.is_match(&relative) {
             continue;
@@ -485,7 +508,6 @@ fn configured_paths(
         if !explicit && !resolved.config.files.hidden && has_hidden_component(&path) {
             continue;
         }
-        let mode = index_mode(root, &path)?;
         let special = match mode.as_str() {
             "120000" => Some("symbolic link"),
             "160000" => Some("Git submodule link"),
@@ -559,26 +581,6 @@ fn index_blob(root: &Path, path: &Path) -> Result<Vec<u8>> {
             .arg(index_specification(path)),
         &format!("cannot read staged blob {}", path.display()),
     )
-}
-
-fn index_mode(root: &Path, path: &Path) -> Result<String> {
-    let output = command_output(
-        Command::new("git")
-            .current_dir(root)
-            .arg("--literal-pathspecs")
-            .args(["ls-files", "-s", "--"])
-            .arg(path_for_git(path)),
-        "cannot read staged file mode",
-    )?;
-    output
-        .split(|byte| byte.is_ascii_whitespace())
-        .next()
-        .filter(|value| !value.is_empty())
-        .map(std::str::from_utf8)
-        .transpose()
-        .context("Git index mode is not ASCII")?
-        .map(str::to_owned)
-        .context("staged file has no index mode")
 }
 
 fn added_line_ranges(root: &Path, path: &Path) -> Result<Vec<std::ops::Range<usize>>> {
