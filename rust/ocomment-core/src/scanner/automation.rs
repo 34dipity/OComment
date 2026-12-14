@@ -586,6 +586,7 @@ fn template(lang: Language, bytes: &[u8], start: usize, width: usize, depth: usi
 fn expression(lang: Language, bytes: &[u8], at: usize, depth: usize) -> End {
     let mut count = 1usize;
     let mut i = at + 1;
+    let mut groovy_prefix = Some(i);
     while let Some(&b) = bytes.get(i) {
         match (lang, b) {
             (Language::Dhall, b'a'..=b'z' | b'A'..=b'Z' | b'_' | b'/') => {
@@ -633,6 +634,7 @@ fn expression(lang: Language, bytes: &[u8], at: usize, depth: usize) -> End {
             }
             (Language::Groovy, b'\'' | b'"') => {
                 i = groovy_quote(bytes, i, depth + 1)?;
+                groovy_prefix = None;
                 continue;
             }
             (Language::Bicep, b'\'' | b'$') => {
@@ -672,12 +674,14 @@ fn expression(lang: Language, bytes: &[u8], at: usize, depth: usize) -> End {
                 i = escaped_quote(bytes, i)?;
                 continue;
             }
-            (Language::Groovy, b'/') if slashy(bytes, i) => {
+            (Language::Groovy, b'/') if groovy_prefix.is_some_and(|end| slashy(bytes, end)) => {
                 i = groovy_slash(bytes, i, depth + 1)?;
+                groovy_prefix = None;
                 continue;
             }
             (Language::Groovy, b'$') if starts(bytes, i, b"$/") => {
                 i = groovy_slash(bytes, i, depth + 1)?;
+                groovy_prefix = None;
                 continue;
             }
             (Language::Hcl | Language::Nix | Language::Rego | Language::Puppet, b'#') => {
@@ -687,6 +691,9 @@ fn expression(lang: Language, bytes: &[u8], at: usize, depth: usize) -> End {
             _ => {}
         }
         i += 1;
+        if lang == Language::Groovy && !matches!(b, b' ' | b'\t' | 0x0c) {
+            groovy_prefix = Some(i);
+        }
     }
     Err(Unclosed::Region(at))
 }

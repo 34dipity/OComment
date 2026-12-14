@@ -124,8 +124,12 @@ let template source lang first width =
         | _ -> read (i + 1)
     in read (start + width)
   and term depth begin_at =
+    let prefix = ref (Some (begin_at + 1)) in
     let rec loop level i =
       if i >= size then fail Uncertain begin_at;
+      let before = !prefix in
+      if lang = Groovy && not (has i "/*" || String.contains " \t\012" (at i)) then
+        prefix := Some (i + 1);
       match at i, lang with
       | ('a'..'z' | 'A'..'Z' | '_' | '/'), Dhall -> loop level (dhall_name source i)
       | '{', Dhall when has i "{-" -> loop level (block source i "{-" "-}")
@@ -145,7 +149,9 @@ let template source lang first width =
       | '"', (Hcl | Nix | Dhall | Puppet) -> loop level (quoted (depth + 1) i 1)
       | '/', (Hcl | Nix | Bicep | Groovy | Puppet) when has i "/*" -> loop level (block ~nested:false source i "/*" "*/")
       | '/', (Hcl | Bicep | Groovy) when has i "//" -> loop level (line_end source i)
-      | '/', Groovy when slashy source i -> loop level (slash (depth + 1) i)
+      | '/', Groovy when Option.fold ~none:false ~some:(slashy source) before ->
+          prefix := None;
+          loop level (slash (depth + 1) i)
       | '$', Groovy when has i "$/" -> loop level (slash (depth + 1) i)
       | '/', Puppet when slashy source i -> loop level (escaped_quote source i)
       | '#', (Hcl | Nix | Rego | Puppet) -> loop level (line_end source i)

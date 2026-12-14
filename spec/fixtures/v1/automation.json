@@ -4754,6 +4754,82 @@
       }
     },
     {
+      "id": "groovy-interpolated-division",
+      "language": "groovy",
+      "operation": "scan",
+      "source_utf8": "def x = \"${total /* bytes */ / count} // keep\" // trim\n",
+      "note": "An interpolated division ends before literal slashes in a quoted string.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 47,
+            "end": 54,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "groovy-interpolated-division-slashy",
+      "language": "groovy",
+      "operation": "scan",
+      "source_utf8": "def x = /${total /* bytes */ / count} units/ // trim\n",
+      "note": "Division inside interpolation does not end the enclosing slashy string.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 45,
+            "end": 52,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "groovy-interpolated-division-dollar",
+      "language": "groovy",
+      "operation": "scan",
+      "source_utf8": "def x = $/prefix ${total /* bytes */ / count} // keep/$ // trim\n",
+      "note": "A dollar slashy string can interpolate division after a block comment.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 56,
+            "end": 63,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "groovy-interpolated-division-literal",
+      "language": "groovy",
+      "operation": "scan",
+      "source_utf8": "def x = \"${/kg/ / count} // keep\" // trim\n",
+      "note": "A slashy operand can occur on the left of division inside an interpolation.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 34,
+            "end": 41,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
       "id": "groovy-division",
       "language": "groovy",
       "operation": "scan",
