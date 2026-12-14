@@ -155,6 +155,8 @@ To repeat a single check, append its name to the command.
 The `ghc` suite compares GHC tokens, including implicit layout tokens, and typechecks the original and edited Haskell modules in all three layouts.
 The `Adjacent.hs` example disables multiline strings.
 The `ExternalQuote.hs` example uses an external Template Haskell flag and a closing delimiter inside a string.
+The `QuotesOnly.hs` example checks that `NoTemplateHaskell` leaves `TemplateHaskellQuotes` enabled.
+The `BareReturn.lhs` example opens a multiline string after a bare carriage return on a Bird track.
 The `LineMarkers.hs` example checks the line markers GHC reads inside block comments and the implicit separators they produce.
 The `Splice.hs` example checks comments that separate an operator from a newline or continue across lines during preprocessing.
 The `Joined.hs` example keeps bindings that would look like part of a block comment before preprocessing.
