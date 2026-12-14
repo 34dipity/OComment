@@ -5614,6 +5614,11 @@ let vue_character_reference, vue_attribute_reference =
   let boundary = Re.alt [Re.eos; Re.compl [alnum; Re.char '=']] in
   pattern prefix, pattern (Re.seq [prefix; boundary])
 
+let vue_tag_candidate source pos =
+  if not (starts source pos "</") then sfc_tag_candidate source pos else
+  let name = vue_closing_name source (pos + 2) in
+  name < Bytes.length source && sfc_alphabetic (Bytes.get source name)
+
 let vue_terminal_markup source (comment : comment) =
   let span = comment.span in
   let rec spaces pos =
@@ -5622,7 +5627,7 @@ let vue_terminal_markup source (comment : comment) =
     if pos >= span.finish then false else
     match Bytes.get source pos with
     | '>' when seen -> true
-    | '<' -> tag (pos + 1) (seen || sfc_tag_candidate source pos)
+    | '<' -> tag (pos + 1) (seen || vue_tag_candidate source pos)
     | _ -> tag (pos + 1) seen in
   starts source span.start "//" && spaces span.finish && tag span.start false
 

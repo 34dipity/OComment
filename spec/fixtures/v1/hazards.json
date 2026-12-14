@@ -16250,6 +16250,79 @@
       }
     },
     {
+      "id": "vue-terminal-close-space",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template>{{ value // note</ p> }}</template>",
+      "note": "The closing name can start after whitespace.",
+      "expect": {
+        "valid": false,
+        "comments": [],
+        "diagnostics": [
+          {
+            "code": "unterminated-embedded-language",
+            "start": 0,
+            "end": 45
+          }
+        ]
+      }
+    },
+    {
+      "id": "vue-terminal-close-tab",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template><textarea>{{ value // note</\ttextarea> }}</textarea></template>",
+      "note": "A tab after the slash does not hide the end of a textarea.",
+      "expect": {
+        "valid": false,
+        "comments": [],
+        "diagnostics": [
+          {
+            "code": "unterminated-embedded-language",
+            "start": 0,
+            "end": 73
+          }
+        ]
+      }
+    },
+    {
+      "id": "vue-terminal-close-mixed",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template>{{ x // </  Widget  >\r\n }}</template>",
+      "note": "A component end tag can follow more than one space.",
+      "expect": {
+        "valid": false,
+        "comments": [],
+        "diagnostics": [
+          {
+            "code": "unterminated-embedded-language",
+            "start": 0,
+            "end": 47
+          }
+        ]
+      }
+    },
+    {
+      "id": "vue-terminal-close-comparison",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template>{{ x // a < b > c }}</template>",
+      "note": "Spaces in a comparison do not start a tag.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 15,
+            "end": 28,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
       "id": "vue-exact-attributes-directives-and-nested-v-pre",
       "language": "vue",
       "operation": "scan",

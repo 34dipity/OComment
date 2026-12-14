@@ -8810,6 +8810,17 @@ fn vue_token_matches(mut value: &[u8], token: &[u8]) -> bool {
     value.is_empty()
 }
 
+fn vue_tag_candidate(bytes: &[u8], start: usize) -> bool {
+    if starts(bytes, start, b"</") {
+        bytes[start + 2..]
+            .trim_ascii_start()
+            .first()
+            .is_some_and(u8::is_ascii_alphabetic)
+    } else {
+        html_tag_candidate(bytes, start)
+    }
+}
+
 fn vue_terminal_markup(raw: &[u8], tail: &[u8]) -> bool {
     raw.starts_with(b"//")
         && tail.iter().all(|&byte| js_is_space(byte))
@@ -8817,7 +8828,7 @@ fn vue_terminal_markup(raw: &[u8], tail: &[u8]) -> bool {
             raw[..stop]
                 .iter()
                 .enumerate()
-                .any(|(i, &b)| b == b'<' && html_tag_candidate(raw, i))
+                .any(|(i, &b)| b == b'<' && vue_tag_candidate(raw, i))
         })
 }
 
