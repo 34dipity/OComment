@@ -55,13 +55,17 @@ impl Docs {
     }
 }
 
+fn is_documentation(attr: &Attribute) -> bool {
+    attr.path().is_ident("doc") && matches!(attr.meta, Meta::NameValue(_))
+}
+
 impl Visit<'_> for Docs {
     fn visit_macro(&mut self, invocation: &syn::Macro) {
         self.macro_docs(invocation.tokens.clone());
     }
 
     fn visit_attribute(&mut self, attr: &Attribute) {
-        if attr.path().is_ident("doc") && matches!(attr.meta, Meta::NameValue(_)) {
+        if is_documentation(attr) {
             self.0.insert(attr.pound_token.spans[0].start());
         }
     }
@@ -170,7 +174,7 @@ fn optional_lines(source: &str, library: bool, root: bool) -> Vec<usize> {
     if root {
         if library {
             allow(&file.attrs);
-        } else if let Some(first) = file.attrs.first() {
+        } else if let Some(first) = file.attrs.iter().find(|attr| is_documentation(attr)) {
             allow(std::slice::from_ref(first));
         }
     }
@@ -268,6 +272,13 @@ fn rust_examples_keep_comment_inputs_and_reject_explanations() {
 /// ```
 pub fn example() {}"##;
     assert_eq!(optional_lines(examples, true, false), [2, 11]);
+}
+
+#[test]
+fn binary_crate_documentation_can_follow_other_attributes() {
+    let source = "#![allow(dead_code)]\n#![doc(test(no_crate_inject))]\n//! Crate.\n//! Extra.\n";
+    assert_eq!(optional_lines(source, false, true), [4]);
+    assert_eq!(optional_lines(source, false, false), [3, 4]);
 }
 
 #[test]
