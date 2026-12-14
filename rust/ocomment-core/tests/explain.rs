@@ -1151,7 +1151,7 @@ fn a_policy_removal_does_not_say_the_same_thing_about_every_kind() {
     }
 }
 
-fn haskell_spacing(language: Language, source: &[u8], expected: Action) {
+fn check_spacing(language: Language, source: &[u8], expected: Action) {
     let options = ScanOptions {
         policy: Policy::None,
         style: StyleRules {
@@ -1176,7 +1176,7 @@ fn haskell_spacing(language: Language, source: &[u8], expected: Action) {
         explain_comment_with(&patterns, comment, raw, language, &options).action(),
         expected
     );
-    if language == Language::Haskell {
+    if language != Language::Markdown {
         assert_eq!(
             explain_disposition(comment.kind, raw, language, &options).action(),
             expected
@@ -1186,12 +1186,12 @@ fn haskell_spacing(language: Language, source: &[u8], expected: Action) {
 
 #[test]
 fn haskell_explanations_respect_block_layout() {
-    haskell_spacing(Language::Haskell, b"{-notes-}\n", Action::Keep);
+    check_spacing(Language::Haskell, b"{-notes-}\n", Action::Keep);
 }
 
 #[test]
 fn haskell_explanations_respect_markdown_fences() {
-    haskell_spacing(
+    check_spacing(
         Language::Markdown,
         b"~~~haskell\n--notes  \n~~~\n",
         Action::Keep,
@@ -1200,7 +1200,14 @@ fn haskell_explanations_respect_markdown_fences() {
 
 #[test]
 fn haskell_explanations_keep_ordinary_line_rewrites() {
-    haskell_spacing(Language::Haskell, b"--notes  \n", Action::Rewrite);
+    check_spacing(Language::Haskell, b"--notes  \n", Action::Rewrite);
+}
+
+#[test]
+fn lean_spacing_explanations_match_layout_and_fence_decisions() {
+    check_spacing(Language::Lean, b"/-notes-/\n", Action::Keep);
+    check_spacing(Language::Markdown, b"~~~lean\n--notes\n~~~\n", Action::Keep);
+    check_spacing(Language::Lean, b"--notes\n", Action::Rewrite);
 }
 
 #[test]
