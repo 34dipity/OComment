@@ -400,6 +400,7 @@ impl<'a> Import<'a> {
 struct Binding {
     target: Name,
     public: bool,
+    concealed: bool,
     through: Vec<Position>,
 }
 
@@ -408,7 +409,6 @@ struct Exports {
     root: bool,
     bindings: BTreeMap<Name, Binding>,
     aliases: BTreeMap<Name, (syn::Path, syn::Generics)>,
-    concealed: BTreeSet<Name>,
     exposed: BTreeSet<Name>,
     selected: BTreeSet<Position>,
 }
@@ -494,17 +494,20 @@ impl Exports {
         attrs: &[Attribute],
     ) {
         let target = child(scope, ident);
-        if hidden(attrs) {
-            self.concealed.insert(target.clone());
-        }
-        self.bindings.insert(
-            target.clone(),
-            Binding {
-                public: is_public(vis) && !self.concealed.contains(&target),
+        let concealed = hidden(attrs);
+        let public = is_public(vis) && !concealed;
+        self.bindings
+            .entry(target.clone())
+            .and_modify(|binding| {
+                binding.public |= public;
+                binding.concealed &= concealed;
+            })
+            .or_insert(Binding {
+                public,
+                concealed,
                 target,
                 through: Vec::new(),
-            },
-        );
+            });
     }
 
     fn lookup<'a>(
@@ -624,7 +627,11 @@ impl Exports {
             return false;
         }
         if let Some(name) = self.declaration(scope, path) {
-            if self.concealed.contains(name) {
+            if self
+                .bindings
+                .get(name)
+                .is_some_and(|binding| binding.concealed)
+            {
                 return true;
             }
             if !self.exposed.contains(name)
@@ -658,7 +665,12 @@ impl Exports {
                 return Some(true);
             }
             name = self.declaration(&name[..name.len() - 1], alias)?;
-            if public && self.concealed.contains(name) {
+            if public
+                && self
+                    .bindings
+                    .get(name)
+                    .is_some_and(|binding| binding.concealed)
+            {
                 return Some(true);
             }
         }
@@ -1572,6 +1584,21 @@ pub use api::Data;"#;
     assert_eq!(optional_lines(source, true, true), [5]);
     let renamed = source.replace("{self}", "{self as api}");
     assert_eq!(optional_lines(&renamed, true, true), [5]);
+}
+
+#[test]
+fn hidden_and_visible_alternatives_keep_their_own_documentation() {
+    let hidden = "#[cfg(unix)]\n#[doc(hidden)]\n/// Internal data.\npub struct Api;";
+    let visible = "#[cfg(not(unix))]\n/// Public data.\npub struct Api;";
+    for (first, second, hidden_line) in [(hidden, visible, 3), (visible, hidden, 6)] {
+        let source = format!("{first}\n{second}\nimpl Api {{\n/// Read.\npub fn read() {{}}\n}}");
+        assert_eq!(optional_lines(&source, true, true), [hidden_line]);
+    }
+    let private = visible.replace("pub struct", "struct");
+    assert_eq!(
+        optional_lines(&format!("{hidden}\n{private}"), true, true),
+        [3, 6]
+    );
 }
 
 #[test]
