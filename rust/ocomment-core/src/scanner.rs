@@ -5305,7 +5305,7 @@ impl<'a> Scanner<'a> {
         let resolved = match name {
             b"script" => vue_script_language(lang),
             b"style" => vue_style_language(lang),
-            b"template" if html && !verbatim => Some((Language::Vue, Dialect::Standard)),
+            b"template" if html => Some((Language::Vue, Dialect::Standard)),
             _ => None,
         };
         if let Some((language, dialect)) = resolved {
@@ -5319,7 +5319,7 @@ impl<'a> Scanner<'a> {
                 self.offset + content_start,
             );
             match language {
-                Language::Vue => child.scan_vue_template(),
+                Language::Vue => child.scan_vue_template(!verbatim),
                 Language::JavaScript | Language::TypeScript => child.scan_javascript(),
                 Language::Css if dialect == Dialect::Sass => child.scan_sass(),
                 Language::Css => child.scan_c_family(),
@@ -5357,12 +5357,12 @@ impl<'a> Scanner<'a> {
         Some(content_end)
     }
 
-    fn scan_vue_template(&mut self) {
+    fn scan_vue_template(&mut self, interpolate: bool) {
         let bytes = self.source;
         let mut index = 0;
         let mut text_end = 0;
         while index < bytes.len() {
-            if index < text_end && !starts(bytes, index, b"{{") {
+            if index < text_end && (!interpolate || !starts(bytes, index, b"{{")) {
                 index += 1;
                 continue;
             }
@@ -5381,7 +5381,7 @@ impl<'a> Scanner<'a> {
                 index = end;
                 continue;
             }
-            if starts(bytes, index, b"{{") {
+            if interpolate && starts(bytes, index, b"{{") {
                 index = self.scan_js_code(index + 2, Some(2), 0);
                 continue;
             }
@@ -5391,7 +5391,7 @@ impl<'a> Scanner<'a> {
             {
                 let name_end = html_tag_name_end(bytes, index);
                 let attrs = &bytes[name_end..tag_end.saturating_sub(1)];
-                if vue_has_attribute(attrs, b"v-pre") {
+                if interpolate && vue_has_attribute(attrs, b"v-pre") {
                     let name = &bytes[index + 1..name_end];
                     if vue_void_tag(name) || vue_self_closing(attrs) {
                         index = tag_end;
@@ -5402,10 +5402,12 @@ impl<'a> Scanner<'a> {
                         continue;
                     }
                 } else {
-                    self.scan_vue_attributes(name_end, tag_end.saturating_sub(1));
+                    if interpolate {
+                        self.scan_vue_attributes(name_end, tag_end.saturating_sub(1));
+                    }
                     let name = &bytes[index + 1..name_end];
                     if vue_rcdata(name) && !vue_self_closing(attrs) {
-                        text_end = find_balanced_html_close(bytes, tag_end, name, true)
+                        text_end = find_balanced_html_close(bytes, tag_end, name, interpolate)
                             .unwrap_or(bytes.len());
                     }
                 }

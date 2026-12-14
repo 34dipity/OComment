@@ -13999,6 +13999,47 @@
       }
     },
     {
+      "id": "vue-root-pre-remove",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template v-pre><!-- note -->{{ x /* literal */ }}<b :id=\"x /* text */\"/><textarea><!-- text -->{{ <!--</textarea></template>",
+      "options": {
+        "policy": "all"
+      },
+      "note": "A root v-pre template still exposes HTML comments to the all policy.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 16,
+            "end": 29,
+            "kind": "html-comment",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "vue-root-pre-preserve",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template v-pre><!-- note --><title><!-- text -->{{ x /* literal */ }}</title></template>",
+      "note": "The conservative policy keeps the HTML comment and treats title content as text.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 16,
+            "end": 29,
+            "kind": "html-comment",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
       "id": "vue-exact-attributes-directives-and-nested-v-pre",
       "language": "vue",
       "operation": "scan",

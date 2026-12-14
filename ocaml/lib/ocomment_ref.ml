@@ -5682,14 +5682,14 @@ and scan_sfc vue source language options accumulator =
         (match Option.map String.lowercase_ascii lang with
          | None | Some "html" -> Some (Html, Standard) | Some _ -> None)
       | _ -> None in
-  let run_block resolved content_start content_finish =
+  let run_block ~interpolate resolved content_start content_finish =
     match resolved with
     | Some (embedded, dialect) ->
       let child_source = Bytes.sub source content_start (content_finish - content_start) in
       let child = { comments_rev = []; diagnostics_rev = []; yaml_blocks_rev = [] } in
       let child_options = { options with dialect } in
       if embedded = Html then
-        scan_vue_template child_source language options child
+        scan_vue_template ~interpolate child_source language options child
       else if embedded = JavaScript || embedded = TypeScript then
         scan_javascript ~offset:content_start child_source embedded child_options child
       else if embedded = Css && dialect = Sass then
@@ -5724,7 +5724,7 @@ and scan_sfc vue source language options accumulator =
             | None -> add_error accumulator "unterminated-embedded-language"
                 "unterminated single-file component element" index length
             | Some closing ->
-              if not verbatim then run_block resolved tag_finish closing;
+              run_block ~interpolate:(not verbatim) resolved tag_finish closing;
               loop closing))
       | None ->
         if not (sfc_tag_candidate source index) then loop (index + 1)
@@ -5737,7 +5737,7 @@ and scan_sfc vue source language options accumulator =
     else loop (index + 1) in
   loop 0
 
-and scan_vue_template source language options accumulator =
+and scan_vue_template ~interpolate source language options accumulator =
   let length = Bytes.length source in
   let html_comment index =
     let finish, closed = match find_from source (index + 4) "-->" with
@@ -5749,7 +5749,7 @@ and scan_vue_template source language options accumulator =
   let rec loop index =
     if index >= length then ()
     else if starts source index "<!--" then loop (html_comment index)
-    else if starts source index "{{" then
+    else if interpolate && starts source index "{{" then
       loop (scan_js_code source language options accumulator (index + 2) (Some 2) 0)
     else if Bytes.get source index = '<' && sfc_tag_candidate source index then
       (match sfc_html_tag_end source index with
@@ -5758,7 +5758,7 @@ and scan_vue_template source language options accumulator =
          let name_finish = sfc_tag_name_end source index in
          let attrs_finish = max name_finish (tag_finish - 1) in
          let attrs = Bytes.sub source name_finish (attrs_finish - name_finish) in
-         if vue_has_attribute attrs (Bytes.of_string "v-pre") then begin
+         if interpolate && vue_has_attribute attrs (Bytes.of_string "v-pre") then begin
            let name = Bytes.sub_string source (index + 1) (name_finish - index - 1) in
            if vue_void_tag name || vue_self_closing attrs then loop tag_finish else
            match sfc_balanced_close ~interpolate:false source tag_finish name with
@@ -5766,16 +5766,17 @@ and scan_vue_template source language options accumulator =
              loop (Option.value ~default:closing (sfc_html_tag_end source closing))
            | None -> loop tag_finish
          end else begin
-           scan_vue_attribute_code source language options accumulator name_finish attrs_finish;
+           if interpolate then
+             scan_vue_attribute_code source language options accumulator name_finish attrs_finish;
            let name = Bytes.sub_string source (index + 1) (name_finish - index - 1) in
            if vue_rcdata name && not (vue_self_closing attrs) then
-             text tag_finish (Option.value ~default:length (sfc_balanced_close ~interpolate:true source tag_finish name))
+             text tag_finish (Option.value ~default:length (sfc_balanced_close ~interpolate source tag_finish name))
            else loop tag_finish
          end)
     else loop (index + 1)
   and text index finish =
     if index >= finish then loop index
-    else if starts source index "{{" then
+    else if interpolate && starts source index "{{" then
       text (scan_js_code source language options accumulator (index + 2) (Some 2) 0) finish
     else text (index + 1) finish in
   loop 0
