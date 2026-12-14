@@ -285,8 +285,14 @@ fn every_style_rule() -> ocomment_core::StyleRules {
 /// What a rewrite is allowed to move, and therefore what a comparison of the two sides has to ignore to be a comparison of the words.
 fn without_spacing(bytes: &[u8]) -> Vec<u8> {
     bytes
-        .iter()
-        .copied()
+        .split(|&byte| byte == b'\n')
+        .flat_map(|line| {
+            let end = line
+                .iter()
+                .rposition(|&byte| !matches!(byte, b' ' | b'\t'..=b'\r'))
+                .map_or(0, |offset| offset + 1);
+            line[..end].iter().copied()
+        })
         .filter(|byte| !byte.is_ascii_whitespace())
         .collect()
 }
@@ -436,4 +442,14 @@ proptest! {
             }
         }
     }
+}
+
+#[test]
+fn a_vertical_tab_in_the_body_is_content_and_at_the_margin_is_spacing() {
+    let raw = b"# a\x0bb \x0b\t\r\n#\x0b";
+    let result = transform(raw, Language::Python, style_only(every_style_rule()));
+    assert!(result.report.valid);
+    assert_eq!(result.output, b"# a\x0bb\r\n#");
+    assert_eq!(without_spacing(raw), b"#a\x0bb#");
+    assert_eq!(without_spacing(raw), without_spacing(&result.output));
 }
