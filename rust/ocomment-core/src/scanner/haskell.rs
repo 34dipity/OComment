@@ -786,7 +786,7 @@ fn unlit(source: &[u8]) -> Result<Literate, usize> {
     let mut begin = None;
     let mut pos = byte_order_mark_width(source);
     while pos < source.len() {
-        let end = line_end(source, pos);
+        let end = LineEnding::Ghc.end(source, pos);
         let line = &source[pos..end];
         let until = if line.starts_with(b"\\begin{code}") {
             if begin.is_some() {

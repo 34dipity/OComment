@@ -4746,6 +4746,81 @@
         "diagnostics": [],
         "output_utf8": "{-# LANGUAGE TemplateHaskellQuotes, NoTemplateHaskell, QuasiQuotes #-}\nmodule Example where\nimport Language.Haskell.TH (Exp, Q)\npayload :: Q Exp\npayload = [e| \"|]\" ++ \"-- literal\" |] \n"
       }
+    },
+    {
+      "id": "haskell-bird-cr-multiline-string",
+      "language": "haskell",
+      "operation": "transform",
+      "options": {
+        "policy": "all",
+        "layout": "lines",
+        "dialect": "literate-haskell"
+      },
+      "source_utf8": "> {-# LANGUAGE MultilineStrings #-}\n> module Example where\n> x =\r\"\"\"\n> -- data \"\"\"\n",
+      "note": "A bare carriage return inside a Bird track leaves the string opener in the code.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 2,
+            "end": 35,
+            "kind": "load-bearing",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "> {-# LANGUAGE MultilineStrings #-}\n> module Example where\n> x =\r\"\"\"\n> -- data \"\"\"\n"
+      }
+    },
+    {
+      "id": "haskell-bird-cr-prose",
+      "language": "haskell",
+      "operation": "transform",
+      "options": {
+        "policy": "all",
+        "layout": "lines",
+        "dialect": "literate-haskell"
+      },
+      "source_utf8": "A paragraph.\r> -- prose\r\n\r\n> x = 1 -- remove\r\n",
+      "note": "Only a line feed starts a new Bird track after prose.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 35,
+            "end": 44,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "A paragraph.\r> -- prose\r\n\r\n> x = 1 \r\n"
+      }
+    },
+    {
+      "id": "haskell-latex-cr-inline-marker",
+      "language": "haskell",
+      "operation": "transform",
+      "options": {
+        "policy": "all",
+        "layout": "lines",
+        "dialect": "literate-haskell"
+      },
+      "source_utf8": "A paragraph.\r\\begin{code}\n-- prose\n\n> x = 1 -- remove\n",
+      "note": "A LaTeX code marker after a bare carriage return belongs to the same paragraph.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 44,
+            "end": 53,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "A paragraph.\r\\begin{code}\n-- prose\n\n> x = 1 \n"
+      }
     }
   ]
 }

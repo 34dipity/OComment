@@ -5225,6 +5225,12 @@ let vue_style_language lang =
    An HTML comment is a comment, a fenced code block is scanned as the language its info string names, over its lines with the opener's indentation taken off each, and a code span or indented block is opaque.
    Every construct is recognised at its own start and read forward, so no decision depends on a byte behind a restart. *)
 
+let ghc_line_end code start =
+  match Bytes.index_from_opt code start '\n' with
+  | Some i when i > start && Bytes.get code (i - 1) = '\r' -> i - 1
+  | Some i -> i
+  | None -> Bytes.length code
+
 let haskell_code source dialect =
   if dialect <> LiterateHaskell then Ok (source, Bytes.empty)
   else
@@ -5236,7 +5242,7 @@ let haskell_code source dialect =
       if pos >= Bytes.length source then
         match latex with None -> Ok (code, mask) | Some start -> Error start
       else
-        let finish = line_end source pos in
+        let finish = ghc_line_end source pos in
         let next = consume_newline source finish in
         if starts source pos "\\begin{code}" then
           if Option.is_some latex then Error pos
@@ -5525,11 +5531,7 @@ let scan_haskell_mode source language options ending ambiguous multiline_strings
         if dashes && after >= pos + 2 then begin
           let finish = match ending with
             | `Report -> skip (function '\n' | '\r' | '\012' -> false | _ -> true) after
-            | `Ghc ->
-              match Bytes.index_from_opt code after '\n' with
-              | Some i when i > after && at (i - 1) = '\r' -> i - 1
-              | Some i -> i
-              | None -> size in
+            | `Ghc -> ghc_line_end code after in
           let token = kind false header continuing pos after finish in
           add token pos finish;
           if token = DocLine && finish < size then
