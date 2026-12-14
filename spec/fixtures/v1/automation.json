@@ -718,6 +718,54 @@
       }
     },
     {
+      "id": "dockerfile-carriage-return-in-body",
+      "language": "dockerfile",
+      "operation": "transform",
+      "options": {
+        "layout": "lines",
+        "policy": "all"
+      },
+      "source_utf8": "FROM scratch\nCOPY <<EOF /out\nEOF\r# data\nEOF\n# remove\n",
+      "note": "Only a complete Dockerfile line can close the heredoc.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 44,
+            "end": 52,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "FROM scratch\nCOPY <<EOF /out\nEOF\r# data\nEOF\n\n"
+      }
+    },
+    {
+      "id": "dockerfile-embedded-terminator",
+      "language": "dockerfile",
+      "operation": "transform",
+      "options": {
+        "layout": "lines",
+        "policy": "all"
+      },
+      "source_utf8": "COPY <<EOF /out\na\rEOF\n# data\nEOF\n# remove\n",
+      "note": "A delimiter after a bare carriage return remains part of the copied data.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 33,
+            "end": 41,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "COPY <<EOF /out\na\rEOF\n# data\nEOF\n\n"
+      }
+    },
+    {
       "id": "dockerfile-quoted",
       "language": "dockerfile",
       "operation": "scan",

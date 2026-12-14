@@ -249,17 +249,20 @@ let parse_heredoc ?(syntax = `Shell) source index =
   else Some ({ operator = index; delimiter = Buffer.contents delimiter |> Bytes.of_string;
     strip_tabs }, !cursor)
 
-let heredoc_body_end source start heredoc =
+let shell_line source index =
+  let finish = line_end source index in
+  finish, min (Bytes.length source) (consume_newline source finish)
+
+let heredoc_body_end ?(bounds = shell_line) source start heredoc =
   let rec loop index =
     if index > Bytes.length source then None else
-    let finish = line_end source index in
+    let finish, next = bounds source index in
     let line_start = if heredoc.strip_tabs then
       let cursor = ref index in
       while !cursor < finish && Bytes.get source !cursor = '\t' do incr cursor done;
       !cursor else index in
     let line = Bytes.sub source line_start (finish - line_start) in
-    if line = heredoc.delimiter then
-      Some (if finish < Bytes.length source then consume_newline source finish else finish)
+    if line = heredoc.delimiter then Some next
     else if finish = Bytes.length source then None
-    else loop (consume_newline source finish)
+    else loop next
   in loop start

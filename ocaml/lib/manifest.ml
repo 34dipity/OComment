@@ -87,7 +87,7 @@ let container source emit =
           | None -> operands (i + 1) None false pos
           | Some (here, stop) when Bytes.contains here.delimiter '<' -> operands stop None false pos
           | Some (here, stop) ->
-            match heredoc_body_end source pos here with
+            match heredoc_body_end ~bounds:container_line source pos here with
             | Some next -> operands stop None false next
             | None ->
               let joined, original = List.find (fun (j, _) -> j <= i) offsets in

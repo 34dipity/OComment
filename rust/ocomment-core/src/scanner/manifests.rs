@@ -98,7 +98,7 @@ pub(super) fn container_directive(raw: &[u8]) -> Option<(&'static str, &[u8])> {
         .map(|name| (name, value))
 }
 
-fn container_line(bytes: &[u8], start: usize) -> (usize, usize) {
+pub(super) fn container_line(bytes: &[u8], start: usize) -> (usize, usize) {
     let newline = bytes[start..]
         .iter()
         .position(|&b| b == b'\n')

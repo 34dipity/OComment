@@ -8042,6 +8042,7 @@ enum HeredocSyntax {
 }
 
 struct Heredoc {
+    syntax: HeredocSyntax,
     operator: usize,
     delimiter: Vec<u8>,
     strip_tabs: bool,
@@ -8138,6 +8139,7 @@ fn parse_heredoc(
     }
     Some((
         Heredoc {
+            syntax,
             operator: index,
             delimiter,
             strip_tabs,
@@ -8148,7 +8150,13 @@ fn parse_heredoc(
 
 fn heredoc_body_end(bytes: &[u8], mut index: usize, heredoc: &Heredoc) -> Option<usize> {
     while index <= bytes.len() {
-        let end = line_end(bytes, index);
+        let (end, next) = match heredoc.syntax {
+            HeredocSyntax::Shell => {
+                let end = line_end(bytes, index);
+                (end, consume_newline(bytes, end).min(bytes.len()))
+            }
+            HeredocSyntax::Dockerfile => manifests::container_line(bytes, index),
+        };
         let mut line = &bytes[index..end];
         if heredoc.strip_tabs {
             let first = line
@@ -8158,16 +8166,12 @@ fn heredoc_body_end(bytes: &[u8], mut index: usize, heredoc: &Heredoc) -> Option
             line = &line[first..];
         }
         if line == heredoc.delimiter {
-            return Some(if end < bytes.len() {
-                consume_newline(bytes, end)
-            } else {
-                end
-            });
+            return Some(next);
         }
         if end == bytes.len() {
             break;
         }
-        index = consume_newline(bytes, end);
+        index = next;
     }
     None
 }
