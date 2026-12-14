@@ -16143,6 +16143,113 @@
       }
     },
     {
+      "id": "vue-resumed-expression-element",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template>{{ x // </template><div>\n + y }}</template>",
+      "note": "JavaScript resumes after the newline, so the two tags are part of the comment.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 15,
+            "end": 34,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "vue-resumed-expression-script",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template>{{ x // </template><script> \n + y }}</template>",
+      "note": "A line comment can mention the opening tag of a script.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 15,
+            "end": 38,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "vue-resumed-expression-rcdata",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template><textarea>{{ x // </template><p>\n + y }}</textarea></template><script>/* more */</script>",
+      "note": "An active interpolation in a textarea follows the same line endings.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 25,
+            "end": 42,
+            "kind": "line",
+            "action": "remove"
+          },
+          {
+            "start": 80,
+            "end": 90,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "vue-resumed-expression-cr",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template>{{ x // </Template  ><article>\r && y /* next */ }}</template>",
+      "note": "A carriage return resumes the rest of the expression.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 15,
+            "end": 40,
+            "kind": "line",
+            "action": "remove"
+          },
+          {
+            "start": 47,
+            "end": 57,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "vue-resumed-expression-nested",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template>{{ x // </template><b>\n + \"<b>\" }}</template>",
+      "note": "A tag in a string on a later line does not extend the comment.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 15,
+            "end": 32,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
       "id": "vue-exact-attributes-directives-and-nested-v-pre",
       "language": "vue",
       "operation": "scan",

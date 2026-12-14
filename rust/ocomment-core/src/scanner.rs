@@ -8848,14 +8848,27 @@ fn vue_interpolation_crosses_block(child: &Scanner<'_>) -> bool {
         {
             return false;
         }
-        source[start..end.min(last_tag)]
+        let mut from = start;
+        if raw.starts_with(b"//") {
+            let rest = source[end..].trim_ascii_start();
+            if !rest.is_empty()
+                && !(rest[0] == b'<' && html_tag_candidate(rest, 0))
+                && let Some(close) = raw.iter().rposition(|&byte| byte == b'>')
+            {
+                from += close + 1;
+            }
+        }
+        if from >= last_tag {
+            return false;
+        }
+        source[from..end.min(last_tag)]
             .iter()
             .enumerate()
             .any(|(i, &c)| {
-                if c != b'<' || !starts(source, start + i, b"</") {
+                if c != b'<' || !starts(source, from + i, b"</") {
                     return false;
                 }
-                let tail = source[start + i + 2..].trim_ascii_start();
+                let tail = source[from + i + 2..].trim_ascii_start();
                 starts_ascii_case(tail, b"template") && vue_text_boundary(tail.get(8).copied())
             })
     })
