@@ -645,6 +645,29 @@
       }
     },
     {
+      "id": "markdown-assignment-padding",
+      "language": "markdown",
+      "operation": "transform",
+      "options": {
+        "layout": "columns"
+      },
+      "source_utf8": "```makefile\nx = value # note\nall:\n\t@echo \"$(x)\"\n```\n",
+      "note": "GNU Make includes trailing spaces in the assigned value.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 22,
+            "end": 28,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "```makefile\nx = value \nall:\n\t@echo \"$(x)\"\n```\n"
+      }
+    },
+    {
       "id": "makefile-refs",
       "language": "makefile",
       "operation": "scan",
