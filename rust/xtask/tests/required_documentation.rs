@@ -347,7 +347,10 @@ impl Exports {
                     self.include(member);
                 }
             }
-            UseTree::Rename(_) | UseTree::Glob(_) => {}
+            UseTree::Rename(alias) => {
+                self.names.insert(alias.ident.clone());
+            }
+            UseTree::Glob(_) => {}
         }
     }
 
@@ -880,6 +883,18 @@ pub fn helper() {}
 pub fn other() {}
 }"#;
     assert_eq!(optional_lines(source, true, true), [7]);
+}
+
+#[test]
+fn an_exported_alias_names_the_original_declaration() {
+    let source = r#"pub use details::Value as Public;
+mod details {
+/// Value.
+pub struct Value;
+/// Other.
+pub struct Public;
+}"#;
+    assert_eq!(optional_lines(source, true, true), [5]);
 }
 
 #[test]
