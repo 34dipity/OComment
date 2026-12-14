@@ -90,7 +90,7 @@ fn literal(bytes: &[u8], i: usize, depth: usize) -> End {
                 }
                 return Err(Unclosed::Heredoc(i));
             }
-            powershell_body(bytes, i, end)
+            powershell_body(bytes, i, end, depth)
         }
         _ => Ok(i + 1),
     }
@@ -113,13 +113,28 @@ fn expandable(bytes: &[u8], start: usize, depth: usize) -> End {
     Err(Unclosed::Literal(start))
 }
 
-fn powershell_body(bytes: &[u8], start: usize, end: usize) -> End {
+fn powershell_body(bytes: &[u8], start: usize, end: usize, depth: usize) -> End {
+    if depth > 48 {
+        return Err(Unclosed::Region(start));
+    }
+    let quote = bytes[start + 1];
     let mut i = consume_newline(bytes, end);
     while i < bytes.len() {
-        if bytes[i] == bytes[start + 1] && bytes.get(i + 1) == Some(&b'@') {
+        if matches!(bytes[i - 1], b'\r' | b'\n')
+            && bytes[i] == quote
+            && bytes.get(i + 1) == Some(&b'@')
+        {
             return Ok(i + 2);
         }
-        i = consume_newline(bytes, line_end(bytes, i));
+        if quote == b'\'' {
+            i = consume_newline(bytes, line_end(bytes, i));
+        } else if bytes[i] == b'`' {
+            i += 2;
+        } else if starts(bytes, i, b"$(") {
+            i = expression(bytes, i + 1, depth)?;
+        } else {
+            i += 1;
+        }
     }
     Err(Unclosed::Heredoc(start))
 }

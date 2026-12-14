@@ -4929,6 +4929,29 @@
       }
     },
     {
+      "id": "powershell-nested-here-strings",
+      "language": "powershell",
+      "operation": "transform",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "$value = @\"\n$(\n@\"\ninner\n\"@\n)\n# data\n\"@ # trim\n",
+      "note": "A here-string in a subexpression does not close the enclosing expandable string.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 39,
+            "end": 45,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "$value = @\"\n$(\n@\"\ninner\n\"@\n)\n# data\n\"@ \n"
+      }
+    },
+    {
       "id": "powershell-requires-case",
       "language": "powershell",
       "operation": "scan",
