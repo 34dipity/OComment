@@ -3380,6 +3380,54 @@
         "diagnostics": [],
         "output_utf8": "x = 1         \n        \n  \ny = 2\n"
       }
+    },
+    {
+      "id": "haskell-splice-last-line",
+      "language": "haskell",
+      "operation": "transform",
+      "options": {
+        "policy": "all",
+        "layout": "lines"
+      },
+      "source_utf8": "v = 1 -- path\\",
+      "note": "A final backslash cannot join a comment to another line at the end of the file.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 6,
+            "end": 14,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "v = 1 "
+      }
+    },
+    {
+      "id": "haskell-splice-form-feed",
+      "language": "haskell",
+      "operation": "transform",
+      "options": {
+        "policy": "all",
+        "layout": "lines"
+      },
+      "source_utf8": "x = id-- path\\\f1\n",
+      "note": "A form feed ends the Haskell comment without starting a new physical line.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 6,
+            "end": 14,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "x = id\f1\n"
+      }
     }
   ]
 }
