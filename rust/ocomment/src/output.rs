@@ -3690,7 +3690,10 @@ fn write_agent(
     explanations: &Explanations,
     subject: Subject,
 ) -> Result<()> {
-    let groups = crate::advice::plan(files, options.policy);
+    let mut groups = crate::advice::plan(files, options.policy);
+    if options.operation == Operation::Diff(Writes::RewritesOnly) {
+        groups.retain(|group| matches!(group.decision, crate::advice::Decision::Restyle { .. }));
+    }
     let (tidy, removable): (Vec<_>, Vec<_>) = groups
         .iter()
         .partition(|group| matches!(group.decision, crate::advice::Decision::Restyle { .. }));

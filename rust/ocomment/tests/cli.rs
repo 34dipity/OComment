@@ -358,6 +358,28 @@ fn diff_tidy_leaves_check_and_scan_unchanged() {
 }
 
 #[test]
+fn tidy_previews_offer_no_removal_commands_to_agents() {
+    let directory = tidy_repository();
+    let root = directory.path();
+    fs::write(root.join("other.rs"), b"let y = 1; // remove\n").unwrap();
+    for args in [&["diff", "--tidy"][..], &["fix", "--dry-run", "--tidy"]] {
+        let mixed = run(root, &[args, &["--format", "agent", "sample.rs"]].concat());
+        assert_eq!(mixed.status.code(), Some(1));
+        let plan = String::from_utf8(mixed.stdout).unwrap();
+        assert!(plan.lines().any(|line| line.starts_with("TIDY ")), "{plan}");
+        assert!(
+            !plan
+                .lines()
+                .any(|line| line.starts_with("REMOVE-ALL ") || line.starts_with("DECIDE ")),
+            "{plan}"
+        );
+        let none = run(root, &[args, &["--format", "agent", "other.rs"]].concat());
+        assert!(none.status.success());
+        assert!(none.stdout.is_empty());
+    }
+}
+
+#[test]
 fn check_diff_and_fix_follow_the_exit_contract() {
     let directory = tempfile::tempdir().unwrap();
     let path = directory.path().join("sample.rs");
