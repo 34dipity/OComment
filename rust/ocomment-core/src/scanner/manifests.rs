@@ -365,11 +365,16 @@ impl Scanner<'_> {
         while start < source.len() {
             let end = line_end(source, start);
             let line = &source[start..end];
-            if !line.trim_ascii_start().starts_with(b"#")
-                && let Some(offset) = line.windows(2).position(|pair| pair == b"//")
-                && !line[..offset].contains(&b'[')
+            let text = line.trim_ascii_start();
+            let value = if text.starts_with(b"#") {
+                text.splitn(3, |&b| b == b'"').nth(2).unwrap_or_default()
+            } else {
+                text
+            };
+            if let Some(offset) = value.windows(2).position(|pair| pair == b"//")
+                && !value[..offset].contains(&b'[')
             {
-                self.add_comment(start + offset, end, CommentKind::Line);
+                self.add_comment(end - value.len() + offset, end, CommentKind::Line);
             }
             start = consume_newline(source, end);
         }

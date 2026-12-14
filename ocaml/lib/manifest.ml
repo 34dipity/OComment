@@ -241,8 +241,13 @@ let xcconfig source emit =
           if starts source at "//" then emit Line at last
           else if Bytes.get source at <> '[' then seek (at+1)
       in
+      let rec after_path quotes at =
+        if at < last then
+          if Bytes.get source at <> '"' then after_path quotes (at+1)
+          else if quotes = 1 then seek (at+1)
+          else after_path 1 (at+1) in
       let first = skip_space source i in
-      if not (starts source first "#") then seek first;
+      if starts source first "#" then after_path 0 (first+1) else seek first;
       read (consume_newline source last)
     end
   in read (byte_order_mark_width source)

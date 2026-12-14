@@ -6269,6 +6269,35 @@
         "diagnostics": [],
         "output_utf8": "\nMODE = dev /* value */ \n"
       }
+    },
+    {
+      "id": "xcconfig-include-paths",
+      "language": "xcconfig",
+      "operation": "transform",
+      "options": {
+        "layout": "compact"
+      },
+      "source_utf8": "#include \"Config//Build.xcconfig\" // inherit\n # include? \"Extra//Debug.xcconfig\" // optional\n",
+      "note": "Double slashes in a quoted include path name a directory boundary.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 34,
+            "end": 44,
+            "kind": "line",
+            "action": "remove"
+          },
+          {
+            "start": 81,
+            "end": 92,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "#include \"Config//Build.xcconfig\" \n # include? \"Extra//Debug.xcconfig\" \n"
+      }
     }
   ]
 }
