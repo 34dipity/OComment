@@ -5532,9 +5532,9 @@ let vue_close_end source start =
     | _ -> loop (i + 1) in
   loop (start + 2)
 
-let rec vue_closing_name source pos =
+let rec vue_skip_whitespace source pos =
   if pos < Bytes.length source && ascii_whitespace (Bytes.get source pos)
-  then vue_closing_name source (pos + 1) else pos
+  then vue_skip_whitespace source (pos + 1) else pos
 
 let vue_text_boundary source after =
   after < Bytes.length source
@@ -5616,7 +5616,7 @@ let vue_character_reference, vue_attribute_reference =
 
 let vue_tag_candidate source pos =
   if not (starts source pos "</") then sfc_tag_candidate source pos else
-  let name = vue_closing_name source (pos + 2) in
+  let name = vue_skip_whitespace source (pos + 2) in
   name < Bytes.length source && sfc_alphabetic (Bytes.get source name)
 
 let vue_terminal_markup source (comment : comment) =
@@ -5631,11 +5631,11 @@ let vue_terminal_markup source (comment : comment) =
     match Bytes.rindex_opt source '<' with
     | Some i when i >= span.finish && starts source i "</" && vue_tag_candidate source i ->
         (match vue_close_end source i with
-         | Some stop -> vue_closing_name source stop = Bytes.length source
+         | Some stop -> vue_skip_whitespace source stop = Bytes.length source
          | None -> false)
     | _ -> false in
   ends_with_close ||
-  (starts source span.start "//" && vue_closing_name source span.finish = Bytes.length source
+  (starts source span.start "//" && vue_skip_whitespace source span.finish = Bytes.length source
    && tag span.start false)
 
 let vue_interpolation_crosses_block source comments =
@@ -5646,26 +5646,26 @@ let vue_interpolation_crosses_block source comments =
     if Bytes.get source pos = '<' && (sfc_alphabetic c || c = '!') then pos
     else last_tag (pos - 1) in
   let last = last_tag (length - 2) in
+  let last_angle = Bytes.rindex_opt source '>' in
   let opens_tag start =
     let rec check pos =
       if pos >= length then false else
       match Bytes.get source pos with
-      | '>' -> true
+      | '>' | '=' -> true
       | '<' -> false
-      | '=' -> Bytes.contains_from source pos '>'
       | '?' when pos > start + 1 -> false
       | ('&' | '|') as op when pos + 1 < length && Bytes.get source (pos + 1) = op -> false
       | _ -> check (pos + 1) in
-    start < length && Bytes.get source start = '<' && sfc_tag_candidate source start
-    && check (start + 1) in
+    Option.fold ~none:false ~some:(fun stop -> stop > start) last_angle
+    && Bytes.get source start = '<' && sfc_tag_candidate source start && check (start + 1) in
   let closing_name pos =
-    let name = vue_closing_name source pos in
+    let name = vue_skip_whitespace source pos in
     ascii_case_starts source name "template" && vue_text_boundary source (name + 8) in
   let rec check pos stop =
     pos < stop && ((starts source pos "</" && closing_name (pos + 2)) || check (pos + 1) stop) in
   let crosses (comment : comment) =
     let span = comment.span in
-    let next = vue_closing_name source span.finish in
+    let next = vue_skip_whitespace source span.finish in
     let opener = opens_tag next in
     let quoted =
       (last < span.finish || not opener) && starts source span.start "/*" && starts source (span.finish - 2) "*/"
@@ -5871,7 +5871,7 @@ and scan_sfc vue source language options accumulator =
     else if not vue && Bytes.get source index = '{' then
       loop (scan_js_code source language options accumulator (index + 1) (Some 1) 0)
     else if vue && starts source index "</"
-         && (let name = vue_closing_name source (index + 2) in
+         && (let name = vue_skip_whitespace source (index + 2) in
              name < length && sfc_alphabetic (Bytes.get source name)) then
       add_error accumulator "lexical-ambiguity" "unmatched single-file component end tag" index length
     else if Bytes.get source index = '<' then begin
@@ -5954,7 +5954,7 @@ and scan_vue_template source language options accumulator context mode text cont
     | Some tag when starts source tag "</" ->
       let rec stop i =
         if i = length || vue_text_boundary source i then i else stop (i + 1) in
-      let first = vue_closing_name source (tag + 2) in
+      let first = vue_skip_whitespace source (tag + 2) in
       let elt = Bytes.sub_string source first (stop first - first) in
       (match sfc_html_tag_end source tag with
        | None -> None
