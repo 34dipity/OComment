@@ -13349,6 +13349,88 @@
       }
     },
     {
+      "id": "vue-rcdata-textarea-markup-text",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template><textarea><b :id=\"2 /* text */\">x</b></textarea><b :id=\"2 /* real */\">ok</b></template>",
+      "note": "Tag syntax in a textarea remains visible text and sibling bindings still contain JavaScript.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 68,
+            "end": 78,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "vue-rcdata-title-markup-text",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template><title :id=\"a /* key */\"><b :id=\"2 /* text */\">x</b>{{ name /* label */ }}</title></template>",
+      "note": "A title keeps apparent nested attributes as text while its own bindings and interpolations remain active.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 24,
+            "end": 33,
+            "kind": "block",
+            "action": "remove"
+          },
+          {
+            "start": 70,
+            "end": 81,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "vue-rcdata-textarea-markup-comment",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template><textarea><!-- text --></textarea><!-- actual --></template>",
+      "note": "An apparent comment in a textarea is text.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 44,
+            "end": 59,
+            "kind": "html-comment",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "vue-rcdata-title-outer-component",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template><Title><b :id=\"2 /* real */\">ok</b></Title></template>",
+      "note": "A component with a capitalized name still accepts child elements.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 27,
+            "end": 37,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
       "id": "vue-exact-attributes-directives-and-nested-v-pre",
       "language": "vue",
       "operation": "scan",

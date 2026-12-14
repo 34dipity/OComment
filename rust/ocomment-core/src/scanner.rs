@@ -5360,7 +5360,12 @@ impl<'a> Scanner<'a> {
     fn scan_vue_template(&mut self) {
         let bytes = self.source;
         let mut index = 0;
+        let mut text_end = 0;
         while index < bytes.len() {
+            if index < text_end && !starts(bytes, index, b"{{") {
+                index += 1;
+                continue;
+            }
             if starts(bytes, index, b"<!--") {
                 let end = if let Some(relative) = find_subslice(&bytes[index + 4..], b"-->") {
                     index + 4 + relative + 3
@@ -5398,6 +5403,12 @@ impl<'a> Scanner<'a> {
                     }
                 } else {
                     self.scan_vue_attributes(name_end, tag_end.saturating_sub(1));
+                    let name = &bytes[index + 1..name_end];
+                    if matches!(name, b"textarea" | b"title")
+                        && !attrs.trim_ascii_end().ends_with(b"/")
+                    {
+                        text_end = find_html_close(bytes, tag_end, name).unwrap_or(bytes.len());
+                    }
                 }
                 index = tag_end;
                 continue;

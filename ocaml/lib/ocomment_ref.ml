@@ -5760,9 +5760,18 @@ and scan_vue_template source language options accumulator =
            | None -> loop tag_finish
          end else begin
            scan_vue_attribute_code source language options accumulator name_finish attrs_finish;
-           loop tag_finish
+           let name = Bytes.sub_string source (index + 1) (name_finish - index - 1) in
+           match name with
+           | ("title" | "textarea") when not (String.ends_with ~suffix:"/" (String.trim (Bytes.to_string attrs))) ->
+             text tag_finish (Option.value ~default:length (sfc_find_close source tag_finish name))
+           | _ -> loop tag_finish
          end)
-    else loop (index + 1) in
+    else loop (index + 1)
+  and text index finish =
+    if index >= finish then loop index
+    else if starts source index "{{" then
+      text (scan_js_code source language options accumulator (index + 2) (Some 2) 0) finish
+    else text (index + 1) finish in
   loop 0
 
 let strip_comment_markers raw =
