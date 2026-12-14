@@ -263,21 +263,42 @@ enum Reading {
     List,
 }
 
+fn pragma_word<'a>(input: &mut &'a [u8], comma: bool) -> Option<&'a [u8]> {
+    let separator = |b: u8| b.is_ascii_whitespace() || b == 11 || (comma && b == b',');
+    let start = input.iter().position(|&b| !separator(b))?;
+    let mut end = start;
+    while let Some(&byte) = input.get(end) {
+        if separator(byte) {
+            break;
+        }
+        end = if byte == b'"' {
+            string_end(input, end, false)?
+        } else {
+            end + 1
+        };
+    }
+    let word = &input[start..end];
+    *input = &input[end..];
+    Some(
+        word.strip_prefix(b"\"")
+            .and_then(|s| s.strip_suffix(b"\""))
+            .unwrap_or(word),
+    )
+}
+
 fn read_extensions(
     raw: &[u8],
     template: &mut bool,
     quasi: &mut Option<bool>,
     multiline: &mut bool,
 ) {
-    let mut words = raw[3..raw.len() - 3]
-        .split(|b| b.is_ascii_whitespace() || *b == b',')
-        .filter(|word| !word.is_empty());
-    let prefix = match words.next() {
+    let mut input = &raw[3..raw.len() - 3];
+    let prefix = match pragma_word(&mut input, false) {
         Some(b"LANGUAGE") => b"".as_slice(),
         Some(b"OPTIONS_GHC") => b"-X",
         _ => return,
     };
-    for word in words {
+    while let Some(word) = pragma_word(&mut input, prefix.is_empty()) {
         let Some(name) = word.strip_prefix(prefix) else {
             continue;
         };

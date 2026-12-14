@@ -1847,6 +1847,122 @@
         "diagnostics": [],
         "output_utf8": "{-# OPTIONS_GHC -XNoMultilineStrings -XMultilineStrings -O #-}\nmodule Options where\nvalue = const \"\"\"\"\nnext = const \"\"\"\nafter = \"ok\" \n"
       }
+    },
+    {
+      "id": "haskell-compiler-quoted-value",
+      "language": "haskell",
+      "operation": "transform",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "{-# OPTIONS_GHC -XMultilineStrings -DNAME=\"foo -XNoMultilineStrings bar\" #-}\nmodule Example where\nx = \"\"\"a\" -- data \"\"\"\ny = 1 -- remove\n",
+      "note": "An extension name in a quoted macro value belongs to the macro.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 76,
+            "kind": "load-bearing",
+            "action": "keep"
+          },
+          {
+            "start": 126,
+            "end": 135,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "{-# OPTIONS_GHC -XMultilineStrings -DNAME=\"foo -XNoMultilineStrings bar\" #-}\nmodule Example where\nx = \"\"\"a\" -- data \"\"\"\ny = 1 \n"
+      }
+    },
+    {
+      "id": "haskell-compiler-quoted-argument",
+      "language": "haskell",
+      "operation": "transform",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "{-# OPTIONS_GHC -XMultilineStrings \"-DNAME=foo -XNoMultilineStrings bar\" #-}\nmodule Example where\nx = \"\"\"a\" -- data \"\"\"\ny = 1 -- remove\n",
+      "note": "An option in quotes forms one argument even when the value contains spaces.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 76,
+            "kind": "load-bearing",
+            "action": "keep"
+          },
+          {
+            "start": 126,
+            "end": 135,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "{-# OPTIONS_GHC -XMultilineStrings \"-DNAME=foo -XNoMultilineStrings bar\" #-}\nmodule Example where\nx = \"\"\"a\" -- data \"\"\"\ny = 1 \n"
+      }
+    },
+    {
+      "id": "haskell-compiler-quoted-extension",
+      "language": "haskell",
+      "operation": "transform",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "{-# OPTIONS_GHC -XNoMultilineStrings \"-XMultilineStrings\" #-}\nmodule Example where\nx = \"\"\"a\" -- data \"\"\"\ny = 1 -- remove\n",
+      "note": "A quoted extension still selects the syntax of the string.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 61,
+            "kind": "load-bearing",
+            "action": "keep"
+          },
+          {
+            "start": 111,
+            "end": 120,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "{-# OPTIONS_GHC -XNoMultilineStrings \"-XMultilineStrings\" #-}\nmodule Example where\nx = \"\"\"a\" -- data \"\"\"\ny = 1 \n"
+      }
+    },
+    {
+      "id": "haskell-compiler-comma-in-argument",
+      "language": "haskell",
+      "operation": "transform",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "{-# OPTIONS_GHC -XMultilineStrings -DORIGIN=a,-XNoMultilineStrings,b #-}\nmodule Example where\nx = \"\"\"a\" -- data \"\"\"\ny = 1 -- remove\n",
+      "note": "A comma inside a compiler argument does not start another flag.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 72,
+            "kind": "load-bearing",
+            "action": "keep"
+          },
+          {
+            "start": 122,
+            "end": 131,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "{-# OPTIONS_GHC -XMultilineStrings -DORIGIN=a,-XNoMultilineStrings,b #-}\nmodule Example where\nx = \"\"\"a\" -- data \"\"\"\ny = 1 \n"
+      }
     }
   ]
 }

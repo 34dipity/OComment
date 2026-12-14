@@ -5323,11 +5323,25 @@ let scan_haskell_mode source language options ambiguous multiline_strings mode a
     let template_quotes = ref (mode = `Template) in
     let quasi_quotes = ref (if mode = `List then Some false else None) in
     let read_extensions start finish =
-      let words = Bytes.sub_string code (start + 3) (finish - start - 6)
-        |> String.map (fun c -> if c = ',' || ascii_whitespace c then ' ' else c)
-        |> String.split_on_char ' ' |> List.filter ((<>) "") in
-      let names = match words with
-        | "LANGUAGE" :: names -> names
+      let limit = finish - 3 in
+      let whitespace c = ascii_whitespace c || c = '\011' in
+      let rec argument_end i =
+        if i >= limit || whitespace (at i) then i
+        else if at i = '"' then
+          (match quoted i with Some j when j <= limit -> argument_end j | _ -> limit)
+        else argument_end (i + 1) in
+      let rec arguments acc i =
+        let first = skip whitespace i in
+        if first >= limit then List.rev acc
+        else
+          let last = argument_end first in
+          let word =
+            if last >= first + 2 && at first = '"' && at (last - 1) = '"' then
+              Bytes.sub_string code (first + 1) (last - first - 2)
+            else Bytes.sub_string code first (last - first) in
+          arguments (word :: acc) last in
+      let names = match arguments [] (start + 3) with
+        | "LANGUAGE" :: names -> List.concat_map (String.split_on_char ',') names
         | "OPTIONS_GHC" :: flags ->
           List.filter_map (fun flag ->
             if String.starts_with ~prefix:"-X" flag then
