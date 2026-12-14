@@ -397,8 +397,10 @@ struct TargetArgs {
 
 #[derive(Clone, Debug, Default, Args)]
 struct GitArgs {
-    /// Read and update Git index blobs rather than treating the working tree as the source.
-    #[arg(long)]
+    #[arg(
+        long,
+        help = "Read staged files from the Git index, which only `fix` can update"
+    )]
     staged: bool,
     /// With `--staged`, do not attempt a uniquely mappable working-tree update.
     #[arg(long, requires = "staged")]

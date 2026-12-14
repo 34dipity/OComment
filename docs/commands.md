@@ -428,7 +428,7 @@ Arguments:
 
 Options:
       --staged
-          Read and update Git index blobs rather than treating the working tree as the source
+          Read staged files from the Git index, which only `fix` can update
 
       --index-only
           With `--staged`, do not attempt a uniquely mappable working-tree update
@@ -751,7 +751,7 @@ Arguments:
 
 Options:
       --staged
-          Read and update Git index blobs rather than treating the working tree as the source
+          Read staged files from the Git index, which only `fix` can update
 
       --index-only
           With `--staged`, do not attempt a uniquely mappable working-tree update
@@ -1087,7 +1087,7 @@ Arguments:
 
 Options:
       --staged
-          Read and update Git index blobs rather than treating the working tree as the source
+          Read staged files from the Git index, which only `fix` can update
 
       --index-only
           With `--staged`, do not attempt a uniquely mappable working-tree update
@@ -1413,7 +1413,7 @@ Arguments:
 
 Options:
       --staged
-          Read and update Git index blobs rather than treating the working tree as the source
+          Read staged files from the Git index, which only `fix` can update
 
       --index-only
           With `--staged`, do not attempt a uniquely mappable working-tree update
@@ -6150,7 +6150,7 @@ Arguments:
 
 Options:
       --staged
-          Read and update Git index blobs rather than treating the working tree as the source
+          Read staged files from the Git index, which only `fix` can update
 
       --index-only
           With `--staged`, do not attempt a uniquely mappable working-tree update
@@ -6473,7 +6473,7 @@ Arguments:
 
 Options:
       --staged
-          Read and update Git index blobs rather than treating the working tree as the source
+          Read staged files from the Git index, which only `fix` can update
 
       --index-only
           With `--staged`, do not attempt a uniquely mappable working-tree update
@@ -6799,7 +6799,7 @@ Options:
           Rewrite the ledger to match the tree, rather than checking against it
 
       --staged
-          Read and update Git index blobs rather than treating the working tree as the source
+          Read staged files from the Git index, which only `fix` can update
 
       --index-only
           With `--staged`, do not attempt a uniquely mappable working-tree update

@@ -458,6 +458,19 @@ fn tidy_preview_advice_matches_the_edits_and_keeps_the_scan_report() {
 }
 
 #[test]
+fn diff_help_distinguishes_reading_staged_files_from_writing_them() {
+    let directory = tempfile::tempdir().unwrap();
+    let help = run(directory.path(), &["diff", "--help"]);
+    assert!(help.status.success());
+    let text = String::from_utf8(help.stdout).unwrap();
+    assert!(
+        text.contains("Read staged files from the Git index"),
+        "{text}"
+    );
+    assert!(text.contains("Preview only the style changes that `fix --tidy` would make"));
+}
+
+#[test]
 fn check_diff_and_fix_follow_the_exit_contract() {
     let directory = tempfile::tempdir().unwrap();
     let path = directory.path().join("sample.rs");
