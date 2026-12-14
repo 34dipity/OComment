@@ -16554,6 +16554,116 @@
       }
     },
     {
+      "id": "vue-suffix-tag-script",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template>{{ x /* note</template><script>// */ </script>\n}}</template>",
+      "note": "A script end tag after the block comment cannot finish a JavaScript expression.",
+      "expect": {
+        "valid": false,
+        "comments": [],
+        "diagnostics": [
+          {
+            "code": "unterminated-embedded-language",
+            "start": 0,
+            "end": 70
+          }
+        ]
+      }
+    },
+    {
+      "id": "vue-suffix-tag-docs",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template><title>{{ x /* note</template><docs>// */ + y </docs> }}</title></template>",
+      "note": "An unfinished interpolation cannot consume a custom block before its end tag.",
+      "expect": {
+        "valid": false,
+        "comments": [],
+        "diagnostics": [
+          {
+            "code": "unterminated-embedded-language",
+            "start": 0,
+            "end": 85
+          }
+        ]
+      }
+    },
+    {
+      "id": "vue-suffix-tag-style",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template>{{ x /* note</template><style>// */ /**/ </style> \r\n }}</template>",
+      "note": "A later comment cannot hide the end of the style block.",
+      "expect": {
+        "valid": false,
+        "comments": [],
+        "diagnostics": [
+          {
+            "code": "unterminated-embedded-language",
+            "start": 0,
+            "end": 76
+          }
+        ]
+      }
+    },
+    {
+      "id": "vue-suffix-tag-element",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template>{{ total /* note */ + price </ label > }}</template>",
+      "note": "A closing element cannot supply the last operand of a comparison.",
+      "expect": {
+        "valid": false,
+        "comments": [],
+        "diagnostics": [
+          {
+            "code": "unterminated-embedded-language",
+            "start": 0,
+            "end": 62
+          }
+        ]
+      }
+    },
+    {
+      "id": "vue-suffix-tag-literal",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template>{{ x /* </template><script> */ + \"</script>\" }}</template>",
+      "note": "The quoted closing tag belongs to the expression.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 15,
+            "end": 40,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "vue-suffix-tag-regex",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template>{{ x /* term */ </span>/.test(input) }}</template>",
+      "note": "The comparison continues with a regular expression containing an angle bracket.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 15,
+            "end": 25,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
       "id": "vue-exact-attributes-directives-and-nested-v-pre",
       "language": "vue",
       "operation": "scan",

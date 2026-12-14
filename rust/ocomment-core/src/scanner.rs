@@ -8822,8 +8822,16 @@ fn vue_tag_candidate(bytes: &[u8], start: usize) -> bool {
 }
 
 fn vue_terminal_markup(raw: &[u8], tail: &[u8]) -> bool {
+    let tail = tail.trim_ascii_end();
+    if let Some(start) = tail.iter().rposition(|&b| b == b'<')
+        && starts(tail, start, b"</")
+        && vue_tag_candidate(tail, start)
+        && vue_close_end(tail, start) == Some(tail.len())
+    {
+        return true;
+    }
     raw.starts_with(b"//")
-        && tail.trim_ascii_start().is_empty()
+        && tail.is_empty()
         && raw.iter().rposition(|&b| b == b'>').is_some_and(|stop| {
             raw[..stop]
                 .iter()

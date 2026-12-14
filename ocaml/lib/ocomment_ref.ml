@@ -5627,8 +5627,16 @@ let vue_terminal_markup source (comment : comment) =
     | '>' when seen -> true
     | '<' -> tag (pos + 1) (seen || vue_tag_candidate source pos)
     | _ -> tag (pos + 1) seen in
-  starts source span.start "//" && vue_closing_name source span.finish = Bytes.length source
-  && tag span.start false
+  let ends_with_close =
+    match Bytes.rindex_opt source '<' with
+    | Some i when i >= span.finish && starts source i "</" && vue_tag_candidate source i ->
+        (match vue_close_end source i with
+         | Some stop -> vue_closing_name source stop = Bytes.length source
+         | None -> false)
+    | _ -> false in
+  ends_with_close ||
+  (starts source span.start "//" && vue_closing_name source span.finish = Bytes.length source
+   && tag span.start false)
 
 let vue_interpolation_crosses_block source comments =
   let length = Bytes.length source in
