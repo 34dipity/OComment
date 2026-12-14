@@ -8,7 +8,6 @@ import json
 import re
 import subprocess
 import sys
-import textwrap
 import tomllib
 
 
@@ -125,25 +124,32 @@ def self_test_lint_rule() -> int:
 
 
 def run_blocks(text: str) -> list[tuple[int, str]]:
-    lines = text.splitlines()
+    import yaml
+
+    def fields(node: yaml.Node | None, key: str | None = None) -> list[yaml.Node]:
+        if not isinstance(node, yaml.MappingNode):
+            return []
+        return [
+            value for name, value in node.value
+            if isinstance(name, yaml.ScalarNode) and (key is None or name.value == key)
+        ]
+
+    root = yaml.compose(text, Loader=yaml.SafeLoader)
+    containers = [root, *fields(root, "runs")]
+    for jobs in fields(root, "jobs"):
+        containers.extend(fields(jobs))
+    steps = [root]
+    for container in containers:
+        for sequence in fields(container, "steps"):
+            if isinstance(sequence, yaml.SequenceNode):
+                steps.extend(sequence.value)
+
     blocks = []
-    index = 0
-    while index < len(lines):
-        match = re.match(r"^(\s*)(?:- )?run: [|>]", lines[index])
-        if match is None:
-            index += 1
-            continue
-        column = len(match.group(1))
-        start = index
-        index += 1
-        body = []
-        while index < len(lines):
-            line = lines[index]
-            if line.strip() and len(line) - len(line.lstrip()) <= column:
-                break
-            body.append(line)
-            index += 1
-        blocks.append((start + 1, "\n".join(body)))
+    for step in steps:
+        for script in fields(step, "run"):
+            if isinstance(script, yaml.ScalarNode) and script.start_mark is not None:
+                first = script.start_mark.line + 1 + int(script.style in ("|", ">"))
+                blocks.append((first, script.value))
     return blocks
 
 
@@ -198,7 +204,7 @@ def refuse_run_comments(blocks: list[tuple[int, str]], where: str) -> list[str]:
             continue
         result = subprocess.run(
             ["shfmt", "--language-dialect", "bash", "--to-json"],
-            input=textwrap.dedent(body),
+            input=body,
             capture_output=True,
             text=True,
         )
@@ -213,7 +219,7 @@ def refuse_run_comments(blocks: list[tuple[int, str]], where: str) -> list[str]:
             elif isinstance(node, dict):
                 if "Hash" in node and "Text" in node:
                     if not re.fullmatch(r" shellcheck disable=SC\d+(?:,SC\d+)*", node["Text"].rstrip()):
-                        number = start + node["Hash"]["Line"]
+                        number = start + node["Hash"]["Line"] - 1
                         failures.append(f"{where}:{number}: optional shell comment")
                 else:
                     pending.extend(reversed(node.values()))
@@ -221,6 +227,20 @@ def refuse_run_comments(blocks: list[tuple[int, str]], where: str) -> list[str]:
 
 
 def self_test_run_comments() -> int:
+    steps = (
+        "steps:\n"
+        "  - run: 'echo ok # NOTE: optional'\n"
+        '  - run: "echo \\"# value\\" # optional"\n'
+        "  - run: 'echo ''# value'''\n"
+        "  - run: echo ${#array[@]}\n"
+        "  - run: '# shellcheck disable=SC2206'\n"
+    )
+    if refuse_run_comments(run_blocks(steps), "steps.yml") != [
+        "steps.yml:2: optional shell comment",
+        "steps.yml:3: optional shell comment",
+    ]:
+        print("the shell rule must check quoted run commands on their own lines", file=sys.stderr)
+        return 1
     sample = (
         "run: |\n"
         "  # NOTE: optional\n"

@@ -47,7 +47,7 @@ jobs:
           version: v2026.11.10
           install_args: python uv actionlint jq shfmt
       - run: mise x -- uv run --with-requirements tools/requirements-ci.txt python -m mypy --strict tools/check_ci_contracts.py tools/sync_release_docs.py tools/test_sync_release_docs.py
-      - run: mise x -- python tools/check_ci_contracts.py
+      - run: mise x -- uv run --with-requirements tools/requirements-ci.txt python tools/check_ci_contracts.py
       - run: mise x -- actionlint
 
   rust:
