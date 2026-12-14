@@ -5636,14 +5636,19 @@ let vue_interpolation_crosses_block source comments =
     span.start < last && not quoted && check span.start (min span.finish last) in
   List.exists crosses comments
 
-let scan_vue_javascript ~attribute ~statements source options accumulator start finish =
+let scan_vue_javascript kind source options accumulator start finish =
+  let attribute, statements = match kind with
+    | `Interpolation -> false, false
+    | `Binding -> true, false
+    | `Handler -> true, true in
   let reference = if attribute then vue_attribute_reference else vue_character_reference in
   let child_source = Bytes.sub source start (finish - start) in
   let encoded = Bytes.contains child_source '&' && Re.execp reference (Bytes.to_string child_source) in
   if encoded && (attribute || not (Bytes.contains child_source '<')) then true else
   let child = { comments_rev = []; diagnostics_rev = []; yaml_blocks_rev = [] } in
   ignore (scan_js_code ~expression:(not statements) child_source JavaScript options child 0 None 0);
-  if not attribute && vue_interpolation_crosses_block child_source child.comments_rev then false else begin
+  if not attribute && child.comments_rev <> []
+     && vue_interpolation_crosses_block child_source child.comments_rev then false else begin
     if not encoded then merge_sfc_child accumulator start child;
     true
   end
@@ -5661,7 +5666,8 @@ let scan_vue_attribute_code source _language options accumulator start finish =
         let statements =
           (String.starts_with ~prefix:"@" name || String.starts_with ~prefix:"v-on:" name)
           && Bytes.contains (Bytes.sub source value_start (value_finish - value_start)) ';' in
-        ignore (scan_vue_javascript ~attribute:true ~statements source options accumulator value_start value_finish))
+        let kind = if statements then `Handler else `Binding in
+        ignore (scan_vue_javascript kind source options accumulator value_start value_finish))
     (parse_tag_attributes ~vue:true attrs)
 
 let svelte_tag_end source language options accumulator start =
@@ -5882,7 +5888,7 @@ and scan_vue_template source language options accumulator context mode text cont
       match find_from source (i + 2) "}}" with
       | None -> None
       | Some finish ->
-        if scan_vue_javascript ~attribute:false ~statements:false source options accumulator (i + 2) finish
+        if scan_vue_javascript `Interpolation source options accumulator (i + 2) finish
         then next (finish + 2) else None
     else next (i + 1) in
   let rec loop index depth =

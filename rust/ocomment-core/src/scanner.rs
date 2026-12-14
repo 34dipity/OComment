@@ -5430,7 +5430,7 @@ impl<'a> Scanner<'a> {
                 if mode == VueMode::Active && starts(bytes, tag, b"{{") {
                     let start = tag + 2;
                     let end = start + find_subslice(&bytes[start..], b"}}")?;
-                    if !self.scan_vue_javascript(start, end, false, false) {
+                    if !self.scan_vue_javascript(start, end, VueExpression::Interpolation) {
                         return None;
                     }
                     index = end + 2;
@@ -5503,13 +5503,12 @@ impl<'a> Scanner<'a> {
         None
     }
 
-    fn scan_vue_javascript(
-        &mut self,
-        start: usize,
-        end: usize,
-        attribute: bool,
-        statements: bool,
-    ) -> bool {
+    fn scan_vue_javascript(&mut self, start: usize, end: usize, kind: VueExpression) -> bool {
+        let (attribute, statements) = match kind {
+            VueExpression::Interpolation => (false, false),
+            VueExpression::Binding => (true, false),
+            VueExpression::Handler => (true, true),
+        };
         let source = &self.source[start..end];
         let encoded = vue_may_decode_reference(source, attribute);
         if encoded && (attribute || !source.contains(&b'<')) {
@@ -5544,9 +5543,14 @@ impl<'a> Scanner<'a> {
             };
             let value_start = start + value.start;
             let value_end = start + value.end;
-            let statements = (name.starts_with(b"@") || name.starts_with(b"v-on:"))
-                && self.source[value_start..value_end].contains(&b';');
-            self.scan_vue_javascript(value_start, value_end, true, statements);
+            let kind = if (name.starts_with(b"@") || name.starts_with(b"v-on:"))
+                && self.source[value_start..value_end].contains(&b';')
+            {
+                VueExpression::Handler
+            } else {
+                VueExpression::Binding
+            };
+            self.scan_vue_javascript(value_start, value_end, kind);
         }
     }
 
@@ -8807,6 +8811,9 @@ fn vue_token_matches(mut value: &[u8], token: &[u8]) -> bool {
 }
 
 fn vue_interpolation_crosses_block(child: &Scanner<'_>) -> bool {
+    if child.comments.is_empty() {
+        return false;
+    }
     let source = child.source;
     let Some(last_tag) = source
         .windows(2)
@@ -9095,6 +9102,12 @@ impl<'a> VueContext<'a> {
         }
         Some(())
     }
+}
+
+enum VueExpression {
+    Interpolation,
+    Binding,
+    Handler,
 }
 
 #[derive(Clone, Copy, PartialEq, Eq)]
