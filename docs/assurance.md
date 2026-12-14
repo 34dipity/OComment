@@ -126,7 +126,11 @@ The verifier opens each directory separately and copies from the same file handl
 The containers use disposable volumes and never edit the checkout.
 The runner labels both Docker volumes with `io.github.p4suta.ocomment.verify-local` and prints the value for the run.
 It removes the volumes on exit and reports removal failures.
-An interruption can leave a source copy on the Docker host.
+Before the first copy, the verifier prints the path of the temporary directory on standard error.
+The directory name starts with `ocomment-verify-` and serves as the Docker volume label value.
+An interruption can leave a partial copy on the local machine before Docker creates any volumes.
+After the process has stopped, remove only the exact directory in the message if it still exists.
+Later interruptions can also leave copies on the Docker host.
 Use a trusted local Docker daemon.
 
 After an interruption, use the [volume label filter](https://docs.docker.com/reference/cli/docker/volume/ls/#label) to locate the run.
