@@ -401,6 +401,26 @@ fn line_instruction(lang: Language, tail: &[u8]) -> Option<&'static str> {
     .then_some("proof test")
 }
 
+fn rocq_words(body: &[u8]) -> impl Iterator<Item = &[u8]> {
+    body.split(|b| matches!(b, b' ' | b'\t'))
+        .filter(|part| !part.is_empty())
+}
+
+fn rocq_visibility(raw: &[u8]) -> bool {
+    let Some(body) = raw.strip_prefix(b"(*").and_then(|s| s.strip_suffix(b"*)")) else {
+        return false;
+    };
+    let mut parts = body.splitn(2, |b| *b == b':');
+    let mut words = rocq_words(parts.next().unwrap_or_default());
+    match (words.next(), words.next(), words.next()) {
+        (Some(b"begin"), Some(b"details"), None) => true,
+        (Some(b"begin" | b"end"), Some(b"hide" | b"show" | b"details"), None) => {
+            parts.next().is_none()
+        }
+        _ => false,
+    }
+}
+
 fn block_instruction(lang: Language, raw: &[u8]) -> Option<&'static str> {
     use Language::*;
     if lang == Lean && raw.starts_with(b"/--") {
@@ -431,12 +451,7 @@ fn block_instruction(lang: Language, raw: &[u8]) -> Option<&'static str> {
         Some("#line")
     } else if lang == Isabelle && matches!(raw, b"(*<*)" | b"(*>*)") {
         Some("Isabelle document")
-    } else if lang == Rocq
-        && matches!(
-            raw,
-            b"(* begin hide *)" | b"(* end hide *)" | b"(* begin show *)" | b"(* end show *)"
-        )
-    {
+    } else if lang == Rocq && rocq_visibility(raw) {
         Some("Rocq visibility")
     } else {
         None

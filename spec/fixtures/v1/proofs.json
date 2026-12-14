@@ -5375,6 +5375,162 @@
         "output_utf8": "(** Output.\n<<\ntext  \nnext\t\n>>\n*)\n",
         "runs": []
       }
+    },
+    {
+      "id": "rocq-hide-spacing",
+      "language": "rocq",
+      "operation": "transform",
+      "options": {
+        "policy": "all",
+        "layout": "lines"
+      },
+      "source_utf8": "(*begin  hide*)\nCheck Prop.\n(* end\thide *)\n",
+      "note": "Horizontal whitespace can separate the words of a visibility command.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 15,
+            "kind": "load-bearing",
+            "action": "keep"
+          },
+          {
+            "start": 28,
+            "end": 42,
+            "kind": "load-bearing",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "(*begin  hide*)\nCheck Prop.\n(* end\thide *)\n"
+      }
+    },
+    {
+      "id": "rocq-show-spacing",
+      "language": "rocq",
+      "operation": "transform",
+      "options": {
+        "policy": "all",
+        "layout": "lines"
+      },
+      "source_utf8": "(*\tbegin show*)\nCheck Prop.\n(*end  show*)\n",
+      "note": "A show region can use compact comment markers.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 15,
+            "kind": "load-bearing",
+            "action": "keep"
+          },
+          {
+            "start": 28,
+            "end": 41,
+            "kind": "load-bearing",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "(*\tbegin show*)\nCheck Prop.\n(*end  show*)\n"
+      }
+    },
+    {
+      "id": "rocq-details",
+      "language": "rocq",
+      "operation": "transform",
+      "options": {
+        "policy": "all",
+        "layout": "lines"
+      },
+      "source_utf8": "(* begin details *)\nCheck Prop.\n(* end details *)\n",
+      "note": "Rocq can emit a collapsible section.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 19,
+            "kind": "load-bearing",
+            "action": "keep"
+          },
+          {
+            "start": 32,
+            "end": 49,
+            "kind": "load-bearing",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "(* begin details *)\nCheck Prop.\n(* end details *)\n"
+      }
+    },
+    {
+      "id": "rocq-details-summary",
+      "language": "rocq",
+      "operation": "transform",
+      "options": {
+        "policy": "all",
+        "layout": "lines"
+      },
+      "source_utf8": "(* begin details: More examples *)\nCheck Prop.\n(* end details*)\n",
+      "note": "A colon introduces the title of a collapsible section.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 34,
+            "kind": "load-bearing",
+            "action": "keep"
+          },
+          {
+            "start": 47,
+            "end": 63,
+            "kind": "load-bearing",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "(* begin details: More examples *)\nCheck Prop.\n(* end details*)\n"
+      }
+    },
+    {
+      "id": "rocq-visibility-near-misses",
+      "language": "rocq",
+      "operation": "transform",
+      "options": {
+        "policy": "all",
+        "layout": "lines"
+      },
+      "source_utf8": "(* begin hide more *)\n(* end details soon *)\n(* begin\nshow *)\n",
+      "note": "An extra word or line break prevents a command match.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 21,
+            "kind": "block",
+            "action": "remove"
+          },
+          {
+            "start": 22,
+            "end": 44,
+            "kind": "block",
+            "action": "remove"
+          },
+          {
+            "start": 45,
+            "end": 61,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "\n\n\n\n"
+      }
     }
   ]
 }

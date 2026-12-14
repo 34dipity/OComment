@@ -69,6 +69,19 @@ let lean_guard_follows source last =
   in
   try command last with Unclosed _ -> false
 
+let rocq_words body =
+  String.split_on_char ' ' (String.map (function '\t' -> ' ' | c -> c) body)
+  |> List.filter (fun word -> word <> "")
+
+let rocq_visibility raw =
+  let body = String.sub raw 2 (String.length raw - 4) in
+  match String.index_opt body ':' with
+  | Some i -> rocq_words (String.sub body 0 i) = ["begin"; "details"]
+  | None ->
+    match rocq_words body with
+    | ["begin" | "end"; "hide" | "show" | "details"] -> true
+    | _ -> false
+
 let block_kind source lang first last =
   let raw = slice source first last in
   let starts_raw prefix = String.starts_with ~prefix raw in
@@ -89,8 +102,7 @@ let block_kind source lang first last =
   | Systemverilog | Vhdl when vunit raw -> LoadBearing
   | Sml when first_word (String.sub raw 2 (String.length raw - 2)) = "#line" -> LoadBearing
   | Isabelle when raw = "(*<*)" || raw = "(*>*)" -> LoadBearing
-  | Rocq when List.mem raw
-      ["(* begin hide *)"; "(* end hide *)"; "(* begin show *)"; "(* end show *)"] -> LoadBearing
+  | Rocq when rocq_visibility raw -> LoadBearing
   | Rocq | Fstar | Whyml when starts_raw "(**" && not (starts_raw "(***") -> DocBlock
   | Cryptol when starts_raw "/**" && not (starts_raw "/***") -> DocBlock
   | Easycrypt when starts_raw "(*&" || starts_raw "(*^" -> DocBlock
