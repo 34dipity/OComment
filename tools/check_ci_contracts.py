@@ -8,6 +8,7 @@ import json
 import re
 import subprocess
 import sys
+import textwrap
 import tomllib
 
 
@@ -139,6 +140,8 @@ def run_blocks(text: str) -> list[tuple[int, str]]:
     for jobs in fields(root, "jobs"):
         containers.extend(fields(jobs))
     steps = [root]
+    if isinstance(root, yaml.SequenceNode):
+        steps.extend(root.value)
     for container in containers:
         for sequence in fields(container, "steps"):
             if isinstance(sequence, yaml.SequenceNode):
@@ -227,6 +230,12 @@ def refuse_run_comments(blocks: list[tuple[int, str]], where: str) -> list[str]:
 
 
 def self_test_run_comments() -> int:
+    step = "- run: 'echo ok # optional'\n  env:\n    run: 'echo data # value'\n"
+    for prefix, indent in (("", ""), ("runs:\n  steps:\n", "    "), ("jobs:\n  test:\n    steps:\n", "      ")):
+        document = prefix + textwrap.indent(step, indent)
+        if run_blocks(document) != [(prefix.count("\n") + 1, "echo ok # optional")]:
+            print("the shell rule must check step commands and ignore environment data", file=sys.stderr)
+            return 1
     steps = (
         "steps:\n"
         "  - run: 'echo ok # NOTE: optional'\n"
