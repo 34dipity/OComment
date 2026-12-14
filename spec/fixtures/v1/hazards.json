@@ -13864,14 +13864,14 @@
       "id": "vue-bare-brace-lang",
       "language": "vue",
       "operation": "scan",
-      "source_utf8": "<script data-id={foo lang=\"json\">x /* text */</script><script>y /* real */</script>",
+      "source_utf8": "<script data-id={foo lang=\"jsonc\">1 /* text */</script><template>{{ y /* real */ }}</template>",
       "note": "A brace in a preceding value cannot hide the language of a script.",
       "expect": {
         "valid": true,
         "comments": [
           {
-            "start": 64,
-            "end": 74,
+            "start": 70,
+            "end": 80,
             "kind": "block",
             "action": "remove"
           }
