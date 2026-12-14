@@ -5613,10 +5613,18 @@ let merge_sfc_child accumulator offset child =
       :: accumulator.diagnostics_rev) (List.rev child.diagnostics_rev)
 
 let scan_vue_javascript ~statements source options accumulator start finish =
-  let child_source = Bytes.sub source start (finish - start) in
-  let child = { comments_rev = []; diagnostics_rev = []; yaml_blocks_rev = [] } in
-  ignore (scan_js_code ~expression:(not statements) child_source JavaScript options child 0 None 0);
-  merge_sfc_child accumulator start child
+  let rec possible_reference index =
+    if index + 1 >= finish then false
+    else if Bytes.get source index <> '&' then possible_reference (index + 1)
+    else
+      let next = Bytes.get source (index + 1) in
+      next = '#' || sfc_alphabetic next || possible_reference (index + 1) in
+  if not (possible_reference start) then begin
+    let child_source = Bytes.sub source start (finish - start) in
+    let child = { comments_rev = []; diagnostics_rev = []; yaml_blocks_rev = [] } in
+    ignore (scan_js_code ~expression:(not statements) child_source JavaScript options child 0 None 0);
+    merge_sfc_child accumulator start child
+  end
 
 let scan_vue_attribute_code source _language options accumulator start finish =
   let attrs = Bytes.sub source start (finish - start) in

@@ -5434,8 +5434,15 @@ impl<'a> Scanner<'a> {
     }
 
     fn scan_vue_javascript(&mut self, start: usize, end: usize, statements: bool) {
+        let source = &self.source[start..end];
+        if source
+            .windows(2)
+            .any(|pair| pair[0] == b'&' && (pair[1] == b'#' || pair[1].is_ascii_alphabetic()))
+        {
+            return;
+        }
         let mut child = Scanner::child(
-            &self.source[start..end],
+            source,
             Language::JavaScript,
             self.options.clone(),
             self.patterns.clone(),

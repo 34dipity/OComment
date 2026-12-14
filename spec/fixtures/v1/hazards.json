@@ -14160,6 +14160,94 @@
       }
     },
     {
+      "id": "vue-entity-directive",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template><b name={a} :id=\"&quot;/* literal */&quot;\" :x=\"x /* real */\" /></template>",
+      "note": "A directive containing encoded quotes keeps its string data without hiding a separate binding.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 60,
+            "end": 70,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "vue-entity-interpolation",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template>{{ &#39;/* data */&#39; }}{{ x && y /* real */ }}</template>",
+      "note": "Vue decodes decimal character references before evaluating the expression.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 46,
+            "end": 56,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "vue-entity-hex",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template><b v-on:click=\"run(&#x22/* string */&#x22)\"/><p>{{ a /* ok */ }}</p></template>",
+      "note": "A numeric character reference can omit the semicolon.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 63,
+            "end": 71,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "vue-entity-short-quote",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template><textarea>{{ &QUOT// name&QUOT }}</textarea>{{ y /* next */ }}</template>",
+      "note": "A legacy named character reference can delimit a string in a text element.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 59,
+            "end": 69,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "vue-entity-line-break",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template>{{ 1 // note&NewLine; + 2 }}</template>",
+      "note": "An encoded line break can end a comment before the raw line ends.",
+      "expect": {
+        "valid": true,
+        "comments": [],
+        "diagnostics": []
+      }
+    },
+    {
       "id": "vue-exact-attributes-directives-and-nested-v-pre",
       "language": "vue",
       "operation": "scan",
