@@ -1526,7 +1526,7 @@ type type_head_token =
   | HeadIdentifier | HeadConst | HeadExtends | HeadComma | HeadEquals
   | HeadCloseAngle | HeadSlash | HeadOther
 
-let tsx_space_width source index =
+let js_space_width source index =
   if index >= Bytes.length source then None
   else if js_is_space (Bytes.get source index) then Some 1
   else
@@ -1559,23 +1559,24 @@ let tsx_unicode_escape source start =
     then None
     else Some (finish + (if braced then 1 else 0), scalar)
 
+let rec js_skip_trivia source index =
+  match js_space_width source index with
+  | Some width -> js_skip_trivia source (index + width)
+  | None ->
+    if starts source index "//" then js_skip_trivia source (js_line_end source (index + 2))
+    else if starts source index "/*" then
+      let finish, _ = block_end source index false in
+      js_skip_trivia source finish
+    else index
+
 let tsx_head_token source start =
   let length = Bytes.length source in
-  let rec trivia index =
-    match tsx_space_width source index with
-    | Some width -> trivia (index + width)
-    | None ->
-      if starts source index "//" then trivia (js_line_end source (index + 2))
-      else if starts source index "/*" then
-        let finish, closed = block_end source index false in
-        if closed then trivia finish else finish
-      else index in
-  let index = trivia start in
+  let index = js_skip_trivia source start in
   if index >= length then (HeadOther, index)
   else if js_identifier_start (Bytes.get source index) then
     let rec identifier finish =
       if finish < length && js_identifier_continue (Bytes.get source finish)
-        && tsx_space_width source finish = None
+        && js_space_width source finish = None
       then identifier (finish + 1)
       else match tsx_unicode_escape source finish with
         | Some (next, scalar) when
@@ -1615,7 +1616,7 @@ let tsx_type_parameter_start source index =
        | HeadIdentifier | HeadConst | HeadExtends | HeadComma | HeadOther -> true)
     | HeadIdentifier | HeadConst | HeadCloseAngle | HeadSlash | HeadOther -> false
 
-let rec scan_js_code source language options accumulator index stop_brace depth =
+let rec scan_js_code ?(expression = false) source language options accumulator index stop_brace depth =
   if depth > 256 then begin
     add_error accumulator "nesting-limit" "JavaScript lexical nesting limit exceeded" index index;
     Bytes.length source
@@ -1722,7 +1723,7 @@ let rec scan_js_code source language options accumulator index stop_brace depth 
     | _ -> loop (index + 1) brace_depth true control_parentheses false
         brace_blocks false false
   in loop index (match stop_brace with Some value -> value | None -> 0)
-    true [] false [] (stop_brace = None) false
+    true [] false [] (not expression && stop_brace = None) false
 
 and scan_js_template source language options accumulator start depth =
   let rec loop index =
@@ -5382,7 +5383,7 @@ type parsed_tag_attribute = {
   tag_value : (int * int) option;
 }
 
-let parse_tag_attributes attrs =
+let parse_tag_attributes ~vue attrs =
   let length = Bytes.length attrs in
   let rec loop index parsed =
     let rec spaces cursor =
@@ -5411,7 +5412,7 @@ let parse_tag_attributes attrs =
               else close (index + 1) in
             let finish = close (cursor + 1) in
             (Some (cursor + 1, finish), if finish < length then finish + 1 else finish)
-          end else if cursor < length && Bytes.get attrs cursor = '{' then begin
+          end else if not vue && cursor < length && Bytes.get attrs cursor = '{' then begin
             let rec braces index depth =
               if index >= length then index
               else match Bytes.get attrs index with
@@ -5442,13 +5443,17 @@ let tag_name_equals attrs attribute expected =
        (Bytes.sub_string attrs attribute.tag_name_start length)
      = String.lowercase_ascii expected
 
-let tag_attr_value attrs name =
+let tag_attr_value ~vue attrs name =
   let expected = Bytes.to_string name in
   List.find_map (fun attribute ->
-    if tag_name_equals attrs attribute expected then
+    let matches = if vue then
+        Bytes.sub_string attrs attribute.tag_name_start
+          (attribute.tag_name_finish - attribute.tag_name_start) = expected
+      else tag_name_equals attrs attribute expected in
+    if matches then
       Option.map (fun (start, finish) -> Bytes.sub_string attrs start (finish - start))
         attribute.tag_value
-    else None) (parse_tag_attributes attrs)
+    else None) (parse_tag_attributes ~vue attrs)
 
 let javascript_mime_types =
   [ "application/ecmascript"; "application/javascript"; "application/x-ecmascript";
@@ -5475,10 +5480,11 @@ let html_style_language kind =
   | None -> Some Css
   | Some essence -> if essence = "text/css" then Some Css else None
 
-let tag_has_attribute attrs name =
-  let expected = Bytes.to_string name in
-  List.exists (fun attribute -> tag_name_equals attrs attribute expected)
-    (parse_tag_attributes attrs)
+let vue_has_pre_directive attrs =
+  List.exists (fun attr ->
+    let name = Bytes.sub_string attrs attr.tag_name_start (attr.tag_name_finish - attr.tag_name_start) in
+    name = "v-pre" || String.starts_with ~prefix:"v-pre:" name || String.starts_with ~prefix:"v-pre." name)
+    (parse_tag_attributes ~vue:true attrs)
 
 let vue_directive_attribute name =
   String.starts_with ~prefix:"v-" name
@@ -5510,77 +5516,76 @@ let sfc_html_tag_end source start =
       | None -> loop (index + 1) None in
   loop (start + 1) None
 
-let sfc_vue_tag_end source start =
-  let length = Bytes.length source in
-  let rec loop index quote braces =
-    if index >= length then None else match quote with
-      | Some active ->
-        if Bytes.get source index = '\\' && braces > 0
-        then loop (min length (index + 2)) quote braces
-        else if Bytes.get source index = active then loop (index + 1) None braces
-        else loop (index + 1) quote braces
-      | None -> (match Bytes.get source index with
-        | '\'' | '"' | '`' as byte when braces > 0 -> loop (index + 1) (Some byte) braces
-        | '\'' | '"' as byte -> loop (index + 1) (Some byte) braces
-        | '{' -> loop (index + 1) None (braces + 1)
-        | '}' when braces > 0 -> loop (index + 1) None (braces - 1)
-        | '>' when braces = 0 -> Some (index + 1)
-        | _ -> loop (index + 1) None braces) in
-  loop (start + 1) None 0
-
 let sfc_tag_name_end source start =
   let length = Bytes.length source in
-  let cursor = if start + 1 < length && Bytes.get source (start + 1) = '/'
-    then start + 2 else start + 1 in
   let rec loop index =
     if index < length && not (ascii_whitespace (Bytes.get source index))
        && not (List.mem (Bytes.get source index) ['>'; '/'])
     then loop (index + 1) else index in
-  loop cursor
+  loop (start + 1)
 
-let sfc_find_close source start name =
+let vue_close_end source start =
+  let rec loop i =
+    if i >= Bytes.length source then None else
+    match Bytes.get source i with
+    | '<' -> None
+    | '>' -> Some (i + 1)
+    | _ -> loop (i + 1) in
+  loop (start + 2)
+
+let rec vue_skip_whitespace source pos =
+  if pos < Bytes.length source && ascii_whitespace (Bytes.get source pos)
+  then vue_skip_whitespace source (pos + 1) else pos
+
+let vue_text_boundary source after =
+  after < Bytes.length source
+  && (Bytes.get source after = '>' || ascii_whitespace (Bytes.get source after))
+
+let sfc_find_close ~vue source start name =
   let length = Bytes.length source in
   let token = "</" ^ name in
   let rec loop cursor = match ascii_case_find source cursor token with
     | None -> None
     | Some candidate ->
       let after = candidate + String.length token in
-      if sfc_tag_boundary (if after < length then Some (Bytes.get source after) else None)
-      then Some candidate else loop after in
+      let boundary = if vue then vue_text_boundary source after
+        else sfc_tag_boundary (if after < length then Some (Bytes.get source after) else None) in
+      if boundary then Some candidate else loop after in
   loop start
 
-let sfc_balanced_close source content_start name =
-  let length = Bytes.length source in
-  let rec loop index depth =
-    match find_from source index "<" with
-    | None -> None
-    | Some tag when starts source tag "<!--" ->
-      let resume = match find_from source (tag + 4) "-->" with
-        | Some close -> close + 3 | None -> length in
-      loop resume depth
-    | Some tag ->
-      let closing = tag + 1 < length && Bytes.get source (tag + 1) = '/' in
-      let name_start = tag + if closing then 2 else 1 in
-      let same = name_start + String.length name <= length
-        && String.lowercase_ascii
-             (Bytes.sub_string source name_start (String.length name))
-           = String.lowercase_ascii name
-        && sfc_tag_boundary
-             (if name_start + String.length name < length
-              then Some (Bytes.get source (name_start + String.length name)) else None) in
-      if not same then loop (tag + 1) depth else
-      match sfc_html_tag_end source tag with
-      | None -> None
-      | Some finish when closing ->
-        if depth = 1 then Some tag else loop finish (depth - 1)
-      | Some finish ->
-        let rec before index =
-          if index > tag && ascii_whitespace (Bytes.get source (index - 1))
-          then before (index - 1) else index in
-        let before = before (finish - 1) in
-        let self_closing = before > tag && Bytes.get source (before - 1) = '/' in
-        loop finish (if self_closing then depth else depth + 1) in
-  loop content_start 1
+let vue_self_closing attrs =
+  let rec trim finish =
+    if finish > 0 && ascii_whitespace (Bytes.get attrs (finish - 1))
+    then trim (finish - 1) else finish in
+  let finish = trim (Bytes.length attrs) in
+  finish > 0 && Bytes.get attrs (finish - 1) = '/'
+  && not (List.exists (fun attr ->
+    match attr.tag_value with
+    | Some (_, stop) -> stop = finish
+    | None -> false) (parse_tag_attributes ~vue:true attrs))
+
+let vue_closing_name source after_slash =
+  let first = vue_skip_whitespace source after_slash in
+  let rec stop i =
+    if i = Bytes.length source || vue_text_boundary source i then i else stop (i + 1) in
+  Bytes.sub_string source first (stop first - first)
+
+let vue_void_tag = function
+  | "area" | "base" | "br" | "col" | "embed" | "hr" | "img" | "input"
+  | "link" | "meta" | "param" | "source" | "track" | "wbr" -> true
+  | _ -> false
+
+let vue_raw_text name =
+  match String.lowercase_ascii name with
+  | "script" -> String.starts_with ~prefix:"sc" name
+  | "style" -> String.starts_with ~prefix:"st" name
+  | _ -> false
+
+let vue_rcdata name =
+  match String.lowercase_ascii name with
+  | "title" -> String.starts_with ~prefix:"ti" name
+  | "textarea" -> String.starts_with ~prefix:"te" name
+  | _ -> false
 
 let merge_sfc_child accumulator offset child =
   List.iter (fun (comment : comment) ->
@@ -5592,6 +5597,154 @@ let merge_sfc_child accumulator offset child =
       start = diagnostic.span.start + offset; finish = diagnostic.span.finish + offset } }
       :: accumulator.diagnostics_rev) (List.rev child.diagnostics_rev)
 
+let vue_character_reference, vue_attribute_reference =
+  let legacy = [
+    "AElig"; "AMP"; "Aacute"; "Acirc"; "Agrave"; "Aring"; "Atilde"; "Auml"; "COPY";
+    "Ccedil"; "ETH"; "Eacute"; "Ecirc"; "Egrave"; "Euml"; "GT"; "Iacute"; "Icirc";
+    "Igrave"; "Iuml"; "LT"; "Ntilde"; "Oacute"; "Ocirc"; "Ograve"; "Oslash"; "Otilde";
+    "Ouml"; "QUOT"; "REG"; "THORN"; "Uacute"; "Ucirc"; "Ugrave"; "Uuml"; "Yacute";
+    "aacute"; "acirc"; "acute"; "aelig"; "agrave"; "amp"; "aring"; "atilde"; "auml";
+    "brvbar"; "ccedil"; "cedil"; "cent"; "copy"; "curren"; "deg"; "divide"; "eacute";
+    "ecirc"; "egrave"; "eth"; "euml"; "frac12"; "frac14"; "frac34"; "gt"; "iacute";
+    "icirc"; "iexcl"; "igrave"; "iquest"; "iuml"; "laquo"; "lt"; "macr"; "micro";
+    "middot"; "nbsp"; "not"; "ntilde"; "oacute"; "ocirc"; "ograve"; "ordf"; "ordm";
+    "oslash"; "otilde"; "ouml"; "para"; "plusmn"; "pound"; "quot"; "raquo"; "reg";
+    "sect"; "shy"; "sup1"; "sup2"; "sup3"; "szlig"; "thorn"; "times"; "uacute";
+    "ucirc"; "ugrave"; "uml"; "uuml"; "yacute"; "yen"; "yuml";
+  ] in
+  let alpha = Re.alt [Re.rg 'A' 'Z'; Re.rg 'a' 'z'] in
+  let alnum = Re.alt [alpha; Re.rg '0' '9'] in
+  let named = Re.seq [alpha; Re.rep1 alnum; Re.char ';'] in
+  let prefix = Re.alt (List.map Re.str legacy) in
+  let pattern short =
+    Re.compile (Re.seq [Re.char '&'; Re.alt [Re.char '#'; named; short]]) in
+  let boundary = Re.alt [Re.eos; Re.compl [alnum; Re.char '=']] in
+  pattern prefix, pattern (Re.seq [prefix; boundary])
+
+let vue_tag_candidate source pos =
+  if not (starts source pos "</") then sfc_tag_candidate source pos else
+  let name = vue_skip_whitespace source (pos + 2) in
+  name < Bytes.length source && sfc_alphabetic (Bytes.get source name)
+
+let vue_terminal_markup source (comment : comment) =
+  let span = comment.span in
+  let rec tag pos seen =
+    if pos >= span.finish then false else
+    match Bytes.get source pos with
+    | '>' when seen -> true
+    | '<' -> tag (pos + 1) (seen || vue_tag_candidate source pos)
+    | _ -> tag (pos + 1) seen in
+  let ends_with_close =
+    match Bytes.rindex_opt source '<' with
+    | Some i when i >= span.finish && starts source i "</" && vue_tag_candidate source i ->
+        (match vue_close_end source i with
+         | Some stop -> vue_skip_whitespace source stop = Bytes.length source
+         | None -> false)
+    | _ -> false in
+  ends_with_close ||
+  (starts source span.start "//" && vue_skip_whitespace source span.finish = Bytes.length source
+   && tag span.start false)
+
+let vue_interpolation_crosses_block source comments =
+  let length = Bytes.length source in
+  let rec last_tag pos =
+    if pos < 0 then -1 else
+    let c = Bytes.get source (pos + 1) in
+    if Bytes.get source pos = '<' && (sfc_alphabetic c || c = '!') then pos
+    else last_tag (pos - 1) in
+  let last = last_tag (length - 2) in
+  let last_angle = Bytes.rindex_opt source '>' in
+  let keyword pos word =
+    let stop = pos + String.length word in
+    starts source pos word &&
+    (stop = length || not (js_identifier_continue (Bytes.get source stop))) in
+  let relational pos = keyword pos "in" || keyword pos "instanceof" in
+  let operand pos =
+    let first = js_skip_trivia source pos in
+    let rec word i =
+      if i < length && js_identifier_continue (Bytes.get source i) then word (i + 1)
+      else vue_skip_whitespace source i in
+    first < length && (match Bytes.get source first with
+      | '/' -> Option.is_some (js_regex_end source first)
+      | '(' | '[' | '{' | '"' | '\'' | '`' | '!' | '~' | '-' | '+' | '.' -> true
+      | other ->
+        let next = word first in
+        js_identifier_continue other &&
+        (next = length || not (js_identifier_continue (Bytes.get source next))
+         || List.exists (keyword first) ["new"; "typeof"; "void"; "delete"; "await"; "async"]
+         || relational next)) in
+  let rec comparison_continues pos =
+    if pos < length && (js_identifier_continue (Bytes.get source pos) || Bytes.get source pos = '-')
+    then comparison_continues (pos + 1)
+    else let next = vue_skip_whitespace source pos in
+      next < length &&
+      (match Bytes.get source next with
+       | '.' -> comparison_continues (vue_skip_whitespace source (next + 1))
+       | '>' -> operand (next + 1)
+       | '(' | '[' | '+' | '*' | '%' | '^' | '&' | '|' -> true
+       | '/' -> not (starts source (vue_skip_whitespace source (next + 1)) ">")
+       | '-' -> next > pos || vue_skip_whitespace source (next + 1) > next + 1
+       | _ -> relational next) in
+  let opens_tag start =
+    let rec check pos =
+      if pos >= length then false else
+      match Bytes.get source pos with
+      | '=' -> not (starts source pos "==") && Bytes.get source (pos - 1) <> '!'
+      | '>' ->
+          let width =
+            if starts source pos ">>>" then 3
+            else if starts source pos ">>" || starts source pos ">=" then 2
+            else 0 in
+          width = 0 || not (operand (pos + width))
+      | '<' -> false
+      | '?' when pos > start + 1 -> false
+      | ('&' | '|') as op when pos + 1 < length && Bytes.get source (pos + 1) = op -> false
+      | _ -> check (pos + 1) in
+    Option.fold ~none:false ~some:(fun stop -> stop > start) last_angle
+    && Bytes.get source start = '<' && sfc_tag_candidate source start
+    && not (sfc_alphabetic (Bytes.get source (start + 1)) && comparison_continues (start + 1))
+    && check (start + 1) in
+  let closing_name pos =
+    let name = vue_skip_whitespace source pos in
+    ascii_case_starts source name "template" && vue_text_boundary source (name + 8) in
+  let rec check pos stop =
+    pos < stop && ((starts source pos "</" && closing_name (pos + 2)) || check (pos + 1) stop) in
+  let crosses (comment : comment) =
+    let span = comment.span in
+    let next = vue_skip_whitespace source span.finish in
+    let opener = opens_tag next in
+    let quoted =
+      (last < span.finish || not opener) && starts source span.start "/*" && starts source (span.finish - 2) "*/"
+      && let raw = Bytes.sub source span.start (span.finish - span.start) in
+         Option.is_none (find_from raw 2 "/*") in
+    let rec after_angle pos =
+      if pos <= span.start || Bytes.get source (pos - 1) = '>' then pos else after_angle (pos - 1) in
+    let first =
+      if not (starts source span.start "//") then span.start else
+      if next = length || opener
+      then span.start else after_angle span.finish in
+    not quoted && check first (min span.finish last) in
+  match comments with
+  | [] -> false
+  | last :: _ -> vue_terminal_markup source last || List.exists crosses comments
+
+let scan_vue_javascript kind source options accumulator start finish =
+  let attribute, statements = match kind with
+    | `Interpolation -> false, false
+    | `Binding -> true, false
+    | `Handler -> true, true in
+  let reference = if attribute then vue_attribute_reference else vue_character_reference in
+  let child_source = Bytes.sub source start (finish - start) in
+  let encoded = Bytes.contains child_source '&' && Re.execp reference (Bytes.to_string child_source) in
+  if encoded && (attribute || not (Bytes.contains child_source '<')) then true else
+  let child = { comments_rev = []; diagnostics_rev = []; yaml_blocks_rev = [] } in
+  ignore (scan_js_code ~expression:(not statements) child_source JavaScript options child 0 None 0);
+  if not attribute && child.comments_rev <> []
+     && vue_interpolation_crosses_block child_source child.comments_rev then false else begin
+    if not encoded then merge_sfc_child accumulator start child;
+    true
+  end
+
 let scan_vue_attribute_code source _language options accumulator start finish =
   let attrs = Bytes.sub source start (finish - start) in
   List.iter (fun attribute ->
@@ -5602,11 +5755,12 @@ let scan_vue_attribute_code source _language options accumulator start finish =
       | Some (value_start, value_finish) ->
         let value_start = start + value_start in
         let value_finish = start + value_finish in
-        let child_source = Bytes.sub source value_start (value_finish - value_start) in
-        let child = { comments_rev = []; diagnostics_rev = []; yaml_blocks_rev = [] } in
-        scan_javascript ~offset:value_start child_source JavaScript options child;
-        merge_sfc_child accumulator value_start child)
-    (parse_tag_attributes attrs)
+        let statements =
+          (String.starts_with ~prefix:"@" name || String.starts_with ~prefix:"v-on:" name)
+          && Bytes.contains (Bytes.sub source value_start (value_finish - value_start)) ';' in
+        let kind = if statements then `Handler else `Binding in
+        ignore (scan_vue_javascript kind source options accumulator value_start value_finish))
+    (parse_tag_attributes ~vue:true attrs)
 
 let svelte_tag_end source language options accumulator start =
   let length = Bytes.length source in
@@ -5631,6 +5785,81 @@ let svelte_tag_end source language options accumulator start =
     accumulator.diagnostics_rev <- diagnostics_before;
     None
 
+type vue_element = Vue_html | Vue_svg | Vue_math | Vue_integration | Vue_math_text | Vue_annotation
+
+type vue_context = {
+  mutable vue_stack : (string * vue_element) list;
+  mutable vue_xml : bool;
+}
+
+let vue_token_matches value token =
+  let length = String.length value in
+  let number start =
+    let hex = start < length && (value.[start] = 'x' || value.[start] = 'X') in
+    let base = if hex then 16 else 10 in
+    let first = if hex then start + 1 else start in
+    let rec digits i n =
+      if n > 127 then None else
+      match (if i < length then hex_digit value.[i] else None) with
+      | Some d when d < base -> digits (i + 1) (n * base + d)
+      | _ when i = first -> None
+      | _ -> Some (Char.chr n, if i < length && value.[i] = ';' then i + 1 else i) in
+    digits first 0 in
+  let rec loop i j =
+    if j = String.length token then i = length
+    else if i >= length then false
+    else if value.[i] = token.[j] then loop (i + 1) (j + 1)
+    else if value.[i] <> '&' then false
+    else if i + 1 < length && value.[i + 1] = '#' then
+      match number (i + 2) with
+      | None -> false
+      | Some (c, stop) -> c = token.[j] && loop stop (j + 1)
+    else
+      let rest = String.sub value i (length - i) in
+      match token.[j] with
+      | '/' when String.starts_with ~prefix:"&sol;" rest -> loop (i + 5) (j + 1)
+      | '+' when String.starts_with ~prefix:"&plus;" rest -> loop (i + 6) (j + 1)
+      | _ -> false in
+  loop 0 0
+
+let vue_html_encoding attrs =
+  List.exists (fun prop ->
+    let name = Bytes.sub_string attrs prop.tag_name_start (prop.tag_name_finish - prop.tag_name_start) in
+    name = "encoding" && match prop.tag_value with
+    | None -> false
+    | Some (start, finish) ->
+      let value = Bytes.sub_string attrs start (finish - start) in
+      vue_token_matches value "text/html" || vue_token_matches value "application/xhtml+xml")
+    (parse_tag_attributes ~vue:true attrs)
+
+let vue_push context name attrs =
+  let parent = match context.vue_stack with [] -> Vue_html | (_, kind) :: _ -> kind in
+  let ns = match parent, name with
+    | Vue_svg, _ | Vue_annotation, "svg" -> Vue_svg
+    | (Vue_annotation | Vue_math), _
+    | Vue_math_text, ("mglyph" | "malignmark") -> Vue_math
+    | _, "svg" -> Vue_svg
+    | _, "math" -> Vue_math
+    | _ -> Vue_html in
+  let kind = match ns, name with
+    | Vue_svg, ("foreignObject" | "desc" | "title") -> Vue_integration
+    | Vue_math, "annotation-xml" -> if vue_html_encoding attrs then Vue_integration else Vue_annotation
+    | Vue_math, ("mi" | "mo" | "mn" | "ms" | "mtext") -> Vue_math_text
+    | _ -> ns in
+  context.vue_stack <- (name, kind) :: context.vue_stack;
+  if ns <> Vue_html then context.vue_xml <- true
+
+let vue_foreign_element context =
+  match context.vue_stack with [] | (_, Vue_html) :: _ -> false | _ -> true
+
+let vue_pop context name =
+  match context.vue_stack with
+  | (top, _) :: rest when String.lowercase_ascii top = String.lowercase_ascii name ->
+    context.vue_stack <- rest;
+    if not (vue_foreign_element context) then context.vue_xml <- false;
+    true
+  | _ -> false
+
 let rec scan_vue source language options accumulator =
   scan_sfc true source language options accumulator
 and scan_svelte source language options accumulator =
@@ -5638,34 +5867,39 @@ and scan_svelte source language options accumulator =
 and scan_sfc vue source language options accumulator =
   let length = Bytes.length source in
   let html_comment index =
-    let finish, closed = match find_from source (index + 4) "-->" with
+    let from = index + if vue then 2 else 4 in
+    let finish, closed = match find_from source from "-->" with
       | Some close -> (close + 3, true) | None -> (length, false) in
     add_comment accumulator source language options HtmlComment index finish;
     if not closed then add_error accumulator "unterminated-comment"
       "unterminated HTML comment" index finish;
     finish in
   let block index =
-    if ascii_case_starts source index "<script"
+    if vue then begin
+      if index + 1 < length && sfc_alphabetic (Bytes.get source (index + 1)) then
+        let stop = sfc_tag_name_end source index in
+        let tag = Bytes.sub_string source (index + 1) (stop - index - 1) in
+        if stop = length && not (List.mem tag ["script"; "style"; "template"]) then None
+        else Some tag
+      else None
+    end else if ascii_case_starts source index "<script"
        && sfc_tag_boundary (if index + 7 < length then Some (Bytes.get source (index + 7)) else None)
     then Some "script"
     else if ascii_case_starts source index "<style"
             && sfc_tag_boundary (if index + 6 < length then Some (Bytes.get source (index + 6)) else None)
     then Some "style"
-    else if vue && ascii_case_starts source index "<template"
-            && sfc_tag_boundary (if index + 9 < length then Some (Bytes.get source (index + 9)) else None)
-    then Some "template"
     else None in
-  let run_block name content_start content_finish lang =
-    let resolved = match name with
+  let resolve name lang = match name with
       | "script" -> vue_script_language lang
       | "style" -> vue_style_language lang
       | "template" ->
-        (match Option.map String.lowercase_ascii lang with
-         | None | Some "html" -> Some (Html, Standard) | Some _ -> None)
+        (match lang with
+         | None | Some "" -> Some (Html, Standard)
+         | Some token when vue_token_matches token "html" -> Some (Html, Standard)
+         | Some _ -> None)
       | _ -> None in
+  let run_block resolved content_start content_finish =
     match resolved with
-    | Some (Html, _) ->
-      scan_sfc_template vue source language options accumulator content_start content_finish
     | Some (embedded, dialect) ->
       let child_source = Bytes.sub source content_start (content_finish - content_start) in
       let child = { comments_rev = []; diagnostics_rev = []; yaml_blocks_rev = [] } in
@@ -5682,10 +5916,16 @@ and scan_sfc vue source language options accumulator =
     else if starts source index "<!--" then loop (html_comment index)
     else if not vue && Bytes.get source index = '{' then
       loop (scan_js_code source language options accumulator (index + 1) (Some 1) 0)
+    else if vue && starts source index "</"
+         && (let name = vue_skip_whitespace source (index + 2) in
+             name < length && sfc_alphabetic (Bytes.get source name)) then
+      (match vue_close_end source index with
+       | Some finish when vue_void_tag (vue_closing_name source (index + 2)) -> loop finish
+       | _ -> add_error accumulator "lexical-ambiguity" "unmatched single-file component end tag" index length)
     else if Bytes.get source index = '<' then begin
       match block index with
       | Some name ->
-        let tag_finish = if vue then sfc_vue_tag_end source index
+        let tag_finish = if vue then sfc_html_tag_end source index
           else svelte_tag_end source language options accumulator index in
         (match tag_finish with
          | None -> add_error accumulator "unterminated-html-tag"
@@ -5693,17 +5933,34 @@ and scan_sfc vue source language options accumulator =
          | Some tag_finish ->
            let attrs_start = index + 1 + String.length name in
            let attrs = Bytes.sub source attrs_start (max 0 (tag_finish - 1 - attrs_start)) in
-           let lang = tag_attr_value attrs (Bytes.of_string "lang") in
-           (match sfc_find_close source tag_finish name with
+           if vue && vue_self_closing attrs then loop tag_finish else
+           let lang = tag_attr_value ~vue attrs (Bytes.of_string "lang") in
+           let resolved = resolve name lang in
+           let close = match resolved with
+             | Some (Html, _) ->
+               let child = { comments_rev = []; diagnostics_rev = []; yaml_blocks_rev = [] } in
+               let mode = if vue_has_pre_directive attrs
+                 then `Literal else `Active in
+               let context = { vue_stack = []; vue_xml = false } in
+               let end_tag = scan_vue_template source language options child context mode false tag_finish name in
+               let after = Option.bind end_tag (vue_close_end source) in
+               Option.iter (fun _ -> merge_sfc_child accumulator 0 child) after;
+               after
+             | _ ->
+               match sfc_find_close ~vue source tag_finish name with
+               | None -> if vue && vue_void_tag name then Some length else None
+               | Some pos ->
+                 let after = if vue then vue_close_end source pos else Some pos in
+                 Option.iter (fun _ -> run_block resolved tag_finish pos) after;
+                 after in
+           (match close with
             | None -> add_error accumulator "unterminated-embedded-language"
                 "unterminated single-file component element" index length
-            | Some closing ->
-              run_block name tag_finish closing lang;
-              loop closing))
+            | Some after -> loop after))
       | None ->
         if not (sfc_tag_candidate source index) then loop (index + 1)
         else
-          let finish = if vue then sfc_vue_tag_end source index
+          let finish = if vue then sfc_html_tag_end source index
             else svelte_tag_end source language options accumulator index in
           match finish with Some finish -> loop finish | None -> loop (index + 1)
     end else if Bytes.get source index = '\r' || Bytes.get source index = '\n'
@@ -5711,42 +5968,73 @@ and scan_sfc vue source language options accumulator =
     else loop (index + 1) in
   loop 0
 
-and scan_sfc_template vue source language options accumulator start finish =
+and scan_vue_template source language options accumulator context mode text content_start name =
   let length = Bytes.length source in
-  let html_comment index =
-    let finish, closed = match find_from source (index + 4) "-->" with
-      | Some close -> (close + 3, true) | None -> (length, false) in
-    add_comment accumulator source language options HtmlComment index finish;
-    if not closed then add_error accumulator "unterminated-comment"
-      "unterminated HTML comment" index finish;
-    finish in
-  let rec loop index =
-    if index >= finish then ()
-    else if starts source index "<!--" then loop (html_comment index)
-    else if vue && starts source index "{{" then
-      loop (scan_js_code source language options accumulator (index + 2) (Some 2) 0)
-    else if Bytes.get source index = '<' && sfc_tag_candidate source index then
-      (match sfc_vue_tag_end source index with
-       | None -> loop (index + 1)
-       | Some tag_finish ->
-         let name_finish = sfc_tag_name_end source index in
-         let attrs_finish = max name_finish (tag_finish - 1) in
-         let attrs = Bytes.sub source name_finish (attrs_finish - name_finish) in
-         if vue && tag_has_attribute attrs (Bytes.of_string "v-pre") then begin
-           let name = Bytes.sub_string source (index + 1) (name_finish - index - 1) in
-           match sfc_balanced_close source tag_finish name with
-           | Some closing ->
-             loop (Option.value ~default:closing (sfc_html_tag_end source closing))
-           | None ->
-             scan_vue_attribute_code source language options accumulator name_finish attrs_finish;
-             loop tag_finish
-         end else begin
-           if vue then
-             scan_vue_attribute_code source language options accumulator name_finish attrs_finish;
-           loop tag_finish
-         end)
-    else loop (index + 1) in
-  loop start
+  let terminator = "</" ^ name in
+  let rec next i =
+    if i >= length then None else
+    if Bytes.get source i = '<' then begin
+      let after = i + String.length terminator in
+      if not text || (vue_text_boundary source after && ascii_case_starts source i terminator)
+      then Some i else next (i + 1)
+    end
+    else if mode = `Active && starts source i "{{" then
+      match find_from source (i + 2) "}}" with
+      | None -> None
+      | Some finish ->
+        if scan_vue_javascript `Interpolation source options accumulator (i + 2) finish
+        then next (finish + 2) else None
+    else next (i + 1) in
+  let rec loop index depth =
+    match next index with
+    | None -> None
+    | Some tag when text -> Some tag
+    | Some tag when vue_foreign_element context && starts source tag "<![CDATA[" ->
+      (match find_from source (tag + 9) "]]>" with
+       | None -> None
+       | Some close -> loop (close + 3) depth)
+    | Some tag when starts source tag "<!--" ->
+      (match find_from source (tag + 2) "-->" with
+       | None -> None
+       | Some close ->
+         if mode <> `Opaque then add_comment accumulator source language options HtmlComment tag (close + 3);
+         loop (close + 3) depth)
+    | Some tag when starts source tag "</" ->
+      let elt = vue_closing_name source (tag + 2) in
+      (match vue_close_end source tag with
+       | None -> None
+       | Some finish when vue_void_tag elt -> loop finish depth
+       | Some _ when depth = 1 ->
+         if String.lowercase_ascii elt = String.lowercase_ascii name then Some tag else None
+       | Some finish -> if vue_pop context elt then loop finish (depth - 1) else None)
+    | Some tag when not (sfc_tag_candidate source tag) -> loop (tag + 1) depth
+    | Some tag ->
+      match sfc_html_tag_end source tag with
+      | None -> None
+      | Some finish when not (sfc_alphabetic (Bytes.get source (tag + 1))) ->
+        loop finish depth
+      | Some finish ->
+        let after_name = sfc_tag_name_end source tag in
+        let elt = Bytes.sub_string source (tag + 1) (after_name - tag - 1) in
+        let attrs = Bytes.sub source after_name (finish - 1 - after_name) in
+        let verbatim = mode <> `Opaque && vue_has_pre_directive attrs in
+        if mode = `Active && not verbatim then
+          scan_vue_attribute_code source language options accumulator after_name (finish - 1);
+        let raw = not context.vue_xml && vue_raw_text elt in
+        let text = raw || (not context.vue_xml && vue_rcdata elt) in
+        vue_push context elt attrs;
+        if vue_void_tag elt || vue_self_closing attrs then begin
+          if vue_pop context elt then loop finish depth else None
+        end else begin
+          if verbatim || text then
+            let child_mode = if verbatim || raw then `Opaque else mode in
+            let close = scan_vue_template source language options accumulator context child_mode text finish elt in
+            Option.bind close (fun pos ->
+              if not (vue_pop context elt) then None else
+              Option.bind (vue_close_end source pos) (fun end_tag -> loop end_tag depth))
+          else loop finish (depth + 1)
+        end in
+  loop content_start 1
 
 let strip_comment_markers raw =
   let openers = comment_openers in
@@ -6754,7 +7042,7 @@ let rec scan_html source language options accumulator =
       | Some content_start ->
         let attrs = Bytes.sub source (index + 1 + String.length name)
           (max 0 (content_start - 1 - (index + 1 + String.length name))) in
-        let kind = tag_attr_value attrs (Bytes.of_string "type") in
+        let kind = tag_attr_value ~vue:false attrs (Bytes.of_string "type") in
         let embedded =
           if name = "script" then html_script_language kind else html_style_language kind in
         let closing = find_close content_start name in

@@ -5543,6 +5543,64 @@ fn scss_is_detected_from_its_extensions() {
 }
 
 #[test]
+fn vue_edits_after_an_unclosed_verbatim_element_match_a_full_scan() {
+    use ocomment_core::{DocumentChange, IncrementalDocument};
+
+    let source = b"<template><div v-pre><!-- note --></template>\n<script>const value = \"\"; /* tail */</script>";
+    let mut document =
+        IncrementalDocument::new(source.to_vec(), Language::Vue, ScanOptions::default(), 1);
+    let at = source.windows(2).position(|w| w == b"\"\"").unwrap() + 1;
+    let closing = b"</div>";
+    document
+        .apply_changes(
+            &[DocumentChange {
+                span: ByteSpan::new(at, at),
+                replacement: closing.to_vec(),
+            }],
+            2,
+        )
+        .unwrap();
+    let expected = scan(document.source(), Language::Vue, ScanOptions::default());
+    assert_eq!(document.report(), &expected);
+    document
+        .apply_changes(
+            &[DocumentChange {
+                span: ByteSpan::new(at, at + closing.len()),
+                replacement: Vec::new(),
+            }],
+            3,
+        )
+        .unwrap();
+    assert_eq!(
+        document.report(),
+        &scan(source, Language::Vue, ScanOptions::default())
+    );
+}
+
+#[test]
+fn vue_edits_can_hide_the_template_end_inside_a_comment() {
+    use ocomment_core::{DocumentChange, IncrementalDocument};
+
+    let source = b"<template><!--a--></template><!--b-->";
+    let mut document =
+        IncrementalDocument::new(source.to_vec(), Language::Vue, ScanOptions::default(), 1);
+    assert_eq!(document.report().comments.len(), 2);
+    document
+        .apply_changes(
+            &[DocumentChange {
+                span: ByteSpan::new(15, 18),
+                replacement: Vec::new(),
+            }],
+            2,
+        )
+        .unwrap();
+    let expected = scan(document.source(), Language::Vue, ScanOptions::default());
+    assert!(!expected.valid);
+    assert!(expected.comments.is_empty());
+    assert_eq!(document.report(), &expected);
+}
+
+#[test]
 fn vue_template_comments_and_mustaches_are_handled() {
     let source = b"<template>\n<!-- note -->\n<div>{{ x /* c */ }} // text</div>\n</template>\n";
     let report = scan(source, Language::Vue, ScanOptions::default());

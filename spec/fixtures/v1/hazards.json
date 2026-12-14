@@ -12873,6 +12873,5771 @@
       }
     },
     {
+      "id": "vue-open-comment-lines",
+      "language": "vue",
+      "operation": "transform",
+      "options": {
+        "policy": "all",
+        "layout": "lines"
+      },
+      "source_utf8": "<template><!--</template><!--",
+      "note": "An unfinished comment hides the template end tag from the Vue tokenizer.",
+      "expect": {
+        "valid": false,
+        "comments": [],
+        "diagnostics": [
+          {
+            "code": "unterminated-embedded-language",
+            "start": 0,
+            "end": 29
+          }
+        ],
+        "output_utf8": "<template><!--</template><!--"
+      }
+    },
+    {
+      "id": "vue-open-comment-columns",
+      "language": "vue",
+      "operation": "transform",
+      "options": {
+        "policy": "all",
+        "layout": "columns"
+      },
+      "source_utf8": "<template><!--</template><!--",
+      "note": "An unfinished comment hides the template end tag from the Vue tokenizer.",
+      "expect": {
+        "valid": false,
+        "comments": [],
+        "diagnostics": [
+          {
+            "code": "unterminated-embedded-language",
+            "start": 0,
+            "end": 29
+          }
+        ],
+        "output_utf8": "<template><!--</template><!--"
+      }
+    },
+    {
+      "id": "vue-open-comment-compact",
+      "language": "vue",
+      "operation": "transform",
+      "options": {
+        "policy": "all",
+        "layout": "compact"
+      },
+      "source_utf8": "<template><!--</template><!--",
+      "note": "An unfinished comment hides the template end tag from the Vue tokenizer.",
+      "expect": {
+        "valid": false,
+        "comments": [],
+        "diagnostics": [
+          {
+            "code": "unterminated-embedded-language",
+            "start": 0,
+            "end": 29
+          }
+        ],
+        "output_utf8": "<template><!--</template><!--"
+      }
+    },
+    {
+      "id": "vue-region-comment",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template><!-- </template> -->{{ y /* note */ }}</template><!-- tail -->",
+      "note": "A complete HTML comment can contain a closing tag before the next interpolation.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 10,
+            "end": 30,
+            "kind": "html-comment",
+            "action": "keep"
+          },
+          {
+            "start": 35,
+            "end": 45,
+            "kind": "block",
+            "action": "remove"
+          },
+          {
+            "start": 59,
+            "end": 72,
+            "kind": "html-comment",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "vue-region-nested",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template><template v-if=\"ok\">a</template>{{ y /* note */ }}</template>",
+      "note": "A nested template leaves the rest of the outer template active.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 47,
+            "end": 57,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "vue-region-pug",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template lang=\"pug\">// <template></template><script>/* x */</script>",
+      "note": "Non-HTML template content stays opaque until the first closing tag.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 53,
+            "end": 60,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "vue-interpolation-comment-limit",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template>{{ x /* }}</template><script>/* tail */</script>",
+      "note": "An unfinished JavaScript comment in an interpolation stops at the interpolation delimiter.",
+      "expect": {
+        "valid": false,
+        "comments": [
+          {
+            "start": 15,
+            "end": 18,
+            "kind": "block",
+            "action": "remove"
+          },
+          {
+            "start": 39,
+            "end": 49,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [
+          {
+            "code": "unterminated-comment",
+            "start": 15,
+            "end": 18
+          }
+        ]
+      }
+    },
+    {
+      "id": "vue-quoted-boundary-double",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template><p title=\"</template>\">{{ y /* note */ }}</p></template>",
+      "note": "A quoted attribute value can contain a closing tag before an interpolation.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 38,
+            "end": 48,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "vue-quoted-boundary-single",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template><a title='<template>'>{{ v /* keep scanning */ }}</a></template>",
+      "note": "A tag in a single-quoted attribute does not open a nested template.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 37,
+            "end": 56,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "vue-expression-closing-tag",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template>{{ x /* </template> */ }}</template><script>/* x */</script>",
+      "note": "A closing tag inside a JavaScript comment belongs to the interpolation.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 15,
+            "end": 32,
+            "kind": "block",
+            "action": "remove"
+          },
+          {
+            "start": 54,
+            "end": 61,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "vue-expression-opening-tag",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template>{{ \"<template>\" /* expression */ }}</template>",
+      "note": "Template text inside a quoted JavaScript value leaves the depth unchanged.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 26,
+            "end": 42,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "vue-expression-unfinished",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template>{{ x /*</template><script> /*x*/ </script>",
+      "note": "No following block is established when the interpolation lacks its end marker.",
+      "expect": {
+        "valid": false,
+        "comments": [],
+        "diagnostics": [
+          {
+            "code": "unterminated-embedded-language",
+            "start": 0,
+            "end": 52
+          }
+        ]
+      }
+    },
+    {
+      "id": "vue-expression-verbatim",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template><p v-pre>{{ </p></template><script>// tail\n</script>",
+      "note": "A v-pre region keeps literal opening braces and ends before the next block.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 45,
+            "end": 52,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "vue-expression-literal",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template><p v-pre>{{</p>{{ x /* </template> */ }}</template>",
+      "note": "Literal braces under v-pre do not start an interpolation that extends past the element.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 30,
+            "end": 47,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "vue-raw-closing-directive",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template><img v-pre :src=\"name /* text */\"/><p>{{ x /* y */ }}</p></template>",
+      "note": "A directive on a self-closing v-pre element stays raw and the next interpolation is active.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 53,
+            "end": 60,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "vue-raw-closing-sibling",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template><div v-pre/><div>{{ x /* active */ }}</div></template>",
+      "note": "A self-closing v-pre element leaves a sibling of the same name active.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 32,
+            "end": 44,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "vue-raw-closing-nested",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template><template v-if=\"ok\"/><p>{{ x /* after */ }}</p></template>",
+      "note": "A self-closing nested template does not increase template depth.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 39,
+            "end": 50,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "vue-root-raw-braces",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template v-pre><div>{{</div></template><script>// outside\n</script>",
+      "note": "An unmatched pair of literal braces in a v-pre template leaves the following script visible.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 48,
+            "end": 58,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "vue-root-raw-expression",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template v-pre><div>{{ name /* tag */ }}</div></template>",
+      "note": "The Vue compiler treats interpolation markers as text under a template with v-pre.",
+      "expect": {
+        "valid": true,
+        "comments": [],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "vue-empty-template-external",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template src=\"./form.html\"/><script>/* active */</script>",
+      "note": "An external template has no inline body to scan before the next script.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 37,
+            "end": 49,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "vue-empty-template-inline",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template/><script>/* active */</script>",
+      "note": "A self-closing template ends at the start tag.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 19,
+            "end": 31,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "vue-empty-template-adjacent",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<script src=\"./setup.js\"/><template>{{ x /* inline */ }}</template><style src=\"./layout.css\"/>",
+      "note": "An external script before the template and an external style after it each close in place.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 41,
+            "end": 53,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "vue-raw-void-directive",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template><input v-pre :x=\"x /* attr */\"><p>{{ x /* next */ }}</p></template>",
+      "note": "A void element with v-pre keeps its attribute values opaque even without a closing slash.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 49,
+            "end": 59,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "vue-rcdata-textarea-markup-text",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template><textarea><b :id=\"2 /* text */\">x</b></textarea><b :id=\"2 /* real */\">ok</b></template>",
+      "note": "Tag syntax in a textarea remains visible text and sibling bindings still contain JavaScript.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 68,
+            "end": 78,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "vue-rcdata-title-markup-text",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template><title :id=\"a /* key */\"><b :id=\"2 /* text */\">x</b>{{ name /* label */ }}</title></template>",
+      "note": "A title keeps apparent nested attributes as text while its own bindings and interpolations remain active.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 24,
+            "end": 33,
+            "kind": "block",
+            "action": "remove"
+          },
+          {
+            "start": 70,
+            "end": 81,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "vue-rcdata-textarea-markup-comment",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template><textarea><!-- text --></textarea><!-- actual --></template>",
+      "note": "An apparent comment in a textarea is text.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 44,
+            "end": 59,
+            "kind": "html-comment",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "vue-rcdata-title-outer-component",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template><Title><b :id=\"2 /* real */\">ok</b></Title></template>",
+      "note": "A component with a capitalized name still accepts child elements.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 27,
+            "end": 37,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "vue-rcdata-limits-end",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template><textarea></template></textarea><div :title=\"a /* edit */\"></div></template><script>/* script */</script>",
+      "note": "An end tag shown in a textarea does not end the template.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 57,
+            "end": 67,
+            "kind": "block",
+            "action": "remove"
+          },
+          {
+            "start": 94,
+            "end": 106,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "vue-rcdata-limits-start",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template><title><template></title><p>{{ x /* real */ }}</p></template>",
+      "note": "An apparent template start in a title does not open a block.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 43,
+            "end": 53,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "vue-rcdata-limits-v-pre",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template><textarea v-pre>{{ <!--</textarea><p>{{ x /* real */ }}</p></template>",
+      "note": "A verbatim textarea can contain unclosed interpolation and comment markers.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 52,
+            "end": 62,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "vue-rcdata-limits-quoted",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template><textarea>{{ \"</textarea>\" }}<b :id=\"2 /* text */\">x</b></textarea>{{ x /* real */ }}</template>",
+      "note": "An end tag inside an interpolation does not close the textarea.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 82,
+            "end": 92,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "vue-rcdata-limits-not-end",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template><title></title-extra><b :id=\"2 /* text */\">x</b></title>{{ x /* real */ }}</template>",
+      "note": "A longer name with the same prefix does not end a title.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 71,
+            "end": 81,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "vue-rcdata-limits-after-empty",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template><textarea/><p :id=\"x /* attr */\"></p><title />{{ y /* real */ }}</template>",
+      "note": "Self-closing elements do not hide later markup.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 31,
+            "end": 41,
+            "kind": "block",
+            "action": "remove"
+          },
+          {
+            "start": 61,
+            "end": 71,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "vue-rcdata-limits-case",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template><teXtarea><b :id=\"2 /* text */\">x</b></teXtarea><tiTle>{{x /* real */}}</tiTle></template>",
+      "note": "The Vue tokenizer accepts mixed case after the first two letters of a special name.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 69,
+            "end": 79,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "vue-rcdata-limits-slash",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template><title></title/><b :id=\"2 /* text */\">x</b></title>{{ x /* real */ }}</template>",
+      "note": "A slash after the name cannot end a title in character data.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 66,
+            "end": 76,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "vue-bare-slash-raw",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template><div v-pre url=/>{{ x /* text */ }}</div>{{ y /* real */ }}</template>",
+      "note": "A slash in an unquoted value keeps the element open and its contents literal.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 56,
+            "end": 66,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "vue-bare-slash-space",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template><pre v-pre id=foo/   >{{ x /* text */ }}</pre>{{ y /* real */ }}</template>",
+      "note": "Spaces after the value do not turn its final slash into a delimiter.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 61,
+            "end": 71,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "vue-bare-slash-text",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template><textarea name=a/><b :id=\"2 /* text */\">x</b></textarea>{{ y /* real */ }}</template>",
+      "note": "An unquoted value can end in a slash before visible text.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 71,
+            "end": 81,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "vue-bare-slash-template",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template data-path=/a/>{{ x /* real */ }}</template>",
+      "note": "An unquoted path does not close the root template.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 29,
+            "end": 39,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "vue-bare-slash-script",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<script data-path=/a/>const num = 2 /* real */</script>",
+      "note": "A trailing slash in an attribute value leaves the script body active.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 36,
+            "end": 46,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "vue-bare-slash-nested",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template><template v-if=\"ok\" data-path=/>ok</template>{{ y /* real */ }}</template>",
+      "note": "A nested template with an unquoted path still needs its own end tag.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 60,
+            "end": 70,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "vue-bare-slash-empty",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template><template v-if=\"ok\" data-path=/a/ />{{ y /* real */ }}</template>",
+      "note": "A separate slash closes a tag after an unquoted path.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 51,
+            "end": 61,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "vue-bare-slash-quoted",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template><template v-if=\"ok\" data-path=\"/a/\"/>{{ y /* real */ }}</template>",
+      "note": "A slash outside a quoted attribute closes an empty tag.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 52,
+            "end": 62,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "vue-unpaired-brace-raw",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template><div v-pre name=x{>{{ x /* text */ }}</div>{{ y /* real */ }}</template>",
+      "note": "An open brace in an attribute does not extend the start tag.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 58,
+            "end": 68,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "vue-unpaired-brace-block",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template data-name=foo{>{{ y /* real */ }}</template>",
+      "note": "An unmatched brace can end a value on the root template.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 30,
+            "end": 40,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "vue-unpaired-brace-after",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template><div name=x{>ok</div>{{ y /* real */ }}</template>",
+      "note": "A brace inside a name value cannot hide a later interpolation.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 36,
+            "end": 46,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "vue-unpaired-brace-script",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<script data-x=foo{>let a = 2 /* real */</script>",
+      "note": "A script can follow a value with a literal brace.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 30,
+            "end": 40,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "vue-bare-brace-raw",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template><div v-pre data-id={foo}/>{{ x /* text */ }}</div>{{ y /* real */ }}</template>",
+      "note": "A slash after a brace remains inside the unquoted value.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 65,
+            "end": 75,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "vue-bare-brace-raw-later",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template><div data-id={foo v-pre>{{ x /* text */ }}</div>{{ y /* real */ }}</template>",
+      "note": "Whitespace ends the unquoted value before a separate directive.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 63,
+            "end": 73,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "vue-bare-brace-lang",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<script data-id={foo lang=\"jsonc\">1 /* text */</script><template>{{ y /* real */ }}</template>",
+      "note": "A brace in a preceding value cannot hide the language of a script.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 70,
+            "end": 80,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "vue-bare-brace-title",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template><title id={x}/><b :id=\"2 /* text */\">x</b></title>{{ y /* real */ }}</template>",
+      "note": "The slash in a title attribute belongs to its value.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 65,
+            "end": 75,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "vue-bare-brace-empty",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template><template v-if=\"ok\" data-id={foo}/ />{{ y /* real */ }}</template>",
+      "note": "A separate slash after a complete value closes the tag.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 52,
+            "end": 62,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "vue-bare-brace-before",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template><div data-id={x} v-pre>{{ x /* text */ }}</div>{{ y /* real */ }}</template>",
+      "note": "A paired brace is also ordinary text before a directive.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 62,
+            "end": 72,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "vue-void-raw-script",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template><input v-pre :id=\"x /* raw */\">{{ x /* active */ }}</template><script>const s = \"</input>\"; /* tail */</script>",
+      "note": "An input ends at its start tag even if a later script contains a matching end tag.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 46,
+            "end": 58,
+            "kind": "block",
+            "action": "remove"
+          },
+          {
+            "start": 102,
+            "end": 112,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "vue-void-raw-sibling",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template><br v-pre>{{ x /* active */ }}{{ \"</br>\" }}</template>",
+      "note": "An end tag inside a sibling expression can't give a br element a body.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 25,
+            "end": 37,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "vue-verbatim-missing-end",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template><div v-pre><!-- note --></template>\n<script>const value = \"\"; /* tail */</script>",
+      "note": "An unclosed element with v-pre leaves the template boundary uncertain.",
+      "expect": {
+        "valid": false,
+        "comments": [],
+        "diagnostics": [
+          {
+            "code": "unterminated-embedded-language",
+            "start": 0,
+            "end": 91
+          }
+        ]
+      }
+    },
+    {
+      "id": "vue-root-pre-remove",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template v-pre><!-- note -->{{ x /* literal */ }}<b :id=\"x /* text */\"/><textarea><!-- text -->{{ <!--</textarea></template>",
+      "options": {
+        "policy": "all"
+      },
+      "note": "A root v-pre template still exposes HTML comments to the all policy.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 16,
+            "end": 29,
+            "kind": "html-comment",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "vue-root-pre-preserve",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template v-pre><!-- note --><title><!-- text -->{{ x /* literal */ }}</title></template>",
+      "note": "The conservative policy keeps the HTML comment and treats title content as text.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 16,
+            "end": 29,
+            "kind": "html-comment",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "vue-delimiter-textarea",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template><textarea>{{ x // unfinished }}</textarea><p :id=\"y /* real */\"/></template>",
+      "note": "The interpolation delimiter ends a line comment before the following directive.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 25,
+            "end": 39,
+            "kind": "line",
+            "action": "remove"
+          },
+          {
+            "start": 62,
+            "end": 72,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "vue-delimiter-siblings",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template>{{ x // trailing }}{{ y /* next */ }}</template><script>/* script */</script>",
+      "note": "A second interpolation on the same line has its own lexical state.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 15,
+            "end": 27,
+            "kind": "line",
+            "action": "remove"
+          },
+          {
+            "start": 34,
+            "end": 44,
+            "kind": "block",
+            "action": "remove"
+          },
+          {
+            "start": 66,
+            "end": 78,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "vue-delimiter-adjacent-braces",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template>{{ {a: {b: 1}} // outside }}<div :id=\"x /* active */\"/></template>",
+      "note": "Vue closes the interpolation at its first double brace even inside nested JavaScript objects.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 50,
+            "end": 62,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "vue-expression-object-division",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template><a :id=\"{count: 1} / 2 /* binding */\"/>{{ {n: 3} / 4 /* value */ }}</template>",
+      "note": "An initial object literal in a binding or interpolation can be the numerator in a division.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 33,
+            "end": 46,
+            "kind": "block",
+            "action": "remove"
+          },
+          {
+            "start": 63,
+            "end": 74,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "vue-expression-event-statements",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template><b @click=\"{} /[/*]/.test(x); y() /* event */\" :title=\"{a: 1} / 3 /* binding */\"/></template>",
+      "note": "An inline event handler can start with a statement block before a regular expression.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 44,
+            "end": 55,
+            "kind": "block",
+            "action": "remove"
+          },
+          {
+            "start": 76,
+            "end": 89,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "vue-entity-directive",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template><b name={a} :id=\"&quot;/* literal */&quot;\" :x=\"x /* real */\" /></template>",
+      "note": "A directive containing encoded quotes keeps its string data without hiding a separate binding.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 60,
+            "end": 70,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "vue-entity-interpolation",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template>{{ &#39;/* data */&#39; }}{{ x && y /* real */ }}</template>",
+      "note": "Vue decodes decimal character references before evaluating the expression.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 46,
+            "end": 56,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "vue-entity-hex",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template><b v-on:click=\"run(&#x22/* string */&#x22)\"/><p>{{ a /* ok */ }}</p></template>",
+      "note": "A numeric character reference can omit the semicolon.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 63,
+            "end": 71,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "vue-entity-short-quote",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template><textarea>{{ &QUOT// name&QUOT }}</textarea>{{ y /* next */ }}</template>",
+      "note": "A legacy named character reference can delimit a string in a text element.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 59,
+            "end": 69,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "vue-entity-line-break",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template>{{ 1 // note&NewLine; + 2 }}</template>",
+      "note": "An encoded line break can end a comment before the raw line ends.",
+      "expect": {
+        "valid": true,
+        "comments": [],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "vue-ampersand-logical",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template>{{ x&&ready /* logical */ }}<b :value=\"mask&flags /* bitwise */\"/></template>",
+      "note": "Logical and bitwise operators adjacent to identifiers still allow ordinary comments.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 22,
+            "end": 35,
+            "kind": "block",
+            "action": "remove"
+          },
+          {
+            "start": 60,
+            "end": 73,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "vue-ampersand-statement",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template><b @click=\"a&&b; c() /* real */\"/>{{ x&&y /* note */ }}</template>",
+      "note": "A single letter between an ampersand and a statement terminator cannot name a character reference.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 31,
+            "end": 41,
+            "kind": "block",
+            "action": "remove"
+          },
+          {
+            "start": 52,
+            "end": 62,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "vue-xml-title",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template><svg><title><span :id=\"x /* active */\"/></title></svg><title><span :id=\"y /* literal */\"/></title></template>",
+      "note": "Vue tokenizes the first title in XML mode and the last one as HTML text.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 35,
+            "end": 47,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "vue-xml-textarea",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template><math><textarea><b :id=\"x /* active */\"/></textarea></math><textarea><b :id=\"y /* text */\"/></textarea></template>",
+      "note": "A MathML parent disables the HTML textarea rule until its end tag.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 36,
+            "end": 48,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "vue-xml-nested",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template><svg><svg/><svg><title><b :id=\"x /* deep */\"/></title></svg><title><b :id=\"x /* outer */\"/></title></svg><SVG><title><b :id=\"x /* text */\"/></title></SVG></template>",
+      "note": "Nested SVG elements restore the enclosing mode and the tag that opens SVG is case sensitive.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 43,
+            "end": 53,
+            "kind": "block",
+            "action": "remove"
+          },
+          {
+            "start": 87,
+            "end": 98,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "vue-xml-comment",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template><svg><title><!-- </title></template> --><a :id=\"x /* active */\"/></title></svg></template><script>/* tail */</script>",
+      "note": "A complete comment in an SVG title can contain both end tags.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 22,
+            "end": 50,
+            "kind": "html-comment",
+            "action": "keep"
+          },
+          {
+            "start": 60,
+            "end": 72,
+            "kind": "block",
+            "action": "remove"
+          },
+          {
+            "start": 108,
+            "end": 118,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "vue-xml-opaque",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template><svg><title v-pre><!-- </title></template> --></title><title><g :id=\"x /* active */\"/></title></svg></template>",
+      "note": "A verbatim SVG title hides its comments while preserving the enclosing XML context.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 81,
+            "end": 93,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "vue-integration-svg",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template><svg><foreignObject><div><title><a :id=\"x /* child */\"/></title></div><title><a :id=\"x /* html */\"/></title></foreignObject><title><a :id=\"x /* still text */\"/></title><title><a :id=\"x /* svg */\"/></title></svg></template>",
+      "note": "A closing HTML child resets XML tokenization inside foreignObject before the SVG sibling opens.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 52,
+            "end": 63,
+            "kind": "block",
+            "action": "remove"
+          },
+          {
+            "start": 195,
+            "end": 204,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "vue-integration-math",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template><math><mtext><span><title><a :id=\"x /* child */\"/></title></span><title><a :id=\"x /* html */\"/></title></mtext><title><a :id=\"x /* still text */\"/></title><title><a :id=\"x /* math */\"/></title></math></template>",
+      "note": "Closing a nested HTML child of mtext restores text mode for its sibling.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 46,
+            "end": 57,
+            "kind": "block",
+            "action": "remove"
+          },
+          {
+            "start": 182,
+            "end": 192,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "vue-integration-annotation",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template><math><annotation-xml encoding=\"text/html\"><div><title><a :id=\"x /* child */\"/></title></div><title><a :id=\"x /* html */\"/></title></annotation-xml><annotation-xml encoding=\"text/xml\"><div/><title><a :id=\"x /* math */\"/></title></annotation-xml></math></template>",
+      "note": "Only an HTML encoding introduces an HTML child under annotation-xml.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 75,
+            "end": 86,
+            "kind": "block",
+            "action": "remove"
+          },
+          {
+            "start": 217,
+            "end": 227,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "vue-integration-void",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template><svg><desc><section><br><title><i :id=\"x /* literal */\"/></title></section></desc></svg></template>",
+      "note": "A void element can reset XML tokenization when its parent is an HTML element inside desc.",
+      "expect": {
+        "valid": true,
+        "comments": [],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "vue-integration-self-close",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template><math><mi><div><a/><textarea><i :id=\"x /* literal */\"/></textarea></div></mi></math></template>",
+      "note": "A self-closing child under HTML can restore the HTML textarea rule.",
+      "expect": {
+        "valid": true,
+        "comments": [],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "vue-cdata-svg",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template><svg><![CDATA[><a :id=\"x /* text */\"/>{{ y /* text */ }}</template>]]><title><g :id=\"x /* active */\"/></title></svg></template><script>/* next */</script>",
+      "note": "CDATA in SVG protects literal template syntax and embedded end tags.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 97,
+            "end": 109,
+            "kind": "block",
+            "action": "remove"
+          },
+          {
+            "start": 145,
+            "end": 155,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "vue-cdata-math",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template><math><![CDATA[> <!-- written --> {{ x /* literal */ }}]]></math>{{ y /* next */ }}</template>",
+      "note": "CDATA in MathML is text even if it contains comment and interpolation markers.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 80,
+            "end": 90,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "vue-encoding-slash",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template><math><annotation-xml encoding=\"text&#47;html\"><div><br><title><i :id=\"x /* literal */\"/></title></div></annotation-xml></math><math><annotation-xml encoding=\"te&#88;t/html\"><div><br><title><i :id=\"x /* active */\"/></title></div></annotation-xml></math></template>",
+      "note": "Vue checks the exact decoded encoding of a MathML annotation.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 210,
+            "end": 222,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "vue-encoding-xhtml",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template><math><annotation-xml encoding=\"appli&#99;ation&sol;xhtml&plus;xml\"><div><br><title><i :id=\"x /* text */\"/></title></div></annotation-xml></math><math><annotation-xml encoding=\"text&#x2fhtml\"><div><br><title><i :id=\"x /* literal */\"/></title></div></annotation-xml></math></template>",
+      "note": "Named punctuation and a hexadecimal reference can select HTML children.",
+      "expect": {
+        "valid": true,
+        "comments": [],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "vue-encoding-digits",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template><math><annotation-xml encoding=\"text&#000000000000000000000047html\"><div><br><title><i :id=\"x /* literal */\"/></title></div></annotation-xml></math><math><annotation-xml encoding=\"text&#18446744073709551663;html\"><div><br><title><i :id=\"x /* active */\"/></title></div></annotation-xml></math></template>",
+      "note": "Leading zeros can precede a valid code point and an out-of-range value cannot wrap to a slash.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 249,
+            "end": 261,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "vue-template-lang-encoded",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template lang=\"ht&#109;l\">{{ x /* active */ }}</template>",
+      "note": "Vue decodes numeric references in the template language.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 32,
+            "end": 44,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "vue-template-lang-opaque",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template lang=\"HTML\">{{ x /* raw */ }}</template><script>/* tail */</script>",
+      "note": "Only the lowercase html language token selects an HTML parser.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 58,
+            "end": 68,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "vue-template-lang-case",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template LANG=\"pug\">{{ x /* active */ }}</template>",
+      "note": "An uppercase attribute name leaves the template in its default HTML mode.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 26,
+            "end": 38,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "vue-template-lang-empty",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template lang=\"\">{{ x /* active */ }}</template>",
+      "note": "An empty template language has the same effect as an absent language.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 23,
+            "end": 35,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "vue-pre-name-case",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template><b V-PRE :id=\"x /* bind */\"/><span v-Pre>{{ x /* active */ }}</span></template>",
+      "note": "Vue matches the directive name case sensitively.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 26,
+            "end": 36,
+            "kind": "block",
+            "action": "remove"
+          },
+          {
+            "start": 56,
+            "end": 68,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "vue-pre-name-argument",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template><b v-pre:literal :id=\"x /* text */\">{{ x /* literal */ }}</b><i v-preview :id=\"y /* active */\"/></template>",
+      "note": "An argument follows the directive name and a longer directive keeps its own meaning.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 91,
+            "end": 103,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "vue-pre-name-modifier",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template v-pre.raw><!-- keep -->{{ x /* text */ }}</template><script>/* tail */</script>",
+      "note": "A modifier leaves the directive name intact on a root template.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 20,
+            "end": 33,
+            "kind": "html-comment",
+            "action": "keep"
+          },
+          {
+            "start": 70,
+            "end": 80,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "vue-custom-block-before",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<docs><template>{{ msg /* code */ }}</template></docs><template>{{ x /* real */ }}</template>",
+      "note": "A template example inside a custom block belongs to the block.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 69,
+            "end": 79,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "vue-custom-block-after",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template>{{ y /* yes */ }}</template><i18n>{\"key\":\"<template>{{ x /* data */ }}</template>\"}</i18n>",
+      "note": "A later translation block can contain literal template syntax.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 15,
+            "end": 24,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "vue-custom-block-embedded",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<example lang=\"text\"><!-- keep --><script>/* script */</script></example><template><!-- mark --></template>",
+      "options": {
+        "policy": "all"
+      },
+      "note": "An embedded example keeps comment syntax and script tags even under the all policy.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 83,
+            "end": 96,
+            "kind": "html-comment",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "vue-custom-root-incomplete",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template>{{ x /* active */ }}</template>\n<scrip",
+      "note": "Vue does not enter a custom block until the tag name ends.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 15,
+            "end": 27,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "vue-custom-root-void",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template>{{ x /* active */ }}</template><img>",
+      "note": "A top-level void element has no closing tag.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 15,
+            "end": 27,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "vue-opaque-end-custom",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template>{{ y /* yes */ }}</template><docs>text</docs/><template>{{ x /* literal */ }}</template></docs>",
+      "note": "A slash after the tag name keeps a raw example inside the custom block.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 15,
+            "end": 24,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "vue-opaque-end-style",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template>{{ y /* yes */ }}</template><style>.y{content:\"</style/> <template>{{ a /* text */ }}</template>\"}</style>",
+      "note": "Text in a stylesheet cannot start a template at a slash-suffixed end tag.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 15,
+            "end": 24,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "vue-opaque-end-script",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<script>const text = \"</script/> <template>{{ a /* literal */ }}</template>\"; /* script */</script><template>{{ y /* next */ }}</template>",
+      "note": "The script ends at the next complete end tag, after the string and its following comment.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 78,
+            "end": 90,
+            "kind": "block",
+            "action": "remove"
+          },
+          {
+            "start": 114,
+            "end": 124,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "vue-misnested-element",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template><div>{{ x /* note */ }}</template>",
+      "note": "An open div prevents a template from ending at an ancestor tag.",
+      "expect": {
+        "valid": false,
+        "comments": [],
+        "diagnostics": [
+          {
+            "code": "unterminated-embedded-language",
+            "start": 0,
+            "end": 44
+          }
+        ]
+      }
+    },
+    {
+      "id": "vue-misnested-sibling",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template><div><span>{{ x /* note */ }}</div></span></template>",
+      "note": "A mismatched closing tag leaves the template boundary uncertain.",
+      "expect": {
+        "valid": false,
+        "comments": [],
+        "diagnostics": [
+          {
+            "code": "unterminated-embedded-language",
+            "start": 0,
+            "end": 63
+          }
+        ]
+      }
+    },
+    {
+      "id": "vue-misnested-verbatim",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template><div v-pre></template>\n<script>const s = \"</div>{{ y /* literal */ }}</template>\";</script>",
+      "note": "A script string cannot finish a verbatim child of another block.",
+      "expect": {
+        "valid": false,
+        "comments": [],
+        "diagnostics": [
+          {
+            "code": "unterminated-embedded-language",
+            "start": 0,
+            "end": 101
+          }
+        ]
+      }
+    },
+    {
+      "id": "vue-misnested-verbatim-inner",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template><div v-pre><span></div>{{ x /* note */ }}</template>",
+      "note": "An unclosed child prevents the enclosing verbatim region from ending.",
+      "expect": {
+        "valid": false,
+        "comments": [],
+        "diagnostics": [
+          {
+            "code": "unterminated-embedded-language",
+            "start": 0,
+            "end": 62
+          }
+        ]
+      }
+    },
+    {
+      "id": "vue-misnested-template",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template><template><p></template></p>{{ x /* note */ }}</template>",
+      "note": "A nested template cannot close across an open paragraph.",
+      "expect": {
+        "valid": false,
+        "comments": [],
+        "diagnostics": [
+          {
+            "code": "unterminated-embedded-language",
+            "start": 0,
+            "end": 67
+          }
+        ]
+      }
+    },
+    {
+      "id": "vue-short-comment-template",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template><!-->{{ x /* note */ }}</template><script>/* tail */</script>",
+      "note": "A short comment ends before the interpolation and the next script.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 10,
+            "end": 15,
+            "kind": "html-comment",
+            "action": "keep"
+          },
+          {
+            "start": 20,
+            "end": 30,
+            "kind": "block",
+            "action": "remove"
+          },
+          {
+            "start": 52,
+            "end": 62,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "vue-short-comment-extra-dash",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template><!---><b :id=\"x /* note */\"/></template>",
+      "options": {
+        "policy": "all"
+      },
+      "note": "A single additional dash also closes a short HTML comment.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 10,
+            "end": 16,
+            "kind": "html-comment",
+            "action": "remove"
+          },
+          {
+            "start": 26,
+            "end": 36,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "vue-short-comment-root",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<!--><script>/* next */</script>",
+      "options": {
+        "policy": "all"
+      },
+      "note": "A top-level short comment does not consume the following script.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 5,
+            "kind": "html-comment",
+            "action": "remove"
+          },
+          {
+            "start": 13,
+            "end": 23,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "vue-short-comment-verbatim",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template><b v-pre><!--></b>{{ x /* note */ }}</template>",
+      "options": {
+        "policy": "all"
+      },
+      "note": "A short comment stays inside the verbatim element.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 33,
+            "end": 43,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "vue-literal-verbatim-child",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template v-pre><!-- root --><div v-pre><!-- literal --></div></template>",
+      "options": {
+        "policy": "all"
+      },
+      "note": "An explicit nested v-pre shields its comments under a literal template.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 16,
+            "end": 29,
+            "kind": "html-comment",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "vue-literal-verbatim-descendant",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template v-pre><p><!-- active --><i v-pre.raw><i><!-- literal --></i></i><!-- after --></p></template>",
+      "options": {
+        "policy": "all"
+      },
+      "note": "Only the explicitly marked descendant and its children hide their comments.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 19,
+            "end": 34,
+            "kind": "html-comment",
+            "action": "remove"
+          },
+          {
+            "start": 74,
+            "end": 88,
+            "kind": "html-comment",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "vue-slash-closer-template",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template>{{ x /* note */ }}</template/>",
+      "note": "A trailing slash belongs to the closing tag name.",
+      "expect": {
+        "valid": false,
+        "comments": [],
+        "diagnostics": [
+          {
+            "code": "unterminated-embedded-language",
+            "start": 0,
+            "end": 40
+          }
+        ]
+      }
+    },
+    {
+      "id": "vue-slash-closer-ordinary",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template><p>{{ x /* note */ }}</p/></template>",
+      "note": "The closing name p/ cannot close a paragraph.",
+      "expect": {
+        "valid": false,
+        "comments": [],
+        "diagnostics": [
+          {
+            "code": "unterminated-embedded-language",
+            "start": 0,
+            "end": 47
+          }
+        ]
+      }
+    },
+    {
+      "id": "vue-slash-closer-verbatim",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template><p v-pre></p/>{{ x /* note */ }}</template>",
+      "note": "A slash inside a closing tag name cannot end a verbatim region.",
+      "expect": {
+        "valid": false,
+        "comments": [],
+        "diagnostics": [
+          {
+            "code": "unterminated-embedded-language",
+            "start": 0,
+            "end": 53
+          }
+        ]
+      }
+    },
+    {
+      "id": "vue-slash-closer-space",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template><p/>{{ x /* note */ }}</ template > ",
+      "note": "Vue skips whitespace before a closing tag name.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 19,
+            "end": 29,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "vue-raw-end-script",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<script>/* note */</script ",
+      "note": "The script closing tag needs a final angle bracket.",
+      "expect": {
+        "valid": false,
+        "comments": [],
+        "diagnostics": [
+          {
+            "code": "unterminated-embedded-language",
+            "start": 0,
+            "end": 27
+          }
+        ]
+      }
+    },
+    {
+      "id": "vue-raw-end-style",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<style>/* note */</style\n",
+      "note": "A line break cannot finish the style end tag.",
+      "expect": {
+        "valid": false,
+        "comments": [],
+        "diagnostics": [
+          {
+            "code": "unterminated-embedded-language",
+            "start": 0,
+            "end": 25
+          }
+        ]
+      }
+    },
+    {
+      "id": "vue-raw-end-custom",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<docs>text</docs\t",
+      "note": "A custom block requires a complete end tag.",
+      "expect": {
+        "valid": false,
+        "comments": [],
+        "diagnostics": [
+          {
+            "code": "unterminated-embedded-language",
+            "start": 0,
+            "end": 17
+          }
+        ]
+      }
+    },
+    {
+      "id": "vue-raw-end-pug",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template lang=pug>p Hi</template ",
+      "note": "The closing tag of a non-HTML template cannot end in a space.",
+      "expect": {
+        "valid": false,
+        "comments": [],
+        "diagnostics": [
+          {
+            "code": "unterminated-embedded-language",
+            "start": 0,
+            "end": 34
+          }
+        ]
+      }
+    },
+    {
+      "id": "vue-raw-end-next",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<script>/* note */</script <style>/* css */</style>",
+      "note": "An opening tag cannot complete an unfinished script end tag.",
+      "expect": {
+        "valid": false,
+        "comments": [],
+        "diagnostics": [
+          {
+            "code": "unterminated-embedded-language",
+            "start": 0,
+            "end": 51
+          }
+        ]
+      }
+    },
+    {
+      "id": "vue-raw-end-closed",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<script>/* note */</script ><style>/* css */</style\n>",
+      "note": "Whitespace may precede the closing angle bracket of a raw block.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 8,
+            "end": 18,
+            "kind": "block",
+            "action": "remove"
+          },
+          {
+            "start": 35,
+            "end": 44,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "vue-html-raw-style",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template><style>.x{content:\"<!-- literal -->\"}</style></template>",
+      "options": {
+        "policy": "all"
+      },
+      "note": "HTML style content keeps comment markers inside CSS strings.",
+      "expect": {
+        "valid": true,
+        "comments": [],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "vue-html-raw-script",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template><script>const s = \"{{ x /* text */ }}<!-- data -->\"</script>{{ y /* active */ }}</template>",
+      "options": {
+        "policy": "all"
+      },
+      "note": "HTML script content disables interpolation until the script closes.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 75,
+            "end": 87,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "vue-html-raw-case",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template><stYLe>.x{content:\"</template>\"}</StYlE>{{ y /* active */ }}</template>",
+      "note": "Vue matches the remainder of a raw text tag without case sensitivity.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 55,
+            "end": 67,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "vue-html-raw-foreign",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template><svg><style><!-- active -->{{ x /* active */ }}</style></svg></template>",
+      "options": {
+        "policy": "all"
+      },
+      "note": "An SVG style element stays in XML mode.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 22,
+            "end": 37,
+            "kind": "html-comment",
+            "action": "remove"
+          },
+          {
+            "start": 42,
+            "end": 54,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "vue-html-raw-literal",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template v-pre><style><!-- literal --></style><!-- root --></template>",
+      "options": {
+        "policy": "all"
+      },
+      "note": "A literal template still observes raw text boundaries.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 47,
+            "end": 60,
+            "kind": "html-comment",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "vue-html-raw-title",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template><title><!-- text -->{{ x /* active */ }}</title></template>",
+      "options": {
+        "policy": "all"
+      },
+      "note": "An HTML title still admits interpolation.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 35,
+            "end": 47,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "vue-attribute-prefix-and",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template><p :id=\"mask&ampValue /* note */\"/></template>",
+      "note": "A letter after a semicolonless amp leaves a bitwise expression unchanged in an attribute.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 32,
+            "end": 42,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "vue-attribute-prefix-equals",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template><p :id=\"mask&amp===1 /* note */\"/></template>",
+      "note": "An equals sign prevents a semicolonless attribute reference from decoding.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 31,
+            "end": 41,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "vue-attribute-prefix-digit",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template><p :id=\"mask&copy2 /* note */\"/></template>",
+      "note": "A digit after a legacy name belongs to the attribute expression.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 29,
+            "end": 39,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "vue-attribute-prefix-more",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template><p :id=\"mask&ampX + &quot;/* literal */&quot;\"/></template>",
+      "note": "A later quoted reference still protects the entire attribute value.",
+      "expect": {
+        "valid": true,
+        "comments": [],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "vue-attribute-prefix-text",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template>{{ mask&ampValue /* decoded */ }}</template>",
+      "note": "Interpolation still decodes legacy prefixes before letters.",
+      "expect": {
+        "valid": true,
+        "comments": [],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "vue-attribute-prefix-full",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template><p :id=\"mask&amp;flag /* decoded */\"/></template>",
+      "note": "A semicolon ends a named reference before an attribute identifier.",
+      "expect": {
+        "valid": true,
+        "comments": [],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "vue-interpolation-crosses-script",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template>{{ x // note</template><script>// }} </template>\n</script>",
+      "note": "A script line cannot complete a template interpolation.",
+      "expect": {
+        "valid": false,
+        "comments": [],
+        "diagnostics": [
+          {
+            "code": "unterminated-embedded-language",
+            "start": 0,
+            "end": 68
+          }
+        ]
+      }
+    },
+    {
+      "id": "vue-interpolation-crosses-style",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template>{{ x /* note</template>\n<style>/* css */ }} </template></style>",
+      "note": "A CSS comment cannot supply the end of an interpolation comment.",
+      "expect": {
+        "valid": false,
+        "comments": [],
+        "diagnostics": [
+          {
+            "code": "unterminated-embedded-language",
+            "start": 0,
+            "end": 73
+          }
+        ]
+      }
+    },
+    {
+      "id": "vue-interpolation-crosses-custom",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template>{{ x // note</TeMpLaTe >\n<docs> }} </template></docs>",
+      "note": "A custom block cannot close an incomplete interpolation.",
+      "expect": {
+        "valid": false,
+        "comments": [],
+        "diagnostics": [
+          {
+            "code": "unterminated-embedded-language",
+            "start": 0,
+            "end": 63
+          }
+        ]
+      }
+    },
+    {
+      "id": "vue-interpolation-crosses-textarea",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template><textarea>{{ x // note</textarea></template><script>// }} </textarea></template>\n</script>",
+      "note": "A later script cannot close an interpolation in a textarea.",
+      "expect": {
+        "valid": false,
+        "comments": [],
+        "diagnostics": [
+          {
+            "code": "unterminated-embedded-language",
+            "start": 0,
+            "end": 100
+          }
+        ]
+      }
+    },
+    {
+      "id": "vue-interpolation-crosses-sibling",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template>{{ x // note</template><!-- boundary --> <style> }} </template>",
+      "note": "A comment before another block cannot supply a missing delimiter.",
+      "expect": {
+        "valid": false,
+        "comments": [],
+        "diagnostics": [
+          {
+            "code": "unterminated-embedded-language",
+            "start": 0,
+            "end": 73
+          }
+        ]
+      }
+    },
+    {
+      "id": "vue-interpolation-crosses-line",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template>{{ x //note</template>\n<script>const v = '}} </template>';",
+      "note": "An incomplete file still protects the first template boundary.",
+      "expect": {
+        "valid": false,
+        "comments": [],
+        "diagnostics": [
+          {
+            "code": "unterminated-embedded-language",
+            "start": 0,
+            "end": 68
+          }
+        ]
+      }
+    },
+    {
+      "id": "vue-interpolation-crosses-quoted",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template>{{ \"</template>\" /* note */ }}</template>",
+      "note": "A closing tag inside a complete string leaves its sibling comment active.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 27,
+            "end": 37,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "vue-interpolation-crosses-comment",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template>{{ x /* </template> */ }}</template>",
+      "note": "A complete JavaScript block comment can mention the enclosing tag.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 15,
+            "end": 32,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "vue-root-void-tail",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template><p/></template><br><!-- literal --><script>/* text */</script>",
+      "options": {
+        "policy": "all"
+      },
+      "note": "A top-level br starts raw text that can extend through the rest of the component.",
+      "expect": {
+        "valid": true,
+        "comments": [],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "vue-root-void-unquoted",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template><p/></template><img src=test/><!-- literal --><script>/* text */</script>",
+      "options": {
+        "policy": "all"
+      },
+      "note": "A trailing slash in an unquoted attribute value leaves the root raw text open.",
+      "expect": {
+        "valid": true,
+        "comments": [],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "vue-root-void-end",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template><p/></template><link><!-- literal --></link><!-- active --><script>/* tail */</script>",
+      "options": {
+        "policy": "all"
+      },
+      "note": "The root raw text ends at a matching closing tag.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 54,
+            "end": 69,
+            "kind": "html-comment",
+            "action": "remove"
+          },
+          {
+            "start": 77,
+            "end": 87,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "vue-root-void-self",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template><p/></template><br/><!-- active --><script>/* tail */</script>",
+      "options": {
+        "policy": "all"
+      },
+      "note": "A self-closing root element leaves the following blocks active.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 30,
+            "end": 45,
+            "kind": "html-comment",
+            "action": "remove"
+          },
+          {
+            "start": 53,
+            "end": 63,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "vue-root-void-inside",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template><br><!-- active --></template><script>/* tail */</script>",
+      "options": {
+        "policy": "all"
+      },
+      "note": "A void element inside a template does not start a raw block.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 14,
+            "end": 29,
+            "kind": "html-comment",
+            "action": "remove"
+          },
+          {
+            "start": 48,
+            "end": 58,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "vue-interpolation-boundary-break",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template>{{ x // note</TeMpLaTe\n><script>// }} </template>\n</script>",
+      "note": "Vue permits a newline between the closing name and the angle bracket.",
+      "expect": {
+        "valid": false,
+        "comments": [],
+        "diagnostics": [
+          {
+            "code": "unterminated-embedded-language",
+            "start": 0,
+            "end": 69
+          }
+        ]
+      }
+    },
+    {
+      "id": "vue-interpolation-boundary-text",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template>{{ x // note</template> stray <script>// }} </template>\n</script>",
+      "note": "Top-level text before the next block cannot make a crossing edit safe.",
+      "expect": {
+        "valid": false,
+        "comments": [],
+        "diagnostics": [
+          {
+            "code": "unterminated-embedded-language",
+            "start": 0,
+            "end": 75
+          }
+        ]
+      }
+    },
+    {
+      "id": "vue-interpolation-boundary-nested",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template>{{ x /* note</template> stray <style>/* css */ }} </template></style>",
+      "note": "The opening comment marker of the next block cannot complete the first one.",
+      "expect": {
+        "valid": false,
+        "comments": [],
+        "diagnostics": [
+          {
+            "code": "unterminated-embedded-language",
+            "start": 0,
+            "end": 79
+          }
+        ]
+      }
+    },
+    {
+      "id": "vue-interpolation-boundary-line",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template>{{ x // </template>\n + 1 }}</template>",
+      "note": "A newline can end an ordinary line comment that mentions the enclosing tag.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 15,
+            "end": 29,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "vue-interpolation-boundary-example",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template>{{ x /* </template><script> example */ }}</template>",
+      "note": "A complete block comment can quote adjacent tags.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 15,
+            "end": 48,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "vue-interpolation-reference-line",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template>{{ x // &amp; </template><script>const s = \"}} {{ y /* literal */ }} </template>\";</script>",
+      "note": "A named reference inside a line comment cannot extend an interpolation into a script string.",
+      "expect": {
+        "valid": false,
+        "comments": [],
+        "diagnostics": [
+          {
+            "code": "unterminated-embedded-language",
+            "start": 0,
+            "end": 101
+          }
+        ]
+      }
+    },
+    {
+      "id": "vue-interpolation-reference-block",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template>{{ x /* &amp; </template><script>const s = \"}} {{ y /* literal */ }} </template>\";</script>",
+      "note": "A possible HTML character reference cannot hide a template boundary inside a block comment.",
+      "expect": {
+        "valid": false,
+        "comments": [],
+        "diagnostics": [
+          {
+            "code": "unterminated-embedded-language",
+            "start": 0,
+            "end": 101
+          }
+        ]
+      }
+    },
+    {
+      "id": "vue-interpolation-reference-value",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template>{{ \"&amp; </template>\" /* decoded */ }}{{ y /* active */ }}</template>",
+      "note": "An entity in a complete interpolation leaves the next interpolation active.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 54,
+            "end": 66,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "vue-stray-end-quotation",
+      "language": "vue",
+      "operation": "transform",
+      "source_utf8": "<template>{{ \"raw </template><script>const s = \"}} {{ y /* literal */ }} </template>\";</script>",
+      "note": "An unmatched script end tag prevents a rewrite after an apparent template end inside a string.",
+      "expect": {
+        "valid": false,
+        "comments": [
+          {
+            "start": 56,
+            "end": 69,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [
+          {
+            "code": "lexical-ambiguity",
+            "start": 86,
+            "end": 95
+          }
+        ],
+        "output_utf8": "<template>{{ \"raw </template><script>const s = \"}} {{ y /* literal */ }} </template>\";</script>"
+      }
+    },
+    {
+      "id": "vue-stray-end-custom",
+      "language": "vue",
+      "operation": "transform",
+      "source_utf8": "<template>{{ x /* active */ }}</template></ docs>",
+      "note": "A root closing tag without a matching block makes the component unsafe to edit.",
+      "expect": {
+        "valid": false,
+        "comments": [
+          {
+            "start": 15,
+            "end": 27,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [
+          {
+            "code": "lexical-ambiguity",
+            "start": 41,
+            "end": 49
+          }
+        ],
+        "output_utf8": "<template>{{ x /* active */ }}</template></ docs>"
+      }
+    },
+    {
+      "id": "vue-stray-end-script",
+      "language": "vue",
+      "operation": "transform",
+      "source_utf8": "<script>/* active */</script></style>",
+      "note": "A stray style end tag stops the default rewrite.",
+      "expect": {
+        "valid": false,
+        "comments": [
+          {
+            "start": 8,
+            "end": 20,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [
+          {
+            "code": "lexical-ambiguity",
+            "start": 29,
+            "end": 37
+          }
+        ],
+        "output_utf8": "<script>/* active */</script></style>"
+      }
+    },
+    {
+      "id": "vue-terminal-markup-textarea",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template><textarea>{{ x // note</textarea><p> }} </textarea></template>",
+      "note": "A line comment cannot consume the end of a textarea and a following paragraph.",
+      "expect": {
+        "valid": false,
+        "comments": [],
+        "diagnostics": [
+          {
+            "code": "unterminated-embedded-language",
+            "start": 0,
+            "end": 72
+          }
+        ]
+      }
+    },
+    {
+      "id": "vue-terminal-markup-sibling",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template>{{ x // <span> }} <b>hi</b></template>",
+      "note": "A line comment reaching the interpolation delimiter cannot remove an opening tag.",
+      "expect": {
+        "valid": false,
+        "comments": [],
+        "diagnostics": [
+          {
+            "code": "unterminated-embedded-language",
+            "start": 0,
+            "end": 48
+          }
+        ]
+      }
+    },
+    {
+      "id": "vue-terminal-markup-closer",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template><div>{{ x // </div> }}</div></template>",
+      "note": "A repeated closing tag cannot justify removing the first one.",
+      "expect": {
+        "valid": false,
+        "comments": [],
+        "diagnostics": [
+          {
+            "code": "unterminated-embedded-language",
+            "start": 0,
+            "end": 49
+          }
+        ]
+      }
+    },
+    {
+      "id": "vue-terminal-markup-title",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template><title>{{ title // text</title>\n  }}</title></template>",
+      "note": "Trailing whitespace does not resume the expression.",
+      "expect": {
+        "valid": false,
+        "comments": [],
+        "diagnostics": [
+          {
+            "code": "unterminated-embedded-language",
+            "start": 0,
+            "end": 65
+          }
+        ]
+      }
+    },
+    {
+      "id": "vue-terminal-markup-script",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template>{{ x /* note</template><script>// */ // </script>\n}}</template>",
+      "note": "Two adjacent comments cannot swallow a complete script before the interpolation ends.",
+      "expect": {
+        "valid": false,
+        "comments": [],
+        "diagnostics": [
+          {
+            "code": "unterminated-embedded-language",
+            "start": 0,
+            "end": 73
+          }
+        ]
+      }
+    },
+    {
+      "id": "vue-resumed-expression-element",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template>{{ x // </template><div>\n + y }}</template>",
+      "note": "JavaScript resumes after the newline, so the two tags are part of the comment.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 15,
+            "end": 34,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "vue-resumed-expression-script",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template>{{ x // </template><script> \n + y }}</template>",
+      "note": "A line comment can mention the opening tag of a script.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 15,
+            "end": 38,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "vue-resumed-expression-rcdata",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template><textarea>{{ x // </template><p>\n + y }}</textarea></template><script>/* more */</script>",
+      "note": "An active interpolation in a textarea follows the same line endings.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 25,
+            "end": 42,
+            "kind": "line",
+            "action": "remove"
+          },
+          {
+            "start": 80,
+            "end": 90,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "vue-resumed-expression-cr",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template>{{ x // </Template  ><article>\r && y /* next */ }}</template>",
+      "note": "A carriage return resumes the rest of the expression.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 15,
+            "end": 40,
+            "kind": "line",
+            "action": "remove"
+          },
+          {
+            "start": 47,
+            "end": 57,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "vue-resumed-expression-nested",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template>{{ x // </template><b>\n + \"<b>\" }}</template>",
+      "note": "A tag in a string on a later line does not extend the comment.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 15,
+            "end": 32,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "vue-terminal-close-space",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template>{{ value // note</ p> }}</template>",
+      "note": "The closing name can start after whitespace.",
+      "expect": {
+        "valid": false,
+        "comments": [],
+        "diagnostics": [
+          {
+            "code": "unterminated-embedded-language",
+            "start": 0,
+            "end": 45
+          }
+        ]
+      }
+    },
+    {
+      "id": "vue-terminal-close-tab",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template><textarea>{{ value // note</\ttextarea> }}</textarea></template>",
+      "note": "A tab after the slash does not hide the end of a textarea.",
+      "expect": {
+        "valid": false,
+        "comments": [],
+        "diagnostics": [
+          {
+            "code": "unterminated-embedded-language",
+            "start": 0,
+            "end": 73
+          }
+        ]
+      }
+    },
+    {
+      "id": "vue-terminal-close-mixed",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template>{{ x // </  Widget  >\r\n }}</template>",
+      "note": "A component end tag can follow more than one space.",
+      "expect": {
+        "valid": false,
+        "comments": [],
+        "diagnostics": [
+          {
+            "code": "unterminated-embedded-language",
+            "start": 0,
+            "end": 47
+          }
+        ]
+      }
+    },
+    {
+      "id": "vue-terminal-close-comparison",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template>{{ x // a < b > c }}</template>",
+      "note": "Spaces in a comparison do not start a tag.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 15,
+            "end": 28,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "vue-trimmed-tail-vertical",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template>{{ x // </p>\n\u000b }}</template>",
+      "note": "Vue keeps the vertical tab after a newline, so the line comment ends before the delimiter.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 15,
+            "end": 22,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "vue-trimmed-tail-preserved",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template>{{ x // </template><p>\r\n\u000b }}</template>",
+      "note": "Keeping a vertical tab after a line break lets JavaScript resume.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 15,
+            "end": 32,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "vue-trimmed-tail-form-feed",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template>{{ x // </p>\n\f }}</template>",
+      "note": "Vue trims the form feed along with the newline.",
+      "expect": {
+        "valid": false,
+        "comments": [],
+        "diagnostics": [
+          {
+            "code": "unterminated-embedded-language",
+            "start": 0,
+            "end": 38
+          }
+        ]
+      }
+    },
+    {
+      "id": "vue-angle-comparison-resumed",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template>{{ x // </template><Widget>\n <y ? y : 0 }}</template>",
+      "note": "A comparison can start where the next line resumes the expression.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 15,
+            "end": 37,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "vue-angle-comparison-comment",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template>{{ x // </template>\n<limit }}</template>",
+      "note": "A less-than operator and a name do not form an opening tag.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 15,
+            "end": 29,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "vue-angle-comparison-text",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template><title>{{ x // </template>\n<limit && ready }}</title></template>",
+      "note": "A title can contain the same resumed comparison.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 22,
+            "end": 36,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "vue-angle-comparison-block",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template>{{ x // unfinished</template>\n<script>// }} </template></script>",
+      "note": "A complete opening tag on the next line can belong to another block.",
+      "expect": {
+        "valid": false,
+        "comments": [],
+        "diagnostics": [
+          {
+            "code": "unterminated-embedded-language",
+            "start": 0,
+            "end": 74
+          }
+        ]
+      }
+    },
+    {
+      "id": "vue-completed-block-string",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template>{{ x /* </template><div> */ + \"<p>\" }}</template>",
+      "note": "A later string does not change the boundary of a finished block comment.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 15,
+            "end": 37,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "vue-completed-block-comparison",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template><title>{{ x /* </template> */ <y ? y : 0 }}</title></template>",
+      "note": "The operand of a comparison can immediately follow the less-than sign.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 22,
+            "end": 39,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "vue-completed-block-second",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template>{{ x /* </template> */ /* <p> */ + 2 }}</template>",
+      "note": "A second comment can mention another element.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 15,
+            "end": 32,
+            "kind": "block",
+            "action": "remove"
+          },
+          {
+            "start": 33,
+            "end": 42,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "vue-completed-block-group",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template>{{ x /* </template><script> */ + (y <z ? 1 : 2) }}</template>",
+      "note": "A comparison inside parentheses is part of the expression.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 15,
+            "end": 40,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "vue-completed-block-cross",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template>{{ x /* note</template><style>/* next */ }} </template></style>",
+      "note": "A comment opener in a new style block cannot complete an earlier comment.",
+      "expect": {
+        "valid": false,
+        "comments": [],
+        "diagnostics": [
+          {
+            "code": "unterminated-embedded-language",
+            "start": 0,
+            "end": 73
+          }
+        ]
+      }
+    },
+    {
+      "id": "vue-suffix-tag-script",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template>{{ x /* note</template><script>// */ </script>\n}}</template>",
+      "note": "A script end tag after the block comment cannot finish a JavaScript expression.",
+      "expect": {
+        "valid": false,
+        "comments": [],
+        "diagnostics": [
+          {
+            "code": "unterminated-embedded-language",
+            "start": 0,
+            "end": 70
+          }
+        ]
+      }
+    },
+    {
+      "id": "vue-suffix-tag-docs",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template><title>{{ x /* note</template><docs>// */ + y </docs> }}</title></template>",
+      "note": "An unfinished interpolation cannot consume a custom block before its end tag.",
+      "expect": {
+        "valid": false,
+        "comments": [],
+        "diagnostics": [
+          {
+            "code": "unterminated-embedded-language",
+            "start": 0,
+            "end": 85
+          }
+        ]
+      }
+    },
+    {
+      "id": "vue-suffix-tag-style",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template>{{ x /* note</template><style>// */ /**/ </style> \r\n }}</template>",
+      "note": "A later comment cannot hide the end of the style block.",
+      "expect": {
+        "valid": false,
+        "comments": [],
+        "diagnostics": [
+          {
+            "code": "unterminated-embedded-language",
+            "start": 0,
+            "end": 76
+          }
+        ]
+      }
+    },
+    {
+      "id": "vue-suffix-tag-element",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template>{{ total /* note */ + price </ label > }}</template>",
+      "note": "A closing element cannot supply the last operand of a comparison.",
+      "expect": {
+        "valid": false,
+        "comments": [],
+        "diagnostics": [
+          {
+            "code": "unterminated-embedded-language",
+            "start": 0,
+            "end": 62
+          }
+        ]
+      }
+    },
+    {
+      "id": "vue-suffix-tag-literal",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template>{{ x /* </template><script> */ + \"</script>\" }}</template>",
+      "note": "The quoted closing tag belongs to the expression.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 15,
+            "end": 40,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "vue-suffix-tag-regex",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template>{{ x /* term */ </span>/.test(input) }}</template>",
+      "note": "The comparison continues with a regular expression containing an angle bracket.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 15,
+            "end": 25,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "vue-resumed-test-and",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template>{{ x // </template><i>\n<z && y>1 }}</template>",
+      "note": "A logical operator separates two comparisons in the interpolation.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 15,
+            "end": 32,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "vue-resumed-test-or",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template>{{ x /* </template> */ <a||b>c }}</template>",
+      "note": "The logical disjunction separates comparison operands.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 15,
+            "end": 32,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "vue-resumed-test-conditional",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template>{{ x // </template>\n<y ? \">\" : \"\" }}</template>",
+      "note": "The angle bracket in a branch of the conditional is a string.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 15,
+            "end": 29,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "vue-resumed-test-branch",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template>{{ x /* </template><i> */ <limit ? x : y > z }}</template>",
+      "note": "The greater-than sign in the final branch belongs to a second comparison.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 15,
+            "end": 35,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "vue-resumed-test-src",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template>{{ x // unfinished</template>\n<script src=\"app?min\">// }} </template></script>",
+      "note": "A question mark in an attribute value does not turn a script into a comparison.",
+      "expect": {
+        "valid": false,
+        "comments": [],
+        "diagnostics": [
+          {
+            "code": "unterminated-embedded-language",
+            "start": 0,
+            "end": 88
+          }
+        ]
+      }
+    },
+    {
+      "id": "vue-resumed-test-query",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template>{{ x // unfinished</template>\n<docs href=/help?compact> }} </template></docs>",
+      "note": "Query parameters also occur in unquoted attribute values.",
+      "expect": {
+        "valid": false,
+        "comments": [],
+        "diagnostics": [
+          {
+            "code": "unterminated-embedded-language",
+            "start": 0,
+            "end": 87
+          }
+        ]
+      }
+    },
+    {
+      "id": "vue-resumed-equality-strict",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template>{{ x // </template><i>\n<limit === (actual > floor) }}</template><script>/* next */</script>",
+      "note": "A strict comparison can follow a line comment that quotes two tags.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 15,
+            "end": 32,
+            "kind": "line",
+            "action": "remove"
+          },
+          {
+            "start": 82,
+            "end": 92,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "vue-resumed-equality-loose",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template><title>{{ x // </template>\n<limit== (actual > floor) }}</title></template>",
+      "note": "The comparison after a tag in a title can use loose equality.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 22,
+            "end": 36,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "vue-resumed-equality-not",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template>{{ x /* </template> */ <limit != (z > 0) }}</template>",
+      "note": "An inequality operator belongs to the expression after the block comment.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 15,
+            "end": 32,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "vue-resumed-equality-literal",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template>{{ x // </template>\n<limit!=='>' }}</template>",
+      "note": "A greater-than sign in a string does not complete a tag.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 15,
+            "end": 29,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "vue-resumed-equality-attribute",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template>{{ x // unfinished</template>\n<script data-x=\"a===b\">// }} </template></script>",
+      "note": "An equality test in an attribute belongs to the next script block.",
+      "expect": {
+        "valid": false,
+        "comments": [],
+        "diagnostics": [
+          {
+            "code": "unterminated-embedded-language",
+            "start": 0,
+            "end": 89
+          }
+        ]
+      }
+    },
+    {
+      "id": "vue-resumed-equality-unquoted",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template>{{ x // unfinished</template>\n<docs href=/key?a!=b> }} </template></docs>",
+      "note": "An unquoted attribute can contain an inequality sign.",
+      "expect": {
+        "valid": false,
+        "comments": [],
+        "diagnostics": [
+          {
+            "code": "unterminated-embedded-language",
+            "start": 0,
+            "end": 83
+          }
+        ]
+      }
+    },
+    {
+      "id": "vue-resumed-shift-equal",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template>{{ x // </template><title>\n<limit >= floor }}</template>",
+      "note": "The next comparison can start with a greater-than-or-equal operator.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 15,
+            "end": 36,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "vue-resumed-shift-signed",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template>{{ x /* </template> */ <limit >> 1 }}</template>",
+      "note": "A signed right shift can follow the right operand of a comparison.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 15,
+            "end": 32,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "vue-resumed-shift-unsigned",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template><textarea>{{ x // </template>\n<limit>>>1 }}</textarea></template>",
+      "note": "The expression can continue with an unsigned shift in a textarea.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 25,
+            "end": 39,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "vue-resumed-shift-attribute",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template>{{ x // unfinished</template>\n<style data-limit=\"x>=1\"> }} </template></style>",
+      "note": "A comparison in an attribute does not resume the earlier interpolation.",
+      "expect": {
+        "valid": false,
+        "comments": [],
+        "diagnostics": [
+          {
+            "code": "unterminated-embedded-language",
+            "start": 0,
+            "end": 88
+          }
+        ]
+      }
+    },
+    {
+      "id": "vue-resumed-shift-empty",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template>{{ x // unfinished</template>\n<script>>// }} </template></script>",
+      "note": "The operands of a shift cannot both be missing from the next script.",
+      "expect": {
+        "valid": false,
+        "comments": [],
+        "diagnostics": [
+          {
+            "code": "unterminated-embedded-language",
+            "start": 0,
+            "end": 75
+          }
+        ]
+      }
+    },
+    {
+      "id": "vue-resumed-shift-comment",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template>{{ x // unfinished</template>\n<docs>= /* text */ }} </template></docs>",
+      "note": "A comment after an opening tag does not finish a comparison.",
+      "expect": {
+        "valid": false,
+        "comments": [],
+        "diagnostics": [
+          {
+            "code": "unterminated-embedded-language",
+            "start": 0,
+            "end": 80
+          }
+        ]
+      }
+    },
+    {
+      "id": "vue-resumed-group-call",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template>{{ x // </template><i>\n<test(a > b) }}</template>",
+      "note": "The next line calls a predicate with a comparison as its argument.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 15,
+            "end": 32,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "vue-resumed-group-method",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template>{{ x /* </template> */ <test.value (a > b) }}</template>",
+      "note": "The comparison inside a method call does not start a tag.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 15,
+            "end": 32,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "vue-resumed-group-index",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template>{{ x // </template>\n<list[actual > floor] }}</template>",
+      "note": "An index expression can contain a greater-than sign.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 15,
+            "end": 29,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "vue-resumed-group-shift",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template>{{ x // </template>\n<items[0] > y }}</template>",
+      "note": "A comparison can follow an indexed value.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 15,
+            "end": 29,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "vue-resumed-group-dynamic",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template>{{ x // unfinished</template>\n<script :[prop]=\"x\">// }} </template></script>",
+      "note": "A dynamic binding on the next script belongs to the tag.",
+      "expect": {
+        "valid": false,
+        "comments": [],
+        "diagnostics": [
+          {
+            "code": "unterminated-embedded-language",
+            "start": 0,
+            "end": 86
+          }
+        ]
+      }
+    },
+    {
+      "id": "vue-resumed-group-attr",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template>{{ x // unfinished</template>\n<docs data-title=\"check(x)\"> }} </template></docs>",
+      "note": "Parentheses in a quoted attribute do not continue JavaScript.",
+      "expect": {
+        "valid": false,
+        "comments": [],
+        "diagnostics": [
+          {
+            "code": "unterminated-embedded-language",
+            "start": 0,
+            "end": 90
+          }
+        ]
+      }
+    },
+    {
+      "id": "vue-resumed-arithmetic-power",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template>{{ x /* </template> */\n<limit ** (actual > floor) }}</template>",
+      "note": "The operator after the right operand keeps the comparison in JavaScript.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 15,
+            "end": 32,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "vue-resumed-arithmetic-division",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template>{{ x // </template><i>\n<limit / (actual > floor) }}</template>",
+      "note": "The operator after the right operand keeps the comparison in JavaScript.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 15,
+            "end": 32,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "vue-resumed-arithmetic-sum",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template>{{ x /* </template> */\n<limit+2>1 }}</template>",
+      "note": "The operator after the right operand keeps the comparison in JavaScript.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 15,
+            "end": 32,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "vue-resumed-arithmetic-subtract",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template>{{ x // </template><i>\n<limit - 2 > 0 }}</template>",
+      "note": "The operator after the right operand keeps the comparison in JavaScript.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 15,
+            "end": 32,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "vue-resumed-arithmetic-product",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template>{{ x /* </template> */\n<limit*2>1 }}</template>",
+      "note": "The operator after the right operand keeps the comparison in JavaScript.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 15,
+            "end": 32,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "vue-resumed-arithmetic-modulo",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template>{{ x // </template><i>\n<limit%2>1 }}</template>",
+      "note": "The operator after the right operand keeps the comparison in JavaScript.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 15,
+            "end": 32,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "vue-resumed-arithmetic-xor",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template>{{ x /* </template> */\n<x^y>z }}</template>",
+      "note": "The operator after the right operand keeps the comparison in JavaScript.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 15,
+            "end": 32,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "vue-resumed-arithmetic-and",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template>{{ x // </template><i>\n<x & (y > z) }}</template>",
+      "note": "The operator after the right operand keeps the comparison in JavaScript.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 15,
+            "end": 32,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "vue-resumed-arithmetic-or",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template>{{ x /* </template> */\n<x | (y > z) }}</template>",
+      "note": "The operator after the right operand keeps the comparison in JavaScript.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 15,
+            "end": 32,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "vue-resumed-arithmetic-second",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template>{{ x // </template>\n<threshold /* preserved quote > */ }}</template>",
+      "note": "A second comment can quote the end of a tag after a comparison.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 15,
+            "end": 29,
+            "kind": "line",
+            "action": "remove"
+          },
+          {
+            "start": 41,
+            "end": 64,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "vue-resumed-arithmetic-empty",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template>{{ x // unfinished</template>\n<docs/> }} </template>",
+      "note": "An empty custom block belongs to the component.",
+      "expect": {
+        "valid": false,
+        "comments": [],
+        "diagnostics": [
+          {
+            "code": "unterminated-embedded-language",
+            "start": 0,
+            "end": 62
+          }
+        ]
+      }
+    },
+    {
+      "id": "vue-resumed-arithmetic-hyphen",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template>{{ x // unfinished</template>\n<app-docs data-url=\"/view?a+b\">// }} </template></app-docs>",
+      "note": "A hyphenated tag can have punctuation in an attribute value.",
+      "expect": {
+        "valid": false,
+        "comments": [],
+        "diagnostics": [
+          {
+            "code": "unterminated-embedded-language",
+            "start": 0,
+            "end": 99
+          }
+        ]
+      }
+    },
+    {
+      "id": "vue-resumed-order-chain",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template>{{ x // </template><i>\n<limit > floor }}</template>",
+      "note": "A greater-than sign with a right operand continues a chain of comparisons.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 15,
+            "end": 32,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "vue-resumed-order-tight",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template>{{ x /* </template> */ <limit>floor }}</template>",
+      "note": "Spaces are optional between comparison operators and identifiers.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 15,
+            "end": 32,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "vue-resumed-order-property",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template>{{ x // </template>\n<config.limit>floor }}</template>",
+      "note": "A comparison operand can be a property.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 15,
+            "end": 29,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "vue-resumed-order-difference",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template>{{ x // </template>\n<a-b>c }}</template>",
+      "note": "The middle operand can be a difference.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 15,
+            "end": 29,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "vue-resumed-order-literal",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template>{{ x /* </template> */ <min > (z + 1) }}</template>",
+      "note": "A parenthesized expression can be the last operand.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 15,
+            "end": 32,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "vue-resumed-order-script",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template>{{ x // unfinished</template>\n<script>const v = '}} </template>';</script>",
+      "note": "The next script starts with a declaration instead of a comparison operand.",
+      "expect": {
+        "valid": false,
+        "comments": [],
+        "diagnostics": [
+          {
+            "code": "unterminated-embedded-language",
+            "start": 0,
+            "end": 84
+          }
+        ]
+      }
+    },
+    {
+      "id": "vue-resumed-order-prose",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template>{{ x // unfinished</template>\n<docs>some text }} </template></docs>",
+      "note": "Two bare words in the following block cannot be a comparison operand.",
+      "expect": {
+        "valid": false,
+        "comments": [],
+        "diagnostics": [
+          {
+            "code": "unterminated-embedded-language",
+            "start": 0,
+            "end": 77
+          }
+        ]
+      }
+    },
+    {
+      "id": "vue-resumed-order-attribute",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template>{{ x // unfinished</template>\n<script setup>init() }} </template></script>",
+      "note": "A boolean attribute belongs to the next script block.",
+      "expect": {
+        "valid": false,
+        "comments": [],
+        "diagnostics": [
+          {
+            "code": "unterminated-embedded-language",
+            "start": 0,
+            "end": 84
+          }
+        ]
+      }
+    },
+    {
+      "id": "vue-resumed-keyword-create",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template>{{ x /* </template> */\n<limit > new Number(1) }}</template>",
+      "note": "A constructor expression can follow the second comparison.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 15,
+            "end": 32,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "vue-resumed-keyword-typeof",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template>{{ x // </template><p>\n<limit > typeof value }}</template>",
+      "note": "A unary operator can precede the identifier.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 15,
+            "end": 32,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "vue-resumed-keyword-void",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template>{{ x /* </template> */\n<limit > void result }}</template>",
+      "note": "The void operator starts a JavaScript operand.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 15,
+            "end": 32,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "vue-resumed-keyword-lookup",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template>{{ x // </template><p>\n<limit > x in record }}</template>",
+      "note": "Membership can follow a comparison.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 15,
+            "end": 32,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "vue-resumed-keyword-type",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template>{{ x /* </template> */\n<limit > x instanceof Type }}</template>",
+      "note": "A type check can follow a comparison.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 15,
+            "end": 32,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "vue-resumed-keyword-member",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template>{{ x // </template><p>\n<item in record > value }}</template>",
+      "note": "Membership can occur between two symbolic comparisons.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 15,
+            "end": 32,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "vue-resumed-keyword-instance",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template>{{ x /* </template> */\n<item instanceof Class > value }}</template>",
+      "note": "A type check between comparisons is part of the expression.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 15,
+            "end": 32,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "vue-resumed-keyword-attr",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template>{{ x // unfinished</template>\n<docs info>text }} </template></docs>",
+      "note": "A boolean attribute that starts with the letters of a keyword is part of the opening tag.",
+      "expect": {
+        "valid": false,
+        "comments": [],
+        "diagnostics": [
+          {
+            "code": "unterminated-embedded-language",
+            "start": 0,
+            "end": 77
+          }
+        ]
+      }
+    },
+    {
+      "id": "vue-resumed-keyword-start",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template>{{ x // unfinished</template>\n<docs>newer clause }} </template></docs>",
+      "note": "A word that begins with the letters of an operator can belong to ordinary prose.",
+      "expect": {
+        "valid": false,
+        "comments": [],
+        "diagnostics": [
+          {
+            "code": "unterminated-embedded-language",
+            "start": 0,
+            "end": 80
+          }
+        ]
+      }
+    },
+    {
+      "id": "vue-resumed-property-before",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template>{{ x // </template>\n<config .limit > floor }}</template>",
+      "note": "Whitespace before a property access is part of the expression.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 15,
+            "end": 29,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "vue-resumed-property-after",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template>{{ x /* </template> */ <config. limit > floor }}</template>",
+      "note": "A property name can follow whitespace after a dot.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 15,
+            "end": 32,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "vue-resumed-property-spaced",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template>{{ x // </template>\n<config . level . limit > floor }}</template>",
+      "note": "Comparison operands can contain several spaced property accesses.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 15,
+            "end": 29,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "vue-resumed-property-binding",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template>{{ x // unfinished</template>\n<docs .label=\"x > y\">text }} </template></docs>",
+      "note": "A property binding on a custom block remains part of the opening tag.",
+      "expect": {
+        "valid": false,
+        "comments": [],
+        "diagnostics": [
+          {
+            "code": "unterminated-embedded-language",
+            "start": 0,
+            "end": 87
+          }
+        ]
+      }
+    },
+    {
+      "id": "vue-resumed-operand-block",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template>{{ x // </template>\n<limit > /* note */ y }}</template>",
+      "note": "A block comment can separate the comparison from its last operand.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 15,
+            "end": 29,
+            "kind": "line",
+            "action": "remove"
+          },
+          {
+            "start": 39,
+            "end": 49,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "vue-resumed-operand-line",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template>{{ x /* </template> */ <limit > // more\n y }}</template>",
+      "note": "A second line comment can precede the last operand.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 15,
+            "end": 32,
+            "kind": "block",
+            "action": "remove"
+          },
+          {
+            "start": 42,
+            "end": 49,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "vue-resumed-operand-group",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template>{{ x // </template>\n<limit > /* one */ /* two */ y }}</template>",
+      "note": "Several comments can precede the same operand.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 15,
+            "end": 29,
+            "kind": "line",
+            "action": "remove"
+          },
+          {
+            "start": 39,
+            "end": 48,
+            "kind": "block",
+            "action": "remove"
+          },
+          {
+            "start": 49,
+            "end": 58,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "vue-resumed-operand-quote",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template>{{ x /* </template> */ <limit > /* <div> */ y }}</template>",
+      "note": "A tag in a second block comment belongs to the expression.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 15,
+            "end": 32,
+            "kind": "block",
+            "action": "remove"
+          },
+          {
+            "start": 42,
+            "end": 53,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "vue-resumed-operand-missing",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template>{{ x // unfinished</template>\n<docs> /* empty */ }} </template></docs>",
+      "note": "A block containing only a comment supplies no right operand.",
+      "expect": {
+        "valid": false,
+        "comments": [],
+        "diagnostics": [
+          {
+            "code": "unterminated-embedded-language",
+            "start": 0,
+            "end": 80
+          }
+        ]
+      }
+    },
+    {
+      "id": "vue-resumed-operand-script",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template>{{ x // unfinished</template>\n<script>// text\n }} </template></script>",
+      "note": "A script comment supplies no right operand at the next line break.",
+      "expect": {
+        "valid": false,
+        "comments": [],
+        "diagnostics": [
+          {
+            "code": "unterminated-embedded-language",
+            "start": 0,
+            "end": 80
+          }
+        ]
+      }
+    },
+    {
+      "id": "vue-operand-regex-comparison",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template>{{ left /* </template> */ <right > /x/.test(value) }}</template>",
+      "note": "The last comparison operand can begin with a regular expression.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 18,
+            "end": 35,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "vue-operand-regex-line",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template>{{ left // </template><i>\n<right > /x/.test(value) }}</template><script>/* tail */</script>",
+      "note": "A regular expression after a quoted tag leaves the following block visible.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 18,
+            "end": 35,
+            "kind": "line",
+            "action": "remove"
+          },
+          {
+            "start": 82,
+            "end": 92,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "vue-operand-regex-class",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template>{{ x // </template>\n<limit >= /[/>]/.test(input) }}</template>",
+      "note": "A slash in a character class does not close a regular expression.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 15,
+            "end": 29,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "vue-operand-regex-escape",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template>{{ x /* </template> */ <limit >> /a\\/b/i.test(input) }}</template>",
+      "note": "An escaped slash belongs to the pattern after a shift operator.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 15,
+            "end": 32,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "vue-operand-regex-trivia",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template>{{ x // </template>\n<limit >>> /* active */ /x/g.test(y) }}</template>",
+      "note": "A comment can separate the shift operator from the regular expression.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 15,
+            "end": 29,
+            "kind": "line",
+            "action": "remove"
+          },
+          {
+            "start": 41,
+            "end": 53,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "vue-operand-regex-missing",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template>{{ x /* </template> */ <limit > /missing }}</template>",
+      "note": "An unterminated pattern supplies no operand after the tag.",
+      "expect": {
+        "valid": false,
+        "comments": [],
+        "diagnostics": [
+          {
+            "code": "unterminated-embedded-language",
+            "start": 0,
+            "end": 64
+          }
+        ]
+      }
+    },
+    {
+      "id": "vue-operand-regex-open-class",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template>{{ x // </template>\n<limit >= /[/ }}</template>",
+      "note": "A slash inside an open character class cannot complete the pattern.",
+      "expect": {
+        "valid": false,
+        "comments": [],
+        "diagnostics": [
+          {
+            "code": "unterminated-embedded-language",
+            "start": 0,
+            "end": 57
+          }
+        ]
+      }
+    },
+    {
+      "id": "vue-operand-regex-break",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template>{{ x /* </template> */ <limit >> /x\n/y }}</template>",
+      "note": "A line break ends the search for a closing slash.",
+      "expect": {
+        "valid": false,
+        "comments": [],
+        "diagnostics": [
+          {
+            "code": "unterminated-embedded-language",
+            "start": 0,
+            "end": 62
+          }
+        ]
+      }
+    },
+    {
+      "id": "vue-operand-regex-trailing-escape",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template>{{ x // </template>\n<limit > /x\\/ }}</template>",
+      "note": "A final escaped slash cannot close the pattern.",
+      "expect": {
+        "valid": false,
+        "comments": [],
+        "diagnostics": [
+          {
+            "code": "unterminated-embedded-language",
+            "start": 0,
+            "end": 57
+          }
+        ]
+      }
+    },
+    {
+      "id": "vue-void-close-child",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template><br></br>{{ x /* active */ }}</template>",
+      "note": "Vue ignores a closing tag for a void element inside a template.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 24,
+            "end": 36,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "vue-void-close-missing-start",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template></img>{{ x /* active */ }}</template><script>/* tail */</script>",
+      "note": "An isolated void end tag does not close the template.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 21,
+            "end": 33,
+            "kind": "block",
+            "action": "remove"
+          },
+          {
+            "start": 55,
+            "end": 65,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "vue-void-close-depth",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template><div></ input >{{ x /* active */ }}</div></template>",
+      "note": "Whitespace around a void name leaves the parent open.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 30,
+            "end": 42,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "vue-void-close-foreign",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template><svg><g></area>{{ x /* active */ }}</g></svg></template>",
+      "note": "The void end tag check also applies in an SVG subtree.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 30,
+            "end": 42,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "vue-void-close-verbatim",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template><p v-pre></wbr>{{ /* data */ }}</p>{{ x /* active */ }}</template>",
+      "note": "Ignoring an end tag inside v-pre preserves the expression boundary.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 50,
+            "end": 62,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "vue-void-close-case",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template></BR>{{ x /* note */ }}</template>",
+      "note": "The void element list is case sensitive.",
+      "expect": {
+        "valid": false,
+        "comments": [],
+        "diagnostics": [
+          {
+            "code": "unterminated-embedded-language",
+            "start": 0,
+            "end": 44
+          }
+        ]
+      }
+    },
+    {
+      "id": "vue-void-close-slash",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template></br/>{{ x /* note */ }}</template>",
+      "note": "A slash attached to the name is part of the closing name.",
+      "expect": {
+        "valid": false,
+        "comments": [],
+        "diagnostics": [
+          {
+            "code": "unterminated-embedded-language",
+            "start": 0,
+            "end": 45
+          }
+        ]
+      }
+    },
+    {
+      "id": "vue-void-close-other",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template><p></span>{{ x /* note */ }}</p></template>",
+      "note": "A mismatched nonvoid closing tag still prevents edits.",
+      "expect": {
+        "valid": false,
+        "comments": [],
+        "diagnostics": [
+          {
+            "code": "unterminated-embedded-language",
+            "start": 0,
+            "end": 53
+          }
+        ]
+      }
+    },
+    {
+      "id": "vue-void-root-before",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "</br><template>{{ x /* active */ }}</template>",
+      "note": "A void end tag before the first block leaves the template readable.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 20,
+            "end": 32,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "vue-void-root-after",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template>{{ x /* active */ }}</template></ input >",
+      "note": "A trailing void end tag with spaces does not invalidate a component.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 15,
+            "end": 27,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "vue-void-root-between",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template>{{ x /* active */ }}</template></link><script>/* tail */</script>",
+      "note": "A void end tag between blocks does not hide later comments.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 15,
+            "end": 27,
+            "kind": "block",
+            "action": "remove"
+          },
+          {
+            "start": 56,
+            "end": 66,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "vue-void-root-repeated",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "</area></meta><template>{{ x /* active */ }}</template></wbr>",
+      "note": "Each independent void end tag leaves the next block visible.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 29,
+            "end": 41,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "vue-void-root-case",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template>{{ x /* active */ }}</template></BR>",
+      "note": "An uppercase name does not match the lowercase void list.",
+      "expect": {
+        "valid": false,
+        "comments": [
+          {
+            "start": 15,
+            "end": 27,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [
+          {
+            "code": "lexical-ambiguity",
+            "start": 41,
+            "end": 46
+          }
+        ]
+      }
+    },
+    {
+      "id": "vue-void-root-slash",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template>{{ x /* active */ }}</template></img/>",
+      "note": "An attached slash keeps the closing name outside the void list.",
+      "expect": {
+        "valid": false,
+        "comments": [
+          {
+            "start": 15,
+            "end": 27,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [
+          {
+            "code": "lexical-ambiguity",
+            "start": 41,
+            "end": 48
+          }
+        ]
+      }
+    },
+    {
+      "id": "vue-void-root-incomplete",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template>{{ x /* active */ }}</template></br",
+      "note": "The guard still requires the closing angle bracket.",
+      "expect": {
+        "valid": false,
+        "comments": [
+          {
+            "start": 15,
+            "end": 27,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [
+          {
+            "code": "lexical-ambiguity",
+            "start": 41,
+            "end": 45
+          }
+        ]
+      }
+    },
+    {
+      "id": "vue-void-root-ordinary",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template>{{ x /* active */ }}</template></section>",
+      "note": "An ordinary root end tag still needs a matching block.",
+      "expect": {
+        "valid": false,
+        "comments": [
+          {
+            "start": 15,
+            "end": 27,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [
+          {
+            "code": "lexical-ambiguity",
+            "start": 41,
+            "end": 51
+          }
+        ]
+      }
+    },
+    {
+      "id": "vue-void-root-end-quote",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "</br note=\"><template>{{ x /* active */ }}</template>",
+      "note": "A quote after a void closing name does not open an attribute value.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 27,
+            "end": 39,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "vue-void-root-end-raw",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template>{{ x /* active */ }}</template></br note='><script>/* tail */</script>",
+      "note": "The angle bracket after an ignored name leaves the next script visible.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 15,
+            "end": 27,
+            "kind": "block",
+            "action": "remove"
+          },
+          {
+            "start": 61,
+            "end": 71,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "vue-void-root-end-missing",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template>{{ x /* active */ }}</template></br <script>",
+      "note": "A second opening bracket cannot finish the first end tag.",
+      "expect": {
+        "valid": false,
+        "comments": [
+          {
+            "start": 15,
+            "end": 27,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [
+          {
+            "code": "lexical-ambiguity",
+            "start": 41,
+            "end": 54
+          }
+        ]
+      }
+    },
+    {
+      "id": "vue-tag-end-void",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template><br></br note='>{{ x /* active */ }}</template>",
+      "note": "The first closing angle bracket finishes an ignored void end tag.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 31,
+            "end": 43,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "vue-tag-end-element",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template><div>x</div title='a>{{ y /* active */ }}b'></template>",
+      "note": "A quotation mark in an end tag cannot hide the next interpolation.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 36,
+            "end": 48,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "vue-tag-end-template",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template><p/></template label=\"><script>/* tail */</script>",
+      "note": "The next block starts after the first closing angle bracket.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 41,
+            "end": 51,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "vue-tag-end-open",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template></br <img>{{ x /* note */ }}</template>",
+      "note": "An incomplete end tag cannot consume an adjacent start tag.",
+      "expect": {
+        "valid": false,
+        "comments": [],
+        "diagnostics": [
+          {
+            "code": "unterminated-embedded-language",
+            "start": 0,
+            "end": 49
+          }
+        ]
+      }
+    },
+    {
+      "id": "vue-text-end-textarea",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template><textarea>data</textarea label='>{{ x /* active */ }}</template>",
+      "note": "Scanning resumes after the first angle bracket of a textarea end tag.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 48,
+            "end": 60,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "vue-text-end-title",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template><title>x</title note='a>{{ y /* next */ }}b'></template>",
+      "note": "The title end tag cannot quote a following interpolation.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 39,
+            "end": 49,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "vue-text-end-pre",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template><p v-pre>{{ x /* data */ }}</p a=\">{{ y /* active */ }}</template>",
+      "note": "The v-pre region ends before the next interpolation.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 50,
+            "end": 62,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "vue-text-end-style",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template><style>/* literal */</style a='>{{ y /* active */ }}</template>",
+      "note": "An angle bracket after a raw style element restores expression scanning.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 47,
+            "end": 59,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "vue-text-end-open",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template><title>text</title <img>{{ x /* note */ }}</template>",
+      "note": "An adjacent start tag cannot complete a missing title end bracket.",
+      "expect": {
+        "valid": false,
+        "comments": [],
+        "diagnostics": [
+          {
+            "code": "unterminated-embedded-language",
+            "start": 0,
+            "end": 63
+          }
+        ]
+      }
+    },
+    {
       "id": "vue-exact-attributes-directives-and-nested-v-pre",
       "language": "vue",
       "operation": "scan",

@@ -5,6 +5,7 @@ use crate::{
 use memchr::{memchr, memchr2, memchr3, memmem};
 use regex::bytes::RegexSet;
 use std::cmp::Ordering;
+use std::sync::LazyLock;
 
 pub(crate) mod haskell;
 
@@ -4216,7 +4217,17 @@ impl<'a> Scanner<'a> {
         let _ = self.scan_js_code(0, None, 0);
     }
 
-    fn scan_js_code(&mut self, mut index: usize, stop_brace: Option<usize>, depth: usize) -> usize {
+    fn scan_js_code(&mut self, index: usize, stop_brace: Option<usize>, depth: usize) -> usize {
+        self.scan_js_region(index, stop_brace, depth, stop_brace.is_none())
+    }
+
+    fn scan_js_region(
+        &mut self,
+        mut index: usize,
+        stop_brace: Option<usize>,
+        depth: usize,
+        mut statement_start: bool,
+    ) -> usize {
         if depth > 256 {
             self.error(
                 "nesting-limit",
@@ -4231,7 +4242,6 @@ impl<'a> Scanner<'a> {
         let mut control_parentheses = Vec::new();
         let mut pending_control_parenthesis = false;
         let mut brace_blocks = Vec::new();
-        let mut statement_start = stop_brace.is_none();
         let mut pending_block = false;
         while index < bytes.len() && !self.stopped {
             if index == 0 && self.offset == 0 && starts(bytes, index, b"#!") {
@@ -4595,13 +4605,13 @@ impl<'a> Scanner<'a> {
                         return;
                     };
                     let attrs = &bytes[index + 1 + name.len()..content_start.saturating_sub(1)];
-                    let kind = tag_attr_value(attrs, b"type");
+                    let kind = tag_attr_value(attrs, b"type", self.language);
                     let language = if name == b"script" {
                         html_script_language(kind)
                     } else {
                         html_style_language(kind)
                     };
-                    let close = find_html_close(bytes, content_start, name);
+                    let close = find_html_close(bytes, content_start, name, false);
                     let content_end = close.unwrap_or(bytes.len());
                     if let Some(language) = language {
                         let slice = &bytes[content_start..content_end];
@@ -5204,8 +5214,9 @@ impl<'a> Scanner<'a> {
         let mut index = 0;
         while index < bytes.len() && !self.stopped {
             if starts(bytes, index, b"<!--") {
-                let end = if let Some(relative) = find_subslice(&bytes[index + 4..], b"-->") {
-                    index + 4 + relative + 3
+                let from = index + if vue { 2 } else { 4 };
+                let end = if let Some(relative) = find_subslice(&bytes[from..], b"-->") {
+                    from + relative + 3
                 } else {
                     self.error(
                         "unterminated-comment",
@@ -5223,13 +5234,33 @@ impl<'a> Scanner<'a> {
                 continue;
             }
             if bytes[index] == b'<' {
+                if vue
+                    && starts(bytes, index, b"</")
+                    && bytes[index + 2..]
+                        .trim_ascii_start()
+                        .first()
+                        .is_some_and(u8::is_ascii_alphabetic)
+                {
+                    if vue_void_tag(vue_closing_name(&bytes[index + 2..]))
+                        && let Some(end) = vue_close_end(bytes, index)
+                    {
+                        index = end;
+                        continue;
+                    }
+                    self.error(
+                        "lexical-ambiguity",
+                        "unmatched single-file component end tag",
+                        ByteSpan::new(index, bytes.len()),
+                    );
+                    return;
+                }
                 if let Some(end) = self.scan_sfc_block(index, vue) {
                     index = end;
                     continue;
                 }
                 if html_tag_candidate(bytes, index) {
                     let end = if vue {
-                        sfc_tag_end(bytes, index)
+                        html_tag_end(bytes, index)
                     } else {
                         self.scan_svelte_tag_end(index)
                     };
@@ -5254,20 +5285,25 @@ impl<'a> Scanner<'a> {
     fn scan_sfc_block(&mut self, start: usize, vue: bool) -> Option<usize> {
         let bytes = self.source;
         let rest = &bytes[start..];
-        let name: &[u8] = if starts_ascii_case(rest, b"<script")
-            && tag_boundary(rest.get(7).copied())
-        {
+        let name: &[u8] = if vue {
+            if !rest.get(1).is_some_and(u8::is_ascii_alphabetic) {
+                return None;
+            }
+            let end = html_tag_name_end(bytes, start);
+            let tag = &bytes[start + 1..end];
+            if end == bytes.len() && !matches!(tag, b"template" | b"script" | b"style") {
+                return None;
+            }
+            tag
+        } else if starts_ascii_case(rest, b"<script") && tag_boundary(rest.get(7).copied()) {
             b"script"
         } else if starts_ascii_case(rest, b"<style") && tag_boundary(rest.get(6).copied()) {
             b"style"
-        } else if vue && starts_ascii_case(rest, b"<template") && tag_boundary(rest.get(9).copied())
-        {
-            b"template"
         } else {
             return None;
         };
         let tag_end = if vue {
-            sfc_tag_end(bytes, start)
+            html_tag_end(bytes, start)
         } else {
             self.scan_svelte_tag_end(start)
         };
@@ -5280,8 +5316,48 @@ impl<'a> Scanner<'a> {
             return Some(bytes.len());
         };
         let attrs = &bytes[start + 1 + name.len()..tag_end.saturating_sub(1)];
-        let lang = tag_attr_value(attrs, b"lang");
-        let Some(close) = find_html_close(bytes, tag_end, name) else {
+        if vue && vue_self_closing(attrs) {
+            return Some(tag_end);
+        }
+        let lang = tag_attr_value(attrs, b"lang", self.language);
+        let html = name == b"template"
+            && lang.is_none_or(|value| value.is_empty() || vue_token_matches(value, b"html"));
+        let close = if html {
+            let mode = if vue_has_pre_directive(attrs) {
+                VueMode::Literal
+            } else {
+                VueMode::Active
+            };
+            let mut child = Scanner::child(
+                &bytes[tag_end..],
+                Language::Vue,
+                self.options.clone(),
+                self.patterns.clone(),
+                self.offset + tag_end,
+            );
+            child
+                .scan_vue_template(0, name, mode, &mut VueContext::default(), false)
+                .and_then(|end| {
+                    let close = tag_end + end;
+                    let after = vue_close_end(bytes, close)?;
+                    self.merge_child(child);
+                    Some((close, after))
+                })
+        } else {
+            let end_tag = find_html_close(bytes, tag_end, name, vue);
+            if vue && vue_void_tag(name) && end_tag.is_none() {
+                return Some(bytes.len());
+            }
+            end_tag.and_then(|close| {
+                let after = if vue {
+                    vue_close_end(bytes, close)?
+                } else {
+                    close
+                };
+                Some((close, after))
+            })
+        };
+        let Some((content_end, after)) = close else {
             self.error(
                 "unterminated-embedded-language",
                 "unterminated single-file component element",
@@ -5290,156 +5366,204 @@ impl<'a> Scanner<'a> {
             return Some(bytes.len());
         };
         let content_start = tag_end;
-        let content_end = close;
         let resolved = match name {
             b"script" => vue_script_language(lang),
             b"style" => vue_style_language(lang),
-            b"template" => {
-                let html = lang.is_none_or(|value| {
-                    let lower = value.to_ascii_lowercase();
-                    lower == b"html"
-                });
-                if html {
-                    Some((Language::Html, Dialect::Standard))
-                } else {
-                    None
-                }
-            }
             _ => None,
         };
-        match resolved {
-            Some((Language::Html, _)) => {
-                self.scan_sfc_template(vue, content_start, content_end);
+        if let Some((language, dialect)) = resolved {
+            let mut child_options = self.options.clone();
+            child_options.dialect = dialect;
+            let mut child = Scanner::child(
+                &bytes[content_start..content_end],
+                language,
+                child_options,
+                self.patterns.clone(),
+                self.offset + content_start,
+            );
+            match language {
+                Language::JavaScript | Language::TypeScript => child.scan_javascript(),
+                Language::Css if dialect == Dialect::Sass => child.scan_sass(),
+                Language::Css => child.scan_c_family(),
+                Language::Rust
+                | Language::Ocaml
+                | Language::C
+                | Language::Cpp
+                | Language::Go
+                | Language::Java
+                | Language::Python
+                | Language::Shell
+                | Language::Html
+                | Language::Jsonc
+                | Language::Sql
+                | Language::Kotlin
+                | Language::Toml
+                | Language::Lua
+                | Language::Yaml
+                | Language::Php
+                | Language::Ruby
+                | Language::Zig
+                | Language::R
+                | Language::Dart
+                | Language::Swift
+                | Language::CSharp
+                | Language::Scala
+                | Language::Vue
+                | Language::Svelte
+                | Language::Markdown
+                | Language::Perl
+                | Language::Haskell
+                | Language::Unknown => {}
             }
-            Some((language, dialect)) => {
-                let mut child_options = self.options.clone();
-                child_options.dialect = dialect;
-                let mut child = Scanner::child(
-                    &bytes[content_start..content_end],
-                    language,
-                    child_options,
-                    self.patterns.clone(),
-                    self.offset + content_start,
-                );
-                match language {
-                    Language::JavaScript | Language::TypeScript => child.scan_javascript(),
-                    Language::Css if dialect == Dialect::Sass => child.scan_sass(),
-                    Language::Css => child.scan_c_family(),
-                    Language::Rust
-                    | Language::Ocaml
-                    | Language::C
-                    | Language::Cpp
-                    | Language::Go
-                    | Language::Java
-                    | Language::Python
-                    | Language::Shell
-                    | Language::Html
-                    | Language::Jsonc
-                    | Language::Sql
-                    | Language::Kotlin
-                    | Language::Toml
-                    | Language::Lua
-                    | Language::Yaml
-                    | Language::Php
-                    | Language::Ruby
-                    | Language::Zig
-                    | Language::R
-                    | Language::Dart
-                    | Language::Swift
-                    | Language::CSharp
-                    | Language::Scala
-                    | Language::Vue
-                    | Language::Svelte
-                    | Language::Markdown
-                    | Language::Perl
-                    | Language::Haskell
-                    | Language::Unknown => {}
-                }
-                self.merge_child(child);
-            }
-            None => {}
+            self.merge_child(child);
         }
-        Some(content_end)
+        Some(after)
     }
 
-    fn scan_sfc_template(&mut self, vue: bool, start: usize, end: usize) {
+    fn scan_vue_template(
+        &mut self,
+        mut index: usize,
+        name: &[u8],
+        mode: VueMode,
+        context: &mut VueContext<'a>,
+        text: bool,
+    ) -> Option<usize> {
         let bytes = self.source;
-        let mut index = start;
-        while index < end {
-            if starts(bytes, index, b"<!--") {
-                let end = if let Some(relative) = find_subslice(&bytes[index + 4..], b"-->") {
-                    index + 4 + relative + 3
-                } else {
-                    self.error(
-                        "unterminated-comment",
-                        "unterminated HTML comment",
-                        ByteSpan::new(index, bytes.len()),
-                    );
-                    bytes.len()
-                };
-                self.add_comment(index, end, CommentKind::HtmlComment);
-                index = end;
-                continue;
-            }
-            if starts(bytes, index, b"{{") && vue {
-                index = self.scan_js_code(index + 2, Some(2), 0);
-                continue;
-            }
-            if bytes[index] == b'<'
-                && html_tag_candidate(bytes, index)
-                && let Some(tag_end) = sfc_tag_end(bytes, index)
-            {
-                let name_end = html_tag_name_end(bytes, index);
-                let attrs = &bytes[name_end..tag_end.saturating_sub(1)];
-                if vue && tag_has_attribute(attrs, b"v-pre") {
-                    let name = &bytes[index + 1..name_end];
-                    if let Some(close) = find_balanced_html_close(bytes, tag_end, name) {
-                        index = html_tag_end(bytes, close).unwrap_or(close);
-                        continue;
+        let base = context.stack.len();
+        while index < bytes.len() {
+            let tag = index + memchr2(b'<', b'{', &bytes[index..])?;
+            if bytes[tag] == b'{' {
+                if mode == VueMode::Active && starts(bytes, tag, b"{{") {
+                    let start = tag + 2;
+                    let end = start + find_subslice(&bytes[start..], b"}}")?;
+                    if !self.scan_vue_javascript(start, end, VueExpression::Interpolation) {
+                        return None;
                     }
+                    index = end + 2;
+                } else {
+                    index = tag + 1;
                 }
-                self.scan_sfc_attributes(vue, name_end, tag_end.saturating_sub(1));
-                index = tag_end;
                 continue;
             }
-            index += 1;
+            if text {
+                if starts(bytes, tag, b"</")
+                    && starts_ascii_case(&bytes[tag + 2..], name)
+                    && vue_text_boundary(bytes.get(tag + 2 + name.len()).copied())
+                {
+                    return Some(tag);
+                }
+                index = tag + 1;
+                continue;
+            }
+            if context.foreign_element() && starts(bytes, tag, b"<![CDATA[") {
+                index = tag + 9 + find_subslice(&bytes[tag + 9..], b"]]>")? + 3;
+                continue;
+            }
+            if starts(bytes, tag, b"<!--") {
+                index = tag + 2 + find_subslice(&bytes[tag + 2..], b"-->")? + 3;
+                if mode != VueMode::Opaque {
+                    self.add_comment(tag, index, CommentKind::HtmlComment);
+                }
+                continue;
+            }
+            let closing = starts(bytes, tag, b"</");
+            if !closing && !html_tag_candidate(bytes, tag) {
+                index = tag + 1;
+                continue;
+            }
+            let end = if closing {
+                vue_close_end(bytes, tag)
+            } else {
+                html_tag_end(bytes, tag)
+            }?;
+            if closing {
+                let element = vue_closing_name(&bytes[tag + 2..end]);
+                if vue_void_tag(element) {
+                    index = end;
+                    continue;
+                }
+                if context.stack.len() == base {
+                    return element.eq_ignore_ascii_case(name).then_some(tag);
+                }
+                context.close(element)?;
+            } else if bytes[tag + 1].is_ascii_alphabetic() {
+                let name_end = html_tag_name_end(bytes, tag);
+                let element = &bytes[tag + 1..name_end];
+                let attrs = &bytes[name_end..end - 1];
+                let verbatim = mode != VueMode::Opaque && vue_has_pre_directive(attrs);
+                if mode == VueMode::Active && !verbatim {
+                    self.scan_vue_attributes(name_end, end - 1);
+                }
+                let raw = !context.xml && vue_raw_text(element);
+                let text = raw || (!context.xml && vue_rcdata(element));
+                context.open(element, attrs);
+                if vue_void_tag(element) || vue_self_closing(attrs) {
+                    context.close(element)?;
+                } else if verbatim || text {
+                    let child = if verbatim || raw {
+                        VueMode::Opaque
+                    } else {
+                        mode
+                    };
+                    let close = self.scan_vue_template(end, element, child, context, text)?;
+                    context.close(element)?;
+                    index = vue_close_end(bytes, close)?;
+                    continue;
+                }
+            }
+            index = end;
         }
+        None
     }
 
-    fn scan_sfc_attributes(&mut self, vue: bool, start: usize, end: usize) {
-        let parsed = parse_tag_attributes(&self.source[start..end]);
-        if vue {
-            for attribute in parsed {
-                let name = &self.source[start + attribute.name.start..start + attribute.name.end];
-                if !vue_directive_attribute(name) {
-                    continue;
-                }
-                let Some(value) = attribute.value else {
-                    continue;
-                };
-                let value_start = start + value.start;
-                let value_end = start + value.end;
-                let mut child = Scanner::child(
-                    &self.source[value_start..value_end],
-                    Language::JavaScript,
-                    self.options.clone(),
-                    self.patterns.clone(),
-                    self.offset + value_start,
-                );
-                child.scan_javascript();
-                self.merge_child(child);
-            }
-            return;
+    fn scan_vue_javascript(&mut self, start: usize, end: usize, kind: VueExpression) -> bool {
+        let (attribute, statements) = match kind {
+            VueExpression::Interpolation => (false, false),
+            VueExpression::Binding => (true, false),
+            VueExpression::Handler => (true, true),
+        };
+        let source = &self.source[start..end];
+        let encoded = vue_may_decode_reference(source, attribute);
+        if encoded && (attribute || !source.contains(&b'<')) {
+            return true;
         }
+        let mut child = Scanner::child(
+            source,
+            Language::JavaScript,
+            self.options.clone(),
+            self.patterns.clone(),
+            self.offset + start,
+        );
+        child.scan_js_region(0, None, 0, statements);
+        if !attribute && vue_interpolation_crosses_block(&child) {
+            return false;
+        }
+        if !encoded {
+            self.merge_child(child);
+        }
+        true
+    }
 
-        let mut index = start;
-        while index < end {
-            if self.source[index] == b'{' {
-                let next = self.scan_js_code(index + 1, Some(1), 0);
-                index = next.max(index + 1).min(end);
-            } else {
-                index += 1;
+    fn scan_vue_attributes(&mut self, start: usize, end: usize) {
+        let parsed = parse_tag_attributes(&self.source[start..end], Language::Vue);
+        for attribute in parsed {
+            let name = &self.source[start + attribute.name.start..start + attribute.name.end];
+            if !vue_directive_attribute(name) {
+                continue;
             }
+            let Some(value) = attribute.value else {
+                continue;
+            };
+            let value_start = start + value.start;
+            let value_end = start + value.end;
+            let kind = if (name.starts_with(b"@") || name.starts_with(b"v-on:"))
+                && self.source[value_start..value_end].contains(&b';')
+            {
+                VueExpression::Handler
+            } else {
+                VueExpression::Binding
+            };
+            self.scan_vue_javascript(value_start, value_end, kind);
         }
     }
 
@@ -8085,7 +8209,7 @@ enum TypeHeadToken {
     Other,
 }
 
-fn tsx_space_width(bytes: &[u8], index: usize) -> Option<usize> {
+fn js_space_width(bytes: &[u8], index: usize) -> Option<usize> {
     const UTF8_SCALAR_WIDTHS: [(std::ops::RangeInclusive<u8>, usize); 3] =
         [(0xc2..=0xdf, 2), (0xe0..=0xef, 3), (0xf0..=0xf4, 4)];
     let byte = *bytes.get(index)?;
@@ -8100,23 +8224,23 @@ fn tsx_space_width(bytes: &[u8], index: usize) -> Option<usize> {
     (scalar == '\u{feff}' || scalar != '\u{85}' && scalar.is_whitespace()).then_some(width)
 }
 
-fn tsx_head_token(bytes: &[u8], mut index: usize) -> (TypeHeadToken, usize) {
+fn js_skip_trivia(bytes: &[u8], mut index: usize) -> usize {
     loop {
-        while let Some(width) = tsx_space_width(bytes, index) {
+        while let Some(width) = js_space_width(bytes, index) {
             index += width;
         }
         if starts(bytes, index, b"//") {
             index = js_line_end(bytes, index + 2);
         } else if starts(bytes, index, b"/*") {
-            let (end, closed) = block_end(bytes, index, b"/*", b"*/", false);
-            if !closed {
-                return (TypeHeadToken::Other, end);
-            }
-            index = end;
+            index = block_end(bytes, index, b"/*", b"*/", false).0;
         } else {
-            break;
+            return index;
         }
     }
+}
+
+fn tsx_head_token(bytes: &[u8], index: usize) -> (TypeHeadToken, usize) {
+    let mut index = js_skip_trivia(bytes, index);
     let Some(&byte) = bytes.get(index) else {
         return (TypeHeadToken::Other, index);
     };
@@ -8127,7 +8251,7 @@ fn tsx_head_token(bytes: &[u8], mut index: usize) -> (TypeHeadToken, usize) {
             if bytes
                 .get(index)
                 .is_some_and(|byte| is_js_identifier_continue(*byte))
-                && tsx_space_width(bytes, index).is_none()
+                && js_space_width(bytes, index).is_none()
             {
                 index += 1;
                 continue;
@@ -8230,34 +8354,6 @@ fn html_tag_end(bytes: &[u8], start: usize) -> Option<usize> {
     None
 }
 
-fn sfc_tag_end(bytes: &[u8], start: usize) -> Option<usize> {
-    let mut index = start + 1;
-    let mut quote = None;
-    let mut braces = 0usize;
-    while index < bytes.len() {
-        if let Some(active) = quote {
-            if bytes[index] == b'\\' && braces > 0 {
-                index = (index + 2).min(bytes.len());
-                continue;
-            }
-            if bytes[index] == active {
-                quote = None;
-            }
-        } else {
-            match bytes[index] {
-                b'\'' | b'"' | b'`' if braces > 0 => quote = Some(bytes[index]),
-                b'\'' | b'"' if braces == 0 => quote = Some(bytes[index]),
-                b'{' => braces += 1,
-                b'}' if braces > 0 => braces -= 1,
-                b'>' if braces == 0 => return Some(index + 1),
-                _ => {}
-            }
-        }
-        index += 1;
-    }
-    None
-}
-
 fn html_tag_candidate(bytes: &[u8], start: usize) -> bool {
     match bytes.get(start + 1).copied() {
         Some(byte) if byte.is_ascii_alphabetic() || matches!(byte, b'!' | b'?') => true,
@@ -8270,9 +8366,6 @@ fn html_tag_candidate(bytes: &[u8], start: usize) -> bool {
 
 fn html_tag_name_end(bytes: &[u8], start: usize) -> usize {
     let mut index = start + 1;
-    if bytes.get(index) == Some(&b'/') {
-        index += 1;
-    }
     while bytes
         .get(index)
         .is_some_and(|byte| !byte.is_ascii_whitespace() && !matches!(byte, b'>' | b'/'))
@@ -8588,7 +8681,7 @@ struct ParsedTagAttribute {
     value: Option<std::ops::Range<usize>>,
 }
 
-fn parse_tag_attributes(attrs: &[u8]) -> Vec<ParsedTagAttribute> {
+fn parse_tag_attributes(attrs: &[u8], language: Language) -> Vec<ParsedTagAttribute> {
     let mut parsed = Vec::new();
     let mut index = 0usize;
     while index < attrs.len() {
@@ -8635,7 +8728,7 @@ fn parse_tag_attributes(attrs: &[u8]) -> Vec<ParsedTagAttribute> {
                 }
             } else {
                 let value_start = index;
-                if attrs.get(index) == Some(&b'{') {
+                if language != Language::Vue && attrs.get(index) == Some(&b'{') {
                     let mut braces = 0usize;
                     while index < attrs.len() {
                         match attrs[index] {
@@ -8668,20 +8761,268 @@ fn parse_tag_attributes(attrs: &[u8]) -> Vec<ParsedTagAttribute> {
     parsed
 }
 
-fn tag_attr_value<'a>(attrs: &'a [u8], name: &[u8]) -> Option<&'a [u8]> {
-    parse_tag_attributes(attrs)
+fn tag_attr_value<'a>(attrs: &'a [u8], name: &[u8], language: Language) -> Option<&'a [u8]> {
+    parse_tag_attributes(attrs, language)
         .into_iter()
         .find_map(|attribute| {
-            (attrs[attribute.name.clone()].eq_ignore_ascii_case(name))
+            let key = &attrs[attribute.name];
+            let matches = if language == Language::Vue {
+                key == name
+            } else {
+                key.eq_ignore_ascii_case(name)
+            };
+            matches
                 .then(|| attribute.value.map(|value| &attrs[value]))
                 .flatten()
         })
 }
 
-fn tag_has_attribute(attrs: &[u8], name: &[u8]) -> bool {
-    parse_tag_attributes(attrs)
+fn vue_has_pre_directive(attrs: &[u8]) -> bool {
+    parse_tag_attributes(attrs, Language::Vue)
         .into_iter()
-        .any(|attribute| attrs[attribute.name].eq_ignore_ascii_case(name))
+        .any(|attribute| {
+            attrs[attribute.name]
+                .split(|b| matches!(*b, b':' | b'.'))
+                .next()
+                == Some(b"v-pre")
+        })
+}
+
+fn vue_token_matches(mut value: &[u8], token: &[u8]) -> bool {
+    for &expected in token {
+        if let Some(tail) = value.strip_prefix(b"&#") {
+            let (radix, digits) = match tail {
+                [b'x' | b'X', rest @ ..] => (16, rest),
+                _ => (10, tail),
+            };
+            let mut code = 0u32;
+            value = digits;
+            while let Some((&byte, rest)) = value.split_first()
+                && let Some(digit) = char::from(byte).to_digit(radix)
+            {
+                code = code * radix + digit;
+                if code > 127 {
+                    return false;
+                }
+                value = rest;
+            }
+            if digits.len() == value.len() || code != u32::from(expected) {
+                return false;
+            }
+            value = value.strip_prefix(b";").unwrap_or(value);
+        } else if expected == b'/' && value.starts_with(b"&sol;") {
+            value = &value[5..];
+        } else if expected == b'+' && value.starts_with(b"&plus;") {
+            value = &value[6..];
+        } else if value.first() == Some(&expected) {
+            value = &value[1..];
+        } else {
+            return false;
+        }
+    }
+    value.is_empty()
+}
+
+fn vue_tag_candidate(bytes: &[u8], start: usize) -> bool {
+    if starts(bytes, start, b"</") {
+        bytes[start + 2..]
+            .trim_ascii_start()
+            .first()
+            .is_some_and(u8::is_ascii_alphabetic)
+    } else {
+        html_tag_candidate(bytes, start)
+    }
+}
+
+fn vue_terminal_markup(raw: &[u8], tail: &[u8]) -> bool {
+    let tail = tail.trim_ascii_end();
+    if let Some(start) = tail.iter().rposition(|&b| b == b'<')
+        && starts(tail, start, b"</")
+        && vue_tag_candidate(tail, start)
+        && vue_close_end(tail, start) == Some(tail.len())
+    {
+        return true;
+    }
+    raw.starts_with(b"//")
+        && tail.is_empty()
+        && raw.iter().rposition(|&b| b == b'>').is_some_and(|stop| {
+            raw[..stop]
+                .iter()
+                .enumerate()
+                .any(|(i, &b)| b == b'<' && vue_tag_candidate(raw, i))
+        })
+}
+
+fn vue_expression_word(bytes: &[u8]) -> &[u8] {
+    let end = bytes
+        .iter()
+        .take_while(|&&b| is_js_identifier_continue(b))
+        .count();
+    &bytes[..end]
+}
+
+fn vue_relational_keyword(bytes: &[u8]) -> bool {
+    matches!(vue_expression_word(bytes), b"in" | b"instanceof")
+}
+
+fn vue_operand_follows(tail: &[u8]) -> bool {
+    let tail = &tail[js_skip_trivia(tail, 0)..];
+    if tail.starts_with(b"/") {
+        return js_regex_end(tail, 0).is_some();
+    }
+    let word = vue_expression_word(tail);
+    if !word.is_empty() {
+        let next = tail[word.len()..].trim_ascii_start();
+        return !next.first().is_some_and(|&c| is_js_identifier_continue(c))
+            || matches!(
+                word,
+                b"new" | b"typeof" | b"void" | b"delete" | b"await" | b"async"
+            )
+            || vue_relational_keyword(next);
+    }
+    tail.first().is_some_and(|&b| {
+        matches!(
+            b,
+            b'(' | b'[' | b'{' | b'"' | b'\'' | b'`' | b'!' | b'~' | b'-' | b'+' | b'.'
+        )
+    })
+}
+
+fn vue_comparison_continues(mut parts: &[u8]) -> bool {
+    let (suffix, op) = loop {
+        let name = parts
+            .iter()
+            .take_while(|&&c| is_js_identifier_continue(c) || c == b'-')
+            .count();
+        let suffix = &parts[name..];
+        let op = suffix.trim_ascii_start();
+        if let Some(next) = op.strip_prefix(b".") {
+            parts = next.trim_ascii_start();
+        } else {
+            break (suffix, op);
+        }
+    };
+    match op.split_first() {
+        Some((b'>', next)) => vue_operand_follows(next),
+        Some((b'(' | b'[' | b'+' | b'*' | b'%' | b'^' | b'&' | b'|', _)) => true,
+        Some((b'/', next)) => !next.trim_ascii_start().starts_with(b">"),
+        Some((b'-', next)) => {
+            op.len() < suffix.len() || next.first().is_some_and(u8::is_ascii_whitespace)
+        }
+        _ => vue_relational_keyword(op),
+    }
+}
+
+fn vue_interpolation_opens_tag(rest: &[u8], has_end: bool) -> bool {
+    if !has_end || !rest.starts_with(b"<") || !html_tag_candidate(rest, 0) {
+        return false;
+    }
+    if rest[1].is_ascii_alphabetic() && vue_comparison_continues(&rest[1..]) {
+        return false;
+    }
+    for (i, &byte) in rest.iter().enumerate().skip(1) {
+        match byte {
+            b'=' => return rest.get(i + 1) != Some(&b'=') && rest[i - 1] != b'!',
+            b'>' => {
+                let tail = &rest[i + 1..];
+                let Some(rhs) = [b">>".as_slice(), b">", b"="]
+                    .iter()
+                    .find_map(|op| tail.strip_prefix(*op))
+                else {
+                    return true;
+                };
+                return !vue_operand_follows(rhs);
+            }
+            b'<' => return false,
+            b'?' if i > 1 => return false,
+            b'&' | b'|' if rest.get(i + 1) == Some(&byte) => return false,
+            _ => {}
+        }
+    }
+    false
+}
+
+fn vue_interpolation_crosses_block(child: &Scanner<'_>) -> bool {
+    let Some(last) = child.comments.last() else {
+        return false;
+    };
+    let source = child.source;
+    let end = last.span.end - child.offset;
+    if vue_terminal_markup(&source[last.span.start - child.offset..end], &source[end..]) {
+        return true;
+    }
+    let Some(last_tag) = source
+        .windows(2)
+        .rposition(|w| w[0] == b'<' && (w[1].is_ascii_alphabetic() || w[1] == b'!'))
+    else {
+        return false;
+    };
+    let last_angle = source.iter().rposition(|&b| b == b'>');
+    child.comments.iter().any(|comment| {
+        let start = comment.span.start - child.offset;
+        let end = comment.span.end - child.offset;
+        let raw = &source[start..end];
+        let rest = source[end..].trim_ascii_start();
+        let has_end = last_angle.is_some_and(|at| at > source.len() - rest.len());
+        let opens_tag = vue_interpolation_opens_tag(rest, has_end);
+        if start >= last_tag
+            || ((last_tag < end || !opens_tag)
+                && raw.starts_with(b"/*")
+                && raw.ends_with(b"*/")
+                && find_subslice(&raw[2..], b"/*").is_none())
+        {
+            return false;
+        }
+        let mut from = start;
+        if raw.starts_with(b"//")
+            && !rest.is_empty()
+            && !opens_tag
+            && let Some(close) = raw.iter().rposition(|&byte| byte == b'>')
+        {
+            from += close + 1;
+        }
+        if from >= last_tag {
+            return false;
+        }
+        source[from..end.min(last_tag)]
+            .iter()
+            .enumerate()
+            .any(|(i, &c)| {
+                if c != b'<' || !starts(source, from + i, b"</") {
+                    return false;
+                }
+                let tail = source[from + i + 2..].trim_ascii_start();
+                starts_ascii_case(tail, b"template") && vue_text_boundary(tail.get(8).copied())
+            })
+    })
+}
+
+fn vue_may_decode_reference(source: &[u8], attribute: bool) -> bool {
+    static REFERENCE: LazyLock<regex::bytes::Regex> = LazyLock::new(|| {
+        regex::bytes::Regex::new(concat!(
+            "&(?:#|[A-Za-z][A-Za-z0-9]+;",
+            "|AElig|AMP|Aacute|Acirc|Agrave|Aring|Atilde|Auml|COPY|Ccedil|ETH|Eacute",
+            "|Ecirc|Egrave|Euml|GT|Iacute|Icirc|Igrave|Iuml|LT|Ntilde|Oacute|Ocirc",
+            "|Ograve|Oslash|Otilde|Ouml|QUOT|REG|THORN|Uacute|Ucirc|Ugrave|Uuml|Yacute",
+            "|aacute|acirc|acute|aelig|agrave|amp|aring|atilde|auml|brvbar|ccedil|cedil",
+            "|cent|copy|curren|deg|divide|eacute|ecirc|egrave|eth|euml|frac12|frac14",
+            "|frac34|gt|iacute|icirc|iexcl|igrave|iquest|iuml|laquo|lt|macr|micro",
+            "|middot|nbsp|not|ntilde|oacute|ocirc|ograve|ordf|ordm|oslash|otilde|ouml",
+            "|para|plusmn|pound|quot|raquo|reg|sect|shy|sup1|sup2|sup3|szlig|thorn",
+            "|times|uacute|ucirc|ugrave|uml|uuml|yacute|yen|yuml",
+            ")",
+        ))
+        .expect("valid HTML character reference pattern")
+    });
+    source.contains(&b'&')
+        && REFERENCE.find_iter(source).any(|candidate| {
+            !attribute
+                || candidate.as_bytes() == b"&#"
+                || candidate.as_bytes().ends_with(b";")
+                || !source
+                    .get(candidate.end())
+                    .is_some_and(|c| c.is_ascii_alphanumeric() || *c == b'=')
+        })
 }
 
 fn vue_directive_attribute(name: &[u8]) -> bool {
@@ -8764,7 +9105,17 @@ fn html_embedded_start(bytes: &[u8], start: usize) -> Option<&'static [u8]> {
     }
 }
 
-fn find_html_close(bytes: &[u8], content_start: usize, name: &[u8]) -> Option<usize> {
+fn vue_close_end(bytes: &[u8], start: usize) -> Option<usize> {
+    let end = start + 2 + memchr2(b'<', b'>', &bytes[start + 2..])?;
+    (bytes[end] == b'>').then_some(end + 1)
+}
+
+fn vue_text_boundary(byte: Option<u8>) -> bool {
+    byte.is_some_and(|b| b == b'>' || b.is_ascii_whitespace())
+}
+
+fn find_html_close(bytes: &[u8], content_start: usize, name: &[u8], vue: bool) -> Option<usize> {
+    let boundary = if vue { vue_text_boundary } else { tag_boundary };
     let mut close = Vec::with_capacity(name.len() + 2);
     close.extend_from_slice(b"</");
     close.extend_from_slice(name);
@@ -8772,7 +9123,7 @@ fn find_html_close(bytes: &[u8], content_start: usize, name: &[u8]) -> Option<us
     while cursor + close.len() <= bytes.len() {
         let relative = find_ascii_case(&bytes[cursor..], &close)?;
         let candidate = cursor + relative;
-        if tag_boundary(bytes.get(candidate + close.len()).copied()) {
+        if boundary(bytes.get(candidate + close.len()).copied()) {
             return Some(candidate);
         }
         cursor = candidate + close.len();
@@ -8780,44 +9131,150 @@ fn find_html_close(bytes: &[u8], content_start: usize, name: &[u8]) -> Option<us
     None
 }
 
-fn find_balanced_html_close(bytes: &[u8], content_start: usize, name: &[u8]) -> Option<usize> {
-    let mut index = content_start;
-    let mut depth = 1usize;
-    while index < bytes.len() {
-        let relative = memchr(b'<', &bytes[index..])?;
-        let tag = index + relative;
-        if starts(bytes, tag, b"<!--") {
-            index = find_subslice(&bytes[tag + 4..], b"-->")
-                .map_or(bytes.len(), |offset| tag + 4 + offset + 3);
-            continue;
-        }
-        let closing = bytes.get(tag + 1) == Some(&b'/');
-        let name_start = tag + if closing { 2 } else { 1 };
-        if name_start + name.len() <= bytes.len()
-            && bytes[name_start..name_start + name.len()].eq_ignore_ascii_case(name)
-            && tag_boundary(bytes.get(name_start + name.len()).copied())
-        {
-            let tag_end = html_tag_end(bytes, tag)?;
-            if closing {
-                depth -= 1;
-                if depth == 0 {
-                    return Some(tag);
+fn vue_self_closing(attrs: &[u8]) -> bool {
+    let attrs = attrs.trim_ascii_end();
+    attrs.ends_with(b"/")
+        && parse_tag_attributes(attrs, Language::Vue)
+            .last()
+            .and_then(|attr| attr.value.as_ref())
+            .is_none_or(|value| value.end != attrs.len())
+}
+
+fn vue_closing_name(after_slash: &[u8]) -> &[u8] {
+    let name = after_slash.trim_ascii_start();
+    let length = name
+        .iter()
+        .take_while(|&&b| !vue_text_boundary(Some(b)))
+        .count();
+    &name[..length]
+}
+
+fn vue_void_tag(name: &[u8]) -> bool {
+    matches!(
+        name,
+        b"area"
+            | b"base"
+            | b"br"
+            | b"col"
+            | b"embed"
+            | b"hr"
+            | b"img"
+            | b"input"
+            | b"link"
+            | b"meta"
+            | b"param"
+            | b"source"
+            | b"track"
+            | b"wbr"
+    )
+}
+
+fn vue_raw_text(name: &[u8]) -> bool {
+    (name.starts_with(b"sc") && name.eq_ignore_ascii_case(b"script"))
+        || (name.starts_with(b"st") && name.eq_ignore_ascii_case(b"style"))
+}
+
+fn vue_rcdata(name: &[u8]) -> bool {
+    (name.starts_with(b"ti") && name.eq_ignore_ascii_case(b"title"))
+        || (name.starts_with(b"te") && name.eq_ignore_ascii_case(b"textarea"))
+}
+
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum VueNamespace {
+    Html,
+    Svg,
+    Math,
+}
+
+struct VueElement<'a> {
+    name: &'a [u8],
+    namespace: VueNamespace,
+    html_children: bool,
+}
+
+#[derive(Default)]
+struct VueContext<'a> {
+    stack: Vec<VueElement<'a>>,
+    xml: bool,
+}
+
+impl<'a> VueContext<'a> {
+    fn child_namespace(&self, name: &[u8]) -> VueNamespace {
+        use VueNamespace::{Html, Math, Svg};
+        let inherited = match self.stack.last() {
+            None => Html,
+            Some(parent) if parent.html_children => Html,
+            Some(parent) if parent.namespace == Math => match parent.name {
+                b"annotation-xml" if name == b"svg" => Svg,
+                b"mi" | b"mo" | b"mn" | b"ms" | b"mtext"
+                    if !matches!(name, b"mglyph" | b"malignmark") =>
+                {
+                    Html
                 }
-            } else {
-                let mut before = tag_end.saturating_sub(1);
-                while before > tag && bytes[before - 1].is_ascii_whitespace() {
-                    before -= 1;
-                }
-                if before == tag || bytes[before - 1] != b'/' {
-                    depth += 1;
-                }
-            }
-            index = tag_end;
-        } else {
-            index = tag + 1;
+                _ => Math,
+            },
+            Some(parent) => parent.namespace,
+        };
+        match (inherited, name) {
+            (Html, b"svg") => Svg,
+            (Html, b"math") => Math,
+            (ns, _) => ns,
         }
     }
-    None
+
+    fn open(&mut self, name: &'a [u8], attrs: &[u8]) {
+        let namespace = self.child_namespace(name);
+        let html_children = match (namespace, name) {
+            (VueNamespace::Svg, b"foreignObject" | b"desc" | b"title") => true,
+            (VueNamespace::Math, b"annotation-xml") => parse_tag_attributes(attrs, Language::Vue)
+                .into_iter()
+                .any(|attr| {
+                    &attrs[attr.name] == b"encoding"
+                        && attr.value.is_some_and(|span| {
+                            let value = &attrs[span];
+                            vue_token_matches(value, b"text/html")
+                                || vue_token_matches(value, b"application/xhtml+xml")
+                        })
+                }),
+            _ => false,
+        };
+        self.stack.push(VueElement {
+            name,
+            namespace,
+            html_children,
+        });
+        self.xml |= namespace != VueNamespace::Html;
+    }
+
+    fn foreign_element(&self) -> bool {
+        self.stack
+            .last()
+            .is_some_and(|el| el.namespace != VueNamespace::Html)
+    }
+
+    fn close(&mut self, name: &[u8]) -> Option<()> {
+        if !self.stack.last()?.name.eq_ignore_ascii_case(name) {
+            return None;
+        }
+        self.stack.pop();
+        if !self.foreign_element() {
+            self.xml = false;
+        }
+        Some(())
+    }
+}
+
+enum VueExpression {
+    Interpolation,
+    Binding,
+    Handler,
+}
+
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum VueMode {
+    Active,
+    Literal,
+    Opaque,
 }
 
 fn php_open_tag(bytes: &[u8], index: usize) -> Option<usize> {
