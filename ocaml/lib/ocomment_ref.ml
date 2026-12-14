@@ -5621,15 +5621,14 @@ let vue_tag_candidate source pos =
 
 let vue_terminal_markup source (comment : comment) =
   let span = comment.span in
-  let rec spaces pos =
-    pos = Bytes.length source || (js_is_space (Bytes.get source pos) && spaces (pos + 1)) in
   let rec tag pos seen =
     if pos >= span.finish then false else
     match Bytes.get source pos with
     | '>' when seen -> true
     | '<' -> tag (pos + 1) (seen || vue_tag_candidate source pos)
     | _ -> tag (pos + 1) seen in
-  starts source span.start "//" && spaces span.finish && tag span.start false
+  starts source span.start "//" && vue_closing_name source span.finish = Bytes.length source
+  && tag span.start false
 
 let vue_interpolation_crosses_block source comments =
   let length = Bytes.length source in

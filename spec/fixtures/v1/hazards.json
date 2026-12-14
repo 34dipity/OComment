@@ -16323,6 +16323,62 @@
       }
     },
     {
+      "id": "vue-trimmed-tail-vertical",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template>{{ x // </p>\n\u000b }}</template>",
+      "note": "Vue keeps the vertical tab after a newline, so the line comment ends before the delimiter.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 15,
+            "end": 22,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "vue-trimmed-tail-preserved",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template>{{ x // </template><p>\r\n\u000b }}</template>",
+      "note": "Keeping a vertical tab after a line break lets JavaScript resume.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 15,
+            "end": 32,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "vue-trimmed-tail-form-feed",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template>{{ x // </p>\n\f }}</template>",
+      "note": "Vue trims the form feed along with the newline.",
+      "expect": {
+        "valid": false,
+        "comments": [],
+        "diagnostics": [
+          {
+            "code": "unterminated-embedded-language",
+            "start": 0,
+            "end": 38
+          }
+        ]
+      }
+    },
+    {
       "id": "vue-exact-attributes-directives-and-nested-v-pre",
       "language": "vue",
       "operation": "scan",

@@ -8823,7 +8823,7 @@ fn vue_tag_candidate(bytes: &[u8], start: usize) -> bool {
 
 fn vue_terminal_markup(raw: &[u8], tail: &[u8]) -> bool {
     raw.starts_with(b"//")
-        && tail.iter().all(|&byte| js_is_space(byte))
+        && tail.trim_ascii_start().is_empty()
         && raw.iter().rposition(|&b| b == b'>').is_some_and(|stop| {
             raw[..stop]
                 .iter()
