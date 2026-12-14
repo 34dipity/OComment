@@ -241,9 +241,10 @@ assert!(matches!(bad, Err(ExternalSpanError::OutOfBounds { .. })));
 A `DeclarativeProfile` is the smaller answer: literal comment and string delimiters, read in a single byte-oriented pass.
 It needs no code, and what it cannot express it refuses rather than guesses — `validate_profile` rejects a delimiter that is a prefix of another, a nested block whose tokens overlap, and a delimiter containing a line terminator, because none of those has a single reading.
 
-`requires_boundary` and `requires_line_start` are how a profile says where its token is allowed to open.
-The first keeps a token that also occurs inside an identifier from swallowing the rest of the line; the second is for the formats whose `#` is a comment as the first byte of a line and part of the data anywhere else, which is every pattern list — a `.gitignore` entry may contain one, and `\#literal` is how an entry that starts with one is written.
-Without the second, a removal in such a file writes a shorter pattern back and the file quietly stops matching what the line named.
+Use `requires_boundary` for a marker that can follow ASCII whitespace anywhere on a line.
+Use `requires_line_start` for a marker in the first column, as in `.gitignore`.
+Use `requires_first_nonblank` to allow spaces and tabs before a marker at the start of a line.
+The last two rules leave the line unchanged if a carriage return separates the comment from more text without a line feed.
 
 ```rust
 use ocomment_core::{
@@ -315,6 +316,9 @@ assert_eq!(document.report().comments.len(), 1);
 so the saving is measurable rather than assumed.
 
 ## Versioning
+
+Rust struct literals for `LineDelimiter` now need `requires_first_nonblank: false` or `..Default::default()` to preserve the previous behavior.
+The configuration reader defaults the field to `false`.
 
 When updating exhaustive matches, check the [language and dialect table](languages.md) against `Language::ALL` and `Dialect::ALL`.
 Use `Language::dialects()` to list the dialects available for a single language.

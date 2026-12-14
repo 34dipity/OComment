@@ -427,8 +427,12 @@ keep_kind = ["line"]
 
 - **`github-codeowners`** recognizes [inline comments](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-code-owners) after whitespace in `.github/CODEOWNERS`.
   In other locations, `CODEOWNERS` uses the `hash-line` profile because [GitLab](https://docs.gitlab.com/user/project/codeowners/reference/) can read names after a hash on the same line.
-- **`hash-line`** covers pattern files such as `.gitignore`, `.bazelignore`, and `.dockerignore`, `.editorconfig`, and the OComment ledger.
-  A hash starts a comment only at the beginning of a line.
+- **`editorconfig`** reads `#` and `;` after spaces or tabs at the start of a line in [EditorConfig files](https://spec.editorconfig.org/#file-format).
+  Markers inside a value stay in the value.
+- **`indented-hash`** accepts spaces and tabs before `#` in `.gitattributes` and [`.helmignore`](https://helm.sh/docs/chart_template_guide/helm_ignore_file/).
+- **`hash-line`** requires `#` in the first column.
+  The profile covers `.gitignore`, `.ignore`, `.rgignore`, `.bazelignore`, and the OComment ledger.
+  [Docker exclusions](https://docs.docker.com/build/concepts/context/#dockerignore-files) include `.dockerignore` and names such as `Dockerfile.prod.dockerignore`.
   Patterns such as `file#name` and `\#literal` keep their hashes.
 - **`rocq-project`** handles `_RocqProject` and `_CoqProject`.
   A hash starts a comment outside a double-quoted argument.
@@ -445,6 +449,10 @@ keep_kind = ["line"]
 - **`gleam`** has three line comment forms and nothing else: `//` is a remark,
   `///` documents the item below it, and `////` documents the module.
   All three share a prefix, which is exactly what the longest-token rule exists for.
+
+Reports now identify `.editorconfig` and `.gitattributes` with the `editorconfig` and `indented-hash` profiles.
+Update filters that expected `hash-line` for either filename.
+The human output of `ocomment profiles` lists `.dockerignore` for the exact name and `*.dockerignore` for the extension.
 
 A `[profiles.<name>]` entry in your configuration wins over the shipped profile of the same name.
 

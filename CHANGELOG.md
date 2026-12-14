@@ -12,6 +12,7 @@ All notable changes to OComment will be documented here. The project follows
   The CLI and editors recognize GitHub Actions, GitLab CI/CD, Jenkins, Dockerfile, Makefile, Bazel, and Terraform inputs.
   Xcode support covers build settings, schemes, workspaces, test plans, and XML property lists.
   Rust callers can list supported dialects with `Language::dialects()`.
+- OComment recognizes `.ignore`, `.rgignore`, `.helmignore`, and Dockerfile-specific ignore files.
 - The VS Code extension recognizes 154 language identifiers.
 - Use `--stdin-filename` with `check`, `scan`, `diff`, and `strip` to select a language and configuration for a buffer.
   The command reads standard input and leaves the named file untouched.
@@ -63,6 +64,9 @@ All notable changes to OComment will be documented here. The project follows
 
 ### Fixed
 
+- The `editorconfig` and `indented-hash` profiles recognize comments after spaces and tabs.
+  [The configuration guide](docs/configuration.md#the-profiles-ocomment-ships-with) lists affected files and report changes.
+  Rust callers can use [the updated `LineDelimiter` fields](docs/library.md#versioning).
 - The Dune scanner preserves `#|...|#` inside names.
 - Git configuration files and opam manifests now use dedicated scanners that preserve comment markers in quoted values.
 - Git and unified diff headers in `.patch` and `.diff` files prevent accidental detection of HTML in patch hunks.
@@ -257,7 +261,7 @@ Tests and specifications keep their input comments.
   it could know the file now means something else.
 
   Both scanners support `requires_line_start` on `LineDelimiter`.
-  The `hash-line` profile applies the rule to ignore files, `.editorconfig`, the ledger, and most `CODEOWNERS` files.
+  The `hash-line` profile applies the rule to ignore files, the ledger, and most `CODEOWNERS` files.
   The `github-codeowners` profile recognizes inline comments in `.github/CODEOWNERS`.
   Git configuration and opam scanners handle inline comments in `.gitmodules` and `.opam`.
 

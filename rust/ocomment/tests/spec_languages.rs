@@ -17,6 +17,35 @@ const SPEC: &str = include_str!("../../../spec/languages.toml");
 const EMBEDDED: &str = include_str!("../assets/languages.toml");
 
 #[test]
+fn configuration_lists_every_bundled_profile_once() {
+    let spec: toml::Table = toml::from_str(include_str!("../../../spec/profiles.toml")).unwrap();
+    let mut expected = spec["profiles"]
+        .as_table()
+        .unwrap()
+        .keys()
+        .map(String::as_str)
+        .collect::<Vec<_>>();
+    let section = include_str!("../../../docs/configuration.md")
+        .split_once("### The profiles OComment ships with")
+        .unwrap()
+        .1
+        .split("\n### ")
+        .next()
+        .unwrap();
+    let mut documented = section
+        .lines()
+        .filter_map(|line| {
+            line.strip_prefix("- **`")?
+                .split_once("`**")
+                .map(|(name, _)| name)
+        })
+        .collect::<Vec<_>>();
+    documented.sort_unstable();
+    expected.sort_unstable();
+    assert_eq!(documented, expected);
+}
+
+#[test]
 fn published_policies_match_scanner_decisions() {
     let spec: toml::Table = toml::from_str(include_str!("../../../spec/directives.toml")).unwrap();
     let rules = spec["policy"].as_table().unwrap();
