@@ -76,6 +76,7 @@ let container source emit =
             then None else parse_heredoc ~syntax:`Dockerfile line i in
           (match doc with
           | None -> operands (i + 1) None false pos
+          | Some (here, stop) when Bytes.contains here.delimiter '<' -> operands stop None false pos
           | Some (here, stop) ->
             match heredoc_body_end source pos here with
             | Some next -> operands stop None false next

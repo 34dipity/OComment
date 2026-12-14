@@ -670,6 +670,30 @@
       "source_base64": "77u/IyEvdXNyL2Jpbi9lbnYgZG9ja2VyCiMgc3ludGF4PWRvY2tlci9kb2NrZXJmaWxlOjEKIyBjaGVjaz1lcnJvcj10cnVlCiMgcmVtb3ZlCkZST00gc2NyYXRjaAo="
     },
     {
+      "id": "dockerfile-extra-left-angle",
+      "language": "dockerfile",
+      "operation": "transform",
+      "options": {
+        "layout": "lines",
+        "policy": "all"
+      },
+      "source_utf8": "FROM scratch\nCOPY <<A<B /out\n# remove\n",
+      "note": "BuildKit excludes a word with another less-than sign from heredoc operands.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 29,
+            "end": 37,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "FROM scratch\nCOPY <<A<B /out\n\n"
+      }
+    },
+    {
       "id": "dockerfile-quoted",
       "language": "dockerfile",
       "operation": "scan",

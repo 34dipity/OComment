@@ -127,7 +127,9 @@ fn container_bodies(bytes: &[u8], mut pos: usize, line: &[u8]) -> Result<usize, 
                     && let Some((doc, next)) =
                         parse_heredoc(line, i, &mut Reach::default(), HeredocSyntax::Dockerfile)
                 {
-                    pos = heredoc_body_end(bytes, pos, &doc).ok_or(i)?;
+                    if !doc.delimiter.contains(&b'<') {
+                        pos = heredoc_body_end(bytes, pos, &doc).ok_or(i)?;
+                    }
                     fd = false;
                     i = next;
                     continue;
