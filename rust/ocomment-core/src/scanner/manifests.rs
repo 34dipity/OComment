@@ -363,7 +363,7 @@ impl Scanner<'_> {
         let source = self.source;
         let mut start = byte_order_mark_width(source);
         while start < source.len() {
-            let end = line_end(source, start);
+            let end = super::js_line_end(source, start);
             let text = source[start..end].trim_ascii_start();
             let mut at = end - text.len();
             if text.starts_with(b"#") {
@@ -391,7 +391,7 @@ impl Scanner<'_> {
             if let Some(offset) = source[at..end].windows(2).position(|pair| pair == b"//") {
                 self.add_comment(at + offset, end, CommentKind::Line);
             }
-            start = consume_newline(source, end);
+            start = end + super::unicode_line_terminator_width(source, end).unwrap_or(1);
         }
         Ok(())
     }

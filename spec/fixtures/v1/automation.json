@@ -6377,6 +6377,47 @@
         ],
         "output_utf8": "MODE[sdk=mac//os = debug\nOTHER = x // untouched\n"
       }
+    },
+    {
+      "id": "xcconfig-line-separators",
+      "language": "xcconfig",
+      "operation": "transform",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "ONE = 1 // α TWO = 2 // β THREE = 3 // γ\r\nFOUR = 4 // δ\rLAST = 5\n",
+      "note": "Each Xcode line terminator ends the comment before the following build setting.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 8,
+            "end": 13,
+            "kind": "line",
+            "action": "remove"
+          },
+          {
+            "start": 24,
+            "end": 29,
+            "kind": "line",
+            "action": "remove"
+          },
+          {
+            "start": 42,
+            "end": 47,
+            "kind": "line",
+            "action": "remove"
+          },
+          {
+            "start": 58,
+            "end": 63,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "ONE = 1  TWO = 2  THREE = 3 \r\nFOUR = 4 \rLAST = 5\n"
+      }
     }
   ]
 }

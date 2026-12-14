@@ -5304,7 +5304,8 @@ let scan_automation source language options accumulator =
     | Batch | Cabal | Ini | Ninja | Properties -> Manifest.records source language emit
     | Powershell -> Powershell.scan source emit
     | Bazelrc -> Manifest.bazelrc source emit
-    | Xcconfig -> Manifest.xcconfig source emit
+    | Xcconfig -> Manifest.xcconfig source ~line_end:js_line_end
+                    ~terminator_width:unicode_line_terminator_width emit
     | Gotemplate -> Markup.gotemplate source emit
     | Jinja -> Markup.jinja source emit
     | Xml -> Markup.xml source emit

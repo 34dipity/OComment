@@ -232,7 +232,7 @@ let bazelrc source emit =
       | _ -> read quote false (i+1)
   in read None false (byte_order_mark_width source)
 
-let xcconfig source emit =
+let xcconfig source ~line_end ~terminator_width emit =
   let rec read i =
     if i < Bytes.length source then begin
       let last = line_end source i in
@@ -262,6 +262,6 @@ let xcconfig source emit =
           | None -> after_path (Some at) (at+1) in
       let first = skip_space source i in
       if starts source first "#" then after_path None (first+1) else header first;
-      read (consume_newline source last)
+      read (last + Option.value ~default:1 (terminator_width source last))
     end
   in read (byte_order_mark_width source)
