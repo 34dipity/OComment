@@ -271,26 +271,33 @@ fn allow_items(items: &[Item], library: bool, allow: &mut impl FnMut(&[Attribute
                 }
             }
         } else if let Item::Struct(s) = item {
+            let visible = public(&s.vis) && !hidden(&s.attrs);
             let help = command(&s.attrs);
-            if public(&s.vis) || help {
-                if public(&s.vis) || command_help(&s.attrs, &["Parser", "Args"]) {
+            if visible || help {
+                if visible || command_help(&s.attrs, &["Parser", "Args"]) {
                     allow(&s.attrs);
                 }
                 for field in &s.fields {
-                    if public(&field.vis)
+                    if (visible && public(&field.vis))
                         || (help && !field.attrs.iter().any(|a| a.path().is_ident("command")))
                     {
                         allow(&field.attrs);
                     }
                 }
             }
-        } else if let Item::Enum(e) = item
-            && (public(&e.vis) || command(&e.attrs))
-        {
-            if public(&e.vis) || command_help(&e.attrs, &["Parser", "Subcommand"]) {
+        } else if let Item::Enum(e) = item {
+            let visible = public(&e.vis) && !hidden(&e.attrs);
+            let help = command(&e.attrs);
+            if !visible && !help {
+                continue;
+            }
+            if visible || command_help(&e.attrs, &["Parser", "Subcommand"]) {
                 allow(&e.attrs);
             }
             for variant in &e.variants {
+                if hidden(&variant.attrs) && !help {
+                    continue;
+                }
                 allow(&variant.attrs);
                 for field in &variant.fields {
                     allow(&field.attrs);
@@ -449,6 +456,32 @@ fn unrelated_derives_do_not_exempt_private_documentation() {
     ] {
         let cli = source.replace("pest_derive::Parser", path);
         assert!(optional_lines(&cli, false, false).is_empty(), "{path}");
+    }
+}
+
+#[test]
+fn field_documentation_needs_a_visible_parent() {
+    let source = r#"pub mod api {
+pub struct Entry {
+/// Id.
+pub id: u8,
+}
+pub enum Mode {
+/// Name.
+Named {
+/// Id.
+id: u8,
+},
+}
+}"#;
+    assert!(optional_lines(source, true, false).is_empty());
+    for (item, lines) in [
+        ("pub struct", vec![3]),
+        ("pub enum", vec![7, 9]),
+        ("Named", vec![7, 9]),
+    ] {
+        let restricted = source.replace(item, &format!("#[doc(hidden)] {item}"));
+        assert_eq!(optional_lines(&restricted, true, false), lines, "{item}");
     }
 }
 
