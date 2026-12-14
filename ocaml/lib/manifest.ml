@@ -233,35 +233,45 @@ let bazelrc source emit =
   in read None false (byte_order_mark_width source)
 
 let xcconfig source ~line_end ~terminator_width emit =
-  let rec read i =
+  let rec read i continued =
     if i < Bytes.length source then begin
       let last = line_end source i in
-      let rec seek at =
-        if at < last then
-          if starts source at "//" then emit Line at last
-          else seek (at+1)
+      let rec trim at =
+        if at > i && ascii_whitespace (Bytes.get source (at-1)) then trim (at-1)
+        else at in
+      let rec seek rhs at =
+        if at < last && not (starts source at "//") then seek rhs (at+1)
+        else begin
+          if at < last then emit Line at last;
+          let stop = trim at in
+          let stop = if stop > i && Bytes.get source (stop-1) = ';'
+            then trim (stop-1) else stop in
+          rhs && stop > i && Bytes.get source (stop-1) = '\\'
+        end
       in
       let rec header at =
-        if at < last then
+        if at = last then false else
           match Bytes.get source at with
-          | '=' -> seek (at+1)
+          | '=' -> seek true (at+1)
           | '[' ->
             let rec condition j =
               if j = last then fail Uncertain at
               else if Bytes.get source j = ']' then header (j+1)
               else condition (j+1)
             in condition (at+1)
-          | '/' when starts source at "//" -> emit Line at last
+          | '/' when starts source at "//" -> seek false at
           | _ -> header (at+1)
       in
       let rec after_path opening at =
-        if at = last then Option.iter (fail Literal) opening
+        if at = last then (Option.iter (fail Literal) opening; false)
         else if Bytes.get source at <> '"' then after_path opening (at+1)
         else match opening with
-          | Some _ -> seek (at+1)
+          | Some _ -> seek false (at+1)
           | None -> after_path (Some at) (at+1) in
       let first = skip_space source i in
-      if starts source first "#" then after_path None (first+1) else header first;
-      read (last + Option.value ~default:1 (terminator_width source last))
+      let more = if continued then seek true first
+        else if starts source first "#" then after_path None (first+1)
+        else header first in
+      read (last + Option.value ~default:1 (terminator_width source last)) more
     end
-  in read (byte_order_mark_width source)
+  in read (byte_order_mark_width source) false

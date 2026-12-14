@@ -6418,6 +6418,89 @@
         "diagnostics": [],
         "output_utf8": "ONE = 1  TWO = 2  THREE = 3 \r\nFOUR = 4 \rLAST = 5\n"
       }
+    },
+    {
+      "id": "xcconfig-assignment-continuation",
+      "language": "xcconfig",
+      "operation": "transform",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "PROBE_CONDITIONS = flags \\ // more settings\n    [sdk=macosx*// setting\nPROBE_DIRECTIVES = long \\; // semicolon\n    #include \"Config//Base.xcconfig\" // string\nPROBE_TWICE = before \\\\ // again\n   command \\ // end\n [// part\nPROBE_END = value \\ // start\n   // end\n#include \"Config//Base.xcconfig\" // include\nPROBE_LAST = last // last\n",
+      "note": "A continued assignment treats condition brackets and include text as values until the first line without a continuation.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 27,
+            "end": 43,
+            "kind": "line",
+            "action": "remove"
+          },
+          {
+            "start": 60,
+            "end": 70,
+            "kind": "line",
+            "action": "remove"
+          },
+          {
+            "start": 98,
+            "end": 110,
+            "kind": "line",
+            "action": "remove"
+          },
+          {
+            "start": 131,
+            "end": 157,
+            "kind": "line",
+            "action": "remove"
+          },
+          {
+            "start": 182,
+            "end": 190,
+            "kind": "line",
+            "action": "remove"
+          },
+          {
+            "start": 204,
+            "end": 210,
+            "kind": "line",
+            "action": "remove"
+          },
+          {
+            "start": 213,
+            "end": 220,
+            "kind": "line",
+            "action": "remove"
+          },
+          {
+            "start": 241,
+            "end": 249,
+            "kind": "line",
+            "action": "remove"
+          },
+          {
+            "start": 253,
+            "end": 259,
+            "kind": "line",
+            "action": "remove"
+          },
+          {
+            "start": 293,
+            "end": 303,
+            "kind": "line",
+            "action": "remove"
+          },
+          {
+            "start": 322,
+            "end": 329,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "PROBE_CONDITIONS = flags \\ \n    [sdk=macosx*\nPROBE_DIRECTIVES = long \\; \n    #include \"Config\nPROBE_TWICE = before \\\\ \n   command \\ \n [\nPROBE_END = value \\ \n   \n#include \"Config//Base.xcconfig\" \nPROBE_LAST = last \n"
+      }
     }
   ]
 }

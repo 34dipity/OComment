@@ -362,11 +362,13 @@ impl Scanner<'_> {
     pub(super) fn scan_xcconfig(&mut self) -> Result<(), Unclosed> {
         let source = self.source;
         let mut start = byte_order_mark_width(source);
+        let mut continued = false;
         while start < source.len() {
             let end = super::js_line_end(source, start);
             let text = source[start..end].trim_ascii_start();
             let mut at = end - text.len();
-            if text.starts_with(b"#") {
+            let directive = !continued && text.starts_with(b"#");
+            if directive {
                 if let Some(offset) = text.iter().position(|&byte| byte == b'"') {
                     let quote = at + offset;
                     let close = source[quote + 1..end]
@@ -377,7 +379,7 @@ impl Scanner<'_> {
                 } else {
                     at = end;
                 }
-            } else {
+            } else if !continued {
                 while at < end && source[at] != b'=' && !starts(source, at, b"//") {
                     if source[at] == b'[' {
                         at += source[at..end]
@@ -388,9 +390,20 @@ impl Scanner<'_> {
                     at += 1;
                 }
             }
-            if let Some(offset) = source[at..end].windows(2).position(|pair| pair == b"//") {
-                self.add_comment(at + offset, end, CommentKind::Line);
+            let comment = source[at..end]
+                .windows(2)
+                .position(|pair| pair == b"//")
+                .map_or(end, |n| at + n);
+            if comment < end {
+                self.add_comment(comment, end, CommentKind::Line);
             }
+            let value = source[at..comment].trim_ascii_end();
+            continued = (continued || (!directive && value.starts_with(b"=")))
+                && value
+                    .strip_suffix(b";")
+                    .unwrap_or(value)
+                    .trim_ascii_end()
+                    .ends_with(b"\\");
             start = end + super::unicode_line_terminator_width(source, end).unwrap_or(1);
         }
         Ok(())
