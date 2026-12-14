@@ -241,9 +241,15 @@ fn local_type_name(ty: &syn::Type) -> Option<&syn::Ident> {
     let syn::Type::Path(path) = ty else {
         return None;
     };
-    let parts = &path.path.segments;
-    if path.qself.is_none()
-        && path.path.leading_colon.is_none()
+    if path.qself.is_some() {
+        return None;
+    }
+    local_name(&path.path)
+}
+
+fn local_name(path: &syn::Path) -> Option<&syn::Ident> {
+    let parts = &path.segments;
+    if path.leading_colon.is_none()
         && (parts.len() == 1 || (parts.len() == 2 && parts[0].ident == "self"))
     {
         parts.last().map(|part| &part.ident)
@@ -268,6 +274,8 @@ fn allow_items(
                 (&e.ident, &e.vis, &e.attrs)
             } else if let Item::Union(u) = item {
                 (&u.ident, &u.vis, &u.attrs)
+            } else if let Item::Trait(t) = item {
+                (&t.ident, &t.vis, &t.attrs)
             } else {
                 return None;
             };
@@ -382,6 +390,7 @@ fn allow_items(
             }
         } else if let Item::Impl(i) = item
             && library
+            && visible_path
             && !hidden(&i.attrs)
             && !local_type_name(&i.self_ty).is_some_and(|name| private_types.contains(name))
         {
@@ -401,7 +410,10 @@ fn allow_items(
                 allow(attrs);
                 has_public_member |= !hidden(attrs);
             }
-            if has_public_member {
+            let visible_trait = i.trait_.as_ref().is_some_and(|(path, _)| {
+                !local_name(path).is_some_and(|name| private_types.contains(name))
+            });
+            if has_public_member || visible_trait {
                 allow(&i.attrs);
             }
         }
@@ -761,6 +773,26 @@ impl Api {
         let restricted = source.replace("pub struct", &format!("{visibility}struct"));
         assert_eq!(optional_lines(&restricted, true, false), [2, 6]);
     }
+}
+
+#[test]
+fn trait_implementation_documentation_requires_a_public_trait_and_type() {
+    let source = r#"pub struct Api;
+pub trait Action {}
+/// Behavior.
+impl self::Action for Api {}"#;
+    assert!(optional_lines(source, true, false).is_empty());
+    assert_eq!(optional_lines(source, false, false), [3]);
+    for item in ["pub trait", "pub struct", "impl self"] {
+        let hidden = source.replace(item, &format!("#[doc(hidden)] {item}"));
+        assert_eq!(optional_lines(&hidden, true, false), [3]);
+    }
+    for item in ["trait", "struct"] {
+        let local = source.replace(&format!("pub {item}"), item);
+        assert_eq!(optional_lines(&local, true, false), [3]);
+    }
+    let private = format!("mod inner {{\n{source}\n}}");
+    assert_eq!(optional_lines(&private, true, false), [4]);
 }
 
 #[test]
