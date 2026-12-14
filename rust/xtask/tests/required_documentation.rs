@@ -435,6 +435,13 @@ struct Namespace {
 }
 
 impl Namespace {
+    fn release_unbound(&self, reserved: &mut BTreeSet<Name>, other: &Self) -> bool {
+        let before = reserved.len();
+        reserved
+            .retain(|name| self.bindings.contains_key(name) || !other.bindings.contains_key(name));
+        before != reserved.len()
+    }
+
     fn define(
         &mut self,
         scope: &[syn::Ident],
@@ -625,7 +632,7 @@ impl Exports {
     }
 
     fn bind(&mut self, imports: &[Import<'_>]) {
-        let named = imports
+        let mut type_names = imports
             .iter()
             .filter_map(|import| {
                 import
@@ -634,6 +641,7 @@ impl Exports {
                     .map(|alias| child(&import.scope, alias))
             })
             .collect::<BTreeSet<_>>();
+        let mut value_names = type_names.clone();
         loop {
             let mut changed = false;
             for import in imports {
@@ -646,14 +654,18 @@ impl Exports {
                     .get(&path)
                     .map_or(&path, |b| &b.target)
                     .clone();
-                changed |= self.types.bind(import, &path, &source, &named);
+                changed |= self.types.bind(import, &path, &source, &type_names);
                 if !import.path.last().is_some_and(|part| part == "self") || import.alias.is_none()
                 {
-                    changed |= self.values.bind(import, &path, &source, &named);
+                    changed |= self.values.bind(import, &path, &source, &value_names);
                 }
             }
             if !changed {
-                break;
+                let types = self.types.release_unbound(&mut type_names, &self.values);
+                let values = self.values.release_unbound(&mut value_names, &self.types);
+                if !types && !values {
+                    break;
+                }
             }
         }
     }
@@ -1819,6 +1831,27 @@ pub mod api {
     assert_eq!(optional_lines(source, true, true), [4, 6]);
     let exported = "#[doc(hidden)] mod api {\n/// Data.\npub struct Data;\n}\npub use api::Data;";
     assert!(optional_lines(exported, true, true).is_empty());
+}
+
+#[test]
+fn named_imports_shadow_globs_in_their_own_namespace() {
+    for (local, other) in [
+        ("fn Api() {}", "struct Api {}"),
+        ("struct Api {}", "fn Api() {}"),
+        ("mod Api {}", "fn Api() {}"),
+        ("fn Api() {}", "mod Api {}"),
+    ] {
+        let modules = format!(
+            "mod local {{\n/// Local.\npub {local}\n}}\nmod other {{\n/// Exported.\npub {other}\n}}"
+        );
+        for uses in [
+            "use local::Api; pub use other::*;",
+            "pub use other::*; use local::Api;",
+        ] {
+            let source = format!("{modules}\n{uses}");
+            assert_eq!(optional_lines(&source, true, true), [2], "{source}");
+        }
+    }
 }
 
 #[test]
