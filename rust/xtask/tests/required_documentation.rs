@@ -260,6 +260,26 @@ fn receiver_path(ty: &syn::Type) -> Option<&syn::Path> {
     }
 }
 
+fn argument_paths(path: &syn::Path) -> impl Iterator<Item = &syn::Path> {
+    path.segments
+        .iter()
+        .filter_map(|segment| {
+            if let syn::PathArguments::AngleBracketed(args) = &segment.arguments {
+                Some(&args.args)
+            } else {
+                None
+            }
+        })
+        .flatten()
+        .filter_map(|arg| {
+            if let syn::GenericArgument::Type(ty) = arg {
+                receiver_path(ty)
+            } else {
+                None
+            }
+        })
+}
+
 fn allow_implementation(
     implementation: &syn::ItemImpl,
     scope: &[syn::Ident],
@@ -293,7 +313,10 @@ fn allow_implementation(
         allow(attrs);
         has_public_member |= !hidden(attrs);
     }
-    let visible_trait = implementation.trait_.is_some() && trait_visibility != Some(false);
+    let visible_trait = implementation.trait_.as_ref().is_some_and(|(path, _)| {
+        trait_visibility != Some(false)
+            && argument_paths(path).all(|arg| exports.type_visibility(scope, arg) != Some(false))
+    });
     if has_public_member || visible_trait {
         allow(&implementation.attrs);
     }
@@ -1424,6 +1447,21 @@ mod helpers {
     }
 }"#;
     assert_eq!(optional_lines(source, true, true), [5]);
+}
+
+#[test]
+fn trait_implementations_need_visible_type_arguments() {
+    let source = r#"pub trait Read<T> {}
+pub struct Api;
+struct Private;
+#[doc(hidden)] pub struct Hidden;
+/// Visible.
+impl Read<Api> for u32 {}
+/// Private.
+impl Read<Private> for u32 {}
+/// Hidden.
+impl Read<crate::Hidden> for u32 {}"#;
+    assert_eq!(optional_lines(source, true, true), [7, 9]);
 }
 
 #[test]
