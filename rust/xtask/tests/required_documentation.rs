@@ -340,6 +340,10 @@ fn allow_items(
                     && public(&f.vis)
                 {
                     allow(&f.attrs);
+                } else if let syn::ForeignItem::Static(s) = member
+                    && public(&s.vis)
+                {
+                    allow(&s.attrs);
                 }
             }
         } else if let Item::Impl(i) = item
@@ -624,6 +628,23 @@ fn local();
 /// Hidden.
 #[doc(hidden)]
 pub fn internal();
+}"#;
+    assert_eq!(optional_lines(source, true, false), [4, 6]);
+    assert_eq!(optional_lines(source, false, false), [2, 4, 6]);
+    let hidden = format!("#[doc(hidden)] {source}");
+    assert_eq!(optional_lines(&hidden, true, false), [2, 4, 6]);
+}
+
+#[test]
+fn foreign_statics_need_public_visibility() {
+    let source = r#"unsafe extern "C" {
+/// Public.
+pub static TOTAL: u32;
+/// Local.
+static LOCAL: u32;
+/// Hidden.
+#[doc(hidden)]
+pub static INTERNAL: u32;
 }"#;
     assert_eq!(optional_lines(source, true, false), [4, 6]);
     assert_eq!(optional_lines(source, false, false), [2, 4, 6]);
