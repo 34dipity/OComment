@@ -342,7 +342,12 @@ impl Exports {
             UseTree::Name(name) => {
                 self.names.insert(name.ident.clone());
             }
-            UseTree::Group(_) | UseTree::Rename(_) | UseTree::Glob(_) => {}
+            UseTree::Group(group) => {
+                for member in &group.items {
+                    self.include(member);
+                }
+            }
+            UseTree::Rename(_) | UseTree::Glob(_) => {}
         }
     }
 
@@ -861,6 +866,20 @@ pub use details::Data;"#;
         let local = source.replace("pub use", &format!("{prefix}use"));
         assert_eq!(optional_lines(&local, true, true), [2, 4, 8, 11]);
     }
+}
+
+#[test]
+fn grouped_exports_preserve_only_the_listed_items() {
+    let source = r#"pub use details::{Data, helper};
+mod details {
+/// Data.
+pub struct Data;
+/// Helper.
+pub fn helper() {}
+/// Other.
+pub fn other() {}
+}"#;
+    assert_eq!(optional_lines(source, true, true), [7]);
 }
 
 #[test]
