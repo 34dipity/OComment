@@ -576,6 +576,7 @@ def languages_page() -> str:
             "On a root `<template v-pre>`, the HTML comment policy still applies.",
             "OComment skips expressions and directive values under `v-pre` and leaves nested `v-pre` elements unchanged.",
             "OComment checks closing tag names and the order of nested elements.",
+            "Like Vue, OComment ignores closing tags for lowercase void elements such as `</br>` and `</img>`.",
             "Missing or mismatched end tags prevent edits by default.",
             "OComment also stops edits if a trailing line comment in an interpolation contains a complete tag.",
             "A comment can quote a tag when the JavaScript expression continues on the next line.",
