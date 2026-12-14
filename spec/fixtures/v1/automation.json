@@ -2414,6 +2414,75 @@
       }
     },
     {
+      "id": "fish-word-continuation",
+      "language": "fish",
+      "operation": "transform",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "echo word\\\n#suffix # data\necho done # remove\n",
+      "note": "A hash that follows a continued word keeps the rest of the argument intact.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 36,
+            "end": 44,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "echo word\\\n#suffix # data\necho done \n"
+      }
+    },
+    {
+      "id": "fish-word-multiple-breaks",
+      "language": "fish",
+      "operation": "transform",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "echo word\\\n\\\n#suffix # data\necho done # remove\n",
+      "note": "A hash that follows a continued word keeps the rest of the argument intact.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 38,
+            "end": 46,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "echo word\\\n\\\n#suffix # data\necho done \n"
+      }
+    },
+    {
+      "id": "fish-escaped-space",
+      "language": "fish",
+      "operation": "transform",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "echo word\\ \\\n#suffix # data\necho done # remove\n",
+      "note": "A hash that follows a continued word keeps the rest of the argument intact.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 38,
+            "end": 46,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "echo word\\ \\\n#suffix # data\necho done \n"
+      }
+    },
+    {
       "id": "fish-end",
       "language": "fish",
       "operation": "scan",

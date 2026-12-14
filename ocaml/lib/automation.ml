@@ -379,6 +379,12 @@ let script source lang emit =
         finish
     | Opam, '#' -> line i
     | Earthly, '#' when line_start source i || (i > 0 && ascii_whitespace (at (i - 1))) -> line i
+    | Fish, '\\' when has i "\\\n" && not (argument_start ~escape:'\\' source i ";|(&") ->
+        let rec resume pos =
+          if has pos "\\\n" then resume (pos + 2)
+          else if has pos "#" then line_end source pos
+          else pos in
+        resume (i + 2)
     | Fish, '#' when argument_start ~escape:'\\' source i ";|(&" -> line i
     | Nushell, '#' when argument_start source i ";|({[" -> line i
     | (Protobuf | Hcl | Nix | Jsonnet | Bicep | Groovy | Puppet), '/' when has i "/*" ->

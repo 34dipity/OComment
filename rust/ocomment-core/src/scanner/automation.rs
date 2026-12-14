@@ -65,6 +65,18 @@ impl Scanner<'_> {
                 i = line_end(bytes, i);
                 continue;
             }
+            if lang == Language::Fish
+                && starts(bytes, i, b"\\\n")
+                && !argument_start(bytes, i, b";|(&", Some(b'\\'))
+            {
+                while starts(bytes, i, b"\\\n") {
+                    i += 2;
+                }
+                if bytes.get(i) == Some(&b'#') {
+                    i = line_end(bytes, i);
+                }
+                continue;
+            }
             if lang == Language::Opam && starts(bytes, i, b"(*") {
                 i = block(bytes, i, b"(*", b"*)", true)?;
                 self.add_comment(start, i, CommentKind::Block);
