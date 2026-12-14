@@ -179,6 +179,20 @@ samples =
       , "payload = [e| \"|]\" |]"
       , "-- remove"
       ], ["\"|]\""])
+  , ("QuotesOnly.hs", unlines
+      [ "{-# LANGUAGE TemplateHaskellQuotes, NoTemplateHaskell, QuasiQuotes #-}"
+      , "module QuotesOnly where"
+      , "import Language.Haskell.TH (Exp, Q)"
+      , "payload :: Q Exp"
+      , "payload = [e| \"|] -- data\" ++ \"-- literal\" |] -- remove"
+      ], ["|] -- data", "-- literal"])
+  , ("BareReturn.lhs", unlines
+      [ "> {-# LANGUAGE MultilineStrings #-}"
+      , "> module BareReturn where"
+      , "> x =\r\"\"\""
+      , "> -- data \"\"\""
+      , "> -- remove"
+      ], ["-- data"])
   , ("Brackets.hs", unlines
       [ "{-# LANGUAGE QuasiQuotes, TemplateHaskellQuotes #-}"
       , "module Brackets where"
@@ -303,7 +317,7 @@ main = do
           let modes
                 | name == "ExternalQuote.hs" = [(initParserOpts (xopt_set base TemplateHaskellQuotes), ["-XTemplateHaskellQuotes"])]
                 | name == "External.hs" = [(opts, ["-XNoMultilineStrings"]), (multiline, ["-XMultilineStrings"])]
-                | name `elem` ["Strings.hs", "Mixed.hs", "StringFlags.hs", "Forward.hs"] = [(multiline, [])]
+                | name `elem` ["Strings.hs", "Mixed.hs", "StringFlags.hs", "Forward.hs", "BareReturn.lhs"] = [(multiline, [])]
                 | "QuasiQuotes" `isInfixOf` source = [(quoted, [])]
                 | otherwise = [(opts, [])]
           check modes binary sample

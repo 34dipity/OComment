@@ -520,6 +520,8 @@ const GHC_MODULES: &[&str] = &[
     "External.hs",
     "ExternalQuote.hs",
     "Quotation.hs",
+    "QuotesOnly.hs",
+    "BareReturn.lhs",
     "Brackets.hs",
     "Bindings.hs",
     "Bird.lhs",
@@ -696,6 +698,8 @@ mod tests {
     #[test]
     fn ghc_checks_each_sample_in_every_layout_once() {
         let mut output = String::new();
+        assert!(GHC_MODULES.contains(&"BareReturn.lhs"));
+        assert!(GHC_MODULES.contains(&"QuotesOnly.hs"));
         assert!(GHC_MODULES.contains(&"Brackets.hs"));
         assert!(GHC_MODULES.contains(&"Adjacent.hs"));
         assert!(GHC_MODULES.contains(&"External.hs"));
