@@ -291,8 +291,14 @@ fn allow_items(items: &[Item], library: bool, allow: &mut impl FnMut(&[Attribute
             }
         } else if let Item::Union(u) = item
             && public(&u.vis)
+            && !hidden(&u.attrs)
         {
             allow(&u.attrs);
+            for field in &u.fields.named {
+                if public(&field.vis) {
+                    allow(&field.attrs);
+                }
+            }
         } else if let Item::Enum(e) = item {
             let visible = public(&e.vis) && !hidden(&e.attrs);
             let help = command(&e.attrs);
@@ -521,6 +527,25 @@ pub(crate) union Shared { word: u32 }
 pub union Hidden { pub word: u32 }"#;
     assert_eq!(optional_lines(source, true, false), [3, 5, 7]);
     assert_eq!(optional_lines(source, false, false), [1, 3, 5, 7]);
+}
+
+#[test]
+fn union_fields_need_a_visible_union_and_public_visibility() {
+    let source = r#"pub union Bits {
+/// Word.
+pub word: u32,
+/// Private.
+bytes: [u8; 4],
+/// Hidden.
+#[doc(hidden)]
+pub hidden: i32,
+}"#;
+    assert_eq!(optional_lines(source, true, false), [4, 6]);
+    for visibility in ["", "pub(crate) ", "#[doc(hidden)] pub "] {
+        let restricted = source.replacen("pub union", &format!("{visibility}union"), 1);
+        assert_eq!(optional_lines(&restricted, true, false), [2, 4, 6]);
+    }
+    assert_eq!(optional_lines(source, false, false), [2, 4, 6]);
 }
 
 #[test]
