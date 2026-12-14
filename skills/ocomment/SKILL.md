@@ -21,6 +21,14 @@ ocomment diff PATH
 ocomment fix --dry-run PATH
 ```
 
+For an [editor buffer](../../docs/agents.md#reading-an-editor-buffer), check whether `ocomment check --help` lists `--stdin-filename`.
+If available, pipe the buffer to `ocomment check --format agent --stdin-filename Proof.lean -` with the actual filename.
+The name selects a scanner and path settings.
+The final `-` reads standard input.
+When the command lacks the option, use `--language` with a supported language and set `--dialect` for literate code.
+Check the [selection rules](../../docs/languages.md#choosing-a-scanner) for ambiguous names.
+Run the project's compiler, proof checker, or build tests after edits.
+
 Respect the repository's policy instead of changing it to pass a report.
 Prefer expressing an invariant through types and executable behavior to adding prose about it.
 Preserve necessary legal notices, safety arguments, API usage documentation, and directives.
