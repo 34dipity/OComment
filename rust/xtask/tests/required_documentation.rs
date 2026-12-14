@@ -385,16 +385,24 @@ fn allow_items(
             && !hidden(&i.attrs)
             && !local_type_name(&i.self_ty).is_some_and(|name| private_types.contains(name))
         {
+            let mut has_public_member = false;
             for member in &i.items {
-                if let ImplItem::Fn(method) = member
+                let attrs = if let ImplItem::Fn(method) = member
                     && public(&method.vis)
                 {
-                    allow(&method.attrs);
+                    &method.attrs
                 } else if let ImplItem::Const(c) = member
                     && public(&c.vis)
                 {
-                    allow(&c.attrs);
-                }
+                    &c.attrs
+                } else {
+                    continue;
+                };
+                allow(attrs);
+                has_public_member |= !hidden(attrs);
+            }
+            if has_public_member {
+                allow(&i.attrs);
             }
         }
     }
@@ -733,6 +741,25 @@ pub struct Api;"#;
     ] {
         let restricted = source.replace("pub struct Api;", item);
         assert_eq!(optional_lines(&restricted, true, false), [2, 4], "{item}");
+    }
+}
+
+#[test]
+fn inherent_documentation_needs_a_public_implementation() {
+    let source = r#"pub struct Api;
+/// Accessors.
+impl self::Api {
+    pub fn read() {}
+}
+/// Internal.
+impl Api {
+    fn check() {}
+}"#;
+    assert_eq!(optional_lines(source, true, false), [6]);
+    assert_eq!(optional_lines(source, false, false), [2, 6]);
+    for visibility in ["", "pub(crate) ", "#[doc(hidden)] pub "] {
+        let restricted = source.replace("pub struct", &format!("{visibility}struct"));
+        assert_eq!(optional_lines(&restricted, true, false), [2, 6]);
     }
 }
 
