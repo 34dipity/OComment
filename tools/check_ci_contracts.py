@@ -10,6 +10,7 @@ import subprocess
 import sys
 import textwrap
 import tomllib
+from collections.abc import Iterator
 
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
@@ -156,23 +157,39 @@ def run_blocks(text: str) -> list[tuple[int, str]]:
     return blocks
 
 
+def shell_nodes(body: str) -> Iterator[dict[str, object]]:
+    result = subprocess.run(
+        ["shfmt", "--language-dialect", "bash", "--to-json"],
+        input=body,
+        capture_output=True,
+        text=True,
+        check=True,
+    )
+    pending: list[object] = [json.loads(result.stdout)]
+    while pending:
+        node = pending.pop()
+        if isinstance(node, list):
+            pending.extend(reversed(node))
+        elif isinstance(node, dict):
+            yield node
+            pending.extend(reversed(node.values()))
+
+
 def refuse_pipes_without_pipefail(blocks: list[tuple[int, str]], where: str) -> list[str]:
     failures = []
     for number, body in blocks:
-        piped = [
-            line
-            for line in body.splitlines()
-            if re.search(r"[^|]\|[^|]", line)
-            and not line.strip().startswith(("#", "*", '"', "true|", "check|"))
-            and "=>" not in line
-            and "| ---" not in line
-            and "| |" not in line
-        ]
-        if piped and "pipefail" not in body:
-            failures.append(
-                f"{where}:{number}: a `run:` block pipes without `set -o pipefail`,"
-                f" so a failure on the left of the pipe is lost: {piped[0].strip()[:60]}"
-            )
+        if "|" not in body or "pipefail" in body:
+            continue
+        try:
+            for node in shell_nodes(body):
+                if node.get("Type") == "BinaryCmd" and node.get("Op") in ("|", "|&"):
+                    failures.append(
+                        f"{where}:{number}: a `run:` block pipes without `set -o pipefail`,"
+                        " so a failure on the left of the pipe is lost"
+                    )
+                    break
+        except subprocess.CalledProcessError as error:
+            failures.append(f"{where}:{number}: {error.stderr.strip()}")
     return failures
 
 
@@ -292,6 +309,10 @@ def self_test_docstrings() -> int:
 
 
 def self_test_pipefail_rule() -> int:
+    quoted = run_blocks("run: 'echo \"# result | value\" || echo skipped'\n")
+    if refuse_pipes_without_pipefail(quoted, "quoted.yml"):
+        print("the pipefail rule must ignore quoted pipes and logical operators", file=sys.stderr)
+        return 1
     bad = [(1, '          set -eu\n          cargo test | tee log\n')]
     if not refuse_pipes_without_pipefail(bad, "made-up.yml"):
         print("the pipefail rule did not object to an unguarded pipe", file=sys.stderr)
