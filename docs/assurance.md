@@ -151,6 +151,7 @@ To repeat a single check, append its name to the command.
 The `ghc` suite compares GHC tokens, including implicit layout tokens, and typechecks the original and edited Haskell modules in all three layouts.
 The `Adjacent.hs` example disables multiline strings.
 The `ExternalQuote.hs` example uses an external Template Haskell flag and a closing delimiter inside a string.
+The `LineMarkers.hs` example checks the line markers GHC reads inside block comments and the implicit separators they produce.
 The `StringFlags.hs` example uses quoted compiler flags with a numeric escape.
 The `Mixed.hs` example enables multiline strings after a warning flag in a second `OPTIONS_GHC` pragma.
 The `External.hs` example must preserve the token stream and pass type checking with multiline strings enabled and disabled.

@@ -127,6 +127,7 @@ is the only way to give one up.
 | `swift-tools-version:` | `swift` | `// swift-tools-version:5.9` | `load-bearing` | required by the language or its build |
 | `//> using` | `scala` | `//> using scala "3.3.0"` | `load-bearing` | required by the language or its build |
 | `{-#` | `haskell` | `{-# LANGUAGE LambdaCase #-}` | `load-bearing` | required by the language or its build |
+| `GHC line marker` | `haskell` | `{-\n#line 42 "Source.hs"\n-}` | `load-bearing` | required by the language or its build |
 | `cabal:` | `haskell` | `{- cabal: build-depends: base -}` | `load-bearing` | required by the language or its build |
 | `project:` | `haskell` | `{- project: packages: . -}` | `load-bearing` | required by the language or its build |
 | `stack` | `haskell` | `-- stack script --snapshot lts-22.0` | `load-bearing` | required by the language or its build |

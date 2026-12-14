@@ -615,6 +615,14 @@ SAMPLES: dict[str, Sample] = {
         "{- # LANGUAGE LambdaCase #-}",
         KEPT_AS_LOAD_BEARING,
     ),
+    "GHC line marker": Sample(
+        "haskell",
+        None,
+        f"x = 1\n{SLOT}\ny = x -- control\n",
+        '{-\n#line 42 "Source.hs"\n-}',
+        '{-\n #line 42 "Source.hs"\n-}',
+        KEPT_AS_LOAD_BEARING,
+    ),
     "cabal:": Sample(
         "haskell",
         None,

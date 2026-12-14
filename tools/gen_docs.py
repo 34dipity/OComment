@@ -170,6 +170,7 @@ PROTECTED_SAMPLES: dict[str, tuple[str, str | None, bytes]] = {
     "ignore:": ("dart", None, b"// ignore: unused_local_variable\n"),
     "ignore_for_file:": ("dart", None, b"// ignore_for_file: unused_import\n"),
     "{-#": ("haskell", None, b"{-# LANGUAGE LambdaCase #-}\n"),
+    "GHC line marker": ("haskell", None, b'{-\n#line 42 "Source.hs"\n-}\n'),
     "cabal:": ("haskell", None, b"{- cabal: build-depends: base -}\n"),
     "project:": ("haskell", None, b"{- project: packages: . -}\n"),
     "stack": ("haskell", None, b"-- stack script --snapshot lts-22.0\n"),
@@ -261,7 +262,7 @@ def anchor(heading: str) -> str:
 
 def cell(text: str) -> str:
     """One table cell: a pipe inside it would end the column early."""
-    return text.replace("|", "\\|")
+    return text.replace("|", "\\|").replace("\n", "\\n")
 
 
 def count(number: int, singular: str, plural: str | None = None) -> str:
@@ -639,6 +640,8 @@ def languages_page() -> str:
             "",
             "Haskell reads each [operator](https://www.haskell.org/onlinereport/haskell2010/haskellch2.html) as a whole, so `<--` and `--⊕` remain code.",
             "GHC pragmas and Cabal and Stack headers are load-bearing.",
+            "GHC also reads line markers inside block comments.",
+            "OComment preserves the whole block when a line starts with `#line`, a hash followed by a digit, or a hash followed by one space and a digit.",
             "All layouts preserve [binding columns](https://www.haskell.org/onlinereport/haskell2010/haskellch10.html), tabs and line endings.",
             "Haddock continuations belong to the preceding documentation comment.",
             "In [literate source](https://www.haskell.org/onlinereport/literate.html), only Bird tracks and LaTeX code blocks are scanned.",

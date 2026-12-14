@@ -28,7 +28,7 @@ load_bearing = [
   "go:", "+build", "triple-slash-reference", "syntax=",
   "frozen_string_literal:", "warn_indent:", "shareable_constant_value:",
   "@dart", "swift-tools-version:", "//> using",
-  "{-#", "cabal:", "project:", "stack",
+  "{-#", "GHC line marker", "cabal:", "project:", "stack",
   # NOTE: SQL's two: the server executes one and plans by the other.
   "optimizer-hint", "version-comment",
   # NOTE: The bundlers': each decides what comes out of the build.
@@ -63,7 +63,7 @@ csharp = []
 zig = []
 php = []
 perl = []
-haskell = ["{-#", "cabal:", "project:", "stack"]
+haskell = ["{-#", "GHC line marker", "cabal:", "project:", "stack"]
 # NOTE: Python's one candidate is the encoding declaration, and that is its own kind with its own protection; `# type: ignore` addresses a checker.
 python = []
 # NOTE: The data and markup languages.
