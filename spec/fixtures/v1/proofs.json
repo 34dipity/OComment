@@ -2114,6 +2114,29 @@
       }
     },
     {
+      "id": "whyml-operator-in-nested-comment",
+      "language": "whyml",
+      "operation": "transform",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "let product = (*) (* outer (* function (*) *) and (*) *)\n",
+      "note": "The multiplication operator leaves the comment depth unchanged.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 18,
+            "end": 56,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "let product = (*) \n"
+      }
+    },
+    {
       "id": "whyml-operator",
       "language": "whyml",
       "operation": "scan",

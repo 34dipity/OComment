@@ -136,12 +136,13 @@ let repeated_quote source first =
     else i + 1
   in step (first + 1)
 
-let block ?(nested=true) ?(quoted=false) ?(idris=false) source first left right =
+let block ?(nested=true) ?(quoted=false) ?(idris=false) ?(whyml=false) source first left right =
   let rec skip level i =
     if i >= Bytes.length source then fail Comment first
     else if starts source i right then
       let after = i + String.length right in
       if level = 1 then after else skip (level - 1) after
+    else if whyml && starts source i "(*)" then skip level (i + 3)
     else if nested && starts source i left then skip (level + 1) (i + String.length left)
     else if idris && starts source i "--" then
       let after = advance source ((=) '-') i in

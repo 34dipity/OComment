@@ -85,7 +85,7 @@ impl Scanner<'_> {
                 self.add_comment(start, i, kind);
                 continue;
             }
-            i = if (lang == Language::Rocq && rest.starts_with(b"(*"))
+            i = if (matches!(lang, Language::Rocq | Language::Whyml) && rest.starts_with(b"(*"))
                 || (lang == Language::Idris && rest.starts_with(b"{-"))
             {
                 quoted_comment(bytes, start, lang)?
@@ -663,7 +663,9 @@ fn quoted_comment(bytes: &[u8], start: usize, lang: Language) -> End {
     let mut depth = 1;
     let mut i = start + 2;
     while i < bytes.len() {
-        if starts(bytes, i, open) {
+        if lang == Language::Whyml && starts(bytes, i, b"(*)") {
+            i += 3;
+        } else if starts(bytes, i, open) {
             depth += 1;
             i += 2;
         } else if starts(bytes, i, close) {
@@ -672,7 +674,7 @@ fn quoted_comment(bytes: &[u8], start: usize, lang: Language) -> End {
             if depth == 0 {
                 return Ok(i);
             }
-        } else if bytes[i] == b'"' {
+        } else if lang != Language::Whyml && bytes[i] == b'"' {
             i = if idris {
                 escaped_quote(bytes, i)
             } else {
