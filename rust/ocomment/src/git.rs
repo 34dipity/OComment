@@ -461,9 +461,16 @@ fn parse_staged_paths(output: &[u8]) -> Result<BTreeMap<PathBuf, String>> {
     let mut fields = records.split(|byte| *byte == 0);
     while let Some(header) = fields.next() {
         let parts: Vec<_> = std::str::from_utf8(header)?.split(' ').collect();
-        let [_, mode, _, _, status] = parts.as_slice() else {
+        let [_, mode, _, object, status] = parts.as_slice() else {
             bail!("invalid staged entry header");
         };
+        if !matches!(*mode, "100644" | "100755" | "120000" | "160000")
+            || !matches!(object.len(), 40 | 64)
+            || !object.bytes().all(|b| b.is_ascii_hexdigit())
+            || object.bytes().all(|b| b == b'0')
+        {
+            bail!("invalid staged mode or object ID");
+        }
         let mut next_path = || {
             fields
                 .next()
@@ -747,6 +754,32 @@ pub fn changed_since(base: &str) -> Result<(PathBuf, Vec<PathBuf>)> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn staged_headers_require_a_valid_mode_and_full_object_id() {
+        let oid = "a".repeat(40);
+        let header = |mode: &str, id: &str| format!(":100644 {mode} {oid} {id} M\0file.rs\0");
+        for (mode, id) in [
+            ("bogus", oid.clone()),
+            ("1006 4", oid.clone()),
+            ("000000", oid.clone()),
+            ("100644", "1".repeat(7)),
+            ("100644", "z".repeat(40)),
+            ("100644", "0".repeat(40)),
+            ("100644", "a".repeat(39) + "\n"),
+        ] {
+            assert!(
+                parse_staged_paths(header(mode, &id).as_bytes()).is_err(),
+                "{mode} {id}"
+            );
+        }
+        for id in [&oid, &"b".repeat(64)] {
+            let entry = format!(":100644 100755 {id} {id} R100\0before\0after\nname.rs\0");
+            let paths = parse_staged_paths(entry.as_bytes()).unwrap();
+            assert_eq!(paths.len(), 1);
+            assert_eq!(paths[Path::new("after\nname.rs")], "100755");
+        }
+    }
 
     #[test]
     fn staged_line_index_matches_the_previous_walk_at_every_offset() {
