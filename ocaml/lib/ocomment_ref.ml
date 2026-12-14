@@ -5406,6 +5406,12 @@ let scan_haskell_mode source language options ambiguous multiline_strings mode a
       else nested (i + 1) depth in
     let template_quotes = ref (mode = `Template) in
     let quasi_quotes = ref (if mode = `List then Some false else None) in
+    let pending_argument = ref false in
+    let extension flag =
+      if !pending_argument then (pending_argument := false; None)
+      else if ghc_argument flag then (pending_argument := true; None)
+      else if String.starts_with ~prefix:"-X" flag then Some (String.sub flag 2 (String.length flag - 2))
+      else None in
     let read_extensions start finish =
       let limit = finish - 3 in
       let whitespace c = ascii_whitespace c || c = '\011' in
@@ -5431,14 +5437,9 @@ let scan_haskell_mode source language options ambiguous multiline_strings mode a
       let names = match arguments [] (start + 3) with
         | name :: names when String.uppercase_ascii name = "LANGUAGE" ->
           List.concat_map (String.split_on_char ',') names
+          |> List.filter_map (function "" -> None | name -> extension ("-X" ^ name))
         | name :: flags when List.mem (String.uppercase_ascii name) ["OPTIONS"; "OPTIONS_GHC"] ->
-          let rec extensions acc = function
-            | flag :: _ :: rest when ghc_argument flag -> extensions acc rest
-            | flag :: rest when String.starts_with ~prefix:"-X" flag ->
-              extensions (String.sub flag 2 (String.length flag - 2) :: acc) rest
-            | _ :: rest -> extensions acc rest
-            | [] -> List.rev acc in
-          extensions [] flags
+          List.filter_map extension flags
         | _ -> [] in
       List.iter (function
           | "TemplateHaskell" | "TemplateHaskellQuotes" -> template_quotes := true

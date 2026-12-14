@@ -3520,6 +3520,192 @@
         "diagnostics": [],
         "output_utf8": "{-# OPTIONS_GHC -DNAME=Copyright #-}\nf = 1\n"
       }
+    },
+    {
+      "id": "haskell-forward-pragma",
+      "language": "haskell",
+      "operation": "transform",
+      "options": {
+        "policy": "all",
+        "layout": "lines"
+      },
+      "source_utf8": "{-# OPTIONS_GHC -XMultilineStrings -optP #-}\n{-# OPTIONS_GHC -XNoMultilineStrings #-}\nmodule Forward where\nx :: String\nx = \"\"\"a\" -- data \"\"\"\ny = x -- remove\n",
+      "note": "A forwarded argument can appear in the next header pragma.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 44,
+            "kind": "load-bearing",
+            "action": "keep"
+          },
+          {
+            "start": 45,
+            "end": 85,
+            "kind": "load-bearing",
+            "action": "keep"
+          },
+          {
+            "start": 147,
+            "end": 156,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "{-# OPTIONS_GHC -XMultilineStrings -optP #-}\n{-# OPTIONS_GHC -XNoMultilineStrings #-}\nmodule Forward where\nx :: String\nx = \"\"\"a\" -- data \"\"\"\ny = x \n"
+      }
+    },
+    {
+      "id": "haskell-forward-language",
+      "language": "haskell",
+      "operation": "transform",
+      "options": {
+        "policy": "all",
+        "layout": "lines"
+      },
+      "source_utf8": "{-# OPTIONS_GHC -XMultilineStrings -optP #-}\n{-# LANGUAGE NoMultilineStrings #-}\nmodule ForwardLanguage where\nx :: String\nx = \"\"\"a\" -- data \"\"\"\ny = x -- remove\n",
+      "note": "A forwarded argument can appear in the next header pragma.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 44,
+            "kind": "load-bearing",
+            "action": "keep"
+          },
+          {
+            "start": 45,
+            "end": 80,
+            "kind": "load-bearing",
+            "action": "keep"
+          },
+          {
+            "start": 150,
+            "end": 159,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "{-# OPTIONS_GHC -XMultilineStrings -optP #-}\n{-# LANGUAGE NoMultilineStrings #-}\nmodule ForwardLanguage where\nx :: String\nx = \"\"\"a\" -- data \"\"\"\ny = x \n"
+      }
+    },
+    {
+      "id": "haskell-forward-quoted",
+      "language": "haskell",
+      "operation": "transform",
+      "options": {
+        "policy": "all",
+        "layout": "lines"
+      },
+      "source_utf8": "{-# OPTIONS_GHC -XMultilineStrings -optP #-}\n{-# OPTIONS_GHC [\"-XNoMultilineStrings\"] #-}\nmodule ForwardQuoted where\nx :: String\nx = \"\"\"a\" -- data \"\"\"\ny = x -- remove\n",
+      "note": "A forwarded argument can appear in the next header pragma.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 44,
+            "kind": "load-bearing",
+            "action": "keep"
+          },
+          {
+            "start": 45,
+            "end": 89,
+            "kind": "load-bearing",
+            "action": "keep"
+          },
+          {
+            "start": 157,
+            "end": 166,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "{-# OPTIONS_GHC -XMultilineStrings -optP #-}\n{-# OPTIONS_GHC [\"-XNoMultilineStrings\"] #-}\nmodule ForwardQuoted where\nx :: String\nx = \"\"\"a\" -- data \"\"\"\ny = x \n"
+      }
+    },
+    {
+      "id": "haskell-attached-across-pragmas",
+      "language": "haskell",
+      "operation": "transform",
+      "options": {
+        "policy": "all",
+        "layout": "lines"
+      },
+      "source_utf8": "{-# OPTIONS_GHC -XMultilineStrings -optP-DNAME #-}\n{-# OPTIONS_GHC -XNoMultilineStrings #-}\nx = \"\"\"\" -- ordinary\n",
+      "note": "An attached value leaves the next extension flag independent.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 50,
+            "kind": "load-bearing",
+            "action": "keep"
+          },
+          {
+            "start": 51,
+            "end": 91,
+            "kind": "load-bearing",
+            "action": "keep"
+          },
+          {
+            "start": 101,
+            "end": 112,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "{-# OPTIONS_GHC -XMultilineStrings -optP-DNAME #-}\n{-# OPTIONS_GHC -XNoMultilineStrings #-}\nx = \"\"\"\" \n"
+      }
+    },
+    {
+      "id": "haskell-forward-gap",
+      "language": "haskell",
+      "operation": "transform",
+      "options": {
+        "policy": "all",
+        "layout": "lines"
+      },
+      "source_utf8": "{-# OPTIONS_GHC -XMultilineStrings -optP #-}\n{- intervening -}\n{-# OPTIONS_GHC -XNoMultilineStrings -Wall #-}\nmodule Forward where\nx :: String\nx = \"\"\"a\" -- data \"\"\"\ny = x -- remove\n",
+      "note": "An ordinary comment does not fill a pending compiler argument.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 44,
+            "kind": "load-bearing",
+            "action": "keep"
+          },
+          {
+            "start": 45,
+            "end": 62,
+            "kind": "block",
+            "action": "remove"
+          },
+          {
+            "start": 63,
+            "end": 109,
+            "kind": "load-bearing",
+            "action": "keep"
+          },
+          {
+            "start": 171,
+            "end": 180,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "{-# OPTIONS_GHC -XMultilineStrings -optP #-}\n                 \n{-# OPTIONS_GHC -XNoMultilineStrings -Wall #-}\nmodule Forward where\nx :: String\nx = \"\"\"a\" -- data \"\"\"\ny = x \n"
+      }
     }
   ]
 }

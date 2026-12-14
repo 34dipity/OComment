@@ -513,6 +513,7 @@ const GHC_MODULES: &[&str] = &[
     "Strings.hs",
     "StringFlags.hs",
     "Mixed.hs",
+    "Forward.hs",
     "Adjacent.hs",
     "External.hs",
     "ExternalQuote.hs",
@@ -698,6 +699,7 @@ mod tests {
         assert!(GHC_MODULES.contains(&"External.hs"));
         assert!(GHC_MODULES.contains(&"ExternalQuote.hs"));
         assert!(GHC_MODULES.contains(&"Mixed.hs"));
+        assert!(GHC_MODULES.contains(&"Forward.hs"));
         assert!(GHC_MODULES.contains(&"StringFlags.hs"));
         assert!(GHC_MODULES.contains(&"LineMarkers.hs"));
         assert!(GHC_MODULES.contains(&"Splice.hs"));

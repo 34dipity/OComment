@@ -96,6 +96,14 @@ samples =
       , "x :: String"
       , "x = \"\"\"a\" -- data \"\"\" -- remove"
       ], ["-- data"])
+  , ("Forward.hs", unlines
+      [ "{-# OPTIONS_GHC -XMultilineStrings -optP #-}"
+      , "{-# OPTIONS_GHC -XNoMultilineStrings #-}"
+      , "module Forward where"
+      , "x :: String"
+      , "x = \"\"\"a\" -- data \"\"\""
+      , "y = x -- remove"
+      ], ["-- data"])
   , ("Mixed.hs", unlines
       [ "{-# OPTIONS_GHC -XNoMultilineStrings #-}"
       , "{-# OPTIONS_GHC -Wall -XMultilineStrings #-}"
@@ -272,7 +280,7 @@ main = do
           let modes
                 | name == "ExternalQuote.hs" = [(initParserOpts (xopt_set base TemplateHaskellQuotes), ["-XTemplateHaskellQuotes"])]
                 | name == "External.hs" = [(opts, ["-XNoMultilineStrings"]), (multiline, ["-XMultilineStrings"])]
-                | name `elem` ["Strings.hs", "Mixed.hs", "StringFlags.hs"] = [(multiline, [])]
+                | name `elem` ["Strings.hs", "Mixed.hs", "StringFlags.hs", "Forward.hs"] = [(multiline, [])]
                 | "QuasiQuotes" `isInfixOf` source = [(quoted, [])]
                 | otherwise = [(opts, [])]
           check modes binary sample

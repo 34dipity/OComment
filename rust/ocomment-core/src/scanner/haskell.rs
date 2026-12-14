@@ -71,6 +71,7 @@ impl Scanner<'_> {
         let mut brackets = Vec::new();
         let mut pos = byte_order_mark_width(source);
         let mut header = true;
+        let mut pending_argument = false;
         let mut continuation = None;
         if starts(bytes, pos, b"#!") {
             let end = line_end(bytes, pos);
@@ -100,7 +101,13 @@ impl Scanner<'_> {
                 }
                 let raw = &bytes[pos..end];
                 if header && pragma {
-                    read_extensions(raw, &mut template, &mut quasi, &mut multiline);
+                    read_extensions(
+                        raw,
+                        &mut template,
+                        &mut quasi,
+                        &mut multiline,
+                        &mut pending_argument,
+                    );
                 }
                 let kind = if pragma
                     || line_marker(raw).is_some()
@@ -505,6 +512,7 @@ fn read_extensions(
     template: &mut bool,
     quasi: &mut Option<bool>,
     multiline: &mut bool,
+    pending_argument: &mut bool,
 ) {
     let mut input = &raw[3..raw.len() - 3];
     let prefix = match pragma_word(&mut input, false) {
@@ -529,8 +537,11 @@ fn read_extensions(
     }
     while let Some(word) = pragma_word(&mut input, comma) {
         let word = unquote_flag(word);
+        if std::mem::take(pending_argument) {
+            continue;
+        }
         if !prefix.is_empty() && ghc_flag_takes_argument(&word) {
-            pragma_word(&mut input, comma);
+            *pending_argument = true;
             continue;
         }
         let Some(name) = word.strip_prefix(prefix) else {
