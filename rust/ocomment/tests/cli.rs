@@ -183,6 +183,34 @@ fn repository() -> TempDir {
 }
 
 #[test]
+fn tidy_dry_run_keeps_removal_findings_out_of_the_patch() {
+    let directory = tempfile::tempdir().unwrap();
+    let path = directory.path().join("sample.rs");
+    let source = b"let x = 1; // remove\n";
+    fs::write(&path, source).unwrap();
+    for format in ["review", "human"] {
+        let preview = run(
+            directory.path(),
+            &[
+                "fix",
+                "--dry-run",
+                "--tidy",
+                "--format",
+                format,
+                "sample.rs",
+            ],
+        );
+        assert_eq!(preview.status.code(), Some(0));
+        assert!(
+            preview.stdout.is_empty(),
+            "{}",
+            String::from_utf8_lossy(&preview.stdout)
+        );
+        assert_eq!(fs::read(&path).unwrap(), source);
+    }
+}
+
+#[test]
 fn check_diff_and_fix_follow_the_exit_contract() {
     let directory = tempfile::tempdir().unwrap();
     let path = directory.path().join("sample.rs");

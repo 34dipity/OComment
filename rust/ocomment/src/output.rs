@@ -1646,7 +1646,7 @@ fn render_human(
         }
         let reports_comments = match operation {
             Operation::Scan => !file.result.report.comments.is_empty(),
-            Operation::Fix(_) => false,
+            Operation::Fix(_) | Operation::Diff(Writes::RewritesOnly) => false,
             Operation::Check | Operation::Diff(_) if options.explain => {
                 !file.result.report.comments.is_empty()
             }
@@ -1710,7 +1710,7 @@ fn render_human(
                     display_path(&file.path, presentation.hyperlinks),
                 ))?;
             }
-        } else {
+        } else if reports_comments {
             for comment in &file.result.report.comments {
                 let action = comment.disposition().action();
                 if !options.explain && !reported(comment) {
