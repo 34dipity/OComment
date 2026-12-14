@@ -116,7 +116,7 @@ samples =
       , "x = id-- path\\\f1"
       , "y :: a -> a"
       , "y = id-- path\r1"
-      , "z = y -- remove"
+      , "z = y -- remove\r"
       ], ["\\\f1", "\r1"])
   , ("Forward.hs", unlines
       [ "{-# OPTIONS_GHC -XMultilineStrings -optP #-}"
