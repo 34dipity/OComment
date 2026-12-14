@@ -152,7 +152,7 @@ and idris_expression source depth first =
     if i >= Bytes.length source then fail Uncertain first
     else match Bytes.get source i with
       | '{' when starts source i "{-" ->
-        step (block ~idris:true source i "{-" "-}") level
+        step (block ~lang:Idris source i "{-" "-}") level
       | '{' -> step (i + 1) (level + 1)
       | '}' -> if level = 1 then i + 1 else step (i + 1) (level - 1)
       | '"' | '#' -> step (idris_string source (depth + 1) i) level
@@ -326,8 +326,7 @@ let scan source lang emit =
     | _ ->
       match region with
       | Some (left, right, nested) when has i left ->
-        let last = block source i left right ~nested ~quoted:(lang = Rocq)
-          ~idris:(lang = Idris) ~whyml:(lang = Whyml) in
+        let last = block ~lang ~nested source i left right in
         emit (block_kind source lang i last) i last;
         last
       | _ when lang = Lean -> lean_word source i

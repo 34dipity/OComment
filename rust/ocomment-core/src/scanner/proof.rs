@@ -88,7 +88,7 @@ impl Scanner<'_> {
             i = if (matches!(lang, Language::Rocq | Language::Whyml) && rest.starts_with(b"(*"))
                 || (lang == Language::Idris && rest.starts_with(b"{-"))
             {
-                quoted_comment(bytes, start, lang)?
+                nested_comment(bytes, start, lang)?
             } else if lang == Language::Beluga && rest.starts_with(b"%{{") {
                 block(bytes, start, b"%{{", b"}}%", true)?
             } else if let Some((left, right, nested)) = delimiters(lang)
@@ -632,7 +632,7 @@ fn idris_expression(bytes: &[u8], start: usize, depth: usize) -> End {
     let mut i = start + 1;
     while let Some(&b) = bytes.get(i) {
         match b {
-            b'{' if starts(bytes, i, b"{-") => i = quoted_comment(bytes, i, Language::Idris)?,
+            b'{' if starts(bytes, i, b"{-") => i = nested_comment(bytes, i, Language::Idris)?,
             b'{' => {
                 level += 1;
                 i += 1;
@@ -653,7 +653,7 @@ fn idris_expression(bytes: &[u8], start: usize, depth: usize) -> End {
     Err(Unclosed::Region(start))
 }
 
-fn quoted_comment(bytes: &[u8], start: usize, lang: Language) -> End {
+fn nested_comment(bytes: &[u8], start: usize, lang: Language) -> End {
     let idris = lang == Language::Idris;
     let (open, close) = if idris {
         (b"{-", b"-}")
@@ -745,7 +745,7 @@ pub(crate) fn hardware_source(bytes: &[u8]) -> bool {
         let rest = bytes[i..].trim_ascii_start();
         i = bytes.len() - rest.len();
         if rest.starts_with(b"(*") {
-            let Ok(end) = quoted_comment(bytes, i, Language::Rocq) else {
+            let Ok(end) = nested_comment(bytes, i, Language::Rocq) else {
                 return false;
             };
             i = end;
