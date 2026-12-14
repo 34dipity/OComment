@@ -14847,6 +14847,69 @@
       }
     },
     {
+      "id": "vue-opaque-end-custom",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template>{{ y /* yes */ }}</template><docs>text</docs/><template>{{ x /* literal */ }}</template></docs>",
+      "note": "A slash after the tag name keeps a raw example inside the custom block.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 15,
+            "end": 24,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "vue-opaque-end-style",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template>{{ y /* yes */ }}</template><style>.y{content:\"</style/> <template>{{ a /* text */ }}</template>\"}</style>",
+      "note": "Text in a stylesheet cannot start a template at a slash-suffixed end tag.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 15,
+            "end": 24,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "vue-opaque-end-script",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<script>const text = \"</script/> <template>{{ a /* literal */ }}</template>\"; /* script */</script><template>{{ y /* next */ }}</template>",
+      "note": "The script ends at the next complete end tag, after the string and its following comment.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 78,
+            "end": 90,
+            "kind": "block",
+            "action": "remove"
+          },
+          {
+            "start": 114,
+            "end": 124,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
       "id": "vue-exact-attributes-directives-and-nested-v-pre",
       "language": "vue",
       "operation": "scan",

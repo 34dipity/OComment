@@ -4611,7 +4611,7 @@ impl<'a> Scanner<'a> {
                     } else {
                         html_style_language(kind)
                     };
-                    let close = find_html_close(bytes, content_start, name);
+                    let close = find_html_close(bytes, content_start, name, false);
                     let content_end = close.unwrap_or(bytes.len());
                     if let Some(language) = language {
                         let slice = &bytes[content_start..content_end];
@@ -5321,7 +5321,7 @@ impl<'a> Scanner<'a> {
                     tag_end + end
                 })
         } else {
-            find_html_close(bytes, tag_end, name)
+            find_html_close(bytes, tag_end, name, vue)
         };
         let Some(close) = close else {
             self.error(
@@ -5413,9 +5413,7 @@ impl<'a> Scanner<'a> {
             if text {
                 if starts(bytes, tag, b"</")
                     && starts_ascii_case(&bytes[tag + 2..], name)
-                    && bytes
-                        .get(tag + 2 + name.len())
-                        .is_some_and(|b| *b == b'>' || b.is_ascii_whitespace())
+                    && vue_text_boundary(bytes.get(tag + 2 + name.len()).copied())
                 {
                     return Some(tag);
                 }
@@ -8872,7 +8870,12 @@ fn html_embedded_start(bytes: &[u8], start: usize) -> Option<&'static [u8]> {
     }
 }
 
-fn find_html_close(bytes: &[u8], content_start: usize, name: &[u8]) -> Option<usize> {
+fn vue_text_boundary(byte: Option<u8>) -> bool {
+    byte.is_some_and(|b| b == b'>' || b.is_ascii_whitespace())
+}
+
+fn find_html_close(bytes: &[u8], content_start: usize, name: &[u8], vue: bool) -> Option<usize> {
+    let boundary = if vue { vue_text_boundary } else { tag_boundary };
     let mut close = Vec::with_capacity(name.len() + 2);
     close.extend_from_slice(b"</");
     close.extend_from_slice(name);
@@ -8880,7 +8883,7 @@ fn find_html_close(bytes: &[u8], content_start: usize, name: &[u8]) -> Option<us
     while cursor + close.len() <= bytes.len() {
         let relative = find_ascii_case(&bytes[cursor..], &close)?;
         let candidate = cursor + relative;
-        if tag_boundary(bytes.get(candidate + close.len()).copied()) {
+        if boundary(bytes.get(candidate + close.len()).copied()) {
             return Some(candidate);
         }
         cursor = candidate + close.len();

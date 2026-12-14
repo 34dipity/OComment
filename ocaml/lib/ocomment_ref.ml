@@ -5525,15 +5525,20 @@ let sfc_tag_name_end source start =
     then loop (index + 1) else index in
   loop cursor
 
-let sfc_find_close source start name =
+let vue_text_boundary source after =
+  after < Bytes.length source
+  && (Bytes.get source after = '>' || ascii_whitespace (Bytes.get source after))
+
+let sfc_find_close ~vue source start name =
   let length = Bytes.length source in
   let token = "</" ^ name in
   let rec loop cursor = match ascii_case_find source cursor token with
     | None -> None
     | Some candidate ->
       let after = candidate + String.length token in
-      if sfc_tag_boundary (if after < length then Some (Bytes.get source after) else None)
-      then Some candidate else loop after in
+      let boundary = if vue then vue_text_boundary source after
+        else sfc_tag_boundary (if after < length then Some (Bytes.get source after) else None) in
+      if boundary then Some candidate else loop after in
   loop start
 
 let vue_self_closing attrs =
@@ -5788,7 +5793,7 @@ and scan_sfc vue source language options accumulator =
                Option.iter (fun _ -> merge_sfc_child accumulator 0 child) end_tag;
                end_tag
              | _ ->
-               let end_tag = sfc_find_close source tag_finish name in
+               let end_tag = sfc_find_close ~vue source tag_finish name in
                Option.iter (run_block resolved tag_finish) end_tag;
                end_tag in
            (match close with
@@ -5813,8 +5818,7 @@ and scan_vue_template source language options accumulator context mode text cont
     if i >= length then None else
     if Bytes.get source i = '<' then begin
       let after = i + String.length terminator in
-      if not text || (after < length && ascii_case_starts source i terminator
-          && (Bytes.get source after = '>' || ascii_whitespace (Bytes.get source after)))
+      if not text || (vue_text_boundary source after && ascii_case_starts source i terminator)
       then Some i else next (i + 1)
     end
     else if mode = `Active && starts source i "{{" then
