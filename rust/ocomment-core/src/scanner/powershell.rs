@@ -80,8 +80,14 @@ fn literal(bytes: &[u8], i: usize, depth: usize) -> End {
         b'@' if matches!(bytes.get(i + 1), Some(b'\'' | b'"'))
             && (boundary(bytes, i) || (i > 0 && bytes[i - 1] == b'=')) =>
         {
-            let end = line_end(bytes, i + 2);
-            if !bytes[i + 2..end].trim_ascii().is_empty() {
+            let mut end = i + 2;
+            while matches!(bytes.get(end), Some(b' ' | b'\t' | 12)) {
+                end += 1;
+            }
+            if !matches!(bytes.get(end), Some(b'\r' | b'\n') | None) {
+                if !boundary(bytes, i) {
+                    return Ok(i + 1);
+                }
                 return Err(Unclosed::Heredoc(i));
             }
             powershell_body(bytes, i, end)

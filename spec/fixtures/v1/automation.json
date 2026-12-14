@@ -4906,6 +4906,29 @@
       }
     },
     {
+      "id": "powershell-attached-argument",
+      "language": "powershell",
+      "operation": "transform",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "tool arg=@'inline' # trim\n",
+      "note": "The at sign inside a command argument can precede an ordinary quoted string.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 19,
+            "end": 25,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "tool arg=@'inline' \n"
+      }
+    },
+    {
       "id": "powershell-requires-case",
       "language": "powershell",
       "operation": "scan",

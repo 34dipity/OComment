@@ -12,8 +12,10 @@ let boundary source i =
   i > 0 && (let c = Bytes.get source (i-1) in ascii_whitespace c || String.contains ";|(){}[],'\"" c)
 
 let heredoc source first =
-  let eol = line_end source (first+2) in
-  if String.trim (slice source (first+2) eol) <> "" then fail Here first;
+  let eol = advance source (function ' ' | '\t' | '\012' -> true | _ -> false) (first+2) in
+  if eol < Bytes.length source && not (String.contains "\r\n" (Bytes.get source eol)) then
+    if boundary source first then fail Here first else first+1
+  else
   let marker = String.make 1 (Bytes.get source (first + 1)) ^ "@" in
   let rec search i =
     if i >= Bytes.length source then fail Here first
