@@ -238,7 +238,8 @@ impl Scanner<'_> {
                     }
                 }
                 header &= kind == CommentKind::LoadBearing
-                    || (end == line.len() && line.starts_with(b"#!"));
+                    || (end - line.len() == byte_order_mark_width(bytes)
+                        && line.starts_with(b"#!"));
                 self.add_comment(end - line.len(), end, kind);
                 continue;
             }

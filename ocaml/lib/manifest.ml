@@ -93,7 +93,7 @@ let container source emit =
       if starts source start "#" then begin
         let kind = if !header then directive start finish else Line in
         emit kind start finish;
-        header := kind = LoadBearing || (start = 0 && starts source 0 "#!");
+        header := kind = LoadBearing || (start = byte_order_mark_width source && starts source start "#!");
         read offsets next
       end else begin
         header := false;

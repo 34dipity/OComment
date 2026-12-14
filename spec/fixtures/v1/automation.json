@@ -628,6 +628,48 @@
       }
     },
     {
+      "id": "dockerfile-directive-after-bom-shebang",
+      "language": "dockerfile",
+      "operation": "transform",
+      "options": {
+        "layout": "lines",
+        "policy": "all"
+      },
+      "note": "BuildKit skips both the byte order mark and the shebang before reading directives.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 3,
+            "end": 24,
+            "kind": "shebang",
+            "action": "keep"
+          },
+          {
+            "start": 25,
+            "end": 53,
+            "kind": "load-bearing",
+            "action": "keep"
+          },
+          {
+            "start": 54,
+            "end": 72,
+            "kind": "load-bearing",
+            "action": "keep"
+          },
+          {
+            "start": 73,
+            "end": 81,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_base64": "77u/IyEvdXNyL2Jpbi9lbnYgZG9ja2VyCiMgc3ludGF4PWRvY2tlci9kb2NrZXJmaWxlOjEKIyBjaGVjaz1lcnJvcj10cnVlCgpGUk9NIHNjcmF0Y2gK"
+      },
+      "source_base64": "77u/IyEvdXNyL2Jpbi9lbnYgZG9ja2VyCiMgc3ludGF4PWRvY2tlci9kb2NrZXJmaWxlOjEKIyBjaGVjaz1lcnJvcj10cnVlCiMgcmVtb3ZlCkZST00gc2NyYXRjaAo="
+    },
+    {
       "id": "dockerfile-quoted",
       "language": "dockerfile",
       "operation": "scan",
