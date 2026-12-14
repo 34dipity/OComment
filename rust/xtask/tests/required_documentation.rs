@@ -19,7 +19,11 @@ fn derives(attrs: &[Attribute], names: &[&str]) -> bool {
                 .expect("derive paths")
                 .iter()
                 .any(|path| {
-                    path.segments
+                    let parts = &path.segments;
+                    let clap = parts.len() == 1
+                        || (parts.len() == 2
+                            && (parts[0].ident == "clap" || parts[0].ident == "clap_derive"));
+                    clap && parts
                         .last()
                         .is_some_and(|segment| names.iter().any(|name| segment.ident == *name))
                 })
@@ -430,6 +434,22 @@ fn a_replaced_summary_needs_a_long_help_consumer() {
     assert_eq!(optional_lines(&trailing, false, false), [1, 2]);
     let detailed = source.replace("Summary.", "Summary.\n///\n/// Description.");
     assert!(optional_lines(&detailed, false, false).is_empty());
+}
+
+#[test]
+fn unrelated_derives_do_not_exempt_private_documentation() {
+    let source =
+        "/// Extra.\n#[derive(pest_derive::Parser)]\nstruct Grammar {\n/// Extra.\nfield: bool,\n}";
+    assert_eq!(optional_lines(source, false, false), [1, 4]);
+    for path in [
+        "Parser",
+        "clap::Parser",
+        "::clap::Parser",
+        "clap_derive::Parser",
+    ] {
+        let cli = source.replace("pest_derive::Parser", path);
+        assert!(optional_lines(&cli, false, false).is_empty(), "{path}");
+    }
 }
 
 #[test]
