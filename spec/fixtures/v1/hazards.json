@@ -14604,6 +14604,82 @@
       }
     },
     {
+      "id": "vue-template-lang-encoded",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template lang=\"ht&#109;l\">{{ x /* active */ }}</template>",
+      "note": "Vue decodes numeric references in the template language.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 32,
+            "end": 44,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "vue-template-lang-opaque",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template lang=\"HTML\">{{ x /* raw */ }}</template><script>/* tail */</script>",
+      "note": "Only the lowercase html language token selects an HTML parser.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 58,
+            "end": 68,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "vue-template-lang-case",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template LANG=\"pug\">{{ x /* active */ }}</template>",
+      "note": "An uppercase attribute name leaves the template in its default HTML mode.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 26,
+            "end": 38,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "vue-template-lang-empty",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template lang=\"\">{{ x /* active */ }}</template>",
+      "note": "An empty template language has the same effect as an absent language.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 23,
+            "end": 35,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
       "id": "vue-exact-attributes-directives-and-nested-v-pre",
       "language": "vue",
       "operation": "scan",

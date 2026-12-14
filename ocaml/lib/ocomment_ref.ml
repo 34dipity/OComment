@@ -5445,7 +5445,11 @@ let tag_name_equals attrs attribute expected =
 let tag_attr_value ~vue attrs name =
   let expected = Bytes.to_string name in
   List.find_map (fun attribute ->
-    if tag_name_equals attrs attribute expected then
+    let matches = if vue then
+        Bytes.sub_string attrs attribute.tag_name_start
+          (attribute.tag_name_finish - attribute.tag_name_start) = expected
+      else tag_name_equals attrs attribute expected in
+    if matches then
       Option.map (fun (start, finish) -> Bytes.sub_string attrs start (finish - start))
         attribute.tag_value
     else None) (parse_tag_attributes ~vue attrs)
@@ -5732,8 +5736,10 @@ and scan_sfc vue source language options accumulator =
       | "script" -> vue_script_language lang
       | "style" -> vue_style_language lang
       | "template" ->
-        (match Option.map String.lowercase_ascii lang with
-         | None | Some "html" -> Some (Html, Standard) | Some _ -> None)
+        (match lang with
+         | None | Some "" -> Some (Html, Standard)
+         | Some token when vue_token_matches token "html" -> Some (Html, Standard)
+         | Some _ -> None)
       | _ -> None in
   let run_block resolved content_start content_finish =
     match resolved with

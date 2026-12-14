@@ -5294,8 +5294,8 @@ impl<'a> Scanner<'a> {
             return Some(tag_end);
         }
         let lang = tag_attr_value(attrs, b"lang", self.language);
-        let html =
-            name == b"template" && lang.is_none_or(|value| value.eq_ignore_ascii_case(b"html"));
+        let html = name == b"template"
+            && lang.is_none_or(|value| value.is_empty() || vue_token_matches(value, b"html"));
         let close = if html {
             let mode = if vue_has_attribute(attrs, b"v-pre") {
                 VueMode::Literal
@@ -8709,7 +8709,13 @@ fn tag_attr_value<'a>(attrs: &'a [u8], name: &[u8], language: Language) -> Optio
     parse_tag_attributes(attrs, language)
         .into_iter()
         .find_map(|attribute| {
-            (attrs[attribute.name.clone()].eq_ignore_ascii_case(name))
+            let key = &attrs[attribute.name];
+            let matches = if language == Language::Vue {
+                key == name
+            } else {
+                key.eq_ignore_ascii_case(name)
+            };
+            matches
                 .then(|| attribute.value.map(|value| &attrs[value]))
                 .flatten()
         })
