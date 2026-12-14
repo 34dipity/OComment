@@ -551,7 +551,7 @@ fn profile_claim<'a>(
                 .filenames
                 .iter()
                 .filter(|candidate| {
-                    !candidate.contains('\\')
+                    (!cfg!(windows) || !candidate.contains('\\'))
                         && !candidate
                             .split('/')
                             .any(|part| matches!(part, "" | "." | ".."))

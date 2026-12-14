@@ -5184,6 +5184,29 @@ fn github_codeowners_recognizes_only_separate_hashes() {
     assert_eq!(local.stdout, b"* @dev # team \n");
 }
 
+#[cfg(unix)]
+#[test]
+fn profile_filenames_keep_literal_backslashes_in_unix_names() {
+    let directory = tempfile::tempdir().unwrap();
+    let root = directory.path();
+    fs::write(
+        root.join(".ocomment.toml"),
+        r#"version = 1
+[profiles.local]
+filenames = ['prod\RULES']
+line_comments = [{ start = "@@" }]
+"#,
+    )
+    .unwrap();
+    let out = run_stdin(
+        root,
+        &["strip", "--stdin-filename", r"prod\RULES"],
+        b"x @@ note\n",
+    );
+    assert!(out.status.success(), "{out:?}");
+    assert_eq!(out.stdout, b"x \n");
+}
+
 #[test]
 fn profile_filenames_match_the_longest_component_suffix() {
     let directory = tempfile::tempdir().unwrap();
