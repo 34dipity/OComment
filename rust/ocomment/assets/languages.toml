@@ -103,7 +103,7 @@ extension_dialects = { scss = "scss", sass = "sass" }
 [[languages]]
 name = "jsonc"
 editor_ids = ["jsonc"]
-extensions = ["jsonc", "json5", "json"]
+extensions = ["jsonc", "json5", "json", "xctestplan"]
 dialects = ["standard"]
 reserved_names = ["MODULE.bazel.lock"]
 

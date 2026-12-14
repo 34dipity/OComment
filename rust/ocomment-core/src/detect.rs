@@ -388,7 +388,7 @@ pub fn detect_language(path: Option<&Path>, source: &[u8]) -> Option<Detection> 
             "zsh" => Some((Language::Shell, Dialect::Zsh)),
             "html" | "htm" | "xhtml" | "shtml" => Some((Language::Html, Dialect::Standard)),
             "css" => Some((Language::Css, Dialect::Standard)),
-            "jsonc" | "json5" | "json" => Some((Language::Jsonc, Dialect::Standard)),
+            "jsonc" | "json5" | "json" | "xctestplan" => Some((Language::Jsonc, Dialect::Standard)),
             "sql" => Some((Language::Sql, Dialect::Standard)),
             "kt" | "kts" => Some((Language::Kotlin, Dialect::Standard)),
             "toml" => Some((Language::Toml, Dialect::Standard)),
