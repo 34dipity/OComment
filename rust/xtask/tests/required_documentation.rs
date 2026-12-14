@@ -228,7 +228,7 @@ fn allow_items(items: &[Item], library: bool, allow: &mut impl FnMut(&[Attribute
         } else if let Item::Struct(s) = item {
             let help = command(&s.attrs);
             if public(&s.vis) || help {
-                if public(&s.vis) || derives(&s.attrs, &["Parser"]) {
+                if public(&s.vis) || derives(&s.attrs, &["Parser", "Args"]) {
                     allow(&s.attrs);
                 }
                 for field in &s.fields {
@@ -242,7 +242,7 @@ fn allow_items(items: &[Item], library: bool, allow: &mut impl FnMut(&[Attribute
         } else if let Item::Enum(e) = item
             && (public(&e.vis) || command(&e.attrs))
         {
-            if public(&e.vis) || derives(&e.attrs, &["Parser"]) {
+            if public(&e.vis) || derives(&e.attrs, &["Parser", "Subcommand"]) {
                 allow(&e.attrs);
             }
             for variant in &e.variants {
@@ -350,6 +350,14 @@ fn parser_documentation_supplies_command_help() {
     }
     let values = "/// Internal.\n#[derive(clap::ValueEnum)]\nenum Mode {\n/// Help.\nFast,\n}";
     assert_eq!(optional_lines(values, false, false), [1]);
+}
+
+#[test]
+fn argument_and_subcommand_groups_supply_help() {
+    let source = "/// Options.\n#[derive(Args)]\nstruct Flags {}\n/// Commands.\n#[derive(clap::Subcommand)]\nenum Actions { Run }";
+    assert!(optional_lines(source, false, false).is_empty());
+    let private = "/// Internal.\n#[derive(Clone)]\nstruct Data {}";
+    assert_eq!(optional_lines(private, false, false), [1]);
 }
 
 #[test]
