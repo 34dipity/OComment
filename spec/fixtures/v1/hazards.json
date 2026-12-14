@@ -12873,6 +12873,144 @@
       }
     },
     {
+      "id": "vue-open-comment-lines",
+      "language": "vue",
+      "operation": "transform",
+      "options": {
+        "policy": "all",
+        "layout": "lines"
+      },
+      "source_utf8": "<template><!--</template><!--",
+      "note": "An unfinished comment hides the template end tag from the Vue tokenizer.",
+      "expect": {
+        "valid": false,
+        "comments": [],
+        "diagnostics": [
+          {
+            "code": "unterminated-embedded-language",
+            "start": 0,
+            "end": 29
+          }
+        ],
+        "output_utf8": "<template><!--</template><!--"
+      }
+    },
+    {
+      "id": "vue-open-comment-columns",
+      "language": "vue",
+      "operation": "transform",
+      "options": {
+        "policy": "all",
+        "layout": "columns"
+      },
+      "source_utf8": "<template><!--</template><!--",
+      "note": "An unfinished comment hides the template end tag from the Vue tokenizer.",
+      "expect": {
+        "valid": false,
+        "comments": [],
+        "diagnostics": [
+          {
+            "code": "unterminated-embedded-language",
+            "start": 0,
+            "end": 29
+          }
+        ],
+        "output_utf8": "<template><!--</template><!--"
+      }
+    },
+    {
+      "id": "vue-open-comment-compact",
+      "language": "vue",
+      "operation": "transform",
+      "options": {
+        "policy": "all",
+        "layout": "compact"
+      },
+      "source_utf8": "<template><!--</template><!--",
+      "note": "An unfinished comment hides the template end tag from the Vue tokenizer.",
+      "expect": {
+        "valid": false,
+        "comments": [],
+        "diagnostics": [
+          {
+            "code": "unterminated-embedded-language",
+            "start": 0,
+            "end": 29
+          }
+        ],
+        "output_utf8": "<template><!--</template><!--"
+      }
+    },
+    {
+      "id": "vue-region-comment",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template><!-- </template> -->{{ y /* note */ }}</template><!-- tail -->",
+      "note": "A complete HTML comment can contain a closing tag before the next interpolation.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 10,
+            "end": 30,
+            "kind": "html-comment",
+            "action": "keep"
+          },
+          {
+            "start": 35,
+            "end": 45,
+            "kind": "block",
+            "action": "remove"
+          },
+          {
+            "start": 59,
+            "end": 72,
+            "kind": "html-comment",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "vue-region-nested",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template><template v-if=\"ok\">a</template>{{ y /* note */ }}</template>",
+      "note": "A nested template leaves the rest of the outer template active.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 47,
+            "end": 57,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "vue-region-pug",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template lang=\"pug\">// <template></template><script>/* x */</script>",
+      "note": "Non-HTML template content stays opaque until the first closing tag.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 53,
+            "end": 60,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
       "id": "vue-exact-attributes-directives-and-nested-v-pre",
       "language": "vue",
       "operation": "scan",

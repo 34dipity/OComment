@@ -5655,14 +5655,14 @@ and scan_sfc vue source language options accumulator =
             && sfc_tag_boundary (if index + 9 < length then Some (Bytes.get source (index + 9)) else None)
     then Some "template"
     else None in
-  let run_block name content_start content_finish lang =
-    let resolved = match name with
+  let resolve name lang = match name with
       | "script" -> vue_script_language lang
       | "style" -> vue_style_language lang
       | "template" ->
         (match Option.map String.lowercase_ascii lang with
          | None | Some "html" -> Some (Html, Standard) | Some _ -> None)
       | _ -> None in
+  let run_block resolved content_start content_finish =
     match resolved with
     | Some (Html, _) ->
       scan_sfc_template vue source language options accumulator content_start content_finish
@@ -5694,11 +5694,15 @@ and scan_sfc vue source language options accumulator =
            let attrs_start = index + 1 + String.length name in
            let attrs = Bytes.sub source attrs_start (max 0 (tag_finish - 1 - attrs_start)) in
            let lang = tag_attr_value attrs (Bytes.of_string "lang") in
-           (match sfc_find_close source tag_finish name with
+           let resolved = resolve name lang in
+           let close = match resolved with
+             | Some (Html, _) -> sfc_balanced_close
+             | _ -> sfc_find_close in
+           (match close source tag_finish name with
             | None -> add_error accumulator "unterminated-embedded-language"
                 "unterminated single-file component element" index length
             | Some closing ->
-              run_block name tag_finish closing lang;
+              run_block resolved tag_finish closing;
               loop closing))
       | None ->
         if not (sfc_tag_candidate source index) then loop (index + 1)

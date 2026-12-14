@@ -5281,7 +5281,14 @@ impl<'a> Scanner<'a> {
         };
         let attrs = &bytes[start + 1 + name.len()..tag_end.saturating_sub(1)];
         let lang = tag_attr_value(attrs, b"lang");
-        let Some(close) = find_html_close(bytes, tag_end, name) else {
+        let html =
+            name == b"template" && lang.is_none_or(|value| value.eq_ignore_ascii_case(b"html"));
+        let close = if html {
+            find_balanced_html_close(bytes, tag_end, name)
+        } else {
+            find_html_close(bytes, tag_end, name)
+        };
+        let Some(close) = close else {
             self.error(
                 "unterminated-embedded-language",
                 "unterminated single-file component element",
@@ -5294,17 +5301,7 @@ impl<'a> Scanner<'a> {
         let resolved = match name {
             b"script" => vue_script_language(lang),
             b"style" => vue_style_language(lang),
-            b"template" => {
-                let html = lang.is_none_or(|value| {
-                    let lower = value.to_ascii_lowercase();
-                    lower == b"html"
-                });
-                if html {
-                    Some((Language::Html, Dialect::Standard))
-                } else {
-                    None
-                }
-            }
+            b"template" if html => Some((Language::Html, Dialect::Standard)),
             _ => None,
         };
         match resolved {
