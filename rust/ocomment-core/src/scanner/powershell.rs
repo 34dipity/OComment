@@ -88,10 +88,10 @@ fn literal(bytes: &[u8], i: usize, depth: usize) -> End {
     }
     match bytes[i] {
         b'`' => Ok(i + 2),
-        b'@' if matches!(bytes.get(i + 1), Some(b'\'' | b'"'))
-            && (boundary(bytes, i) || (i > 0 && bytes[i - 1] == b'=')) =>
-        {
-            let mut end = i + 2;
+        b'@' if boundary(bytes, i) || (i > 0 && bytes[i - 1] == b'=') => {
+            let Some((quote, mut end)) = quotation(bytes, i + 1) else {
+                return Ok(i + 1);
+            };
             while matches!(bytes.get(end), Some(b' ' | b'\t' | 12)) {
                 end += 1;
             }
@@ -101,7 +101,7 @@ fn literal(bytes: &[u8], i: usize, depth: usize) -> End {
                 }
                 return Err(Unclosed::Heredoc(i));
             }
-            powershell_body(bytes, i, end, depth)
+            powershell_body(bytes, i, end, quote, depth)
         }
         _ => Ok(i + 1),
     }
@@ -133,18 +133,18 @@ fn quoted(bytes: &[u8], start: usize, mut i: usize, quote: u8, depth: usize) -> 
     Err(Unclosed::Literal(start))
 }
 
-fn powershell_body(bytes: &[u8], start: usize, end: usize, depth: usize) -> End {
+fn powershell_body(bytes: &[u8], start: usize, end: usize, quote: u8, depth: usize) -> End {
     if depth > 48 {
         return Err(Unclosed::Region(start));
     }
-    let quote = bytes[start + 1];
     let mut i = consume_newline(bytes, end);
     while i < bytes.len() {
         if matches!(bytes[i - 1], b'\r' | b'\n')
-            && bytes[i] == quote
-            && bytes.get(i + 1) == Some(&b'@')
+            && let Some((closing, after)) = quotation(bytes, i)
+            && closing == quote
+            && bytes.get(after) == Some(&b'@')
         {
-            return Ok(i + 2);
+            return Ok(after + 1);
         }
         if quote == b'\'' {
             i = consume_newline(bytes, line_end(bytes, i));

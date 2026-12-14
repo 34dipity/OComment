@@ -23,21 +23,21 @@ let boundary source i =
   i >= 3 && Option.fold ~none:false ~some: (fun (_, last) -> last = i) (quotation source (i-3)) ||
   i > 0 && (let c = Bytes.get source (i-1) in ascii_whitespace c || String.contains ";|(){}[],'\"" c)
 
-let rec heredoc source depth first =
+let rec heredoc source depth first quote next =
   if depth > 48 then fail Uncertain first;
-  let eol = advance source (function ' ' | '\t' | '\012' -> true | _ -> false) (first+2) in
+  let eol = advance source (function ' ' | '\t' | '\012' -> true | _ -> false) next in
   if eol < Bytes.length source && not (String.contains "\r\n" (Bytes.get source eol)) then
     if boundary source first then fail Here first else first+1
   else
-    let quote = Bytes.get source (first + 1) in
-    let marker = String.make 1 quote ^ "@" in
     let rec search i =
       if i >= Bytes.length source then fail Here first
-      else if String.contains "\r\n" (Bytes.get source (i-1)) && starts source i marker then i+2
-      else if quote = '\'' then search (consume_newline source (line_end source i))
-      else if starts source i "$(" then search (expression source depth (i+1))
-      else if Bytes.get source i = '`' then search (i+2)
-      else search (i+1)
+      else match quotation source i with
+      | Some (q,after) when q = quote && starts source after "@" &&
+                            String.contains "\r\n" (Bytes.get source (i-1)) -> after+1
+      | _ when quote = '\'' -> search (consume_newline source (line_end source i))
+      | _ when starts source i "$(" -> search (expression source depth (i+1))
+      | _ when Bytes.get source i = '`' -> search (i+2)
+      | _ -> search (i+1)
     in search (consume_newline source eol)
 
 and quoted source depth first mark next =
@@ -69,7 +69,10 @@ and expression source depth start =
 and literal source depth i =
   match Bytes.get source i with
   | '`' -> i+2
-  | '@' when (boundary source i || i > 0 && Bytes.get source (i-1) = '=') && (starts source i "@'" || starts source i "@\"") -> heredoc source depth i
+  | '@' when boundary source i || i > 0 && Bytes.get source (i-1) = '=' ->
+      (match quotation source (i+1) with
+       | Some (mark, next) -> heredoc source depth i mark next
+       | None -> i+1)
   | _ ->
       match quotation source i with
       | None -> i+1

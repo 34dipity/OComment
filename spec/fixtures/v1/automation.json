@@ -5044,6 +5044,52 @@
       }
     },
     {
+      "id": "powershell-typographic-here",
+      "language": "powershell",
+      "operation": "transform",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "$x = @“\n\" # data\n”@ # trim\n",
+      "note": "The closing mark in an expandable here-string must start a line.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 24,
+            "end": 30,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "$x = @“\n\" # data\n”@ \n"
+      }
+    },
+    {
+      "id": "powershell-mixed-here",
+      "language": "powershell",
+      "operation": "transform",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "$x = @'\n' # data\n’@ # trim\n",
+      "note": "A typographic mark can end a here-string opened with an ASCII quotation mark.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 22,
+            "end": 28,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "$x = @'\n' # data\n’@ \n"
+      }
+    },
+    {
       "id": "powershell-requires-case",
       "language": "powershell",
       "operation": "scan",
