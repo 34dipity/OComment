@@ -256,6 +256,10 @@ fn allow_items(items: &[Item], library: bool, allow: &mut impl FnMut(&[Attribute
             && public(&c.vis)
         {
             allow(&c.attrs);
+        } else if let Item::Static(s) = item
+            && public(&s.vis)
+        {
+            allow(&s.attrs);
         } else if let Item::Trait(t) = item
             && public(&t.vis)
             && !hidden(&t.attrs)
@@ -483,6 +487,21 @@ id: u8,
         let restricted = source.replace(item, &format!("#[doc(hidden)] {item}"));
         assert_eq!(optional_lines(&restricted, true, false), lines, "{item}");
     }
+}
+
+#[test]
+fn static_documentation_requires_public_visibility() {
+    let source = r#"/// Limit.
+pub static LIMIT: u32 = 1;
+/// Private.
+static OTHER: u32 = 2;
+/// Internal.
+pub(crate) static VALUE: u32 = 3;
+#[doc(hidden)]
+/// Hidden.
+pub static SECRET: u32 = 4;"#;
+    assert_eq!(optional_lines(source, true, false), [3, 5, 8]);
+    assert_eq!(optional_lines(source, false, false), [1, 3, 5, 8]);
 }
 
 #[test]
