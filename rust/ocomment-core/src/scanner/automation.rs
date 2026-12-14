@@ -10,6 +10,7 @@ use super::{
 impl Scanner<'_> {
     pub(super) fn scan_automation(&mut self) {
         if self.language == Language::Dune && self.source.starts_with(super::DUNE_SCRIPT) {
+            self.track_checkpoints = false;
             return self.scan_ocaml();
         }
         if matches!(

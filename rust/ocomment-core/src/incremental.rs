@@ -1185,6 +1185,31 @@ z: 1
     }
 
     #[test]
+    fn edits_below_a_dune_script_header_keep_ocaml_syntax() {
+        let prefix = b"(* -*- tuareg -*- *)\nlet x = 0\nlet y = ";
+        let mut document = IncrementalDocument::new(
+            [prefix.as_slice(), b"1; 2 (* trim *)\n"].concat(),
+            Language::Dune,
+            ScanOptions::default(),
+            1,
+        );
+        assert_eq!(document.report().comments.len(), 2);
+        document
+            .apply_changes(
+                &[DocumentChange {
+                    span: ByteSpan::new(prefix.len(), prefix.len() + 1),
+                    replacement: b"3".to_vec(),
+                }],
+                2,
+            )
+            .unwrap();
+        assert_eq!(
+            document.report(),
+            &crate::scan(document.source(), Language::Dune, ScanOptions::default())
+        );
+    }
+
+    #[test]
     fn incremental_matches_full_scan() {
         let mut document = IncrementalDocument::new(
             b"let x = 1; // old\n".to_vec(),
