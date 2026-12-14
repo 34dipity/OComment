@@ -2776,6 +2776,48 @@ fi"#,
     assert_eq!(fs::read(root.join("value.rs")).unwrap(), source);
 }
 
+#[cfg(unix)]
+#[test]
+fn staged_fix_requires_complete_batch_replies_before_writing() {
+    let directory = repository();
+    let root = directory.path();
+    let source = b"let value = 1; // remove\n";
+    fs::write(root.join("value.rs"), source).unwrap();
+    git(root, &["add", "value.rs"]);
+    let replies = [
+        ("--batch-check", r#"printf '%s blob %s' "$oid" "$size""#),
+        ("--batch-check", r#"printf '%s tree %s\n' "$oid" "$size""#),
+        ("--batch-check", r#"printf '%s missing\n' "$oid""#),
+        ("--batch-check", r#"printf 'wrong blob %s\n' "$size""#),
+        ("--batch", r#"header; printf 'let'"#),
+        ("--batch", r#"header; cat value.rs; printf 'X'"#),
+        ("--batch", r#"header; cat value.rs; printf '\nextra'"#),
+        ("--batch", r#"header; cat value.rs; printf '\n'; exit 3"#),
+        ("--batch-check", r#"printf '%s blob +%s\n' "$oid" "$size""#),
+    ];
+    for (option, reply) in replies {
+        let behavior = format!(
+            r#"if [ "$1" = cat-file ] && [ "$2" = {option} ]; then
+  read -r oid
+  size={}
+  header() {{ printf '%s blob %s\n' "$oid" "$size"; }}
+  {reply}
+  exit 0
+fi"#,
+            source.len()
+        );
+        let output = staged_fix_with_git(root, &behavior);
+        assert_eq!(output.status.code(), Some(2), "{reply}: {output:?}");
+        let error = String::from_utf8_lossy(&output.stderr);
+        assert!(
+            error.contains("staged blob") || error.contains("git cat-file"),
+            "{reply}: {error}"
+        );
+        assert_eq!(git(root, &["show", ":value.rs"]), source);
+        assert_eq!(fs::read(root.join("value.rs")).unwrap(), source);
+    }
+}
+
 #[test]
 fn staged_line_selection_ignores_display_conversions() {
     let directory = repository();

@@ -660,6 +660,7 @@ impl<'a> ObjectBatch<'a> {
             .strip_prefix(object)
             .and_then(|rest| rest.strip_prefix(" blob "))
             .and_then(|rest| rest.strip_suffix('\n'))
+            .filter(|digits| digits.bytes().all(|b| b.is_ascii_digit()))
             .context("unexpected git cat-file reply")?;
         Ok((size.parse().context("invalid staged blob size")?, output))
     }
