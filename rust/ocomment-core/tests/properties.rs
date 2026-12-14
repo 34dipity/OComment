@@ -1,8 +1,8 @@
 //! Randomised properties the engine holds for every input.
 
 use ocomment_core::{
-    ByteSpan, DocumentChange, IncrementalDocument, Language, Layout, ScanOptions, TransformOptions,
-    lexical_pool, scan, transform,
+    ByteSpan, CommentKind, DocumentChange, IncrementalDocument, Language, Layout, Policy,
+    ScanOptions, TransformOptions, lexical_pool, scan, transform,
 };
 use proptest::{prelude::*, sample::select};
 
@@ -37,6 +37,18 @@ fn newlines(bytes: &[u8]) -> Vec<u8> {
         .collect()
 }
 
+#[test]
+fn a_mixed_case_directive_survives_between_two_removals() {
+    let source = b"x/**/y//noqA\nz/**/w";
+    let result = transform(source, Language::Rust, TransformOptions::default());
+    assert_eq!(result.report.comments.len(), 3);
+    assert_eq!(result.report.comments[1].kind, CommentKind::Directive);
+    assert_eq!(result.edits.len(), 2);
+    assert_eq!(result.edits[0].span, result.report.comments[0].span);
+    assert_eq!(result.edits[1].span, result.report.comments[2].span);
+    assert_eq!(result.output, b"x y//noqA\nz w");
+}
+
 proptest! {
     #![proptest_config(ProptestConfig::default())]
 
@@ -54,21 +66,33 @@ proptest! {
         first in "[A-Za-z0-9 ]{0,40}", second in "[A-Za-z0-9 ]{0,40}", third in "[A-Za-z0-9 ]{0,40}")
     {
         let source = format!("x/*{first}*/y//{second}\nz/*{third}*/w").into_bytes();
-        let result = transform(&source, Language::Rust, TransformOptions::default());
-        prop_assert_eq!(result.edits.len(), 3);
-        prop_assert!(result.edits.windows(2).all(|pair| pair[0].span.end <= pair[1].span.start));
-        for edit in &result.edits {
-            prop_assert!(result.report.comments.iter().any(|comment| comment.span == edit.span));
+        for policy in [Policy::Conservative, Policy::All] {
+            let options = TransformOptions {
+                scan: ScanOptions {
+                    policy,
+                    force_protected: policy == Policy::All,
+                    ..ScanOptions::default()
+                },
+                ..TransformOptions::default()
+            };
+            let result = transform(&source, Language::Rust, options);
+            prop_assert!(result.report.valid);
+            prop_assert_eq!(result.report.comments.len(), 3);
+            let expected = result.report.comments.iter()
+                .filter(|comment| policy == Policy::All || matches!(comment.kind, CommentKind::Line | CommentKind::Block))
+                .map(|comment| comment.span);
+            prop_assert!(result.edits.iter().map(|edit| edit.span).eq(expected));
+            prop_assert!(result.edits.windows(2).all(|pair| pair[0].span.end <= pair[1].span.start));
+            let mut cursor = 0;
+            let mut output_cursor = 0;
+            for edit in &result.edits {
+                let unchanged = edit.span.start - cursor;
+                prop_assert_eq!(&source[cursor..edit.span.start], &result.output[output_cursor..output_cursor + unchanged]);
+                cursor = edit.span.end;
+                output_cursor += unchanged + edit.replacement.len();
+            }
+            prop_assert_eq!(&source[cursor..], &result.output[output_cursor..]);
         }
-        let mut cursor = 0;
-        let mut output_cursor = 0;
-        for edit in &result.edits {
-            let unchanged = edit.span.start - cursor;
-            prop_assert_eq!(&source[cursor..edit.span.start], &result.output[output_cursor..output_cursor + unchanged]);
-            cursor = edit.span.end;
-            output_cursor += unchanged + edit.replacement.len();
-        }
-        prop_assert_eq!(&source[cursor..], &result.output[output_cursor..]);
     }
 
     #[test]
