@@ -170,7 +170,6 @@ fn lean_interpolated(bytes: &[u8], start: usize, depth: usize) -> End {
         match b {
             b'"' => return Ok(i + 1),
             b'\\' => i += 2,
-            b'{' if starts(bytes, i, b"{{") => i += 2,
             b'{' => i = lean_expression(bytes, i, depth)?,
             _ => i += 1,
         }

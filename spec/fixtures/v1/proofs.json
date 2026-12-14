@@ -6463,6 +6463,98 @@
         "diagnostics": [],
         "output_utf8": "#eval [\"{\"] \n#eval [\"}\"]\n"
       }
+    },
+    {
+      "id": "lean-interpolate-record",
+      "language": "lean",
+      "operation": "transform",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "structure Demo where\n  message : String\n#eval s!\"{{message := \"--\" : Demo}.message}\" -- outside\n",
+      "note": "The inner brace starts a record literal with its own string.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 85,
+            "end": 95,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "structure Demo where\n  message : String\n#eval s!\"{{message := \"--\" : Demo}.message}\" \n"
+      }
+    },
+    {
+      "id": "lean-record-with-comment-text",
+      "language": "lean",
+      "operation": "transform",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "structure Demo where\n  message : String\n#eval s!\"{{message := \"/- content -/\" : Demo}.message}\" -- outside\n",
+      "note": "The value of a record field can contain a pair of block delimiters.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 96,
+            "end": 106,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "structure Demo where\n  message : String\n#eval s!\"{{message := \"/- content -/\" : Demo}.message}\" \n"
+      }
+    },
+    {
+      "id": "lean-escaped-opening-brace",
+      "language": "lean",
+      "operation": "transform",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "#eval s!\"\\{ -- inside}\" -- outside\n",
+      "note": "A backslash quotes a literal opening brace in an interpolation.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 24,
+            "end": 34,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "#eval s!\"\\{ -- inside}\" \n"
+      }
+    },
+    {
+      "id": "lean-nested-spaced-interpolation",
+      "language": "lean",
+      "operation": "transform",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "#eval s!\"result {s! \"result {String.append \"--\" \"!\"}\"}\" -- outside\n",
+      "note": "A nested interpolation can have a space before its opening quote.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 56,
+            "end": 66,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "#eval s!\"result {s! \"result {String.append \"--\" \"!\"}\"}\" \n"
+      }
     }
   ]
 }

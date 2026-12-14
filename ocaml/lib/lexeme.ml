@@ -172,7 +172,6 @@ let lean_string source first =
       else match at i with
         | '"' -> i + 1
         | '\\' -> literal (i + 2)
-        | '{' when has i "{{" -> literal (i + 2)
         | '{' -> literal (term depth i)
         | _ -> literal (i + 1)
     in
