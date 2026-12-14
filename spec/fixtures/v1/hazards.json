@@ -13431,6 +13431,170 @@
       }
     },
     {
+      "id": "vue-rcdata-limits-end",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template><textarea></template></textarea><div :title=\"a /* edit */\"></div></template><script>/* script */</script>",
+      "note": "An end tag shown in a textarea does not end the template.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 57,
+            "end": 67,
+            "kind": "block",
+            "action": "remove"
+          },
+          {
+            "start": 94,
+            "end": 106,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "vue-rcdata-limits-start",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template><title><template></title><p>{{ x /* real */ }}</p></template>",
+      "note": "An apparent template start in a title does not open a block.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 43,
+            "end": 53,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "vue-rcdata-limits-v-pre",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template><textarea v-pre>{{ <!--</textarea><p>{{ x /* real */ }}</p></template>",
+      "note": "A verbatim textarea can contain unclosed interpolation and comment markers.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 52,
+            "end": 62,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "vue-rcdata-limits-quoted",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template><textarea>{{ \"</textarea>\" }}<b :id=\"2 /* text */\">x</b></textarea>{{ x /* real */ }}</template>",
+      "note": "An end tag inside an interpolation does not close the textarea.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 82,
+            "end": 92,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "vue-rcdata-limits-not-end",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template><title></title-extra><b :id=\"2 /* text */\">x</b></title>{{ x /* real */ }}</template>",
+      "note": "A longer name with the same prefix does not end a title.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 71,
+            "end": 81,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "vue-rcdata-limits-after-empty",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template><textarea/><p :id=\"x /* attr */\"></p><title />{{ y /* real */ }}</template>",
+      "note": "Self-closing elements do not hide later markup.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 31,
+            "end": 41,
+            "kind": "block",
+            "action": "remove"
+          },
+          {
+            "start": 61,
+            "end": 71,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "vue-rcdata-limits-case",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template><teXtarea><b :id=\"2 /* text */\">x</b></teXtarea><tiTle>{{x /* real */}}</tiTle></template>",
+      "note": "The Vue tokenizer accepts mixed case after the first two letters of a special name.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 69,
+            "end": 79,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "vue-rcdata-limits-slash",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template><title></title/><b :id=\"2 /* text */\">x</b></title>{{ x /* real */ }}</template>",
+      "note": "A slash after the name cannot end a title in character data.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 66,
+            "end": 76,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
       "id": "vue-exact-attributes-directives-and-nested-v-pre",
       "language": "vue",
       "operation": "scan",

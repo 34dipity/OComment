@@ -5549,11 +5549,24 @@ let sfc_find_close source start name =
       then Some candidate else loop after in
   loop start
 
+let vue_rcdata name =
+  match String.lowercase_ascii name with
+  | "title" -> String.starts_with ~prefix:"ti" name
+  | "textarea" -> String.starts_with ~prefix:"te" name
+  | _ -> false
+
 let rec sfc_balanced_close ~interpolate source content_start name =
   let length = Bytes.length source in
+  let text = vue_rcdata name in
+  let terminator = "</" ^ name in
   let rec next i =
     if i >= length then None else
-    if Bytes.get source i = '<' then Some i
+    if Bytes.get source i = '<' then begin
+      let after = i + String.length terminator in
+      if not text || (after < length && ascii_case_starts source i terminator
+          && (Bytes.get source after = '>' || ascii_whitespace (Bytes.get source after)))
+      then Some i else next (i + 1)
+    end
     else if interpolate && starts source i "{{" then
       match find_from source (i + 2) "}}" with
       | None -> None
@@ -5562,6 +5575,7 @@ let rec sfc_balanced_close ~interpolate source content_start name =
   let rec loop index depth =
     match next index with
     | None -> None
+    | Some tag when text -> Some tag
     | Some tag when starts source tag "<!--" ->
       let resume = match find_from source (tag + 4) "-->" with
         | Some close -> close + 3 | None -> length in
@@ -5584,15 +5598,17 @@ let rec sfc_balanced_close ~interpolate source content_start name =
           then before (index - 1) else index in
         let before = before (finish - 1) in
         let self_closing = before > tag && Bytes.get source (before - 1) = '/' in
-        let raw =
-          if self_closing || not interpolate then None else
-          let attrs = Bytes.sub source after_name (finish - 1 - after_name) in
-          if tag_has_attribute attrs (Bytes.of_string "v-pre") then
-            sfc_balanced_close ~interpolate:false source finish elt
-          else None in
-        match raw with
-        | Some close -> Option.bind (sfc_html_tag_end source close) (fun end_tag -> loop end_tag depth)
-        | None -> loop finish (if self_closing || not same then depth else depth + 1) in
+        if self_closing then loop finish depth else
+        let verbatim = interpolate &&
+          tag_has_attribute (Bytes.sub source after_name (finish - 1 - after_name)) (Bytes.of_string "v-pre") in
+        let resume close = Option.bind (sfc_html_tag_end source close) (fun end_tag -> loop end_tag depth) in
+        if vue_rcdata elt then
+          Option.bind (sfc_balanced_close ~interpolate:(interpolate && not verbatim) source finish elt) resume
+        else
+          let raw = if verbatim then sfc_balanced_close ~interpolate:false source finish elt else None in
+          match raw with
+          | Some close -> resume close
+          | None -> loop finish (if same then depth + 1 else depth) in
   loop content_start 1
 
 let merge_sfc_child accumulator offset child =
@@ -5761,10 +5777,9 @@ and scan_vue_template source language options accumulator =
          end else begin
            scan_vue_attribute_code source language options accumulator name_finish attrs_finish;
            let name = Bytes.sub_string source (index + 1) (name_finish - index - 1) in
-           match name with
-           | ("title" | "textarea") when not (String.ends_with ~suffix:"/" (String.trim (Bytes.to_string attrs))) ->
-             text tag_finish (Option.value ~default:length (sfc_find_close source tag_finish name))
-           | _ -> loop tag_finish
+           if vue_rcdata name && not (String.ends_with ~suffix:"/" (String.trim (Bytes.to_string attrs))) then
+             text tag_finish (Option.value ~default:length (sfc_balanced_close ~interpolate:true source tag_finish name))
+           else loop tag_finish
          end)
     else loop (index + 1)
   and text index finish =

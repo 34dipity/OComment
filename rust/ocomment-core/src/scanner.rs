@@ -5404,10 +5404,9 @@ impl<'a> Scanner<'a> {
                 } else {
                     self.scan_vue_attributes(name_end, tag_end.saturating_sub(1));
                     let name = &bytes[index + 1..name_end];
-                    if matches!(name, b"textarea" | b"title")
-                        && !attrs.trim_ascii_end().ends_with(b"/")
-                    {
-                        text_end = find_html_close(bytes, tag_end, name).unwrap_or(bytes.len());
+                    if vue_rcdata(name) && !attrs.trim_ascii_end().ends_with(b"/") {
+                        text_end = find_balanced_html_close(bytes, tag_end, name, true)
+                            .unwrap_or(bytes.len());
                     }
                 }
                 index = tag_end;
@@ -8778,6 +8777,11 @@ fn find_html_close(bytes: &[u8], content_start: usize, name: &[u8]) -> Option<us
     None
 }
 
+fn vue_rcdata(name: &[u8]) -> bool {
+    (name.starts_with(b"ti") && name.eq_ignore_ascii_case(b"title"))
+        || (name.starts_with(b"te") && name.eq_ignore_ascii_case(b"textarea"))
+}
+
 fn find_balanced_html_close(
     bytes: &[u8],
     content_start: usize,
@@ -8786,6 +8790,7 @@ fn find_balanced_html_close(
 ) -> Option<usize> {
     let mut index = content_start;
     let mut depth = 1usize;
+    let text = vue_rcdata(name);
     while index < bytes.len() {
         let tag = index + memchr2(b'<', b'{', &bytes[index..])?;
         if bytes[tag] == b'{' {
@@ -8794,6 +8799,18 @@ fn find_balanced_html_close(
             } else {
                 tag + 1
             };
+            continue;
+        }
+        if text {
+            if starts(bytes, tag, b"</")
+                && starts_ascii_case(&bytes[tag + 2..], name)
+                && bytes
+                    .get(tag + 2 + name.len())
+                    .is_some_and(|b| *b == b'>' || b.is_ascii_whitespace())
+            {
+                return Some(tag);
+            }
+            index = tag + 1;
             continue;
         }
         if starts(bytes, tag, b"<!--") {
@@ -8819,10 +8836,14 @@ fn find_balanced_html_close(
                 }
             }
         } else if !bytes[tag..end - 1].trim_ascii_end().ends_with(b"/") {
-            if interpolate
-                && tag_has_attribute(&bytes[name_end..end - 1], b"v-pre")
-                && let Some(close) = find_balanced_html_close(bytes, end, element, false)
-            {
+            let verbatim = interpolate && tag_has_attribute(&bytes[name_end..end - 1], b"v-pre");
+            if vue_rcdata(element) {
+                let close =
+                    find_balanced_html_close(bytes, end, element, interpolate && !verbatim)?;
+                index = html_tag_end(bytes, close)?;
+                continue;
+            }
+            if verbatim && let Some(close) = find_balanced_html_close(bytes, end, element, false) {
                 index = html_tag_end(bytes, close)?;
                 continue;
             }
