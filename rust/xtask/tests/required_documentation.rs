@@ -259,6 +259,10 @@ fn allow_items(
             && public(&f.vis)
         {
             allow(&f.attrs);
+        } else if let Item::Use(import) = item
+            && public(&import.vis)
+        {
+            allow(&import.attrs);
         } else if let Item::Type(t) = item
             && public(&t.vis)
         {
@@ -583,6 +587,21 @@ fn macro_export_places_the_macro_at_the_crate_root() {
         assert_eq!(optional_lines(&source, true, false), [5]);
         assert_eq!(optional_lines(&source, false, false), [2, 5]);
     }
+}
+
+#[test]
+fn documentation_on_a_public_reexport_belongs_to_the_api() {
+    let source = r#"/// Public.
+pub use details::Data;
+/// Local.
+use details::Local;
+/// Internal.
+pub(crate) use details::Shared;
+/// Hidden.
+#[doc(hidden)]
+pub use details::Hidden;"#;
+    assert_eq!(optional_lines(source, true, false), [3, 5, 7]);
+    assert_eq!(optional_lines(source, false, false), [1, 3, 5, 7]);
 }
 
 #[test]
