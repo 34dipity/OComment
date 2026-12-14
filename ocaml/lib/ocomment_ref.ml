@@ -5315,9 +5315,30 @@ let adjacent_comments code (previous : comment) (next : comment) =
   previous.kind = next.kind && previous.span.finish <= finish
   && gap previous.span.finish 0
 
+let protect_jinja_line_starts source options accumulator =
+  let rec visit next matched state complete = function
+    | [] -> List.rev complete
+    | (comment : comment) :: rest ->
+      let { start; finish } = comment.span in
+      let following = Option.map (fun (c : comment) -> c.span.start, state) next in
+      let boundary = Markup.jinja_boundary source finish following in
+      let comment =
+        if Markup.needs_comment source start boundary then
+          make_comment source Jinja options LoadBearing start finish
+        else comment in
+      let retained =
+        options.keep_regex <> [] &&
+        (regex_matches options.keep_regex (Bytes.sub_string source start (finish - start)) ||
+         (matched && Option.fold ~none:false ~some:(adjacent_comments source comment) next)) in
+      let state =
+        if retained || comment.disposition <> Remove then Markup.BlockStart else boundary in
+      visit (Some comment) retained state (comment :: complete) rest
+  in
+  accumulator.comments_rev <- visit None false Markup.Text [] accumulator.comments_rev
+
 let scan_automation source language options accumulator =
   let emit = add_comment accumulator source language options in
-  try match language with
+  (try match language with
     | Dune when starts source 0 dune_script -> scan_ocaml source language options accumulator
     | Dotenv -> Manifest.dotenv source emit
     | Makefile -> Manifest.make source emit
@@ -5333,7 +5354,8 @@ let scan_automation source language options accumulator =
     | _ -> Automation.script source language emit
   with Lexeme.Unclosed (why, start) ->
     let code, message = Lexeme.reason why in
-    add_error accumulator code message start (Bytes.length source)
+    add_error accumulator code message start (Bytes.length source));
+  if language = Jinja then protect_jinja_line_starts source options accumulator
 
 let preserves_layout = function
   | Haskell | Lean | Agda | Idris | Fstar | Cryptol | Saw | Cabal | Ninja | Properties

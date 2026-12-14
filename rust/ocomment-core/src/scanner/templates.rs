@@ -73,6 +73,12 @@ pub(super) fn xml_conditional(raw: &[u8]) -> bool {
 
 impl Scanner<'_> {
     pub(super) fn scan_jinja(&mut self) -> Result<(), Unclosed> {
+        let result = self.jinja_tokens();
+        self.protect_jinja_line_starts();
+        result
+    }
+
+    fn jinja_tokens(&mut self) -> Result<(), Unclosed> {
         let source = self.source;
         let mut i = byte_order_mark_width(source);
         let mut previous = 0;
@@ -80,10 +86,7 @@ impl Scanner<'_> {
             let start = i;
             if starts(source, i, b"{#") {
                 i = block(source, i, b"{#", b"#}", false)?;
-                let kind = if matches!(source.get(start + 2), Some(b'-' | b'+'))
-                    || matches!(source[i - 3], b'-' | b'+')
-                    || line_controls(source, previous, start, i)
-                {
+                let kind = if line_controls(source, previous, start, i) {
                     CommentKind::LoadBearing
                 } else {
                     CommentKind::Block
@@ -104,17 +107,86 @@ impl Scanner<'_> {
         }
         Ok(())
     }
+
+    fn protect_jinja_line_starts(&mut self) {
+        let source = self.source;
+        let mut boundary = JinjaBoundary::Text;
+        let mut matched = false;
+        for index in (0..self.comments.len()).rev() {
+            let span = self.comments[index].span;
+            let start = span.start - self.offset;
+            let end = span.end - self.offset;
+            let following = self
+                .comments
+                .get(index + 1)
+                .map(|c| (c.span.start - self.offset, c.kind));
+            boundary = boundary.before(source, end, following.map(|(pos, _)| pos));
+            let line_start = start == 0 || matches!(source[start - 1], b'\r' | b'\n');
+            if line_start && boundary.needs_comment(start) {
+                self.comments[index] = self.comment_at(start, end, CommentKind::LoadBearing);
+            }
+            let comment = &self.comments[index];
+            matched = self.patterns.keep_active
+                && (self.patterns.keep.is_match(&source[start..end])
+                    || (matched
+                        && following.is_some_and(|(pos, kind)| {
+                            kind == comment.kind && crate::keep_blocks::adjacent(&source[end..pos])
+                        })));
+            if matched || !comment.action().removes() {
+                boundary = JinjaBoundary::Block;
+            }
+        }
+    }
+}
+
+#[derive(Clone, Copy)]
+enum JinjaBoundary {
+    Text,
+    Block,
+    End,
+}
+
+impl JinjaBoundary {
+    fn before(self, source: &[u8], end: usize, following: Option<usize>) -> Self {
+        let next = skip_jinja_space(source, end);
+        if source[end..next].iter().any(|b| matches!(b, b'\r' | b'\n')) {
+            return Self::Text;
+        }
+        if following == Some(next) {
+            return match self {
+                Self::End if next != end => Self::Text,
+                Self::End | Self::Block | Self::Text => self,
+            };
+        }
+        if end == source.len() {
+            Self::End
+        } else if matches!(source.get(next..next + 2), Some(b"{%" | b"{#")) {
+            Self::Block
+        } else {
+            Self::Text
+        }
+    }
+
+    fn needs_comment(self, start: usize) -> bool {
+        match self {
+            Self::Text => false,
+            Self::Block => true,
+            Self::End => start > 0,
+        }
+    }
 }
 
 fn jinja_space(ch: char) -> bool {
     ch.is_whitespace() || ('\u{1c}'..='\u{1f}').contains(&ch)
 }
 
-fn line_controls(source: &[u8], previous: usize, start: usize, end: usize) -> bool {
-    if matches!(source.get(end), Some(b'\n' | b'\r')) {
-        return true;
-    }
-    let mut next = end;
+fn jinja_trim(source: &[u8], start: usize, end: usize) -> bool {
+    matches!(source[start + 2], b'-' | b'+')
+        || matches!(source[end - 3], b'-' | b'+')
+        || matches!(source.get(end), Some(b'\n' | b'\r'))
+}
+
+fn skip_jinja_space(source: &[u8], mut next: usize) -> usize {
     while let Some(&b) = source.get(next) {
         let (ch, width) = if b.is_ascii() {
             (char::from(b), 1)
@@ -128,7 +200,18 @@ fn line_controls(source: &[u8], previous: usize, start: usize, end: usize) -> bo
         }
         next += width;
     }
-    if matches!(source.get(next..next + 3), Some(b"{{-" | b"{%-" | b"{#-")) {
+    next
+}
+
+fn jinja_left_trim(source: &[u8], next: usize) -> bool {
+    matches!(source.get(next..next + 3), Some(b"{{-" | b"{%-" | b"{#-"))
+}
+
+fn line_controls(source: &[u8], previous: usize, start: usize, end: usize) -> bool {
+    if jinja_trim(source, start, end) {
+        return true;
+    }
+    if jinja_left_trim(source, skip_jinja_space(source, end)) {
         return true;
     }
     let prefix = &source[previous..start];
@@ -144,11 +227,7 @@ fn line_controls(source: &[u8], previous: usize, start: usize, end: usize) -> bo
         None if previous == 0 => prefix,
         None => return false,
     };
-    if indent.is_empty() {
-        return (end == source.len() && start > 0)
-            || matches!(source.get(next..next + 2), Some(b"{%" | b"{#"));
-    }
-    std::str::from_utf8(indent).is_ok_and(|s| s.chars().all(jinja_space))
+    !indent.is_empty() && std::str::from_utf8(indent).is_ok_and(|s| s.chars().all(jinja_space))
 }
 
 fn jinja_word(mut word: &[u8]) -> &[u8] {

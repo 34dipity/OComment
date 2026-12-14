@@ -63,40 +63,61 @@ let raw_block source first pos =
     else read opening (i + 1)
   in read None pos
 
-let line_controls source boundary start last =
-  let has = starts source in
-  let rec skip i =
-    if i >= Bytes.length source then i else
-    let u = Bytes.get_utf_8_uchar source i in
-    let ch = Uchar.utf_decode_uchar u in
-    let n = Uchar.to_int ch in
-    if Uucp.White.is_white_space ch || (n >= 28 && n <= 31) then
-      skip (i + Uchar.utf_decode_length u)
-    else i in
-  let rec line i =
-    if i = boundary then (if i = 0 then Some 0 else None)
-    else match Bytes.get source (i - 1) with
-      | '\r' | '\n' -> Some i
-      | _ -> line (i - 1) in
-  let next = skip last in
-  has last "\n" || has last "\r" ||
-  List.exists (has next) ["{{-"; "{%-"; "{#-"] ||
-  (List.exists (has (boundary - 3)) ["-}}"; "-%}"; "-#}"] && skip boundary = start) ||
-  match line start with
-  | Some i when i < start -> skip i = start
-  | Some _ -> (last = Bytes.length source && start > 0) || has next "{%" || has next "{#"
-  | None -> false
+let rec skip_jinja_space source i =
+  if i >= Bytes.length source then i else
+  let u = Bytes.get_utf_8_uchar source i in
+  let ch = Uchar.utf_decode_uchar u in
+  let n = Uchar.to_int ch in
+  if Uucp.White.is_white_space ch || (n >= 28 && n <= 31) then
+    skip_jinja_space source (i + Uchar.utf_decode_length u)
+  else i
+
+type boundary = Text | BlockStart | EndOfFile
+
+let jinja_boundary source last following =
+  let next = skip_jinja_space source last in
+  let rec newline i =
+    i < next && (Bytes.get source i = '\n' || Bytes.get source i = '\r' || newline (i+1)) in
+  if newline last then Text
+  else if last = Bytes.length source then EndOfFile
+  else match following with
+    | Some (first, state) when first = next ->
+      if state = EndOfFile && next > last then Text else state
+    | _ when starts source next "{%" || starts source next "{#" -> BlockStart
+    | _ -> Text
+
+let needs_comment source first boundary =
+  (first = 0 || starts source (first - 1) "\r" || starts source (first - 1) "\n") &&
+  match boundary with
+  | Text -> false
+  | BlockStart -> true
+  | EndOfFile -> first > 0
 
 let jinja source emit =
   let has = starts source and at = Bytes.get source in
+  let skip = skip_jinja_space source in
+  let trim first last =
+    control (at (first + 2)) || control (at (last - 3)) ||
+    has last "\n" || has last "\r" in
+  let strips_left i = List.exists (has i) ["{{-"; "{%-"; "{#-"] in
+  let line_controls boundary start last =
+    let rec line i =
+      if i = boundary then (if i = 0 then Some 0 else None)
+      else match at (i - 1) with
+        | '\r' | '\n' -> Some i
+        | _ -> line (i - 1) in
+    trim start last || strips_left (skip last) ||
+    (List.exists (has (boundary - 3)) ["-}}"; "-%}"; "-#}"] && skip boundary = start) ||
+    match line start with
+    | Some i when i < start -> skip i = start
+    | Some _ | None -> false in
   let rec read boundary pos =
     let resume last = read last last in
     match seek source "{" pos with
     | None -> ()
     | Some i when has i "{#" ->
       let last = through ~error:Comment source i (i + 2) "#}" in
-      let trim = control (at (i + 2)) || control (at (last - 3)) ||
-        line_controls source boundary i last in
+      let trim = line_controls boundary i last in
       emit (if trim then LoadBearing else Block) i last;
       resume last
     | Some i when has i "{%" ->

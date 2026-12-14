@@ -6329,6 +6329,522 @@
       }
     },
     {
+      "id": "jinja-run-start",
+      "language": "jinja",
+      "operation": "transform",
+      "note": "A removable comment at the start of the file can precede another removable comment.",
+      "options": {
+        "policy": "all",
+        "layout": "compact"
+      },
+      "source_utf8": "{# a #}{# b #}b",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 7,
+            "kind": "block",
+            "action": "remove"
+          },
+          {
+            "start": 7,
+            "end": 14,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "b"
+      }
+    },
+    {
+      "id": "jinja-run-horizontal",
+      "language": "jinja",
+      "operation": "transform",
+      "note": "Removing the whole run preserves each space and tab before the text.",
+      "options": {
+        "policy": "all",
+        "layout": "compact"
+      },
+      "source_utf8": "A\n{# one #} {# two #}\t{# three #}x",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 2,
+            "end": 11,
+            "kind": "block",
+            "action": "remove"
+          },
+          {
+            "start": 12,
+            "end": 21,
+            "kind": "block",
+            "action": "remove"
+          },
+          {
+            "start": 22,
+            "end": 33,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "A\n \tx"
+      }
+    },
+    {
+      "id": "jinja-run-unicode",
+      "language": "jinja",
+      "operation": "transform",
+      "note": "A Unicode space after a line break survives both removals.",
+      "options": {
+        "policy": "all",
+        "layout": "compact"
+      },
+      "source_utf8": "A\r\n{#a#} {#b#}text",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 3,
+            "end": 8,
+            "kind": "block",
+            "action": "remove"
+          },
+          {
+            "start": 11,
+            "end": 16,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "A\r\n text"
+      }
+    },
+    {
+      "id": "jinja-run-separate-lines",
+      "language": "jinja",
+      "operation": "transform",
+      "note": "A space keeps the first comment from consuming the following newline.",
+      "options": {
+        "policy": "all",
+        "layout": "compact"
+      },
+      "source_utf8": "{#a#} \n{#b#}text",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 5,
+            "kind": "block",
+            "action": "remove"
+          },
+          {
+            "start": 7,
+            "end": 12,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": " \ntext"
+      }
+    },
+    {
+      "id": "jinja-run-multiline",
+      "language": "jinja",
+      "operation": "transform",
+      "note": "A newline in the first comment leaves the following expression unchanged.",
+      "options": {
+        "policy": "all",
+        "layout": "compact"
+      },
+      "source_utf8": "\n{#a\nb#}{#c#}{{ 'x' }}",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 1,
+            "end": 8,
+            "kind": "block",
+            "action": "remove"
+          },
+          {
+            "start": 8,
+            "end": 13,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "\n{{ 'x' }}"
+      }
+    },
+    {
+      "id": "jinja-run-final-newline",
+      "language": "jinja",
+      "operation": "transform",
+      "note": "A final run without intervening spaces protects the preceding newline.",
+      "options": {
+        "policy": "all",
+        "layout": "compact"
+      },
+      "source_utf8": "A\n{#a#}{#b#}",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 2,
+            "end": 7,
+            "kind": "load-bearing",
+            "action": "keep"
+          },
+          {
+            "start": 7,
+            "end": 12,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "A\n{#a#}"
+      }
+    },
+    {
+      "id": "jinja-run-block",
+      "language": "jinja",
+      "operation": "transform",
+      "note": "The first comment prevents a block from stripping the spaces before it.",
+      "options": {
+        "policy": "all",
+        "layout": "compact"
+      },
+      "source_utf8": "{#a#} {#b#} {% if true %}x{% endif %}",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 5,
+            "kind": "load-bearing",
+            "action": "keep"
+          },
+          {
+            "start": 6,
+            "end": 11,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "{#a#}  {% if true %}x{% endif %}"
+      }
+    },
+    {
+      "id": "jinja-run-retained",
+      "language": "jinja",
+      "operation": "transform",
+      "note": "The first comment prevents a retained comment from stripping the spaces before it.",
+      "options": {
+        "policy": "all",
+        "layout": "compact",
+        "keep_regex": [
+          "keep"
+        ]
+      },
+      "source_utf8": "{#a#}  {#keep#}x",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 5,
+            "kind": "load-bearing",
+            "action": "keep"
+          },
+          {
+            "start": 7,
+            "end": 15,
+            "kind": "block",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "{#a#}  {#keep#}x"
+      }
+    },
+    {
+      "id": "jinja-run-trim-blocks",
+      "language": "jinja",
+      "operation": "transform",
+      "note": "The first comment protects the spaces and the second controls the newline.",
+      "options": {
+        "policy": "all",
+        "layout": "compact"
+      },
+      "source_utf8": "{#a#}  {#b#}\nx",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 5,
+            "kind": "load-bearing",
+            "action": "keep"
+          },
+          {
+            "start": 7,
+            "end": 12,
+            "kind": "load-bearing",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "{#a#}  {#b#}\nx"
+      }
+    },
+    {
+      "id": "jinja-run-trim-marker",
+      "language": "jinja",
+      "operation": "transform",
+      "note": "The comments limit the whitespace that the expression can trim.",
+      "options": {
+        "policy": "all",
+        "layout": "compact"
+      },
+      "source_utf8": "{#a#} {#b#} {{- 2 }}",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 5,
+            "kind": "load-bearing",
+            "action": "keep"
+          },
+          {
+            "start": 6,
+            "end": 11,
+            "kind": "load-bearing",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "{#a#} {#b#} {{- 2 }}"
+      }
+    },
+    {
+      "id": "jinja-run-group-next",
+      "language": "jinja",
+      "operation": "transform",
+      "note": "A match on the next line retains the preceding comment and its leading space.",
+      "options": {
+        "policy": "all",
+        "layout": "compact",
+        "keep_regex": [
+          "keep"
+        ]
+      },
+      "source_utf8": "{#a#} {#b#} \n{#keep#}x",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 5,
+            "kind": "load-bearing",
+            "action": "keep"
+          },
+          {
+            "start": 6,
+            "end": 11,
+            "kind": "block",
+            "action": "keep"
+          },
+          {
+            "start": 13,
+            "end": 21,
+            "kind": "block",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "{#a#} {#b#} \n{#keep#}x"
+      }
+    },
+    {
+      "id": "jinja-run-group-crlf",
+      "language": "jinja",
+      "operation": "transform",
+      "note": "A match across a CRLF boundary preserves the spaces on both sides of a removable comment.",
+      "options": {
+        "policy": "all",
+        "layout": "compact",
+        "keep_regex": [
+          "keep"
+        ]
+      },
+      "source_utf8": "A\r\n{#a#} {#b#} {#c#} \r\n{#keep#}x",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 3,
+            "end": 8,
+            "kind": "load-bearing",
+            "action": "keep"
+          },
+          {
+            "start": 9,
+            "end": 14,
+            "kind": "block",
+            "action": "remove"
+          },
+          {
+            "start": 15,
+            "end": 20,
+            "kind": "block",
+            "action": "keep"
+          },
+          {
+            "start": 23,
+            "end": 31,
+            "kind": "block",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "A\r\n{#a#}  {#c#} \r\n{#keep#}x"
+      }
+    },
+    {
+      "id": "jinja-run-group-later",
+      "language": "jinja",
+      "operation": "transform",
+      "note": "The last matching comment keeps the entire run across successive lines.",
+      "options": {
+        "policy": "all",
+        "layout": "compact",
+        "keep_regex": [
+          "keep"
+        ]
+      },
+      "source_utf8": "{#a#} {#b#} \n{#c#} \n{#keep#}y",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 5,
+            "kind": "load-bearing",
+            "action": "keep"
+          },
+          {
+            "start": 6,
+            "end": 11,
+            "kind": "block",
+            "action": "keep"
+          },
+          {
+            "start": 13,
+            "end": 18,
+            "kind": "block",
+            "action": "keep"
+          },
+          {
+            "start": 20,
+            "end": 28,
+            "kind": "block",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "{#a#} {#b#} \n{#c#} \n{#keep#}y"
+      }
+    },
+    {
+      "id": "jinja-run-group-blank",
+      "language": "jinja",
+      "operation": "transform",
+      "note": "A blank line stops the effect of the matching pattern.",
+      "options": {
+        "policy": "all",
+        "layout": "compact",
+        "keep_regex": [
+          "keep"
+        ]
+      },
+      "source_utf8": "{#a#} {#b#} \n\n{#keep#}x",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 5,
+            "kind": "block",
+            "action": "remove"
+          },
+          {
+            "start": 6,
+            "end": 11,
+            "kind": "block",
+            "action": "remove"
+          },
+          {
+            "start": 14,
+            "end": 22,
+            "kind": "block",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "  \n\n{#keep#}x"
+      }
+    },
+    {
+      "id": "jinja-run-group-unmatched",
+      "language": "jinja",
+      "operation": "transform",
+      "note": "An unmatched pattern leaves all three comments removable.",
+      "options": {
+        "policy": "all",
+        "layout": "compact",
+        "keep_regex": [
+          "keep"
+        ]
+      },
+      "source_utf8": "{#a#} {#b#} \n{#more#}x",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 5,
+            "kind": "block",
+            "action": "remove"
+          },
+          {
+            "start": 6,
+            "end": 11,
+            "kind": "block",
+            "action": "remove"
+          },
+          {
+            "start": 13,
+            "end": 21,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "  \nx"
+      }
+    },
+    {
       "id": "jinja-literal-and-comment",
       "language": "jinja",
       "operation": "transform",
