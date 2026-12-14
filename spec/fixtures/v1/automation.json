@@ -5090,6 +5090,75 @@
       }
     },
     {
+      "id": "powershell-braced-variable",
+      "language": "powershell",
+      "operation": "transform",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "Write-Output ${key # data} # trim\n",
+      "note": "A braced variable name can contain spaces and hashes.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 27,
+            "end": 33,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "Write-Output ${key # data} \n"
+      }
+    },
+    {
+      "id": "powershell-quoted-variable",
+      "language": "powershell",
+      "operation": "transform",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "\"x ${foo\" # data} value\" # trim\n",
+      "note": "A quote in a braced variable name cannot end an expandable string.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 25,
+            "end": 31,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "\"x ${foo\" # data} value\" \n"
+      }
+    },
+    {
+      "id": "powershell-escaped-variable-end",
+      "language": "powershell",
+      "operation": "transform",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "${x`} # data} = 42 # trim\n",
+      "note": "An escaped closing brace belongs to the variable name.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 19,
+            "end": 25,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "${x`} # data} = 42 \n"
+      }
+    },
+    {
       "id": "powershell-requires-case",
       "language": "powershell",
       "operation": "scan",

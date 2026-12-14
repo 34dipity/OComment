@@ -82,12 +82,25 @@ fn boundary(bytes: &[u8], i: usize) -> bool {
         || i > 0 && (bytes[i - 1].is_ascii_whitespace() || b";|(){}[],'\"".contains(&bytes[i - 1]))
 }
 
+fn braced_variable(bytes: &[u8], start: usize) -> End {
+    let mut i = start + 2;
+    while let Some(&c) = bytes.get(i) {
+        match c {
+            b'`' => i += 2,
+            b'}' => return Ok(i + 1),
+            _ => i += 1,
+        }
+    }
+    Err(Unclosed::Region(start))
+}
+
 fn literal(bytes: &[u8], i: usize, depth: usize) -> End {
     if let Some((quote, next)) = quotation(bytes, i) {
         return quoted(bytes, i, next, quote, depth);
     }
     match bytes[i] {
         b'`' => Ok(i + 2),
+        b'$' if starts(bytes, i, b"${") => braced_variable(bytes, i),
         b'@' if boundary(bytes, i) || (i > 0 && bytes[i - 1] == b'=') => {
             let Some((quote, mut end)) = quotation(bytes, i + 1) else {
                 return Ok(i + 1);
@@ -124,6 +137,8 @@ fn quoted(bytes: &[u8], start: usize, mut i: usize, quote: u8, depth: usize) -> 
             }
         } else if quote == b'"' && c == b'`' {
             i += 2;
+        } else if quote == b'"' && starts(bytes, i, b"${") {
+            i = braced_variable(bytes, i)?;
         } else if quote == b'"' && starts(bytes, i, b"$(") {
             i = expression(bytes, i + 1, depth)?;
         } else {
@@ -150,6 +165,8 @@ fn powershell_body(bytes: &[u8], start: usize, end: usize, quote: u8, depth: usi
             i = consume_newline(bytes, line_end(bytes, i));
         } else if bytes[i] == b'`' {
             i += 2;
+        } else if starts(bytes, i, b"${") {
+            i = braced_variable(bytes, i)?;
         } else if starts(bytes, i, b"$(") {
             i = expression(bytes, i + 1, depth)?;
         } else {

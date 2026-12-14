@@ -23,6 +23,15 @@ let boundary source i =
   i >= 3 && Option.fold ~none:false ~some: (fun (_, last) -> last = i) (quotation source (i-3)) ||
   i > 0 && (let c = Bytes.get source (i-1) in ascii_whitespace c || String.contains ";|(){}[],'\"" c)
 
+let braced_variable source first =
+  let rec close i =
+    if i >= Bytes.length source then fail Uncertain first;
+    match Bytes.get source i with
+    | '}' -> i+1
+    | '`' -> close (i+2)
+    | _ -> close (i+1)
+  in close (first+2)
+
 let rec heredoc source depth first quote next =
   if depth > 48 then fail Uncertain first;
   let eol = advance source (function ' ' | '\t' | '\012' -> true | _ -> false) next in
@@ -35,6 +44,7 @@ let rec heredoc source depth first quote next =
       | Some (q,after) when q = quote && starts source after "@" &&
                             String.contains "\r\n" (Bytes.get source (i-1)) -> after+1
       | _ when quote = '\'' -> search (consume_newline source (line_end source i))
+      | _ when starts source i "${" -> search (braced_variable source i)
       | _ when starts source i "$(" -> search (expression source depth (i+1))
       | _ when Bytes.get source i = '`' -> search (i+2)
       | _ -> search (i+1)
@@ -50,6 +60,7 @@ and quoted source depth first mark next =
          | Some (other,after) when other = q -> loop after
          | _ -> last)
     | _ when mark = '"' && Bytes.get source i = '`' -> loop (i+2)
+    | _ when mark = '"' && starts source i "${" -> loop (braced_variable source i)
     | _ when mark = '"' && starts source i "$(" -> loop (expression source depth (i+1))
     | _ -> loop (i+1)
   in loop next
@@ -69,6 +80,7 @@ and expression source depth start =
 and literal source depth i =
   match Bytes.get source i with
   | '`' -> i+2
+  | '$' when starts source i "${" -> braced_variable source i
   | '@' when boundary source i || i > 0 && Bytes.get source (i-1) = '=' ->
       (match quotation source (i+1) with
        | Some (mark, next) -> heredoc source depth i mark next
