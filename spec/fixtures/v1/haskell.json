@@ -3287,6 +3287,99 @@
         "diagnostics": [],
         "output_utf8": "x = 3 \n"
       }
+    },
+    {
+      "id": "haskell-external-marker-line",
+      "language": "haskell",
+      "operation": "transform-spans",
+      "options": {
+        "policy": "all",
+        "layout": "lines"
+      },
+      "spans": [
+        {
+          "start": 6,
+          "end": 37,
+          "kind": "block"
+        }
+      ],
+      "source_utf8": "x = 1 {- begin\n#line 9 \"Origin.hs\"\n-}\ny = 2\n",
+      "note": "A block from an external scanner still changes the file and line seen by GHC.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 6,
+            "end": 37,
+            "kind": "load-bearing",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "x = 1 {- begin\n#line 9 \"Origin.hs\"\n-}\ny = 2\n"
+      }
+    },
+    {
+      "id": "haskell-external-marker-numeric",
+      "language": "haskell",
+      "operation": "transform-spans",
+      "options": {
+        "policy": "all",
+        "layout": "compact"
+      },
+      "spans": [
+        {
+          "start": 6,
+          "end": 16,
+          "kind": "block"
+        }
+      ],
+      "source_utf8": "x = 1 {-\n# 25\n-}\ny = 2\n",
+      "note": "A numeric line marker in an external block affects implicit layout tokens.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 6,
+            "end": 16,
+            "kind": "load-bearing",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "x = 1 {-\n# 25\n-}\ny = 2\n"
+      }
+    },
+    {
+      "id": "haskell-external-marker-indent",
+      "language": "haskell",
+      "operation": "transform-spans",
+      "options": {
+        "policy": "all",
+        "layout": "lines"
+      },
+      "spans": [
+        {
+          "start": 6,
+          "end": 26,
+          "kind": "block"
+        }
+      ],
+      "source_utf8": "x = 1 {- begin\n #line 8\n-}\ny = 2\n",
+      "note": "An indented marker leaves the external block removable.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 6,
+            "end": 26,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "x = 1         \n        \n  \ny = 2\n"
+      }
     }
   ]
 }

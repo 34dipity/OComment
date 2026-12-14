@@ -105,7 +105,7 @@ impl PreparedScanner {
 ///
 /// This is the safe hand-off point for declarative or WASM scanners.
 /// Spans must be non-empty, sorted, non-overlapping, and contained in `source`.
-/// Haskell comments that affect line splicing during preprocessing become [`CommentKind::LoadBearing`].
+/// Haskell comments that affect line splicing or contain GHC line markers become [`CommentKind::LoadBearing`].
 ///
 /// The report that comes back carries no diagnostics and is always valid: the external scanner, not this crate, judged whether the source lexed.
 ///
@@ -179,8 +179,10 @@ fn external_report(
             return Err(ExternalSpanError::OrderOrOverlap { index });
         }
         cursor = span.end;
+        let raw = &source[span.start..span.end];
         let kind = if language == Language::Haskell
-            && crate::scanner::haskell::guards_line_splice(source, span.start, span.end)
+            && (crate::scanner::haskell::guards_line_splice(source, span.start, span.end)
+                || (raw.starts_with(b"{-") && crate::scanner::haskell::line_marker(raw).is_some()))
         {
             CommentKind::LoadBearing
         } else {
@@ -189,12 +191,7 @@ fn external_report(
         comments.push(Comment::new(
             span,
             kind,
-            disposition(
-                kind,
-                prepared.options(),
-                &source[span.start..span.end],
-                &prepared.patterns,
-            ),
+            disposition(kind, prepared.options(), raw, &prepared.patterns),
         ));
     }
     /* NOTE: The one verdict a comment's own bytes cannot reach, so it is applied to the hand-off as a built-in scan applies it: a YAML block scalar leaning on the comment that ends it keeps that comment, whoever found it.

@@ -290,7 +290,7 @@ pub(crate) fn guards_line_splice(source: &[u8], start: usize, end: usize) -> boo
                 || first_end < raw.len()))
 }
 
-fn line_marker(raw: &[u8]) -> Option<&'static str> {
+pub(crate) fn line_marker(raw: &[u8]) -> Option<&'static str> {
     raw.split(|&byte| byte == b'\n')
         .skip(1)
         .find_map(|line| match line {

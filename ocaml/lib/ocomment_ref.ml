@@ -5325,6 +5325,16 @@ let ghc_argument = function
       -> true
   | _ -> false
 
+let haskell_line_marker source start finish =
+  let digit i = i < finish && match Bytes.get source i with '0'..'9' -> true | _ -> false in
+  let rec loop i =
+    i + 2 < finish &&
+    ((Bytes.get source i = '\n' && Bytes.get source (i + 1) = '#' &&
+      (digit (i + 2) || (Bytes.get source (i + 2) = ' ' && digit (i + 3)) ||
+       (i + 6 <= finish && starts source (i + 2) "line")))
+     || loop (i + 1)) in
+  loop start
+
 let scan_haskell_mode source language options ambiguous multiline_strings mode accumulator =
   let size = Bytes.length source in
   let error code message start = add_error accumulator code message start size in
@@ -5454,13 +5464,7 @@ let scan_haskell_mode source language options ambiguous multiline_strings mode a
       let rec first i = if i < finish && ascii_whitespace (at i) then first (i + 1) else i in
       let text = first (start + 2) in
       let doc = first body in
-      let digit i = i < finish && match at i with '0'..'9' -> true | _ -> false in
-      let rec line_marker i =
-        i < finish &&
-        ((at i = '\n' && has (i + 1) "#" &&
-         (digit (i + 2) || (has (i + 2) " " && digit (i + 3)) || has (i + 2) "line"))
-         || line_marker (i + 1)) in
-      if has start "{-#" || (block && line_marker body) || (header &&
+      if has start "{-#" || (block && haskell_line_marker code body finish) || (header &&
         ((block && (has text "cabal:" || has text "project:")) ||
           (has text "stack" && text + 5 < finish && ascii_whitespace (at (text + 5)))))
       then LoadBearing
@@ -8509,7 +8513,10 @@ let transform_spans source language spans options =
       else if index > 0 && span.start < cursor then
         Result.Error (Printf.sprintf "external comment #%d is out of order or overlaps its predecessor" index)
       else let raw = Bytes.sub_string source span.start (span.finish - span.start) in
-        let kind = if language = Haskell && haskell_guards_splice source span.start span.finish raw
+        let kind = if language = Haskell &&
+          (haskell_guards_splice source span.start span.finish raw ||
+           (String.starts_with ~prefix:"{-" raw &&
+            haskell_line_marker source span.start span.finish))
           then LoadBearing else kind in
         let literate_gaps = haskell_gaps mask span.start span.finish in
         let comment = { span; kind; disposition = disposition options.scan kind raw; shape = None; kept_by_regex = None; literate_gaps; embedded_haskell = false } in
