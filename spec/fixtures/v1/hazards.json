@@ -15159,6 +15159,79 @@
       }
     },
     {
+      "id": "vue-slash-closer-template",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template>{{ x /* note */ }}</template/>",
+      "note": "A trailing slash belongs to the closing tag name.",
+      "expect": {
+        "valid": false,
+        "comments": [],
+        "diagnostics": [
+          {
+            "code": "unterminated-embedded-language",
+            "start": 0,
+            "end": 40
+          }
+        ]
+      }
+    },
+    {
+      "id": "vue-slash-closer-ordinary",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template><p>{{ x /* note */ }}</p/></template>",
+      "note": "The closing name p/ cannot close a paragraph.",
+      "expect": {
+        "valid": false,
+        "comments": [],
+        "diagnostics": [
+          {
+            "code": "unterminated-embedded-language",
+            "start": 0,
+            "end": 47
+          }
+        ]
+      }
+    },
+    {
+      "id": "vue-slash-closer-verbatim",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template><p v-pre></p/>{{ x /* note */ }}</template>",
+      "note": "A slash inside a closing tag name cannot end a verbatim region.",
+      "expect": {
+        "valid": false,
+        "comments": [],
+        "diagnostics": [
+          {
+            "code": "unterminated-embedded-language",
+            "start": 0,
+            "end": 53
+          }
+        ]
+      }
+    },
+    {
+      "id": "vue-slash-closer-space",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template><p/>{{ x /* note */ }}</ template > ",
+      "note": "Vue skips whitespace before a closing tag name.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 19,
+            "end": 29,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
       "id": "vue-exact-attributes-directives-and-nested-v-pre",
       "language": "vue",
       "operation": "scan",

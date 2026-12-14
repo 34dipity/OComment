@@ -5432,21 +5432,22 @@ impl<'a> Scanner<'a> {
                 }
                 continue;
             }
-            if !html_tag_candidate(bytes, tag) {
+            let closing = starts(bytes, tag, b"</");
+            if !closing && !html_tag_candidate(bytes, tag) {
                 index = tag + 1;
                 continue;
             }
             let end = html_tag_end(bytes, tag)?;
-            let closing = bytes[tag + 1] == b'/';
-            let name_start = tag + if closing { 2 } else { 1 };
-            let name_end = html_tag_name_end(bytes, tag);
-            let element = &bytes[name_start..name_end];
             if closing {
+                let element = bytes[tag + 2..end - 1].trim_ascii_start();
+                let element = element.split(u8::is_ascii_whitespace).next()?;
                 if context.stack.len() == base {
                     return element.eq_ignore_ascii_case(name).then_some(tag);
                 }
                 context.close(element)?;
             } else if bytes[tag + 1].is_ascii_alphabetic() {
+                let name_end = html_tag_name_end(bytes, tag);
+                let element = &bytes[tag + 1..name_end];
                 let attrs = &bytes[name_end..end - 1];
                 let verbatim = mode != VueMode::Opaque && vue_has_pre_directive(attrs);
                 if mode == VueMode::Active && !verbatim {
@@ -8302,9 +8303,6 @@ fn html_tag_candidate(bytes: &[u8], start: usize) -> bool {
 
 fn html_tag_name_end(bytes: &[u8], start: usize) -> usize {
     let mut index = start + 1;
-    if bytes.get(index) == Some(&b'/') {
-        index += 1;
-    }
     while bytes
         .get(index)
         .is_some_and(|byte| !byte.is_ascii_whitespace() && !matches!(byte, b'>' | b'/'))

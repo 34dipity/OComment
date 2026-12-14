@@ -5517,13 +5517,11 @@ let sfc_html_tag_end source start =
 
 let sfc_tag_name_end source start =
   let length = Bytes.length source in
-  let cursor = if start + 1 < length && Bytes.get source (start + 1) = '/'
-    then start + 2 else start + 1 in
   let rec loop index =
     if index < length && not (ascii_whitespace (Bytes.get source index))
        && not (List.mem (Bytes.get source index) ['>'; '/'])
     then loop (index + 1) else index in
-  loop cursor
+  loop (start + 1)
 
 let vue_text_boundary source after =
   after < Bytes.length source
@@ -5844,21 +5842,27 @@ and scan_vue_template source language options accumulator context mode text cont
        | Some close ->
          if mode <> `Opaque then add_comment accumulator source language options HtmlComment tag (close + 3);
          loop (close + 3) depth)
+    | Some tag when starts source tag "</" ->
+      let rec skip i =
+        if i < length && ascii_whitespace (Bytes.get source i) then skip (i + 1) else i in
+      let rec stop i =
+        if i = length || vue_text_boundary source i then i else stop (i + 1) in
+      let first = skip (tag + 2) in
+      let elt = Bytes.sub_string source first (stop first - first) in
+      (match sfc_html_tag_end source tag with
+       | None -> None
+       | Some _ when depth = 1 ->
+         if String.lowercase_ascii elt = String.lowercase_ascii name then Some tag else None
+       | Some finish -> if vue_pop context elt then loop finish (depth - 1) else None)
     | Some tag when not (sfc_tag_candidate source tag) -> loop (tag + 1) depth
     | Some tag ->
-      let closing = Bytes.get source (tag + 1) = '/' in
-      let name_start = tag + if closing then 2 else 1 in
-      let after_name = sfc_tag_name_end source tag in
-      let elt = Bytes.sub_string source name_start (after_name - name_start) in
-      let same = String.lowercase_ascii elt = String.lowercase_ascii name in
       match sfc_html_tag_end source tag with
       | None -> None
-      | Some _ when closing && depth = 1 -> if same then Some tag else None
-      | Some finish when closing ->
-        if vue_pop context elt then loop finish (depth - 1) else None
-      | Some finish when not (sfc_alphabetic (Bytes.get source name_start)) ->
+      | Some finish when not (sfc_alphabetic (Bytes.get source (tag + 1))) ->
         loop finish depth
       | Some finish ->
+        let after_name = sfc_tag_name_end source tag in
+        let elt = Bytes.sub_string source (tag + 1) (after_name - tag - 1) in
         let attrs = Bytes.sub source after_name (finish - 1 - after_name) in
         let verbatim = mode <> `Opaque && vue_has_pre_directive attrs in
         if mode = `Active && not verbatim then
