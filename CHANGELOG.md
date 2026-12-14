@@ -7,11 +7,11 @@ All notable changes to OComment will be documented here. The project follows
 
 ### Added
 
-- OComment scans 103 built-in languages.
+- OComment scans 104 built-in languages.
   [Proof files](docs/languages.md#checking-proofs-and-build-files) include Lean, Rocq, Agda, Idris, Isabelle, TLA+, and SMT-LIB.
   The CLI and editors recognize GitHub Actions, GitLab CI/CD, Jenkins, Dockerfile, Makefile, Bazel, and Terraform inputs.
   Rust callers can list supported dialects with `Language::dialects()`.
-- The VS Code extension recognizes 153 language identifiers.
+- The VS Code extension recognizes 154 language identifiers.
 - Use `--stdin-filename` with `check`, `scan`, `diff`, and `strip` to select a language and configuration for a buffer.
   The command reads standard input and leaves the named file untouched.
 

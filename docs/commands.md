@@ -218,6 +218,7 @@ Policy:
           - jinja:         Jinja templates with raw blocks
           - gotemplate:    Go templates and Helm helper definitions
           - bazelrc:       Bazel options and configuration files
+          - xcconfig:      Xcode build configuration files
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -565,6 +566,7 @@ Policy:
           - jinja:         Jinja templates with raw blocks
           - gotemplate:    Go templates and Helm helper definitions
           - bazelrc:       Bazel options and configuration files
+          - xcconfig:      Xcode build configuration files
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -899,6 +901,7 @@ Policy:
           - jinja:         Jinja templates with raw blocks
           - gotemplate:    Go templates and Helm helper definitions
           - bazelrc:       Bazel options and configuration files
+          - xcconfig:      Xcode build configuration files
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -1220,6 +1223,7 @@ Policy:
           - jinja:         Jinja templates with raw blocks
           - gotemplate:    Go templates and Helm helper definitions
           - bazelrc:       Bazel options and configuration files
+          - xcconfig:      Xcode build configuration files
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -1541,6 +1545,7 @@ Policy:
           - jinja:         Jinja templates with raw blocks
           - gotemplate:    Go templates and Helm helper definitions
           - bazelrc:       Bazel options and configuration files
+          - xcconfig:      Xcode build configuration files
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -1849,6 +1854,7 @@ Policy:
           - jinja:         Jinja templates with raw blocks
           - gotemplate:    Go templates and Helm helper definitions
           - bazelrc:       Bazel options and configuration files
+          - xcconfig:      Xcode build configuration files
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -2157,6 +2163,7 @@ Policy:
           - jinja:         Jinja templates with raw blocks
           - gotemplate:    Go templates and Helm helper definitions
           - bazelrc:       Bazel options and configuration files
+          - xcconfig:      Xcode build configuration files
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -2488,6 +2495,7 @@ Policy:
           - jinja:         Jinja templates with raw blocks
           - gotemplate:    Go templates and Helm helper definitions
           - bazelrc:       Bazel options and configuration files
+          - xcconfig:      Xcode build configuration files
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -2803,6 +2811,7 @@ Policy:
           - jinja:         Jinja templates with raw blocks
           - gotemplate:    Go templates and Helm helper definitions
           - bazelrc:       Bazel options and configuration files
+          - xcconfig:      Xcode build configuration files
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -3111,6 +3120,7 @@ Policy:
           - jinja:         Jinja templates with raw blocks
           - gotemplate:    Go templates and Helm helper definitions
           - bazelrc:       Bazel options and configuration files
+          - xcconfig:      Xcode build configuration files
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -3419,6 +3429,7 @@ Policy:
           - jinja:         Jinja templates with raw blocks
           - gotemplate:    Go templates and Helm helper definitions
           - bazelrc:       Bazel options and configuration files
+          - xcconfig:      Xcode build configuration files
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -3736,6 +3747,7 @@ Policy:
           - jinja:         Jinja templates with raw blocks
           - gotemplate:    Go templates and Helm helper definitions
           - bazelrc:       Bazel options and configuration files
+          - xcconfig:      Xcode build configuration files
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -4057,6 +4069,7 @@ Policy:
           - jinja:         Jinja templates with raw blocks
           - gotemplate:    Go templates and Helm helper definitions
           - bazelrc:       Bazel options and configuration files
+          - xcconfig:      Xcode build configuration files
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -4369,6 +4382,7 @@ Policy:
           - jinja:         Jinja templates with raw blocks
           - gotemplate:    Go templates and Helm helper definitions
           - bazelrc:       Bazel options and configuration files
+          - xcconfig:      Xcode build configuration files
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -4677,6 +4691,7 @@ Policy:
           - jinja:         Jinja templates with raw blocks
           - gotemplate:    Go templates and Helm helper definitions
           - bazelrc:       Bazel options and configuration files
+          - xcconfig:      Xcode build configuration files
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -4989,6 +5004,7 @@ Policy:
           - jinja:         Jinja templates with raw blocks
           - gotemplate:    Go templates and Helm helper definitions
           - bazelrc:       Bazel options and configuration files
+          - xcconfig:      Xcode build configuration files
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -5301,6 +5317,7 @@ Policy:
           - jinja:         Jinja templates with raw blocks
           - gotemplate:    Go templates and Helm helper definitions
           - bazelrc:       Bazel options and configuration files
+          - xcconfig:      Xcode build configuration files
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -5613,6 +5630,7 @@ Policy:
           - jinja:         Jinja templates with raw blocks
           - gotemplate:    Go templates and Helm helper definitions
           - bazelrc:       Bazel options and configuration files
+          - xcconfig:      Xcode build configuration files
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -5927,6 +5945,7 @@ Policy:
           - jinja:         Jinja templates with raw blocks
           - gotemplate:    Go templates and Helm helper definitions
           - bazelrc:       Bazel options and configuration files
+          - xcconfig:      Xcode build configuration files
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -6248,6 +6267,7 @@ Policy:
           - jinja:         Jinja templates with raw blocks
           - gotemplate:    Go templates and Helm helper definitions
           - bazelrc:       Bazel options and configuration files
+          - xcconfig:      Xcode build configuration files
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -6569,6 +6589,7 @@ Policy:
           - jinja:         Jinja templates with raw blocks
           - gotemplate:    Go templates and Helm helper definitions
           - bazelrc:       Bazel options and configuration files
+          - xcconfig:      Xcode build configuration files
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -6893,6 +6914,7 @@ Policy:
           - jinja:         Jinja templates with raw blocks
           - gotemplate:    Go templates and Helm helper definitions
           - bazelrc:       Bazel options and configuration files
+          - xcconfig:      Xcode build configuration files
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -7208,6 +7230,7 @@ Policy:
           - jinja:         Jinja templates with raw blocks
           - gotemplate:    Go templates and Helm helper definitions
           - bazelrc:       Bazel options and configuration files
+          - xcconfig:      Xcode build configuration files
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -7516,6 +7539,7 @@ Policy:
           - jinja:         Jinja templates with raw blocks
           - gotemplate:    Go templates and Helm helper definitions
           - bazelrc:       Bazel options and configuration files
+          - xcconfig:      Xcode build configuration files
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -7824,6 +7848,7 @@ Policy:
           - jinja:         Jinja templates with raw blocks
           - gotemplate:    Go templates and Helm helper definitions
           - bazelrc:       Bazel options and configuration files
+          - xcconfig:      Xcode build configuration files
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan
@@ -8132,6 +8157,7 @@ Policy:
           - jinja:         Jinja templates with raw blocks
           - gotemplate:    Go templates and Helm helper definitions
           - bazelrc:       Bazel options and configuration files
+          - xcconfig:      Xcode build configuration files
 
       --stdin-filename <PATH>
           Select language and settings by path for strip or `-` in check, diff, and scan

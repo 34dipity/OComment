@@ -306,7 +306,8 @@
         "xml",
         "jinja",
         "gotemplate",
-        "bazelrc"
+        "bazelrc",
+        "xcconfig"
       ]
     },
     "kind": {

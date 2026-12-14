@@ -211,6 +211,7 @@ macro_rules! automation_languages {
             | $crate::Language::Jinja
             | $crate::Language::Gotemplate
             | $crate::Language::Bazelrc
+            | $crate::Language::Xcconfig
     };
 }
 

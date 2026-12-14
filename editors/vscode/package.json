@@ -1,7 +1,7 @@
 {
   "name": "ocomment",
   "displayName": "OComment",
-  "description": "Fast, byte-preserving comment checker and remover for 103 languages.",
+  "description": "Fast, byte-preserving comment checker and remover for 104 languages.",
   "version": "0.1.0",
   "publisher": "P4suta",
   "license": "MIT",
@@ -192,6 +192,7 @@
     "onLanguage:dune-project",
     "onLanguage:dune-workspace",
     "onLanguage:bazelrc",
+    "onLanguage:xcconfig",
     "workspaceContains:**/.ocomment.toml"
   ],
   "contributes": {
@@ -377,7 +378,8 @@
             "dune",
             "dune-project",
             "dune-workspace",
-            "bazelrc"
+            "bazelrc",
+            "xcconfig"
           ],
           "description": "Language identifiers the server is attached to.",
           "scope": "window"

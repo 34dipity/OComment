@@ -231,3 +231,18 @@ let bazelrc source emit =
         read None false stop
       | _ -> read quote false (i+1)
   in read None false (byte_order_mark_width source)
+
+let xcconfig source emit =
+  let rec read i =
+    if i < Bytes.length source then begin
+      let last = line_end source i in
+      let rec seek at =
+        if at < last then
+          if starts source at "//" then emit Line at last
+          else if Bytes.get source at <> '[' then seek (at+1)
+      in
+      let first = skip_space source i in
+      if not (starts source first "#") then seek first;
+      read (consume_newline source last)
+    end
+  in read (byte_order_mark_width source)

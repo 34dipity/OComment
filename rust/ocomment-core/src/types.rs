@@ -256,6 +256,8 @@ pub enum Language {
     Gotemplate,
     /// Bazel options and configuration files.
     Bazelrc,
+    /// Xcode build configuration files.
+    Xcconfig,
     /// No built-in scanner, and the default.
     ///
     /// Scanning it yields no comments and one `unknown-language` error diagnostic.
@@ -293,6 +295,7 @@ impl Language {
                 | Self::Jinja
                 | Self::Gotemplate
                 | Self::Bazelrc
+                | Self::Xcconfig
         )
     }
 
@@ -439,12 +442,13 @@ impl Language {
             | Self::Jinja
             | Self::Gotemplate
             | Self::Bazelrc
+            | Self::Xcconfig
             | Self::Unknown => &[Dialect::Standard],
         }
     }
 
     /// Every CLI-visible language; `Unknown` is deliberately excluded.
-    pub const ALL: [Self; 103] = [
+    pub const ALL: [Self; 104] = [
         Self::Rust,
         Self::Ocaml,
         Self::C,
@@ -548,6 +552,7 @@ impl Language {
         Self::Jinja,
         Self::Gotemplate,
         Self::Bazelrc,
+        Self::Xcconfig,
     ];
 
     /// The canonical name, identical to the serde representation.
@@ -656,6 +661,7 @@ impl Language {
             Self::Jinja => "jinja",
             Self::Gotemplate => "gotemplate",
             Self::Bazelrc => "bazelrc",
+            Self::Xcconfig => "xcconfig",
             Self::Unknown => "unknown",
         }
     }
@@ -712,6 +718,7 @@ impl Language {
             | Self::Bicep
             | Self::Puppet
             | Self::Bazelrc
+            | Self::Xcconfig
             | Self::Unknown => &[],
             Self::Lean => &["lean4"],
             Self::Rocq => &["coq"],

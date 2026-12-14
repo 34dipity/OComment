@@ -6240,6 +6240,35 @@
         "diagnostics": [],
         "output_utf8": "              \n# Copyright 2026\nWrite-Output 1\n"
       }
+    },
+    {
+      "id": "xcconfig-assignment-comment",
+      "language": "xcconfig",
+      "operation": "transform",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "// choose a build\nMODE = dev /* value */ // drop\n",
+      "note": "Only two consecutive slashes start an Xcode build setting comment.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 17,
+            "kind": "line",
+            "action": "remove"
+          },
+          {
+            "start": 41,
+            "end": 48,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "\nMODE = dev /* value */ \n"
+      }
     }
   ]
 }

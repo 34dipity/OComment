@@ -529,6 +529,7 @@
         "jinja",
         "gotemplate",
         "bazelrc",
+        "xcconfig",
         "unknown"
       ]
     },

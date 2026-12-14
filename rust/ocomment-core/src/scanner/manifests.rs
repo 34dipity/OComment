@@ -359,6 +359,22 @@ fn set_recipe_prefix(text: &[u8], prefix: &mut u8) -> bool {
 }
 
 impl Scanner<'_> {
+    pub(super) fn scan_xcconfig(&mut self) {
+        let source = self.source;
+        let mut start = byte_order_mark_width(source);
+        while start < source.len() {
+            let end = line_end(source, start);
+            let line = &source[start..end];
+            if !line.trim_ascii_start().starts_with(b"#")
+                && let Some(offset) = line.windows(2).position(|pair| pair == b"//")
+                && !line[..offset].contains(&b'[')
+            {
+                self.add_comment(start + offset, end, CommentKind::Line);
+            }
+            start = consume_newline(source, end);
+        }
+    }
+
     pub(super) fn scan_bazelrc(&mut self) -> Result<(), Unclosed> {
         let source = self.source;
         let mut i = byte_order_mark_width(source);

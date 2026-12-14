@@ -416,6 +416,12 @@ pub const EXAMPLES: &[(&str, &str, &str, &str)] = &[
         "{{/* drop */}}",
     ),
     (
+        "Build.xcconfig",
+        "xcconfig",
+        "MODE = debug /* text */ // drop\n",
+        "// drop",
+    ),
+    (
         ".bazelrc",
         "bazelrc",
         "common --tool_tag=\"a\\\n#b\" # drop\n",

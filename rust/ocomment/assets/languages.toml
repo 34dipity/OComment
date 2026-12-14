@@ -796,3 +796,9 @@ editor_ids = ["bazelrc"]
 extensions = ["bazelrc"]
 dialects = ["standard"]
 reserved_names = [".bazelrc", "bazel.rc"]
+
+[[languages]]
+name = "xcconfig"
+editor_ids = ["xcconfig"]
+extensions = ["xcconfig"]
+dialects = ["standard"]

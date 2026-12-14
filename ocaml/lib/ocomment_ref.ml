@@ -255,6 +255,7 @@ let language_of_string value =
   | "jinja" | "jinja2" -> Ok Jinja
   | "gotemplate" | "gotmpl" | "helm" -> Ok Gotemplate
   | "bazelrc" -> Ok Bazelrc
+  | "xcconfig" -> Ok Xcconfig
   | _ -> Error ("unsupported language `" ^ key ^ "`")
 
 let string_of_language = function
@@ -343,6 +344,7 @@ let string_of_language = function
   | Jinja -> "jinja"
   | Gotemplate -> "gotemplate"
   | Bazelrc -> "bazelrc"
+  | Xcconfig -> "xcconfig"
   | Unknown -> "unknown"
 
 let string_of_comment_kind = function
@@ -957,7 +959,7 @@ let has_intrinsic_kinds = function
   | Vhdl | Dimacs | Cabal | Ninja | Properties | Ini | Batch | Dockerfile | Makefile
   | Cmake | Meson | Gn | Starlark | Just | Gitconfig | Opam | Dune | Dotenv | Earthly | Fish
   | Nushell | Protobuf | Rego | Hcl | Nix | Dhall | Jsonnet | Cue | Bicep | Groovy
-  | Powershell | Puppet | Xml | Jinja | Gotemplate | Bazelrc -> true
+  | Powershell | Puppet | Xml | Jinja | Gotemplate | Bazelrc | Xcconfig -> true
   | _ -> false
 
 let classify source language lexical start finish =
@@ -5302,6 +5304,7 @@ let scan_automation source language options accumulator =
     | Batch | Cabal | Ini | Ninja | Properties -> Manifest.records source language emit
     | Powershell -> Powershell.scan source emit
     | Bazelrc -> Manifest.bazelrc source emit
+    | Xcconfig -> Manifest.xcconfig source emit
     | Gotemplate -> Markup.gotemplate source emit
     | Jinja -> Markup.jinja source emit
     | Xml -> Markup.xml source emit
@@ -5313,7 +5316,7 @@ let scan_automation source language options accumulator =
 let preserves_layout = function
   | Haskell | Lean | Agda | Idris | Fstar | Cryptol | Saw | Cabal | Ninja | Properties
   | Ini | Batch | Dockerfile | Makefile | Just | Gitconfig | Dune | Dotenv | Earthly
-  | Powershell | Puppet | Xml | Jinja | Gotemplate | Bazelrc -> true
+  | Powershell | Puppet | Xml | Jinja | Gotemplate | Bazelrc | Xcconfig -> true
   | _ -> false
 
 let preserves_doc_layout language kind = language = Rocq && kind = DocBlock
@@ -5432,7 +5435,7 @@ let scan_markdown source language options accumulator =
         | Cabal | Ninja | Properties | Ini | Batch | Dockerfile | Makefile | Cmake
         | Meson | Gn | Starlark | Just | Gitconfig | Opam | Dune | Dotenv | Earthly | Fish
         | Nushell | Protobuf | Rego | Hcl | Nix | Dhall | Jsonnet | Cue | Bicep
-        | Groovy | Powershell | Puppet | Xml | Jinja | Gotemplate | Bazelrc ->
+        | Groovy | Powershell | Puppet | Xml | Jinja | Gotemplate | Bazelrc | Xcconfig ->
           scan_automation child_source embedded options child
         | Html | Markdown | Vue | Svelte | Unknown -> ());
        let place span =
@@ -7002,7 +7005,7 @@ let reads_a_preamble = function
   | Ninja | Properties | Ini | Batch | Dockerfile | Makefile | Cmake | Meson | Gn
   | Starlark | Just | Gitconfig | Opam | Dune | Dotenv | Earthly | Fish | Nushell | Protobuf
   | Rego | Hcl | Nix | Dhall | Jsonnet | Cue | Bicep | Groovy | Powershell | Puppet
-  | Xml | Jinja | Gotemplate | Bazelrc | Unknown -> false
+  | Xml | Jinja | Gotemplate | Bazelrc | Xcconfig | Unknown -> false
 
 let safe_to_reflow source language (run : comment list) =
   match run with
@@ -7227,7 +7230,7 @@ and scan source language options =
   | Cabal | Ninja | Properties | Ini | Batch | Dockerfile | Makefile | Cmake | Meson
   | Gn | Starlark | Just | Gitconfig | Opam | Dune | Dotenv | Earthly | Fish | Nushell
   | Protobuf | Rego | Hcl | Nix | Dhall | Jsonnet | Cue | Bicep | Groovy | Powershell
-  | Puppet | Xml | Jinja | Gotemplate | Bazelrc ->
+  | Puppet | Xml | Jinja | Gotemplate | Bazelrc | Xcconfig ->
     scan_automation source language options accumulator
   | R -> scan_r source language options accumulator
   | Html -> scan_html source language options accumulator

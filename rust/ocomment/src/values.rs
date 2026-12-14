@@ -233,6 +233,7 @@ value_enum_wrapper!(LanguageArg, Language, |value| match value {
     Language::Jinja => "Jinja templates with raw blocks",
     Language::Gotemplate => "Go templates and Helm helper definitions",
     Language::Bazelrc => "Bazel options and configuration files",
+    Language::Xcconfig => "Xcode build configuration files",
     Language::Unknown => "An undetected language",
 });
 
