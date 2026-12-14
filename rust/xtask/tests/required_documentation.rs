@@ -578,7 +578,12 @@ impl Exports {
             }
             let (namespace, name, vis, attrs) = match item {
                 Item::Mod(m) => (&mut self.types, &m.ident, &m.vis, &m.attrs),
-                Item::Struct(s) => (&mut self.types, &s.ident, &s.vis, &s.attrs),
+                Item::Struct(s) => {
+                    if !matches!(s.fields, syn::Fields::Named(_)) {
+                        self.values.define(scope, &s.ident, &s.vis, &s.attrs);
+                    }
+                    (&mut self.types, &s.ident, &s.vis, &s.attrs)
+                }
                 Item::Enum(e) => (&mut self.types, &e.ident, &e.vis, &e.attrs),
                 Item::Union(u) => (&mut self.types, &u.ident, &u.vis, &u.attrs),
                 Item::Trait(t) => (&mut self.types, &t.ident, &t.vis, &t.attrs),
@@ -1851,6 +1856,18 @@ fn named_imports_shadow_globs_in_their_own_namespace() {
             let source = format!("{modules}\n{uses}");
             assert_eq!(optional_lines(&source, true, true), [2], "{source}");
         }
+    }
+}
+
+#[test]
+fn visible_constructors_also_shadow_glob_values() {
+    for declaration in ["struct Api;", "struct Api(pub u32);"] {
+        let source = format!(
+            "mod local {{ pub {declaration} }}\nmod other {{\n/// Hidden by the constructor.\npub fn Api() {{}}\n}}\nuse local::Api;\npub use other::*;"
+        );
+        assert_eq!(optional_lines(&source, true, true), [3], "{declaration}");
+        let direct = source.replace("use local::Api;", declaration);
+        assert_eq!(optional_lines(&direct, true, true), [3], "{declaration}");
     }
 }
 
