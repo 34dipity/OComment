@@ -5545,6 +5545,46 @@ let scan_haskell_mode source language options ending ambiguous multiline_strings
       scan true false finish
     end else scan true false first
 
+let haskell_splices code =
+  let size = Bytes.length code in
+  let rec after i =
+    if i < size && String.contains " \t\011\012" (Bytes.get code i) then after (i + 1) else i in
+  let rec collect spans i =
+    match Bytes.index_from_opt code i '\\' with
+    | None -> List.rev spans
+    | Some start ->
+      let last = after (start + 1) in
+      if last < size && String.contains "\r\n" (Bytes.get code last) then
+        let finish = consume_newline code last in
+        collect ({ start; finish } :: spans) finish
+      else collect spans last in
+  collect [] 0
+
+let haskell_join_lines code splices =
+  let output = Buffer.create (Bytes.length code) in
+  let copy first last = Buffer.add_subbytes output code first (last - first) in
+  let last = List.fold_left (fun cursor span ->
+    copy cursor span.start; span.finish) 0 splices in
+  copy last (Bytes.length code);
+  Bytes.of_string (Buffer.contents output)
+
+let shared_haskell_lines splices logical physical =
+  let found = Hashtbl.create 32 in
+  List.iter (fun (c : comment) -> Hashtbl.replace found (c.span, c.kind) ()) logical;
+  let rec select gaps offset acc = function
+    | [] -> acc
+    | (c : comment) :: rest as pending ->
+      match gaps with
+      | gap :: tail when gap.finish <= c.span.start ->
+        select tail (offset + gap.finish - gap.start) acc pending
+      | _ ->
+        let guarded = c.kind = LoadBearing && c.disposition <> Remove in
+        let whole = match gaps with [] -> true | gap :: _ -> gap.start >= c.span.finish in
+        let span = { start = c.span.start - offset; finish = c.span.finish - offset } in
+        let keep = guarded || (whole && Hashtbl.mem found (span, c.kind)) in
+        select gaps offset (if keep then c :: acc else acc) rest in
+  select splices 0 [] (List.rev physical)
+
 let scan_haskell source language options accumulator =
   let empty () = { comments_rev = []; diagnostics_rev = []; yaml_blocks_rev = [] } in
   let intersect primary alternative =
@@ -5559,7 +5599,7 @@ let scan_haskell source language options accumulator =
         primary.comments_rev <- alternative.comments_rev;
         primary.diagnostics_rev <- []
       end in
-  let read ending multiline result =
+  let read source options ending multiline result =
     let ambiguous = ref false in
     let scan = scan_haskell_mode source language options ending ambiguous multiline in
     scan `Raw result;
@@ -5569,11 +5609,11 @@ let scan_haskell source language options accumulator =
         scan mode alternative;
         combine result alternative)
         [`Template; `List] in
-  let read_lines ending result =
-    read ending true result;
+  let read_lines source options ending result =
+    read source options ending true result;
     if Option.is_some (find_from source 0 "\"\"\"") then begin
       let ordinary = empty () in
-      read ending false ordinary;
+      read source options ending false ordinary;
       combine result ordinary
     end in
   let rec ambiguous_line i =
@@ -5582,13 +5622,23 @@ let scan_haskell source language options accumulator =
     | '\012' -> true
     | '\r' when i + 1 < Bytes.length source && Bytes.get source (i + 1) <> '\n' -> true
     | _ -> ambiguous_line (i + 1) in
-  read_lines `Report accumulator;
+  read_lines source options `Report accumulator;
   if accumulator.diagnostics_rev = [] && ambiguous_line 0 then begin
     let ghc = empty () in
-    read_lines `Ghc ghc;
+    read_lines source options `Ghc ghc;
     intersect accumulator ghc;
     accumulator.diagnostics_rev <- ghc.diagnostics_rev
-  end
+  end;
+  if accumulator.diagnostics_rev = [] then
+    match haskell_code source options.dialect with
+    | Error _ -> ()
+    | Ok (code, _) ->
+      match haskell_splices code with
+      | [] -> ()
+      | gaps ->
+        let logical = empty () in
+        read_lines (haskell_join_lines code gaps) { options with dialect = Standard } `Ghc logical;
+        accumulator.comments_rev <- shared_haskell_lines gaps logical.comments_rev accumulator.comments_rev
 
 (** One Perl document.
    Quote words -- the quotes and backticks, "q", "qq",

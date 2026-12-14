@@ -51,6 +51,64 @@ impl Scanner<'_> {
             self.scan_haskell_lines(view, LineEnding::Ghc);
             retain_shared(&mut self.comments, &primary);
         }
+        if self.diagnostics.len() == prepared {
+            self.check_spliced_lines(view.map_or(source, |code| code.bytes.as_slice()));
+        }
+    }
+
+    fn check_spliced_lines(&mut self, code: &[u8]) {
+        let splices: Vec<_> = memchr::memchr_iter(b'\\', code)
+            .filter_map(|start| {
+                let mut end = start + 1;
+                while matches!(code.get(end), Some(b' ' | b'\t' | 11 | 12)) {
+                    end += 1;
+                }
+                matches!(code.get(end), Some(b'\r' | b'\n'))
+                    .then(|| ByteSpan::new(start, consume_newline(code, end)))
+            })
+            .collect();
+        if splices.is_empty() {
+            return;
+        }
+        let mut joined = Vec::with_capacity(code.len());
+        let mut cursor = 0;
+        for span in &splices {
+            joined.extend_from_slice(&code[cursor..span.start]);
+            cursor = span.end;
+        }
+        joined.extend_from_slice(&code[cursor..]);
+        let mut logical = Scanner::child(
+            &joined,
+            self.language,
+            self.options.clone(),
+            self.patterns.clone(),
+            0,
+        );
+        logical.scan_haskell_lines(None, LineEnding::Ghc);
+        let mut gaps = splices.iter().peekable();
+        let mut removed = 0;
+        let mut candidates = logical.comments.iter().peekable();
+        self.comments.retain(|comment| {
+            if comment.kind == CommentKind::LoadBearing && !comment.action().removes() {
+                return true;
+            }
+            let start = comment.span.start - self.offset;
+            let end = comment.span.end - self.offset;
+            while let Some(gap) = gaps.next_if(|gap| gap.end <= start) {
+                removed += gap.end - gap.start;
+            }
+            if gaps.peek().is_some_and(|gap| gap.start < end) {
+                return false;
+            }
+            while candidates
+                .next_if(|item| item.span.start < start - removed)
+                .is_some()
+            {}
+            candidates.peek().is_some_and(|other| {
+                other.span == ByteSpan::new(start - removed, end - removed)
+                    && other.kind == comment.kind
+            })
+        });
     }
 
     fn scan_haskell_lines(&mut self, view: Option<&Literate>, ending: LineEnding) {

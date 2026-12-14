@@ -96,6 +96,20 @@ samples =
       , "x :: String"
       , "x = \"\"\"a\" -- data \"\"\" -- remove"
       ], ["-- data"])
+  , ("Joined.hs", unlines
+      [ "{-# LANGUAGE CPP #-}"
+      , "module Joined where"
+      , "x = 1 -- join \\"
+      , "{-"
+      , "y = 2"
+      , "-- -}"
+      , "z = y -- remove"
+      , "a = 3 -\\"
+      , "- {-"
+      , "b = 4"
+      , "-- -}"
+      , "c = b -- remove"
+      ], ["y = 2", "b = 4"])
   , ("CommentEnds.hs", unlines
       [ "module CommentEnds where"
       , "x :: a -> a"

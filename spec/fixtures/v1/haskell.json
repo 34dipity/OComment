@@ -2975,20 +2975,20 @@
         "policy": "all",
         "layout": "lines"
       },
-      "source_utf8": "infixl 9 \\\\\n-- remove\nx \\\\ y = x + y\n",
-      "note": "The scanner does not look past a newline to protect an unrelated comment.",
+      "source_utf8": "infixl 9 \\\\\n\n-- remove\nx \\\\ y = x + y\n",
+      "note": "A blank line separates the comment from the operator even after line splicing.",
       "expect": {
         "valid": true,
         "comments": [
           {
-            "start": 12,
-            "end": 21,
+            "start": 13,
+            "end": 22,
             "kind": "line",
             "action": "remove"
           }
         ],
         "diagnostics": [],
-        "output_utf8": "infixl 9 \\\\\n\nx \\\\ y = x + y\n"
+        "output_utf8": "infixl 9 \\\\\n\n\nx \\\\ y = x + y\n"
       }
     },
     {
@@ -4026,6 +4026,419 @@
         ],
         "diagnostics": [],
         "output_utf8": "> \r\n> \r\n"
+      }
+    },
+    {
+      "id": "haskell-joined-binding-lines",
+      "language": "haskell",
+      "operation": "transform",
+      "options": {
+        "policy": "all",
+        "layout": "lines"
+      },
+      "source_utf8": "{-# LANGUAGE CPP #-}\nmodule Joined where\nx = 1 -- join \\\n{-\ny = 2\n-- -}\nz = y -- remove\n",
+      "note": "Only comments that agree before and after line splicing can be removed.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 20,
+            "kind": "load-bearing",
+            "action": "keep"
+          },
+          {
+            "start": 47,
+            "end": 56,
+            "kind": "load-bearing",
+            "action": "keep"
+          },
+          {
+            "start": 78,
+            "end": 87,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "{-# LANGUAGE CPP #-}\nmodule Joined where\nx = 1 -- join \\\n{-\ny = 2\n-- -}\nz = y \n"
+      }
+    },
+    {
+      "id": "haskell-joined-binding-columns",
+      "language": "haskell",
+      "operation": "transform",
+      "options": {
+        "policy": "all",
+        "layout": "columns"
+      },
+      "source_utf8": "{-# LANGUAGE CPP #-}\nmodule Joined where\nx = 1 -- join \\\n{-\ny = 2\n-- -}\nz = y -- remove\n",
+      "note": "Only comments that agree before and after line splicing can be removed.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 20,
+            "kind": "load-bearing",
+            "action": "keep"
+          },
+          {
+            "start": 47,
+            "end": 56,
+            "kind": "load-bearing",
+            "action": "keep"
+          },
+          {
+            "start": 78,
+            "end": 87,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "{-# LANGUAGE CPP #-}\nmodule Joined where\nx = 1 -- join \\\n{-\ny = 2\n-- -}\nz = y          \n"
+      }
+    },
+    {
+      "id": "haskell-joined-binding-compact",
+      "language": "haskell",
+      "operation": "transform",
+      "options": {
+        "policy": "all",
+        "layout": "compact"
+      },
+      "source_utf8": "{-# LANGUAGE CPP #-}\nmodule Joined where\nx = 1 -- join \\\n{-\ny = 2\n-- -}\nz = y -- remove\n",
+      "note": "Only comments that agree before and after line splicing can be removed.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 20,
+            "kind": "load-bearing",
+            "action": "keep"
+          },
+          {
+            "start": 47,
+            "end": 56,
+            "kind": "load-bearing",
+            "action": "keep"
+          },
+          {
+            "start": 78,
+            "end": 87,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "{-# LANGUAGE CPP #-}\nmodule Joined where\nx = 1 -- join \\\n{-\ny = 2\n-- -}\nz = y \n"
+      }
+    },
+    {
+      "id": "haskell-joined-implicit-lines",
+      "language": "haskell",
+      "operation": "transform",
+      "options": {
+        "policy": "all",
+        "layout": "lines"
+      },
+      "source_utf8": "module Implicit where\nx = 1 -- join \\\n{-\ny = 2\n-- -}\nz = y -- remove\n",
+      "note": "Only comments that agree before and after line splicing can be removed.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 28,
+            "end": 37,
+            "kind": "load-bearing",
+            "action": "keep"
+          },
+          {
+            "start": 59,
+            "end": 68,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "module Implicit where\nx = 1 -- join \\\n{-\ny = 2\n-- -}\nz = y \n"
+      }
+    },
+    {
+      "id": "haskell-joined-repeated-lines",
+      "language": "haskell",
+      "operation": "transform",
+      "options": {
+        "policy": "all",
+        "layout": "lines"
+      },
+      "source_utf8": "{-# LANGUAGE CPP #-}\nmodule Joined where\nx = 1 -- join \\\ncontinued \\\n{-\ny = 2\n-- -}\nz = y -- remove\n",
+      "note": "Only comments that agree before and after line splicing can be removed.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 20,
+            "kind": "load-bearing",
+            "action": "keep"
+          },
+          {
+            "start": 47,
+            "end": 56,
+            "kind": "load-bearing",
+            "action": "keep"
+          },
+          {
+            "start": 90,
+            "end": 99,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "{-# LANGUAGE CPP #-}\nmodule Joined where\nx = 1 -- join \\\ncontinued \\\n{-\ny = 2\n-- -}\nz = y \n"
+      }
+    },
+    {
+      "id": "haskell-joined-padded-lines",
+      "language": "haskell",
+      "operation": "transform",
+      "options": {
+        "policy": "all",
+        "layout": "lines"
+      },
+      "source_utf8": "{-# LANGUAGE CPP #-}\nmodule Joined where\nx = 1 -- join \\ \t\r\n{-\ny = 2\n-- -}\nz = y -- remove\n",
+      "note": "Only comments that agree before and after line splicing can be removed.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 20,
+            "kind": "load-bearing",
+            "action": "keep"
+          },
+          {
+            "start": 47,
+            "end": 58,
+            "kind": "load-bearing",
+            "action": "keep"
+          },
+          {
+            "start": 81,
+            "end": 90,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "{-# LANGUAGE CPP #-}\nmodule Joined where\nx = 1 -- join \\ \t\r\n{-\ny = 2\n-- -}\nz = y \n"
+      }
+    },
+    {
+      "id": "haskell-joined-operator-lines",
+      "language": "haskell",
+      "operation": "transform",
+      "options": {
+        "policy": "all",
+        "layout": "lines"
+      },
+      "source_utf8": "{-# LANGUAGE CPP #-}\nmodule Joined where\nx = 1 -\\\n- {-\ny = 2\n-- -}\nz = y -- remove\n",
+      "note": "Only comments that agree before and after line splicing can be removed.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 20,
+            "kind": "load-bearing",
+            "action": "keep"
+          },
+          {
+            "start": 73,
+            "end": 82,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "{-# LANGUAGE CPP #-}\nmodule Joined where\nx = 1 -\\\n- {-\ny = 2\n-- -}\nz = y \n"
+      }
+    },
+    {
+      "id": "haskell-joined-operator-crlf",
+      "language": "haskell",
+      "operation": "transform",
+      "options": {
+        "policy": "all",
+        "layout": "lines"
+      },
+      "source_utf8": "{-# LANGUAGE CPP #-}\nmodule Joined where\nx = 1 -\\\r\n- {-\ny = 2\n-- -}\nz = y -- remove\n",
+      "note": "Only comments that agree before and after line splicing can be removed.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 20,
+            "kind": "load-bearing",
+            "action": "keep"
+          },
+          {
+            "start": 74,
+            "end": 83,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "{-# LANGUAGE CPP #-}\nmodule Joined where\nx = 1 -\\\r\n- {-\ny = 2\n-- -}\nz = y \n"
+      }
+    },
+    {
+      "id": "haskell-joined-ordinary-lines",
+      "language": "haskell",
+      "operation": "transform",
+      "options": {
+        "policy": "all",
+        "layout": "lines"
+      },
+      "source_utf8": "{-# LANGUAGE CPP #-}\nmodule Joined where\nx = 1 -- join \\\n{-\ny = 2\n-- -}\nz = y {- remove -}\n",
+      "note": "Only comments that agree before and after line splicing can be removed.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 20,
+            "kind": "load-bearing",
+            "action": "keep"
+          },
+          {
+            "start": 47,
+            "end": 56,
+            "kind": "load-bearing",
+            "action": "keep"
+          },
+          {
+            "start": 78,
+            "end": 90,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "{-# LANGUAGE CPP #-}\nmodule Joined where\nx = 1 -- join \\\n{-\ny = 2\n-- -}\nz = y             \n"
+      }
+    },
+    {
+      "id": "haskell-joined-bird-lines",
+      "language": "haskell",
+      "operation": "transform",
+      "options": {
+        "policy": "all",
+        "layout": "lines"
+      },
+      "dialect": "literate-haskell",
+      "source_utf8": "> {-# LANGUAGE CPP #-}\n> module Joined where\n> x = 1 -- join \\\n> {-\n> y = 2\n> -- -}\n> z = y -- remove\n",
+      "note": "Only comments that agree before and after line splicing can be removed.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 2,
+            "end": 22,
+            "kind": "load-bearing",
+            "action": "keep"
+          },
+          {
+            "start": 53,
+            "end": 62,
+            "kind": "load-bearing",
+            "action": "keep"
+          },
+          {
+            "start": 92,
+            "end": 101,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "> {-# LANGUAGE CPP #-}\n> module Joined where\n> x = 1 -- join \\\n> {-\n> y = 2\n> -- -}\n> z = y \n"
+      }
+    },
+    {
+      "id": "haskell-joined-hidden-lines",
+      "language": "haskell",
+      "operation": "transform",
+      "options": {
+        "policy": "all",
+        "layout": "lines"
+      },
+      "source_utf8": "{-# LANGUAGE CPP #-}\nmodule Joined where\nx = 1 -- join \\\n-- ignored\ny = 2\nz = y -- remove\n",
+      "note": "Only comments that agree before and after line splicing can be removed.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 20,
+            "kind": "load-bearing",
+            "action": "keep"
+          },
+          {
+            "start": 47,
+            "end": 56,
+            "kind": "load-bearing",
+            "action": "keep"
+          },
+          {
+            "start": 80,
+            "end": 89,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "{-# LANGUAGE CPP #-}\nmodule Joined where\nx = 1 -- join \\\n-- ignored\ny = 2\nz = y \n"
+      }
+    },
+    {
+      "id": "haskell-splice-attached",
+      "language": "haskell",
+      "operation": "transform",
+      "options": {
+        "policy": "all",
+        "layout": "lines"
+      },
+      "source_utf8": "infixl 9 \\\\\n-- remove\nx \\\\ y = x + y\n",
+      "note": "Splicing joins the dashes to the remaining backslash in the operator.",
+      "expect": {
+        "valid": true,
+        "comments": [],
+        "diagnostics": [],
+        "output_utf8": "infixl 9 \\\\\n-- remove\nx \\\\ y = x + y\n"
+      }
+    },
+    {
+      "id": "haskell-splice-guard-after-join",
+      "language": "haskell",
+      "operation": "transform",
+      "options": {
+        "policy": "all",
+        "layout": "lines"
+      },
+      "source_utf8": "infixl 9 \\\\\n -- remove\nx \\\\ y = x + y\n",
+      "note": "After splicing, the comment separates the remaining backslash from a newline.",
+      "expect": {
+        "valid": true,
+        "comments": [],
+        "diagnostics": [],
+        "output_utf8": "infixl 9 \\\\\n -- remove\nx \\\\ y = x + y\n"
       }
     }
   ]
