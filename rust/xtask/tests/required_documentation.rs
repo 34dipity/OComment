@@ -1,8 +1,12 @@
 //! Check the purpose of Rust documentation that the file policy allows.
 
-use std::{collections::BTreeSet, fs, path::Path};
+use std::{
+    collections::{BTreeMap, BTreeSet},
+    fs,
+    path::Path,
+};
 use syn::{
-    Attribute, ImplItem, Item, Meta, Token, TraitItem, Visibility, punctuated::Punctuated,
+    Attribute, ImplItem, Item, Meta, Token, TraitItem, UseTree, Visibility, punctuated::Punctuated,
     visit::Visit,
 };
 
@@ -233,7 +237,11 @@ fn optional_lines(source: &str, library: bool, root: bool) -> Vec<usize> {
             allow(std::slice::from_ref(first));
         }
     }
-    allow_items(&file.items, library, true, &mut allow);
+    let exports = Exports {
+        all: library,
+        ..Exports::default()
+    };
+    allow_items(&file.items, library, exports, &mut allow);
     docs.0.into_iter().map(|start| start.line).collect()
 }
 
@@ -316,22 +324,61 @@ fn allow_implementation(
     }
 }
 
+#[derive(Default)]
+struct Exports {
+    all: bool,
+    names: BTreeSet<syn::Ident>,
+    modules: BTreeMap<syn::Ident, Self>,
+}
+
+impl Exports {
+    fn include(&mut self, tree: &UseTree) {
+        match tree {
+            UseTree::Path(path) => self
+                .modules
+                .entry(path.ident.clone())
+                .or_default()
+                .include(&path.tree),
+            UseTree::Name(name) => {
+                self.names.insert(name.ident.clone());
+            }
+            UseTree::Group(_) | UseTree::Rename(_) | UseTree::Glob(_) => {}
+        }
+    }
+
+    fn visible(&self, vis: &Visibility, name: &syn::Ident) -> bool {
+        is_public(vis) && (self.all || self.names.contains(name))
+    }
+}
+
 fn allow_items(
     items: &[Item],
     library: bool,
-    visible_path: bool,
+    mut exports: Exports,
     allow: &mut impl FnMut(&[Attribute]),
 ) {
-    let public = |vis: &Visibility| library && visible_path && is_public(vis);
+    if exports.all {
+        for item in items {
+            if let Item::Use(import) = item
+                && is_public(&import.vis)
+                && !hidden(&import.attrs)
+                && import.leading_colon.is_none()
+            {
+                exports.include(&import.tree);
+            }
+        }
+    }
     let private_types = private_type_names(items);
     for item in items {
         if let Item::Mod(module) = item {
-            let visible = public(&module.vis) && !hidden(&module.attrs);
+            let visible = exports.visible(&module.vis, &module.ident) && !hidden(&module.attrs);
             if visible {
                 allow(&module.attrs);
             }
             if let Some((_, contents)) = &module.content {
-                allow_items(contents, library, visible, allow);
+                let mut child = exports.modules.remove(&module.ident).unwrap_or_default();
+                child.all |= visible;
+                allow_items(contents, library, child, allow);
             }
         } else if let Item::Macro(m) = item
             && library
@@ -340,27 +387,28 @@ fn allow_items(
         {
             allow(&m.attrs);
         } else if let Item::Fn(f) = item
-            && public(&f.vis)
+            && exports.visible(&f.vis, &f.sig.ident)
         {
             allow(&f.attrs);
         } else if let Item::Use(import) = item
-            && public(&import.vis)
+            && exports.all
+            && is_public(&import.vis)
         {
             allow(&import.attrs);
         } else if let Item::Type(t) = item
-            && public(&t.vis)
+            && exports.visible(&t.vis, &t.ident)
         {
             allow(&t.attrs);
         } else if let Item::Const(c) = item
-            && public(&c.vis)
+            && exports.visible(&c.vis, &c.ident)
         {
             allow(&c.attrs);
         } else if let Item::Static(s) = item
-            && public(&s.vis)
+            && exports.visible(&s.vis, &s.ident)
         {
             allow(&s.attrs);
         } else if let Item::Trait(t) = item
-            && public(&t.vis)
+            && exports.visible(&t.vis, &t.ident)
             && !hidden(&t.attrs)
         {
             allow(&t.attrs);
@@ -374,14 +422,14 @@ fn allow_items(
                 }
             }
         } else if let Item::Struct(s) = item {
-            let visible = public(&s.vis) && !hidden(&s.attrs);
+            let visible = exports.visible(&s.vis, &s.ident) && !hidden(&s.attrs);
             let help = command(&s.attrs);
             if visible || help {
                 if visible || command_help(&s.attrs, &["Parser", "Args"]) {
                     allow(&s.attrs);
                 }
                 for field in &s.fields {
-                    if (visible && public(&field.vis))
+                    if (visible && is_public(&field.vis))
                         || (help && !field.attrs.iter().any(|a| a.path().is_ident("command")))
                     {
                         allow(&field.attrs);
@@ -389,17 +437,17 @@ fn allow_items(
                 }
             }
         } else if let Item::Union(u) = item
-            && public(&u.vis)
+            && exports.visible(&u.vis, &u.ident)
             && !hidden(&u.attrs)
         {
             allow(&u.attrs);
             for field in &u.fields.named {
-                if public(&field.vis) {
+                if is_public(&field.vis) {
                     allow(&field.attrs);
                 }
             }
         } else if let Item::Enum(e) = item {
-            let visible = public(&e.vis) && !hidden(&e.attrs);
+            let visible = exports.visible(&e.vis, &e.ident) && !hidden(&e.attrs);
             let help = command(&e.attrs);
             if !visible && !help {
                 continue;
@@ -421,18 +469,19 @@ fn allow_items(
         {
             for member in &block.items {
                 if let syn::ForeignItem::Fn(f) = member
-                    && public(&f.vis)
+                    && exports.visible(&f.vis, &f.sig.ident)
                 {
                     allow(&f.attrs);
                 } else if let syn::ForeignItem::Static(s) = member
-                    && public(&s.vis)
+                    && exports.visible(&s.vis, &s.ident)
                 {
                     allow(&s.attrs);
                 }
             }
         } else if let Item::Impl(i) = item
             && library
-            && visible_path
+            && (exports.all
+                || local_type_name(&i.self_ty).is_some_and(|name| exports.names.contains(name)))
         {
             allow_implementation(i, &private_types, allow);
         }
@@ -788,6 +837,30 @@ impl self::Action for Api {}"#;
     }
     let private = format!("mod inner {{\n{source}\n}}");
     assert_eq!(optional_lines(&private, true, false), [4]);
+}
+
+#[test]
+fn a_reexport_keeps_the_public_declaration_in_a_private_module() {
+    let source = r#"mod details {
+/// Data.
+pub struct Data {
+    /// Value.
+    pub value: u32,
+}
+impl Data {
+    /// Reset.
+    pub fn reset(&mut self) {}
+}
+/// Other.
+pub struct Other;
+}
+pub use details::Data;"#;
+    assert_eq!(optional_lines(source, true, true), [11]);
+    assert_eq!(optional_lines(source, false, true), [2, 4, 8, 11]);
+    for prefix in ["", "pub(crate) ", "#[doc(hidden)] pub "] {
+        let local = source.replace("pub use", &format!("{prefix}use"));
+        assert_eq!(optional_lines(&local, true, true), [2, 4, 8, 11]);
+    }
 }
 
 #[test]
