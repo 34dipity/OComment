@@ -15347,6 +15347,134 @@
       }
     },
     {
+      "id": "vue-html-raw-style",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template><style>.x{content:\"<!-- literal -->\"}</style></template>",
+      "options": {
+        "policy": "all"
+      },
+      "note": "HTML style content keeps comment markers inside CSS strings.",
+      "expect": {
+        "valid": true,
+        "comments": [],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "vue-html-raw-script",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template><script>const s = \"{{ x /* text */ }}<!-- data -->\"</script>{{ y /* active */ }}</template>",
+      "options": {
+        "policy": "all"
+      },
+      "note": "HTML script content disables interpolation until the script closes.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 75,
+            "end": 87,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "vue-html-raw-case",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template><stYLe>.x{content:\"</template>\"}</StYlE>{{ y /* active */ }}</template>",
+      "note": "Vue matches the remainder of a raw text tag without case sensitivity.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 55,
+            "end": 67,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "vue-html-raw-foreign",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template><svg><style><!-- active -->{{ x /* active */ }}</style></svg></template>",
+      "options": {
+        "policy": "all"
+      },
+      "note": "An SVG style element stays in XML mode.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 22,
+            "end": 37,
+            "kind": "html-comment",
+            "action": "remove"
+          },
+          {
+            "start": 42,
+            "end": 54,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "vue-html-raw-literal",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template v-pre><style><!-- literal --></style><!-- root --></template>",
+      "options": {
+        "policy": "all"
+      },
+      "note": "A literal template still observes raw text boundaries.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 47,
+            "end": 60,
+            "kind": "html-comment",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "vue-html-raw-title",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template><title><!-- text -->{{ x /* active */ }}</title></template>",
+      "options": {
+        "policy": "all"
+      },
+      "note": "An HTML title still admits interpolation.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 35,
+            "end": 47,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
       "id": "vue-exact-attributes-directives-and-nested-v-pre",
       "language": "vue",
       "operation": "scan",

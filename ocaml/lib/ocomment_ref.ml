@@ -5564,6 +5564,12 @@ let vue_void_tag = function
   | "link" | "meta" | "param" | "source" | "track" | "wbr" -> true
   | _ -> false
 
+let vue_raw_text name =
+  match String.lowercase_ascii name with
+  | "script" -> String.starts_with ~prefix:"sc" name
+  | "style" -> String.starts_with ~prefix:"st" name
+  | _ -> false
+
 let vue_rcdata name =
   match String.lowercase_ascii name with
   | "title" -> String.starts_with ~prefix:"ti" name
@@ -5878,13 +5884,14 @@ and scan_vue_template source language options accumulator context mode text cont
         let verbatim = mode <> `Opaque && vue_has_pre_directive attrs in
         if mode = `Active && not verbatim then
           scan_vue_attribute_code source language options accumulator after_name (finish - 1);
-        let text = not context.vue_xml && vue_rcdata elt in
+        let raw = not context.vue_xml && vue_raw_text elt in
+        let text = raw || (not context.vue_xml && vue_rcdata elt) in
         vue_push context elt attrs;
         if vue_void_tag elt || vue_self_closing attrs then begin
           if vue_pop context elt then loop finish depth else None
         end else begin
           if verbatim || text then
-            let child_mode = if verbatim then `Opaque else mode in
+            let child_mode = if verbatim || raw then `Opaque else mode in
             let close = scan_vue_template source language options accumulator context child_mode text finish elt in
             Option.bind close (fun pos ->
               if not (vue_pop context elt) then None else

@@ -5461,12 +5461,17 @@ impl<'a> Scanner<'a> {
                 if mode == VueMode::Active && !verbatim {
                     self.scan_vue_attributes(name_end, end - 1);
                 }
-                let text = !context.xml && vue_rcdata(element);
+                let raw = !context.xml && vue_raw_text(element);
+                let text = raw || (!context.xml && vue_rcdata(element));
                 context.open(element, attrs);
                 if vue_void_tag(element) || vue_self_closing(attrs) {
                     context.close(element)?;
                 } else if verbatim || text {
-                    let child = if verbatim { VueMode::Opaque } else { mode };
+                    let child = if verbatim || raw {
+                        VueMode::Opaque
+                    } else {
+                        mode
+                    };
                     let close = self.scan_vue_template(end, element, child, context, text)?;
                     context.close(element)?;
                     index = html_tag_end(bytes, close)?;
@@ -8921,6 +8926,11 @@ fn vue_void_tag(name: &[u8]) -> bool {
             | b"track"
             | b"wbr"
     )
+}
+
+fn vue_raw_text(name: &[u8]) -> bool {
+    (name.starts_with(b"sc") && name.eq_ignore_ascii_case(b"script"))
+        || (name.starts_with(b"st") && name.eq_ignore_ascii_case(b"style"))
 }
 
 fn vue_rcdata(name: &[u8]) -> bool {
