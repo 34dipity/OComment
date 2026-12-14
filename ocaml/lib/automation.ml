@@ -385,6 +385,14 @@ let script source lang emit =
           else if has pos "#" then line_end source pos
           else pos in
         resume (i + 2)
+    | Fish, '\\' when has i "\\\n" ->
+        let rec comments pos =
+          let first = advance source (function ' ' | '\t' -> true | _ -> false) pos in
+          if not (has first "#") then first else
+          let last = line_end source first in
+          emit LoadBearing first last;
+          comments (consume_newline source last) in
+        comments (i + 2)
     | Fish, '#' when argument_start ~escape:'\\' source i ";|(&" -> line i
     | Nushell, '#' when argument_start source i ";|({[" -> line i
     | (Protobuf | Hcl | Nix | Jsonnet | Bicep | Groovy | Puppet), '/' when has i "/*" ->

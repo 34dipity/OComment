@@ -46,6 +46,32 @@ impl Scanner<'_> {
         }
     }
 
+    fn fish_continuation(&mut self, mut i: usize) -> usize {
+        let bytes = self.source;
+        let boundary = argument_start(bytes, i, b";|(&", Some(b'\\'));
+        while starts(bytes, i, b"\\\n") {
+            i += 2;
+        }
+        if !boundary {
+            return if bytes.get(i) == Some(&b'#') {
+                line_end(bytes, i)
+            } else {
+                i
+            };
+        }
+        loop {
+            while matches!(bytes.get(i), Some(b' ' | b'\t')) {
+                i += 1;
+            }
+            if bytes.get(i) != Some(&b'#') {
+                return i;
+            }
+            let end = line_end(bytes, i);
+            self.add_comment(i, end, CommentKind::LoadBearing);
+            i = super::consume_newline(bytes, end);
+        }
+    }
+
     fn script_tokens(&mut self) -> Result<(), Unclosed> {
         let bytes = self.source;
         let lang = self.language;
@@ -65,16 +91,8 @@ impl Scanner<'_> {
                 i = line_end(bytes, i);
                 continue;
             }
-            if lang == Language::Fish
-                && starts(bytes, i, b"\\\n")
-                && !argument_start(bytes, i, b";|(&", Some(b'\\'))
-            {
-                while starts(bytes, i, b"\\\n") {
-                    i += 2;
-                }
-                if bytes.get(i) == Some(&b'#') {
-                    i = line_end(bytes, i);
-                }
+            if lang == Language::Fish && starts(bytes, i, b"\\\n") {
+                i = self.fish_continuation(i);
                 continue;
             }
             if lang == Language::Opam && starts(bytes, i, b"(*") {

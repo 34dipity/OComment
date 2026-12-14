@@ -2483,6 +2483,96 @@
       }
     },
     {
+      "id": "fish-continued-pipe",
+      "language": "fish",
+      "operation": "transform",
+      "options": {
+        "layout": "lines",
+        "policy": "all"
+      },
+      "source_utf8": "echo ok \\\n    # keep\n    | string trim # trim\n",
+      "note": "A comment after an escaped newline lets the command continue on the next line.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 14,
+            "end": 20,
+            "kind": "load-bearing",
+            "action": "keep"
+          },
+          {
+            "start": 39,
+            "end": 45,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "echo ok \\\n    # keep\n    | string trim \n"
+      }
+    },
+    {
+      "id": "fish-continued-redirection",
+      "language": "fish",
+      "operation": "transform",
+      "options": {
+        "layout": "columns",
+        "policy": "all"
+      },
+      "source_utf8": "echo ok \\\n# keep\n  2>/dev/null # trim\n",
+      "note": "A comment after an escaped newline lets the command continue on the next line.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 10,
+            "end": 16,
+            "kind": "load-bearing",
+            "action": "keep"
+          },
+          {
+            "start": 31,
+            "end": 37,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "echo ok \\\n# keep\n  2>/dev/null       \n"
+      }
+    },
+    {
+      "id": "fish-continued-group",
+      "language": "fish",
+      "operation": "transform",
+      "options": {
+        "layout": "compact",
+        "policy": "all"
+      },
+      "source_utf8": "echo ok \\\n\t# keep first\n  # keep second\n  more\n",
+      "note": "A comment after an escaped newline lets the command continue on the next line.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 11,
+            "end": 23,
+            "kind": "load-bearing",
+            "action": "keep"
+          },
+          {
+            "start": 26,
+            "end": 39,
+            "kind": "load-bearing",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "echo ok \\\n\t# keep first\n  # keep second\n  more\n"
+      }
+    },
+    {
       "id": "fish-end",
       "language": "fish",
       "operation": "scan",
