@@ -238,6 +238,7 @@ fn optional_lines(source: &str, library: bool, root: bool) -> Vec<usize> {
         }
     }
     let exports = Exports {
+        root,
         all: library,
         ..Exports::default()
     };
@@ -326,6 +327,7 @@ fn allow_implementation(
 
 #[derive(Default)]
 struct Exports {
+    root: bool,
     all: bool,
     names: BTreeSet<syn::Ident>,
     modules: BTreeMap<syn::Ident, Self>,
@@ -334,6 +336,9 @@ struct Exports {
 impl Exports {
     fn include(&mut self, tree: &UseTree) {
         match tree {
+            UseTree::Path(path) if path.ident == "self" || (self.root && path.ident == "crate") => {
+                self.include(&path.tree);
+            }
             UseTree::Path(path) => self
                 .modules
                 .entry(path.ident.clone())
@@ -913,6 +918,16 @@ pub struct Hidden;
 pub use details::*;"#;
     assert_eq!(optional_lines(source, true, true), [4, 6, 8]);
     assert_eq!(optional_lines(source, false, true), [2, 4, 6, 8]);
+}
+
+#[test]
+fn reexports_can_start_at_the_current_module_or_crate_root() {
+    for prefix in ["self", "crate"] {
+        let source = format!(
+            "pub use {prefix}::details::Data;\nmod details {{\n/// Data.\npub struct Data;\n}}"
+        );
+        assert!(optional_lines(&source, true, true).is_empty(), "{prefix}");
+    }
 }
 
 #[test]
