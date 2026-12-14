@@ -258,14 +258,12 @@ fn local_name(path: &syn::Path) -> Option<&syn::Ident> {
     }
 }
 
-fn allow_items(
-    items: &[Item],
-    library: bool,
-    visible_path: bool,
-    allow: &mut impl FnMut(&[Attribute]),
-) {
-    let public = |vis: &Visibility| library && visible_path && matches!(vis, Visibility::Public(_));
-    let private_types: BTreeSet<_> = items
+fn is_public(vis: &Visibility) -> bool {
+    matches!(vis, Visibility::Public(_))
+}
+
+fn private_type_names(items: &[Item]) -> BTreeSet<&syn::Ident> {
+    items
         .iter()
         .filter_map(|item| {
             let (name, vis, attrs) = if let Item::Struct(s) = item {
@@ -279,9 +277,53 @@ fn allow_items(
             } else {
                 return None;
             };
-            (!public(vis) || hidden(attrs)).then_some(name)
+            (!is_public(vis) || hidden(attrs)).then_some(name)
         })
-        .collect();
+        .collect()
+}
+
+fn allow_implementation(
+    implementation: &syn::ItemImpl,
+    private_types: &BTreeSet<&syn::Ident>,
+    allow: &mut impl FnMut(&[Attribute]),
+) {
+    if hidden(&implementation.attrs)
+        || local_type_name(&implementation.self_ty).is_some_and(|name| private_types.contains(name))
+    {
+        return;
+    }
+    let mut has_public_member = false;
+    for member in &implementation.items {
+        let attrs = if let ImplItem::Fn(method) = member
+            && is_public(&method.vis)
+        {
+            &method.attrs
+        } else if let ImplItem::Const(c) = member
+            && is_public(&c.vis)
+        {
+            &c.attrs
+        } else {
+            continue;
+        };
+        allow(attrs);
+        has_public_member |= !hidden(attrs);
+    }
+    let visible_trait = implementation.trait_.as_ref().is_some_and(|(path, _)| {
+        !local_name(path).is_some_and(|name| private_types.contains(name))
+    });
+    if has_public_member || visible_trait {
+        allow(&implementation.attrs);
+    }
+}
+
+fn allow_items(
+    items: &[Item],
+    library: bool,
+    visible_path: bool,
+    allow: &mut impl FnMut(&[Attribute]),
+) {
+    let public = |vis: &Visibility| library && visible_path && is_public(vis);
+    let private_types = private_type_names(items);
     for item in items {
         if let Item::Mod(module) = item {
             let visible = public(&module.vis) && !hidden(&module.attrs);
@@ -391,31 +433,8 @@ fn allow_items(
         } else if let Item::Impl(i) = item
             && library
             && visible_path
-            && !hidden(&i.attrs)
-            && !local_type_name(&i.self_ty).is_some_and(|name| private_types.contains(name))
         {
-            let mut has_public_member = false;
-            for member in &i.items {
-                let attrs = if let ImplItem::Fn(method) = member
-                    && public(&method.vis)
-                {
-                    &method.attrs
-                } else if let ImplItem::Const(c) = member
-                    && public(&c.vis)
-                {
-                    &c.attrs
-                } else {
-                    continue;
-                };
-                allow(attrs);
-                has_public_member |= !hidden(attrs);
-            }
-            let visible_trait = i.trait_.as_ref().is_some_and(|(path, _)| {
-                !local_name(path).is_some_and(|name| private_types.contains(name))
-            });
-            if has_public_member || visible_trait {
-                allow(&i.attrs);
-            }
+            allow_implementation(i, &private_types, allow);
         }
     }
 }
