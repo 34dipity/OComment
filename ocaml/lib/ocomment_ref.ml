@@ -6730,15 +6730,15 @@ let fence_marker line =
 
 let opens_a_list_item trimmed =
   let length = String.length trimmed in
-  if length >= 2 && (trimmed.[0] = '-' || trimmed.[0] = '*' || trimmed.[0] = '+')
-     && trimmed.[1] = ' ' then true
+  if length > 0 && (trimmed.[0] = '-' || trimmed.[0] = '*' || trimmed.[0] = '+')
+     && (length = 1 || trimmed.[1] = ' ') then true
   else
     let digits = ref 0 in
     while !digits < length && trimmed.[!digits] >= '0' && trimmed.[!digits] <= '9' do
       incr digits done;
-    !digits > 0 && !digits + 1 < length
+    !digits > 0 && !digits < length
     && (trimmed.[!digits] = '.' || trimmed.[!digits] = ')')
-    && trimmed.[!digits + 1] = ' '
+    && (!digits + 1 = length || trimmed.[!digits + 1] = ' ')
 
 (** Whether a line is a link reference definition, whose destination a join would put inside a sentence.
    The destination is what tells one from prose that merely opens with a link: a definition is "[label]: destination" and a destination is one token, while a doc comment writing a sentence that starts with an intra-doc link joins like any other. *)
@@ -6859,7 +6859,7 @@ let leading_spaces line =
 let opens_an_item line =
   let indent = leading_spaces line in
   let trimmed = String.sub line indent (String.length line - indent) in
-  if trimmed = "" || not (opens_a_list_item trimmed) then None
+  if not (opens_a_list_item trimmed && String.contains trimmed ' ') then None
   else
     let width = ref 0 in
     while !width < String.length trimmed && trimmed.[!width] <> ' ' do incr width done;

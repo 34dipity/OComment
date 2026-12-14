@@ -1,0 +1,145 @@
+{
+  "version": 1,
+  "cases": [
+    {
+      "id": "wrap-isolated-dash",
+      "language": "html",
+      "operation": "transform",
+      "options": {
+        "policy": "none",
+        "layout": "lines",
+        "style": {
+          "wrap": "sentence"
+        }
+      },
+      "source_utf8": "<!--\n-\nword\n    example -->",
+      "note": "An isolated list marker must stay separate from the following text and indented example.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 27,
+            "kind": "html-comment",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "<!--\n-\nword\n    example -->",
+        "runs": []
+      }
+    },
+    {
+      "id": "wrap-isolated-plus",
+      "language": "html",
+      "operation": "transform",
+      "options": {
+        "policy": "none",
+        "layout": "lines",
+        "style": {
+          "wrap": "sentence"
+        }
+      },
+      "source_utf8": "<!--\n+\nword\n    example -->",
+      "note": "An isolated list marker must stay separate from the following text and indented example.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 27,
+            "kind": "html-comment",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "<!--\n+\nword\n    example -->",
+        "runs": []
+      }
+    },
+    {
+      "id": "wrap-isolated-star",
+      "language": "html",
+      "operation": "transform",
+      "options": {
+        "policy": "none",
+        "layout": "lines",
+        "style": {
+          "wrap": "sentence"
+        }
+      },
+      "source_utf8": "<!--\n*\nword\n    example -->",
+      "note": "An isolated list marker must stay separate from the following text and indented example.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 27,
+            "kind": "html-comment",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "<!--\n*\nword\n    example -->",
+        "runs": []
+      }
+    },
+    {
+      "id": "wrap-isolated-ordinal",
+      "language": "html",
+      "operation": "transform",
+      "options": {
+        "policy": "none",
+        "layout": "lines",
+        "style": {
+          "wrap": "sentence"
+        }
+      },
+      "source_utf8": "<!--\n1.\nword\n    example -->",
+      "note": "An isolated list marker must stay separate from the following text and indented example.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 28,
+            "kind": "html-comment",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "<!--\n1.\nword\n    example -->",
+        "runs": []
+      }
+    },
+    {
+      "id": "wrap-isolated-parenthesis",
+      "language": "html",
+      "operation": "transform",
+      "options": {
+        "policy": "none",
+        "layout": "lines",
+        "style": {
+          "wrap": "sentence"
+        }
+      },
+      "source_utf8": "<!--\n12)\nword\n    example -->",
+      "note": "An isolated list marker must stay separate from the following text and indented example.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 29,
+            "kind": "html-comment",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "<!--\n12)\nword\n    example -->",
+        "runs": []
+      }
+    }
+  ]
+}
