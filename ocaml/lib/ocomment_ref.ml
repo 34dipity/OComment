@@ -995,13 +995,17 @@ type accumulator = {
   mutable yaml_blocks_rev : yaml_block_scalar list;
 }
 
-let add_comment ?(literate_gaps = []) accumulator source language options lexical start finish =
+let make_comment ?(literate_gaps = []) source language options lexical start finish =
   let start = max 0 (min start (Bytes.length source)) in
   let finish = max start (min finish (Bytes.length source)) in
   let kind = classify source language lexical start finish in
   let raw = Bytes.sub_string source start (finish - start) in
   let kind, decided = claim options kind raw in
-  accumulator.comments_rev <- { span = { start; finish }; kind; disposition = decided; shape = None; kept_by_regex = None; literate_gaps; embedded_layout = None } :: accumulator.comments_rev
+  { span = { start; finish }; kind; disposition = decided; shape = None; kept_by_regex = None; literate_gaps; embedded_layout = None }
+
+let add_comment ?literate_gaps accumulator source language options lexical start finish =
+  let comment = make_comment ?literate_gaps source language options lexical start finish in
+  accumulator.comments_rev <- comment :: accumulator.comments_rev
 
 let add_error accumulator code message start finish =
   accumulator.diagnostics_rev <- { code; message; severity = Error; span = { start; finish } } :: accumulator.diagnostics_rev

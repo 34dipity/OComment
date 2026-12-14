@@ -839,6 +839,11 @@ impl<'a> Scanner<'a> {
     }
 
     fn add_comment(&mut self, start: usize, end: usize, lexical_kind: CommentKind) {
+        self.comments
+            .push(self.comment_at(start, end, lexical_kind));
+    }
+
+    fn comment_at(&self, start: usize, end: usize, lexical_kind: CommentKind) -> Comment {
         let start = start.min(self.source.len());
         let end = end.max(start).min(self.source.len());
         let kind = classify_comment(
@@ -851,11 +856,11 @@ impl<'a> Scanner<'a> {
         );
         let raw = &self.source[start..end];
         let (kind, disposition) = claim(kind, &self.options, raw, &self.patterns);
-        self.comments.push(Comment::new(
+        Comment::new(
             ByteSpan::new(start + self.offset, end + self.offset),
             kind,
             disposition,
-        ));
+        )
     }
 
     fn merge_child(&mut self, child: Scanner<'_>) {
