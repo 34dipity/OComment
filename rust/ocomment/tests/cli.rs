@@ -2865,6 +2865,44 @@ fi"#,
     git(root, &["add", "other.rs"]);
 }
 
+#[cfg(unix)]
+#[test]
+fn staged_fix_keeps_line_breaks_in_the_selected_index_name() {
+    let directory = repository();
+    let root = directory.path();
+    let source = b"let value = 1; // remove\n";
+    fs::write(root.join("value.rs"), source).unwrap();
+    git(root, &["add", "value.rs"]);
+    let default = root.join(".git/index");
+    let original = fs::read(&default).unwrap();
+    for suffix in ["\n", "\r", "\r\n"] {
+        let selected = root.join(format!(".git/index{suffix}"));
+        fs::copy(&default, &selected).unwrap();
+        let fixed = command()
+            .current_dir(root)
+            .env("PATH", test_path())
+            .env("GIT_INDEX_FILE", &selected)
+            .args(["fix", "--staged", "--index-only"])
+            .output()
+            .unwrap();
+        assert_eq!(fixed.status.code(), Some(1), "{fixed:?}");
+        assert_eq!(
+            fs::read(&default).unwrap(),
+            original,
+            "changed the default index"
+        );
+        let staged = common::isolated(git_program())
+            .current_dir(root)
+            .env("GIT_INDEX_FILE", &selected)
+            .args(["show", ":value.rs"])
+            .output()
+            .unwrap();
+        assert!(staged.status.success(), "{staged:?}");
+        assert_eq!(staged.stdout, b"let value = 1; \n");
+    }
+    assert_eq!(fs::read(root.join("value.rs")).unwrap(), source);
+}
+
 #[test]
 fn staged_fix_obeys_the_lock_of_the_selected_index() {
     let directory = repository();

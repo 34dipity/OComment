@@ -748,8 +748,11 @@ fn git_path(root: &Path, name: &str) -> Result<PathBuf> {
 }
 
 fn trim_line_ending(bytes: &mut Vec<u8>) {
-    while matches!(bytes.last(), Some(b'\r' | b'\n')) {
+    if bytes.ends_with(b"\n") {
         bytes.pop();
+        if cfg!(windows) && bytes.ends_with(b"\r") {
+            bytes.pop();
+        }
     }
 }
 
