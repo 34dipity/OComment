@@ -13047,6 +13047,44 @@
       }
     },
     {
+      "id": "vue-quoted-boundary-double",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template><p title=\"</template>\">{{ y /* note */ }}</p></template>",
+      "note": "A quoted attribute value can contain a closing tag before an interpolation.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 38,
+            "end": 48,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "vue-quoted-boundary-single",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template><a title='<template>'>{{ v /* keep scanning */ }}</a></template>",
+      "note": "A tag in a single-quoted attribute does not open a nested template.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 37,
+            "end": 56,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
       "id": "vue-exact-attributes-directives-and-nested-v-pre",
       "language": "vue",
       "operation": "scan",

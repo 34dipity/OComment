@@ -8791,6 +8791,8 @@ fn find_balanced_html_close(bytes: &[u8], content_start: usize, name: &[u8]) -> 
                 }
             }
             index = tag_end;
+        } else if html_tag_candidate(bytes, tag) {
+            index = html_tag_end(bytes, tag)?;
         } else {
             index = tag + 1;
         }

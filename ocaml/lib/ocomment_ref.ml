@@ -5568,9 +5568,10 @@ let sfc_balanced_close source content_start name =
         && sfc_tag_boundary
              (if name_start + String.length name < length
               then Some (Bytes.get source (name_start + String.length name)) else None) in
-      if not same then loop (tag + 1) depth else
+      if not same && not (sfc_tag_candidate source tag) then loop (tag + 1) depth else
       match sfc_html_tag_end source tag with
       | None -> None
+      | Some finish when not same -> loop finish depth
       | Some finish when closing ->
         if depth = 1 then Some tag else loop finish (depth - 1)
       | Some finish ->
