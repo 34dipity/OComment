@@ -69,6 +69,11 @@ pub fn run_staged(request: StagedRequest<'_>) -> Result<u8> {
     let root = repository_root()?;
     resolved.cwd.clone_from(&root);
     let generated = crate::generated::Generated::load()?;
+    let snapshot = if operation.writes() {
+        index_snapshot(&root)?
+    } else {
+        None
+    };
     let (blobs, mut skipped) = configured_paths(&root, staged_paths(&root, paths)?, resolved)?;
     if blobs.is_empty() && skipped.is_empty() {
         let stderr = std::io::stderr();
@@ -268,7 +273,7 @@ pub fn run_staged(request: StagedRequest<'_>) -> Result<u8> {
     let applied = operation.writes()
         && (!invalid || (resolved.config.policy.force_invalid && !staged_conflict));
     if applied {
-        fix_index(&root, &entries, index_only)?;
+        fix_index(&root, &entries, index_only, snapshot)?;
     }
     let files: Vec<_> = entries.into_iter().map(|entry| entry.processed).collect();
     output::render(
@@ -296,7 +301,28 @@ pub fn run_staged(request: StagedRequest<'_>) -> Result<u8> {
     Ok(output::exit_code(operation, &files, applied && output::changed(&files)).max(denied))
 }
 
-fn fix_index(root: &Path, entries: &[IndexEntry], index_only: bool) -> Result<()> {
+struct IndexSnapshot {
+    path: PathBuf,
+    bytes: Vec<u8>,
+}
+
+fn index_snapshot(root: &Path) -> Result<Option<IndexSnapshot>> {
+    let path = root.join(git_path(root, "index")?);
+    match fs::read(&path) {
+        Ok(bytes) => Ok(Some(IndexSnapshot { path, bytes })),
+        Err(error) if error.kind() == std::io::ErrorKind::NotFound => Ok(None),
+        Err(error) => {
+            Err(error).with_context(|| format!("cannot read Git index {}", path.display()))
+        }
+    }
+}
+
+fn fix_index(
+    root: &Path,
+    entries: &[IndexEntry],
+    index_only: bool,
+    snapshot: Option<IndexSnapshot>,
+) -> Result<()> {
     let changed: Vec<_> = entries
         .iter()
         .filter(|entry| entry.processed.result.changed())
@@ -304,14 +330,10 @@ fn fix_index(root: &Path, entries: &[IndexEntry], index_only: bool) -> Result<()
     if changed.is_empty() {
         return Ok(());
     }
-    let index_path = git_path(root, "index")?;
-    let index_path = if index_path.is_absolute() {
-        index_path
-    } else {
-        root.join(index_path)
-    };
-    let original_index = fs::read(&index_path)
-        .with_context(|| format!("cannot read Git index {}", index_path.display()))?;
+    let IndexSnapshot {
+        path: index_path,
+        bytes: original_index,
+    } = snapshot.context("Git index changed during the scan; no files were modified")?;
     if index_path.with_file_name("index.lock").exists() {
         bail!(
             "Git index is locked; no files were modified; another Git process may be \

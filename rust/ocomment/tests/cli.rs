@@ -2818,6 +2818,29 @@ fi"#,
     }
 }
 
+#[cfg(unix)]
+#[test]
+fn staged_fix_preserves_an_index_updated_during_line_selection() {
+    let directory = repository();
+    let root = directory.path();
+    let path = root.join("value.rs");
+    let staged = b"let value = 1; // remove\n";
+    let newer = b"let value = 1; // remove\nlet other = 2;\n";
+    fs::write(&path, staged).unwrap();
+    git(root, &["add", "value.rs"]);
+    fs::write(&path, newer).unwrap();
+    let output = staged_fix_with_git(
+        root,
+        r#"case " $* " in
+  *" --unified=0 "*) "$REAL_GIT" add -- value.rs || exit 4 ;;
+esac"#,
+    );
+    assert_eq!(git(root, &["show", ":value.rs"]), newer, "{output:?}");
+    assert_eq!(fs::read(&path).unwrap(), newer);
+    assert_eq!(output.status.code(), Some(2), "{output:?}");
+    assert!(String::from_utf8_lossy(&output.stderr).contains("changed"));
+}
+
 #[test]
 fn staged_line_selection_ignores_display_conversions() {
     let directory = repository();
