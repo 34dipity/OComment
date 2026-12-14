@@ -160,7 +160,7 @@ def run_blocks(text: str) -> list[tuple[int, str]]:
 def shell_nodes(body: str) -> Iterator[dict[str, object]]:
     result = subprocess.run(
         ["shfmt", "--language-dialect", "bash", "--to-json"],
-        input=body,
+        input=re.sub(r"\$\{\{[^'{}\n]*}}", "EXPR", body),
         capture_output=True,
         text=True,
         check=True,
@@ -235,6 +235,15 @@ def refuse_run_comments(blocks: list[tuple[int, str]], where: str) -> list[str]:
 
 
 def self_test_run_comments() -> int:
+    expressions = (
+        "steps:\n"
+        "  - run: 'echo \"${{ github.sha }}\" \"# value\"'\n"
+        "  - run: 'echo \"${{ runner.os }}\" # optional'\n"
+    )
+    comments = refuse_run_comments(run_blocks(expressions), "expressions.yml")
+    if comments != ["expressions.yml:3: optional shell comment"]:
+        print(f"the shell rule misread Actions expressions: {comments}", file=sys.stderr)
+        return 1
     step = "- run: 'echo ok # optional'\n  env:\n    run: 'echo data # value'\n"
     for prefix, indent in (("", ""), ("runs:\n  steps:\n", "    "), ("jobs:\n  test:\n    steps:\n", "      ")):
         document = prefix + textwrap.indent(step, indent)
