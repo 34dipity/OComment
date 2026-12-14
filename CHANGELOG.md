@@ -86,6 +86,9 @@ In the `github` and `agent` formats, a valid working file with only removal cand
 
 ### Fixed
 
+The `--staged` option batches Git object reads and treats each selected filename literally.
+A staged fix ignores display settings when selecting added lines and stops if the index changes during the scan.
+
 - The `editorconfig` and `indented-hash` profiles recognize comments after spaces and tabs.
   [The configuration guide](docs/configuration.md#the-profiles-ocomment-ships-with) lists affected files and report changes.
   Rust callers can use [the updated `LineDelimiter` fields](docs/library.md#versioning).
