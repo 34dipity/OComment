@@ -24,7 +24,7 @@ $ ocomment strip --language rust --dialect mysql
 ocomment: invalid effective language/dialect selection: unsupported dialect `mysql` for rust; supported: standard
 ```
 
-OComment has 104 built-in languages covering 260 file extensions and 33 named dialects.
+OComment has 104 built-in languages covering 262 file extensions and 33 named dialects.
 
 | Language | Extensions | Dialects |
 | --- | --- | --- |
@@ -127,7 +127,7 @@ OComment has 104 built-in languages covering 260 file extensions and 33 named di
 | `groovy` | `.groovy`, `.gvy`, `.gy`, `.gsh`, `.gradle`, `.jenkinsfile` | `standard` |
 | `powershell` | `.ps1`, `.psm1`, `.psd1` | `standard` |
 | `puppet` | `.pp` | `standard` |
-| `xml` | `.xml`, `.pom`, `.csproj`, `.vcxproj`, `.fsproj`, `.vbproj`, `.props`, `.targets`, `.xaml`, `.nuspec`, `.resx`, `.runsettings`, `.wixproj`, `.xslt`, `.xsl`, `.xsd`, `.plist`, `.xcscheme`, `.xcworkspacedata` | `standard` |
+| `xml` | `.xml`, `.pom`, `.csproj`, `.vcxproj`, `.fsproj`, `.vbproj`, `.props`, `.targets`, `.xaml`, `.nuspec`, `.resx`, `.runsettings`, `.wixproj`, `.xslt`, `.xsl`, `.xsd`, `.plist`, `.entitlements`, `.xcprivacy`, `.xcscheme`, `.xcworkspacedata` | `standard` |
 | `jinja` | `.j2`, `.jinja`, `.jinja2` | `standard` |
 | `gotemplate` | `.gotmpl`, `.gohtml`, `.tpl` | `standard` |
 | `bazelrc` | `.bazelrc` | `standard` |

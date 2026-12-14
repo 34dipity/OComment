@@ -774,6 +774,8 @@ extensions = [
   "xsl",
   "xsd",
   "plist",
+  "entitlements",
+  "xcprivacy",
   "xcscheme",
   "xcworkspacedata",
 ]
