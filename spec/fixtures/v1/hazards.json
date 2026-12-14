@@ -14110,6 +14110,56 @@
       }
     },
     {
+      "id": "vue-expression-object-division",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template><a :id=\"{count: 1} / 2 /* binding */\"/>{{ {n: 3} / 4 /* value */ }}</template>",
+      "note": "An initial object literal in a binding or interpolation can be the numerator in a division.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 33,
+            "end": 46,
+            "kind": "block",
+            "action": "remove"
+          },
+          {
+            "start": 63,
+            "end": 74,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "vue-expression-event-statements",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template><b @click=\"{} /[/*]/.test(x); y() /* event */\" :title=\"{a: 1} / 3 /* binding */\"/></template>",
+      "note": "An inline event handler can start with a statement block before a regular expression.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 44,
+            "end": 55,
+            "kind": "block",
+            "action": "remove"
+          },
+          {
+            "start": 76,
+            "end": 89,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
       "id": "vue-exact-attributes-directives-and-nested-v-pre",
       "language": "vue",
       "operation": "scan",

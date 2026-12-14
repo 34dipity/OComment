@@ -5396,7 +5396,7 @@ impl<'a> Scanner<'a> {
                     return;
                 };
                 let end = start + length;
-                self.scan_vue_expression(start, end);
+                self.scan_vue_javascript(start, end, false);
                 index = end + 2;
                 continue;
             }
@@ -5433,7 +5433,7 @@ impl<'a> Scanner<'a> {
         }
     }
 
-    fn scan_vue_expression(&mut self, start: usize, end: usize) {
+    fn scan_vue_javascript(&mut self, start: usize, end: usize, statements: bool) {
         let mut child = Scanner::child(
             &self.source[start..end],
             Language::JavaScript,
@@ -5441,7 +5441,7 @@ impl<'a> Scanner<'a> {
             self.patterns.clone(),
             self.offset + start,
         );
-        child.scan_js_region(0, None, 0, false);
+        child.scan_js_region(0, None, 0, statements);
         self.merge_child(child);
     }
 
@@ -5457,15 +5457,9 @@ impl<'a> Scanner<'a> {
             };
             let value_start = start + value.start;
             let value_end = start + value.end;
-            let mut child = Scanner::child(
-                &self.source[value_start..value_end],
-                Language::JavaScript,
-                self.options.clone(),
-                self.patterns.clone(),
-                self.offset + value_start,
-            );
-            child.scan_javascript();
-            self.merge_child(child);
+            let statements = (name.starts_with(b"@") || name.starts_with(b"v-on:"))
+                && self.source[value_start..value_end].contains(&b';');
+            self.scan_vue_javascript(value_start, value_end, statements);
         }
     }
 

@@ -5612,10 +5612,10 @@ let merge_sfc_child accumulator offset child =
       start = diagnostic.span.start + offset; finish = diagnostic.span.finish + offset } }
       :: accumulator.diagnostics_rev) (List.rev child.diagnostics_rev)
 
-let scan_vue_expression source options accumulator start finish =
+let scan_vue_javascript ~statements source options accumulator start finish =
   let child_source = Bytes.sub source start (finish - start) in
   let child = { comments_rev = []; diagnostics_rev = []; yaml_blocks_rev = [] } in
-  ignore (scan_js_code ~expression:true child_source JavaScript options child 0 None 0);
+  ignore (scan_js_code ~expression:(not statements) child_source JavaScript options child 0 None 0);
   merge_sfc_child accumulator start child
 
 let scan_vue_attribute_code source _language options accumulator start finish =
@@ -5628,10 +5628,10 @@ let scan_vue_attribute_code source _language options accumulator start finish =
       | Some (value_start, value_finish) ->
         let value_start = start + value_start in
         let value_finish = start + value_finish in
-        let child_source = Bytes.sub source value_start (value_finish - value_start) in
-        let child = { comments_rev = []; diagnostics_rev = []; yaml_blocks_rev = [] } in
-        scan_javascript ~offset:value_start child_source JavaScript options child;
-        merge_sfc_child accumulator value_start child)
+        let statements =
+          (String.starts_with ~prefix:"@" name || String.starts_with ~prefix:"v-on:" name)
+          && Bytes.contains (Bytes.sub source value_start (value_finish - value_start)) ';' in
+        scan_vue_javascript ~statements source options accumulator value_start value_finish)
     (parse_tag_attributes ~vue:true attrs)
 
 let svelte_tag_end source language options accumulator start =
@@ -5749,7 +5749,7 @@ and scan_vue_template ~interpolate source language options accumulator =
     match find_from source start "}}" with
     | None -> length
     | Some finish ->
-      scan_vue_expression source options accumulator start finish;
+      scan_vue_javascript ~statements:false source options accumulator start finish;
       finish + 2 in
   let html_comment index =
     let finish, closed = match find_from source (index + 4) "-->" with
