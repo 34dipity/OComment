@@ -7,7 +7,9 @@ line_comments = [{ start = "#", requires_line_start = true, kind = "line" }]
 [files]
 hidden = true
 exclude = [
-  "rust/ocomment/src/runtime/wasm*_layer/**",
+  "rust/ocomment/src/runtime/wasm_component_layer/**",
+  "rust/ocomment/src/runtime/wasm_runtime_layer/**",
+  "rust/ocomment/src/runtime/wasmi_runtime_layer/**",
   "spec/fixtures/**",
   "editors/vscode/test-fixtures/**",
   "release-extras/**",
