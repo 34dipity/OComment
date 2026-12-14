@@ -424,15 +424,15 @@ struct FixArgs {
     interactive: bool,
 }
 
-impl FixArgs {
-    const fn writes(&self) -> Writes {
-        if self.tidy {
-            Writes::RewritesOnly
-        } else {
-            Writes::Everything
-        }
+const fn selected_writes(tidy: bool) -> Writes {
+    if tidy {
+        Writes::RewritesOnly
+    } else {
+        Writes::Everything
     }
+}
 
+impl FixArgs {
     fn target(self) -> TargetArgs {
         TargetArgs {
             paths: self.paths,
@@ -617,7 +617,7 @@ pub fn run() -> Result<u8> {
         ),
         Some(Command::Check(args)) => run_target(Operation::Check, args, &common, RunFlags::NONE),
         Some(Command::Fix(args)) if args.dry_run => {
-            let operation = Operation::Diff(args.writes());
+            let operation = Operation::Diff(selected_writes(args.tidy));
             run_target(operation, args.target(), &common, RunFlags::DRY_RUN)
         }
         Some(Command::Fix(args)) if args.interactive => {
@@ -628,14 +628,14 @@ pub fn run() -> Result<u8> {
                 bail!("--interactive needs a terminal; run without -i or use `ocomment diff`");
             }
             run_target(
-                Operation::Fix(args.writes()),
+                Operation::Fix(selected_writes(args.tidy)),
                 args.target(),
                 &common,
                 RunFlags::INTERACTIVE,
             )
         }
         Some(Command::Fix(args)) => {
-            let operation = Operation::Fix(args.writes());
+            let operation = Operation::Fix(selected_writes(args.tidy));
             run_target(operation, args.target(), &common, RunFlags::NONE)
         }
         Some(Command::Diff(args)) => run_target(
