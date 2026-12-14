@@ -8872,11 +8872,7 @@ fn vue_operand_follows(tail: &[u8]) -> bool {
     })
 }
 
-fn vue_interpolation_opens_tag(rest: &[u8], has_end: bool) -> bool {
-    if !has_end || !rest.starts_with(b"<") || !html_tag_candidate(rest, 0) {
-        return false;
-    }
-    let mut parts = &rest[1..];
+fn vue_comparison_continues(mut parts: &[u8]) -> bool {
     let (suffix, op) = loop {
         let name = parts
             .iter()
@@ -8890,7 +8886,7 @@ fn vue_interpolation_opens_tag(rest: &[u8], has_end: bool) -> bool {
             break (suffix, op);
         }
     };
-    let expression = match op.split_first() {
+    match op.split_first() {
         Some((b'>', next)) => vue_operand_follows(next),
         Some((b'(' | b'[' | b'+' | b'*' | b'%' | b'^' | b'&' | b'|', _)) => true,
         Some((b'/', next)) => !next.trim_ascii_start().starts_with(b">"),
@@ -8898,8 +8894,14 @@ fn vue_interpolation_opens_tag(rest: &[u8], has_end: bool) -> bool {
             op.len() < suffix.len() || next.first().is_some_and(u8::is_ascii_whitespace)
         }
         _ => vue_relational_keyword(op),
-    };
-    if suffix.len() < rest.len() - 1 && expression {
+    }
+}
+
+fn vue_interpolation_opens_tag(rest: &[u8], has_end: bool) -> bool {
+    if !has_end || !rest.starts_with(b"<") || !html_tag_candidate(rest, 0) {
+        return false;
+    }
+    if rest[1].is_ascii_alphabetic() && vue_comparison_continues(&rest[1..]) {
         return false;
     }
     for (i, &byte) in rest.iter().enumerate().skip(1) {

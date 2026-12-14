@@ -5666,6 +5666,18 @@ let vue_interpolation_crosses_block source comments =
         (next = length || not (js_identifier_continue (Bytes.get source next))
          || List.exists (keyword first) ["new"; "typeof"; "void"; "delete"; "await"; "async"]
          || relational next)) in
+  let rec comparison_continues pos =
+    if pos < length && (js_identifier_continue (Bytes.get source pos) || Bytes.get source pos = '-')
+    then comparison_continues (pos + 1)
+    else let next = vue_skip_whitespace source pos in
+      next < length &&
+      (match Bytes.get source next with
+       | '.' -> comparison_continues (vue_skip_whitespace source (next + 1))
+       | '>' -> operand (next + 1)
+       | '(' | '[' | '+' | '*' | '%' | '^' | '&' | '|' -> true
+       | '/' -> not (starts source (vue_skip_whitespace source (next + 1)) ">")
+       | '-' -> next > pos || vue_skip_whitespace source (next + 1) > next + 1
+       | _ -> relational next) in
   let opens_tag start =
     let rec check pos =
       if pos >= length then false else
@@ -5681,21 +5693,10 @@ let vue_interpolation_crosses_block source comments =
       | '?' when pos > start + 1 -> false
       | ('&' | '|') as op when pos + 1 < length && Bytes.get source (pos + 1) = op -> false
       | _ -> check (pos + 1) in
-    let rec expression pos =
-      if pos < length && (js_identifier_continue (Bytes.get source pos) || Bytes.get source pos = '-')
-      then expression (pos + 1)
-      else let next = vue_skip_whitespace source pos in
-        pos > start + 1 && next < length &&
-        (match Bytes.get source next with
-         | '.' -> expression (vue_skip_whitespace source (next + 1))
-         | '>' -> operand (next + 1)
-         | '(' | '[' | '+' | '*' | '%' | '^' | '&' | '|' -> true
-         | '/' -> not (starts source (vue_skip_whitespace source (next + 1)) ">")
-         | '-' -> next > pos || vue_skip_whitespace source (next + 1) > next + 1
-         | _ -> relational next) in
     Option.fold ~none:false ~some:(fun stop -> stop > start) last_angle
     && Bytes.get source start = '<' && sfc_tag_candidate source start
-    && not (expression (start + 1)) && check (start + 1) in
+    && not (sfc_alphabetic (Bytes.get source (start + 1)) && comparison_continues (start + 1))
+    && check (start + 1) in
   let closing_name pos =
     let name = vue_skip_whitespace source pos in
     ascii_case_starts source name "template" && vue_text_boundary source (name + 8) in
