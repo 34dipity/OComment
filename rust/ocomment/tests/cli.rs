@@ -250,15 +250,26 @@ fn tidy_preview_exit_status_follows_edits_in_every_format() {
     let (_, option) = help.split_once("--format <FORMAT>").unwrap();
     let (_, choices) = option.split_once("[possible values: ").unwrap();
     let (formats, _) = choices.split_once(']').unwrap();
+    git(root, &["add", "sample.rs", "other.rs", "broken.rs"]);
+    let index = git(root, &["write-tree"]);
     for format in formats.split(", ") {
-        for (file, expected) in [("other.rs", 0), ("sample.rs", 1)] {
-            let output = run(
-                root,
-                &["fix", "--tidy", "--dry-run", "--format", format, file],
-            );
-            assert_eq!(output.status.code(), Some(expected), "{format} {file}");
+        for (file, expected) in [("other.rs", 0), ("sample.rs", 1), ("broken.rs", 2)] {
+            for source in [&[][..], &["--staged"]] {
+                let target = [source, &["--format", format, file]].concat();
+                let dry = run(
+                    root,
+                    &[&["fix", "--tidy", "--dry-run"][..], &target].concat(),
+                );
+                let preview = run(root, &[&["diff", "--tidy"][..], &target].concat());
+                let case = format!("{format} {file} {source:?}");
+                assert_eq!(dry.status.code(), Some(expected), "{case}");
+                assert_eq!(preview.status.code(), Some(expected), "{case}");
+                assert_eq!(preview.stdout, dry.stdout, "{case}");
+                assert_eq!(preview.stderr, dry.stderr, "{case}");
+            }
         }
     }
+    assert_eq!(git(root, &["write-tree"]), index);
 }
 
 #[test]
