@@ -56,6 +56,20 @@ const GROUPS: &[Group] = &[
         tests: &[],
     },
     Group {
+        name: "Haskell options and line boundaries",
+        package: "ocomment-core",
+        files: &["haskell.rs"],
+        functions: &[
+            "LineEnding::end",
+            "Scanner<'_>::check_spliced_lines",
+            "splice_padding",
+            "ghc_flag_takes_argument",
+            "read_extensions",
+        ],
+        targets: &["--test=explain", "--test=names", "--test=spec_fixtures"],
+        tests: &[],
+    },
+    Group {
         name: "incremental scanning",
         package: "ocomment-core",
         files: &["incremental.rs"],
