@@ -2968,6 +2968,20 @@ fn staged_batch_reads_resolve_relative_git_directories_at_the_call_site() {
 }
 
 #[test]
+fn staged_line_selection_keeps_the_callers_git_directory() {
+    let directory = repository();
+    let root = directory.path();
+    let sub = root.join("src");
+    fs::create_dir(&sub).unwrap();
+    fs::write(root.join("v[1].rs"), b"let value = 1; // remove\n").unwrap();
+    git(root, &["add", "v[1].rs"]);
+    git(root, &["config", "diff.relative", "true"]);
+    let preview = staged_from_subdirectory(&sub, &["diff", "--staged"]);
+    assert_eq!(preview.status.code(), Some(1), "{preview:?}");
+    assert!(String::from_utf8_lossy(&preview.stdout).contains("// remove"));
+}
+
+#[test]
 fn staged_filenames_stay_root_relative_when_git_prefers_relative_diffs() {
     let directory = repository();
     let root = directory.path();

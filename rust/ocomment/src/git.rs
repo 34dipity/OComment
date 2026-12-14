@@ -651,12 +651,12 @@ fn has_hidden_component(path: &Path) -> bool {
 fn added_line_ranges(root: &Path, path: &Path) -> Result<Vec<std::ops::Range<usize>>> {
     let output = command_output(
         Command::new("git")
-            .current_dir(root)
             .env_remove("GIT_DIFF_OPTS")
             .arg("--literal-pathspecs")
             .args([
                 "diff",
                 "--cached",
+                "--no-relative",
                 "--unified=0",
                 "--inter-hunk-context=0",
                 "--no-color",
@@ -664,7 +664,7 @@ fn added_line_ranges(root: &Path, path: &Path) -> Result<Vec<std::ops::Range<usi
                 "--no-ext-diff",
                 "--",
             ])
-            .arg(path_for_git(path)),
+            .arg(root.join(path)),
         "cannot read staged diff",
     )?;
     let text = String::from_utf8_lossy(&output);
