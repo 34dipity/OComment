@@ -26,6 +26,30 @@ fn derives(attrs: &[Attribute], names: &[&str]) -> bool {
         })
 }
 
+fn command_help(attrs: &[Attribute], roles: &[&str]) -> bool {
+    if !derives(attrs, roles) {
+        return false;
+    }
+    let mut about = false;
+    let mut long_about = false;
+    for attr in attrs
+        .iter()
+        .filter(|attr| attr.path().is_ident("command") || attr.path().is_ident("clap"))
+    {
+        let Ok(options) = attr.parse_args_with(Punctuated::<Meta, Token![,]>::parse_terminated)
+        else {
+            continue;
+        };
+        for option in options {
+            if !matches!(option, Meta::Path(_)) {
+                about |= option.path().is_ident("about");
+                long_about |= option.path().is_ident("long_about");
+            }
+        }
+    }
+    !about || !long_about
+}
+
 #[derive(Default)]
 struct Docs(BTreeSet<proc_macro2::LineColumn>);
 
@@ -228,7 +252,7 @@ fn allow_items(items: &[Item], library: bool, allow: &mut impl FnMut(&[Attribute
         } else if let Item::Struct(s) = item {
             let help = command(&s.attrs);
             if public(&s.vis) || help {
-                if public(&s.vis) || derives(&s.attrs, &["Parser", "Args"]) {
+                if public(&s.vis) || command_help(&s.attrs, &["Parser", "Args"]) {
                     allow(&s.attrs);
                 }
                 for field in &s.fields {
@@ -242,7 +266,7 @@ fn allow_items(items: &[Item], library: bool, allow: &mut impl FnMut(&[Attribute
         } else if let Item::Enum(e) = item
             && (public(&e.vis) || command(&e.attrs))
         {
-            if public(&e.vis) || derives(&e.attrs, &["Parser", "Subcommand"]) {
+            if public(&e.vis) || command_help(&e.attrs, &["Parser", "Subcommand"]) {
                 allow(&e.attrs);
             }
             for variant in &e.variants {
@@ -358,6 +382,24 @@ fn argument_and_subcommand_groups_supply_help() {
     assert!(optional_lines(source, false, false).is_empty());
     let private = "/// Internal.\n#[derive(Clone)]\nstruct Data {}";
     assert_eq!(optional_lines(private, false, false), [1]);
+}
+
+#[test]
+fn explicit_command_descriptions_replace_container_documentation() {
+    let source = r#"/// Unused.
+///
+/// More unused text.
+#[derive(Parser)]
+#[command(about = "Status")]
+#[command(long_about = None)]
+pub struct Cli {
+/// Field help.
+verbose: bool,
+}"#;
+    assert_eq!(optional_lines(source, false, false), [1, 2, 3]);
+    assert!(optional_lines(source, true, false).is_empty());
+    let long = source.replace("#[command(long_about = None)]", "");
+    assert!(optional_lines(&long, false, false).is_empty());
 }
 
 #[test]
