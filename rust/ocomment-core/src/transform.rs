@@ -414,7 +414,7 @@ fn push_haskell_edit(source: &[u8], start: usize, end: usize, pad: bool, edits: 
             source[start..end]
                 .iter()
                 .copied()
-                .filter(|b| matches!(b, b'\r' | b'\n')),
+                .filter(|b| matches!(b, b'\r' | b'\n' | 12)),
         );
     }
     edits.push(Edit {

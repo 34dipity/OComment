@@ -8261,8 +8261,8 @@ let haskell_edits source options comments =
     let rec write i =
       if i < finish then begin
         (match Bytes.get source i with
-         | ('\r' | '\n') as c -> Buffer.add_char result c
-         | ('\t' | '\012') as c when pad -> Buffer.add_char result c
+         | ('\r' | '\n' | '\012') as c -> Buffer.add_char result c
+         | '\t' when pad -> Buffer.add_char result '\t'
          | _ when pad -> Buffer.add_char result ' '
          | _ -> ());
         let width = match utf8_character source i finish with

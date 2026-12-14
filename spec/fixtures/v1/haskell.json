@@ -1658,6 +1658,96 @@
         "diagnostics": [],
         "output_utf8": "> \r> \r"
       }
+    },
+    {
+      "id": "haskell-external-form-feed-lines",
+      "language": "haskell",
+      "operation": "transform-spans",
+      "options": {
+        "layout": "lines"
+      },
+      "spans": [
+        {
+          "start": 10,
+          "end": 18,
+          "kind": "line"
+        }
+      ],
+      "source_utf8": "value = id-- note\f1\n",
+      "note": "A form feed inside a reported span separates an identifier from its argument.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 10,
+            "end": 18,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "value = id\f1\n"
+      }
+    },
+    {
+      "id": "haskell-external-form-feed-columns",
+      "language": "haskell",
+      "operation": "transform-spans",
+      "options": {
+        "layout": "columns"
+      },
+      "spans": [
+        {
+          "start": 10,
+          "end": 18,
+          "kind": "line"
+        }
+      ],
+      "source_utf8": "value = id-- note\f1\n",
+      "note": "A form feed inside a reported span separates an identifier from its argument.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 10,
+            "end": 18,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "value = id       \f1\n"
+      }
+    },
+    {
+      "id": "haskell-external-form-feed-compact",
+      "language": "haskell",
+      "operation": "transform-spans",
+      "options": {
+        "layout": "compact"
+      },
+      "spans": [
+        {
+          "start": 10,
+          "end": 18,
+          "kind": "line"
+        }
+      ],
+      "source_utf8": "value = id-- note\f1\n",
+      "note": "A form feed inside a reported span separates an identifier from its argument.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 10,
+            "end": 18,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "value = id\f1\n"
+      }
     }
   ]
 }
