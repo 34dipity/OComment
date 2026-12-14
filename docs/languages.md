@@ -313,6 +313,7 @@ OComment checks closing tag names and the order of nested elements.
 Missing or mismatched end tags prevent edits by default.
 OComment also stops edits if a trailing line comment in an interpolation contains a complete tag.
 A comment can quote a tag when the JavaScript expression continues on the next line.
+For example, `x // </template>` can continue with `<limit === (actual > floor)` on the next line.
 
 SCSS and the indented Sass syntax are CSS plus two rules: `//`
 opens a silent comment, and `#{ ... }` opens an interpolation
