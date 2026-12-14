@@ -5815,6 +5815,102 @@
         "diagnostics": [],
         "output_utf8": "(rule (action (echo \"\\| first\n\n  \"\\| second\n)))\n"
       }
+    },
+    {
+      "id": "dune-script",
+      "language": "dune",
+      "operation": "transform",
+      "options": {
+        "policy": "all",
+        "layout": "lines"
+      },
+      "source_utf8": "(* -*- tuareg -*- *)\nlet x = 1; {|; (* data *)|} (* remove *)\n",
+      "note": "The file header selects OCaml syntax and protects the script from reinterpretation.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 20,
+            "kind": "load-bearing",
+            "action": "keep"
+          },
+          {
+            "start": 49,
+            "end": 61,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "(* -*- tuareg -*- *)\nlet x = 1; {|; (* data *)|}             \n"
+      }
+    },
+    {
+      "id": "dune-script-marker-later",
+      "language": "dune",
+      "operation": "transform",
+      "options": {
+        "policy": "all",
+        "layout": "lines"
+      },
+      "source_utf8": "; control\n(* -*- tuareg -*- *) ; trim\n",
+      "note": "Only a marker at the beginning of the file selects OCaml.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 9,
+            "kind": "line",
+            "action": "remove"
+          },
+          {
+            "start": 31,
+            "end": 37,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "\n(* -*- tuareg -*- *) \n"
+      }
+    },
+    {
+      "id": "dune-script-repeat",
+      "language": "dune",
+      "operation": "transform",
+      "options": {
+        "policy": "all",
+        "layout": "lines"
+      },
+      "source_utf8": "(* -*- tuareg -*- *)\n(* -*- tuareg -*- *) (* control *)\n",
+      "note": "Only the first marker selects the OCaml reader.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 20,
+            "kind": "load-bearing",
+            "action": "keep"
+          },
+          {
+            "start": 21,
+            "end": 41,
+            "kind": "block",
+            "action": "remove"
+          },
+          {
+            "start": 42,
+            "end": 55,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "(* -*- tuareg -*- *)\n                                  \n"
+      }
     }
   ]
 }

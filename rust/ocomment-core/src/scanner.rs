@@ -5837,7 +5837,12 @@ fn specification_name(raw: &[u8], language: Language) -> Option<&'static str> {
     }
 }
 
+const DUNE_SCRIPT: &[u8] = b"(* -*- tuareg -*- *)";
+
 fn directive_name_of(raw: &[u8], language: Language) -> Option<&'static str> {
+    if language == Language::Dune && raw == DUNE_SCRIPT {
+        return Some("Dune OCaml script");
+    }
     if matches!(language, automation_languages!())
         && let Some((name, _)) = automation::instruction(language, raw)
     {
@@ -6150,6 +6155,9 @@ pub(crate) fn classify_comment(
         && is_encoding_declaration(source, start, raw)
     {
         return CommentKind::Encoding;
+    }
+    if language == Language::Dune && start == 0 && raw == DUNE_SCRIPT {
+        return CommentKind::LoadBearing;
     }
     if language == Language::Haskell && haskell::guards_line_splice(source, start, end) {
         return CommentKind::LoadBearing;

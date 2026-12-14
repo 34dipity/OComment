@@ -191,6 +191,7 @@ PROTECTED_SAMPLES: dict[str, tuple[str, str | None, bytes]] = {
     "ignore:": ("dart", None, b"// ignore: unused_local_variable\n"),
     "ignore_for_file:": ("dart", None, b"// ignore_for_file: unused_import\n"),
     "{-#": ("haskell", None, b"{-# LANGUAGE LambdaCase #-}\n"),
+    "Dune OCaml script": ("dune", None, b"(* -*- tuareg -*- *)\n"),
     "GHC line marker": ("haskell", None, b'{-\n#line 42 "Source.hs"\n-}\n'),
     "cabal:": ("haskell", None, b"{- cabal: build-depends: base -}\n"),
     "project:": ("haskell", None, b"{- project: packages: . -}\n"),
@@ -447,6 +448,9 @@ Terraform and OpenTofu use the HCL scanner for [string templates and heredocs](h
 
 In [Git configuration](https://git-scm.com/docs/git-config) and `.gitmodules`, both `#` and `;` can start comments outside double quotes.
 The [Dune](https://dune.readthedocs.io/en/stable/reference/lexical-conventions.html) scanner reads semicolon comments and preserves hashes and pipes inside atoms.
+All three layouts keep adjacent block strings separate when a comment line divides them.
+Files that start with the [OCaml script marker](https://github.com/ocaml/dune/blob/3.24.2/src/dune_lang/dune_file_script.mll) use OCaml comment syntax.
+OComment keeps the marker even under `--policy all`.
 The [opam](https://opam.ocaml.org/doc/Manual.html) scanner handles ordinary and triple-quoted strings, line comments, and nested block comments.
 It preserves URL fragments and Markdown headings inside quoted fields.
 Jinja and Go templates keep comments that control whitespace.

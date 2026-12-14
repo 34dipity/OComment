@@ -915,6 +915,14 @@ SAMPLES: dict[str, Sample] = {
         "{- # LANGUAGE LambdaCase #-}",
         KEPT_AS_LOAD_BEARING,
     ),
+    "Dune OCaml script": Sample(
+        "dune",
+        None,
+        f"{SLOT}\nlet () = (); () (* control *)\n",
+        "(* -*- tuareg -*- *)",
+        "; -*- tuareg -*-",
+        KEPT_AS_LOAD_BEARING,
+    ),
     "GHC line marker": Sample(
         "haskell",
         None,

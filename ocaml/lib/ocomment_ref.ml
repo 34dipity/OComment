@@ -922,6 +922,8 @@ let action_pin_line source start raw =
       String.starts_with ~prefix:"#" raw &&
       action_annotation (String.sub raw 1 (String.length raw - 1))
 
+let dune_script = "(* -*- tuareg -*- *)"
+
 let haskell_guards_splice source start finish raw =
   let line = String.starts_with ~prefix:"--" raw in
   if not (line || String.starts_with ~prefix:"{-" raw) then false else
@@ -963,6 +965,7 @@ let classify source language lexical start finish =
   if start = byte_order_mark_width source && String.starts_with ~prefix:"#!" raw then Shebang
   else if (language = Python || language = Ruby) &&
     encoding_declaration source start raw then Encoding
+  else if language = Dune && start = 0 && raw = dune_script then LoadBearing
   else if language = Haskell && haskell_guards_splice source start finish raw then LoadBearing
   else if language = Sql && String.starts_with ~prefix:"/*+" raw then OptimizerHint
   else if language = Sql && String.starts_with ~prefix:"/*!" raw then VersionComment
@@ -5291,6 +5294,7 @@ let scan_proof source language options accumulator =
 let scan_automation source language options accumulator =
   let emit = add_comment accumulator source language options in
   try match language with
+    | Dune when starts source 0 dune_script -> scan_ocaml source language options accumulator
     | Dotenv -> Manifest.dotenv source emit
     | Makefile -> Manifest.make source emit
     | Dockerfile -> Manifest.container source emit

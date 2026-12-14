@@ -74,6 +74,7 @@ load_bearing = [
   "go:", "+build", "triple-slash-reference", "syntax=",
   "frozen_string_literal:", "warn_indent:", "shareable_constant_value:",
   "@dart", "swift-tools-version:", "//> using",
+  "Dune OCaml script",
   "{-#", "GHC line marker", "cabal:", "project:", "stack",
   "optimizer-hint", "version-comment",
   "webpack", "vite-ignore",
@@ -123,7 +124,7 @@ fish = []
 earthly = []
 dotenv = []
 opam = []
-dune = []
+dune = ["Dune OCaml script"]
 gitconfig = []
 just = []
 starlark = ["keep", "gazelle:"]
