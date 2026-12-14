@@ -18218,6 +18218,188 @@
       }
     },
     {
+      "id": "vue-void-root-before",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "</br><template>{{ x /* active */ }}</template>",
+      "note": "A void end tag before the first block leaves the template readable.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 20,
+            "end": 32,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "vue-void-root-after",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template>{{ x /* active */ }}</template></ input >",
+      "note": "A trailing void end tag with spaces does not invalidate a component.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 15,
+            "end": 27,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "vue-void-root-between",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template>{{ x /* active */ }}</template></link><script>/* tail */</script>",
+      "note": "A void end tag between blocks does not hide later comments.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 15,
+            "end": 27,
+            "kind": "block",
+            "action": "remove"
+          },
+          {
+            "start": 56,
+            "end": 66,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "vue-void-root-repeated",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "</area></meta><template>{{ x /* active */ }}</template></wbr>",
+      "note": "Each independent void end tag leaves the next block visible.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 29,
+            "end": 41,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "vue-void-root-case",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template>{{ x /* active */ }}</template></BR>",
+      "note": "An uppercase name does not match the lowercase void list.",
+      "expect": {
+        "valid": false,
+        "comments": [
+          {
+            "start": 15,
+            "end": 27,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [
+          {
+            "code": "lexical-ambiguity",
+            "start": 41,
+            "end": 46
+          }
+        ]
+      }
+    },
+    {
+      "id": "vue-void-root-slash",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template>{{ x /* active */ }}</template></img/>",
+      "note": "An attached slash keeps the closing name outside the void list.",
+      "expect": {
+        "valid": false,
+        "comments": [
+          {
+            "start": 15,
+            "end": 27,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [
+          {
+            "code": "lexical-ambiguity",
+            "start": 41,
+            "end": 48
+          }
+        ]
+      }
+    },
+    {
+      "id": "vue-void-root-incomplete",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template>{{ x /* active */ }}</template></br",
+      "note": "The guard still requires the closing angle bracket.",
+      "expect": {
+        "valid": false,
+        "comments": [
+          {
+            "start": 15,
+            "end": 27,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [
+          {
+            "code": "lexical-ambiguity",
+            "start": 41,
+            "end": 45
+          }
+        ]
+      }
+    },
+    {
+      "id": "vue-void-root-ordinary",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template>{{ x /* active */ }}</template></section>",
+      "note": "An ordinary root end tag still needs a matching block.",
+      "expect": {
+        "valid": false,
+        "comments": [
+          {
+            "start": 15,
+            "end": 27,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [
+          {
+            "code": "lexical-ambiguity",
+            "start": 41,
+            "end": 51
+          }
+        ]
+      }
+    },
+    {
       "id": "vue-exact-attributes-directives-and-nested-v-pre",
       "language": "vue",
       "operation": "scan",

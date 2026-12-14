@@ -5564,6 +5564,12 @@ let vue_self_closing attrs =
     | Some (_, stop) -> stop = finish
     | None -> false) (parse_tag_attributes ~vue:true attrs))
 
+let vue_closing_name source after_slash =
+  let first = vue_skip_whitespace source after_slash in
+  let rec stop i =
+    if i = Bytes.length source || vue_text_boundary source i then i else stop (i + 1) in
+  Bytes.sub_string source first (stop first - first)
+
 let vue_void_tag = function
   | "area" | "base" | "br" | "col" | "embed" | "hr" | "img" | "input"
   | "link" | "meta" | "param" | "source" | "track" | "wbr" -> true
@@ -5913,7 +5919,9 @@ and scan_sfc vue source language options accumulator =
     else if vue && starts source index "</"
          && (let name = vue_skip_whitespace source (index + 2) in
              name < length && sfc_alphabetic (Bytes.get source name)) then
-      add_error accumulator "lexical-ambiguity" "unmatched single-file component end tag" index length
+      (match sfc_html_tag_end source index with
+       | Some finish when vue_void_tag (vue_closing_name source (index + 2)) -> loop finish
+       | _ -> add_error accumulator "lexical-ambiguity" "unmatched single-file component end tag" index length)
     else if Bytes.get source index = '<' then begin
       match block index with
       | Some name ->

@@ -5241,6 +5241,12 @@ impl<'a> Scanner<'a> {
                         .first()
                         .is_some_and(u8::is_ascii_alphabetic)
                 {
+                    if vue_void_tag(vue_closing_name(&bytes[index + 2..]))
+                        && let Some(end) = html_tag_end(bytes, index)
+                    {
+                        index = end;
+                        continue;
+                    }
                     self.error(
                         "lexical-ambiguity",
                         "unmatched single-file component end tag",
@@ -9129,6 +9135,15 @@ fn vue_self_closing(attrs: &[u8]) -> bool {
             .last()
             .and_then(|attr| attr.value.as_ref())
             .is_none_or(|value| value.end != attrs.len())
+}
+
+fn vue_closing_name(after_slash: &[u8]) -> &[u8] {
+    let name = after_slash.trim_ascii_start();
+    let length = name
+        .iter()
+        .take_while(|&&b| !vue_text_boundary(Some(b)))
+        .count();
+    &name[..length]
 }
 
 fn vue_void_tag(name: &[u8]) -> bool {
