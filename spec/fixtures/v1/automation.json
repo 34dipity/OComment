@@ -6631,6 +6631,55 @@
         ],
         "output_utf8": "  \r\nx = #data ; value\n\t\n\n"
       }
+    },
+    {
+      "id": "profile-carriage-return-with-data",
+      "language": "c",
+      "operation": "transform-profile",
+      "options": {
+        "layout": "lines"
+      },
+      "profile": {
+        "name": "indented",
+        "extensions": [
+          "test"
+        ],
+        "line_comments": [
+          {
+            "start": "#",
+            "kind": "line",
+            "requires_line_start": true
+          },
+          {
+            "start": ";",
+            "requires_first_nonblank": true,
+            "kind": "line"
+          }
+        ],
+        "block_comments": [],
+        "strings": [],
+        "protected_patterns": []
+      },
+      "source_utf8": "# prose\rfoo\n  ; headline\rbar\n# remove\r\n\t; trim\n",
+      "note": "Git and Docker can read text after a lone carriage return as a pattern if the comment marker disappears.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 29,
+            "end": 37,
+            "kind": "line",
+            "action": "remove"
+          },
+          {
+            "start": 40,
+            "end": 46,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "output_utf8": "# prose\rfoo\n  ; headline\rbar\n\r\n\t\n"
+      }
     }
   ]
 }

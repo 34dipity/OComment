@@ -571,6 +571,12 @@ fn scan_profile_with(
                 while end < source.len() && !matches!(source[end], b'\r' | b'\n') {
                     end += 1;
                 }
+                if (delimiter.requires_line_start || delimiter.requires_first_nonblank)
+                    && matches!(&source[end..], [b'\r', next, ..] if *next != b'\n')
+                {
+                    index = end;
+                    continue;
+                }
                 comments.push(profile_comment(
                     source,
                     index,

@@ -7412,8 +7412,13 @@ let scan_profile source profile options =
           | None -> loop (index + 1)
           | Some (delimiter, _) ->
             let finish = line_end source (index + String.length delimiter.line_start) in
-            accumulator.comments_rev <- profile_comment source profile options index finish
-              delimiter.line_kind :: accumulator.comments_rev;
+            let ambiguous =
+              (delimiter.requires_line_start || delimiter.requires_first_nonblank) &&
+              finish + 1 < Bytes.length source &&
+              Bytes.get source finish = '\r' && Bytes.get source (finish + 1) <> '\n' in
+            if not ambiguous then
+              accumulator.comments_rev <- profile_comment source profile options index finish
+                delimiter.line_kind :: accumulator.comments_rev;
             loop finish
         else if block_length > 0 then
           match block with
