@@ -334,6 +334,8 @@ let literal source lang i =
   | Puppet, '/' when slashy source i -> escaped_quote source i
   | Cmake, '\\' -> i + 2
   | Cmake, '[' -> Option.value (bracket source i) ~default:(i + 1)
+  | Dune, '"' when starts source i "\"\\|" || starts source i "\"\\>" ->
+      Option.value (Bytes.index_from_opt source (i + 3) '\n') ~default:(Bytes.length source)
   | (Cmake | Dune | Gn | Gitconfig | Rego), '"' -> escaped_quote source i
   | _ -> i + 1
 

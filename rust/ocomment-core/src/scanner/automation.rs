@@ -234,6 +234,10 @@ fn string_end(lang: Language, bytes: &[u8], i: usize) -> Option<End> {
         (Puppet, b'/') if slashy(bytes, i) => Some(escaped_quote(bytes, i)),
         (Cmake, b'\\') => Some(Ok(i + 2)),
         (Cmake, b'[') => bracket(bytes, i),
+        (Dune, b'"') if starts(bytes, i, br#""\|"#) || starts(bytes, i, br#""\>"#) => {
+            let end = bytes[i + 3..].iter().position(|&b| b == b'\n');
+            Some(Ok(end.map_or(bytes.len(), |len| i + 3 + len)))
+        }
         (Cmake | Dune | Gn | Gitconfig | Nushell | Rego, b'"') => Some(escaped_quote(bytes, i)),
         _ => None,
     }

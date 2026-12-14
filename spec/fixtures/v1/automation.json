@@ -5695,6 +5695,102 @@
         "diagnostics": [],
         "output_utf8": "(rule (action (echo \"text\n; data\"))) \n"
       }
+    },
+    {
+      "id": "dune-line-string-escaped",
+      "language": "dune",
+      "operation": "transform",
+      "options": {
+        "policy": "all",
+        "layout": "lines"
+      },
+      "source_utf8": "(rule (action (echo \"\\| payload \" ; data\n))) ; trim\n",
+      "note": "A double quote in an escaped line string does not end the argument.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 45,
+            "end": 51,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "(rule (action (echo \"\\| payload \" ; data\n))) \n"
+      }
+    },
+    {
+      "id": "dune-line-string-raw",
+      "language": "dune",
+      "operation": "transform",
+      "options": {
+        "policy": "all",
+        "layout": "lines"
+      },
+      "source_utf8": "(rule (action (echo \"\\> \"\" ; raw data\r\n))) ; trim\r\n",
+      "note": "A raw line string keeps semicolons and quote pairs until the line ends.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 43,
+            "end": 49,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "(rule (action (echo \"\\> \"\" ; raw data\r\n))) \r\n"
+      }
+    },
+    {
+      "id": "dune-line-string-continued",
+      "language": "dune",
+      "operation": "transform",
+      "options": {
+        "policy": "all",
+        "layout": "lines"
+      },
+      "source_utf8": "(rule (action (echo \"\\| a\n                    \"\\> b \" ; c\n))) ; trim\n",
+      "note": "Consecutive raw and escaped line strings can form one argument.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 62,
+            "end": 68,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "(rule (action (echo \"\\| a\n                    \"\\> b \" ; c\n))) \n"
+      }
+    },
+    {
+      "id": "dune-line-string-carriage-return",
+      "language": "dune",
+      "operation": "transform",
+      "options": {
+        "policy": "all",
+        "layout": "lines"
+      },
+      "source_utf8": "(rule (action (echo \"\\> a\r\" ; b\n))) ; trim\n",
+      "note": "Only a newline ends a raw block string.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 36,
+            "end": 42,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "(rule (action (echo \"\\> a\r\" ; b\n))) \n"
+      }
     }
   ]
 }
