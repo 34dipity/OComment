@@ -17,9 +17,9 @@ use std::{
     collections::{BTreeMap, BTreeSet, HashMap},
     ffi::OsStr,
     fs,
-    io::Write,
+    io::{BufRead, BufReader, Read, Write},
     path::{Component, Path, PathBuf},
-    process::{Command, Stdio},
+    process::{Child, ChildStdout, Command, Stdio},
     sync::Arc,
 };
 use tempfile::NamedTempFile;
@@ -535,6 +535,7 @@ fn configured_paths(
     let StagedPaths { paths, named } = staged;
     let mut kept = Vec::new();
     let mut skipped = Vec::new();
+    let mut sizes = ObjectBatch::new(root);
     for (path, object) in paths {
         let relative = resolved.relative_to_root(&path);
         if (!include.is_empty() && !include.is_match(&relative)) || exclude.is_match(&relative) {
@@ -553,7 +554,12 @@ fn configured_paths(
             skipped.push(skipped_blob(path, reason.to_owned(), explicit));
             continue;
         }
-        if !explicit && index_blob_size(root, &path, &object.id)? > max_size {
+        if !explicit
+            && sizes
+                .size(&object.id)
+                .with_context(|| format!("cannot measure staged blob {}", path.display()))?
+                > max_size
+        {
             skipped.push(SkippedFile {
                 path,
                 reason: format!("larger than {max_size} bytes"),
@@ -568,6 +574,7 @@ fn configured_paths(
             object,
         });
     }
+    sizes.finish()?;
     Ok((kept, skipped))
 }
 
@@ -586,20 +593,68 @@ fn has_hidden_component(path: &Path) -> bool {
     })
 }
 
-fn index_blob_size(root: &Path, path: &Path, object: &str) -> Result<u64> {
-    let mut output = command_output(
-        Command::new("git")
-            .current_dir(root)
-            .arg("cat-file")
-            .arg("-s")
-            .arg(object),
-        &format!("cannot measure staged blob {}", path.display()),
-    )?;
-    trim_line_ending(&mut output);
-    std::str::from_utf8(&output)
-        .ok()
-        .and_then(|text| text.trim().parse().ok())
-        .with_context(|| format!("staged blob {} has no size", path.display()))
+struct ObjectBatch<'a> {
+    root: &'a Path,
+    process: Option<(Child, BufReader<ChildStdout>)>,
+}
+
+impl<'a> ObjectBatch<'a> {
+    fn new(root: &'a Path) -> Self {
+        Self {
+            root,
+            process: None,
+        }
+    }
+
+    fn size(&mut self, object: &str) -> Result<u64> {
+        let (child, output) = match &mut self.process {
+            Some(process) => process,
+            None => {
+                let mut child = Command::new("git")
+                    .current_dir(self.root)
+                    .args(["cat-file", "--batch-check"])
+                    .stdin(Stdio::piped())
+                    .stdout(Stdio::piped())
+                    .spawn()
+                    .context("cannot start git cat-file")?;
+                let output = BufReader::new(child.stdout.take().expect("piped stdout"));
+                self.process.insert((child, output))
+            }
+        };
+        writeln!(child.stdin.as_mut().expect("piped stdin"), "{object}")?;
+        let mut header = String::new();
+        output.take(128).read_line(&mut header)?;
+        let size = header
+            .strip_prefix(object)
+            .and_then(|rest| rest.strip_prefix(" blob "))
+            .and_then(|rest| rest.strip_suffix('\n'))
+            .context("unexpected git cat-file reply")?;
+        size.parse().context("invalid staged blob size")
+    }
+
+    fn finish(mut self) -> Result<()> {
+        if let Some((child, output)) = &mut self.process {
+            child.stdin.take();
+            if !output.fill_buf()?.is_empty() {
+                bail!("unexpected trailing git cat-file output");
+            }
+            if !child.wait()?.success() {
+                bail!("git cat-file failed");
+            }
+        }
+        Ok(())
+    }
+}
+
+impl Drop for ObjectBatch<'_> {
+    fn drop(&mut self) {
+        if let Some((child, _)) = &mut self.process {
+            if !matches!(child.try_wait(), Ok(Some(_))) {
+                let _ = child.kill();
+                let _ = child.wait();
+            }
+        }
+    }
 }
 
 fn index_blob(root: &Path, path: &Path, object: &str) -> Result<Vec<u8>> {

@@ -2712,6 +2712,17 @@ fn staged_reads_use_the_listed_object_ids() {
 }
 
 #[test]
+fn staged_sizes_share_one_batch() {
+    let commands = staged_git_trace();
+    let queries = commands
+        .iter()
+        .filter(|cmd| cmd.starts_with("cat-file -s ") || cmd.starts_with("cat-file --batch-check"))
+        .map(String::as_str)
+        .collect::<Vec<_>>();
+    assert_eq!(queries, ["cat-file --batch-check"]);
+}
+
+#[test]
 fn staged_line_selection_ignores_display_conversions() {
     let directory = repository();
     let root = directory.path();
