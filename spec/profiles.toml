@@ -6,6 +6,8 @@ extensions = ["dockerignore"]
 filenames = [
     "CODEOWNERS",
     ".gitignore",
+    ".ignore",
+    ".rgignore",
     ".gitattributes",
     ".dockerignore",
     ".bazelignore",

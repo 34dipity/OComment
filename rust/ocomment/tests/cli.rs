@@ -7399,6 +7399,17 @@ fn dockerfile_ignore_patterns_only_open_comments_in_column_one() {
 }
 
 #[test]
+fn search_ignore_profiles_keep_hashes_inside_patterns() {
+    for name in [".rgignore", ".ignore"] {
+        assert_profile_rewrite(
+            name,
+            "# trim\n\\#keep\n  #data\npath#file\n",
+            "\n\\#keep\n  #data\npath#file\n",
+        );
+    }
+}
+
+#[test]
 fn a_hash_inside_a_pattern_is_not_a_comment() {
     let directory = tempfile::tempdir().unwrap();
     let path = directory.path();
