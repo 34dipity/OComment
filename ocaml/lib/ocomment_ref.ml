@@ -5612,15 +5612,29 @@ let merge_sfc_child accumulator offset child =
       start = diagnostic.span.start + offset; finish = diagnostic.span.finish + offset } }
       :: accumulator.diagnostics_rev) (List.rev child.diagnostics_rev)
 
+let vue_character_reference =
+  let legacy = [
+    "AElig"; "AMP"; "Aacute"; "Acirc"; "Agrave"; "Aring"; "Atilde"; "Auml"; "COPY";
+    "Ccedil"; "ETH"; "Eacute"; "Ecirc"; "Egrave"; "Euml"; "GT"; "Iacute"; "Icirc";
+    "Igrave"; "Iuml"; "LT"; "Ntilde"; "Oacute"; "Ocirc"; "Ograve"; "Oslash"; "Otilde";
+    "Ouml"; "QUOT"; "REG"; "THORN"; "Uacute"; "Ucirc"; "Ugrave"; "Uuml"; "Yacute";
+    "aacute"; "acirc"; "acute"; "aelig"; "agrave"; "amp"; "aring"; "atilde"; "auml";
+    "brvbar"; "ccedil"; "cedil"; "cent"; "copy"; "curren"; "deg"; "divide"; "eacute";
+    "ecirc"; "egrave"; "eth"; "euml"; "frac12"; "frac14"; "frac34"; "gt"; "iacute";
+    "icirc"; "iexcl"; "igrave"; "iquest"; "iuml"; "laquo"; "lt"; "macr"; "micro";
+    "middot"; "nbsp"; "not"; "ntilde"; "oacute"; "ocirc"; "ograve"; "ordf"; "ordm";
+    "oslash"; "otilde"; "ouml"; "para"; "plusmn"; "pound"; "quot"; "raquo"; "reg";
+    "sect"; "shy"; "sup1"; "sup2"; "sup3"; "szlig"; "thorn"; "times"; "uacute";
+    "ucirc"; "ugrave"; "uml"; "uuml"; "yacute"; "yen"; "yuml";
+  ] in
+  let named = Re.seq [Re.alpha; Re.rep1 Re.alnum; Re.char ';'] in
+  let candidates = Re.alt (Re.char '#' :: named :: List.map Re.str legacy) in
+  Re.compile (Re.seq [Re.char '&'; candidates])
+
 let scan_vue_javascript ~statements source options accumulator start finish =
-  let rec possible_reference index =
-    if index + 1 >= finish then false
-    else if Bytes.get source index <> '&' then possible_reference (index + 1)
-    else
-      let next = Bytes.get source (index + 1) in
-      next = '#' || sfc_alphabetic next || possible_reference (index + 1) in
-  if not (possible_reference start) then begin
-    let child_source = Bytes.sub source start (finish - start) in
+  let child_source = Bytes.sub source start (finish - start) in
+  if not (Bytes.contains child_source '&'
+          && Re.execp vue_character_reference (Bytes.to_string child_source)) then begin
     let child = { comments_rev = []; diagnostics_rev = []; yaml_blocks_rev = [] } in
     ignore (scan_js_code ~expression:(not statements) child_source JavaScript options child 0 None 0);
     merge_sfc_child accumulator start child

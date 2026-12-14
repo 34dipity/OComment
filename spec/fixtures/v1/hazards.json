@@ -14248,6 +14248,56 @@
       }
     },
     {
+      "id": "vue-ampersand-logical",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template>{{ x&&ready /* logical */ }}<b :value=\"mask&flags /* bitwise */\"/></template>",
+      "note": "Logical and bitwise operators adjacent to identifiers still allow ordinary comments.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 22,
+            "end": 35,
+            "kind": "block",
+            "action": "remove"
+          },
+          {
+            "start": 60,
+            "end": 73,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "vue-ampersand-statement",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template><b @click=\"a&&b; c() /* real */\"/>{{ x&&y /* note */ }}</template>",
+      "note": "A single letter between an ampersand and a statement terminator cannot name a character reference.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 31,
+            "end": 41,
+            "kind": "block",
+            "action": "remove"
+          },
+          {
+            "start": 52,
+            "end": 62,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
       "id": "vue-exact-attributes-directives-and-nested-v-pre",
       "language": "vue",
       "operation": "scan",
