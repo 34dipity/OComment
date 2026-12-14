@@ -5280,7 +5280,7 @@ impl<'a> Scanner<'a> {
             return Some(bytes.len());
         };
         let attrs = &bytes[start + 1 + name.len()..tag_end.saturating_sub(1)];
-        if vue && attrs.trim_ascii_end().ends_with(b"/") {
+        if vue && vue_self_closing(attrs) {
             return Some(tag_end);
         }
         let lang = tag_attr_value(attrs, b"lang");
@@ -5392,7 +5392,7 @@ impl<'a> Scanner<'a> {
                 let name_end = html_tag_name_end(bytes, index);
                 let attrs = &bytes[name_end..tag_end.saturating_sub(1)];
                 if tag_has_attribute(attrs, b"v-pre") {
-                    if attrs.trim_ascii_end().ends_with(b"/") {
+                    if vue_self_closing(attrs) {
                         index = tag_end;
                         continue;
                     }
@@ -5404,7 +5404,7 @@ impl<'a> Scanner<'a> {
                 } else {
                     self.scan_vue_attributes(name_end, tag_end.saturating_sub(1));
                     let name = &bytes[index + 1..name_end];
-                    if vue_rcdata(name) && !attrs.trim_ascii_end().ends_with(b"/") {
+                    if vue_rcdata(name) && !vue_self_closing(attrs) {
                         text_end = find_balanced_html_close(bytes, tag_end, name, true)
                             .unwrap_or(bytes.len());
                     }
@@ -8777,6 +8777,15 @@ fn find_html_close(bytes: &[u8], content_start: usize, name: &[u8]) -> Option<us
     None
 }
 
+fn vue_self_closing(attrs: &[u8]) -> bool {
+    let attrs = attrs.trim_ascii_end();
+    attrs.ends_with(b"/")
+        && parse_tag_attributes(attrs)
+            .last()
+            .and_then(|attr| attr.value.as_ref())
+            .is_none_or(|value| value.end != attrs.len())
+}
+
 fn vue_rcdata(name: &[u8]) -> bool {
     (name.starts_with(b"ti") && name.eq_ignore_ascii_case(b"title"))
         || (name.starts_with(b"te") && name.eq_ignore_ascii_case(b"textarea"))
@@ -8835,7 +8844,7 @@ fn find_balanced_html_close(
                     return Some(tag);
                 }
             }
-        } else if !bytes[tag..end - 1].trim_ascii_end().ends_with(b"/") {
+        } else if !vue_self_closing(&bytes[name_end..end - 1]) {
             let verbatim = interpolate && tag_has_attribute(&bytes[name_end..end - 1], b"v-pre");
             if vue_rcdata(element) {
                 let close =

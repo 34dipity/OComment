@@ -5549,6 +5549,17 @@ let sfc_find_close source start name =
       then Some candidate else loop after in
   loop start
 
+let vue_self_closing attrs =
+  let rec trim finish =
+    if finish > 0 && ascii_whitespace (Bytes.get attrs (finish - 1))
+    then trim (finish - 1) else finish in
+  let finish = trim (Bytes.length attrs) in
+  finish > 0 && Bytes.get attrs (finish - 1) = '/'
+  && not (List.exists (fun attr ->
+    match attr.tag_value with
+    | Some (_, stop) -> stop = finish
+    | None -> false) (parse_tag_attributes attrs))
+
 let vue_rcdata name =
   match String.lowercase_ascii name with
   | "title" -> String.starts_with ~prefix:"ti" name
@@ -5593,14 +5604,9 @@ let rec sfc_balanced_close ~interpolate source content_start name =
       | Some finish when closing ->
         if depth = 1 then Some tag else loop finish (depth - 1)
       | Some finish ->
-        let rec before index =
-          if index > tag && ascii_whitespace (Bytes.get source (index - 1))
-          then before (index - 1) else index in
-        let before = before (finish - 1) in
-        let self_closing = before > tag && Bytes.get source (before - 1) = '/' in
-        if self_closing then loop finish depth else
-        let verbatim = interpolate &&
-          tag_has_attribute (Bytes.sub source after_name (finish - 1 - after_name)) (Bytes.of_string "v-pre") in
+        let attrs = Bytes.sub source after_name (finish - 1 - after_name) in
+        if vue_self_closing attrs then loop finish depth else
+        let verbatim = interpolate && tag_has_attribute attrs (Bytes.of_string "v-pre") in
         let resume close = Option.bind (sfc_html_tag_end source close) (fun end_tag -> loop end_tag depth) in
         if vue_rcdata elt then
           Option.bind (sfc_balanced_close ~interpolate:(interpolate && not verbatim) source finish elt) resume
@@ -5722,7 +5728,7 @@ and scan_sfc vue source language options accumulator =
          | Some tag_finish ->
            let attrs_start = index + 1 + String.length name in
            let attrs = Bytes.sub source attrs_start (max 0 (tag_finish - 1 - attrs_start)) in
-           if vue && String.ends_with ~suffix:"/" (String.trim (Bytes.to_string attrs)) then loop tag_finish else
+           if vue && vue_self_closing attrs then loop tag_finish else
            let lang = tag_attr_value attrs (Bytes.of_string "lang") in
            let resolved = resolve name lang in
            let verbatim = name = "template" && tag_has_attribute attrs (Bytes.of_string "v-pre") in
@@ -5768,7 +5774,7 @@ and scan_vue_template source language options accumulator =
          let attrs_finish = max name_finish (tag_finish - 1) in
          let attrs = Bytes.sub source name_finish (attrs_finish - name_finish) in
          if tag_has_attribute attrs (Bytes.of_string "v-pre") then begin
-           if String.ends_with ~suffix:"/" (String.trim (Bytes.to_string attrs)) then loop tag_finish else
+           if vue_self_closing attrs then loop tag_finish else
            let name = Bytes.sub_string source (index + 1) (name_finish - index - 1) in
            match sfc_balanced_close ~interpolate:false source tag_finish name with
            | Some closing ->
@@ -5777,7 +5783,7 @@ and scan_vue_template source language options accumulator =
          end else begin
            scan_vue_attribute_code source language options accumulator name_finish attrs_finish;
            let name = Bytes.sub_string source (index + 1) (name_finish - index - 1) in
-           if vue_rcdata name && not (String.ends_with ~suffix:"/" (String.trim (Bytes.to_string attrs))) then
+           if vue_rcdata name && not (vue_self_closing attrs) then
              text tag_finish (Option.value ~default:length (sfc_balanced_close ~interpolate:true source tag_finish name))
            else loop tag_finish
          end)

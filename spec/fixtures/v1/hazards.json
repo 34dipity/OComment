@@ -13595,6 +13595,158 @@
       }
     },
     {
+      "id": "vue-bare-slash-raw",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template><div v-pre url=/>{{ x /* text */ }}</div>{{ y /* real */ }}</template>",
+      "note": "A slash in an unquoted value keeps the element open and its contents literal.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 56,
+            "end": 66,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "vue-bare-slash-space",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template><pre v-pre id=foo/   >{{ x /* text */ }}</pre>{{ y /* real */ }}</template>",
+      "note": "Spaces after the value do not turn its final slash into a delimiter.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 61,
+            "end": 71,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "vue-bare-slash-text",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template><textarea name=a/><b :id=\"2 /* text */\">x</b></textarea>{{ y /* real */ }}</template>",
+      "note": "An unquoted value can end in a slash before visible text.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 71,
+            "end": 81,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "vue-bare-slash-template",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template data-path=/a/>{{ x /* real */ }}</template>",
+      "note": "An unquoted path does not close the root template.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 29,
+            "end": 39,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "vue-bare-slash-script",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<script data-path=/a/>const num = 2 /* real */</script>",
+      "note": "A trailing slash in an attribute value leaves the script body active.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 36,
+            "end": 46,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "vue-bare-slash-nested",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template><template v-if=\"ok\" data-path=/>ok</template>{{ y /* real */ }}</template>",
+      "note": "A nested template with an unquoted path still needs its own end tag.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 60,
+            "end": 70,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "vue-bare-slash-empty",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template><template v-if=\"ok\" data-path=/a/ />{{ y /* real */ }}</template>",
+      "note": "A separate slash closes a tag after an unquoted path.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 51,
+            "end": 61,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "vue-bare-slash-quoted",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template><template v-if=\"ok\" data-path=\"/a/\"/>{{ y /* real */ }}</template>",
+      "note": "A slash outside a quoted attribute closes an empty tag.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 52,
+            "end": 62,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
       "id": "vue-exact-attributes-directives-and-nested-v-pre",
       "language": "vue",
       "operation": "scan",
