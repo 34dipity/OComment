@@ -5383,6 +5383,10 @@ impl<'a> Scanner<'a> {
                 let name_end = html_tag_name_end(bytes, index);
                 let attrs = &bytes[name_end..tag_end.saturating_sub(1)];
                 if tag_has_attribute(attrs, b"v-pre") {
+                    if attrs.trim_ascii_end().ends_with(b"/") {
+                        index = tag_end;
+                        continue;
+                    }
                     let name = &bytes[index + 1..name_end];
                     if let Some(close) = find_balanced_html_close(bytes, tag_end, name, false) {
                         index = html_tag_end(bytes, close).unwrap_or(close);

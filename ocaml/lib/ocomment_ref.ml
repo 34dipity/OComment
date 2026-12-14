@@ -5756,6 +5756,7 @@ and scan_vue_template source language options accumulator =
          let attrs_finish = max name_finish (tag_finish - 1) in
          let attrs = Bytes.sub source name_finish (attrs_finish - name_finish) in
          if tag_has_attribute attrs (Bytes.of_string "v-pre") then begin
+           if String.ends_with ~suffix:"/" (String.trim (Bytes.to_string attrs)) then loop tag_finish else
            let name = Bytes.sub_string source (index + 1) (name_finish - index - 1) in
            match sfc_balanced_close ~interpolate:false source tag_finish name with
            | Some closing ->

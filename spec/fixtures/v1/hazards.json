@@ -13185,6 +13185,63 @@
       }
     },
     {
+      "id": "vue-raw-closing-directive",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template><img v-pre :src=\"name /* text */\"/><p>{{ x /* y */ }}</p></template>",
+      "note": "A directive on a self-closing v-pre element stays raw and the next interpolation is active.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 53,
+            "end": 60,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "vue-raw-closing-sibling",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template><div v-pre/><div>{{ x /* active */ }}</div></template>",
+      "note": "A self-closing v-pre element leaves a sibling of the same name active.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 32,
+            "end": 44,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "vue-raw-closing-nested",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template><template v-if=\"ok\"/><p>{{ x /* after */ }}</p></template>",
+      "note": "A self-closing nested template does not increase template depth.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 39,
+            "end": 50,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
       "id": "vue-exact-attributes-directives-and-nested-v-pre",
       "language": "vue",
       "operation": "scan",
