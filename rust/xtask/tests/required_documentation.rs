@@ -243,66 +243,51 @@ fn optional_lines(source: &str, library: bool, root: bool) -> Vec<usize> {
         ..Exports::default()
     };
     exports.collect(&file.items);
-    allow_items(&file.items, library, &exports, &mut allow);
+    allow_items(&file.items, library, &[&exports], &mut allow);
     docs.0.into_iter().map(|start| start.line).collect()
 }
 
-fn local_type_name(ty: &syn::Type, root: bool) -> Option<&syn::Ident> {
-    let syn::Type::Path(path) = ty else {
-        return None;
-    };
-    if path.qself.is_some() {
+fn type_visibility(scopes: &[&Exports], path: &syn::Path) -> Option<bool> {
+    if path.leading_colon.is_some() {
         return None;
     }
-    local_name(&path.path, root)
-}
-
-fn local_name(path: &syn::Path, root: bool) -> Option<&syn::Ident> {
-    let parts = &path.segments;
-    if path.leading_colon.is_none()
-        && (parts.len() == 1
-            || (parts.len() == 2
-                && (parts[0].ident == "self" || (root && parts[0].ident == "crate"))))
-    {
-        parts.last().map(|part| &part.ident)
-    } else {
-        None
+    let mut parts = path.segments.iter().map(|part| &part.ident);
+    let name = parts.next_back()?;
+    let mut ancestors = scopes.iter().rev();
+    let mut scope = *ancestors.next()?;
+    for part in parts {
+        scope = if part == "crate" {
+            let root = *scopes.first()?;
+            root.root.then_some(root)?
+        } else if part == "super" {
+            *ancestors.next()?
+        } else if part == "self" {
+            scope
+        } else {
+            scope.modules.get(part)?
+        };
     }
+    scope.types.get(name).copied()
 }
 
 fn is_public(vis: &Visibility) -> bool {
     matches!(vis, Visibility::Public(_))
 }
 
-fn private_type_names(items: &[Item]) -> BTreeSet<&syn::Ident> {
-    items
-        .iter()
-        .filter_map(|item| {
-            let (name, vis, attrs) = if let Item::Struct(s) = item {
-                (&s.ident, &s.vis, &s.attrs)
-            } else if let Item::Enum(e) = item {
-                (&e.ident, &e.vis, &e.attrs)
-            } else if let Item::Union(u) = item {
-                (&u.ident, &u.vis, &u.attrs)
-            } else if let Item::Trait(t) = item {
-                (&t.ident, &t.vis, &t.attrs)
-            } else {
-                return None;
-            };
-            (!is_public(vis) || hidden(attrs)).then_some(name)
-        })
-        .collect()
-}
-
 fn allow_implementation(
     implementation: &syn::ItemImpl,
-    root: bool,
-    private_types: &BTreeSet<&syn::Ident>,
+    scopes: &[&Exports],
     allow: &mut impl FnMut(&[Attribute]),
 ) {
+    let visible = if let syn::Type::Path(ty) = implementation.self_ty.as_ref()
+        && ty.qself.is_none()
+    {
+        type_visibility(scopes, &ty.path)
+    } else {
+        None
+    };
     if hidden(&implementation.attrs)
-        || local_type_name(&implementation.self_ty, root)
-            .is_some_and(|name| private_types.contains(name))
+        || !visible.unwrap_or_else(|| scopes.last().is_some_and(|scope| scope.all))
     {
         return;
     }
@@ -322,9 +307,10 @@ fn allow_implementation(
         allow(attrs);
         has_public_member |= !hidden(attrs);
     }
-    let visible_trait = implementation.trait_.as_ref().is_some_and(|(path, _)| {
-        !local_name(path, root).is_some_and(|name| private_types.contains(name))
-    });
+    let visible_trait = implementation
+        .trait_
+        .as_ref()
+        .is_some_and(|(path, _)| type_visibility(scopes, path).unwrap_or(true));
     if has_public_member || visible_trait {
         allow(&implementation.attrs);
     }
@@ -337,6 +323,7 @@ struct Exports {
     names: BTreeSet<syn::Ident>,
     selected: BTreeSet<proc_macro2::LineColumn>,
     modules: BTreeMap<syn::Ident, Self>,
+    types: BTreeMap<syn::Ident, bool>,
 }
 
 impl Exports {
@@ -367,6 +354,21 @@ impl Exports {
                 child.all |= visible;
                 child.collect(contents);
             }
+        }
+        for item in items {
+            let (name, vis, attrs) = if let Item::Struct(s) = item {
+                (&s.ident, &s.vis, &s.attrs)
+            } else if let Item::Enum(e) = item {
+                (&e.ident, &e.vis, &e.attrs)
+            } else if let Item::Union(u) = item {
+                (&u.ident, &u.vis, &u.attrs)
+            } else if let Item::Trait(t) = item {
+                (&t.ident, &t.vis, &t.attrs)
+            } else {
+                continue;
+            };
+            self.types
+                .insert(name.clone(), self.visible(vis, name) && !hidden(attrs));
         }
     }
 
@@ -420,10 +422,10 @@ impl Exports {
 fn allow_items(
     items: &[Item],
     library: bool,
-    exports: &Exports,
+    scopes: &[&Exports],
     allow: &mut impl FnMut(&[Attribute]),
 ) {
-    let private_types = private_type_names(items);
+    let exports = *scopes.last().expect("root module");
     for item in items {
         if let Item::Mod(module) = item {
             let visible = exports.visible(&module.vis, &module.ident) && !hidden(&module.attrs);
@@ -431,7 +433,9 @@ fn allow_items(
                 allow(&module.attrs);
             }
             if let Some((_, contents)) = &module.content {
-                allow_items(contents, library, &exports.modules[&module.ident], allow);
+                let mut nested = scopes.to_vec();
+                nested.push(&exports.modules[&module.ident]);
+                allow_items(contents, library, &nested, allow);
             }
         } else if let Item::Macro(m) = item
             && library
@@ -533,11 +537,8 @@ fn allow_items(
             }
         } else if let Item::Impl(i) = item
             && library
-            && (exports.all
-                || local_type_name(&i.self_ty, exports.root)
-                    .is_some_and(|name| exports.names.contains(name)))
         {
-            allow_implementation(i, exports.root, &private_types, allow);
+            allow_implementation(i, scopes, allow);
         }
     }
 }
@@ -1025,6 +1026,49 @@ fn selected_aliases_follow_the_chain_in_either_order() {
             "mod details {{\n/// Data.\npub struct Data;\n/// Other.\npub struct Other;\n{imports}\n}}\npub use details::Final;"
         );
         assert_eq!(optional_lines(&source, true, true), [4], "{imports}");
+    }
+}
+
+#[test]
+fn a_public_receiver_keeps_methods_in_private_modules() {
+    for path in ["crate::Api", "super::super::Api"] {
+        let source = format!(
+            r#"pub struct Api;
+mod details {{
+    mod nested {{
+        impl {path} {{
+            /// Read.
+            pub fn read() {{}}
+        }}
+    }}
+}}"#
+        );
+        assert!(optional_lines(&source, true, true).is_empty(), "{path}");
+        for prefix in ["", "pub(crate) ", "#[doc(hidden)] pub "] {
+            let private = source.replace("pub struct", &format!("{prefix}struct"));
+            assert_eq!(optional_lines(&private, true, true), [5], "{prefix}{path}");
+        }
+        assert_eq!(optional_lines(&source, false, true), [5]);
+    }
+}
+
+#[test]
+fn qualified_implementations_need_a_public_type_and_trait() {
+    let source = r#"mod details {
+    pub struct Data;
+    pub trait Read {}
+}
+/// Behavior.
+impl crate::details::Read for self::details::Data {}"#;
+    for exports in ["", "pub use details::Data;", "pub use details::Read;"] {
+        let local = format!("{source}\n{exports}");
+        assert_eq!(optional_lines(&local, true, true), [5], "{exports}");
+    }
+    let public = format!("{source}\npub use details::{{Data, Read}};");
+    assert!(optional_lines(&public, true, true).is_empty());
+    for item in ["pub struct", "pub trait"] {
+        let hidden = public.replace(item, &format!("#[doc(hidden)] {item}"));
+        assert_eq!(optional_lines(&hidden, true, true), [5], "{item}");
     }
 }
 
