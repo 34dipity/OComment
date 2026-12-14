@@ -13747,6 +13747,82 @@
       }
     },
     {
+      "id": "vue-unpaired-brace-raw",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template><div v-pre name=x{>{{ x /* text */ }}</div>{{ y /* real */ }}</template>",
+      "note": "An open brace in an attribute does not extend the start tag.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 58,
+            "end": 68,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "vue-unpaired-brace-block",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template data-name=foo{>{{ y /* real */ }}</template>",
+      "note": "An unmatched brace can end a value on the root template.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 30,
+            "end": 40,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "vue-unpaired-brace-after",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template><div name=x{>ok</div>{{ y /* real */ }}</template>",
+      "note": "A brace inside a name value cannot hide a later interpolation.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 36,
+            "end": 46,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "vue-unpaired-brace-script",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<script data-x=foo{>let a = 2 /* real */</script>",
+      "note": "A script can follow a value with a literal brace.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 30,
+            "end": 40,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
       "id": "vue-exact-attributes-directives-and-nested-v-pre",
       "language": "vue",
       "operation": "scan",

@@ -5510,24 +5510,6 @@ let sfc_html_tag_end source start =
       | None -> loop (index + 1) None in
   loop (start + 1) None
 
-let sfc_vue_tag_end source start =
-  let length = Bytes.length source in
-  let rec loop index quote braces =
-    if index >= length then None else match quote with
-      | Some active ->
-        if Bytes.get source index = '\\' && braces > 0
-        then loop (min length (index + 2)) quote braces
-        else if Bytes.get source index = active then loop (index + 1) None braces
-        else loop (index + 1) quote braces
-      | None -> (match Bytes.get source index with
-        | '\'' | '"' | '`' as byte when braces > 0 -> loop (index + 1) (Some byte) braces
-        | '\'' | '"' as byte -> loop (index + 1) (Some byte) braces
-        | '{' -> loop (index + 1) None (braces + 1)
-        | '}' when braces > 0 -> loop (index + 1) None (braces - 1)
-        | '>' when braces = 0 -> Some (index + 1)
-        | _ -> loop (index + 1) None braces) in
-  loop (start + 1) None 0
-
 let sfc_tag_name_end source start =
   let length = Bytes.length source in
   let cursor = if start + 1 < length && Bytes.get source (start + 1) = '/'
@@ -5720,7 +5702,7 @@ and scan_sfc vue source language options accumulator =
     else if Bytes.get source index = '<' then begin
       match block index with
       | Some name ->
-        let tag_finish = if vue then sfc_vue_tag_end source index
+        let tag_finish = if vue then sfc_html_tag_end source index
           else svelte_tag_end source language options accumulator index in
         (match tag_finish with
          | None -> add_error accumulator "unterminated-html-tag"
@@ -5744,7 +5726,7 @@ and scan_sfc vue source language options accumulator =
       | None ->
         if not (sfc_tag_candidate source index) then loop (index + 1)
         else
-          let finish = if vue then sfc_vue_tag_end source index
+          let finish = if vue then sfc_html_tag_end source index
             else svelte_tag_end source language options accumulator index in
           match finish with Some finish -> loop finish | None -> loop (index + 1)
     end else if Bytes.get source index = '\r' || Bytes.get source index = '\n'
@@ -5767,7 +5749,7 @@ and scan_vue_template source language options accumulator =
     else if starts source index "{{" then
       loop (scan_js_code source language options accumulator (index + 2) (Some 2) 0)
     else if Bytes.get source index = '<' && sfc_tag_candidate source index then
-      (match sfc_vue_tag_end source index with
+      (match sfc_html_tag_end source index with
        | None -> loop (index + 1)
        | Some tag_finish ->
          let name_finish = sfc_tag_name_end source index in

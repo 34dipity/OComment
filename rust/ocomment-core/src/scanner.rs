@@ -5229,7 +5229,7 @@ impl<'a> Scanner<'a> {
                 }
                 if html_tag_candidate(bytes, index) {
                     let end = if vue {
-                        sfc_tag_end(bytes, index)
+                        html_tag_end(bytes, index)
                     } else {
                         self.scan_svelte_tag_end(index)
                     };
@@ -5267,7 +5267,7 @@ impl<'a> Scanner<'a> {
             return None;
         };
         let tag_end = if vue {
-            sfc_tag_end(bytes, start)
+            html_tag_end(bytes, start)
         } else {
             self.scan_svelte_tag_end(start)
         };
@@ -5387,7 +5387,7 @@ impl<'a> Scanner<'a> {
             }
             if bytes[index] == b'<'
                 && html_tag_candidate(bytes, index)
-                && let Some(tag_end) = sfc_tag_end(bytes, index)
+                && let Some(tag_end) = html_tag_end(bytes, index)
             {
                 let name_end = html_tag_name_end(bytes, index);
                 let attrs = &bytes[name_end..tag_end.saturating_sub(1)];
@@ -8221,34 +8221,6 @@ fn html_tag_end(bytes: &[u8], start: usize) -> Option<usize> {
             quote = Some(bytes[index]);
         } else if bytes[index] == b'>' {
             return Some(index + 1);
-        }
-        index += 1;
-    }
-    None
-}
-
-fn sfc_tag_end(bytes: &[u8], start: usize) -> Option<usize> {
-    let mut index = start + 1;
-    let mut quote = None;
-    let mut braces = 0usize;
-    while index < bytes.len() {
-        if let Some(active) = quote {
-            if bytes[index] == b'\\' && braces > 0 {
-                index = (index + 2).min(bytes.len());
-                continue;
-            }
-            if bytes[index] == active {
-                quote = None;
-            }
-        } else {
-            match bytes[index] {
-                b'\'' | b'"' | b'`' if braces > 0 => quote = Some(bytes[index]),
-                b'\'' | b'"' if braces == 0 => quote = Some(bytes[index]),
-                b'{' => braces += 1,
-                b'}' if braces > 0 => braces -= 1,
-                b'>' if braces == 0 => return Some(index + 1),
-                _ => {}
-            }
         }
         index += 1;
     }
