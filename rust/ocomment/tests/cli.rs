@@ -2640,6 +2640,53 @@ fn staged_edits_preserve_modes_for_similarly_named_files() {
     assert_eq!(modes(), ["100755", "100644"]);
 }
 
+fn staged_git_trace() -> Vec<String> {
+    let directory = repository();
+    let root = directory.path();
+    for index in 0..8 {
+        fs::write(
+            root.join(format!("example{index}.rs")),
+            format!("fn f{index}() {{}}\n"),
+        )
+        .unwrap();
+    }
+    git(root, &["add", "."]);
+    let path = root.join(".git/staged.trace");
+    let output = command()
+        .current_dir(root)
+        .env("PATH", test_path())
+        .env("GIT_TRACE", &path)
+        .args(["check", "--staged", "--format", "json"])
+        .output()
+        .unwrap();
+    assert!(output.status.success(), "{output:?}");
+    let report: serde_json::Value = serde_json::from_slice(&output.stdout).unwrap();
+    assert_eq!(report["files"].as_array().unwrap().len(), 8);
+    let commands: Vec<_> = fs::read_to_string(path)
+        .unwrap()
+        .lines()
+        .filter_map(|line| {
+            line.split_once("built-in: git ")
+                .map(|(_, command)| command.to_owned())
+        })
+        .collect();
+    assert!(
+        commands.iter().any(|cmd| cmd.starts_with("diff ")),
+        "{commands:?}"
+    );
+    commands
+}
+
+#[test]
+fn staged_files_without_comments_skip_line_diffs() {
+    let commands = staged_git_trace();
+    let diffs = commands
+        .iter()
+        .filter(|cmd| cmd.starts_with("diff "))
+        .count();
+    assert_eq!(diffs, 1, "{commands:?}");
+}
+
 #[test]
 fn staged_line_selection_ignores_display_conversions() {
     let directory = repository();

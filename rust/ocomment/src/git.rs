@@ -156,7 +156,14 @@ pub fn run_staged(request: StagedRequest<'_>) -> Result<u8> {
                 options.scan.force_invalid,
             ),
         };
-        let ranges = added_line_ranges(&root, &path)?;
+        let ranges = if full.report.comments.is_empty()
+            && full.report.runs.is_empty()
+            && full.edits.is_empty()
+        {
+            Vec::new()
+        } else {
+            added_line_ranges(&root, &path)?
+        };
         let lines = LineNumberIndex::new(&source);
         let fully_added = |span: ByteSpan| {
             let first = lines.line_number(span.start);
