@@ -766,6 +766,30 @@
       }
     },
     {
+      "id": "dockerfile-vertical-tab-before-heredoc",
+      "language": "dockerfile",
+      "operation": "transform",
+      "options": {
+        "layout": "lines",
+        "policy": "all"
+      },
+      "note": "BuildKit accepts a vertical tab between the instruction and its arguments.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 40,
+            "end": 48,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_base64": "RlJPTSBzY3JhdGNoCkNPUFkLPDxFT0YgL291dAojIGRhdGEKRU9GCgo="
+      },
+      "source_base64": "RlJPTSBzY3JhdGNoCkNPUFkLPDxFT0YgL291dAojIGRhdGEKRU9GCiMgcmVtb3ZlCg=="
+    },
+    {
       "id": "dockerfile-quoted",
       "language": "dockerfile",
       "operation": "scan",

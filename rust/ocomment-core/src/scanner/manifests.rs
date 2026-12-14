@@ -111,9 +111,13 @@ pub(super) fn container_line(bytes: &[u8], start: usize) -> (usize, usize) {
 }
 
 fn container_bodies(bytes: &[u8], mut pos: usize, line: &[u8]) -> Result<usize, usize> {
-    let mut op = first_word(line);
+    let separator = |b: u8| b.is_ascii_whitespace() || b == 0x0b;
+    let mut words = line
+        .split(|&b| separator(b))
+        .filter(|word| !word.is_empty());
+    let mut op = words.next().unwrap_or_default();
     if op.eq_ignore_ascii_case(b"onbuild") {
-        op = first_word(&line[op.len()..]);
+        op = words.next().unwrap_or_default();
     }
     if ![b"run".as_slice(), b"copy", b"add"]
         .iter()
@@ -135,7 +139,7 @@ fn container_bodies(bytes: &[u8], mut pos: usize, line: &[u8]) -> Result<usize, 
                 quote = Some(b);
             } else if fd && starts(line, i, b"<<") && !starts(line, i, b"<<<") {
                 let word = i + if starts(line, i, b"<<-") { 3 } else { 2 };
-                if line.get(word).is_some_and(|b| !b.is_ascii_whitespace())
+                if line.get(word).is_some_and(|&b| !separator(b))
                     && let Some((doc, next)) =
                         parse_heredoc(line, i, &mut Reach::default(), HeredocSyntax::Dockerfile)
                 {
@@ -147,7 +151,7 @@ fn container_bodies(bytes: &[u8], mut pos: usize, line: &[u8]) -> Result<usize, 
                     continue;
                 }
             }
-            fd = b.is_ascii_whitespace() || (fd && b.is_ascii_digit());
+            fd = separator(b) || (fd && b.is_ascii_digit());
         }
         i += 1;
     }

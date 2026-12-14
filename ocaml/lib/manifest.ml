@@ -52,6 +52,8 @@ let container_line source start =
   finish newline, min (Bytes.length source) (newline + 1)
 
 let container source emit =
+  let separator c = ascii_whitespace c || c = '\011' in
+  let instruction = first_word ~space:separator in
   let header = ref true and escape = ref '\\' in
   let directive start finish =
     let text = slice source (start + 1) finish in
@@ -66,9 +68,9 @@ let container source emit =
   let bodies offsets next =
     let text = Buffer.contents command in
     Buffer.clear command;
-    let word = first_word text |> String.lowercase_ascii in
+    let word = instruction text |> String.lowercase_ascii in
     let op = if word = "onbuild" then
-        String.sub text 7 (String.length text - 7) |> first_word |> String.lowercase_ascii
+        String.sub text 7 (String.length text - 7) |> instruction |> String.lowercase_ascii
       else word in
     if not (List.mem op ["run"; "copy"; "add"]) then next else
     let line = Bytes.of_string text in
@@ -81,7 +83,7 @@ let container source emit =
         | None, (('\'' | '"') as c) -> operands (i + 1) (Some c) false pos
         | None, '<' when prefix && starts line i "<<" && not (starts line i "<<<") ->
           let word = i + if starts line i "<<-" then 3 else 2 in
-          let doc = if word >= Bytes.length line || ascii_whitespace (Bytes.get line word)
+          let doc = if word >= Bytes.length line || separator (Bytes.get line word)
             then None else parse_heredoc ~syntax:`Dockerfile line i in
           (match doc with
           | None -> operands (i + 1) None false pos
@@ -93,7 +95,7 @@ let container source emit =
               let joined, original = List.find (fun (j, _) -> j <= i) offsets in
               fail Here (original + (i - joined)))
         | None, c ->
-          let fd = ascii_whitespace c || (prefix && c >= '0' && c <= '9') in
+          let fd = separator c || (prefix && c >= '0' && c <= '9') in
           operands (i + 1) None fd pos in
     operands 0 None true next in
   let rec read offsets pos =
