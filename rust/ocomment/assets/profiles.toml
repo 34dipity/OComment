@@ -18,6 +18,11 @@ filenames = [
 ]
 line_comments = [{ start = "#", requires_line_start = true, kind = "line" }]
 
+[profiles.github-codeowners]
+name = "github-codeowners"
+filenames = [".github/CODEOWNERS"]
+line_comments = [{ start = "#", requires_boundary = true, kind = "line" }]
+
 [profiles.rocq-project]
 name = "rocq-project"
 filenames = ["_CoqProject", "_RocqProject"]

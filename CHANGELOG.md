@@ -255,7 +255,8 @@ Tests and specifications keep their input comments.
   it could know the file now means something else.
 
   Both scanners support `requires_line_start` on `LineDelimiter`.
-  The `hash-line` profile applies the rule to `CODEOWNERS`, ignore files, `.editorconfig`, and the ledger.
+  The `hash-line` profile applies the rule to ignore files, `.editorconfig`, the ledger, and most `CODEOWNERS` files.
+  The `github-codeowners` profile recognizes inline comments in `.github/CODEOWNERS`.
   Git configuration and opam scanners handle inline comments in `.gitmodules` and `.opam`.
 
   **If you ran `ocomment fix` over a pattern file with a build that had the

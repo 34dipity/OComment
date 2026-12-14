@@ -425,7 +425,9 @@ paths = [".gitignore", ".gitattributes", ".github/CODEOWNERS"]
 keep_kind = ["line"]
 ```
 
-- **`hash-line`** covers `CODEOWNERS`, pattern files such as `.gitignore`, `.bazelignore`, and `.dockerignore`, `.editorconfig`, and the OComment ledger.
+- **`github-codeowners`** recognizes [inline comments](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-code-owners) after whitespace in `.github/CODEOWNERS`.
+  In other locations, `CODEOWNERS` uses the `hash-line` profile because [GitLab](https://docs.gitlab.com/user/project/codeowners/reference/) can read names after a hash on the same line.
+- **`hash-line`** covers pattern files such as `.gitignore`, `.bazelignore`, and `.dockerignore`, `.editorconfig`, and the OComment ledger.
   A hash starts a comment only at the beginning of a line.
   Patterns such as `file#name` and `\#literal` keep their hashes.
 - **`rocq-project`** handles `_RocqProject` and `_CoqProject`.

@@ -5137,6 +5137,54 @@ fn stdin_filename_selects_a_reader_without_opening_the_named_path() {
 }
 
 #[test]
+fn github_codeowners_recognizes_only_separate_hashes() {
+    let dir = repository();
+    let root = dir.path();
+    fs::create_dir_all(root.join(".github")).unwrap();
+    let path = ".github/CODEOWNERS";
+    let input = "# team\nfile#name @dev # review\n*.rs @lib\t#other\n";
+    let expected = "\nfile#name @dev \n*.rs @lib\t\n";
+    fs::write(root.join(path), input).unwrap();
+    git(root, &["add", path]);
+    let stripped = run_stdin(root, &["strip", "--stdin-filename", path], input.as_bytes());
+    assert!(stripped.status.success(), "{stripped:?}");
+    assert_eq!(stripped.stdout, expected.as_bytes());
+    let fixed = run(root, &["fix", "--staged", "--index-only", path]);
+    assert_eq!(fixed.status.code(), Some(1), "{fixed:?}");
+    assert_eq!(
+        git(root, &["show", ":.github/CODEOWNERS"]),
+        expected.as_bytes()
+    );
+    assert_eq!(fs::read_to_string(root.join(path)).unwrap(), input);
+    for name in [
+        "CODEOWNERS",
+        ".gitlab/CODEOWNERS",
+        "docs/CODEOWNERS",
+        ".gitignore",
+    ] {
+        let parent = run_stdin(root, &["strip", "--stdin-filename", name], input.as_bytes());
+        assert!(parent.status.success(), "{name}: {parent:?}");
+        assert_eq!(
+            parent.stdout,
+            input.trim_start_matches("# team").as_bytes(),
+            "{name}"
+        );
+    }
+    fs::write(
+        root.join(".ocomment.toml"),
+        "version = 1\n[profiles.local]\nfilenames = [\"CODEOWNERS\"]\nline_comments = [{start = \";;\"}]\n",
+    )
+    .unwrap();
+    let local = run_stdin(
+        root,
+        &["strip", "--stdin-filename", path],
+        b"* @dev # team ;; drop\n",
+    );
+    assert!(local.status.success(), "{local:?}");
+    assert_eq!(local.stdout, b"* @dev # team \n");
+}
+
+#[test]
 fn profile_filenames_match_the_longest_component_suffix() {
     let directory = tempfile::tempdir().unwrap();
     let root = directory.path();
