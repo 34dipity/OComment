@@ -5566,17 +5566,13 @@ let rec sfc_balanced_close ~interpolate source content_start name =
       let resume = match find_from source (tag + 4) "-->" with
         | Some close -> close + 3 | None -> length in
       loop resume depth
+    | Some tag when not (sfc_tag_candidate source tag) -> loop (tag + 1) depth
     | Some tag ->
-      let closing = tag + 1 < length && Bytes.get source (tag + 1) = '/' in
+      let closing = Bytes.get source (tag + 1) = '/' in
       let name_start = tag + if closing then 2 else 1 in
-      let same = name_start + String.length name <= length
-        && String.lowercase_ascii
-             (Bytes.sub_string source name_start (String.length name))
-           = String.lowercase_ascii name
-        && sfc_tag_boundary
-             (if name_start + String.length name < length
-              then Some (Bytes.get source (name_start + String.length name)) else None) in
-      if not same && not (sfc_tag_candidate source tag) then loop (tag + 1) depth else
+      let after_name = sfc_tag_name_end source tag in
+      let elt = Bytes.sub_string source name_start (after_name - name_start) in
+      let same = String.lowercase_ascii elt = String.lowercase_ascii name in
       match sfc_html_tag_end source tag with
       | None -> None
       | Some finish when closing && not same -> loop finish depth
@@ -5590,10 +5586,8 @@ let rec sfc_balanced_close ~interpolate source content_start name =
         let self_closing = before > tag && Bytes.get source (before - 1) = '/' in
         let raw =
           if self_closing || not interpolate then None else
-          let after_name = sfc_tag_name_end source tag in
           let attrs = Bytes.sub source after_name (finish - 1 - after_name) in
           if tag_has_attribute attrs (Bytes.of_string "v-pre") then
-            let elt = Bytes.sub_string source name_start (after_name - name_start) in
             sfc_balanced_close ~interpolate:false source finish elt
           else None in
         match raw with

@@ -8786,45 +8786,36 @@ fn find_balanced_html_close(
                 .map_or(bytes.len(), |offset| tag + 4 + offset + 3);
             continue;
         }
-        let closing = bytes.get(tag + 1) == Some(&b'/');
-        if interpolate && !closing && html_tag_candidate(bytes, tag) {
-            let end = html_tag_end(bytes, tag)?;
-            let name_end = html_tag_name_end(bytes, tag);
-            if !bytes[tag..end - 1].trim_ascii_end().ends_with(b"/")
-                && tag_has_attribute(&bytes[name_end..end - 1], b"v-pre")
-                && let Some(close) =
-                    find_balanced_html_close(bytes, end, &bytes[tag + 1..name_end], false)
-            {
-                index = html_tag_end(bytes, close)?;
-                continue;
-            }
+        if !html_tag_candidate(bytes, tag) {
+            index = tag + 1;
+            continue;
         }
+        let end = html_tag_end(bytes, tag)?;
+        let closing = bytes[tag + 1] == b'/';
         let name_start = tag + if closing { 2 } else { 1 };
-        if name_start + name.len() <= bytes.len()
-            && bytes[name_start..name_start + name.len()].eq_ignore_ascii_case(name)
-            && tag_boundary(bytes.get(name_start + name.len()).copied())
-        {
-            let tag_end = html_tag_end(bytes, tag)?;
-            if closing {
+        let name_end = html_tag_name_end(bytes, tag);
+        let element = &bytes[name_start..name_end];
+        let same = element.eq_ignore_ascii_case(name);
+        if closing {
+            if same {
                 depth -= 1;
                 if depth == 0 {
                     return Some(tag);
                 }
-            } else {
-                let mut before = tag_end.saturating_sub(1);
-                while before > tag && bytes[before - 1].is_ascii_whitespace() {
-                    before -= 1;
-                }
-                if before == tag || bytes[before - 1] != b'/' {
-                    depth += 1;
-                }
             }
-            index = tag_end;
-        } else if html_tag_candidate(bytes, tag) {
-            index = html_tag_end(bytes, tag)?;
-        } else {
-            index = tag + 1;
+        } else if !bytes[tag..end - 1].trim_ascii_end().ends_with(b"/") {
+            if interpolate
+                && tag_has_attribute(&bytes[name_end..end - 1], b"v-pre")
+                && let Some(close) = find_balanced_html_close(bytes, end, element, false)
+            {
+                index = html_tag_end(bytes, close)?;
+                continue;
+            }
+            if same {
+                depth += 1;
+            }
         }
+        index = end;
     }
     None
 }
