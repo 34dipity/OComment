@@ -1,6 +1,6 @@
 use super::{CommentKind, Language, Scanner, byte_order_mark_width, consume_newline, line_end};
 use super::{
-    Reach, heredoc_body_end, parse_heredoc,
+    HeredocSyntax, Reach, heredoc_body_end, parse_heredoc,
     regions::{Unclosed, first_word},
     starts,
 };
@@ -124,7 +124,8 @@ fn container_bodies(bytes: &[u8], mut pos: usize, line: &[u8]) -> Result<usize, 
             } else if fd && starts(line, i, b"<<") && !starts(line, i, b"<<<") {
                 let word = i + if starts(line, i, b"<<-") { 3 } else { 2 };
                 if line.get(word).is_some_and(|b| !b.is_ascii_whitespace())
-                    && let Some((doc, next)) = parse_heredoc(line, i, &mut Reach::default())
+                    && let Some((doc, next)) =
+                        parse_heredoc(line, i, &mut Reach::default(), HeredocSyntax::Dockerfile)
                 {
                     pos = heredoc_body_end(bytes, pos, &doc).ok_or(i)?;
                     fd = false;

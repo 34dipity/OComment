@@ -556,6 +556,54 @@
       }
     },
     {
+      "id": "dockerfile-delimiter-punctuation",
+      "language": "dockerfile",
+      "operation": "transform",
+      "options": {
+        "layout": "lines",
+        "policy": "all"
+      },
+      "source_utf8": "FROM scratch\nCOPY <<A;B /out\nA\n# data\nA;B\n# remove\n",
+      "note": "BuildKit reads the semicolon as part of the delimiter.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 42,
+            "end": 50,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "FROM scratch\nCOPY <<A;B /out\nA\n# data\nA;B\n\n"
+      }
+    },
+    {
+      "id": "dockerfile-delimiter-leading-symbol",
+      "language": "dockerfile",
+      "operation": "transform",
+      "options": {
+        "layout": "lines",
+        "policy": "all"
+      },
+      "source_utf8": "FROM scratch\nCOPY <<| /out\n# data\n|\n# remove\n",
+      "note": "A pipe can be a Dockerfile delimiter.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 36,
+            "end": 44,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "FROM scratch\nCOPY <<| /out\n# data\n|\n\n"
+      }
+    },
+    {
       "id": "dockerfile-quoted",
       "language": "dockerfile",
       "operation": "scan",

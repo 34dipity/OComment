@@ -3904,7 +3904,7 @@ impl<'a> Scanner<'a> {
                         index += 3;
                     } else {
                         let mut reach = Reach::default();
-                        let parsed = parse_heredoc(bytes, index, &mut reach);
+                        let parsed = parse_heredoc(bytes, index, &mut reach, HeredocSyntax::Shell);
                         self.consult(reach);
                         if let Some((heredoc, end)) = parsed {
                             heredocs.push(heredoc);
@@ -8036,13 +8036,23 @@ enum ShellCaseState {
     Body,
 }
 
+enum HeredocSyntax {
+    Shell,
+    Dockerfile,
+}
+
 struct Heredoc {
     operator: usize,
     delimiter: Vec<u8>,
     strip_tabs: bool,
 }
 
-fn parse_heredoc(bytes: &[u8], index: usize, reach: &mut Reach) -> Option<(Heredoc, usize)> {
+fn parse_heredoc(
+    bytes: &[u8],
+    index: usize,
+    reach: &mut Reach,
+    syntax: HeredocSyntax,
+) -> Option<(Heredoc, usize)> {
     reach.byte(index + 2);
     let strip_tabs = bytes.get(index + 2) == Some(&b'-');
     let mut cursor = index + if strip_tabs { 3 } else { 2 };
@@ -8086,7 +8096,8 @@ fn parse_heredoc(bytes: &[u8], index: usize, reach: &mut Reach) -> Option<(Hered
             continue;
         }
         if byte.is_ascii_whitespace()
-            || matches!(byte, b';' | b'|' | b'&' | b'(' | b')' | b'<' | b'>')
+            || (matches!(syntax, HeredocSyntax::Shell)
+                && matches!(byte, b';' | b'|' | b'&' | b'(' | b')' | b'<' | b'>'))
         {
             break;
         }
@@ -10257,8 +10268,8 @@ mod tests {
         assert_eq!(quoted[9], b'\n');
         assert_eq!(quoted[11], b'"');
         let mut reach = Reach::default();
-        let (heredoc, end) =
-            parse_heredoc(quoted, 4, &mut reach).expect("a quoted delimiter word spanning a line");
+        let (heredoc, end) = parse_heredoc(quoted, 4, &mut reach, HeredocSyntax::Shell)
+            .expect("a quoted delimiter word spanning a line");
         assert_eq!(heredoc.delimiter, b"EO\nF");
         assert_eq!(end, 12);
         assert_eq!(reach, Reach(13));
@@ -10270,7 +10281,8 @@ mod tests {
         let plain = b"cat <<EOF\nx\n";
         assert_eq!(plain[9], b'\n');
         let mut reach = Reach::default();
-        let (heredoc, end) = parse_heredoc(plain, 4, &mut reach).expect("a plain delimiter word");
+        let (heredoc, end) = parse_heredoc(plain, 4, &mut reach, HeredocSyntax::Shell)
+            .expect("a plain delimiter word");
         assert_eq!(heredoc.delimiter, b"EOF");
         assert_eq!(end, 9);
         assert_eq!(reach, Reach(10));

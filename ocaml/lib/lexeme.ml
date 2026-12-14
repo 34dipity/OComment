@@ -205,7 +205,7 @@ let lean_string source first =
 
 type heredoc = { operator : int; delimiter : bytes; strip_tabs : bool }
 
-let parse_heredoc source index =
+let parse_heredoc ?(syntax = `Shell) source index =
   let strip_tabs = index + 2 < Bytes.length source && Bytes.get source (index + 2) = '-' in
   let cursor = ref (index + if strip_tabs then 3 else 2) in
   while !cursor < Bytes.length source && ascii_whitespace (Bytes.get source !cursor) &&
@@ -232,7 +232,8 @@ let parse_heredoc source index =
     (match !quote with
     | Some _ -> true
     | None -> let byte = Bytes.get source !cursor in
-      not (ascii_whitespace byte) && not (String.contains ";|&()<>" byte))
+      not (ascii_whitespace byte) &&
+      (match syntax with `Dockerfile -> true | `Shell -> not (String.contains ";|&()<>" byte)))
   do
     let byte = Bytes.get source !cursor in
     match !quote with

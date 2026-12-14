@@ -73,7 +73,7 @@ let container source emit =
         | None, '<' when prefix && starts line i "<<" && not (starts line i "<<<") ->
           let word = i + if starts line i "<<-" then 3 else 2 in
           let doc = if word >= Bytes.length line || ascii_whitespace (Bytes.get line word)
-            then None else parse_heredoc line i in
+            then None else parse_heredoc ~syntax:`Dockerfile line i in
           (match doc with
           | None -> operands (i + 1) None false pos
           | Some (here, stop) ->
