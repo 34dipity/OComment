@@ -123,9 +123,24 @@ fn verbatim_argument(bytes: &[u8], mut i: usize) -> usize {
     i
 }
 
+fn attached_suffix(bytes: &[u8], end: usize) -> usize {
+    if starts(bytes, end, b"<#") {
+        end + 2
+    } else if starts(bytes, end, b"#") {
+        end + 1
+    } else {
+        end
+    }
+}
+
 fn literal(bytes: &[u8], i: usize, depth: usize) -> End {
     if let Some((quote, next)) = quotation(bytes, i) {
-        return quoted(bytes, i, next, quote, depth);
+        let end = quoted(bytes, i, next, quote, depth)?;
+        return Ok(if boundary(bytes, i) {
+            end
+        } else {
+            attached_suffix(bytes, end)
+        });
     }
     match bytes[i] {
         b'`' => Ok(i + 2),
@@ -137,7 +152,8 @@ fn literal(bytes: &[u8], i: usize, depth: usize) -> End {
         {
             Ok(verbatim_argument(bytes, i + 3))
         }
-        b'$' if starts(bytes, i, b"${") => braced_variable(bytes, i),
+        b'$' if starts(bytes, i, b"${") => Ok(attached_suffix(bytes, braced_variable(bytes, i)?)),
+        b'[' | b']' => Ok(attached_suffix(bytes, i + 1)),
         b'@' if boundary(bytes, i) || (i > 0 && bytes[i - 1] == b'=') => {
             let Some((quote, mut end)) = quotation(bytes, i + 1) else {
                 return Ok(i + 1);

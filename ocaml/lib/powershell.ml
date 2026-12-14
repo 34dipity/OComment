@@ -44,6 +44,11 @@ let verbatim_argument source start =
       | _ -> scan quoted (i+1)
   in scan false start
 
+let attached_suffix source i =
+  if starts source i "#" then i+1
+  else if starts source i "<#" then i+2
+  else i
+
 let braced_variable source first =
   let rec close i =
     if i >= Bytes.length source then fail Uncertain first;
@@ -102,7 +107,8 @@ and literal source depth i =
   match Bytes.get source i with
   | '`' -> i+2
   | '-' when stop_token source i -> verbatim_argument source (i+3)
-  | '$' when starts source i "${" -> braced_variable source i
+  | '$' when starts source i "${" -> attached_suffix source (braced_variable source i)
+  | '[' | ']' -> attached_suffix source (i+1)
   | '@' when boundary source i || i > 0 && Bytes.get source (i-1) = '=' ->
       (match quotation source (i+1) with
        | Some (mark, next) -> heredoc source depth i mark next
@@ -110,7 +116,9 @@ and literal source depth i =
   | _ ->
       match quotation source i with
       | None -> i+1
-      | Some (mark, next) -> quoted source depth i mark next
+      | Some (mark, next) ->
+          let stop = quoted source depth i mark next in
+          if boundary source i then stop else attached_suffix source stop
 
 let help_keyword line =
   List.mem (String.uppercase_ascii (first_word line))
