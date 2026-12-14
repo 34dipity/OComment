@@ -563,6 +563,29 @@ fn tidy_preview_explains_named_skips_on_standard_error() {
 }
 
 #[test]
+fn tidy_preview_keeps_diagnostics_when_forced_edits_are_available() {
+    let directory = tidy_preview_inputs();
+    let root = directory.path();
+    let source = fs::read(root.join("broken.rs")).unwrap();
+    for args in [&["diff", "--tidy"][..], &["fix", "--dry-run", "--tidy"]] {
+        let preview = run(
+            root,
+            &[args, &["--force-invalid", "-q", "broken.rs"]].concat(),
+        );
+        assert_eq!(preview.status.code(), Some(2));
+        let patch = String::from_utf8(preview.stdout).unwrap();
+        assert!(patch.contains("+// NOTE: A second sentence."), "{patch}");
+        assert!(!patch.contains("unterminated-string"), "{patch}");
+        let diagnostic = String::from_utf8(preview.stderr).unwrap();
+        assert!(
+            diagnostic.contains("error[unterminated-string]"),
+            "{diagnostic}"
+        );
+        assert_eq!(fs::read(root.join("broken.rs")).unwrap(), source);
+    }
+}
+
+#[test]
 fn check_diff_and_fix_follow_the_exit_contract() {
     let directory = tempfile::tempdir().unwrap();
     let path = directory.path().join("sample.rs");

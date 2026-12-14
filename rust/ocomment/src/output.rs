@@ -1650,7 +1650,9 @@ fn render_human(
                 &file.source,
                 file.result.output(),
             )))?;
-            continue;
+            if !operation.is_tidy_preview() || file.result.report.diagnostics.is_empty() {
+                continue;
+            }
         }
         let reports_comments = match operation {
             Operation::Scan => !file.result.report.comments.is_empty(),
