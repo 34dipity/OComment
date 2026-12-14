@@ -397,8 +397,30 @@ impl<'a> Import<'a> {
     }
 }
 
+fn access_root(scope: &[syn::Ident], vis: &Visibility) -> Name {
+    let mut root = scope.to_vec();
+    match vis {
+        Visibility::Public(_) => root.clear(),
+        Visibility::Inherited => {}
+        Visibility::Restricted(restriction) => {
+            for segment in &restriction.path.segments {
+                let name = &segment.ident;
+                if name == "crate" {
+                    root.clear();
+                } else if name == "super" {
+                    root.pop();
+                } else if name != "self" {
+                    root.push(name.clone());
+                }
+            }
+        }
+    }
+    root
+}
+
 #[derive(Clone)]
 struct Binding {
+    access: Name,
     target: Name,
     public: bool,
     concealed: bool,
@@ -420,15 +442,20 @@ impl Namespace {
         attrs: &[Attribute],
     ) {
         let target = child(scope, ident);
+        let access = access_root(scope, vis);
         let concealed = hidden(attrs);
         let public = is_public(vis) && !concealed;
         self.bindings
             .entry(target.clone())
             .and_modify(|binding| {
+                if access.len() < binding.access.len() {
+                    binding.access.clone_from(&access);
+                }
                 binding.public |= public;
                 binding.concealed &= concealed;
             })
             .or_insert(Binding {
+                access,
                 public,
                 concealed,
                 target,
@@ -444,9 +471,11 @@ impl Namespace {
         named: &BTreeSet<Name>,
     ) {
         let public = is_public(&import.item.vis) && !hidden(&import.item.attrs);
+        let access = access_root(&import.scope, &import.item.vis);
         let position = import.item.use_token.span.start();
         if let Some(alias) = &import.alias {
             if let Some(mut binding) = self.bindings.get(path).cloned() {
+                binding.access = access;
                 binding.public = public;
                 binding.through.push(position);
                 self.bindings
@@ -460,12 +489,15 @@ impl Namespace {
             let Some((ident, parent)) = original.split_last() else {
                 continue;
             };
-            if parent != source {
+            if parent != source || !import.scope.starts_with(&binding.access) {
                 continue;
             }
             let name = child(&import.scope, ident);
             if !named.contains(&name) && !self.bindings.contains_key(&name) {
                 let mut binding = binding.clone();
+                if access.len() > binding.access.len() {
+                    binding.access.clone_from(&access);
+                }
                 binding.public &= public;
                 binding.through.push(position);
                 additions.push((name, binding));
@@ -1672,6 +1704,46 @@ pub use details::api::{self as public};"#;
     assert_eq!(optional_lines(source, true, true), [7]);
     let both = source.replace("::{self as public}", " as public");
     assert!(optional_lines(&both, true, true).is_empty());
+}
+
+#[test]
+fn an_inaccessible_glob_candidate_does_not_shadow_an_export() {
+    for visibility in ["", "pub(self)"] {
+        let source = format!(
+            r#"mod left {{
+    /// Private data.
+    {visibility} struct Api;
+}}
+mod right {{
+    /// Public data.
+    pub struct Api;
+}}
+pub use left::*;
+pub use right::*;"#
+        );
+        assert_eq!(optional_lines(&source, true, true), [2], "{visibility}");
+    }
+}
+
+#[test]
+fn restricted_glob_candidates_stop_at_the_named_ancestor() {
+    for visibility in ["pub(super)", "pub(in crate::family)", "pub(in super)"] {
+        let source = format!(
+            r#"mod family {{
+    pub mod left {{ {visibility} struct Api; }}
+}}
+mod right {{
+    /// Public data.
+    pub struct Api;
+}}
+pub use family::left::*;
+pub use right::*;"#
+        );
+        assert!(
+            optional_lines(&source, true, true).is_empty(),
+            "{visibility}"
+        );
+    }
 }
 
 #[test]
