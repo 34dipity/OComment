@@ -5791,6 +5791,30 @@
         "diagnostics": [],
         "output_utf8": "(rule (action (echo \"\\> a\r\" ; b\n))) \n"
       }
+    },
+    {
+      "id": "dune-string-separator",
+      "language": "dune",
+      "operation": "transform",
+      "options": {
+        "policy": "all",
+        "layout": "compact"
+      },
+      "source_utf8": "(rule (action (echo \"\\| first\n; split\n  \"\\| second\n)))\n",
+      "note": "A blank line keeps two Dune arguments separate.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 30,
+            "end": 37,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "(rule (action (echo \"\\| first\n\n  \"\\| second\n)))\n"
+      }
     }
   ]
 }

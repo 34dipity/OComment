@@ -284,6 +284,7 @@ impl Language {
                 | Self::Makefile
                 | Self::Just
                 | Self::Gitconfig
+                | Self::Dune
                 | Self::Dotenv
                 | Self::Earthly
                 | Self::Powershell

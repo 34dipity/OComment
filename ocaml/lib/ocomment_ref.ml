@@ -5307,7 +5307,7 @@ let scan_automation source language options accumulator =
 
 let preserves_layout = function
   | Haskell | Lean | Agda | Idris | Fstar | Cryptol | Saw | Cabal | Ninja | Properties
-  | Ini | Batch | Dockerfile | Makefile | Just | Gitconfig | Dotenv | Earthly
+  | Ini | Batch | Dockerfile | Makefile | Just | Gitconfig | Dune | Dotenv | Earthly
   | Powershell | Puppet | Xml | Jinja | Gotemplate | Bazelrc -> true
   | _ -> false
 
