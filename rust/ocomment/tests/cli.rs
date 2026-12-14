@@ -253,6 +253,111 @@ fn tidy_preview_exit_status_follows_edits_in_every_format() {
 }
 
 #[test]
+fn diff_tidy_previews_only_the_edits_fix_tidy_writes() {
+    let directory = tidy_repository();
+    let root = directory.path();
+    let path = root.join("sample.rs");
+    let before = fs::read(&path).unwrap();
+    let dry = run(root, &["fix", "--tidy", "--dry-run", "sample.rs"]);
+    let preview = run(root, &["diff", "--tidy", "sample.rs"]);
+    assert_eq!(
+        preview.status.code(),
+        Some(1),
+        "{}",
+        String::from_utf8_lossy(&preview.stderr)
+    );
+    assert_eq!(preview.stdout, dry.stdout);
+    assert_eq!(preview.stderr, dry.stderr);
+    assert_eq!(fs::read(&path).unwrap(), before);
+    let patch = String::from_utf8(preview.stdout).unwrap();
+    assert!(patch.contains("+// NOTE: A second sentence.\n"));
+    assert!(patch.contains(" let x = 1; // NOTE: beside the code\n"));
+    let full = run(root, &["diff", "sample.rs"]);
+    assert!(
+        String::from_utf8(full.stdout)
+            .unwrap()
+            .contains("-let x = 1; // NOTE: beside the code\n")
+    );
+    let applied = run(root, &["fix", "--tidy", "sample.rs"]);
+    assert_eq!(applied.status.code(), Some(1));
+    let again = run(root, &["diff", "--tidy", "sample.rs"]);
+    assert!(again.status.success());
+    assert!(again.stdout.is_empty());
+}
+
+#[test]
+fn diff_tidy_uses_the_buffer_instead_of_the_named_file() {
+    let directory = tidy_repository();
+    let root = directory.path();
+    let path = root.join("sample.rs");
+    let source = fs::read(&path).unwrap();
+    fs::write(&path, b"let untouched = 1;\n").unwrap();
+    let preview = run_stdin(
+        root,
+        &["diff", "--tidy", "--stdin-filename", "sample.rs", "-q", "-"],
+        &source,
+    );
+    assert_eq!(
+        preview.status.code(),
+        Some(1),
+        "{}",
+        String::from_utf8_lossy(&preview.stderr)
+    );
+    assert!(preview.stderr.is_empty());
+    let patch = String::from_utf8(preview.stdout).unwrap();
+    assert!(patch.starts_with("--- a/<stdin>\n"));
+    assert!(patch.contains("+// NOTE: A second sentence.\n"));
+    assert!(patch.contains(" let x = 1; // NOTE: beside the code\n"));
+    assert_eq!(fs::read(path).unwrap(), b"let untouched = 1;\n");
+}
+
+#[test]
+fn diff_tidy_reads_the_index_and_leaves_both_copies_untouched() {
+    let directory = tidy_repository();
+    let root = directory.path();
+    let path = root.join("sample.rs");
+    let staged = fs::read(&path).unwrap();
+    git(root, &["add", "sample.rs"]);
+    let working = b"let untouched = 1;\n";
+    fs::write(&path, working).unwrap();
+    let preview = run(root, &["diff", "--tidy", "--staged", "sample.rs"]);
+    assert_eq!(
+        preview.status.code(),
+        Some(1),
+        "{}",
+        String::from_utf8_lossy(&preview.stderr)
+    );
+    let dry = run(
+        root,
+        &["fix", "--tidy", "--dry-run", "--staged", "sample.rs"],
+    );
+    assert_eq!(dry.stdout, preview.stdout);
+    assert!(
+        String::from_utf8(preview.stdout)
+            .unwrap()
+            .contains("+// NOTE: A second sentence.\n")
+    );
+    assert_eq!(git(root, &["show", ":sample.rs"]), staged);
+    assert_eq!(fs::read(path).unwrap(), working);
+}
+
+#[test]
+fn diff_tidy_leaves_check_and_scan_unchanged() {
+    let directory = tempfile::tempdir().unwrap();
+    for command in ["diff", "check", "scan"] {
+        let help = run(directory.path(), &[command, "--help"]);
+        assert_eq!(
+            String::from_utf8(help.stdout).unwrap().contains("--tidy"),
+            command == "diff"
+        );
+        if command != "diff" {
+            let rejected = run(directory.path(), &[command, "--tidy"]);
+            assert_eq!(rejected.status.code(), Some(2));
+        }
+    }
+}
+
+#[test]
 fn check_diff_and_fix_follow_the_exit_contract() {
     let directory = tempfile::tempdir().unwrap();
     let path = directory.path().join("sample.rs");

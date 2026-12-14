@@ -167,6 +167,7 @@ set edit:completion:arg-completer[ocomment] = {|@words|
             cand --summary 'Also write the end-of-run counts to this file, as one JSON object'
             cand --staged 'Read and update Git index blobs rather than treating the working tree as the source'
             cand --index-only 'With `--staged`, do not attempt a uniquely mappable working-tree update'
+            cand --tidy 'Preview only the style changes that `fix --tidy` would make'
             cand --include-generated 'Scan files another tool writes: lock files, recorded seeds, generated output'
             cand --force-invalid 'Edit a file that failed to scan, outside the bytes the failure covers. What the scanner calls a comment inside them is a guess: the code under an unterminated block opener is reported as part of it and is not a comment'
             cand --force-protected 'Remove protected comments: shebangs, encoding lines, and the directives the language or its build reads'

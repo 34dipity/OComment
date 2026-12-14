@@ -884,6 +884,7 @@ complete -c ocomment -n "__fish_ocomment_using_subcommand diff" -s j -l jobs -d 
 complete -c ocomment -n "__fish_ocomment_using_subcommand diff" -l summary -d 'Also write the end-of-run counts to this file, as one JSON object' -r -F
 complete -c ocomment -n "__fish_ocomment_using_subcommand diff" -l staged -d 'Read and update Git index blobs rather than treating the working tree as the source'
 complete -c ocomment -n "__fish_ocomment_using_subcommand diff" -l index-only -d 'With `--staged`, do not attempt a uniquely mappable working-tree update'
+complete -c ocomment -n "__fish_ocomment_using_subcommand diff" -l tidy -d 'Preview only the style changes that `fix --tidy` would make'
 complete -c ocomment -n "__fish_ocomment_using_subcommand diff" -l include-generated -d 'Scan files another tool writes: lock files, recorded seeds, generated output'
 complete -c ocomment -n "__fish_ocomment_using_subcommand diff" -l force-invalid -d 'Edit a file that failed to scan, outside the bytes the failure covers. What the scanner calls a comment inside them is a guess: the code under an unterminated block opener is reported as part of it and is not a comment'
 complete -c ocomment -n "__fish_ocomment_using_subcommand diff" -l force-protected -d 'Remove protected comments: shebangs, encoding lines, and the directives the language or its build reads'

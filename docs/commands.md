@@ -1095,6 +1095,9 @@ Options:
       --base <REV>
           Check only the working-tree files that differ from this revision's merge base with HEAD
 
+      --tidy
+          Preview only the style changes that `fix --tidy` would make
+
       --config <FILE>
           Read this configuration file instead of discovering `.ocomment.toml`
 

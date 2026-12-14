@@ -340,7 +340,15 @@ enum Command {
     /// Remove comments in place through an atomic, rollback-backed transaction
     Fix(FixArgs),
     /// Print a unified diff of the changes fix would make
-    Diff(TargetArgs),
+    Diff {
+        #[command(flatten)]
+        target: TargetArgs,
+        #[arg(
+            long,
+            help = "Preview only the style changes that `fix --tidy` would make"
+        )]
+        tidy: bool,
+    },
     /// List every comment with its kind, disposition and byte span
     Scan(TargetArgs),
     /// Read source on stdin and write the stripped result to stdout
@@ -571,7 +579,9 @@ pub fn run() -> Result<u8> {
                 .paths
                 .iter()
                 .any(|path| path.as_os_str() == STDIN_ARGUMENT),
-            Some(Command::Check(args) | Command::Scan(args) | Command::Diff(args)) => args
+            Some(
+                Command::Check(args) | Command::Scan(args) | Command::Diff { target: args, .. },
+            ) => args
                 .paths
                 .iter()
                 .any(|path| path.as_os_str() == STDIN_ARGUMENT),
@@ -638,9 +648,9 @@ pub fn run() -> Result<u8> {
             let operation = Operation::Fix(selected_writes(args.tidy));
             run_target(operation, args.target(), &common, RunFlags::NONE)
         }
-        Some(Command::Diff(args)) => run_target(
-            Operation::Diff(Writes::Everything),
-            args,
+        Some(Command::Diff { target, tidy }) => run_target(
+            Operation::Diff(selected_writes(tidy)),
+            target,
             &common,
             RunFlags::NONE,
         ),

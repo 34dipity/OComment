@@ -173,6 +173,7 @@ Register-ArgumentCompleter -Native -CommandName 'ocomment' -ScriptBlock {
             [CompletionResult]::new('--summary', '--summary', [CompletionResultType]::ParameterName, 'Also write the end-of-run counts to this file, as one JSON object')
             [CompletionResult]::new('--staged', '--staged', [CompletionResultType]::ParameterName, 'Read and update Git index blobs rather than treating the working tree as the source')
             [CompletionResult]::new('--index-only', '--index-only', [CompletionResultType]::ParameterName, 'With `--staged`, do not attempt a uniquely mappable working-tree update')
+            [CompletionResult]::new('--tidy', '--tidy', [CompletionResultType]::ParameterName, 'Preview only the style changes that `fix --tidy` would make')
             [CompletionResult]::new('--include-generated', '--include-generated', [CompletionResultType]::ParameterName, 'Scan files another tool writes: lock files, recorded seeds, generated output')
             [CompletionResult]::new('--force-invalid', '--force-invalid', [CompletionResultType]::ParameterName, 'Edit a file that failed to scan, outside the bytes the failure covers. What the scanner calls a comment inside them is a guess: the code under an unterminated block opener is reported as part of it and is not a comment')
             [CompletionResult]::new('--force-protected', '--force-protected', [CompletionResultType]::ParameterName, 'Remove protected comments: shebangs, encoding lines, and the directives the language or its build reads')
