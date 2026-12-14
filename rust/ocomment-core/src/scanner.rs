@@ -8847,6 +8847,7 @@ fn vue_interpolation_crosses_block(child: &Scanner<'_>) -> bool {
     else {
         return false;
     };
+    let last_angle = source.iter().rposition(|&b| b == b'>');
     child.comments.iter().any(|comment| {
         let start = comment.span.start - child.offset;
         let end = comment.span.end - child.offset;
@@ -8862,8 +8863,11 @@ fn vue_interpolation_crosses_block(child: &Scanner<'_>) -> bool {
         let mut from = start;
         if raw.starts_with(b"//") {
             let rest = source[end..].trim_ascii_start();
+            let opens_tag = rest.starts_with(b"<")
+                && html_tag_candidate(rest, 0)
+                && last_angle.is_some_and(|at| at > source.len() - rest.len());
             if !rest.is_empty()
-                && !(rest[0] == b'<' && html_tag_candidate(rest, 0))
+                && !opens_tag
                 && let Some(close) = raw.iter().rposition(|&byte| byte == b'>')
             {
                 from += close + 1;

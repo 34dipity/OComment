@@ -5638,6 +5638,7 @@ let vue_interpolation_crosses_block source comments =
     if Bytes.get source pos = '<' && (sfc_alphabetic c || c = '!') then pos
     else last_tag (pos - 1) in
   let last = last_tag (length - 2) in
+  let last_angle = Bytes.rindex_opt source '>' in
   let closing_name pos =
     let name = vue_closing_name source pos in
     ascii_case_starts source name "template" && vue_text_boundary source (name + 8) in
@@ -5654,7 +5655,9 @@ let vue_interpolation_crosses_block source comments =
     let first =
       if not (starts source span.start "//") then span.start else
       let next = vue_closing_name source span.finish in
-      if next = length || (Bytes.get source next = '<' && sfc_tag_candidate source next)
+      let opener = next < length && Bytes.get source next = '<'
+        && sfc_tag_candidate source next && Option.fold ~none:false ~some:(fun stop -> stop > next) last_angle in
+      if next = length || opener
       then span.start else after_angle span.finish in
     not quoted && check first (min span.finish last) in
   match comments with

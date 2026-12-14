@@ -16379,6 +16379,81 @@
       }
     },
     {
+      "id": "vue-angle-comparison-resumed",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template>{{ x // </template><Widget>\n <y ? y : 0 }}</template>",
+      "note": "A comparison can start where the next line resumes the expression.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 15,
+            "end": 37,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "vue-angle-comparison-comment",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template>{{ x // </template>\n<limit }}</template>",
+      "note": "A less-than operator and a name do not form an opening tag.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 15,
+            "end": 29,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "vue-angle-comparison-text",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template><title>{{ x // </template>\n<limit && ready }}</title></template>",
+      "note": "A title can contain the same resumed comparison.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 22,
+            "end": 36,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "vue-angle-comparison-block",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template>{{ x // unfinished</template>\n<script>// }} </template></script>",
+      "note": "A complete opening tag on the next line can belong to another block.",
+      "expect": {
+        "valid": false,
+        "comments": [],
+        "diagnostics": [
+          {
+            "code": "unterminated-embedded-language",
+            "start": 0,
+            "end": 74
+          }
+        ]
+      }
+    },
+    {
       "id": "vue-exact-attributes-directives-and-nested-v-pre",
       "language": "vue",
       "operation": "scan",
