@@ -289,6 +289,7 @@ impl Language {
                 | Self::Dune
                 | Self::Dotenv
                 | Self::Earthly
+                | Self::Fish
                 | Self::Powershell
                 | Self::Puppet
                 | Self::Xml

@@ -5318,7 +5318,7 @@ let scan_automation source language options accumulator =
 let preserves_layout = function
   | Haskell | Lean | Agda | Idris | Fstar | Cryptol | Saw | Cabal | Ninja | Properties
   | Ini | Batch | Dockerfile | Makefile | Just | Gitconfig | Dune | Dotenv | Earthly
-  | Powershell | Puppet | Xml | Jinja | Gotemplate | Bazelrc | Xcconfig -> true
+  | Fish | Powershell | Puppet | Xml | Jinja | Gotemplate | Bazelrc | Xcconfig -> true
   | _ -> false
 
 let preserves_doc_layout language kind = language = Rocq && kind = DocBlock

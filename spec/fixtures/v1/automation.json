@@ -2573,6 +2573,75 @@
       }
     },
     {
+      "id": "fish-continued-word-boundary",
+      "language": "fish",
+      "operation": "transform",
+      "options": {
+        "layout": "compact"
+      },
+      "source_utf8": "echo word\\\n  # trim\necho next\n",
+      "note": "A blank line after a continued word ends the command.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 13,
+            "end": 19,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "echo word\\\n  \necho next\n"
+      }
+    },
+    {
+      "id": "fish-argument-trailing-space",
+      "language": "fish",
+      "operation": "transform",
+      "options": {
+        "layout": "compact"
+      },
+      "source_utf8": "echo word\\  # trim\necho next\n",
+      "note": "An escaped space belongs to the final argument.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 12,
+            "end": 18,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "echo word\\  \necho next\n"
+      }
+    },
+    {
+      "id": "markdown-fish-continued-word",
+      "language": "markdown",
+      "operation": "transform",
+      "options": {
+        "layout": "compact"
+      },
+      "source_utf8": "```fish\necho word\\\n  # trim\necho next\n```\n",
+      "note": "A fish command keeps its line boundary inside a fence.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 21,
+            "end": 27,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "```fish\necho word\\\n  \necho next\n```\n"
+      }
+    },
+    {
       "id": "fish-end",
       "language": "fish",
       "operation": "scan",
