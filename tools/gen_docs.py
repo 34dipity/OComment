@@ -445,6 +445,15 @@ Make and Just recipes contain command text.
 The [CMake](https://cmake.org/cmake/help/latest/manual/cmake-language.7.html) scanner preserves bracket arguments.
 Starlark handles Bazel build definitions, while the [Bazel configuration](https://bazel.build/run/bazelrc) scanner joins continued lines before recognizing comments.
 
+[Xcode build configuration files](https://developer.apple.com/documentation/xcode/adding-a-build-configuration-file-to-your-project/) use `//` for line comments.
+In a [setting value](https://github.com/swiftlang/swift-build/blob/f73113b154a7a06bbbaf1d3166562befd34914ec/Sources/SWBMacro/MacroConfigFileParser.swift#L380-L441), `//` starts a comment even inside quotes.
+OComment preserves those slashes inside an include path or a setting condition.
+It follows continued values across line breaks and stops on an unclosed include path or condition.
+
+Xcode schemes and workspace files use XML.
+OComment detects XML property lists, entitlements, and privacy manifests and skips binary and OpenStep property lists.
+Xcode test plans use the JSON scanner.
+
 Jenkins pipelines and Groovy build scripts use the Groovy scanner.
 Gradle files ending in `.gradle.kts` use Kotlin.
 Terraform and OpenTofu use the HCL scanner for [string templates and heredocs](https://developer.hashicorp.com/terraform/language/expressions/strings).
