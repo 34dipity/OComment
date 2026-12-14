@@ -5497,7 +5497,8 @@ impl<'a> Scanner<'a> {
         statements: bool,
     ) -> bool {
         let source = &self.source[start..end];
-        if vue_may_decode_reference(source, attribute) {
+        let encoded = vue_may_decode_reference(source, attribute);
+        if encoded && (attribute || !source.contains(&b'<')) {
             return true;
         }
         let mut child = Scanner::child(
@@ -5511,7 +5512,9 @@ impl<'a> Scanner<'a> {
         if !attribute && vue_interpolation_crosses_block(&child) {
             return false;
         }
-        self.merge_child(child);
+        if !encoded {
+            self.merge_child(child);
+        }
         true
     }
 

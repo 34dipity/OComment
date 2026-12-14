@@ -15920,6 +15920,61 @@
       }
     },
     {
+      "id": "vue-interpolation-reference-line",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template>{{ x // &amp; </template><script>const s = \"}} {{ y /* literal */ }} </template>\";</script>",
+      "note": "A named reference inside a line comment cannot extend an interpolation into a script string.",
+      "expect": {
+        "valid": false,
+        "comments": [],
+        "diagnostics": [
+          {
+            "code": "unterminated-embedded-language",
+            "start": 0,
+            "end": 101
+          }
+        ]
+      }
+    },
+    {
+      "id": "vue-interpolation-reference-block",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template>{{ x /* &amp; </template><script>const s = \"}} {{ y /* literal */ }} </template>\";</script>",
+      "note": "A possible HTML character reference cannot hide a template boundary inside a block comment.",
+      "expect": {
+        "valid": false,
+        "comments": [],
+        "diagnostics": [
+          {
+            "code": "unterminated-embedded-language",
+            "start": 0,
+            "end": 101
+          }
+        ]
+      }
+    },
+    {
+      "id": "vue-interpolation-reference-value",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template>{{ \"&amp; </template>\" /* decoded */ }}{{ y /* active */ }}</template>",
+      "note": "An entity in a complete interpolation leaves the next interpolation active.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 54,
+            "end": 66,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
       "id": "vue-exact-attributes-directives-and-nested-v-pre",
       "language": "vue",
       "operation": "scan",

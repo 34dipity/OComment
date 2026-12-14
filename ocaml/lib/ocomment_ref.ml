@@ -5635,12 +5635,12 @@ let vue_interpolation_crosses_block source comments =
 let scan_vue_javascript ~attribute ~statements source options accumulator start finish =
   let reference = if attribute then vue_attribute_reference else vue_character_reference in
   let child_source = Bytes.sub source start (finish - start) in
-  if Bytes.contains child_source '&' && Re.execp reference (Bytes.to_string child_source)
-  then true else
+  let encoded = Bytes.contains child_source '&' && Re.execp reference (Bytes.to_string child_source) in
+  if encoded && (attribute || not (Bytes.contains child_source '<')) then true else
   let child = { comments_rev = []; diagnostics_rev = []; yaml_blocks_rev = [] } in
   ignore (scan_js_code ~expression:(not statements) child_source JavaScript options child 0 None 0);
   if not attribute && vue_interpolation_crosses_block child_source child.comments_rev then false else begin
-    merge_sfc_child accumulator start child;
+    if not encoded then merge_sfc_child accumulator start child;
     true
   end
 
