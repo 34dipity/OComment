@@ -483,6 +483,7 @@ impl Namespace {
         let position = import.item.use_token.span.start();
         if let Some(alias) = &import.alias {
             if let Some(mut binding) = self.bindings.get(path).cloned()
+                && import.scope.starts_with(&binding.access)
                 && let Entry::Vacant(slot) = self.bindings.entry(child(&import.scope, alias))
             {
                 binding.access = access;
@@ -580,7 +581,14 @@ impl Exports {
                 Item::Mod(m) => (&mut self.types, &m.ident, &m.vis, &m.attrs),
                 Item::Struct(s) => {
                     if !matches!(s.fields, syn::Fields::Named(_)) {
-                        self.values.define(scope, &s.ident, &s.vis, &s.attrs);
+                        let constructor = s
+                            .fields
+                            .iter()
+                            .map(|field| &field.vis)
+                            .chain(std::iter::once(&s.vis))
+                            .max_by_key(|vis| (access_root(scope, vis).len(), !is_public(vis)))
+                            .unwrap_or(&s.vis);
+                        self.values.define(scope, &s.ident, constructor, &s.attrs);
                     }
                     (&mut self.types, &s.ident, &s.vis, &s.attrs)
                 }
@@ -1869,6 +1877,18 @@ fn visible_constructors_also_shadow_glob_values() {
         let direct = source.replace("use local::Api;", declaration);
         assert_eq!(optional_lines(&direct, true, true), [3], "{declaration}");
     }
+}
+
+#[test]
+fn tuple_constructors_need_access_to_every_field() {
+    for fields in ["u32", "pub u8, u32", "pub(self) u32"] {
+        let source = format!(
+            "mod local {{ pub struct Api({fields}); }}\nmod other {{\n/// Visible function.\npub fn Api() {{}}\n}}\nuse local::Api;\npub use other::*;"
+        );
+        assert!(optional_lines(&source, true, true).is_empty(), "{fields}");
+    }
+    let accessible = "mod local { pub struct Api(pub(super) u32); }\nmod other {\n/// Hidden by the constructor.\npub fn Api() {}\n}\nuse local::Api;\npub use other::*;";
+    assert_eq!(optional_lines(accessible, true, true), [3]);
 }
 
 #[test]
