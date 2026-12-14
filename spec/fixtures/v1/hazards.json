@@ -13242,6 +13242,37 @@
       }
     },
     {
+      "id": "vue-root-raw-braces",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template v-pre><div>{{</div></template><script>// outside\n</script>",
+      "note": "An unmatched pair of literal braces in a v-pre template leaves the following script visible.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 48,
+            "end": 58,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "vue-root-raw-expression",
+      "language": "vue",
+      "operation": "scan",
+      "source_utf8": "<template v-pre><div>{{ name /* tag */ }}</div></template>",
+      "note": "The Vue compiler treats interpolation markers as text under a template with v-pre.",
+      "expect": {
+        "valid": true,
+        "comments": [],
+        "diagnostics": []
+      }
+    },
+    {
       "id": "vue-exact-attributes-directives-and-nested-v-pre",
       "language": "vue",
       "operation": "scan",

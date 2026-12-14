@@ -5714,14 +5714,15 @@ and scan_sfc vue source language options accumulator =
            let attrs = Bytes.sub source attrs_start (max 0 (tag_finish - 1 - attrs_start)) in
            let lang = tag_attr_value attrs (Bytes.of_string "lang") in
            let resolved = resolve name lang in
+           let verbatim = name = "template" && tag_has_attribute attrs (Bytes.of_string "v-pre") in
            let close = match resolved with
-             | Some (Html, _) -> sfc_balanced_close ~interpolate:true
+             | Some (Html, _) -> sfc_balanced_close ~interpolate:(not verbatim)
              | _ -> sfc_find_close in
            (match close source tag_finish name with
             | None -> add_error accumulator "unterminated-embedded-language"
                 "unterminated single-file component element" index length
             | Some closing ->
-              run_block resolved tag_finish closing;
+              if not verbatim then run_block resolved tag_finish closing;
               loop closing))
       | None ->
         if not (sfc_tag_candidate source index) then loop (index + 1)

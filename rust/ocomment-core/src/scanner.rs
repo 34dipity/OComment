@@ -5283,8 +5283,9 @@ impl<'a> Scanner<'a> {
         let lang = tag_attr_value(attrs, b"lang");
         let html =
             name == b"template" && lang.is_none_or(|value| value.eq_ignore_ascii_case(b"html"));
+        let verbatim = html && tag_has_attribute(attrs, b"v-pre");
         let close = if html {
-            find_balanced_html_close(bytes, tag_end, name, true)
+            find_balanced_html_close(bytes, tag_end, name, !verbatim)
         } else {
             find_html_close(bytes, tag_end, name)
         };
@@ -5301,7 +5302,7 @@ impl<'a> Scanner<'a> {
         let resolved = match name {
             b"script" => vue_script_language(lang),
             b"style" => vue_style_language(lang),
-            b"template" if html => Some((Language::Vue, Dialect::Standard)),
+            b"template" if html && !verbatim => Some((Language::Vue, Dialect::Standard)),
             _ => None,
         };
         if let Some((language, dialect)) = resolved {
