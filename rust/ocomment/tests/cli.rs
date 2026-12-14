@@ -5137,6 +5137,45 @@ fn stdin_filename_selects_a_reader_without_opening_the_named_path() {
 }
 
 #[test]
+fn profile_filenames_match_the_longest_component_suffix() {
+    let directory = tempfile::tempdir().unwrap();
+    let root = directory.path();
+    fs::write(
+        root.join(".ocomment.toml"),
+        r#"version = 1
+[profiles.base]
+filenames = ["RULES"]
+line_comments = [{ start = "//" }]
+[profiles.directory]
+filenames = ["build/RULES"]
+line_comments = [{ start = ";;" }]
+[profiles.nested]
+filenames = ["ci/build/RULES"]
+line_comments = [{ start = "--" }]
+[profiles.invalid]
+filenames = ["", "/ci/build/RULES", "build//RULES", "ci/./build/RULES"]
+line_comments = [{ start = "!" }]
+"#,
+    )
+    .unwrap();
+    for (name, expected) in [
+        ("ci/build/RULES", "x ! \n"),
+        ("a/ci/build/RULES", "x ! \n"),
+        ("other/build/RULES", "x ! -- \n"),
+        ("other/rebuild/RULES", "x ! -- ;; \n"),
+        ("RULES", "x ! -- ;; \n"),
+    ] {
+        let out = run_stdin(
+            root,
+            &["strip", "--stdin-filename", name],
+            b"x ! -- ;; // note\n",
+        );
+        assert!(out.status.success(), "{name}: {out:?}");
+        assert_eq!(out.stdout, expected.as_bytes(), "{name}");
+    }
+}
+
+#[test]
 fn stdin_filename_obeys_profile_override_and_explicit_language_precedence() {
     let directory = tempfile::tempdir().unwrap();
     let root = directory.path();

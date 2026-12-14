@@ -541,16 +541,26 @@ fn profile_claim<'a>(
     path: &Path,
     resolved: &'a ResolvedConfig,
 ) -> Option<(&'a String, &'a DeclarativeProfile)> {
-    let name = path.file_name().and_then(|value| value.to_str());
     let extension = path.extension().and_then(|value| value.to_str());
     resolved
         .config
         .profiles
         .iter()
         .filter_map(|(key, profile)| {
-            let exact = name
-                .is_some_and(|name| profile.filenames.iter().any(|candidate| candidate == name));
-            let matches = exact
+            let depth = profile
+                .filenames
+                .iter()
+                .filter(|candidate| {
+                    !candidate.contains('\\')
+                        && !candidate
+                            .split('/')
+                            .any(|part| matches!(part, "" | "." | ".."))
+                        && path.ends_with(candidate)
+                })
+                .map(|candidate| candidate.split('/').count())
+                .max()
+                .unwrap_or_default();
+            let matches = depth > 0
                 || extension.is_some_and(|extension| {
                     profile.extensions.iter().any(|candidate| {
                         candidate
@@ -560,7 +570,10 @@ fn profile_claim<'a>(
                 });
             matches.then(|| {
                 (
-                    (!resolved.configured_profiles.contains(key), !exact),
+                    (
+                        !resolved.configured_profiles.contains(key),
+                        std::cmp::Reverse(depth),
+                    ),
                     (key, profile),
                 )
             })

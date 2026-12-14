@@ -60,7 +60,7 @@ pub struct DeclarativeProfile {
     /// The scanner never reads this; it is for whoever picks a profile for a path.
     #[serde(default)]
     pub extensions: Vec<String>,
-    /// Whole file names this profile claims, matched case-sensitively.
+    /// Case-sensitive file names or relative path suffixes with `/` between components.
     ///
     /// Some of the files most worth reaching have no extension at all -- `dune`, `CODEOWNERS`, `Doxyfile` -- and a profile that could only be selected by suffix could not describe them.
     /// Case-sensitive because these names are conventions of the tools that read them, and those tools are case-sensitive about them.
