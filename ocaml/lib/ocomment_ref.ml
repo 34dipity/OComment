@@ -5328,8 +5328,11 @@ let scan_haskell_mode source language options ambiguous multiline_strings mode a
         |> String.split_on_char ' ' |> List.filter ((<>) "") in
       let names = match words with
         | "LANGUAGE" :: names -> names
-        | "OPTIONS_GHC" :: flags when List.for_all (String.starts_with ~prefix:"-X") flags ->
-          List.map (fun flag -> String.sub flag 2 (String.length flag - 2)) flags
+        | "OPTIONS_GHC" :: flags ->
+          List.filter_map (fun flag ->
+            if String.starts_with ~prefix:"-X" flag then
+              Some (String.sub flag 2 (String.length flag - 2))
+            else None) flags
         | _ -> [] in
       List.iter (function
           | "TemplateHaskell" | "TemplateHaskellQuotes" -> template_quotes := true

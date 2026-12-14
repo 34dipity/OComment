@@ -454,7 +454,7 @@ Use `ocomment strip --language haskell --dialect literate-haskell` for literate 
 OComment runs without GHC.
 
 OComment reads `TemplateHaskell`, `TemplateHaskellQuotes`, `QuasiQuotes`, and `MultilineStrings` in leading `LANGUAGE` pragmas.
-It also reads `OPTIONS_GHC` pragmas that consist of `-X` extension flags.
+It reads `-X` flags in order in `OPTIONS_GHC` pragmas, even when other options appear between them.
 `TemplateHaskell` and `TemplateHaskellQuotes` enable [Template Haskell brackets](https://downloads.haskell.org/ghc/9.14.1/docs/users_guide/exts/template_haskell.html) such as `[e| … |]`.
 A qualified quasiquoter such as `[QQ.e| … |]` takes raw text.
 A compact list comprehension such as `[x|x <- xs]` can start like a quasiquotation.

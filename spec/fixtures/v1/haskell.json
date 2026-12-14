@@ -1748,6 +1748,105 @@
         "diagnostics": [],
         "output_utf8": "value = id\f1\n"
       }
+    },
+    {
+      "id": "haskell-options-follow-warning",
+      "language": "haskell",
+      "operation": "transform",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "{-# OPTIONS_GHC -XNoMultilineStrings #-}\n{-# OPTIONS_GHC -Wall -XMultilineStrings #-}\nmodule Example where\nx = \"\"\"a\" -- data \"\"\"\ny = 1 -- remove\n",
+      "note": "A warning flag before the extension must leave the entire multiline string intact.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 40,
+            "kind": "load-bearing",
+            "action": "keep"
+          },
+          {
+            "start": 41,
+            "end": 85,
+            "kind": "load-bearing",
+            "action": "keep"
+          },
+          {
+            "start": 135,
+            "end": 144,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "{-# OPTIONS_GHC -XNoMultilineStrings #-}\n{-# OPTIONS_GHC -Wall -XMultilineStrings #-}\nmodule Example where\nx = \"\"\"a\" -- data \"\"\"\ny = 1 \n"
+      }
+    },
+    {
+      "id": "haskell-options-last-disables",
+      "language": "haskell",
+      "operation": "transform",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "{-# OPTIONS_GHC -XMultilineStrings -Wall -XNoMultilineStrings #-}\nmodule Options where\nvalue = const \"\"\"\"\nnext = const \"\"\"-- literal\"\nafter = \"ok\" -- remove\n",
+      "note": "The last extension flag selects adjacent strings even after a warning flag.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 65,
+            "kind": "load-bearing",
+            "action": "keep"
+          },
+          {
+            "start": 147,
+            "end": 156,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "{-# OPTIONS_GHC -XMultilineStrings -Wall -XNoMultilineStrings #-}\nmodule Options where\nvalue = const \"\"\"\"\nnext = const \"\"\"-- literal\"\nafter = \"ok\" \n"
+      }
+    },
+    {
+      "id": "haskell-options-last-enables",
+      "language": "haskell",
+      "operation": "transform",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "{-# OPTIONS_GHC -XNoMultilineStrings -XMultilineStrings -O #-}\nmodule Options where\nvalue = const \"\"\"\"\nnext = const \"\"\"-- literal\"\nafter = \"ok\" -- remove\n",
+      "note": "A trailing optimization flag preserves the extension order.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 62,
+            "kind": "load-bearing",
+            "action": "keep"
+          },
+          {
+            "start": 119,
+            "end": 130,
+            "kind": "line",
+            "action": "remove"
+          },
+          {
+            "start": 144,
+            "end": 153,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "{-# OPTIONS_GHC -XNoMultilineStrings -XMultilineStrings -O #-}\nmodule Options where\nvalue = const \"\"\"\"\nnext = const \"\"\"\nafter = \"ok\" \n"
+      }
     }
   ]
 }

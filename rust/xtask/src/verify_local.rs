@@ -495,6 +495,7 @@ const GHC_MODULES: &[&str] = &[
     "Layout.hs",
     "Symbols.hs",
     "Strings.hs",
+    "Mixed.hs",
     "Adjacent.hs",
     "External.hs",
     "Quotation.hs",
@@ -674,6 +675,7 @@ mod tests {
         assert!(GHC_MODULES.contains(&"Brackets.hs"));
         assert!(GHC_MODULES.contains(&"Adjacent.hs"));
         assert!(GHC_MODULES.contains(&"External.hs"));
+        assert!(GHC_MODULES.contains(&"Mixed.hs"));
         for sample in GHC_MODULES {
             for layout in ["lines", "columns", "compact"] {
                 output.push_str(&format!("Checked {sample} ({layout})\n"));

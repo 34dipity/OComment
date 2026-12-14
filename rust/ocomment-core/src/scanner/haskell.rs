@@ -272,11 +272,14 @@ fn read_extensions(
         .filter(|word| !word.is_empty());
     let prefix = match words.next() {
         Some(b"LANGUAGE") => b"".as_slice(),
-        Some(b"OPTIONS_GHC") if words.clone().all(|flag| flag.starts_with(b"-X")) => b"-X",
+        Some(b"OPTIONS_GHC") => b"-X",
         _ => return,
     };
     for word in words {
-        match &word[prefix.len()..] {
+        let Some(name) = word.strip_prefix(prefix) else {
+            continue;
+        };
+        match name {
             b"TemplateHaskell" | b"TemplateHaskellQuotes" => *template = true,
             b"NoTemplateHaskell" | b"NoTemplateHaskellQuotes" => *template = false,
             b"QuasiQuotes" => *quasi = Some(true),

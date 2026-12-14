@@ -147,6 +147,7 @@ To repeat a single check, append its name to the command.
 
 The `ghc` suite compares GHC tokens, including implicit layout tokens, and typechecks the original and edited Haskell modules in all three layouts.
 The `Adjacent.hs` example disables multiline strings.
+The `Mixed.hs` example enables multiline strings after a warning flag in a second `OPTIONS_GHC` pragma.
 The `External.hs` example must preserve the token stream and pass type checking with multiline strings enabled and disabled.
 The `git` suite tests partial staging, conflicting edits, index locks, rollback, and retries in temporary repositories and directories.
 

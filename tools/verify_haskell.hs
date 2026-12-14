@@ -67,6 +67,15 @@ samples =
       , "f' '\"' = \"-- string\""
       , "f' _ = \"\\\\\""
       ], ["{-# LANGUAGE LambdaCase #-}", "{-# INLINE f #-}", "-- data"])
+  , ("Mixed.hs", unlines
+      [ "{-# OPTIONS_GHC -XNoMultilineStrings #-}"
+      , "{-# OPTIONS_GHC -Wall -XMultilineStrings #-}"
+      , "module Mixed where"
+      , "x :: String"
+      , "x = \"\"\"a\" -- data \"\"\""
+      , "y :: Int"
+      , "y = 1 -- remove"
+      ], ["-- data"])
   , ("Adjacent.hs", unlines
       [ "{-# LANGUAGE NoMultilineStrings #-}"
       , "module Adjacent where"
@@ -208,7 +217,7 @@ main = do
         forM_ samples $ \sample@(name, source, _) -> do
           let modes
                 | name == "External.hs" = [(opts, ["-XNoMultilineStrings"]), (multiline, ["-XMultilineStrings"])]
-                | name == "Strings.hs" = [(multiline, [])]
+                | name `elem` ["Strings.hs", "Mixed.hs"] = [(multiline, [])]
                 | "QuasiQuotes" `isInfixOf` source = [(quoted, [])]
                 | otherwise = [(opts, [])]
           check modes binary sample
