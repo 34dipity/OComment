@@ -6555,6 +6555,51 @@
         "diagnostics": [],
         "output_utf8": "#eval s!\"result {s! \"result {String.append \"--\" \"!\"}\"}\" \n"
       }
+    },
+    {
+      "id": "lean-macro-literal-after-bang",
+      "language": "lean",
+      "operation": "transform",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "macro \"render!\" s:str : term => pure s\n#eval render!\"{one -- inside\" -- outside\n",
+      "note": "A macro name ending in an exclamation point can take an ordinary string.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 69,
+            "end": 79,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "macro \"render!\" s:str : term => pure s\n#eval render!\"{one -- inside\" \n"
+      }
+    },
+    {
+      "id": "lean-incomplete-interpolation-with-quote",
+      "language": "lean",
+      "operation": "transform",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "#eval s!\"{n\" -- outside\n",
+      "note": "A closing quote cannot substitute for the missing brace of a built-in interpolation.",
+      "expect": {
+        "valid": false,
+        "comments": [],
+        "diagnostics": [
+          {
+            "code": "unterminated-string",
+            "start": 11,
+            "end": 24
+          }
+        ],
+        "output_utf8": "#eval s!\"{n\" -- outside\n"
+      }
     }
   ]
 }

@@ -175,7 +175,15 @@ let lean_string source first =
         | '{' -> literal (term depth i)
         | _ -> literal (i + 1)
     in
-    if boundary > 0 && at (boundary - 1) = '!' then literal (from + 1)
+    if boundary > 0 && at (boundary - 1) = '!' then begin
+      let required =
+        boundary >= 2 && String.contains "sfm" (at (boundary - 2)) &&
+        (boundary = 2 ||
+         let prior = Char.code (at (boundary - 3)) in prior < 128 && not (lean_name_char prior)) in
+      try literal (from + 1) with
+      | Unclosed _ as error when not required ->
+        (try escaped_quote source from with Unclosed _ -> raise error)
+    end
     else if depth > 0 || not argument then escaped_quote source from
     else try literal (from + 1) with Unclosed _ -> escaped_quote source from
   and term depth from =

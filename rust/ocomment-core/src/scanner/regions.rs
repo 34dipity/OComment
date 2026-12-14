@@ -146,8 +146,18 @@ pub(super) fn lean_string(bytes: &[u8], start: usize, depth: usize) -> End {
         return Err(Unclosed::Region(start));
     }
     let prefix = bytes[..start].trim_ascii_end();
-    if prefix.ends_with(b"!") {
-        return lean_interpolated(bytes, start, depth);
+    if let Some(name) = prefix.strip_suffix(b"!") {
+        let builtin = name.split_last().is_some_and(|(suffix, before)| {
+            matches!(suffix, b's' | b'f' | b'm')
+                && before
+                    .last()
+                    .is_none_or(|b| b.is_ascii() && !lean_id_rest(char::from(*b)))
+        });
+        let parsed = lean_interpolated(bytes, start, depth);
+        if builtin || parsed.is_ok() {
+            return parsed;
+        }
+        return escaped_quote(bytes, start).or(parsed);
     }
     let argument = prefix.ends_with(b"-/")
         || prefix.last().is_some_and(|b| {
