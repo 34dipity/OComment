@@ -2,6 +2,17 @@ from collections.abc import Iterable
 
 SampleKey = str | tuple[str, str]
 
+NIX_SHELL_INTERPRETERS = {
+    "shell": "bash",
+    "python": "python3",
+    "perl": "perl",
+    "ruby": "ruby",
+    "r": "Rscript",
+    "fish": "fish",
+    "nushell": "nu",
+    "powershell": "pwsh",
+}
+
 
 def sample_keys(
     table: dict, tier: str, keys: Iterable[SampleKey]

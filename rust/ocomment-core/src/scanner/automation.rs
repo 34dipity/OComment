@@ -330,10 +330,11 @@ pub(super) fn instruction(lang: Language, raw: &[u8]) -> Option<(&'static str, C
         (Hcl, w) if w.starts_with(b"terrascan:skip=") => Some(("terrascan:skip", Directive)),
         (Hcl, w) if w.starts_with(b"checkov:skip=") => Some(("checkov:skip", Directive)),
         (Hcl, w) if w.starts_with(b"trivy:ignore:") => Some(("trivy:ignore", Directive)),
-        (Nix, _)
-            if raw
-                .strip_prefix(b"#!")
-                .is_some_and(|r| first_word(r.trim_ascii_start()) == b"nix-shell") =>
+        (_, _)
+            if (lang == Nix || crate::detect::nix_shell_body(lang))
+                && raw
+                    .strip_prefix(b"#!")
+                    .is_some_and(|r| first_word(r.trim_ascii_start()) == b"nix-shell") =>
         {
             Some(("nix-shell", LoadBearing))
         }

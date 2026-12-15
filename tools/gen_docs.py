@@ -15,9 +15,9 @@ import tempfile
 import tomllib
 
 if __package__:
-    from .directive_samples import SampleKey, sample_keys
+    from .directive_samples import NIX_SHELL_INTERPRETERS, SampleKey, sample_keys
 else:
-    from directive_samples import SampleKey, sample_keys
+    from directive_samples import NIX_SHELL_INTERPRETERS, SampleKey, sample_keys
 
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
@@ -48,7 +48,15 @@ PROTECTED_SAMPLES: dict[SampleKey, tuple[str, str | None, bytes]] = {
     "#restore-diagnostics": ("bicep", None, b"#restore-diagnostics no-unused-vars\n"),
     "#disable-diagnostics": ("bicep", None, b"#disable-diagnostics no-unused-vars\n"),
     "#disable-next-line": ("bicep", None, b"#disable-next-line no-unused-vars\n"),
-    "nix-shell": ("nix", None, b"let x = 1;\n#! nix-shell -i bash -p git\n"),
+    ("nix-shell", "nix"): ("nix", None, b"let x = 1;\n#! nix-shell -i bash -p git\n"),
+    **{
+        ("nix-shell", language): (
+            language,
+            None,
+            f"\n#! nix-shell -i {program} -p git\n".encode(),
+        )
+        for language, program in NIX_SHELL_INTERPRETERS.items()
+    },
     "tfsec:ignore": ("hcl", None, b"# tfsec:ignore:example\n"),
     "terrascan:skip": ("hcl", None, b"# terrascan:skip=example\n"),
     "tflint-ignore": ("hcl", None, b"# tflint-ignore: terraform_unused_declarations\n"),

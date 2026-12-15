@@ -822,6 +822,390 @@
       }
     },
     {
+      "id": "nix-shell-shell-options",
+      "language": "shell",
+      "operation": "transform",
+      "note": "The wrapper reads the interpreter and package arguments before running the script.",
+      "options": {
+        "policy": "all",
+        "layout": "lines"
+      },
+      "source_utf8": "#!/usr/bin/env nix-shell\n#! nix-shell -i bash\n#!nix-shell -p git\n#! nix-shell-info\n# remove\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 24,
+            "kind": "shebang",
+            "action": "keep"
+          },
+          {
+            "start": 25,
+            "end": 45,
+            "kind": "load-bearing",
+            "action": "keep"
+          },
+          {
+            "start": 46,
+            "end": 64,
+            "kind": "load-bearing",
+            "action": "keep"
+          },
+          {
+            "start": 65,
+            "end": 82,
+            "kind": "line",
+            "action": "remove"
+          },
+          {
+            "start": 83,
+            "end": 91,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "#!/usr/bin/env nix-shell\n#! nix-shell -i bash\n#!nix-shell -p git\n\n\n"
+      }
+    },
+    {
+      "id": "nix-shell-python-options",
+      "language": "python",
+      "operation": "transform",
+      "note": "The wrapper reads the interpreter and package arguments before running the script.",
+      "options": {
+        "policy": "all",
+        "layout": "lines"
+      },
+      "source_utf8": "#!/usr/bin/env nix-shell\n#! nix-shell -i python3\n#!nix-shell -p git\n#! nix-shell-info\n# remove\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 24,
+            "kind": "shebang",
+            "action": "keep"
+          },
+          {
+            "start": 25,
+            "end": 48,
+            "kind": "load-bearing",
+            "action": "keep"
+          },
+          {
+            "start": 49,
+            "end": 67,
+            "kind": "load-bearing",
+            "action": "keep"
+          },
+          {
+            "start": 68,
+            "end": 85,
+            "kind": "line",
+            "action": "remove"
+          },
+          {
+            "start": 86,
+            "end": 94,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "#!/usr/bin/env nix-shell\n#! nix-shell -i python3\n#!nix-shell -p git\n\n\n"
+      }
+    },
+    {
+      "id": "nix-shell-perl-options",
+      "language": "perl",
+      "operation": "transform",
+      "note": "The wrapper reads the interpreter and package arguments before running the script.",
+      "options": {
+        "policy": "all",
+        "layout": "lines"
+      },
+      "source_utf8": "#!/usr/bin/env nix-shell\n#! nix-shell -i perl\n#!nix-shell -p git\n#! nix-shell-info\n# remove\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 24,
+            "kind": "shebang",
+            "action": "keep"
+          },
+          {
+            "start": 25,
+            "end": 45,
+            "kind": "load-bearing",
+            "action": "keep"
+          },
+          {
+            "start": 46,
+            "end": 64,
+            "kind": "load-bearing",
+            "action": "keep"
+          },
+          {
+            "start": 65,
+            "end": 82,
+            "kind": "line",
+            "action": "remove"
+          },
+          {
+            "start": 83,
+            "end": 91,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "#!/usr/bin/env nix-shell\n#! nix-shell -i perl\n#!nix-shell -p git\n\n\n"
+      }
+    },
+    {
+      "id": "nix-shell-ruby-options",
+      "language": "ruby",
+      "operation": "transform",
+      "note": "The wrapper reads the interpreter and package arguments before running the script.",
+      "options": {
+        "policy": "all",
+        "layout": "lines"
+      },
+      "source_utf8": "#!/usr/bin/env nix-shell\n#! nix-shell -i ruby\n#!nix-shell -p git\n#! nix-shell-info\n# remove\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 24,
+            "kind": "shebang",
+            "action": "keep"
+          },
+          {
+            "start": 25,
+            "end": 45,
+            "kind": "load-bearing",
+            "action": "keep"
+          },
+          {
+            "start": 46,
+            "end": 64,
+            "kind": "load-bearing",
+            "action": "keep"
+          },
+          {
+            "start": 65,
+            "end": 82,
+            "kind": "line",
+            "action": "remove"
+          },
+          {
+            "start": 83,
+            "end": 91,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "#!/usr/bin/env nix-shell\n#! nix-shell -i ruby\n#!nix-shell -p git\n\n\n"
+      }
+    },
+    {
+      "id": "nix-shell-r-options",
+      "language": "r",
+      "operation": "transform",
+      "note": "The wrapper reads the interpreter and package arguments before running the script.",
+      "options": {
+        "policy": "all",
+        "layout": "lines"
+      },
+      "source_utf8": "#!/usr/bin/env nix-shell\n#! nix-shell -i Rscript\n#!nix-shell -p git\n#! nix-shell-info\n# remove\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 24,
+            "kind": "shebang",
+            "action": "keep"
+          },
+          {
+            "start": 25,
+            "end": 48,
+            "kind": "load-bearing",
+            "action": "keep"
+          },
+          {
+            "start": 49,
+            "end": 67,
+            "kind": "load-bearing",
+            "action": "keep"
+          },
+          {
+            "start": 68,
+            "end": 85,
+            "kind": "line",
+            "action": "remove"
+          },
+          {
+            "start": 86,
+            "end": 94,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "#!/usr/bin/env nix-shell\n#! nix-shell -i Rscript\n#!nix-shell -p git\n\n\n"
+      }
+    },
+    {
+      "id": "nix-shell-fish-options",
+      "language": "fish",
+      "operation": "transform",
+      "note": "The wrapper reads the interpreter and package arguments before running the script.",
+      "options": {
+        "policy": "all",
+        "layout": "lines"
+      },
+      "source_utf8": "#!/usr/bin/env nix-shell\n#! nix-shell -i fish\n#!nix-shell -p git\n#! nix-shell-info\n# remove\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 24,
+            "kind": "shebang",
+            "action": "keep"
+          },
+          {
+            "start": 25,
+            "end": 45,
+            "kind": "load-bearing",
+            "action": "keep"
+          },
+          {
+            "start": 46,
+            "end": 64,
+            "kind": "load-bearing",
+            "action": "keep"
+          },
+          {
+            "start": 65,
+            "end": 82,
+            "kind": "line",
+            "action": "remove"
+          },
+          {
+            "start": 83,
+            "end": 91,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "#!/usr/bin/env nix-shell\n#! nix-shell -i fish\n#!nix-shell -p git\n\n\n"
+      }
+    },
+    {
+      "id": "nix-shell-nushell-options",
+      "language": "nushell",
+      "operation": "transform",
+      "note": "The wrapper reads the interpreter and package arguments before running the script.",
+      "options": {
+        "policy": "all",
+        "layout": "lines"
+      },
+      "source_utf8": "#!/usr/bin/env nix-shell\n#! nix-shell -i nu\n#!nix-shell -p git\n#! nix-shell-info\n# remove\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 24,
+            "kind": "shebang",
+            "action": "keep"
+          },
+          {
+            "start": 25,
+            "end": 43,
+            "kind": "load-bearing",
+            "action": "keep"
+          },
+          {
+            "start": 44,
+            "end": 62,
+            "kind": "load-bearing",
+            "action": "keep"
+          },
+          {
+            "start": 63,
+            "end": 80,
+            "kind": "line",
+            "action": "remove"
+          },
+          {
+            "start": 81,
+            "end": 89,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "#!/usr/bin/env nix-shell\n#! nix-shell -i nu\n#!nix-shell -p git\n\n\n"
+      }
+    },
+    {
+      "id": "nix-shell-powershell-options",
+      "language": "powershell",
+      "operation": "transform",
+      "note": "The wrapper reads the interpreter and package arguments before running the script.",
+      "options": {
+        "policy": "all",
+        "layout": "lines"
+      },
+      "source_utf8": "#!/usr/bin/env nix-shell\n#! nix-shell -i pwsh\n#!nix-shell -p git\n#! nix-shell-info\n# remove\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 24,
+            "kind": "shebang",
+            "action": "keep"
+          },
+          {
+            "start": 25,
+            "end": 45,
+            "kind": "load-bearing",
+            "action": "keep"
+          },
+          {
+            "start": 46,
+            "end": 64,
+            "kind": "load-bearing",
+            "action": "keep"
+          },
+          {
+            "start": 65,
+            "end": 82,
+            "kind": "line",
+            "action": "remove"
+          },
+          {
+            "start": 83,
+            "end": 91,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "#!/usr/bin/env nix-shell\n#! nix-shell -i pwsh\n#!nix-shell -p git\n\n\n"
+      }
+    },
+    {
       "id": "nix-shell-instructions",
       "language": "nix",
       "operation": "scan",

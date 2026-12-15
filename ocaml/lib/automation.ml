@@ -470,7 +470,9 @@ let instruction lang raw =
   | Hcl when List.mem (first_word (header raw)) ["tflint-ignore:"; "tflint-ignore-file:"] -> Some Directive
   | Hcl when List.exists (fun prefix -> String.starts_with ~prefix (header raw))
       ["tfsec:ignore:"; "terrascan:skip="; "checkov:skip="; "trivy:ignore:"] -> Some Directive
-  | Nix when String.starts_with ~prefix:"#!" raw && first_word (String.trim (String.sub raw 2 (String.length raw-2))) = "nix-shell" -> Some LoadBearing
+  | Nix | Shell | Python | Ruby | Perl | R | Fish | Nushell | Powershell
+    when String.starts_with ~prefix:"#!" raw &&
+      first_word (String.trim (String.sub raw 2 (String.length raw-2))) = "nix-shell" -> Some LoadBearing
   | Bicep -> Option.map (fun _ -> LoadBearing) (bicep_pragma (Bytes.of_string raw) 0)
   | Groovy ->
       let n = String.length raw in

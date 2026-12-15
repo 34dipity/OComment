@@ -132,6 +132,20 @@ const SHEBANGS: [(&str, Language, Dialect, Spelling); 31] = [
     ("r", Language::R, Dialect::Standard, Spelling::Exact),
 ];
 
+pub(crate) fn nix_shell_body(language: Language) -> bool {
+    matches!(
+        language,
+        Language::Shell
+            | Language::Python
+            | Language::Ruby
+            | Language::Perl
+            | Language::R
+            | Language::Fish
+            | Language::Nushell
+            | Language::Powershell
+    )
+}
+
 fn shebang_executable(line: &[u8]) -> Option<String> {
     let text = std::str::from_utf8(line.strip_prefix(b"#!")?).ok()?;
     let mut words: Vec<String> = text.split_ascii_whitespace().map(str::to_owned).collect();

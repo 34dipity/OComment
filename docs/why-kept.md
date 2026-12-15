@@ -126,7 +126,15 @@ is the only way to give one up.
 | `#restore-diagnostics` | `bicep` | `#restore-diagnostics no-unused-vars` | `load-bearing` | required by the language or its build |
 | `#disable-diagnostics` | `bicep` | `#disable-diagnostics no-unused-vars` | `load-bearing` | required by the language or its build |
 | `#disable-next-line` | `bicep` | `#disable-next-line no-unused-vars` | `load-bearing` | required by the language or its build |
+| `nix-shell` | `ruby` | `#! nix-shell -i ruby -p git` | `load-bearing` | required by the language or its build |
+| `nix-shell` | `shell` | `#! nix-shell -i bash -p git` | `load-bearing` | required by the language or its build |
+| `nix-shell` | `perl` | `#! nix-shell -i perl -p git` | `load-bearing` | required by the language or its build |
+| `nix-shell` | `powershell` | `#! nix-shell -i pwsh -p git` | `load-bearing` | required by the language or its build |
 | `nix-shell` | `nix` | `#! nix-shell -i bash -p git` | `load-bearing` | required by the language or its build |
+| `nix-shell` | `nushell` | `#! nix-shell -i nu -p git` | `load-bearing` | required by the language or its build |
+| `nix-shell` | `fish` | `#! nix-shell -i fish -p git` | `load-bearing` | required by the language or its build |
+| `nix-shell` | `python` | `#! nix-shell -i python3 -p git` | `load-bearing` | required by the language or its build |
+| `nix-shell` | `r` | `#! nix-shell -i Rscript -p git` | `load-bearing` | required by the language or its build |
 | `Rego metadata` | `rego` | `# METADATA` | `load-bearing` | required by the language or its build |
 | `keep` | `starlark` | `# keep` | `load-bearing` | required by the language or its build |
 | `gazelle:` | `starlark` | `# gazelle:prefix example.test/app` | `load-bearing` | required by the language or its build |

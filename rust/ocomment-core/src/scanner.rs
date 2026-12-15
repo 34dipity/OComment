@@ -5861,7 +5861,7 @@ fn directive_name_of(raw: &[u8], language: Language) -> Option<&'static str> {
     if language == Language::Dune && raw == DUNE_SCRIPT {
         return Some("Dune OCaml script");
     }
-    if matches!(language, automation_languages!())
+    if (matches!(language, automation_languages!()) || raw.starts_with(b"#!"))
         && let Some((name, _)) = automation::instruction(language, raw)
     {
         return Some(name);
@@ -6200,7 +6200,7 @@ pub(crate) fn classify_comment(
     if intrinsic && lexical == CommentKind::LoadBearing {
         return lexical;
     }
-    if matches!(language, automation_languages!())
+    if (matches!(language, automation_languages!()) || raw.starts_with(b"#!"))
         && let Some((_, kind)) = automation::instruction(language, raw)
     {
         if language == Language::Powershell && kind == CommentKind::Directive {

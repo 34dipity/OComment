@@ -12,9 +12,9 @@ import tempfile
 import tomllib
 
 if __package__:
-    from .directive_samples import SampleKey, sample_keys
+    from .directive_samples import NIX_SHELL_INTERPRETERS, SampleKey, sample_keys
 else:
-    from directive_samples import SampleKey, sample_keys
+    from directive_samples import NIX_SHELL_INTERPRETERS, SampleKey, sample_keys
 
 def _isolated_environment() -> dict[str, str]:
     environment = dict(os.environ)
@@ -157,7 +157,18 @@ SAMPLES: dict[SampleKey, Sample] = {
         "// note about disable-next-line",
         KEPT_AS_LOAD_BEARING,
     ),
-    "nix-shell": Sample(
+    **{
+        ("nix-shell", language): Sample(
+            language,
+            None,
+            f"\n{SLOT}\n# control\n",
+            f"#! nix-shell -i {program} -p git",
+            "#! nix-shell-info",
+            KEPT_AS_LOAD_BEARING,
+        )
+        for language, program in NIX_SHELL_INTERPRETERS.items()
+    },
+    ("nix-shell", "nix"): Sample(
         "nix",
         None,
         f"let x = 1;\n{SLOT}\n# control\n",
