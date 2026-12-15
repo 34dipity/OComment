@@ -14,6 +14,11 @@ import subprocess
 import tempfile
 import tomllib
 
+if __package__:
+    from .directive_samples import SampleKey, sample_keys
+else:
+    from directive_samples import SampleKey, sample_keys
+
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 DOCS = ROOT / "docs"
@@ -25,13 +30,13 @@ DEFAULT_BINARIES = (
     (ROOT / "rust/target/release/ocomment").with_suffix(".exe" if os.name == "nt" else ""),
 )
 
-PROTECTED_SAMPLES: dict[str, tuple[str, str | None, bytes]] = {
+PROTECTED_SAMPLES: dict[SampleKey, tuple[str, str | None, bytes]] = {
     "fish line continuation": ("fish", None, b"echo ok \\\n# continued\n| string trim\n"),
     "Makefile backslash pair": ("makefile", None, b"X := value\\\\# after a backslash pair\n"),
     "Go template whitespace control": ("gotemplate", None, b"{{- /* trim */ -}}\n"),
     "Jinja whitespace control": ("jinja", None, b"{#- trim -#}\n"),
     "XML conditional": ("xml", None, b"<!--[if IE]-->\n"),
-    "lint:ignore": ("puppet", None, b"# lint:ignore:140chars\n"),
+    ("lint:ignore", "puppet"): ("puppet", None, b"# lint:ignore:140chars\n"),
     "#region": ("powershell", None, b"#region Helpers\n"),
     "PowerShell signature": (
         "powershell",
@@ -216,7 +221,7 @@ PROTECTED_SAMPLES: dict[str, tuple[str, str | None, bytes]] = {
     "no critic": ("perl", None, b"my $x = 1;  ## no critic\n"),
     "use critic": ("perl", None, b"my $x = 1;  ## use critic\n"),
     "cppcheck-suppress": ("c", None, b"// cppcheck-suppress nullPointer\n"),
-    "lint:ignore": ("go", None, b"//lint:ignore SA1000 the pattern is checked\n"),
+    ("lint:ignore", "go"): ("go", None, b"//lint:ignore SA1000 the pattern is checked\n"),
     "format:": ("scala", None, b"// format: off\n"),
 }
 
@@ -1174,18 +1179,24 @@ def policy_matrix() -> list[str]:
 def protected_table(cli: Cli, cwd: pathlib.Path) -> list[str]:
     with DIRECTIVES.open("rb") as stream:
         table = tomllib.load(stream)
-    names = table["load_bearing"] + table["protected"]
+    keys = sample_keys(table, "load_bearing", PROTECTED_SAMPLES)
+    keys.extend(sample_keys(table, "protected", PROTECTED_SAMPLES))
     lines = [
         "| Marker | Language | Written as | Kind | Kept because |",
         "| --- | --- | --- | --- | --- |",
     ]
-    for name in names:
-        if name not in PROTECTED_SAMPLES:
+    for key in keys:
+        if key not in PROTECTED_SAMPLES:
             raise SystemExit(
-                f"`{name}` is protected by {DIRECTIVES.relative_to(ROOT)} and has no"
+                f"`{key}` is protected by {DIRECTIVES.relative_to(ROOT)} and has no"
                 f" sample in {pathlib.Path(__file__).name}"
             )
-        language, dialect, source = PROTECTED_SAMPLES[name]
+        language, dialect, source = PROTECTED_SAMPLES[key]
+        name = key
+        if isinstance(key, tuple):
+            name, expected = key
+            if language != expected:
+                raise SystemExit(f"{key} uses a sample for {language}")
         comments = scan_comments(cli, language, dialect, source, cwd)
         if len(comments) != 1:
             raise SystemExit(

@@ -1,7 +1,6 @@
 version = 1
 
 protected = [
-  "lint:ignore",
   "#region",
   "groovylint",
   "tfsec:ignore",

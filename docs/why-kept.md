@@ -182,7 +182,6 @@ is the only way to give one up.
 | `#__NO_SIDE_EFFECTS__` | `javascript` | `/*#__NO_SIDE_EFFECTS__*/` | `load-bearing` | required by the language or its build |
 | `MISE` | `shell` | `#MISE description="Audit the signing posture"` | `load-bearing` | required by the language or its build |
 | `USAGE` | `shell` | `#USAGE flag "--fix" help="Repair what the audit finds"` | `load-bearing` | required by the language or its build |
-| `lint:ignore` | `go` | `//lint:ignore SA1000 the pattern is checked` | `directive` | tool or language directive |
 | `#region` | `powershell` | `#region Helpers` | `directive` | tool or language directive |
 | `groovylint` | `groovy` | `// groovylint-disable-next-line LineLength` | `directive` | tool or language directive |
 | `tfsec:ignore` | `hcl` | `# tfsec:ignore:example` | `directive` | tool or language directive |
@@ -251,6 +250,7 @@ is the only way to give one up.
 | `use critic` | `perl` | `## use critic` | `directive` | tool or language directive |
 | `cppcheck-suppress` | `c` | `// cppcheck-suppress nullPointer` | `directive` | tool or language directive |
 | `lint:ignore` | `go` | `//lint:ignore SA1000 the pattern is checked` | `directive` | tool or language directive |
+| `lint:ignore` | `puppet` | `# lint:ignore:140chars` | `directive` | tool or language directive |
 | `format:` | `scala` | `// format: off` | `directive` | tool or language directive |
 
 `--remove-kind directive` or `--policy all` removes a directive anyway.

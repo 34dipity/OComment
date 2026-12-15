@@ -11,6 +11,11 @@ import subprocess
 import tempfile
 import tomllib
 
+if __package__:
+    from .directive_samples import SampleKey, sample_keys
+else:
+    from directive_samples import SampleKey, sample_keys
+
 def _isolated_environment() -> dict[str, str]:
     environment = dict(os.environ)
     empty = tempfile.mkdtemp(prefix="ocomment-no-user-config-")
@@ -47,7 +52,7 @@ class Sample:
         return self.template.replace(SLOT, comment, 1).encode()
 
 
-SAMPLES: dict[str, Sample] = {
+SAMPLES: dict[SampleKey, Sample] = {
     "fish line continuation": Sample(
         "fish",
         None,
@@ -88,7 +93,7 @@ SAMPLES: dict[str, Sample] = {
         "<!-- note about if -->",
         KEPT_AS_LOAD_BEARING,
     ),
-    "lint:ignore": Sample(
+    ("lint:ignore", "puppet"): Sample(
         "puppet",
         None,
         f"{SLOT}\n# control\n",
@@ -1103,7 +1108,7 @@ SAMPLES: dict[str, Sample] = {
         "// a note about cppcheck-suppress",
         KEPT_AS_DIRECTIVE,
     ),
-    "lint:ignore": Sample(
+    ("lint:ignore", "go"): Sample(
         "go",
         None,
         f"{SLOT}\n// control\n",
@@ -1225,8 +1230,14 @@ def scan(
     return document["files"][0]["report"]["comments"]
 
 
-def check_sample(binary: pathlib.Path, name: str, failures: list[str]) -> None:
-    sample = SAMPLES[name]
+def check_sample(binary: pathlib.Path, key: SampleKey, failures: list[str]) -> None:
+    sample = SAMPLES[key]
+    name = key
+    if isinstance(key, tuple):
+        name, language = key
+        if sample.language != language:
+            failures.append(f"{key} uses a sample for {sample.language}")
+            return
     where = f"`{name}` ({sample.language})"
     word = marker_word(sample.marker)
     if word and word.lower() not in sample.near_miss.lower():
@@ -1308,25 +1319,28 @@ def main() -> int:
     if not binary.is_file():
         parser.error(f"CLI binary does not exist: {binary}")
 
-    tool_tier, load_bearing = protected_names()
+    with DIRECTIVES.open("rb") as stream:
+        table = tomllib.load(stream)
+    tool_tier = sample_keys(table, "protected", SAMPLES)
+    load_bearing = sample_keys(table, "load_bearing", SAMPLES)
     names = tool_tier + load_bearing
     failures: list[str] = []
-    for name in sorted(set(names) - set(SAMPLES)):
+    for name in sorted(set(names) - set(SAMPLES), key=str):
         failures.append(
             f"`{name}` is protected by {DIRECTIVES.relative_to(ROOT)}"
             f" and has no sample; add one to {pathlib.Path(__file__).name}"
         )
-    for name in sorted(set(SAMPLES) - set(names)):
+    for name in sorted(set(SAMPLES) - set(names), key=str):
         failures.append(
             f"`{name}` has a sample but {DIRECTIVES.relative_to(ROOT)} does not protect it"
         )
-    for name in sorted(set(load_bearing) & set(SAMPLES)):
+    for name in sorted(set(load_bearing) & set(SAMPLES), key=str):
         if SAMPLES[name].reason != KEPT_AS_LOAD_BEARING:
             failures.append(
                 f"`{name}` is under `load_bearing` in {DIRECTIVES.relative_to(ROOT)}"
                 f" but its sample expects {SAMPLES[name].reason!r}"
             )
-    for name in sorted(set(tool_tier) & set(SAMPLES)):
+    for name in sorted(set(tool_tier) & set(SAMPLES), key=str):
         if SAMPLES[name].reason == KEPT_AS_LOAD_BEARING:
             failures.append(
                 f"`{name}` expects {KEPT_AS_LOAD_BEARING!r} but"
@@ -1341,7 +1355,7 @@ def main() -> int:
         print("\n".join(failures))
         return 1
     print(
-        f"{len(names)} protected directives in spec/directives.toml are recognised"
+        f"{len(names)} directive samples from spec/directives.toml are recognised"
         f" ({len(load_bearing)} of them load-bearing and out of reach of"
         " --policy all), and none of them protects the near-miss written in its"
         " place"
