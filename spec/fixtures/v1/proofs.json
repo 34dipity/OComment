@@ -253,6 +253,52 @@
       }
     },
     {
+      "id": "agda-tab-before-binding",
+      "language": "agda",
+      "operation": "transform",
+      "note": "A tab in an Agda comment occupies one column before the binding.",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "a = let {- x\ty -} b = Set\n                  c = Set\n     in b\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 8,
+            "end": 17,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "a = let           b = Set\n                  c = Set\n     in b\n"
+      }
+    },
+    {
+      "id": "agda-tab-after-binding",
+      "language": "agda",
+      "operation": "transform",
+      "note": "Column padding must not introduce a tab after an Agda expression.",
+      "options": {
+        "layout": "columns"
+      },
+      "source_utf8": "a = Set -- x\ty\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 8,
+            "end": 14,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "a = Set       \n"
+      }
+    },
+    {
       "id": "lean-incomplete-block",
       "language": "lean",
       "operation": "transform",

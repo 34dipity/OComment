@@ -7990,7 +7990,7 @@ let layout_edits source language options comments =
          | '\n' -> Buffer.add_char result '\n'
          | '\r' when selected <> Lean || starts source i "\r\n" -> Buffer.add_char result '\r'
          | '\012' when selected <> Lean -> Buffer.add_char result '\012'
-         | '\t' when pad && selected <> Lean -> Buffer.add_char result '\t'
+         | '\t' when pad && selected <> Lean && selected <> Agda -> Buffer.add_char result '\t'
          | _ when pad -> Buffer.add_char result ' '
          | _ -> ());
         let width = match utf8_character source i finish with

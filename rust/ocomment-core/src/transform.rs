@@ -439,7 +439,8 @@ fn push_layout_edit(
         let mut pos = start;
         while pos < end {
             replacement.push(match source[pos] {
-                b'\t' | 12 if language == Language::Lean => b' ',
+                b'\t' if matches!(language, Language::Lean | Language::Agda) => b' ',
+                12 if language == Language::Lean => b' ',
                 b'\r' if language == Language::Lean && source.get(pos + 1) != Some(&b'\n') => b' ',
                 byte @ (b'\r' | b'\n' | b'\t' | 12) => byte,
                 _ => b' ',
