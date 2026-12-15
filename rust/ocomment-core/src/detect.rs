@@ -165,11 +165,7 @@ pub(crate) fn nix_shell_options(line: &[u8]) -> Option<&[u8]> {
 fn nix_shell_interpreter(source: &[u8]) -> Option<Detection> {
     let mut selected = None;
     for line in source.split(|&b| b == b'\n').skip(1) {
-        let Some(options) = line
-            .strip_prefix(b"#!")
-            .and_then(|s| s.trim_ascii_start().strip_prefix(b"nix-shell"))
-            .filter(|s| s.first().is_some_and(u8::is_ascii_whitespace))
-        else {
+        let Some(options) = nix_shell_options(line) else {
             continue;
         };
         let mut args = split_env_string(std::str::from_utf8(options).ok()?)?.into_iter();
@@ -314,7 +310,7 @@ fn split_env_string(text: &str) -> Option<Vec<String>> {
                 quote = Some(character);
                 started = true;
             }
-            None if character.is_ascii_whitespace() => {
+            None if character.is_ascii_whitespace() || character == '\x0b' => {
                 if started {
                     words.push(std::mem::take(&mut word));
                     started = false;
@@ -937,6 +933,20 @@ mod tests {
                 .language,
             Language::Python
         );
+    }
+
+    #[test]
+    fn vertical_tabs_separate_interpreters_in_wrapper_arguments() {
+        for args in [
+            "nix-shell\n#!\x0bnix-shell -i bash",
+            "nix-shell\n#! nix-shell\x0b-i bash",
+            "nix-shell\n#! nix-shell -i\x0bbash",
+            "-S bash\x0b-eu",
+        ] {
+            let source = format!("#!/usr/bin/env {args}\n");
+            let found = detect_language(None, source.as_bytes());
+            assert_eq!(found.map(|d| d.dialect), Some(Dialect::Bash53), "{args:?}");
+        }
     }
 
     #[test]
