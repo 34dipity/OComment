@@ -3825,6 +3825,44 @@ fn staged_symlinks_and_gitlinks_are_skipped_by_index_mode() {
 }
 
 #[test]
+fn staged_fix_refuses_to_remove_an_unchanged_block_suffix() {
+    for (name, open, close) in [("example.c", "/*", "*/"), ("example.html", "<!--", "-->")] {
+        let directory = repository();
+        let root = directory.path();
+        let file = root.join(name);
+        let base = format!("{open} old\nunchanged\n{close}\n");
+        fs::write(&file, base).unwrap();
+        git(root, &["add", name]);
+        git(root, &["commit", "-qm", "base"]);
+        let edited = format!("{open} new\nunchanged\n{close}\n{open} independent {close}\n");
+        fs::write(&file, &edited).unwrap();
+        git(root, &["add", name]);
+        for layout in ["lines", "columns", "compact"] {
+            for operation in ["diff", "fix"] {
+                let result = run(
+                    root,
+                    &[
+                        operation,
+                        "--staged",
+                        "--policy",
+                        "all",
+                        "--force-invalid",
+                        "--layout",
+                        layout,
+                    ],
+                );
+                assert_eq!(result.status.code(), Some(2), "{name} {layout} {result:?}");
+                let stdout = String::from_utf8(result.stdout).unwrap();
+                assert!(stdout.contains("staged-existing-block-comment"), "{stdout}");
+                assert!(!stdout.contains("-unchanged"), "{stdout}");
+                assert_eq!(git(root, &["show", &format!(":{name}")]), edited.as_bytes());
+                assert_eq!(fs::read(&file).unwrap(), edited.as_bytes());
+            }
+        }
+    }
+}
+
+#[test]
 fn staged_fix_stops_on_existing_block_comment_interior() {
     let directory = repository();
     let path = directory.path().join("block.c");
