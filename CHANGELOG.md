@@ -8,6 +8,8 @@ All notable changes to OComment will be documented here. The project follows
 ### Added
 
 - `ocomment diff --tidy` previews style changes in files, staged content, and standard input.
+  Run the preview separately from the [GitHub Action](docs/ci.md#inputs).
+  The CLI prevents older action releases from treating a style preview as a removal check.
 - OComment scans 104 built-in languages.
   [Proof files](docs/languages.md#checking-proofs-and-build-files) include Lean, Rocq, Agda, Idris, Isabelle, TLA+, and SMT-LIB.
   The CLI and editors recognize GitHub Actions, GitLab CI/CD, Jenkins, Dockerfile, Makefile, Bazel, and Terraform inputs.
