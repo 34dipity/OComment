@@ -40,11 +40,13 @@ pub fn route_disabled_rust(root: &Path) {
     fs::write(
         root.join(".ocomment.toml"),
         r#"version = 1
+[lsp]
+on_save = true
 [languages.rust]
 enabled = false
 [plugins]
 enabled = ["one"]
-routes = { rs = "one", lean = "one" }
+routes = { rs = "one", lean = "one", custom = "one" }
 "#,
     )
     .unwrap();

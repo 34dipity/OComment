@@ -205,6 +205,9 @@ impl Backend {
                 .expect("profiles were validated while loading configuration");
         }
         if let Some(plugin) = plugin {
+            if !configuration.language_is_enabled(document.language) {
+                return unchanged_result(document.text.as_bytes(), document.language);
+            }
             return context
                 .plugins
                 .transform(

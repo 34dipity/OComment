@@ -864,23 +864,40 @@ fn explicit_language_and_dialect_precede_profiles_on_save() {
 }
 
 #[test]
-fn a_plugin_route_cannot_enable_diagnostics_for_a_disabled_language() {
+fn a_plugin_route_cannot_enable_diagnostics_or_edits_for_a_disabled_language() {
     let workspace = tempfile::tempdir().unwrap();
     plugin_route::route_disabled_rust(workspace.path());
     let mut client = LspClient::start(workspace.path());
     client.initialize(workspace.path(), &["utf-8"]);
-    for (file, count) in [("a.rs", 0), ("b.lean", 1)] {
+    for (file, language, count) in [
+        ("a.rs", "plaintext", 0),
+        ("b.lean", "plaintext", 1),
+        ("c.custom", "rust", 0),
+        ("d.custom", "lean4", 1),
+        ("e.lean", "rust", 0),
+        ("f.rs", "lean4", 0),
+    ] {
         let uri = Url::from_file_path(workspace.path().join(file)).unwrap();
         client.send(json!({
             "jsonrpc": "2.0", "method": "textDocument/didOpen",
             "params": { "textDocument": {
-                "uri": uri, "languageId": "plaintext", "version": 1,
+                "uri": uri, "languageId": language, "version": 1,
                 "text": "a##b\n"
             }}
         }));
         let pushed = client.notification("textDocument/publishDiagnostics");
         let diagnostics = pushed["params"]["diagnostics"].as_array().unwrap();
-        assert_eq!(diagnostics.len(), count, "{pushed}");
+        assert_eq!(diagnostics.len(), count, "{file}: {pushed}");
+        client.send(json!({
+            "jsonrpc": "2.0", "id": 8, "method": "textDocument/willSaveWaitUntil",
+            "params": { "textDocument": { "uri": uri }, "reason": 1 }
+        }));
+        let response = client.response(8);
+        assert_eq!(
+            response["result"].as_array().unwrap().len(),
+            count,
+            "{file}: {response}"
+        );
     }
     client.stop();
 }
