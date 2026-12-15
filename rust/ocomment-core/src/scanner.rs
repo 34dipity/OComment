@@ -7799,14 +7799,12 @@ fn is_line_terminator(byte: u8) -> bool {
     matches!(byte, b'\r' | b'\n')
 }
 
-fn agda_line_end(bytes: &[u8], mut index: usize) -> usize {
-    while index < bytes.len()
-        && !matches!(bytes[index], b'\r' | b'\n' | 12)
-        && non_ascii_line_break_width(bytes, index).is_none()
-    {
-        index += 1;
-    }
-    index
+fn agda_line_end(bytes: &[u8], start: usize) -> usize {
+    (start..bytes.len())
+        .find(|&i| {
+            matches!(bytes[i], b'\r' | b'\n' | 12) || non_ascii_line_break_width(bytes, i).is_some()
+        })
+        .unwrap_or(bytes.len())
 }
 
 fn lf_line_end(bytes: &[u8], start: usize) -> usize {
