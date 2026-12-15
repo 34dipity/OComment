@@ -440,6 +440,7 @@ fn push_layout_edit(
         while pos < end {
             replacement.push(match source[pos] {
                 b'\t' | 12 if language == Language::Lean => b' ',
+                b'\r' if language == Language::Lean && source.get(pos + 1) != Some(&b'\n') => b' ',
                 byte @ (b'\r' | b'\n' | b'\t' | 12) => byte,
                 _ => b' ',
             });

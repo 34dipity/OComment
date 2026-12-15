@@ -184,6 +184,29 @@
       }
     },
     {
+      "id": "lean-block-carriage-return",
+      "language": "lean",
+      "operation": "transform",
+      "note": "Lean accepts a carriage return inside a block but requires paired line endings in the resulting code.",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "def x := /- x\ry\r\nz -/ 1\r\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 9,
+            "end": 21,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "def x :=       \r\n     1\r\n"
+      }
+    },
+    {
       "id": "lean-incomplete-block",
       "language": "lean",
       "operation": "transform",
