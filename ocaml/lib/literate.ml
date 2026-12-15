@@ -153,7 +153,7 @@ let project source dialect =
       let text = agda_markup (String.trim raw) in
       let margin = advance source (function ' ' | '\t' -> true | _ -> false) pos - pos in
       match !rst_prefix with
-      | _ when text = "" -> ()
+      | _ when String.trim (normalize_space text) = "" -> ()
       | Some prefix when margin > 0 && String.starts_with ~prefix raw ->
         if prefix = "" then rst_prefix := Some (String.sub raw 0 margin)
       | _ ->

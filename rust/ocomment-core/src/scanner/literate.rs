@@ -319,7 +319,7 @@ pub(super) fn unlit(source: &[u8], dialect: Dialect) -> Result<Literate, usize> 
                 .take_while(|b| matches!(b, b' ' | b'\t'))
                 .count();
             let text = trim_agda_markup(&line[indent..]);
-            if text.is_empty() {
+            if std::str::from_utf8(text).is_ok_and(|s| s.trim().is_empty()) {
                 pos
             } else if indent > 0 && rst_prefix.is_some_and(|prefix| line.starts_with(prefix)) {
                 if rst_prefix == Some(b"") {
