@@ -2635,6 +2635,167 @@
       }
     },
     {
+      "id": "idris-markdown-unclosed-tilde",
+      "language": "idris",
+      "operation": "transform",
+      "note": "An opener without a later closer leaves the following Idris block visible.",
+      "options": {
+        "layout": "lines",
+        "dialect": "idris-markdown"
+      },
+      "source_utf8": "~~~idris example\n-- prose\n```idris\nx = 1 -- drop\n```\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 41,
+            "end": 48,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "~~~idris example\n-- prose\n```idris\nx = 1 \n```\n"
+      }
+    },
+    {
+      "id": "idris-markdown-unclosed-html",
+      "language": "idris",
+      "operation": "transform",
+      "note": "An opener without a later closer leaves the following Idris block visible.",
+      "options": {
+        "layout": "lines",
+        "dialect": "idris-markdown"
+      },
+      "source_utf8": "<!-- idris\n-- prose\n~~~idris\nx = 1 -- drop\n~~~\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 35,
+            "end": 42,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "<!-- idris\n-- prose\n~~~idris\nx = 1 \n~~~\n"
+      }
+    },
+    {
+      "id": "idris-markdown-unclosed-ticks",
+      "language": "idris",
+      "operation": "transform",
+      "note": "An opener without a later closer leaves the following Idris block visible.",
+      "options": {
+        "layout": "lines",
+        "dialect": "idris-markdown"
+      },
+      "source_utf8": "```idris\n-- prose\n<!-- idris\nx = 1 -- drop\n-->\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 35,
+            "end": 42,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "```idris\n-- prose\n<!-- idris\nx = 1 \n-->\n"
+      }
+    },
+    {
+      "id": "idris-org-unclosed-lower",
+      "language": "idris",
+      "operation": "transform",
+      "note": "An opener without a later closer leaves the following Idris block visible.",
+      "options": {
+        "layout": "lines",
+        "dialect": "idris-org"
+      },
+      "source_utf8": "#+begin_src idris\n-- prose\n#+BEGIN_SRC idris\nx = 1 -- drop\n#+END_SRC\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 51,
+            "end": 58,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "#+begin_src idris\n-- prose\n#+BEGIN_SRC idris\nx = 1 \n#+END_SRC\n"
+      }
+    },
+    {
+      "id": "idris-tex-unclosed-hidden",
+      "language": "idris",
+      "operation": "transform",
+      "note": "An opener without a later closer leaves the following Idris block visible.",
+      "options": {
+        "layout": "lines",
+        "dialect": "idris-tex"
+      },
+      "source_utf8": "\\begin{hidden}\n-- prose\n\\begin{code}\nx = 1 -- drop\n\\end{code}\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 43,
+            "end": 50,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "\\begin{hidden}\n-- prose\n\\begin{code}\nx = 1 \n\\end{code}\n"
+      }
+    },
+    {
+      "id": "idris-typst-unclosed-comment",
+      "language": "idris",
+      "operation": "transform",
+      "note": "An opener without a later closer leaves the following Idris block visible.",
+      "options": {
+        "layout": "lines",
+        "dialect": "idris-typst"
+      },
+      "source_utf8": "/* idris\n-- prose\n```idris\nx = 1 -- drop\n```\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 33,
+            "end": 40,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "/* idris\n-- prose\n```idris\nx = 1 \n```\n"
+      }
+    },
+    {
+      "id": "idris-markdown-opener-without-later-line",
+      "language": "idris",
+      "operation": "transform",
+      "note": "A marker on the opening line cannot close the block.",
+      "options": {
+        "layout": "lines",
+        "dialect": "idris-markdown"
+      },
+      "source_utf8": "~~~idris example ~~~\n-- prose\n",
+      "expect": {
+        "valid": true,
+        "comments": [],
+        "diagnostics": [],
+        "output_utf8": "~~~idris example ~~~\n-- prose\n"
+      }
+    },
+    {
       "id": "idris-markdown-fences",
       "language": "idris",
       "operation": "transform",

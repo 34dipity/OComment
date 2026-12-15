@@ -278,6 +278,7 @@ pub(super) fn unlit(source: &[u8], dialect: Dialect) -> Result<Literate, usize> 
     let mut cryptol_rst = CryptolRst::default();
     let mut rst_prefix: Option<&[u8]> = None;
     let mut fence: Option<(FenceEnd, bool, usize)> = None;
+    let mut last_closers = std::collections::BTreeMap::new();
     let mut pos = byte_order_mark_width(source);
     while pos < source.len() {
         let end = if dialect == Dialect::LiterateHaskell {
@@ -342,7 +343,15 @@ pub(super) fn unlit(source: &[u8], dialect: Dialect) -> Result<Literate, usize> 
                 } else {
                     text
                 };
-                fence = opening(header, dialect).map(|(close, code)| (close, code, pos));
+                fence = opening(header, dialect)
+                    .filter(|&(close, _)| match close {
+                        FenceEnd::AgdaOrg | FenceEnd::AgdaBackticks => true,
+                        FenceEnd::Idris(marker) => last_closers
+                            .entry(marker)
+                            .or_insert_with(|| memchr::memmem::rfind(source, marker))
+                            .is_some_and(|last| last > end),
+                    })
+                    .map(|(close, code)| (close, code, pos));
                 end
             }
         } else if matches!(dialect, Dialect::LiterateAgda | Dialect::AgdaForester) {

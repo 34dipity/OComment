@@ -103,6 +103,11 @@ let project source dialect =
       | IdrisMarkdown -> ["```idris", "```"; "~~~idris", "~~~"; "<!-- idris", "-->"]
       | IdrisTypst -> ["```idris", "```"; "/* idris", "*/"]
       | _ -> [] in
+    let exhausted = ref [] in
+    let has_closer finish close =
+      if List.mem close !exhausted then false
+      else if Option.is_some (seek source close finish) then true
+      else (exhausted := close :: !exhausted; false) in
     let markup pos finish =
       let text = String.trim (slice source pos finish) in
       match !fence with
@@ -113,7 +118,8 @@ let project source dialect =
         idris_line pos finish "#+IDRIS:"
       | None ->
         if idris_markers <> [] then begin
-          let matches (prefix, _) = starts source pos prefix in
+          let matches (prefix, close) =
+            starts source pos prefix && has_closer finish close in
           Option.iter (fun (_, close) ->
             let ends line = Option.is_some (seek (Bytes.unsafe_of_string line) close 0) in
             fence := Some (pos, true, ends)
