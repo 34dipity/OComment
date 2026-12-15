@@ -5397,7 +5397,8 @@ let preserves_layout = function
   | Fish | Powershell | Puppet | Xml | Jinja | Gotemplate | Bazelrc | Xcconfig -> true
   | _ -> false
 
-let preserves_doc_layout language kind = language = Rocq && kind = DocBlock
+let preserves_doc_layout language kind =
+  (language = Rocq || language = Easycrypt) && kind = DocBlock
 
 let scan_markdown source language options accumulator =
   let length = Bytes.length source in

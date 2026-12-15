@@ -458,7 +458,7 @@ pub(crate) fn apply_style_rules_with(
 }
 
 fn preserves_doc_layout(language: Language, kind: CommentKind) -> bool {
-    language == Language::Rocq && kind == CommentKind::DocBlock
+    matches!(language, Language::Rocq | Language::Easycrypt) && kind == CommentKind::DocBlock
 }
 
 fn restyles_individually(language: Language, kind: CommentKind) -> bool {

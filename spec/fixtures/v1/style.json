@@ -190,6 +190,66 @@
       }
     },
     {
+      "id": "wrap-easycrypt-item-doc",
+      "language": "easycrypt",
+      "operation": "transform",
+      "options": {
+        "policy": "none",
+        "layout": "lines",
+        "style": {
+          "wrap": "sentence",
+          "space_after_marker": true,
+          "trailing_whitespace": false
+        }
+      },
+      "source_utf8": "(*& Alpha\n beta. &*)\n",
+      "note": "EasyCrypt documentation uses the punctuation beside each delimiter.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 20,
+            "kind": "doc-block",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "(*& Alpha\n beta. &*)\n",
+        "runs": []
+      }
+    },
+    {
+      "id": "wrap-easycrypt-global-doc",
+      "language": "easycrypt",
+      "operation": "transform",
+      "options": {
+        "policy": "none",
+        "layout": "lines",
+        "style": {
+          "wrap": "sentence",
+          "space_after_marker": true,
+          "trailing_whitespace": false
+        }
+      },
+      "source_utf8": "(*^ Alpha\n beta. ^*)\n",
+      "note": "EasyCrypt documentation uses the punctuation beside each delimiter.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 20,
+            "kind": "doc-block",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "(*^ Alpha\n beta. ^*)\n",
+        "runs": []
+      }
+    },
+    {
       "id": "wrap-twelf-delimiters",
       "language": "twelf",
       "operation": "transform",
