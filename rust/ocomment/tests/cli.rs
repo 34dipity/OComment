@@ -1315,6 +1315,28 @@ fn haskell_tidy_preserves_haddock_and_literate_structure() {
 }
 
 #[test]
+fn ratchet_counts_plugin_spans_under_the_detected_language_policy() {
+    let directory = repository();
+    let root = directory.path();
+    plugin_route::install(root);
+    let config = root.join(".ocomment.toml");
+    let mut settings = fs::read_to_string(&config).unwrap();
+    settings.push_str("\n[ratchet]\nledger = '.ledger'\n");
+    fs::write(config, settings).unwrap();
+    for name in ["a.rs", "b.lean"] {
+        fs::write(root.join(name), b"a##b\n").unwrap();
+    }
+    let result = run(root, &["ratchet", "--update", "a.rs", "b.lean"]);
+    assert!(result.status.success(), "{result:?}");
+    let ledger = fs::read_to_string(root.join(".ledger")).unwrap();
+    let counts: Vec<_> = ledger
+        .lines()
+        .filter(|line| !line.starts_with('#') && !line.is_empty())
+        .collect();
+    assert_eq!(counts, ["1 b.lean"]);
+}
+
+#[test]
 fn routed_plugins_keep_language_patterns_on_disk_and_in_buffers() {
     let directory = repository();
     let root = directory.path();

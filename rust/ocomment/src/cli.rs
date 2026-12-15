@@ -1900,6 +1900,7 @@ fn scan_for_counts(
     common: &CommonArgs,
 ) -> Result<Vec<ProcessedFile>> {
     let discovery = read_targets(paths, false, resolved, common)?;
+    let plugin_host = plugin::PluginHost::load(&resolved.root, &resolved.config.plugins)?;
     let mut scanners: HashMap<ocomment_core::ScanOptions, Arc<PreparedScanner>> = HashMap::new();
     let mut files = Vec::with_capacity(discovery.files.len());
     for file in discovery.files {
@@ -1914,13 +1915,7 @@ fn scan_for_counts(
                 scanner
             }
         };
-        let report = if let Some(profile) = &file.profile {
-            scanner
-                .scan_profile(&file.source, profile)
-                .expect("profiles were validated while loading configuration")
-        } else {
-            scanner.scan(&file.source, file.language)
-        };
+        let report = scan_bytes(&file.source, &file, &scanner, &plugin_host)?;
         let changed = report.changes_bytes();
         let read_by = file.read_by();
         files.push(ProcessedFile {
