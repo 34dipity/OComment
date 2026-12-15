@@ -1314,26 +1314,34 @@ fn haskell_tidy_preserves_haddock_and_literate_structure() {
     }
 }
 
+fn configure_ledger(root: &Path) {
+    let config = root.join(".ocomment.toml");
+    let mut settings = fs::read_to_string(&config).unwrap();
+    settings.push_str("\n[ratchet]\nledger = '.ledger'\n");
+    fs::write(config, settings).unwrap();
+}
+
+fn ledger_counts(root: &Path) -> Vec<String> {
+    fs::read_to_string(root.join(".ledger"))
+        .unwrap()
+        .lines()
+        .filter(|line| !line.starts_with('#') && !line.is_empty())
+        .map(str::to_owned)
+        .collect()
+}
+
 #[test]
 fn ratchet_counts_plugin_spans_under_the_detected_language_policy() {
     let directory = repository();
     let root = directory.path();
     plugin_route::install(root);
-    let config = root.join(".ocomment.toml");
-    let mut settings = fs::read_to_string(&config).unwrap();
-    settings.push_str("\n[ratchet]\nledger = '.ledger'\n");
-    fs::write(config, settings).unwrap();
+    configure_ledger(root);
     for name in ["a.rs", "b.lean"] {
         fs::write(root.join(name), b"a##b\n").unwrap();
     }
     let result = run(root, &["ratchet", "--update", "a.rs", "b.lean"]);
     assert!(result.status.success(), "{result:?}");
-    let ledger = fs::read_to_string(root.join(".ledger")).unwrap();
-    let counts: Vec<_> = ledger
-        .lines()
-        .filter(|line| !line.starts_with('#') && !line.is_empty())
-        .collect();
-    assert_eq!(counts, ["1 b.lean"]);
+    assert_eq!(ledger_counts(root), ["1 b.lean"]);
 }
 
 #[test]
@@ -1380,15 +1388,11 @@ fn ratchet_honors_an_explicit_language_over_a_disabled_plugin_route() {
     let directory = repository();
     let root = directory.path();
     plugin_route::route_disabled_rust(root);
-    let config = root.join(".ocomment.toml");
-    let mut settings = fs::read_to_string(&config).unwrap();
-    settings.push_str("\n[ratchet]\nledger = '.ledger'\n");
-    fs::write(config, settings).unwrap();
+    configure_ledger(root);
     fs::write(root.join("a.rs"), b"a##b // remove\n").unwrap();
     let result = run(root, &["ratchet", "--update", "--language", "rust", "a.rs"]);
     assert!(result.status.success(), "{result:?}");
-    let ledger = fs::read_to_string(root.join(".ledger")).unwrap();
-    assert!(ledger.lines().any(|line| line == "1 a.rs"), "{ledger}");
+    assert_eq!(ledger_counts(root), ["1 a.rs"]);
 }
 
 #[test]
