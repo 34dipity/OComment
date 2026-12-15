@@ -7,7 +7,8 @@ use crate::runtime::{
 use crate::{config::PluginsConfig, output::wrote};
 use anyhow::{Context, Result, anyhow, bail, ensure};
 use ocomment_core::{
-    ByteSpan, CommentKind, Language, PreparedScanner, ScanReport, TransformOptions, TransformResult,
+    ByteSpan, CommentKind, Language, PreparedScanner, Protection, ScanReport, TransformOptions,
+    TransformResult,
 };
 use ocomment_plugin_sdk::{API_VERSION, PluginComment, validate_comments};
 use serde::{Deserialize, Serialize};
@@ -225,7 +226,27 @@ impl PluginHost {
         prepared: &PreparedScanner,
     ) -> Result<ScanReport> {
         debug_assert_eq!(prepared.options(), &options.scan);
-        let spans = self.scan_plugin_spans(name, source, language.id, path, options)?;
+        let mut spans = self.scan_plugin_spans(name, source, language.id, path, options)?;
+        if !spans.is_empty() && language.policy != Language::Unknown {
+            let native = prepared.scan(source, language.policy);
+            let mut protected = native
+                .comments
+                .iter()
+                .filter(|comment| comment.kind.protection() != Protection::None)
+                .peekable();
+            for (span, kind) in &mut spans {
+                while protected
+                    .next_if(|comment| comment.span.end <= span.start)
+                    .is_some()
+                {}
+                if let Some(comment) = protected.peek()
+                    && comment.span.intersects(*span)
+                    && kind.protection() == Protection::None
+                {
+                    *kind = comment.kind;
+                }
+            }
+        }
         let mut report = prepared
             .scan_spans(source, language.policy, &spans)
             .with_context(|| format!("plugin `{name}` spans failed host validation"))?;

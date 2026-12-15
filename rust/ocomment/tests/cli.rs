@@ -1561,6 +1561,24 @@ fn plugin_routes_precede_bundled_profiles() {
 }
 
 #[test]
+fn routed_plugins_cannot_remove_all_or_part_of_a_pragma_without_force() {
+    let source = b"{-# LANGUAGE LambdaCase #-}\n";
+    for span in [0..source.len() - 1, 4..12] {
+        let directory = repository();
+        let root = directory.path();
+        plugin_route::block(root, span.clone());
+        let mut args = vec!["strip", "--stdin-filename", "A.hs", "--policy", "all"];
+        let kept = run_stdin(root, &args, source);
+        assert!(kept.status.success(), "{kept:?}");
+        assert_eq!(kept.stdout, source, "{span:?}");
+        args.push("--force-protected");
+        let forced = run_stdin(root, &args, source);
+        assert!(forced.status.success(), "{forced:?}");
+        assert_ne!(forced.stdout, source, "{span:?}");
+    }
+}
+
+#[test]
 fn routed_plugins_keep_haskell_line_markers_in_files_buffers_and_the_index() {
     let directory = repository();
     let root = directory.path();
