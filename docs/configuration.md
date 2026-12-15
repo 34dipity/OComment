@@ -199,6 +199,7 @@ Almost the mirror of the rules above, and the one place they disagree is the poi
 
 The formatter preserves Rocq and EasyCrypt documentation blocks, including the EasyCrypt delimiters `(*& … &*)` and `(*^ … ^*)`.
 In Rust, wrapping keeps `/*!` for inner documentation and leaves `/***` on ordinary blocks.
+The formatter skips wrapping a block that contains a lone carriage return or would change again on a second pass.
 
 An allowed tag can keep a documentation comment when the active policy would remove it.
 For example, `||| NOTE: public API` in Idris starts with the tag `NOTE`.
