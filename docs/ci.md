@@ -111,6 +111,12 @@ A rename with no content change leaves every comment intact.
 If Git reports an addition, every line counts as new.
 OComment ignores [`GIT_DIFF_OPTS`](https://git-scm.com/docs/git#_git_diffs), `diff.interHunkContext`, text conversion, and external diff tools when selecting lines.
 
+OComment leaves a paragraph unchanged when reflow would rewrite lines outside the staged addition.
+Separate paragraphs that lie entirely on added lines remain eligible for reflow.
+If a comment spans both added and unchanged lines, a request to remove it fails with `staged-existing-block-comment` and exit status 2.
+The index and working tree stay unchanged even with `--force-invalid`.
+Use `diff --tidy --staged` to preview style edits alone.
+
 A staged fix locks the selected Git index while it prepares and writes the changes.
 If the index has changed since the scan began, inspect `git diff --cached` and retry the fix.
 If another Git process holds the lock, wait for it to finish.
