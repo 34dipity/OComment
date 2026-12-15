@@ -867,8 +867,12 @@ fn explicit_language_and_dialect_precede_profiles_on_save() {
 fn a_plugin_route_cannot_enable_diagnostics_or_edits_for_a_disabled_language() {
     let workspace = tempfile::tempdir().unwrap();
     plugin_route::route_disabled_rust(workspace.path());
-    let mut client = LspClient::start(workspace.path());
-    client.initialize(workspace.path(), &["utf-8"]);
+    assert_plugin_respects_rust_rules(workspace.path());
+}
+
+fn assert_plugin_respects_rust_rules(root: &Path) {
+    let mut client = LspClient::start(root);
+    client.initialize(root, &["utf-8"]);
     for (file, language, count) in [
         ("a.rs", "plaintext", 0),
         ("b.lean", "plaintext", 1),
@@ -877,7 +881,7 @@ fn a_plugin_route_cannot_enable_diagnostics_or_edits_for_a_disabled_language() {
         ("e.lean", "rust", 0),
         ("f.rs", "lean4", 0),
     ] {
-        let uri = Url::from_file_path(workspace.path().join(file)).unwrap();
+        let uri = Url::from_file_path(root.join(file)).unwrap();
         client.send(json!({
             "jsonrpc": "2.0", "method": "textDocument/didOpen",
             "params": { "textDocument": {
