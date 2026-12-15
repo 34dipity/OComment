@@ -132,7 +132,7 @@ let project source dialect =
               let after = at + String.length marker in
               after = Bytes.length header || ascii_whitespace (Bytes.get header after) || opens after in
           if opens 0 then begin
-            let ends line = String.starts_with ~prefix:"#+end_src" (String.lowercase_ascii line) in
+            let ends line = String.starts_with ~prefix:"#+end_src" (String.lowercase_ascii (agda_markup line)) in
             fence := Some (pos, true, ends)
           end
         end else begin

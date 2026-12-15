@@ -122,8 +122,7 @@ enum FenceEnd {
 impl FenceEnd {
     fn matches(self, line: &[u8]) -> bool {
         match self {
-            Self::AgdaOrg => line
-                .trim_ascii_start()
+            Self::AgdaOrg => trim_agda_markup(line)
                 .get(..b"#+end_src".len())
                 .is_some_and(|prefix| prefix.eq_ignore_ascii_case(b"#+end_src")),
             Self::AgdaBackticks => trim_agda_markup(line) == b"```",

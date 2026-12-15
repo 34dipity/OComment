@@ -3978,6 +3978,30 @@
       }
     },
     {
+      "id": "agda-org-vtab-close",
+      "language": "agda",
+      "operation": "transform",
+      "note": "A vertical tab may precede the Org closing marker.",
+      "options": {
+        "layout": "lines",
+        "dialect": "agda-org"
+      },
+      "source_utf8": "#+begin_src agda2\nx = 1 -- drop\n\u000b#+end_src\n-- prose\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 24,
+            "end": 31,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "#+begin_src agda2\nx = 1 \n\u000b#+end_src\n-- prose\n"
+      }
+    },
+    {
       "id": "agda-org-end-notes",
       "language": "agda",
       "operation": "transform",
