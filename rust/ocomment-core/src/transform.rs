@@ -415,15 +415,22 @@ fn layout_edits(
         let mut from = span.start;
         for gap in comment.literate_gaps.as_deref().unwrap_or_default() {
             let to = span.start + gap.start;
-            push_layout_edit(source, from, to, pad, &mut edits);
+            push_layout_edit(source, selected, from, to, pad, &mut edits);
             from = span.start + gap.end;
         }
-        push_layout_edit(source, from, span.end, pad, &mut edits);
+        push_layout_edit(source, selected, from, span.end, pad, &mut edits);
     }
     edits
 }
 
-fn push_layout_edit(source: &[u8], start: usize, end: usize, pad: bool, edits: &mut Vec<Edit>) {
+fn push_layout_edit(
+    source: &[u8],
+    language: Language,
+    start: usize,
+    end: usize,
+    pad: bool,
+    edits: &mut Vec<Edit>,
+) {
     if start >= end {
         return;
     }
@@ -432,6 +439,7 @@ fn push_layout_edit(source: &[u8], start: usize, end: usize, pad: bool, edits: &
         let mut pos = start;
         while pos < end {
             replacement.push(match source[pos] {
+                b'\t' if language == Language::Lean => b' ',
                 byte @ (b'\r' | b'\n' | b'\t' | 12) => byte,
                 _ => b' ',
             });

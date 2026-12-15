@@ -7982,13 +7982,13 @@ let established_everything report =
     report.diagnostics
 
 let layout_edits source language options comments =
-  let blank pad start finish =
+  let blank selected pad start finish =
     let result = Buffer.create (finish - start) in
     let rec write i =
       if i < finish then begin
         (match Bytes.get source i with
          | ('\r' | '\n' | '\012') as c -> Buffer.add_char result c
-         | '\t' when pad -> Buffer.add_char result '\t'
+         | '\t' when pad && selected <> Lean -> Buffer.add_char result '\t'
          | _ when pad -> Buffer.add_char result ' '
          | _ -> ());
         let width = match utf8_character source i finish with
@@ -8019,7 +8019,7 @@ let layout_edits source language options comments =
                 | _ -> ()
               done;
               Buffer.to_bytes lines
-            end else blank pad start finish in
+            end else blank selected pad start finish in
           { span = { start; finish }; replacement } :: edits in
       let base = comment.span.start in
       let edits, last = List.fold_left (fun (edits, first) (gap : byte_span) ->

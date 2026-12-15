@@ -69,6 +69,75 @@
       }
     },
     {
+      "id": "lean-block-tab",
+      "language": "lean",
+      "operation": "transform",
+      "note": "A tab inside a Lean block becomes a space before the next term.",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "def x := /- x\ty -/ 1\r\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 9,
+            "end": 18,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "def x :=           1\r\n"
+      }
+    },
+    {
+      "id": "lean-trailing-tab",
+      "language": "lean",
+      "operation": "transform",
+      "note": "Column padding must not introduce a tab after a Lean expression.",
+      "options": {
+        "layout": "columns"
+      },
+      "source_utf8": "def x := 1 -- x\ty\r\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 11,
+            "end": 17,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "def x := 1       \r\n"
+      }
+    },
+    {
+      "id": "lean-fence-tab",
+      "language": "markdown",
+      "operation": "transform",
+      "note": "A Markdown fence uses the Lean whitespace rules for a tab inside a block.",
+      "options": {
+        "layout": "compact"
+      },
+      "source_utf8": "```lean\r\ndef x := /-\t-/ 1\r\n```\r\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 18,
+            "end": 23,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "```lean\r\ndef x :=       1\r\n```\r\n"
+      }
+    },
+    {
       "id": "lean-incomplete-block",
       "language": "lean",
       "operation": "transform",
