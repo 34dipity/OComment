@@ -9,7 +9,11 @@ def sample_keys(
     variants = {key[0] for key in keys if isinstance(key, tuple)}
     survey = table[f"{tier}_by_language"]
     result: list[SampleKey] = []
+    seen: set[str] = set()
     for marker in table[tier]:
+        if marker in seen:
+            raise ValueError(f"duplicate marker {marker!r} in {tier}")
+        seen.add(marker)
         if marker in variants:
             result.extend(
                 (marker, language)

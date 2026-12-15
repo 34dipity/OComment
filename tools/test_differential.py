@@ -3,6 +3,17 @@ import unittest
 from unittest.mock import patch
 
 from tools import differential, fuzz_differential
+from tools.directive_samples import sample_keys
+
+
+class DirectiveSamples(unittest.TestCase):
+    def test_each_marker_appears_once_in_a_tier(self) -> None:
+        table = {
+            "protected": ["lint:ignore", "lint:ignore"],
+            "protected_by_language": {"go": ["lint:ignore"], "puppet": ["lint:ignore"]},
+        }
+        with self.assertRaisesRegex(ValueError, "lint:ignore"):
+            sample_keys(table, "protected", ["lint:ignore"])
 
 
 class Protocol(unittest.TestCase):
