@@ -6991,6 +6991,9 @@ let reflow_block source (comment : comment) rules openers closers =
       else best) None candidates in
     match longest openers (fun m -> String.starts_with ~prefix:m raw),
           longest closers (fun m -> String.ends_with ~suffix:m raw) with
+    | Some opener, Some _
+      when String.length raw > String.length opener
+           && raw.[String.length opener] = opener.[String.length opener - 1] -> None
     | Some opener, Some closer ->
       let star = if opener = "/*!" then '*' else opener.[String.length opener - 1] in
       let inner = String.sub raw (String.length opener)

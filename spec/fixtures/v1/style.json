@@ -70,6 +70,126 @@
       }
     },
     {
+      "id": "wrap-rust-repeated-block-marker",
+      "language": "rust",
+      "operation": "transform",
+      "options": {
+        "policy": "none",
+        "layout": "lines",
+        "style": {
+          "wrap": "sentence",
+          "space_after_marker": true,
+          "trailing_whitespace": false
+        }
+      },
+      "source_utf8": "/*** Alpha\n * more. A word. */\n",
+      "note": "A decorative run of stars keeps an ordinary comment from becoming documentation.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 30,
+            "kind": "block",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "/*** Alpha\n * more. A word. */\n",
+        "runs": []
+      }
+    },
+    {
+      "id": "wrap-whyml-repeated-block-marker",
+      "language": "whyml",
+      "operation": "transform",
+      "options": {
+        "policy": "none",
+        "layout": "lines",
+        "style": {
+          "wrap": "sentence",
+          "space_after_marker": true,
+          "trailing_whitespace": false
+        }
+      },
+      "source_utf8": "(*** Alpha\n * more. A word. *)\n",
+      "note": "A decorative run of stars keeps an ordinary comment from becoming documentation.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 30,
+            "kind": "block",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "(*** Alpha\n * more. A word. *)\n",
+        "runs": []
+      }
+    },
+    {
+      "id": "wrap-rocq-repeated-block-marker",
+      "language": "rocq",
+      "operation": "transform",
+      "options": {
+        "policy": "none",
+        "layout": "lines",
+        "style": {
+          "wrap": "sentence",
+          "space_after_marker": true,
+          "trailing_whitespace": false
+        }
+      },
+      "source_utf8": "(*** Alpha\n * more. A word. *)\n",
+      "note": "A decorative run of stars keeps an ordinary comment from becoming documentation.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 30,
+            "kind": "block",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "(*** Alpha\n * more. A word. *)\n",
+        "runs": []
+      }
+    },
+    {
+      "id": "wrap-c-repeated-block-marker",
+      "language": "c",
+      "operation": "transform",
+      "options": {
+        "policy": "none",
+        "layout": "lines",
+        "style": {
+          "wrap": "sentence",
+          "space_after_marker": true,
+          "trailing_whitespace": false
+        }
+      },
+      "source_utf8": "/*** Alpha\n * more. A word. */\n",
+      "note": "A decorative run of stars keeps an ordinary comment from becoming documentation.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 30,
+            "kind": "block",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "/*** Alpha\n * more. A word. */\n",
+        "runs": []
+      }
+    },
+    {
       "id": "wrap-twelf-delimiters",
       "language": "twelf",
       "operation": "transform",

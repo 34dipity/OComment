@@ -139,6 +139,9 @@ fn reflow_block(
         .iter()
         .filter(|marker| raw.ends_with(marker))
         .max_by_key(|marker| marker.len())?;
+    if raw.get(opener.len()) == opener.last() {
+        return None;
+    }
     let opener = std::str::from_utf8(opener).ok()?;
     let closer = std::str::from_utf8(closer).ok()?;
     let inner = text.get(opener.len()..text.len() - closer.len())?;
