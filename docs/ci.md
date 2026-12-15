@@ -223,6 +223,10 @@ The SARIF is uploaded under the `ocomment` category, so it does not collide with
 
 `paths` and `args` are split on whitespace with globbing disabled; quoting inside them is not interpreted, so a path containing a space needs a separate run or a `--config` file.
 
+The action checks for removable comments and rejects `--tidy` before it runs the scan or writes a SARIF file.
+Run `ocomment diff --tidy` directly to preview style edits.
+A clean style preview can still contain comments that the removal policy rejects.
+
 ### Outputs
 
 | Output | Meaning |

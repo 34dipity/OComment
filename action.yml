@@ -12,7 +12,9 @@ inputs:
     required: false
     default: ""
   args:
-    description: Extra arguments appended to the command, split on whitespace. Quoting is not interpreted.
+    description: >-
+      Extra arguments split on whitespace without quote processing.
+      The action rejects --tidy.
     required: false
     default: ""
   policy:
