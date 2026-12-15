@@ -1360,6 +1360,22 @@ fn routed_plugins_keep_language_patterns_on_disk_and_in_buffers() {
 }
 
 #[test]
+fn coverage_honors_an_explicit_language_over_a_disabled_plugin_route() {
+    let directory = repository();
+    let root = directory.path();
+    plugin_route::route_disabled_rust(root);
+    fs::write(root.join("a.rs"), b"a##b // remove\n").unwrap();
+    let coverage = run(
+        root,
+        &["coverage", "--language", "rust", "--format", "json", "a.rs"],
+    );
+    assert!(coverage.status.success(), "{coverage:?}");
+    let report: serde_json::Value = serde_json::from_slice(&coverage.stdout).unwrap();
+    assert_eq!(report["scanned"], 1, "{report}");
+    assert_eq!(report["read_by"][0]["kind"], "language");
+}
+
+#[test]
 fn a_plugin_route_cannot_enable_edits_to_a_disabled_language() {
     let directory = repository();
     let root = directory.path();

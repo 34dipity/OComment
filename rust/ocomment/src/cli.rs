@@ -1930,7 +1930,8 @@ fn scan_for_counts(
 }
 
 fn run_coverage(target: &TargetArgs, common: &CommonArgs) -> Result<u8> {
-    let resolved = config::load(common.config.as_deref())?;
+    let mut resolved = config::load(common.config.as_deref())?;
+    apply_cli_overrides(&mut resolved, common);
     let (paths, stdin) = target_paths(&target.paths, false, target.git.staged)?;
     ensure!(
         !stdin,
