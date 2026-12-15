@@ -1356,24 +1356,50 @@ fn run_man() -> Result<u8> {
     Ok(0)
 }
 
+fn bash_completions(generated: &str) -> String {
+    let mut output = String::from(
+        r#"_ocomment_candidates() {
+    local candidate
+    while IFS= read -r candidate; do
+        COMPREPLY+=("$candidate")
+    done < <(compgen "$@")
+}
+
+"#,
+    );
+    for line in generated.lines() {
+        let args = line
+            .trim_start()
+            .strip_prefix("COMPREPLY=(")
+            .and_then(|s| s.strip_suffix(')'))
+            .and_then(|s| s.trim().strip_prefix("$(compgen "))
+            .and_then(|s| s.strip_suffix(')'));
+        if let Some(args) = args {
+            output.push_str(&line[..line.len() - line.trim_start().len()]);
+            output.push_str("_ocomment_candidates ");
+            if let Some(path) = args.strip_prefix("-f ") {
+                output.push_str("-f -- ");
+                output.push_str(path);
+            } else {
+                output.push_str(args);
+            }
+        } else {
+            output.push_str(line);
+        }
+        output.push('\n');
+        if line == "_ocomment() {" {
+            output.push_str("    local IFS=$' \\t\\n'\n");
+        }
+    }
+    output
+}
+
 fn run_completions(shell: Shell) -> Result<u8> {
     let mut script = Vec::new();
     generate(shell, &mut Cli::command(), "ocomment", &mut script);
     if shell == Shell::Bash {
-        const FILES: &str = r#"_ocomment_files() {
-    local candidate
-    while IFS= read -r candidate; do
-        COMPREPLY+=("$candidate")
-    done < <(compgen -f -- "$1")
-}
-
-"#;
         let generated = std::str::from_utf8(&script).context("invalid Bash completion script")?;
-        let body = generated.replace(
-            r#"COMPREPLY=($(compgen -f "${cur}"))"#,
-            r#"_ocomment_files "${cur}""#,
-        );
-        script = [FILES, &body].concat().into_bytes();
+        script = bash_completions(generated).into_bytes();
     }
     let mut stdout = output::stdout();
     output::wrote(stdout.write_all(&script))?;

@@ -3169,6 +3169,42 @@ printf '%s\0' "${COMPREPLY[@]}"
     }
 }
 
+#[cfg(unix)]
+#[test]
+fn bash_completions_keep_policy_choices_separate_with_a_custom_ifs() {
+    let root = tempfile::tempdir().unwrap();
+    let script = run(root.path(), &["completions", "bash"]);
+    assert!(script.status.success(), "{script:?}");
+    fs::write(root.path().join("complete.bash"), script.stdout).unwrap();
+    let result = common::isolated("/bin/bash")
+        .current_dir(root.path())
+        .env_clear()
+        .env("PATH", test_path())
+        .args([
+            "--noprofile",
+            "--norc",
+            "-c",
+            r#"
+source ./complete.bash
+IFS=:
+COMP_WORDS=(ocomment check --policy "")
+COMP_CWORD=3
+_ocomment ocomment "" --policy
+printf '%s\n' "${COMPREPLY[@]}"
+[[ $IFS == : ]]
+"#,
+        ])
+        .output()
+        .unwrap();
+    assert!(result.status.success(), "{result:?}");
+    let mut choices: Vec<_> = std::str::from_utf8(&result.stdout)
+        .unwrap()
+        .lines()
+        .collect();
+    choices.sort_unstable();
+    assert_eq!(choices, ["all", "conservative", "none", "standard"]);
+}
+
 #[test]
 fn bash_completions_carry_the_policy_values() {
     let directory = tempfile::tempdir().unwrap();
