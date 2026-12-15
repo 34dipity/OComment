@@ -352,10 +352,11 @@ pub(super) fn unlit(source: &[u8], dialect: Dialect) -> Result<Literate, usize> 
                 end
             }
         } else if dialect == Dialect::LiterateIdris {
-            if matches!(line.first(), Some(b'>' | b'<')) {
-                pos + 1
-            } else {
-                end
+            match line {
+                [b'>' | b'<', suffix @ ..] => {
+                    idris_separator(suffix).map_or(end, |space| pos + 1 + space)
+                }
+                _ => end,
             }
         } else if line.starts_with(b"\\begin{code}") {
             if begin.is_some() {

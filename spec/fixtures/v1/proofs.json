@@ -1574,6 +1574,78 @@
       }
     },
     {
+      "id": "idris-bird-visible-separator",
+      "language": "idris",
+      "operation": "transform",
+      "note": "An Idris Bird track requires a separator after the marker.",
+      "options": {
+        "layout": "lines",
+        "dialect": "literate-idris"
+      },
+      "source_utf8": ">-- prose\n>x -- example\n> -- drop\n>\t-- drop\n> -- drop\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 26,
+            "end": 33,
+            "kind": "line",
+            "action": "remove"
+          },
+          {
+            "start": 36,
+            "end": 43,
+            "kind": "line",
+            "action": "remove"
+          },
+          {
+            "start": 47,
+            "end": 54,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": ">-- prose\n>x -- example\n> \n>\t\n> \n"
+      }
+    },
+    {
+      "id": "idris-bird-hidden-separator",
+      "language": "idris",
+      "operation": "transform",
+      "note": "An Idris Bird track requires a separator after the marker.",
+      "options": {
+        "layout": "lines",
+        "dialect": "literate-idris"
+      },
+      "source_utf8": "<-- prose\n<x -- example\n< -- drop\n<\t-- drop\n< -- drop\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 26,
+            "end": 33,
+            "kind": "line",
+            "action": "remove"
+          },
+          {
+            "start": 36,
+            "end": 43,
+            "kind": "line",
+            "action": "remove"
+          },
+          {
+            "start": 47,
+            "end": 54,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "<-- prose\n<x -- example\n< \n<\t\n< \n"
+      }
+    },
+    {
       "id": "idris-bird",
       "language": "idris",
       "operation": "transform",

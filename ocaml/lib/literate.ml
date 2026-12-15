@@ -179,7 +179,7 @@ let project source dialect =
           | Some _ when starts source first right -> hide pos finish; lines next None
           | Some _ -> lines next latex
         end else if dialect = LiterateIdris then begin
-          hide pos (if starts source pos ">" || starts source pos "<" then pos + 1 else finish);
+          idris_line pos finish (if starts source pos ">" then ">" else "<");
           lines next None
         end else if starts source pos "\\begin{code}" then
           if Option.is_some latex then Error pos
