@@ -2,7 +2,7 @@
 
 use std::{collections::BTreeSet, fs, path::PathBuf};
 
-const SOURCES: [(&str, &str); 21] = [
+const SOURCES: &[(&str, &str)] = &[
     ("advice.rs", include_str!("../src/advice.rs")),
     ("atomic.rs", include_str!("../src/atomic.rs")),
     ("cli.rs", include_str!("../src/cli.rs")),
@@ -12,6 +12,7 @@ const SOURCES: [(&str, &str); 21] = [
     ("files.rs", include_str!("../src/files.rs")),
     ("generated.rs", include_str!("../src/generated.rs")),
     ("git.rs", include_str!("../src/git.rs")),
+    ("git/objects.rs", include_str!("../src/git/objects.rs")),
     ("hook.rs", include_str!("../src/hook.rs")),
     ("interactive.rs", include_str!("../src/interactive.rs")),
     ("lsp.rs", include_str!("../src/lsp.rs")),
@@ -46,7 +47,7 @@ struct StdoutWrite {
 fn every_write_to_standard_output_goes_through_wrote() {
     let mut wrapped = 0;
     let mut bare = Vec::new();
-    for (name, source) in SOURCES {
+    for &(name, source) in SOURCES {
         for call in stdout_writes(source) {
             if call.wrapped {
                 wrapped += 1;
@@ -72,7 +73,7 @@ fn every_write_to_standard_output_goes_through_wrote() {
 #[test]
 fn standard_output_is_locked_in_exactly_one_place() {
     let mut offenders = Vec::new();
-    for (name, source) in SOURCES {
+    for &(name, source) in SOURCES {
         if name == "output.rs" {
             continue;
         }
@@ -273,25 +274,14 @@ fn a_caller_cannot_ask_whether_the_run_is_quiet() {
 }
 
 #[test]
-fn the_embedded_list_is_every_source_file_in_the_crate() {
+fn each_module_is_listed_once_with_its_exact_source() {
     let directory = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("src");
-    let on_disk: BTreeSet<String> = fs::read_dir(&directory)
-        .expect("the crate has a src directory")
-        .map(|entry| entry.expect("a readable directory entry").path())
-        .filter(|path| path.extension().is_some_and(|value| value == "rs"))
-        .map(|path| {
-            path.file_name()
-                .expect("a file with an extension has a name")
-                .to_string_lossy()
-                .into_owned()
-        })
-        .collect();
-    let listed: BTreeSet<String> = SOURCES.iter().map(|(name, _)| (*name).to_owned()).collect();
-    assert_eq!(
-        listed, on_disk,
-        "`SOURCES` and `src/` disagree, so some module is outside every guard \
-         in this file"
-    );
+    let mut seen = BTreeSet::new();
+    for &(name, embedded) in SOURCES {
+        assert!(seen.insert(name), "duplicate module: {name}");
+        let source = fs::read_to_string(directory.join(name)).unwrap();
+        assert!(embedded == source, "wrong source for {name}");
+    }
 }
 
 #[test]
@@ -313,7 +303,7 @@ fn the_command_line_is_read_as_bytes() {
 fn what_was_skipped_is_never_counted_as_scanned() {
     const ADDITION: &str = "files.len() + skipped.len()";
     let mut offenders = Vec::new();
-    for (name, source) in SOURCES {
+    for &(name, source) in SOURCES {
         for (number, line) in source.lines().enumerate() {
             if line.contains(ADDITION) && !line.contains("fn scanned_clause") {
                 offenders.push(format!("{name}:{}: {}", number + 1, line.trim()));

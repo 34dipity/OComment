@@ -1,3 +1,6 @@
+mod objects;
+
+use self::objects::ObjectBatch;
 use crate::{
     atomic::{WritePlan, apply_transaction},
     config::ResolvedConfig,
@@ -14,8 +17,7 @@ use ocomment_core::{
 };
 use std::{
     borrow::Cow,
-    collections::{BTreeSet, HashMap},
-    ffi::{OsStr, OsString},
+    collections::{BTreeMap, BTreeSet, HashMap},
     fs,
     io::Write,
     path::{Component, Path, PathBuf},
@@ -69,7 +71,12 @@ pub fn run_staged(request: StagedRequest<'_>) -> Result<u8> {
     let root = repository_root()?;
     resolved.cwd.clone_from(&root);
     let generated = crate::generated::Generated::load()?;
-    let (blobs, mut skipped) = configured_paths(&root, staged_paths(&root, paths)?, resolved)?;
+    let snapshot = if operation.writes() {
+        index_snapshot()?
+    } else {
+        None
+    };
+    let (blobs, mut skipped) = configured_paths(staged_paths(&root, paths)?, resolved)?;
     if blobs.is_empty() && skipped.is_empty() {
         let stderr = std::io::stderr();
         let mut sink = stderr.lock();
@@ -88,8 +95,17 @@ pub fn run_staged(request: StagedRequest<'_>) -> Result<u8> {
         json.source_map && matches!(format, OutputFormat::Json | OutputFormat::Jsonl);
     let mut scanners = HashMap::new();
     let mut entries = Vec::new();
-    for StagedBlob { path, named, mode } in blobs {
-        let source = index_blob(&root, &path)?;
+    let mut contents = ObjectBatch::new("--batch");
+    for StagedBlob {
+        path,
+        named,
+        object,
+        size,
+    } in blobs
+    {
+        let source = contents
+            .blob(&object.id, size)
+            .with_context(|| format!("cannot read staged blob {}", path.display()))?;
         if source.iter().take(8192).any(|byte| *byte == 0) {
             skipped.push(skipped_blob(
                 path,
@@ -156,7 +172,15 @@ pub fn run_staged(request: StagedRequest<'_>) -> Result<u8> {
                 options.scan.force_invalid,
             ),
         };
-        let ranges = added_line_ranges(&root, &path)?;
+        let ranges = if object.rename_or_copy_source.as_ref() == Some(&object.id)
+            || (full.report.comments.is_empty()
+                && full.report.runs.is_empty()
+                && full.edits.is_empty())
+        {
+            Vec::new()
+        } else {
+            added_line_ranges(&root, &path, &object)?
+        };
         let lines = LineNumberIndex::new(&source);
         let fully_added = |span: ByteSpan| {
             let first = lines.line_number(span.start);
@@ -229,11 +253,12 @@ pub fn run_staged(request: StagedRequest<'_>) -> Result<u8> {
             result,
         };
         entries.push(IndexEntry {
-            mode,
+            mode: object.mode,
             path,
             processed,
         });
     }
+    contents.finish()?;
     entries.sort_by(|left, right| left.path.cmp(&right.path));
     skipped.sort_by(|left, right| left.path.cmp(&right.path));
     let invalid = entries
@@ -251,7 +276,7 @@ pub fn run_staged(request: StagedRequest<'_>) -> Result<u8> {
     let applied = operation.writes()
         && (!invalid || (resolved.config.policy.force_invalid && !staged_conflict));
     if applied {
-        fix_index(&root, &entries, index_only)?;
+        fix_index(&root, &entries, index_only, snapshot)?;
     }
     let files: Vec<_> = entries.into_iter().map(|entry| entry.processed).collect();
     output::render(
@@ -279,7 +304,28 @@ pub fn run_staged(request: StagedRequest<'_>) -> Result<u8> {
     Ok(output::exit_code(operation, &files, applied && output::changed(&files)).max(denied))
 }
 
-fn fix_index(root: &Path, entries: &[IndexEntry], index_only: bool) -> Result<()> {
+struct IndexSnapshot {
+    path: PathBuf,
+    bytes: Vec<u8>,
+}
+
+fn index_snapshot() -> Result<Option<IndexSnapshot>> {
+    let path = std::path::absolute(git_path("index")?)?;
+    match fs::read(&path) {
+        Ok(bytes) => Ok(Some(IndexSnapshot { path, bytes })),
+        Err(error) if error.kind() == std::io::ErrorKind::NotFound => Ok(None),
+        Err(error) => {
+            Err(error).with_context(|| format!("cannot read Git index {}", path.display()))
+        }
+    }
+}
+
+fn fix_index(
+    root: &Path,
+    entries: &[IndexEntry],
+    index_only: bool,
+    snapshot: Option<IndexSnapshot>,
+) -> Result<()> {
     let changed: Vec<_> = entries
         .iter()
         .filter(|entry| entry.processed.result.changed())
@@ -287,20 +333,35 @@ fn fix_index(root: &Path, entries: &[IndexEntry], index_only: bool) -> Result<()
     if changed.is_empty() {
         return Ok(());
     }
-    let index_path = git_path(root, "index")?;
-    let index_path = if index_path.is_absolute() {
-        index_path
-    } else {
-        root.join(index_path)
+    let IndexSnapshot {
+        path: index_path,
+        bytes: original_index,
+    } = snapshot.context("Git index changed during the scan; no files were modified")?;
+    let _lock = match tempfile::Builder::new()
+        .prefix(
+            index_path
+                .file_name()
+                .context("missing Git index filename")?,
+        )
+        .suffix(".lock")
+        .rand_bytes(0)
+        .tempfile_in(index_path.parent().unwrap_or(root))
+    {
+        Ok(lock) => lock,
+        Err(error) if error.kind() == std::io::ErrorKind::AlreadyExists => {
+            let index = if index_path == root.join(".git/index") {
+                Path::new(".git/index")
+            } else {
+                &index_path
+            };
+            bail!(
+                "Git index is locked; no files were modified; another Git process may be \
+                 running, or remove a stale {}.lock",
+                index.display()
+            );
+        }
+        Err(error) => return Err(error).context("cannot lock Git index"),
     };
-    let original_index = fs::read(&index_path)
-        .with_context(|| format!("cannot read Git index {}", index_path.display()))?;
-    if index_path.with_file_name("index.lock").exists() {
-        bail!(
-            "Git index is locked; no files were modified; another Git process may be \
-             running, or remove a stale .git/index.lock"
-        );
-    }
     let mut temporary_index = NamedTempFile::new_in(index_path.parent().unwrap_or(root))?;
     temporary_index.write_all(&original_index)?;
     temporary_index.flush()?;
@@ -308,13 +369,11 @@ fn fix_index(root: &Path, entries: &[IndexEntry], index_only: bool) -> Result<()
     let temporary_path = temporary_index.into_temp_path();
 
     for entry in &changed {
-        let oid = hash_object(root, entry.processed.result.output())?;
-        let path = path_for_git(&entry.path);
+        let oid = hash_object(entry.processed.result.output())?;
         let status = Command::new("git")
-            .current_dir(root)
             .env("GIT_INDEX_FILE", &temporary_path)
             .args(["update-index", "--add", "--cacheinfo", &entry.mode, &oid])
-            .arg(path)
+            .arg(&entry.path)
             .status()
             .context("cannot update temporary Git index")?;
         if !status.success() {
@@ -397,69 +456,166 @@ fn repository_root() -> Result<PathBuf> {
 }
 
 struct StagedPaths {
-    paths: Vec<PathBuf>,
+    paths: BTreeMap<PathBuf, StagedObject>,
     named: BTreeSet<PathBuf>,
+}
+
+struct StagedObject {
+    mode: String,
+    id: String,
+    rename_or_copy_source: Option<String>,
 }
 
 struct StagedBlob {
     path: PathBuf,
     named: bool,
-    mode: String,
+    object: StagedObject,
+    size: Option<u64>,
 }
 
 fn staged_paths(root: &Path, filters: &[PathBuf]) -> Result<StagedPaths> {
     let base = pathspec_base(root);
-    let mut paths = Vec::new();
+    let mut paths = list_staged(&base, &[])?;
     let mut named = BTreeSet::new();
-    if filters.is_empty() {
-        paths = list_staged(&base, None)?;
-    } else {
-        for pathspec in filters {
-            let listed = list_staged(&base, Some(pathspec))?;
-            if !names_whole_tree(pathspec, &base, root) {
-                named.extend(listed.iter().cloned());
-            }
-            paths.extend(listed);
+    if !filters.is_empty() {
+        let selected = list_staged(&base, filters)?;
+        paths.retain(|path, _| selected.contains_key(path));
+        let literal = literal_pathspecs()?;
+        let mut explicit: Vec<_> = filters
+            .iter()
+            .filter(|path| !names_whole_tree(path, &base, root, literal))
+            .cloned()
+            .collect();
+        let has_plain_path = explicit
+            .iter()
+            .any(|path| !path.as_os_str().as_encoded_bytes().starts_with(b":"));
+        if has_plain_path && explicit.len() == filters.len() {
+            named.extend(selected.into_keys());
+        } else if !explicit.is_empty() {
+            let untrackable_path = PathBuf::from(".git");
+            explicit.push(untrackable_path);
+            named.extend(list_staged(&base, &explicit)?.into_keys());
         }
     }
-    paths.sort();
-    paths.dedup();
     Ok(StagedPaths { paths, named })
 }
 
-fn list_staged(base: &Path, pathspec: Option<&Path>) -> Result<Vec<PathBuf>> {
+fn list_staged(base: &Path, filters: &[PathBuf]) -> Result<BTreeMap<PathBuf, StagedObject>> {
     let mut command = Command::new("git");
     command.current_dir(base).args([
         "diff",
         "--cached",
-        "--name-only",
+        "--raw",
+        "--no-relative",
+        "--no-abbrev",
         "-z",
         "--diff-filter=ACMR",
         "--",
     ]);
-    if let Some(pathspec) = pathspec {
-        command.arg(pathspec);
-    }
+    command.args(filters);
     let output = command_output(&mut command, "cannot list staged paths")?;
-    Ok(output
-        .split(|byte| *byte == 0)
-        .filter(|bytes| !bytes.is_empty())
-        .map(bytes_to_path)
-        .collect())
+    parse_staged_paths(&output)
+}
+
+fn parse_staged_paths(output: &[u8]) -> Result<BTreeMap<PathBuf, StagedObject>> {
+    let mut paths = BTreeMap::new();
+    if output.is_empty() {
+        return Ok(paths);
+    }
+    let records = output
+        .strip_suffix(&[0])
+        .context("unterminated staged path")?;
+    let mut fields = records.split(|byte| *byte == 0);
+    while let Some(header) = fields.next() {
+        let parts: Vec<_> = std::str::from_utf8(header)?.split(' ').collect();
+        let [source, mode, previous, object, status] = parts.as_slice() else {
+            bail!("invalid staged entry header");
+        };
+        if !matches!(
+            *source,
+            ":000000" | ":100644" | ":100755" | ":120000" | ":160000"
+        ) || previous.len() != object.len()
+            || !previous.bytes().all(|b| b.is_ascii_hexdigit())
+            || !matches!(*mode, "100644" | "100755" | "120000" | "160000")
+            || !matches!(object.len(), 40 | 64)
+            || !object.bytes().all(|b| b.is_ascii_hexdigit())
+            || object.bytes().all(|b| b == b'0')
+        {
+            bail!("invalid staged mode or object ID");
+        }
+        let mut next_path = || {
+            fields
+                .next()
+                .filter(|name| !name.is_empty())
+                .context("missing staged path")
+        };
+        let mut rename_or_copy_source = None;
+        match status.as_bytes() {
+            b"A" | b"M" => {}
+            [kind @ (b'C' | b'R' | b'M'), score @ ..]
+                if score.len() <= 3
+                    && score.iter().all(u8::is_ascii_digit)
+                    && status[1..].parse::<u8>().is_ok_and(|value| value <= 100) =>
+            {
+                if *kind != b'M' {
+                    if *source == ":000000" || previous.bytes().all(|b| b == b'0') {
+                        bail!("missing staged rename or copy source");
+                    }
+                    next_path()?;
+                    rename_or_copy_source = Some((*previous).to_owned());
+                }
+            }
+            _ => bail!("unexpected staged diff status"),
+        }
+        let staged = StagedObject {
+            mode: (*mode).to_owned(),
+            id: (*object).to_owned(),
+            rename_or_copy_source,
+        };
+        if paths.insert(bytes_to_path(next_path()?), staged).is_some() {
+            bail!("duplicate staged destination");
+        }
+    }
+    Ok(paths)
 }
 
 fn pathspec_base(root: &Path) -> PathBuf {
     std::env::current_dir().unwrap_or_else(|_| root.to_path_buf())
 }
 
-fn names_whole_tree(pathspec: &Path, base: &Path, root: &Path) -> bool {
+fn literal_pathspecs() -> Result<bool> {
+    if std::env::var_os("GIT_LITERAL_PATHSPECS").is_none() {
+        return Ok(false);
+    }
+    let value = command_output(
+        Command::new("git").args([
+            "--config-env=ocomment.literalpaths=GIT_LITERAL_PATHSPECS",
+            "config",
+            "--type=bool",
+            "--get",
+            "ocomment.literalpaths",
+        ]),
+        "cannot read Git literal pathspec setting",
+    )?;
+    match value.trim_ascii() {
+        b"true" => Ok(true),
+        b"false" => Ok(false),
+        _ => bail!("invalid Git literal pathspec setting"),
+    }
+}
+
+fn names_whole_tree(pathspec: &Path, base: &Path, root: &Path, literal: bool) -> bool {
+    let pathspec = match (literal, pathspec.to_str()) {
+        (false, Some(":" | ":/" | ":(top)")) => return true,
+        (false, Some(":." | ":./")) => Path::new("."),
+        _ => pathspec,
+    };
     let joined = base.join(pathspec);
     let absolute = std::path::absolute(&joined).unwrap_or(joined);
     crate::config::lexical(&absolute) == crate::config::lexical(root)
 }
 
 fn configured_paths(
-    root: &Path,
     staged: StagedPaths,
     resolved: &ResolvedConfig,
 ) -> Result<(Vec<StagedBlob>, Vec<SkippedFile>)> {
@@ -469,7 +625,8 @@ fn configured_paths(
     let StagedPaths { paths, named } = staged;
     let mut kept = Vec::new();
     let mut skipped = Vec::new();
-    for path in paths {
+    let mut sizes = ObjectBatch::new("--batch-check");
+    for (path, object) in paths {
         let relative = resolved.relative_to_root(&path);
         if (!include.is_empty() && !include.is_match(&relative)) || exclude.is_match(&relative) {
             continue;
@@ -478,8 +635,7 @@ fn configured_paths(
         if !explicit && !resolved.config.files.hidden && has_hidden_component(&path) {
             continue;
         }
-        let mode = index_mode(root, &path)?;
-        let special = match mode.as_str() {
+        let special = match object.mode.as_str() {
             "120000" => Some("symbolic link"),
             "160000" => Some("Git submodule link"),
             _ => None,
@@ -488,7 +644,16 @@ fn configured_paths(
             skipped.push(skipped_blob(path, reason.to_owned(), explicit));
             continue;
         }
-        if !explicit && index_blob_size(root, &path)? > max_size {
+        let size = if explicit {
+            None
+        } else {
+            Some(
+                sizes
+                    .size(&object.id)
+                    .with_context(|| format!("cannot measure staged blob {}", path.display()))?,
+            )
+        };
+        if size.is_some_and(|bytes| bytes > max_size) {
             skipped.push(SkippedFile {
                 path,
                 reason: format!("larger than {max_size} bytes"),
@@ -500,9 +665,11 @@ fn configured_paths(
         kept.push(StagedBlob {
             path,
             named: explicit,
-            mode,
+            object,
+            size,
         });
     }
+    sizes.finish()?;
     Ok((kept, skipped))
 }
 
@@ -521,76 +688,31 @@ fn has_hidden_component(path: &Path) -> bool {
     })
 }
 
-fn index_specification(path: &Path) -> OsString {
-    let mut specification = OsString::from(":");
-    specification.push(path_for_git(path));
-    specification
-}
-
-fn index_blob_size(root: &Path, path: &Path) -> Result<u64> {
-    let mut output = command_output(
-        Command::new("git")
-            .current_dir(root)
-            .arg("cat-file")
-            .arg("-s")
-            .arg(index_specification(path)),
-        &format!("cannot measure staged blob {}", path.display()),
-    )?;
-    trim_line_ending(&mut output);
-    std::str::from_utf8(&output)
-        .ok()
-        .and_then(|text| text.trim().parse().ok())
-        .with_context(|| format!("staged blob {} has no size", path.display()))
-}
-
-fn index_blob(root: &Path, path: &Path) -> Result<Vec<u8>> {
-    command_output(
-        Command::new("git")
-            .current_dir(root)
-            .arg("cat-file")
-            .arg("blob")
-            .arg(index_specification(path)),
-        &format!("cannot read staged blob {}", path.display()),
-    )
-}
-
-fn index_mode(root: &Path, path: &Path) -> Result<String> {
-    let output = command_output(
-        Command::new("git")
-            .current_dir(root)
-            .args(["ls-files", "-s", "--"])
-            .arg(path_for_git(path)),
-        "cannot read staged file mode",
-    )?;
-    output
-        .split(|byte| byte.is_ascii_whitespace())
-        .next()
-        .filter(|value| !value.is_empty())
-        .map(std::str::from_utf8)
-        .transpose()
-        .context("Git index mode is not ASCII")?
-        .map(str::to_owned)
-        .context("staged file has no index mode")
-}
-
-fn added_line_ranges(root: &Path, path: &Path) -> Result<Vec<std::ops::Range<usize>>> {
-    let output = command_output(
-        Command::new("git")
-            .current_dir(root)
-            .env_remove("GIT_DIFF_OPTS")
-            .args([
-                "diff",
-                "--cached",
-                "--unified=0",
-                "--inter-hunk-context=0",
-                "--no-color",
-                "--no-textconv",
-                "--no-ext-diff",
-                "--",
-            ])
-            .arg(path_for_git(path)),
-        "cannot read staged diff",
-    )?;
+fn added_line_ranges(
+    root: &Path,
+    path: &Path,
+    object: &StagedObject,
+) -> Result<Vec<std::ops::Range<usize>>> {
+    let mut diff = Command::new("git");
+    diff.env_remove("GIT_DIFF_OPTS")
+        .env_remove("GIT_GLOB_PATHSPECS")
+        .env_remove("GIT_ICASE_PATHSPECS")
+        .args([
+            "--literal-pathspecs",
+            "diff",
+            "--no-relative",
+            "--unified=0",
+            "--inter-hunk-context=0",
+            "--no-color",
+            "--no-textconv",
+            "--no-ext-diff",
+        ]);
+    if let Some(previous) = &object.rename_or_copy_source {
+        diff.arg(previous).arg(&object.id).arg("--");
+    } else {
+        diff.args(["--cached", "--"]).arg(root.join(path));
+    }
+    let output = command_output(&mut diff, "cannot read staged diff")?;
     let text = String::from_utf8_lossy(&output);
     let mut ranges = Vec::new();
     for line in text.lines().filter(|line| line.starts_with("@@ ")) {
@@ -635,9 +757,8 @@ impl LineNumberIndex {
     }
 }
 
-fn hash_object(root: &Path, bytes: &[u8]) -> Result<String> {
+fn hash_object(bytes: &[u8]) -> Result<String> {
     let mut child = Command::new("git")
-        .current_dir(root)
         .args(["hash-object", "-w", "--stdin"])
         .stdin(Stdio::piped())
         .stdout(Stdio::piped())
@@ -659,11 +780,9 @@ fn hash_object(root: &Path, bytes: &[u8]) -> Result<String> {
     Ok(String::from_utf8(output.stdout)?.trim().into())
 }
 
-fn git_path(root: &Path, name: &str) -> Result<PathBuf> {
+fn git_path(name: &str) -> Result<PathBuf> {
     let mut output = command_output(
-        Command::new("git")
-            .current_dir(root)
-            .args(["rev-parse", "--git-path", name]),
+        Command::new("git").args(["rev-parse", "--git-path", name]),
         "cannot locate Git index",
     )?;
     trim_line_ending(&mut output);
@@ -671,8 +790,11 @@ fn git_path(root: &Path, name: &str) -> Result<PathBuf> {
 }
 
 fn trim_line_ending(bytes: &mut Vec<u8>) {
-    while matches!(bytes.last(), Some(b'\r' | b'\n')) {
+    if bytes.ends_with(b"\n") {
         bytes.pop();
+        if cfg!(windows) && bytes.ends_with(b"\r") {
+            bytes.pop();
+        }
     }
 }
 
@@ -687,13 +809,9 @@ fn command_output(command: &mut Command, context: &str) -> Result<Vec<u8>> {
     Ok(output.stdout)
 }
 
-fn path_for_git(path: &Path) -> &OsStr {
-    path.as_os_str()
-}
-
 #[cfg(unix)]
 fn bytes_to_path(bytes: &[u8]) -> PathBuf {
-    use std::os::unix::ffi::OsStringExt;
+    use std::{ffi::OsString, os::unix::ffi::OsStringExt};
     PathBuf::from(OsString::from_vec(bytes.to_vec()))
 }
 
@@ -736,6 +854,115 @@ pub fn changed_since(base: &str) -> Result<(PathBuf, Vec<PathBuf>)> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn missing_index_directory_reports_the_lock_error_without_stale_lock_advice() {
+        let root = tempfile::tempdir().unwrap();
+        let path = PathBuf::from("value.rs");
+        let source = b"let value = 1; // remove\n".to_vec();
+        let language = ocomment_core::Language::Rust;
+        let result = ProcessedResult::complete(ocomment_core::transform(
+            &source,
+            language,
+            ocomment_core::TransformOptions::default(),
+        ));
+        let entry = IndexEntry {
+            path: path.clone(),
+            mode: "100644".into(),
+            processed: ProcessedFile {
+                path,
+                source,
+                language,
+                read_by: output::ReadBy::Language,
+                result,
+            },
+        };
+        let snapshot = IndexSnapshot {
+            path: root.path().join("missing/index"),
+            bytes: Vec::new(),
+        };
+        let error = fix_index(root.path(), &[entry], true, Some(snapshot)).unwrap_err();
+        assert_eq!(error.to_string(), "cannot lock Git index");
+        assert_eq!(
+            error.downcast_ref::<std::io::Error>().unwrap().kind(),
+            std::io::ErrorKind::NotFound
+        );
+    }
+
+    #[test]
+    fn staged_headers_require_a_valid_mode_and_full_object_id() {
+        let oid = "a".repeat(40);
+        let header = |mode: &str, id: &str| format!(":100644 {mode} {oid} {id} M\0file.rs\0");
+        for (mode, id) in [
+            ("bogus", oid.clone()),
+            ("1006 4", oid.clone()),
+            ("000000", oid.clone()),
+            ("100644", "1".repeat(7)),
+            ("100644", "z".repeat(40)),
+            ("100644", "0".repeat(40)),
+            ("100644", "a".repeat(39) + "\n"),
+        ] {
+            assert!(
+                parse_staged_paths(header(mode, &id).as_bytes()).is_err(),
+                "{mode} {id}"
+            );
+        }
+        for id in [&oid, &"b".repeat(64)] {
+            let entry = format!(":100644 100755 {id} {id} R100\0before\0after\nname.rs\0");
+            let paths = parse_staged_paths(entry.as_bytes()).unwrap();
+            assert_eq!(paths.len(), 1);
+            let object = &paths[Path::new("after\nname.rs")];
+            assert_eq!(object.mode, "100755");
+            assert_eq!(&object.id, id);
+        }
+    }
+
+    #[test]
+    fn staged_records_require_a_complete_destination_for_the_requested_status() {
+        let oid = "a".repeat(40);
+        let header = format!(":100644 100644 {oid} {oid}");
+        for entry in [
+            format!("{header} D\0removed.rs\0"),
+            format!("{header} A1\0src.rs\0"),
+            format!("{header} M\0src.rs"),
+            format!("{header} R100\0src.rs\0"),
+            format!("{header} C100\0src.rs\0\0"),
+            format!("{header} M\0same.rs\0{header} M\0same.rs\0"),
+            format!("{header} M\0src.rs\0garbage\0"),
+            format!("{} M\0src.rs\0", &header[1..]),
+        ] {
+            assert!(parse_staged_paths(entry.as_bytes()).is_err(), "{entry:?}");
+        }
+        let copy = format!("{header} C075\0source.rs\0copy.rs\0");
+        let paths = parse_staged_paths(copy.as_bytes()).unwrap();
+        assert_eq!(paths.keys().collect::<Vec<_>>(), [Path::new("copy.rs")]);
+    }
+
+    #[test]
+    fn staged_renames_and_copies_need_a_source_object() {
+        let id = "1".repeat(40);
+        let absent = "0".repeat(40);
+        for status in ["R100", "C085"] {
+            for (mode, previous) in [("100644", &absent), ("000000", &id)] {
+                let entry = format!(":{mode} 100644 {previous} {id} {status}\0source\0target\0");
+                assert!(parse_staged_paths(entry.as_bytes()).is_err(), "{entry:?}");
+            }
+        }
+        let addition = format!(":000000 100644 {absent} {id} A\0target\0");
+        assert!(parse_staged_paths(addition.as_bytes()).is_ok());
+    }
+
+    #[test]
+    fn staged_similarity_scores_must_be_percentages() {
+        let id = "2".repeat(40);
+        for status in ["R101", "C999", "M101", "R+50", "C0100"] {
+            let names = if status.starts_with('M') { "a" } else { "a\0b" };
+            let entry = format!(":100644 100644 {id} {id} {status}\0{names}\0");
+            assert!(parse_staged_paths(entry.as_bytes()).is_err(), "{status}");
+        }
+        let rewrite = format!(":100644 100644 {id} {id} M100\0file.rs\0");
+        assert!(parse_staged_paths(rewrite.as_bytes()).is_ok());
+    }
 
     #[test]
     fn staged_line_index_matches_the_previous_walk_at_every_offset() {

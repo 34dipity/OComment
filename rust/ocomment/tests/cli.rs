@@ -2596,6 +2596,426 @@ fn init_help_documents_force_and_stdout() {
 }
 
 #[test]
+fn a_staged_filename_cannot_borrow_added_lines_from_a_glob_match() {
+    let directory = repository();
+    let root = directory.path();
+    let path = root.join("entry[1].rs");
+    fs::write(&path, b"// existing\nfn a() {}\n").unwrap();
+    git(root, &["add", "."]);
+    git(root, &["commit", "-qm", "base"]);
+    let staged = b"// existing\nfn b() {}\n";
+    fs::write(&path, staged).unwrap();
+    fs::write(root.join("entry1.rs"), b"fn other() {}\n").unwrap();
+    git(root, &["add", "."]);
+
+    let output = run(
+        root,
+        &["fix", "--staged", "--index-only", "--policy", "all"],
+    );
+    assert_eq!(git(root, &["show", ":entry[1].rs"]), staged);
+    assert!(output.status.success(), "{output:?}");
+}
+
+#[test]
+fn staged_edits_preserve_modes_for_similarly_named_files() {
+    let directory = repository();
+    let root = directory.path();
+    fs::write(root.join("entry[1].rs"), b"fn a() {} // trim\n").unwrap();
+    fs::write(root.join("entry1.rs"), b"fn b() {}\n").unwrap();
+    git(root, &["add", "."]);
+    git(root, &["update-index", "--chmod=+x", "entry1.rs"]);
+    let modes = || {
+        String::from_utf8(git(root, &["ls-files", "--stage"]))
+            .unwrap()
+            .lines()
+            .map(|line| line.split_once(' ').unwrap().0.to_owned())
+            .collect::<Vec<_>>()
+    };
+    assert_eq!(modes(), ["100755", "100644"]);
+    let output = run(
+        root,
+        &["fix", "--staged", "--index-only", "--policy", "all"],
+    );
+    assert_eq!(output.status.code(), Some(1), "{output:?}");
+    assert_eq!(modes(), ["100755", "100644"]);
+}
+
+fn staged_git_trace() -> Vec<String> {
+    let directory = repository();
+    let root = directory.path();
+    for index in 0..8 {
+        fs::write(
+            root.join(format!("example{index}.rs")),
+            format!("fn f{index}() {{}}\n"),
+        )
+        .unwrap();
+    }
+    git(root, &["add", "."]);
+    let path = root.join(".git/staged.trace");
+    let output = command()
+        .current_dir(root)
+        .env("PATH", test_path())
+        .env("GIT_TRACE", &path)
+        .args(["check", "--staged", "--format", "json"])
+        .output()
+        .unwrap();
+    assert!(output.status.success(), "{output:?}");
+    let report: serde_json::Value = serde_json::from_slice(&output.stdout).unwrap();
+    assert_eq!(report["files"].as_array().unwrap().len(), 8);
+    let commands: Vec<_> = fs::read_to_string(path)
+        .unwrap()
+        .lines()
+        .filter_map(|line| {
+            line.split_once("built-in: git ")
+                .map(|(_, command)| command.to_owned())
+        })
+        .collect();
+    assert!(
+        commands.iter().any(|cmd| cmd.starts_with("diff ")),
+        "{commands:?}"
+    );
+    commands
+}
+
+#[test]
+fn staged_files_without_comments_skip_line_diffs() {
+    let commands = staged_git_trace();
+    let diffs = commands
+        .iter()
+        .filter(|cmd| cmd.starts_with("diff "))
+        .count();
+    assert_eq!(diffs, 1, "{commands:?}");
+}
+
+#[test]
+fn staged_modes_come_from_the_path_listing() {
+    let commands = staged_git_trace();
+    let modes = commands
+        .iter()
+        .filter(|cmd| cmd.starts_with("ls-files "))
+        .count();
+    assert_eq!(modes, 0, "{commands:?}");
+}
+
+#[test]
+fn staged_reads_use_the_listed_object_ids() {
+    let commands = staged_git_trace();
+    let reads = commands
+        .iter()
+        .filter(|cmd| cmd.starts_with("cat-file "))
+        .collect::<Vec<_>>();
+    assert!(!reads.is_empty());
+    assert!(
+        !reads.iter().any(|cmd| cmd.contains(":example")),
+        "{reads:?}"
+    );
+}
+
+#[test]
+fn staged_sizes_share_one_batch() {
+    let commands = staged_git_trace();
+    let queries = commands
+        .iter()
+        .filter(|cmd| cmd.starts_with("cat-file -s ") || cmd.starts_with("cat-file --batch-check"))
+        .map(String::as_str)
+        .collect::<Vec<_>>();
+    assert_eq!(queries, ["cat-file --batch-check"]);
+}
+
+#[test]
+fn staged_contents_share_one_batch() {
+    let commands = staged_git_trace();
+    let reads = commands
+        .iter()
+        .filter(|cmd| cmd.starts_with("cat-file ") && !cmd.starts_with("cat-file --batch-check"))
+        .map(String::as_str)
+        .collect::<Vec<_>>();
+    assert_eq!(reads, ["cat-file --batch"]);
+}
+
+#[cfg(unix)]
+fn staged_fix_with_git(root: &Path, behavior: &str) -> Output {
+    use std::os::unix::fs::PermissionsExt;
+
+    let bin = tempfile::tempdir().unwrap();
+    let script = bin.path().join("git");
+    fs::write(
+        &script,
+        format!("#!/bin/sh\n{behavior}\nexec \"$REAL_GIT\" \"$@\"\n"),
+    )
+    .unwrap();
+    fs::set_permissions(&script, fs::Permissions::from_mode(0o755)).unwrap();
+    command()
+        .current_dir(root)
+        .env("PATH", format!("{}:/usr/bin:/bin", bin.path().display()))
+        .env("REAL_GIT", git_program())
+        .args(["fix", "--staged"])
+        .output()
+        .unwrap()
+}
+
+#[cfg(unix)]
+#[test]
+fn staged_fix_rejects_a_size_change_between_batches() {
+    let directory = repository();
+    let root = directory.path();
+    let source = b"let value = 1; // remove\n";
+    fs::write(root.join("value.rs"), source).unwrap();
+    git(root, &["add", "value.rs"]);
+    let output = staged_fix_with_git(
+        root,
+        r#"if [ "$1" = cat-file ] && [ "$2" = --batch-check ]; then
+  read -r oid
+  printf '%s blob 1\n' "$oid"
+  exit 0
+fi"#,
+    );
+    assert_eq!(output.status.code(), Some(2), "{output:?}");
+    assert!(String::from_utf8_lossy(&output.stderr).contains("staged blob size"));
+    assert_eq!(git(root, &["show", ":value.rs"]), source);
+    assert_eq!(fs::read(root.join("value.rs")).unwrap(), source);
+}
+
+#[cfg(unix)]
+#[test]
+fn staged_fix_requires_complete_batch_replies_before_writing() {
+    let directory = repository();
+    let root = directory.path();
+    let source = b"let value = 1; // remove\n";
+    fs::write(root.join("value.rs"), source).unwrap();
+    git(root, &["add", "value.rs"]);
+    let replies = [
+        ("--batch-check", r#"printf '%s blob %s' "$oid" "$size""#),
+        ("--batch-check", r#"printf '%s tree %s\n' "$oid" "$size""#),
+        ("--batch-check", r#"printf '%s missing\n' "$oid""#),
+        ("--batch-check", r#"printf 'wrong blob %s\n' "$size""#),
+        ("--batch", r#"header; printf 'let'"#),
+        ("--batch", r#"header; cat value.rs; printf 'X'"#),
+        ("--batch", r#"header; cat value.rs; printf '\nextra'"#),
+        ("--batch", r#"header; cat value.rs; printf '\n'; exit 3"#),
+        ("--batch-check", r#"printf '%s blob +%s\n' "$oid" "$size""#),
+    ];
+    for (option, reply) in replies {
+        let behavior = format!(
+            r#"if [ "$1" = cat-file ] && [ "$2" = {option} ]; then
+  read -r oid
+  size={}
+  header() {{ printf '%s blob %s\n' "$oid" "$size"; }}
+  {reply}
+  exit 0
+fi"#,
+            source.len()
+        );
+        let output = staged_fix_with_git(root, &behavior);
+        assert_eq!(output.status.code(), Some(2), "{reply}: {output:?}");
+        let error = String::from_utf8_lossy(&output.stderr);
+        assert!(
+            error.contains("staged blob") || error.contains("git cat-file"),
+            "{reply}: {error}"
+        );
+        assert_eq!(git(root, &["show", ":value.rs"]), source);
+        assert_eq!(fs::read(root.join("value.rs")).unwrap(), source);
+    }
+}
+
+#[cfg(unix)]
+#[test]
+fn staged_fix_preserves_an_index_updated_during_line_selection() {
+    let directory = repository();
+    let root = directory.path();
+    let path = root.join("value.rs");
+    let staged = b"let value = 1; // remove\n";
+    let newer = b"let value = 1; // remove\nlet other = 2;\n";
+    fs::write(&path, staged).unwrap();
+    git(root, &["add", "value.rs"]);
+    fs::write(&path, newer).unwrap();
+    let output = staged_fix_with_git(
+        root,
+        r#"case " $* " in
+  *" --unified=0 "*) "$REAL_GIT" add -- value.rs || exit 4 ;;
+esac"#,
+    );
+    assert_eq!(git(root, &["show", ":value.rs"]), newer, "{output:?}");
+    assert_eq!(fs::read(&path).unwrap(), newer);
+    assert_eq!(output.status.code(), Some(2), "{output:?}");
+    assert!(String::from_utf8_lossy(&output.stderr).contains("changed"));
+}
+
+#[cfg(unix)]
+#[test]
+fn staged_fix_excludes_other_index_writers_until_the_transaction_ends() {
+    let directory = repository();
+    let root = directory.path();
+    fs::write(root.join("value.rs"), b"let value = 1; // remove\n").unwrap();
+    git(root, &["add", "value.rs"]);
+    fs::write(root.join("other.rs"), b"let other = 2;\n").unwrap();
+    let output = staged_fix_with_git(
+        root,
+        r#"if [ "$1" = hash-object ]; then
+  if "$REAL_GIT" add -- other.rs 2>/dev/null; then
+    exit 5
+  fi
+  test -f .git/index.lock || exit 6
+fi"#,
+    );
+    assert_eq!(output.status.code(), Some(1), "{output:?}");
+    assert_eq!(git(root, &["ls-files"]), b"value.rs\n");
+    assert_eq!(git(root, &["show", ":value.rs"]), b"let value = 1; \n");
+    assert!(!root.join(".git/index.lock").exists());
+    git(root, &["add", "other.rs"]);
+}
+
+#[cfg(unix)]
+#[test]
+fn staged_fix_keeps_line_breaks_in_the_selected_index_name() {
+    let directory = repository();
+    let root = directory.path();
+    let source = b"let value = 1; // remove\n";
+    fs::write(root.join("value.rs"), source).unwrap();
+    git(root, &["add", "value.rs"]);
+    let default = root.join(".git/index");
+    let original = fs::read(&default).unwrap();
+    for suffix in ["\n", "\r", "\r\n"] {
+        let selected = root.join(format!(".git/index{suffix}"));
+        fs::copy(&default, &selected).unwrap();
+        let fixed = command()
+            .current_dir(root)
+            .env("PATH", test_path())
+            .env("GIT_INDEX_FILE", &selected)
+            .args(["fix", "--staged", "--index-only"])
+            .output()
+            .unwrap();
+        assert_eq!(fixed.status.code(), Some(1), "{fixed:?}");
+        assert_eq!(
+            fs::read(&default).unwrap(),
+            original,
+            "changed the default index"
+        );
+        let staged = common::isolated(git_program())
+            .current_dir(root)
+            .env("GIT_INDEX_FILE", &selected)
+            .args(["show", ":value.rs"])
+            .output()
+            .unwrap();
+        assert!(staged.status.success(), "{staged:?}");
+        assert_eq!(staged.stdout, b"let value = 1; \n");
+    }
+    assert_eq!(fs::read(root.join("value.rs")).unwrap(), source);
+}
+
+#[test]
+fn staged_fix_obeys_the_lock_of_the_selected_index() {
+    let directory = repository();
+    let root = directory.path();
+    let source = b"let value = 1; // remove\n";
+    fs::write(root.join("value.rs"), source).unwrap();
+    git(root, &["add", "value.rs"]);
+    let index = root.join(".git/alternate.index");
+    fs::copy(root.join(".git/index"), &index).unwrap();
+    let before = fs::read(&index).unwrap();
+    let lock = root.join(".git/alternate.index.lock");
+    fs::write(&lock, b"busy").unwrap();
+    let fix = || {
+        command()
+            .current_dir(root)
+            .env("PATH", test_path())
+            .env("GIT_INDEX_FILE", &index)
+            .args(["fix", "--staged", "--index-only"])
+            .output()
+            .unwrap()
+    };
+    let blocked = fix();
+    assert_eq!(blocked.status.code(), Some(2), "{blocked:?}");
+    assert!(String::from_utf8_lossy(&blocked.stderr).contains("alternate.index.lock"));
+    assert_eq!(fs::read(&lock).unwrap(), b"busy");
+    assert_eq!(fs::read(&index).unwrap(), before);
+    fs::remove_file(&lock).unwrap();
+    fs::write(root.join(".git/index.lock"), b"unrelated").unwrap();
+    let fixed = fix();
+    assert_eq!(fixed.status.code(), Some(1), "{fixed:?}");
+    assert_ne!(fs::read(&index).unwrap(), before);
+    assert!(!lock.exists());
+    assert_eq!(
+        fs::read(root.join(".git/index.lock")).unwrap(),
+        b"unrelated"
+    );
+    assert_eq!(git(root, &["show", ":value.rs"]), source);
+    assert_eq!(fs::read(root.join("value.rs")).unwrap(), source);
+}
+
+fn staged_from_subdirectory(directory: &Path, args: &[&str]) -> Output {
+    command()
+        .current_dir(directory)
+        .env("PATH", test_path())
+        .env("GIT_DIR", "../.git")
+        .env("GIT_WORK_TREE", "..")
+        .args(args)
+        .output()
+        .unwrap()
+}
+
+#[test]
+fn staged_batch_reads_resolve_relative_git_directories_at_the_call_site() {
+    let directory = repository();
+    let root = directory.path();
+    let sub = root.join("sub");
+    fs::create_dir(&sub).unwrap();
+    fs::write(root.join("value.rs"), b"let value = 1;\n").unwrap();
+    git(root, &["add", "value.rs"]);
+    let checked = staged_from_subdirectory(&sub, &["check", "--staged"]);
+    assert_eq!(checked.status.code(), Some(0), "{checked:?}");
+    assert!(String::from_utf8_lossy(&checked.stderr).contains("1 file"));
+}
+
+#[test]
+fn staged_line_selection_keeps_the_callers_git_directory() {
+    let directory = repository();
+    let root = directory.path();
+    let sub = root.join("src");
+    fs::create_dir(&sub).unwrap();
+    fs::write(root.join("v[1].rs"), b"let value = 1; // remove\n").unwrap();
+    git(root, &["add", "v[1].rs"]);
+    git(root, &["config", "diff.relative", "true"]);
+    let preview = staged_from_subdirectory(&sub, &["diff", "--staged"]);
+    assert_eq!(preview.status.code(), Some(1), "{preview:?}");
+    assert!(String::from_utf8_lossy(&preview.stdout).contains("// remove"));
+}
+
+#[test]
+fn staged_writes_keep_the_callers_git_directory() {
+    let directory = repository();
+    let root = directory.path();
+    let sub = root.join("src");
+    fs::create_dir(&sub).unwrap();
+    let source = b"let value = 1; // remove\n";
+    fs::write(sub.join("value.rs"), source).unwrap();
+    git(root, &["add", "src/value.rs"]);
+    let fixed = staged_from_subdirectory(&sub, &["fix", "--staged", "--index-only"]);
+    assert_eq!(fixed.status.code(), Some(1), "{fixed:?}");
+    assert_eq!(git(root, &["ls-files"]), b"src/value.rs\n");
+    assert_eq!(git(root, &["show", ":src/value.rs"]), b"let value = 1; \n");
+    assert_eq!(fs::read(sub.join("value.rs")).unwrap(), source);
+    assert!(!root.join(".git/index.lock").exists());
+}
+
+#[test]
+fn staged_filenames_stay_root_relative_when_git_prefers_relative_diffs() {
+    let directory = repository();
+    let root = directory.path();
+    let sub = root.join("src");
+    fs::create_dir(&sub).unwrap();
+    let outside = b"let root = 0; // keep\n";
+    fs::write(root.join("value.rs"), outside).unwrap();
+    fs::write(sub.join("value.rs"), b"let inner = 1; // remove\n").unwrap();
+    git(root, &["add", "value.rs", "src/value.rs"]);
+    git(root, &["config", "diff.relative", "true"]);
+    let fixed = run(&sub, &["fix", "--staged", "--index-only", "."]);
+    assert_eq!(fixed.status.code(), Some(1), "{fixed:?}");
+    assert_eq!(git(root, &["show", ":value.rs"]), outside);
+    assert_eq!(git(root, &["show", ":src/value.rs"]), b"let inner = 1; \n");
+}
+
+#[test]
 fn staged_line_selection_ignores_display_conversions() {
     let directory = repository();
     let root = directory.path();
@@ -2657,6 +3077,153 @@ fn staged_line_selection_excludes_context_between_hunks() {
     );
 }
 
+fn tracked_source_for_move(contents: &[u8], detection: &str) -> TempDir {
+    let directory = repository();
+    let root = directory.path();
+    fs::write(root.join("before.rs"), contents).unwrap();
+    git(root, &["config", "diff.renames", detection]);
+    git(root, &["add", "before.rs"]);
+    git(root, &["commit", "-qm", "base"]);
+    directory
+}
+
+#[test]
+fn staged_rename_leaves_unchanged_lines_alone() {
+    let source = b"let value = 1; // already committed\n";
+    let directory = tracked_source_for_move(source, "true");
+    let root = directory.path();
+    git(root, &["mv", "before.rs", "after.rs"]);
+    assert!(git(root, &["diff", "--cached", "--name-status"]).starts_with(b"R100"));
+    let fixed = run(root, &["fix", "--staged", "--policy", "all"]);
+    assert_eq!(fixed.status.code(), Some(0), "{fixed:?}");
+    assert_eq!(git(root, &["show", ":after.rs"]), source);
+    assert_eq!(fs::read(root.join("after.rs")).unwrap(), source);
+}
+
+#[test]
+fn staged_rename_only_edits_added_lines() {
+    let original = "let value = 1; // existing\nlet other = value + 2;\n";
+    let staged = format!("{original}let added = 3; // remove\n");
+    let directory = tracked_source_for_move(original.as_bytes(), "true");
+    let root = directory.path();
+    git(root, &["mv", "before.rs", "after.rs"]);
+    fs::write(root.join("after.rs"), &staged).unwrap();
+    git(root, &["add", "after.rs"]);
+    assert!(git(root, &["diff", "--cached", "--name-status"]).starts_with(b"R"));
+    let fixed = run(
+        root,
+        &["fix", "--staged", "--index-only", "--policy", "all"],
+    );
+    assert_eq!(fixed.status.code(), Some(1), "{fixed:?}");
+    let updated = String::from_utf8(git(root, &["show", ":after.rs"])).unwrap();
+    assert_eq!(updated, format!("{original}let added = 3; \n"));
+    assert_eq!(fs::read_to_string(root.join("after.rs")).unwrap(), staged);
+}
+
+#[test]
+fn staged_path_filters_preserve_the_source_of_a_rename() {
+    let original = "let value = 1; // keep\nlet other = value + 2;\n";
+    let directory = tracked_source_for_move(original.as_bytes(), "true");
+    let root = directory.path();
+    git(root, &["mv", "before.rs", "after[1].rs"]);
+    let staged = format!("{original}let added = 3; // remove\n");
+    let unrelated = b"let new = 4; // outside\n";
+    fs::write(root.join("after[1].rs"), &staged).unwrap();
+    fs::write(root.join("after1.rs"), unrelated).unwrap();
+    git(root, &["add", "."]);
+    let fixed = run(
+        root,
+        &[
+            "fix",
+            "--staged",
+            "--index-only",
+            "--policy",
+            "all",
+            ":(literal)after[1].rs",
+        ],
+    );
+    assert_eq!(fixed.status.code(), Some(1), "{fixed:?}");
+    let updated = String::from_utf8(git(root, &["show", ":after[1].rs"])).unwrap();
+    assert_eq!(updated, format!("{original}let added = 3; \n"));
+    assert_eq!(git(root, &["show", ":after1.rs"]), unrelated);
+    assert_eq!(
+        fs::read_to_string(root.join("after[1].rs")).unwrap(),
+        staged
+    );
+}
+
+#[test]
+fn staged_copies_preserve_comments_in_inherited_lines() {
+    let original = "let value = 1; // existing\nlet other = value + 2;\n";
+    let directory = tracked_source_for_move(original.as_bytes(), "copies");
+    let root = directory.path();
+    let source = format!("{original}let source = 3; // outside\n");
+    let copied = format!("{original}let added = 4; // remove\n");
+    fs::write(root.join("before.rs"), &source).unwrap();
+    fs::write(root.join("copied.rs"), &copied).unwrap();
+    git(root, &["add", "."]);
+    assert!(
+        String::from_utf8(git(root, &["diff", "--cached", "--name-status"]))
+            .unwrap()
+            .lines()
+            .any(|line| line.starts_with('C'))
+    );
+    let fixed = run(
+        root,
+        &[
+            "fix",
+            "--staged",
+            "--index-only",
+            "--policy",
+            "all",
+            "copied.rs",
+        ],
+    );
+    assert_eq!(fixed.status.code(), Some(1), "{fixed:?}");
+    let updated = String::from_utf8(git(root, &["show", ":copied.rs"])).unwrap();
+    assert_eq!(updated, format!("{original}let added = 4; \n"));
+    assert_eq!(git(root, &["show", ":before.rs"]), source.as_bytes());
+    assert_eq!(fs::read_to_string(root.join("copied.rs")).unwrap(), copied);
+}
+
+fn assert_staged_filter(variable: &str, pattern: &str) {
+    let directory = repository();
+    let root = directory.path();
+    fs::create_dir_all(root.join("src/deep")).unwrap();
+    let original = b"fn test() {} // remove\n";
+    fs::write(root.join("src/value.rs"), original).unwrap();
+    fs::write(root.join("src/deep/other.rs"), original).unwrap();
+    git(root, &["add", "."]);
+    let fixed = command()
+        .current_dir(root)
+        .env("PATH", test_path())
+        .env(variable, "1")
+        .args([
+            "fix",
+            "--staged",
+            "--index-only",
+            "--policy",
+            "all",
+            pattern,
+        ])
+        .output()
+        .unwrap();
+    assert_eq!(fixed.status.code(), Some(1), "{fixed:?}");
+    assert_eq!(git(root, &["show", ":src/value.rs"]), b"fn test() {} \n");
+    assert_eq!(git(root, &["show", ":src/deep/other.rs"]), original);
+    assert_eq!(fs::read(root.join("src/value.rs")).unwrap(), original);
+}
+
+#[test]
+fn staged_glob_pathspecs_limit_the_filter_to_one_directory() {
+    assert_staged_filter("GIT_GLOB_PATHSPECS", "src/*.rs");
+}
+
+#[test]
+fn staged_case_insensitive_pathspecs_select_the_original_spelling() {
+    assert_staged_filter("GIT_ICASE_PATHSPECS", "SRC/VALUE.RS");
+}
+
 #[test]
 fn staged_line_selection_ignores_git_diff_opts() {
     let directory = repository();
@@ -2681,6 +3248,40 @@ fn staged_line_selection_ignores_git_diff_opts() {
     assert_eq!(fixed.status.code(), Some(1), "{fixed:?}");
     let updated = String::from_utf8(git(root, &["show", ":value.rs"])).unwrap();
     assert_eq!(updated, "let value = 1; // existing\nlet added = 2; \n");
+}
+
+#[test]
+fn staged_tidy_leaves_paragraphs_crossing_unchanged_lines_intact() {
+    let original = "/// Original sentence. Existing note.\n";
+    let new = "/// Added sentence. Added note.\n";
+    let separator = "fn documented() {}\n";
+    let old = format!("{original}{separator}");
+    for (first, second) in [(new, original), (original, new)] {
+        let directory = tracked_source_for_move(old.as_bytes(), "true");
+        let root = directory.path();
+        let file = root.join("before.rs");
+        fs::write(
+            root.join(".ocomment.toml"),
+            "version = 1\n[style]\nwrap = 'sentence'\n",
+        )
+        .unwrap();
+        let staged = format!("{first}{second}{separator}/// One. Two.\n");
+        let expected = format!("{first}{second}{separator}/// One.\n/// Two.\n");
+        fs::write(&file, &staged).unwrap();
+        git(root, &["add", "before.rs"]);
+        let preview = run(root, &["diff", "--tidy", "--staged"]);
+        assert_eq!(preview.status.code(), Some(1), "{preview:?}");
+        let diff = String::from_utf8(preview.stdout).unwrap();
+        assert!(diff.contains("+/// Two."), "{diff}");
+        assert!(!diff.contains("-/// Original"), "{diff}");
+        let fixed = run(root, &["fix", "--tidy", "--staged", "--index-only"]);
+        assert_eq!(fixed.status.code(), Some(1), "{fixed:?}");
+        assert_eq!(git(root, &["show", ":before.rs"]), expected.as_bytes());
+        assert_eq!(fs::read(&file).unwrap(), staged.as_bytes());
+        let clean = run(root, &["diff", "--tidy", "--staged"]);
+        assert!(clean.status.success(), "{clean:?}");
+        assert!(clean.stdout.is_empty(), "{clean:?}");
+    }
 }
 
 #[test]
@@ -3074,6 +3675,74 @@ fn repository_with_limits() -> TempDir {
 }
 
 #[test]
+fn staged_fixes_apply_exclusions_to_the_requested_paths() {
+    let directory = repository_with_limits();
+    let root = directory.path();
+    let fixed = run(
+        root,
+        &[
+            "fix",
+            "--staged",
+            "--index-only",
+            "--policy",
+            "all",
+            "src",
+            ":(exclude)src/tall.rs",
+        ],
+    );
+    assert_eq!(fixed.status.code(), Some(1), "{fixed:?}");
+    assert_eq!(git(root, &["show", ":src/y.rs"]), b"let b = 2; \n");
+    for path in ["src/tall.rs", ".hidden/x.rs", "wide.rs"] {
+        assert_eq!(
+            git(root, &["show", &format!(":{path}")]),
+            fs::read(root.join(path)).unwrap(),
+            "{path}"
+        );
+    }
+}
+
+#[test]
+fn staged_root_and_exclusion_filters_preserve_implicit_limits() {
+    let directory = repository_with_limits();
+    let root = directory.path();
+    let bare = run(root, &["check", "--staged"]);
+    assert_eq!(bare.status.code(), Some(1));
+    for filters in [
+        &["check", "--staged", ":!absent.rs"][..],
+        &["check", "--staged", ".", ":(exclude)absent.rs"],
+        &["check", "--staged", ":"],
+        &["check", "--staged", ":/"],
+        &["check", "--staged", ":(top)"],
+        &["check", "--staged", ":."],
+    ] {
+        assert_eq!(run(root, filters), bare, "{filters:?}");
+    }
+}
+
+#[cfg(unix)]
+#[test]
+fn staged_root_magic_respects_the_literal_pathspec_setting() {
+    let directory = repository_with_limits();
+    let root = directory.path();
+    fs::create_dir(root.join(":")).unwrap();
+    fs::write(root.join(":/wide.rs"), b"fn test() {} // over the limit\n").unwrap();
+    git(root, &["add", "./:/wide.rs"]);
+    for (flag, literal) in [("yes", true), ("0", false)] {
+        let checked = command()
+            .current_dir(root)
+            .env("PATH", test_path())
+            .env("GIT_LITERAL_PATHSPECS", flag)
+            .args(["check", "--staged", ":", "--format", "human"])
+            .output()
+            .unwrap();
+        assert_eq!(checked.status.code(), Some(1), "{checked:?}");
+        let report = String::from_utf8(checked.stdout).unwrap();
+        assert_eq!(report.contains(":/wide.rs"), literal, "{report}");
+        assert_eq!(report.contains("src/y.rs"), !literal, "{report}");
+    }
+}
+
+#[test]
 fn a_staged_pathspec_is_resolved_where_it_was_typed() {
     let directory = repository_with_limits();
 
@@ -3259,6 +3928,72 @@ fn staged_symlinks_and_gitlinks_are_skipped_by_index_mode() {
             .file_type()
             .is_symlink()
     );
+}
+
+#[test]
+fn staged_tidy_does_not_treat_unplanned_removals_as_write_conflicts() {
+    let directory = tracked_source_for_move(b"/* old\nunchanged\n*/\n", "true");
+    let root = directory.path();
+    fs::write(
+        root.join(".ocomment.toml"),
+        "version = 1\n[style]\nspace_after_marker = true\n",
+    )
+    .unwrap();
+    let file = root.join("before.rs");
+    let staged = b"/* edited\nunchanged\n*/\n///Public interface\n";
+    fs::write(&file, staged).unwrap();
+    git(root, &["add", "before.rs"]);
+    let preview = run(root, &["diff", "--staged", "--tidy"]);
+    assert_eq!(preview.status.code(), Some(1), "{preview:?}");
+    assert!(String::from_utf8_lossy(&preview.stdout).contains("+/// Public interface"));
+    let fix = run(root, &["fix", "--staged", "--tidy", "--index-only"]);
+    assert_eq!(fix.status.code(), Some(1), "{fix:?}");
+    assert_eq!(
+        git(root, &["show", ":before.rs"]),
+        b"/* edited\nunchanged\n*/\n/// Public interface\n"
+    );
+    assert_eq!(fs::read(&file).unwrap(), staged);
+    let clean = run(root, &["diff", "--staged", "--tidy"]);
+    assert!(clean.status.success(), "{clean:?}");
+    assert!(clean.stdout.is_empty(), "{clean:?}");
+}
+
+#[test]
+fn staged_fix_refuses_to_remove_an_unchanged_block_suffix() {
+    for (name, open, close) in [("example.c", "/*", "*/"), ("example.html", "<!--", "-->")] {
+        let directory = repository();
+        let root = directory.path();
+        let file = root.join(name);
+        let base = format!("{open} old\nunchanged\n{close}\n");
+        fs::write(&file, base).unwrap();
+        git(root, &["add", name]);
+        git(root, &["commit", "-qm", "base"]);
+        let edited = format!("{open} new\nunchanged\n{close}\n{open} independent {close}\n");
+        fs::write(&file, &edited).unwrap();
+        git(root, &["add", name]);
+        for layout in ["lines", "columns", "compact"] {
+            for operation in ["diff", "fix"] {
+                let result = run(
+                    root,
+                    &[
+                        operation,
+                        "--staged",
+                        "--policy",
+                        "all",
+                        "--force-invalid",
+                        "--layout",
+                        layout,
+                    ],
+                );
+                assert_eq!(result.status.code(), Some(2), "{name} {layout} {result:?}");
+                let stdout = String::from_utf8(result.stdout).unwrap();
+                assert!(stdout.contains("staged-existing-block-comment"), "{stdout}");
+                assert!(!stdout.contains("-unchanged"), "{stdout}");
+                assert_eq!(git(root, &["show", &format!(":{name}")]), edited.as_bytes());
+                assert_eq!(fs::read(&file).unwrap(), edited.as_bytes());
+            }
+        }
+    }
 }
 
 #[test]

@@ -102,6 +102,32 @@ a.rs:2:16: removable line comment: // staged comment
 Found 1 removable comment in 1 file (1 file scanned). Run `ocomment fix` to remove it.
 ```
 
+OComment reads staged blobs by object ID and checks size limits before loading file contents.
+It uses one batch for sizes and another for contents.
+Git resolves relative [`GIT_DIR` and `GIT_WORK_TREE` paths](https://git-scm.com/docs/git) from the directory where you run OComment.
+Git applies [pathspec settings](https://git-scm.com/docs/git) such as `GIT_GLOB_PATHSPECS` and `GIT_ICASE_PATHSPECS` to all the filters together.
+For example, `ocomment check --staged src ':(exclude)src/generated'` checks staged files in `src` and skips `src/generated`.
+An [exclusion](https://git-scm.com/docs/gitglossary#def_pathspec) alone leaves the limits on hidden files and file size in place.
+With `GIT_LITERAL_PATHSPECS=1`, Git treats the filter as a literal path.
+
+For files with comments or edits, OComment asks Git which lines the staged change added.
+OComment treats each selected filename literally.
+For example, the diff for `p[1].rs` excludes changes to `p1.rs`.
+When [Git detects a rename or copy](https://git-scm.com/docs/diff-format#_raw_output_format), OComment compares the original and staged blobs even if you name only the destination.
+A rename with no content change leaves every comment intact.
+If Git reports an addition, every line counts as new.
+OComment ignores [`GIT_DIFF_OPTS`](https://git-scm.com/docs/git#_git_diffs), `diff.interHunkContext`, text conversion, and external diff tools when selecting lines.
+
+OComment leaves a paragraph unchanged when reflow would rewrite lines outside the staged addition.
+Separate paragraphs that lie entirely on added lines remain eligible for reflow.
+If a comment spans both added and unchanged lines, a request to remove it fails with `staged-existing-block-comment` and exit status 2.
+The index and working tree stay unchanged even with `--force-invalid`.
+Use `diff --tidy --staged` to preview style edits alone.
+
+A staged fix locks the selected Git index while it prepares and writes the changes.
+If the index has changed since the scan began, inspect `git diff --cached` and retry the fix.
+If another Git process holds the lock, wait for it to finish.
+
 Two caveats come with `--staged`, and both are worth knowing before you enable it.
 
 **pre-commit cannot see that `fix --staged` changed anything, so the exit code is what stops the commit.** pre-commit decides that "files were modified by this hook" by comparing the unstaged diff before and after the hook.
