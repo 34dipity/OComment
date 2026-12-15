@@ -58,6 +58,7 @@ OComment does not read or write the named file.
 When a tag has a deadline, `check`, `diff`, and `scan` compare the buffer with the named file's Git history.
 Relative names start at the directory where you run OComment.
 An uncommitted line has no age.
+Without a filename, OComment skips the history lookup.
 
 ```sh
 ocomment scan --quiet --format jsonl --stdin-filename Proof.lean - < Proof.lean

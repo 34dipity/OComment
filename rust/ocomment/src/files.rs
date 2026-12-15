@@ -12,8 +12,14 @@ use std::{
 };
 
 #[derive(Clone, Debug)]
+enum Origin {
+    File,
+    Stdin(Option<PathBuf>),
+}
+
+#[derive(Clone, Debug)]
 pub struct SourceFile {
-    input_name: Option<PathBuf>,
+    origin: Origin,
     pub path: PathBuf,
     pub source: Vec<u8>,
     pub language: Language,
@@ -26,7 +32,14 @@ pub struct SourceFile {
 
 impl SourceFile {
     pub fn selection_path(&self) -> &Path {
-        self.input_name.as_deref().unwrap_or(&self.path)
+        self.history_path().unwrap_or(&self.path)
+    }
+
+    pub fn history_path(&self) -> Option<&Path> {
+        match &self.origin {
+            Origin::File => Some(&self.path),
+            Origin::Stdin(name) => name.as_deref(),
+        }
     }
 
     fn has_reader(&self) -> bool {
@@ -138,7 +151,7 @@ pub fn stdin_source(
     if (filter || filename.is_some()) && !resolved.language_is_enabled(file.language) {
         return Err(skipped("language disabled by configuration", false));
     }
-    file.input_name = filename.map(Path::to_path_buf);
+    file.origin = Origin::Stdin(filename.map(Path::to_path_buf));
     file.path = PathBuf::from(STDIN_PATH);
     Ok(file)
 }
@@ -499,7 +512,7 @@ fn route_source(
     };
     Ok(SourceFile {
         path: path.to_path_buf(),
-        input_name: None,
+        origin: Origin::File,
         source,
         language,
         dialect: options.scan.dialect,

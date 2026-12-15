@@ -817,14 +817,18 @@ fn run_target(
                 trace,
             });
             let mut report = scan_bytes(&file.source, &file, scanner, &plugin_host)?;
-            let overdue = deadline::apply(
-                &resolved.cwd,
-                file.selection_path(),
-                &file.source,
-                &mut report,
-                &options.scan.allow,
-                now,
-            )?;
+            let overdue = if let Some(path) = file.history_path() {
+                deadline::apply(
+                    &resolved.cwd,
+                    path,
+                    &file.source,
+                    &mut report,
+                    &options.scan.allow,
+                    now,
+                )?
+            } else {
+                deadline::Overdue::default()
+            };
             let result = if needs_plan {
                 let plan = match operation.half() {
                     Some(Writes::RewritesOnly) => ocomment_core::plan_rewrites(

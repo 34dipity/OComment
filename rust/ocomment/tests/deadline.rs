@@ -108,6 +108,25 @@ fn named_buffers_use_the_tracked_history_and_the_supplied_bytes() {
     assert_eq!(fs::read(&file).unwrap(), disk);
 }
 
+#[cfg(unix)]
+#[test]
+fn an_unnamed_buffer_has_no_history_even_when_the_report_label_is_tracked() {
+    let directory = repository();
+    let root = directory.path();
+    let source = b"// TODO: tracked label\n";
+    fs::write(root.join("<stdin>"), source).unwrap();
+    git(root, &["add", "-A"], None);
+    git(
+        root,
+        &["commit", "-qm", "old"],
+        Some("2000-01-01T00:00:00 +0000"),
+    );
+    let output = buffer(root, &["check", "--language", "rust", "-"], source);
+    assert!(output.status.success(), "{output:?}");
+    let tracked = run(root, &["check", "--language", "rust", "<stdin>"]);
+    assert_eq!(tracked.status.code(), Some(1), "{tracked:?}");
+}
+
 #[test]
 fn a_promise_is_fine_until_its_time_is_up() {
     let directory = repository();
