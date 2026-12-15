@@ -556,6 +556,7 @@ fn profile_claim<'a>(
     path: &Path,
     resolved: &'a ResolvedConfig,
 ) -> Option<(&'a String, &'a DeclarativeProfile)> {
+    let path = crate::config::lexical(&resolved.cwd.join(path));
     let extension = path.extension().and_then(|value| value.to_str());
     resolved
         .config

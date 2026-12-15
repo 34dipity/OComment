@@ -5208,6 +5208,63 @@ fn stdin_filename_selects_a_reader_without_opening_the_named_path() {
 }
 
 #[test]
+fn github_codeowners_resolves_named_buffers_from_the_working_directory() {
+    let directory = repository();
+    let root = directory.path();
+    let cwd = root.join(".github");
+    fs::create_dir(&cwd).unwrap();
+    let source = b"file#part @team # note\n";
+    let expected = b"file#part @team \n";
+    for name in [
+        "CODEOWNERS",
+        "./CODEOWNERS",
+        "missing/../CODEOWNERS",
+        "../.github/CODEOWNERS",
+        cwd.join("CODEOWNERS").to_str().unwrap(),
+    ] {
+        let result = run_stdin(&cwd, &["strip", "--stdin-filename", name], source);
+        assert!(result.status.success(), "{result:?}");
+        assert_eq!(result.stdout, expected, "{name}");
+    }
+    let parent = run_stdin(
+        &cwd,
+        &["strip", "--stdin-filename", "../CODEOWNERS"],
+        source,
+    );
+    assert!(parent.status.success(), "{parent:?}");
+    assert_eq!(parent.stdout, source);
+    assert!(!cwd.join("CODEOWNERS").exists());
+}
+
+#[test]
+fn github_codeowners_resolves_relative_files_without_rebasing_index_paths() {
+    let directory = repository();
+    let root = directory.path();
+    let cwd = root.join(".github");
+    fs::create_dir(&cwd).unwrap();
+    let source = b"* @team # note\n";
+    fs::write(root.join("CODEOWNERS"), source).unwrap();
+    fs::write(cwd.join("CODEOWNERS"), source).unwrap();
+    git(root, &["add", ".github/CODEOWNERS", "CODEOWNERS"]);
+    let staged = run(
+        &cwd,
+        &[
+            "fix",
+            "--staged",
+            "--index-only",
+            "CODEOWNERS",
+            "../CODEOWNERS",
+        ],
+    );
+    assert_eq!(staged.status.code(), Some(1), "{staged:?}");
+    assert_eq!(git(root, &["show", ":CODEOWNERS"]), source);
+    assert_eq!(git(root, &["show", ":.github/CODEOWNERS"]), b"* @team \n");
+    let fixed = run(&cwd, &["fix", "CODEOWNERS"]);
+    assert!(fixed.status.success(), "{fixed:?}");
+    assert_eq!(fs::read(cwd.join("CODEOWNERS")).unwrap(), b"* @team \n");
+}
+
+#[test]
 fn github_codeowners_recognizes_only_separate_hashes() {
     let dir = repository();
     let root = dir.path();
