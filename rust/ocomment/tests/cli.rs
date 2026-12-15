@@ -482,6 +482,37 @@ fn diff_help_distinguishes_reading_staged_files_from_writing_them() {
 }
 
 #[test]
+fn style_preview_examples_match_the_json_dry_run() {
+    let directory = tidy_preview_inputs();
+    let preview = run(
+        directory.path(),
+        &[
+            "fix",
+            "--tidy",
+            "--dry-run",
+            "--format",
+            "json",
+            "sample.rs",
+        ],
+    );
+    assert_eq!(preview.status.code(), Some(1));
+    let actual: serde_json::Value = serde_json::from_slice(&preview.stdout).unwrap();
+    let examples: Vec<serde_json::Value> = include_str!("../../../docs/reports.md")
+        .replace("\r\n", "\n")
+        .split("```json\n")
+        .skip(1)
+        .map(|block| serde_json::from_str(block.split_once("\n```").unwrap().0).unwrap())
+        .collect();
+    let decision = examples
+        .iter()
+        .find(|item| item["decision"] == "wrap")
+        .unwrap();
+    let runs = examples.iter().find_map(|item| item.get("runs")).unwrap();
+    assert_eq!(decision, &actual["decisions"][0]);
+    assert_eq!(runs, &actual["files"][0]["report"]["runs"]);
+}
+
+#[test]
 fn tidy_preview_marks_shortened_advice_as_excerpts() {
     let directory = tidy_repository();
     let root = directory.path();

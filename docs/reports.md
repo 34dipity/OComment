@@ -141,7 +141,7 @@ One field without the other said `unknown` about a file the run had just read in
   "read_by": { "kind": "profile", "name": "hash-line" } }
 ```
 
-It also carries `decisions`: the same grouping the other two formats show, with the lines as they are, what would replace them, and the settings to add.
+For `ocomment check --format json`, the `decisions` array groups findings and shows how to address them.
 
 ```json
 {
@@ -169,40 +169,53 @@ Two removable comments share a line whenever one of them sits beside code —
 `let x = 1; /* directive */ /* prose */` is two findings, asked two different questions — and named by line alone they arrive identical.
 The text formats put the column after the line in that case for the same reason, and leave it off for a comment that only happens to be indented, which is the only one on its line.
 
-A paragraph a style rule would write differently is a decision like any other, and it is in the same list.
-The one difference is that the answer is already computed: `new` carries the bytes, and `keep_instead` names the setting that would stop the rule asking.
+For `ocomment fix --tidy --dry-run --format json sample.rs`, the `decisions` array includes only planned style edits.
+With `wrap = "sentence"`, a paragraph in `sample.rs` produces the following decision.
+The `old` and `new` lines show excerpts for review.
+The `keep_instead` setting disables the rewrite.
 
 ```json
 {
   "decision": "wrap",
-  "instruction": "run `ocomment fix --tidy` and it is written for you",
+  "instruction": "use excerpts only for review and get the full patch with `--format human` for the same selection",
   "comments": 1,
   "findings": [
     {
-      "path": "src/budget.rs",
-      "span": { "start": 26, "end": 92 },
-      "line": 3,
-      "column": 5,
-      "end_line": 3,
-      "old": ["    /// One sentence. Another one."],
-      "new": ["    /// One sentence.", "    /// Another one."]
+      "path": "sample.rs",
+      "span": { "start": 0, "end": 74 },
+      "line": 1,
+      "column": 1,
+      "end_line": 2,
+      "old": ["// NOTE: A first sentence wrapped to a", "// NOTE: column. A second sentence."],
+      "new": ["// NOTE: A first sentence wrapped to a column.", "// NOTE: A second sentence."]
     }
   ],
   "keep_instead": { "file": ".ocomment.toml", "add": "[style]\nwrap = \"preserve\"" }
 }
 ```
 
-The report itself carries them too, beside the comments rather than among them, because the bytes a reflow moves belong to no single comment:
+The file report records the whole paragraph in `runs`.
+Match the file and byte span to `files[].edits` for the complete replacement.
 
 ```json
-{ "runs": [ { "span": { "start": 26, "end": 92 },
-              "line": 3, "column": 5, "end_line": 3, "end_column": 36,
-              "origin": "comments", "rule": "wrap",
-              "replacement": "/// One sentence.\n    /// Another one." } ] }
+{
+  "runs": [
+    {
+      "span": { "start": 0, "end": 74 },
+      "line": 1,
+      "column": 1,
+      "end_line": 2,
+      "end_column": 36,
+      "origin": "comments",
+      "rule": "wrap",
+      "replacement": "// NOTE: A first sentence wrapped to a column.\n// NOTE: A second sentence."
+    }
+  ]
+}
 ```
 
-`origin` says what the paragraph was: `comments` for a run of adjacent comments, `document` for the prose of a Markdown page.
-`runs` is absent where the run asked for no rule about how a paragraph is broken, which is every run that set none.
+The `origin` field distinguishes adjacent comments (`comments`) from Markdown prose (`document`).
+The report omits `runs` when no paragraph rules apply.
 
 `--format jsonl` is the same content one object per line.
 `--format sarif` and `--format github` are for the tools that read them; see [CI and hooks](ci.md).
