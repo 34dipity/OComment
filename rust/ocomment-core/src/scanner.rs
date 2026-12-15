@@ -8159,7 +8159,9 @@ fn parse_heredoc(
                     cursor += 3;
                 } else if matches!(escaped, b'\r' | b'\n') {
                     cursor += 2;
-                } else if matches!(escaped, b'$' | b'`' | b'"' | b'\\') {
+                } else if matches!(escaped, b'$' | b'"' | b'\\')
+                    || (escaped == b'`' && matches!(syntax, HeredocSyntax::Shell))
+                {
                     delimiter.push(escaped);
                     cursor += 2;
                 } else {

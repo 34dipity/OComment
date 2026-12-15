@@ -228,7 +228,8 @@ let parse_heredoc ?(syntax = `Shell) source index =
       then cursor := !cursor + 3
       else begin
         if value <> '\r' && value <> '\n' then begin
-          if in_double && not (String.contains "$`\"\\" value)
+          if in_double && not (String.contains "$\"\\" value ||
+            (syntax = `Shell && value = '`'))
           then Buffer.add_char delimiter '\\';
           Buffer.add_char delimiter value
         end;

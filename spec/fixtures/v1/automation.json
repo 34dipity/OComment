@@ -968,6 +968,81 @@
       "source_base64": "RlJPTSBzY3JhdGNoCkVOViB4PXlcDApDT1BZIDw8RU5EIC9vdXQKIyBkYXRhCkVORAojIHJlbW92ZQo="
     },
     {
+      "id": "dockerfile-quoted-delimiter-backtick",
+      "language": "dockerfile",
+      "operation": "transform",
+      "note": "BuildKit keeps a backslash before a backtick in a double-quoted delimiter.",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "FROM scratch\nCOPY <<\"A\\`B\" /f\nA`B\n# payload\nA\\`B\n# outside\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 49,
+            "end": 58,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "FROM scratch\nCOPY <<\"A\\`B\" /f\nA`B\n# payload\nA\\`B\n\n"
+      }
+    },
+    {
+      "id": "dockerfile-quoted-delimiter-backtick-escape",
+      "language": "dockerfile",
+      "operation": "transform",
+      "note": "BuildKit keeps a backslash before a backtick in a double-quoted delimiter.",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": " # escape=`\nFROM scratch\nCOPY <<\"A\\`B\" /f\nA`B\n# payload\nA\\`B\n# outside\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 1,
+            "end": 11,
+            "kind": "load-bearing",
+            "action": "keep"
+          },
+          {
+            "start": 61,
+            "end": 70,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": " # escape=`\nFROM scratch\nCOPY <<\"A\\`B\" /f\nA`B\n# payload\nA\\`B\n\n"
+      }
+    },
+    {
+      "id": "shell-quoted-delimiter-backtick",
+      "language": "shell",
+      "operation": "transform",
+      "note": "A shell removes the backslash before a backtick in a double-quoted delimiter.",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "printf \"\" <<\"A\\`B\"\n# payload\nA`B\n# outside\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 33,
+            "end": 42,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "printf \"\" <<\"A\\`B\"\n# payload\nA`B\n\n"
+      }
+    },
+    {
       "id": "dockerfile-quoted",
       "language": "dockerfile",
       "operation": "scan",
