@@ -1839,6 +1839,66 @@
       }
     },
     {
+      "id": "agda-whole-markdown-label",
+      "language": "agda",
+      "operation": "transform",
+      "note": "Agda accepts an empty label or the exact label immediately after the backticks.",
+      "options": {
+        "layout": "lines",
+        "dialect": "agda-markdown"
+      },
+      "source_utf8": "```agda title\n-- prose\n```\n``` agda\n-- example\n```\n```agda  \nx = 1 -- drop\n```\n```\ny = 2 -- drop\n```\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 67,
+            "end": 74,
+            "kind": "line",
+            "action": "remove"
+          },
+          {
+            "start": 89,
+            "end": 96,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "```agda title\n-- prose\n```\n``` agda\n-- example\n```\n```agda  \nx = 1 \n```\n```\ny = 2 \n```\n"
+      }
+    },
+    {
+      "id": "agda-whole-typst-label",
+      "language": "agda",
+      "operation": "transform",
+      "note": "Agda accepts an empty label or the exact label immediately after the backticks.",
+      "options": {
+        "layout": "lines",
+        "dialect": "agda-typst"
+      },
+      "source_utf8": "```agda title\n-- prose\n```\n``` agda\n-- example\n```\n```agda  \nx = 1 -- drop\n```\n```\ny = 2 -- drop\n```\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 67,
+            "end": 74,
+            "kind": "line",
+            "action": "remove"
+          },
+          {
+            "start": 89,
+            "end": 96,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "```agda title\n-- prose\n```\n``` agda\n-- example\n```\n```agda  \nx = 1 \n```\n```\ny = 2 \n```\n"
+      }
+    },
+    {
       "id": "agda-anonymous-code",
       "language": "agda",
       "operation": "transform",

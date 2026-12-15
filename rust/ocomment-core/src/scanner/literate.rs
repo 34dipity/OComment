@@ -150,9 +150,9 @@ fn opening(line: &[u8], dialect: Dialect) -> Option<(&'static [u8], bool)> {
     if width < 3 {
         return None;
     }
-    let tag = super::regions::first_word(&line[width..]);
+    let tag = &line[width..];
     let code = if matches!(dialect, Dialect::IdrisMarkdown | Dialect::IdrisTypst) {
-        matches!(tag, b"idris" | b"idris2")
+        matches!(super::regions::first_word(tag), b"idris" | b"idris2")
     } else {
         tag.is_empty() || tag == b"agda"
     };

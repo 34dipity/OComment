@@ -122,8 +122,8 @@ let project source dialect =
         end else if dialect = IdrisTypst && text = "/* idris" then fence := Some (pos, true, (=) "*/")
         else if dialect = IdrisMarkdown && text = "<!-- idris" then fence := Some (pos, true, (=) "-->")
         else if ticks then begin
-          let label = first_word (String.sub text width (n - width)) in
-          let keep = if idris then label = "idris" || label = "idris2"
+          let label = String.sub text width (n - width) in
+          let keep = if idris then List.mem (first_word label) ["idris"; "idris2"]
             else label = "" || label = "agda" in
           let ends line = String.length line >= 3 && String.for_all ((=) text.[0]) line in
           fence := Some (pos, keep, ends)
