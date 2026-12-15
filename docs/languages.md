@@ -24,7 +24,7 @@ $ ocomment strip --language rust --dialect mysql
 ocomment: invalid effective language/dialect selection: unsupported dialect `mysql` for rust; supported: standard
 ```
 
-OComment has 104 built-in languages covering 263 file extensions and 33 named dialects.
+OComment has 104 built-in languages covering 263 file extensions and 34 named dialects.
 
 | Language | Extensions | Dialects |
 | --- | --- | --- |
@@ -62,7 +62,7 @@ OComment has 104 built-in languages covering 263 file extensions and 33 named di
 | `lean` | `.lean` | `standard` |
 | `rocq` | `.v`, `.coq`, `.rocq` | `standard` |
 | `agda` | `.agda`, `.lagda` (`literate-agda`), `.lagda.tex` (`literate-agda`), `.lagda.md` (`agda-markdown`), `.lagda.typ` (`agda-typst`), `.lagda.org` (`agda-org`), `.lagda.rst` (`agda-rst`), `.lagda.tree` (`agda-forester`) | `standard`, `literate-agda`, `agda-markdown`, `agda-typst`, `agda-org`, `agda-rst`, `agda-forester` |
-| `idris` | `.idr`, `.ipkg`, `.lidr` (`literate-idris`), `.idr.md` (`idris-markdown`), `.lidr.md` (`idris-markdown`), `.idr.markdown` (`idris-markdown`), `.lidr.markdown` (`idris-markdown`), `.idr.dj` (`idris-markdown`), `.lidr.dj` (`idris-markdown`), `.idr.typ` (`idris-typst`), `.lidr.typ` (`idris-typst`), `.idr.org` (`idris-org`), `.lidr.org` (`idris-org`), `.idr.tex` (`idris-tex`), `.lidr.tex` (`idris-tex`), `.idr.ltx` (`idris-tex`), `.lidr.ltx` (`idris-tex`) | `standard`, `literate-idris`, `idris-markdown`, `idris-typst`, `idris-org`, `idris-tex` |
+| `idris` | `.idr`, `.ipkg` (`idris-package`), `.lidr` (`literate-idris`), `.idr.md` (`idris-markdown`), `.lidr.md` (`idris-markdown`), `.idr.markdown` (`idris-markdown`), `.lidr.markdown` (`idris-markdown`), `.idr.dj` (`idris-markdown`), `.lidr.dj` (`idris-markdown`), `.idr.typ` (`idris-typst`), `.lidr.typ` (`idris-typst`), `.idr.org` (`idris-org`), `.lidr.org` (`idris-org`), `.idr.tex` (`idris-tex`), `.lidr.tex` (`idris-tex`), `.idr.ltx` (`idris-tex`), `.lidr.ltx` (`idris-tex`) | `standard`, `literate-idris`, `idris-markdown`, `idris-typst`, `idris-org`, `idris-tex`, `idris-package` |
 | `isabelle` | `.thy` | `standard` |
 | `sml` | `.sml`, `.sig`, `.fun` | `standard` |
 | `fstar` | `.fst`, `.fsti` | `standard` |
@@ -234,6 +234,9 @@ Isabelle cartouches keep their contents.
 
 OComment edits the code in literate sources and preserves the surrounding prose and delimiters.
 [Literate Agda](https://agda.readthedocs.io/en/latest/tools/literate-programming.html) supports TeX, Markdown, Org, reStructuredText, Typst, and Forester.
+The [Idris package lexer](https://github.com/idris-lang/Idris2/blob/v0.8.0/src/Parser/Lexer/Package.idr#L99-L119) allows consecutive dashes in names such as `base--extra`.
+OComment selects `idris-package` for `.ipkg` files and preserves package and dependency names.
+In Idris source, `<--` is an operator and `%cg` passes its arguments to a code generator.
 [Literate Idris](https://idris2.readthedocs.io/en/latest/reference/literate.html) supports visible and hidden Bird tracks, Markdown, Djot, Org, Typst, and TeX.
 Literate Cryptol supports Markdown, reStructuredText, and TeX.
 

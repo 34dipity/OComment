@@ -11,6 +11,7 @@ All notable changes to OComment will be documented here. The project follows
   [Proof files](docs/languages.md#checking-proofs-and-build-files) include Lean, Rocq, Agda, Idris, Isabelle, TLA+, and SMT-LIB.
   The CLI and editors recognize GitHub Actions, GitLab CI/CD, Jenkins, Dockerfile, Makefile, Bazel, and Terraform inputs.
   Xcode support covers build settings, schemes, workspaces, test plans, and XML property lists.
+  The `idris-package` dialect preserves dashes in package and dependency names in `.ipkg` files.
   Rust callers can list supported dialects with `Language::dialects()`.
 - OComment recognizes `.ignore`, `.rgignore`, `.helmignore`, and Dockerfile-specific ignore files.
 - The VS Code extension recognizes 154 language identifiers.

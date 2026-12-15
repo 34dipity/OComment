@@ -16,7 +16,7 @@ type dialect =
   | Standard | Jsx | Tsx | ObjectiveC | ObjectiveCpp | GnuC | GnuCpp | Cuda
   | PosixSh | Bash53 | Zsh | PostgreSql | MySql | Sqlite | TSql | Oracle | Scss
   | Sass | LiterateHaskell | LiterateIdris | LiterateAgda | AgdaMarkdown | IdrisMarkdown
-  | AgdaTypst | IdrisTypst | AgdaOrg | IdrisOrg | IdrisTex | AgdaRst | AgdaForester | CryptolTex
+  | AgdaTypst | IdrisTypst | AgdaOrg | IdrisOrg | IdrisTex | IdrisPackage | AgdaRst | AgdaForester | CryptolTex
   | CryptolRst | CryptolMarkdown
 
 type byte_span = { start : int; finish : int }

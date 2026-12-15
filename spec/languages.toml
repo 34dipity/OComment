@@ -316,8 +316,8 @@ extension_dialects = { "lagda" = "literate-agda", "lagda.tex" = "literate-agda",
 name = "idris"
 editor_ids = ["idris", "idris2", "literate idris"]
 extensions = ["idr", "ipkg", "lidr", "idr.md", "lidr.md", "idr.markdown", "lidr.markdown", "idr.dj", "lidr.dj", "idr.typ", "lidr.typ", "idr.org", "lidr.org", "idr.tex", "lidr.tex", "idr.ltx", "lidr.ltx"]
-dialects = ["standard", "literate-idris", "idris-markdown", "idris-typst", "idris-org", "idris-tex"]
-extension_dialects = { "lidr" = "literate-idris", "idr.md" = "idris-markdown", "lidr.md" = "idris-markdown", "idr.markdown" = "idris-markdown", "lidr.markdown" = "idris-markdown", "idr.dj" = "idris-markdown", "lidr.dj" = "idris-markdown", "idr.typ" = "idris-typst", "lidr.typ" = "idris-typst", "idr.org" = "idris-org", "lidr.org" = "idris-org", "idr.tex" = "idris-tex", "lidr.tex" = "idris-tex", "idr.ltx" = "idris-tex", "lidr.ltx" = "idris-tex" }
+dialects = ["standard", "literate-idris", "idris-markdown", "idris-typst", "idris-org", "idris-tex", "idris-package"]
+extension_dialects = { "ipkg" = "idris-package", "lidr" = "literate-idris", "idr.md" = "idris-markdown", "lidr.md" = "idris-markdown", "idr.markdown" = "idris-markdown", "lidr.markdown" = "idris-markdown", "idr.dj" = "idris-markdown", "lidr.dj" = "idris-markdown", "idr.typ" = "idris-typst", "lidr.typ" = "idris-typst", "idr.org" = "idris-org", "lidr.org" = "idris-org", "idr.tex" = "idris-tex", "lidr.tex" = "idris-tex", "idr.ltx" = "idris-tex", "lidr.ltx" = "idris-tex" }
 shebangs = ["idris2", "idris"]
 
 [[languages]]

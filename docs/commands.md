@@ -255,6 +255,7 @@ Policy:
           - agda-org:         Agda code in Org source blocks
           - idris-org:        Idris code in Org source and comment blocks
           - idris-tex:        Idris code in TeX environments
+          - idris-package:    Idris package descriptions (.ipkg)
           - agda-rst:         Agda code in reStructuredText literal blocks
           - agda-forester:    Agda code in Forester documents
           - cryptol-tex:      Cryptol code in TeX environments
@@ -603,6 +604,7 @@ Policy:
           - agda-org:         Agda code in Org source blocks
           - idris-org:        Idris code in Org source and comment blocks
           - idris-tex:        Idris code in TeX environments
+          - idris-package:    Idris package descriptions (.ipkg)
           - agda-rst:         Agda code in reStructuredText literal blocks
           - agda-forester:    Agda code in Forester documents
           - cryptol-tex:      Cryptol code in TeX environments
@@ -938,6 +940,7 @@ Policy:
           - agda-org:         Agda code in Org source blocks
           - idris-org:        Idris code in Org source and comment blocks
           - idris-tex:        Idris code in TeX environments
+          - idris-package:    Idris package descriptions (.ipkg)
           - agda-rst:         Agda code in reStructuredText literal blocks
           - agda-forester:    Agda code in Forester documents
           - cryptol-tex:      Cryptol code in TeX environments
@@ -1260,6 +1263,7 @@ Policy:
           - agda-org:         Agda code in Org source blocks
           - idris-org:        Idris code in Org source and comment blocks
           - idris-tex:        Idris code in TeX environments
+          - idris-package:    Idris package descriptions (.ipkg)
           - agda-rst:         Agda code in reStructuredText literal blocks
           - agda-forester:    Agda code in Forester documents
           - cryptol-tex:      Cryptol code in TeX environments
@@ -1582,6 +1586,7 @@ Policy:
           - agda-org:         Agda code in Org source blocks
           - idris-org:        Idris code in Org source and comment blocks
           - idris-tex:        Idris code in TeX environments
+          - idris-package:    Idris package descriptions (.ipkg)
           - agda-rst:         Agda code in reStructuredText literal blocks
           - agda-forester:    Agda code in Forester documents
           - cryptol-tex:      Cryptol code in TeX environments
@@ -1891,6 +1896,7 @@ Policy:
           - agda-org:         Agda code in Org source blocks
           - idris-org:        Idris code in Org source and comment blocks
           - idris-tex:        Idris code in TeX environments
+          - idris-package:    Idris package descriptions (.ipkg)
           - agda-rst:         Agda code in reStructuredText literal blocks
           - agda-forester:    Agda code in Forester documents
           - cryptol-tex:      Cryptol code in TeX environments
@@ -2200,6 +2206,7 @@ Policy:
           - agda-org:         Agda code in Org source blocks
           - idris-org:        Idris code in Org source and comment blocks
           - idris-tex:        Idris code in TeX environments
+          - idris-package:    Idris package descriptions (.ipkg)
           - agda-rst:         Agda code in reStructuredText literal blocks
           - agda-forester:    Agda code in Forester documents
           - cryptol-tex:      Cryptol code in TeX environments
@@ -2532,6 +2539,7 @@ Policy:
           - agda-org:         Agda code in Org source blocks
           - idris-org:        Idris code in Org source and comment blocks
           - idris-tex:        Idris code in TeX environments
+          - idris-package:    Idris package descriptions (.ipkg)
           - agda-rst:         Agda code in reStructuredText literal blocks
           - agda-forester:    Agda code in Forester documents
           - cryptol-tex:      Cryptol code in TeX environments
@@ -2848,6 +2856,7 @@ Policy:
           - agda-org:         Agda code in Org source blocks
           - idris-org:        Idris code in Org source and comment blocks
           - idris-tex:        Idris code in TeX environments
+          - idris-package:    Idris package descriptions (.ipkg)
           - agda-rst:         Agda code in reStructuredText literal blocks
           - agda-forester:    Agda code in Forester documents
           - cryptol-tex:      Cryptol code in TeX environments
@@ -3157,6 +3166,7 @@ Policy:
           - agda-org:         Agda code in Org source blocks
           - idris-org:        Idris code in Org source and comment blocks
           - idris-tex:        Idris code in TeX environments
+          - idris-package:    Idris package descriptions (.ipkg)
           - agda-rst:         Agda code in reStructuredText literal blocks
           - agda-forester:    Agda code in Forester documents
           - cryptol-tex:      Cryptol code in TeX environments
@@ -3466,6 +3476,7 @@ Policy:
           - agda-org:         Agda code in Org source blocks
           - idris-org:        Idris code in Org source and comment blocks
           - idris-tex:        Idris code in TeX environments
+          - idris-package:    Idris package descriptions (.ipkg)
           - agda-rst:         Agda code in reStructuredText literal blocks
           - agda-forester:    Agda code in Forester documents
           - cryptol-tex:      Cryptol code in TeX environments
@@ -3784,6 +3795,7 @@ Policy:
           - agda-org:         Agda code in Org source blocks
           - idris-org:        Idris code in Org source and comment blocks
           - idris-tex:        Idris code in TeX environments
+          - idris-package:    Idris package descriptions (.ipkg)
           - agda-rst:         Agda code in reStructuredText literal blocks
           - agda-forester:    Agda code in Forester documents
           - cryptol-tex:      Cryptol code in TeX environments
@@ -4106,6 +4118,7 @@ Policy:
           - agda-org:         Agda code in Org source blocks
           - idris-org:        Idris code in Org source and comment blocks
           - idris-tex:        Idris code in TeX environments
+          - idris-package:    Idris package descriptions (.ipkg)
           - agda-rst:         Agda code in reStructuredText literal blocks
           - agda-forester:    Agda code in Forester documents
           - cryptol-tex:      Cryptol code in TeX environments
@@ -4419,6 +4432,7 @@ Policy:
           - agda-org:         Agda code in Org source blocks
           - idris-org:        Idris code in Org source and comment blocks
           - idris-tex:        Idris code in TeX environments
+          - idris-package:    Idris package descriptions (.ipkg)
           - agda-rst:         Agda code in reStructuredText literal blocks
           - agda-forester:    Agda code in Forester documents
           - cryptol-tex:      Cryptol code in TeX environments
@@ -4728,6 +4742,7 @@ Policy:
           - agda-org:         Agda code in Org source blocks
           - idris-org:        Idris code in Org source and comment blocks
           - idris-tex:        Idris code in TeX environments
+          - idris-package:    Idris package descriptions (.ipkg)
           - agda-rst:         Agda code in reStructuredText literal blocks
           - agda-forester:    Agda code in Forester documents
           - cryptol-tex:      Cryptol code in TeX environments
@@ -5041,6 +5056,7 @@ Policy:
           - agda-org:         Agda code in Org source blocks
           - idris-org:        Idris code in Org source and comment blocks
           - idris-tex:        Idris code in TeX environments
+          - idris-package:    Idris package descriptions (.ipkg)
           - agda-rst:         Agda code in reStructuredText literal blocks
           - agda-forester:    Agda code in Forester documents
           - cryptol-tex:      Cryptol code in TeX environments
@@ -5354,6 +5370,7 @@ Policy:
           - agda-org:         Agda code in Org source blocks
           - idris-org:        Idris code in Org source and comment blocks
           - idris-tex:        Idris code in TeX environments
+          - idris-package:    Idris package descriptions (.ipkg)
           - agda-rst:         Agda code in reStructuredText literal blocks
           - agda-forester:    Agda code in Forester documents
           - cryptol-tex:      Cryptol code in TeX environments
@@ -5667,6 +5684,7 @@ Policy:
           - agda-org:         Agda code in Org source blocks
           - idris-org:        Idris code in Org source and comment blocks
           - idris-tex:        Idris code in TeX environments
+          - idris-package:    Idris package descriptions (.ipkg)
           - agda-rst:         Agda code in reStructuredText literal blocks
           - agda-forester:    Agda code in Forester documents
           - cryptol-tex:      Cryptol code in TeX environments
@@ -5982,6 +6000,7 @@ Policy:
           - agda-org:         Agda code in Org source blocks
           - idris-org:        Idris code in Org source and comment blocks
           - idris-tex:        Idris code in TeX environments
+          - idris-package:    Idris package descriptions (.ipkg)
           - agda-rst:         Agda code in reStructuredText literal blocks
           - agda-forester:    Agda code in Forester documents
           - cryptol-tex:      Cryptol code in TeX environments
@@ -6304,6 +6323,7 @@ Policy:
           - agda-org:         Agda code in Org source blocks
           - idris-org:        Idris code in Org source and comment blocks
           - idris-tex:        Idris code in TeX environments
+          - idris-package:    Idris package descriptions (.ipkg)
           - agda-rst:         Agda code in reStructuredText literal blocks
           - agda-forester:    Agda code in Forester documents
           - cryptol-tex:      Cryptol code in TeX environments
@@ -6626,6 +6646,7 @@ Policy:
           - agda-org:         Agda code in Org source blocks
           - idris-org:        Idris code in Org source and comment blocks
           - idris-tex:        Idris code in TeX environments
+          - idris-package:    Idris package descriptions (.ipkg)
           - agda-rst:         Agda code in reStructuredText literal blocks
           - agda-forester:    Agda code in Forester documents
           - cryptol-tex:      Cryptol code in TeX environments
@@ -6951,6 +6972,7 @@ Policy:
           - agda-org:         Agda code in Org source blocks
           - idris-org:        Idris code in Org source and comment blocks
           - idris-tex:        Idris code in TeX environments
+          - idris-package:    Idris package descriptions (.ipkg)
           - agda-rst:         Agda code in reStructuredText literal blocks
           - agda-forester:    Agda code in Forester documents
           - cryptol-tex:      Cryptol code in TeX environments
@@ -7267,6 +7289,7 @@ Policy:
           - agda-org:         Agda code in Org source blocks
           - idris-org:        Idris code in Org source and comment blocks
           - idris-tex:        Idris code in TeX environments
+          - idris-package:    Idris package descriptions (.ipkg)
           - agda-rst:         Agda code in reStructuredText literal blocks
           - agda-forester:    Agda code in Forester documents
           - cryptol-tex:      Cryptol code in TeX environments
@@ -7576,6 +7599,7 @@ Policy:
           - agda-org:         Agda code in Org source blocks
           - idris-org:        Idris code in Org source and comment blocks
           - idris-tex:        Idris code in TeX environments
+          - idris-package:    Idris package descriptions (.ipkg)
           - agda-rst:         Agda code in reStructuredText literal blocks
           - agda-forester:    Agda code in Forester documents
           - cryptol-tex:      Cryptol code in TeX environments
@@ -7885,6 +7909,7 @@ Policy:
           - agda-org:         Agda code in Org source blocks
           - idris-org:        Idris code in Org source and comment blocks
           - idris-tex:        Idris code in TeX environments
+          - idris-package:    Idris package descriptions (.ipkg)
           - agda-rst:         Agda code in reStructuredText literal blocks
           - agda-forester:    Agda code in Forester documents
           - cryptol-tex:      Cryptol code in TeX environments
@@ -8194,6 +8219,7 @@ Policy:
           - agda-org:         Agda code in Org source blocks
           - idris-org:        Idris code in Org source and comment blocks
           - idris-tex:        Idris code in TeX environments
+          - idris-package:    Idris package descriptions (.ipkg)
           - agda-rst:         Agda code in reStructuredText literal blocks
           - agda-forester:    Agda code in Forester documents
           - cryptol-tex:      Cryptol code in TeX environments

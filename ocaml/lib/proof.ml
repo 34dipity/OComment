@@ -127,6 +127,40 @@ let agda_name_end source first =
       else consume last in
   max (first + 1) (consume first)
 
+let idris_package source emit =
+  let length = Bytes.length source and at = Bytes.get source and has = starts source in
+  let extended i =
+    if i >= length then 0 else
+    let u = Bytes.get_utf_8_uchar source i in
+    if Uchar.utf_decode_is_valid u && Uchar.to_int (Uchar.utf_decode_uchar u) > 160
+    then Uchar.utf_decode_length u else 0 in
+  let rec word qualified i =
+    if i >= length then i else
+    let capital = match at i with
+      | 'A'..'Z' -> true
+      | _ -> extended i > 0 in
+    let rec rest j =
+      if j >= length then j else
+      match at j with
+      | '-' when not (capital || qualified) -> rest (j + 1)
+      | '_' | '\'' -> rest (j + 1)
+      | c when alnum c -> rest (j + 1)
+      | '.' when capital -> word true (j + 1)
+      | _ -> let width = extended j in if width = 0 then j else rest (j + width) in
+    match at i with
+    | 'a'..'z' | 'A'..'Z' | '_' -> rest (i + 1)
+    | _ when capital -> rest (i + extended i)
+    | _ -> if qualified then i else i + 1 in
+  let rec walk i =
+    if i < length then
+      if has i "--" then
+        let last = line_end source i in emit Line i last; walk last
+      else if has i "{-" then
+        let last = block ~lang:Idris source i "{-" "-}" in emit Block i last; walk last
+      else if at i = '"' then walk (escaped_quote source i)
+      else walk (word false i)
+  in walk (byte_order_mark_width source)
+
 let idris_backend_end source first =
   let rec spaces i =
     if starts source i "\194\160" then spaces (i + 2)

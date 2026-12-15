@@ -1168,6 +1168,229 @@
       }
     },
     {
+      "id": "idris-package-name",
+      "language": "idris",
+      "operation": "transform",
+      "options": {
+        "layout": "compact",
+        "dialect": "idris-package",
+        "policy": "all"
+      },
+      "source_utf8": "package data--list -- remove\n",
+      "note": "Lowercase package names can include consecutive dashes.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 19,
+            "end": 28,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "package data--list \n"
+      }
+    },
+    {
+      "id": "idris-package-trailing",
+      "language": "idris",
+      "operation": "transform",
+      "options": {
+        "layout": "compact",
+        "dialect": "idris-package",
+        "policy": "all"
+      },
+      "source_utf8": "package test--\nversion=-- remove\n  1.2\n",
+      "note": "Trailing dashes belong to the name, while an equals sign ends a field name.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 23,
+            "end": 32,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "package test--\nversion=\n  1.2\n"
+      }
+    },
+    {
+      "id": "idris-package-dependencies",
+      "language": "idris",
+      "operation": "transform",
+      "options": {
+        "layout": "compact",
+        "dialect": "idris-package",
+        "policy": "all"
+      },
+      "source_utf8": "package demo\ndepends = base--extra, net--parser--impl -- remove\n",
+      "note": "Dependency names accept the same dashes as the package declaration.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 54,
+            "end": 63,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "package demo\ndepends = base--extra, net--parser--impl \n"
+      }
+    },
+    {
+      "id": "idris-package-capital",
+      "language": "idris",
+      "operation": "transform",
+      "options": {
+        "layout": "compact",
+        "dialect": "idris-package",
+        "policy": "all"
+      },
+      "source_utf8": "package Thing-- remove\n",
+      "note": "The parser reads a capitalized name as a namespace token before looking for a line comment.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 13,
+            "end": 22,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "package Thing\n"
+      }
+    },
+    {
+      "id": "idris-package-qualified",
+      "language": "idris",
+      "operation": "transform",
+      "options": {
+        "layout": "compact",
+        "dialect": "idris-package",
+        "policy": "all"
+      },
+      "source_utf8": "package demo\nmodules = Alpha.Beta-- remove\n",
+      "note": "The last part of a qualified module name stops at a line comment.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 33,
+            "end": 42,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "package demo\nmodules = Alpha.Beta\n"
+      }
+    },
+    {
+      "id": "idris-package-literal",
+      "language": "idris",
+      "operation": "transform",
+      "options": {
+        "layout": "compact",
+        "dialect": "idris-package",
+        "policy": "all"
+      },
+      "source_utf8": "package demo\nsourcedir = \"code--src\" -- remove\n",
+      "note": "A quoted path can contain two dashes.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 37,
+            "end": 46,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "package demo\nsourcedir = \"code--src\" \n"
+      }
+    },
+    {
+      "id": "idris-package-unicode",
+      "language": "idris",
+      "operation": "transform",
+      "options": {
+        "layout": "compact",
+        "dialect": "idris-package",
+        "policy": "all"
+      },
+      "source_utf8": "package værktøj--α -- remove\n",
+      "note": "A non-ASCII identifier can contain repeated dashes.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 22,
+            "end": 31,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "package værktøj--α \n"
+      }
+    },
+    {
+      "id": "idris-package-underscore",
+      "language": "idris",
+      "operation": "transform",
+      "options": {
+        "layout": "compact",
+        "dialect": "idris-package",
+        "policy": "all"
+      },
+      "source_utf8": "package _a--b' -- remove\n",
+      "note": "An underscore can introduce a package name that ends in an apostrophe.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 15,
+            "end": 24,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "package _a--b' \n"
+      }
+    },
+    {
+      "id": "idris-package-source-control",
+      "language": "idris",
+      "operation": "transform",
+      "options": {
+        "layout": "compact"
+      },
+      "source_utf8": "x = value-- remove\n",
+      "note": "An ordinary source identifier still ends immediately before a line comment.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 9,
+            "end": 18,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "x = value\n"
+      }
+    },
+    {
       "id": "idris-literal-and-comment",
       "language": "idris",
       "operation": "transform",

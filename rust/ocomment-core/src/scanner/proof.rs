@@ -1,5 +1,5 @@
 use super::{
-    CommentKind, Language, Scanner, byte_order_mark_width, line_end, literate,
+    CommentKind, Dialect, Language, Scanner, byte_order_mark_width, line_end, literate,
     regions::{
         End, Unclosed, block, escaped_quote, first_word, lean_name_or_raw, lean_string,
         repeated_quote,
@@ -14,9 +14,32 @@ impl Scanner<'_> {
         }
     }
 
+    fn idris_package(&mut self) -> Result<(), Unclosed> {
+        let bytes = self.source;
+        let mut i = byte_order_mark_width(bytes);
+        while i < bytes.len() {
+            let start = i;
+            if starts(bytes, start, b"--") {
+                i = line_end(bytes, start);
+                self.add_comment(start, i, CommentKind::Line);
+            } else if starts(bytes, start, b"{-") {
+                i = nested_comment(bytes, start, Language::Idris)?;
+                self.add_comment(start, i, CommentKind::Block);
+            } else if bytes[start] == b'"' {
+                i = escaped_quote(bytes, start)?;
+            } else {
+                i = package_word_end(bytes, start);
+            }
+        }
+        Ok(())
+    }
+
     fn proof_tokens(&mut self) -> Result<(), Unclosed> {
         let lang = self.language;
         let dialect = self.options.dialect;
+        if lang == Language::Idris && dialect == Dialect::IdrisPackage {
+            return self.idris_package();
+        }
         let projection = if literate::applies(lang, dialect) {
             Some(literate::unlit(self.source, dialect).map_err(Unclosed::Region)?)
         } else {
@@ -589,6 +612,40 @@ fn opaque(bytes: &[u8], i: usize, lang: Language) -> Option<End> {
         (Rocq | Smtlib | Ada | Vhdl, b'"') | (Vhdl, b'\\') => Some(repeated_quote(bytes, i)),
         _ => None,
     }
+}
+
+fn package_word_end(bytes: &[u8], start: usize) -> usize {
+    let extended = |i| {
+        crate::transform::utf8_character(bytes, i, bytes.len())
+            .filter(|(c, _)| *c > '\u{a0}')
+            .map(|(_, width)| width)
+    };
+    let initial = |i| match bytes.get(i)? {
+        b'A'..=b'Z' => Some((true, 1)),
+        b'a'..=b'z' | b'_' => Some((false, 1)),
+        _ => extended(i).map(|width| (true, width)),
+    };
+    let Some((mut namespace, width)) = initial(start) else {
+        return start + 1;
+    };
+    let dashes = !namespace;
+    let mut i = start + width;
+    while let Some(&b) = bytes.get(i) {
+        if b.is_ascii_alphanumeric() || matches!(b, b'_' | b'\'') || (b == b'-' && dashes) {
+            i += 1;
+        } else if let Some(width) = extended(i) {
+            i += width;
+        } else if namespace
+            && b == b'.'
+            && let Some((capital, width)) = initial(i + 1)
+        {
+            namespace = capital;
+            i += 1 + width;
+        } else {
+            break;
+        }
+    }
+    i
 }
 
 fn idris_backend_end(bytes: &[u8], start: usize) -> End {

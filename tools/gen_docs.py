@@ -423,6 +423,9 @@ Isabelle cartouches keep their contents.
 
 OComment edits the code in literate sources and preserves the surrounding prose and delimiters.
 [Literate Agda](https://agda.readthedocs.io/en/latest/tools/literate-programming.html) supports TeX, Markdown, Org, reStructuredText, Typst, and Forester.
+The [Idris package lexer](https://github.com/idris-lang/Idris2/blob/v0.8.0/src/Parser/Lexer/Package.idr#L99-L119) allows consecutive dashes in names such as `base--extra`.
+OComment selects `idris-package` for `.ipkg` files and preserves package and dependency names.
+In Idris source, `<--` is an operator and `%cg` passes its arguments to a code generator.
 [Literate Idris](https://idris2.readthedocs.io/en/latest/reference/literate.html) supports visible and hidden Bird tracks, Markdown, Djot, Org, Typst, and TeX.
 Literate Cryptol supports Markdown, reStructuredText, and TeX.
 

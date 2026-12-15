@@ -24,6 +24,12 @@ pub const EXAMPLES: &[(&str, &str, &str, &str)] = &[
         "-- drop",
     ),
     (
+        "example.ipkg",
+        "idris2",
+        "package data--list\ndepends = base--extra -- drop\n",
+        "-- drop",
+    ),
+    (
         "Example.lidr",
         "idris2",
         "Title -- documentation\n> x = \"--\" -- drop\n",

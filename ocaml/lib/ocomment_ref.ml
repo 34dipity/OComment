@@ -5292,9 +5292,11 @@ let scan_proof source language options accumulator =
       else match Literate.project source options.dialect with
         | Ok view -> view
         | Error first -> Lexeme.fail Lexeme.Uncertain first in
-    Proof.scan code language (fun kind first last ->
+    let emit kind first last =
       let literate_gaps = Literate.gaps mask first last in
-      add_comment ~literate_gaps accumulator source language options kind first last)
+      add_comment ~literate_gaps accumulator source language options kind first last in
+    if language = Idris && options.dialect = IdrisPackage then Proof.idris_package code emit
+    else Proof.scan code language emit
   with Lexeme.Unclosed (why, start) ->
     let code, message = Lexeme.reason why in
     add_error accumulator code message start (Bytes.length source)

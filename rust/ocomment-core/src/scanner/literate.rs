@@ -58,7 +58,8 @@ fn host_language(dialect: Dialect) -> Option<Language> {
         | Dialect::TSql
         | Dialect::Oracle
         | Dialect::Scss
-        | Dialect::Sass => None,
+        | Dialect::Sass
+        | Dialect::IdrisPackage => None,
     }
 }
 

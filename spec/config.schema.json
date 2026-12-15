@@ -443,6 +443,7 @@
         "agda-org",
         "idris-org",
         "idris-tex",
+        "idris-package",
         "agda-rst",
         "agda-forester",
         "cryptol-tex",

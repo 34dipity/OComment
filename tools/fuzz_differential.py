@@ -134,6 +134,7 @@ PROOF_STRUCTURE = [
     "/-", "-/", "/-!", "/--", "#guard_msgs", "«", "»", "‹", "›", "\\<open>", "\\<close>",
     "s!\"", "r##\"", "\"##", "(*", "*)", "|||", "\\*", "(* --algorithm", "%{", "}%", "(;", ";)",
     "#|", "|#", "$( ", " $)", "::", "--#", "{-@", "/*@", "//@", "module", "```agda\n",
+    "%cg ", "package ", "base--extra", "depends =", "+|||",
     "```idris\n", "#+begin_src agda2\n", "#+end_src\n", "::\n  ", "/\\", "%:step:", "%{{",
     "}}%", "(*<*)", "{*", "*}", "-- psl ", "assert always", "c ind ", "c p show ",
     "p cnf 2 1\n", "#eval ", "def name := ", "{|", "|}", "\\*}", "(*&", "(*^", "-- vunit: ",

@@ -321,6 +321,7 @@ impl Language {
                 Dialect::IdrisTypst,
                 Dialect::IdrisOrg,
                 Dialect::IdrisTex,
+                Dialect::IdrisPackage,
             ],
             Self::Agda => &[
                 Dialect::Standard,
@@ -897,6 +898,8 @@ pub enum Dialect {
     IdrisOrg,
     /// Idris code in TeX environments.
     IdrisTex,
+    /// Idris package descriptions in `.ipkg` files.
+    IdrisPackage,
     /// Agda code in reStructuredText literal blocks.
     AgdaRst,
     /// Agda code in Forester documents.
@@ -911,7 +914,7 @@ pub enum Dialect {
 
 impl Dialect {
     /// Every CLI-visible dialect.
-    pub const ALL: [Self; 33] = [
+    pub const ALL: [Self; 34] = [
         Self::Standard,
         Self::Jsx,
         Self::Tsx,
@@ -940,6 +943,7 @@ impl Dialect {
         Self::AgdaOrg,
         Self::IdrisOrg,
         Self::IdrisTex,
+        Self::IdrisPackage,
         Self::AgdaRst,
         Self::AgdaForester,
         Self::CryptolTex,
@@ -978,6 +982,7 @@ impl Dialect {
             Self::AgdaOrg => "agda-org",
             Self::IdrisOrg => "idris-org",
             Self::IdrisTex => "idris-tex",
+            Self::IdrisPackage => "idris-package",
             Self::AgdaRst => "agda-rst",
             Self::AgdaForester => "agda-forester",
             Self::CryptolTex => "cryptol-tex",
@@ -1009,6 +1014,7 @@ impl Dialect {
             | Self::AgdaOrg
             | Self::IdrisOrg
             | Self::IdrisTex
+            | Self::IdrisPackage
             | Self::AgdaRst
             | Self::AgdaForester
             | Self::CryptolTex

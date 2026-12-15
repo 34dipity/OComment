@@ -79,7 +79,7 @@ fn language_names_are_stable() {
 #[test]
 fn dialect_names_are_stable() {
     check_stable_names!(Dialect);
-    assert_eq!(Dialect::ALL.len(), 33);
+    assert_eq!(Dialect::ALL.len(), 34);
 }
 
 #[test]
@@ -398,6 +398,7 @@ fn dialect_aliases_are_pinned() {
         ("agda-org", Dialect::AgdaOrg),
         ("idris-org", Dialect::IdrisOrg),
         ("idris-tex", Dialect::IdrisTex),
+        ("idris-package", Dialect::IdrisPackage),
         ("agda-rst", Dialect::AgdaRst),
         ("agda-forester", Dialect::AgdaForester),
         ("cryptol-tex", Dialect::CryptolTex),

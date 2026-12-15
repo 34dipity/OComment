@@ -263,6 +263,7 @@ value_enum_wrapper!(DialectArg, Dialect, |value| match value {
     Dialect::AgdaForester => "Agda code in Forester documents",
     Dialect::AgdaRst => "Agda code in reStructuredText literal blocks",
     Dialect::IdrisTex => "Idris code in TeX environments",
+    Dialect::IdrisPackage => "Idris package descriptions (.ipkg)",
     Dialect::IdrisOrg => "Idris code in Org source and comment blocks",
     Dialect::AgdaOrg => "Agda code in Org source blocks",
     Dialect::IdrisTypst => "Idris code in Typst blocks",

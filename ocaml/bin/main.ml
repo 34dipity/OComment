@@ -84,6 +84,7 @@ let dialect_of_string = function
   | "agda-org" -> AgdaOrg
   | "idris-org" -> IdrisOrg
   | "idris-tex" -> IdrisTex
+  | "idris-package" -> IdrisPackage
   | "agda-rst" -> AgdaRst
   | "agda-forester" -> AgdaForester
   | "cryptol-tex" -> CryptolTex
