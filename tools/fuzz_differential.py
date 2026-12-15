@@ -378,7 +378,11 @@ def main(argv):
             "from the repository root."
         )
     if not OCAML.exists():
-        parser.error(f"{OCAML.relative_to(ROOT)} is not built; see the module docstring")
+        parser.error(
+            f"{OCAML.relative_to(ROOT)} is missing.\n"
+            "Run `opam exec -- dune build --root ocaml bin/main.exe` "
+            "from the repository root."
+        )
     seeds = arguments.seed or [1]
     languages = built_in_languages()
 
