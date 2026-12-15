@@ -480,9 +480,10 @@ fn staged_paths(root: &Path, filters: &[PathBuf]) -> Result<StagedPaths> {
     if !filters.is_empty() {
         let selected = list_staged(&base, filters)?;
         paths.retain(|path, _| selected.contains_key(path));
+        let literal = literal_pathspecs()?;
         let mut explicit: Vec<_> = filters
             .iter()
-            .filter(|path| !names_whole_tree(path, &base, root))
+            .filter(|path| !names_whole_tree(path, &base, root, literal))
             .cloned()
             .collect();
         let has_plain_path = explicit
@@ -582,7 +583,33 @@ fn pathspec_base(root: &Path) -> PathBuf {
     std::env::current_dir().unwrap_or_else(|_| root.to_path_buf())
 }
 
-fn names_whole_tree(pathspec: &Path, base: &Path, root: &Path) -> bool {
+fn literal_pathspecs() -> Result<bool> {
+    if std::env::var_os("GIT_LITERAL_PATHSPECS").is_none() {
+        return Ok(false);
+    }
+    let value = command_output(
+        Command::new("git").args([
+            "--config-env=ocomment.literalpaths=GIT_LITERAL_PATHSPECS",
+            "config",
+            "--type=bool",
+            "--get",
+            "ocomment.literalpaths",
+        ]),
+        "cannot read Git literal pathspec setting",
+    )?;
+    match value.trim_ascii() {
+        b"true" => Ok(true),
+        b"false" => Ok(false),
+        _ => bail!("invalid Git literal pathspec setting"),
+    }
+}
+
+fn names_whole_tree(pathspec: &Path, base: &Path, root: &Path, literal: bool) -> bool {
+    let pathspec = match (literal, pathspec.to_str()) {
+        (false, Some(":" | ":/" | ":(top)")) => return true,
+        (false, Some(":." | ":./")) => Path::new("."),
+        _ => pathspec,
+    };
     let joined = base.join(pathspec);
     let absolute = std::path::absolute(&joined).unwrap_or(joined);
     crate::config::lexical(&absolute) == crate::config::lexical(root)

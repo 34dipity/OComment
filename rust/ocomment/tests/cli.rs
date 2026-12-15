@@ -3723,6 +3723,47 @@ fn staged_exclusions_do_not_name_the_remaining_files() {
 }
 
 #[test]
+fn staged_root_pathspecs_preserve_the_implicit_file_limits() {
+    let directory = repository_with_limits();
+    let root = directory.path();
+    let bare = run(root, &["check", "--staged"]);
+    assert_eq!(bare.status.code(), Some(1));
+    for filter in [":", ":/", ":(top)", ":."] {
+        let checked = run(root, &["check", "--staged", filter]);
+        assert_eq!(checked.status.code(), bare.status.code(), "{filter}");
+        assert_eq!(
+            String::from_utf8(checked.stdout).unwrap(),
+            String::from_utf8_lossy(&bare.stdout),
+            "{filter}"
+        );
+        assert_eq!(checked.stderr, bare.stderr);
+    }
+}
+
+#[cfg(unix)]
+#[test]
+fn staged_root_magic_respects_the_literal_pathspec_setting() {
+    let directory = repository_with_limits();
+    let root = directory.path();
+    fs::create_dir(root.join(":")).unwrap();
+    fs::write(root.join(":/wide.rs"), b"fn test() {} // over the limit\n").unwrap();
+    git(root, &["add", "./:/wide.rs"]);
+    for (flag, literal) in [("yes", true), ("0", false)] {
+        let checked = command()
+            .current_dir(root)
+            .env("PATH", test_path())
+            .env("GIT_LITERAL_PATHSPECS", flag)
+            .args(["check", "--staged", ":", "--format", "human"])
+            .output()
+            .unwrap();
+        assert_eq!(checked.status.code(), Some(1), "{checked:?}");
+        let report = String::from_utf8(checked.stdout).unwrap();
+        assert_eq!(report.contains(":/wide.rs"), literal, "{report}");
+        assert_eq!(report.contains("src/y.rs"), !literal, "{report}");
+    }
+}
+
+#[test]
 fn a_staged_pathspec_is_resolved_where_it_was_typed() {
     let directory = repository_with_limits();
 
