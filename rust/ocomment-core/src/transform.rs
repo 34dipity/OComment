@@ -96,7 +96,27 @@ impl PreparedScanner {
         language: Language,
         spans: &[(ByteSpan, CommentKind)],
     ) -> Result<ScanReport, ExternalSpanError> {
-        external_report(source, language, spans, self)
+        external_report(source, language, spans, self, None)
+    }
+
+    /// Check plugin spans against the detected language and set the report language to [`Language::Unknown`].
+    /// Spans that match native comments retain their layout rules.
+    /// Protected syntax also covers partial overlaps.
+    /// Only matching spans can cross a gap in literate code.
+    pub fn scan_plugin_spans(
+        &self,
+        source: &[u8],
+        language: Language,
+        spans: &[(ByteSpan, CommentKind)],
+    ) -> Result<ScanReport, ExternalSpanError> {
+        let native = (language != Language::Unknown && !spans.is_empty())
+            .then(|| self.scan(source, language));
+        let mut report = external_report(source, language, spans, self, native.as_ref())?;
+        report
+            .comments
+            .retain(|comment| comment.literate_gaps.is_none() || comment.embedded_layout.is_some());
+        report.language = Language::Unknown;
+        Ok(report)
     }
 }
 
@@ -104,6 +124,7 @@ impl PreparedScanner {
 ///
 /// This is the safe hand-off point for declarative or WASM scanners.
 /// Spans must be non-empty, sorted, non-overlapping, and contained in `source`.
+/// The OCaml script marker at the start of a Dune file becomes [`CommentKind::LoadBearing`].
 /// Haskell comments that affect line splicing or contain GHC line markers become [`CommentKind::LoadBearing`].
 ///
 /// The report that comes back carries no diagnostics and is always valid: the external scanner, not this crate, judged whether the source lexed.
@@ -160,7 +181,9 @@ fn external_report(
     language: Language,
     spans: &[(ByteSpan, CommentKind)],
     prepared: &PreparedScanner,
+    native: Option<&ScanReport>,
 ) -> Result<ScanReport, ExternalSpanError> {
+    let mut candidates = native.map_or(&[][..], |report| report.comments.as_slice());
     let mut cursor = 0;
     let mut comments = Vec::with_capacity(spans.len());
     for (index, (span, kind)) in spans.iter().copied().enumerate() {
@@ -178,24 +201,52 @@ fn external_report(
         }
         cursor = span.end;
         let raw = &source[span.start..span.end];
-        let kind = if language == Language::Haskell
-            && (crate::scanner::haskell::guards_line_splice(source, span.start, span.end)
-                || (raw.starts_with(b"{-") && crate::scanner::haskell::line_marker(raw).is_some()))
+        let mut kind = if crate::scanner::dune_script_marker(language, span.start, raw)
+            || (language == Language::Haskell
+                && (crate::scanner::haskell::guards_line_splice(source, span.start, span.end)
+                    || (raw.starts_with(b"{-")
+                        && crate::scanner::haskell::line_marker(raw).is_some())))
         {
             CommentKind::LoadBearing
         } else {
             kind
         };
-        comments.push(Comment::new(
+        while candidates
+            .first()
+            .is_some_and(|item| item.span.end <= span.start)
+        {
+            candidates = &candidates[1..];
+        }
+        let mut layout = None;
+        for item in candidates
+            .iter()
+            .take_while(|item| item.span.start < span.end)
+        {
+            if item.span == span {
+                layout = item
+                    .embedded_layout
+                    .or_else(|| language.preserves_layout().then_some(language));
+            }
+            if item.kind.protection() != crate::Protection::None
+                && kind.protection() == crate::Protection::None
+            {
+                kind = item.kind;
+            }
+        }
+        let mut comment = Comment::new(
             span,
             kind,
             disposition(kind, prepared.options(), raw, &prepared.patterns),
-        ));
+        );
+        comment.embedded_layout = layout;
+        comments.push(comment);
     }
-    if language == Language::Haskell
-        && prepared.options().dialect == crate::Dialect::LiterateHaskell
-    {
-        crate::scanner::haskell::project_literate_spans(source, &mut comments);
+    if crate::scanner::literate::applies(language, prepared.options().dialect) {
+        crate::scanner::literate::project_literate_spans(
+            source,
+            &mut comments,
+            prepared.options().dialect,
+        );
     }
     keep_yaml_structural_trails(source, language, &mut comments);
     Ok(ScanReport {
@@ -269,16 +320,18 @@ fn plan_edits(
             )
         };
         let mut edits = match plan {
-            Edits::All(layout) if report.language == Language::Haskell => {
-                haskell_edits(source, &considered, layout)
+            Edits::All(layout) if report.language.preserves_layout() => {
+                layout_edits(source, report.language, &considered, layout)
             }
             Edits::All(layout)
-                if report.language == Language::Markdown
-                    && considered.iter().any(|c| c.embedded_haskell) =>
+                if matches!(report.language, Language::Markdown | Language::Unknown)
+                    && considered.iter().any(|c| c.embedded_layout.is_some()) =>
             {
-                let (code, other): (Vec<_>, Vec<_>) =
-                    considered.iter().cloned().partition(|c| c.embedded_haskell);
-                let mut edits = haskell_edits(source, &code, layout);
+                let (code, other): (Vec<_>, Vec<_>) = considered
+                    .iter()
+                    .cloned()
+                    .partition(|c| c.embedded_layout.is_some());
+                let mut edits = layout_edits(source, report.language, &code, layout);
                 edits.extend(ordinary_edits(source, report.language, &other, layout));
                 edits
             }
@@ -352,7 +405,12 @@ fn ordinary_edits(
     }
 }
 
-fn haskell_edits(source: &[u8], comments: &[Comment], layout: Layout) -> Vec<Edit> {
+fn layout_edits(
+    source: &[u8],
+    language: Language,
+    comments: &[Comment],
+    layout: Layout,
+) -> Vec<Edit> {
     let mut edits = Vec::new();
     for comment in comments {
         match comment.action() {
@@ -364,19 +422,73 @@ fn haskell_edits(source: &[u8], comments: &[Comment], layout: Layout) -> Vec<Edi
             Action::Remove => {}
         }
         let span = comment.span;
-        let pad = layout == Layout::Columns || source[span.start..span.end].starts_with(b"{-");
+        let raw = &source[span.start..span.end];
+        let selected = comment.embedded_layout.unwrap_or(language);
+        if matches!(
+            selected,
+            Language::Xml | Language::Jinja | Language::Gotemplate
+        ) {
+            edits.push(Edit {
+                span,
+                replacement: Vec::new(),
+            });
+            continue;
+        }
+        if selected == Language::Bazelrc && layout != Layout::Columns {
+            let replacement = if source[..span.start].ends_with(b"\\") {
+                vec![b' ']
+            } else {
+                Vec::new()
+            };
+            edits.push(Edit { span, replacement });
+            continue;
+        }
+        if selected == Language::Makefile {
+            edits.push(Edit {
+                span,
+                replacement: raw
+                    .iter()
+                    .copied()
+                    .filter(|b| matches!(b, b'\r' | b'\n'))
+                    .collect(),
+            });
+            continue;
+        }
+        let lf_only = selected == Language::Lean
+            || (selected == Language::Idris && (raw.starts_with(b"--") || raw.starts_with(b"|||")));
+        let pad = layout == Layout::Columns
+            || [b"{-", b"/-", b"(*", b"/*", b"<#"]
+                .iter()
+                .any(|opener| raw.starts_with(*opener));
+        let mut push_segment = |start, end| {
+            push_layout_edit(
+                source,
+                selected,
+                ByteSpan::new(start, end),
+                pad,
+                lf_only,
+                &mut edits,
+            );
+        };
         let mut from = span.start;
         for gap in comment.literate_gaps.as_deref().unwrap_or_default() {
-            let to = span.start + gap.start;
-            push_haskell_edit(source, from, to, pad, &mut edits);
+            push_segment(from, span.start + gap.start);
             from = span.start + gap.end;
         }
-        push_haskell_edit(source, from, span.end, pad, &mut edits);
+        push_segment(from, span.end);
     }
     edits
 }
 
-fn push_haskell_edit(source: &[u8], start: usize, end: usize, pad: bool, edits: &mut Vec<Edit>) {
+fn push_layout_edit(
+    source: &[u8],
+    language: Language,
+    span: ByteSpan,
+    pad: bool,
+    lf_only: bool,
+    edits: &mut Vec<Edit>,
+) {
+    let ByteSpan { start, end } = span;
     if start >= end {
         return;
     }
@@ -384,13 +496,23 @@ fn push_haskell_edit(source: &[u8], start: usize, end: usize, pad: bool, edits: 
     if pad {
         let mut pos = start;
         while pos < end {
+            if language == Language::Agda
+                && let Some(width) = crate::scanner::non_ascii_line_break_width(&source[..end], pos)
+            {
+                replacement.extend_from_slice(&source[pos..pos + width]);
+                pos += width;
+                continue;
+            }
             replacement.push(match source[pos] {
+                b'\t' if matches!(language, Language::Lean | Language::Agda) => b' ',
+                12 if lf_only => b' ',
+                b'\r' if lf_only && source.get(pos + 1) != Some(&b'\n') => b' ',
                 byte @ (b'\r' | b'\n' | b'\t' | 12) => byte,
                 _ => b' ',
             });
             pos += utf8_character(source, pos, end).map_or(1, |(_, width)| width);
         }
-    } else {
+    } else if !lf_only {
         replacement.extend(
             source[start..end]
                 .iter()
@@ -398,10 +520,7 @@ fn push_haskell_edit(source: &[u8], start: usize, end: usize, pad: bool, edits: 
                 .filter(|b| matches!(b, b'\r' | b'\n' | 12)),
         );
     }
-    edits.push(Edit {
-        span: ByteSpan::new(start, end),
-        replacement,
-    });
+    edits.push(Edit { span, replacement });
 }
 
 fn line_edits(source: &[u8], comments: &[Comment], swallow: &[Option<ByteSpan>]) -> Vec<Edit> {

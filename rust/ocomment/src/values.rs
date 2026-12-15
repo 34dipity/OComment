@@ -9,10 +9,37 @@ fn possible_value(
     help: &'static str,
 ) -> PossibleValue {
     let mut value = PossibleValue::new(name).help(help);
-    for alias in aliases {
+    let extra: &[&str] = match name {
+        "yaml" => &[
+            "github-actions",
+            "github-actions-workflow",
+            "gitlab-ci",
+            "azure-pipelines",
+            "circle-ci",
+            "travis-ci",
+            "bitbucket-pipelines",
+        ],
+        "haskell" => &["liquid-haskell"],
+        "lean" => &["lean-4"],
+        "idris" => &["idris-2"],
+        "sml" => &["standard-ml"],
+        "whyml" => &["why-ml"],
+        "tla" => &["tla-plus"],
+        "smtlib" => &["smt-lib", "smt-lib2"],
+        "acl2" => &["common-lisp"],
+        "systemverilog" => &["system-verilog"],
+        "properties" => &["java-properties"],
+        "makefile" => &["gnu-make"],
+        "hcl" => &["open-tofu", "terraform-vars"],
+        "powershell" => &["power-shell"],
+        "gotemplate" => &["go-template"],
+        _ => &[],
+    };
+    let spellings = aliases.iter().chain(extra);
+    for alias in spellings.clone() {
         value = value.alias(*alias);
     }
-    for spelling in std::iter::once(&name).chain(aliases) {
+    for spelling in std::iter::once(&name).chain(spellings) {
         if spelling.contains('-') {
             value = value.alias(spelling.replace('-', "_"));
         }
@@ -134,6 +161,79 @@ value_enum_wrapper!(LanguageArg, Language, |value| match value {
         "Markdown documents, whose fenced code blocks are scanned as their named languages",
     Language::Perl => "Perl scripts and modules, whose quote words and regexes hide a `#`",
     Language::Haskell => "Haskell source, boot modules and signatures with protected GHC pragmas",
+    Language::Lean => "Lean proofs, programs, and Lake build definitions",
+    Language::Rocq => "Rocq and Coq vernacular files",
+    Language::Agda => "Agda modules, pragmas, and literate proofs",
+    Language::Idris => "Idris modules, packages, and Bird-style literate sources",
+    Language::Isabelle => "Isabelle theories with nested cartouches",
+    Language::Sml => "Standard ML and HOL4 sources",
+    Language::Fstar => "F* modules and interfaces",
+    Language::Whyml => "Why3 theories and WhyML programs",
+    Language::Dafny => "Dafny programs and specifications",
+    Language::Boogie => "Boogie verification programs",
+    Language::Viper => "Viper verification programs",
+    Language::Tla => "TLA+ specifications with embedded PlusCal algorithms",
+    Language::Quint => "Quint specifications",
+    Language::Alloy => "Alloy models",
+    Language::Smtlib => "SMT-LIB scripts and SyGuS problems",
+    Language::Pvs => "PVS theories and embedded proof scripts",
+    Language::Acl2 => "ACL2 books and Common Lisp sources",
+    Language::Metamath => "Metamath databases with delimited comments",
+    Language::Mizar => "Mizar articles",
+    Language::Twelf => "Twelf signatures and logic programs",
+    Language::Tptp => "TPTP problems and axioms",
+    Language::Nusmv => "NuSMV and nuXmv models",
+    Language::Promela => "Promela models for SPIN",
+    Language::Ada => "Ada programs, SPARK contracts, and GPR projects",
+    Language::Systemverilog => "SystemVerilog and Verilog hardware descriptions",
+    Language::Cryptol => "Cryptol specifications",
+    Language::Saw => "SAWScript verification scripts",
+    Language::Dedukti => "Dedukti signatures and rewrite rules",
+    Language::Lambdapi => "Lambdapi modules and proof scripts",
+    Language::Abella => "Abella proofs and theorem declarations",
+    Language::Beluga => "Beluga and Harpoon proofs",
+    Language::Easycrypt => "EasyCrypt theories",
+    Language::Proverif => "ProVerif source and library files",
+    Language::Tamarin => "Tamarin theory files",
+    Language::Prism => "PRISM probabilistic models and properties",
+    Language::Bmethod => "B machines, refinements, and implementations",
+    Language::Vhdl => "VHDL with embedded property specifications",
+    Language::Dimacs => "DIMACS and quantified constraint files",
+    Language::Cabal => "Cabal packages and project files",
+    Language::Ninja => "Ninja build descriptions",
+    Language::Properties => "Java and Gradle properties",
+    Language::Ini => "INI configuration and section files",
+    Language::Batch => "Windows batch scripts",
+    Language::Dockerfile => "Dockerfiles and Containerfiles with parser directives",
+    Language::Makefile => "Makefiles with continued lines and recipe bodies",
+    Language::Cmake => "CMake lists, scripts, and bracket arguments",
+    Language::Meson => "Meson builds and option declarations",
+    Language::Gn => "GN build descriptions",
+    Language::Starlark => "Bazel, Buck, and Tilt build definitions",
+    Language::Just => "Just recipes and expressions",
+    Language::Gitconfig => "Git configuration and submodule files",
+    Language::Dune => "Dune build files and project definitions",
+    Language::Opam => "opam packages with triple-quoted fields and nested comments",
+    Language::Dotenv => "Environment files with quoted values",
+    Language::Earthly => "Earthly build recipes",
+    Language::Fish => "fish shell scripts",
+    Language::Nushell => "Nushell pipelines and scripts",
+    Language::Protobuf => "Protocol Buffers definitions",
+    Language::Rego => "Rego policies and metadata",
+    Language::Hcl => "Terraform, OpenTofu, Terragrunt, and HCL configuration",
+    Language::Nix => "Nix expressions and derivations",
+    Language::Dhall => "Dhall configuration expressions",
+    Language::Jsonnet => "Jsonnet templates and libraries",
+    Language::Cue => "CUE configuration and constraints",
+    Language::Bicep => "Bicep deployments and parameters",
+    Language::Groovy => "Groovy scripts, Jenkins pipelines, and Gradle builds",
+    Language::Powershell => "PowerShell scripts, modules, and data files",
+    Language::Puppet => "Puppet manifests with regular expressions and heredocs",
+    Language::Xml => "XML files including Maven, Ant, MSBuild, and NuGet projects",
+    Language::Jinja => "Jinja templates with raw blocks",
+    Language::Gotemplate => "Go templates and Helm helper definitions",
+    Language::Bazelrc => "Bazel options and configuration files",
+    Language::Xcconfig => "Xcode build configuration files",
     Language::Unknown => "An undetected language",
 });
 
@@ -157,6 +257,21 @@ value_enum_wrapper!(DialectArg, Dialect, |value| match value {
     Dialect::Scss => "SCSS",
     Dialect::Sass => "The indentation-based Sass syntax",
     Dialect::LiterateHaskell => "Haskell code in Bird tracks or LaTeX code blocks",
+    Dialect::CryptolMarkdown => "Cryptol code in Markdown blocks",
+    Dialect::CryptolRst => "Cryptol code in reStructuredText directives",
+    Dialect::CryptolTex => "Cryptol code in TeX environments",
+    Dialect::AgdaForester => "Agda code in Forester documents",
+    Dialect::AgdaRst => "Agda code in reStructuredText literal blocks",
+    Dialect::IdrisTex => "Idris code in TeX environments",
+    Dialect::IdrisPackage => "Idris package descriptions (.ipkg)",
+    Dialect::IdrisOrg => "Idris code in Org source and comment blocks",
+    Dialect::AgdaOrg => "Agda code in Org source blocks",
+    Dialect::IdrisTypst => "Idris code in Typst blocks",
+    Dialect::AgdaTypst => "Agda code in Typst fences",
+    Dialect::IdrisMarkdown => "Idris code in Markdown or Djot",
+    Dialect::AgdaMarkdown => "Agda code in Markdown fences",
+    Dialect::LiterateAgda => "Agda code in TeX environments",
+    Dialect::LiterateIdris => "Idris code in visible and hidden Bird tracks",
 });
 
 value_enum_wrapper!(CommentKindArg, CommentKind, |value| match value {
@@ -196,6 +311,44 @@ mod tests {
                 assert_eq!(
                     parsed, expected,
                     "`{candidate}` resolved to the wrong value"
+                );
+            }
+        }
+    }
+
+    #[test]
+    fn separated_language_names_match_the_engine() {
+        for spelling in [
+            "github-actions",
+            "github-actions-workflow",
+            "gitlab-ci",
+            "azure-pipelines",
+            "circle-ci",
+            "travis-ci",
+            "bitbucket-pipelines",
+            "lean-4",
+            "idris-2",
+            "standard-ml",
+            "why-ml",
+            "tla-plus",
+            "smt-lib",
+            "smt-lib2",
+            "common-lisp",
+            "system-verilog",
+            "java-properties",
+            "gnu-make",
+            "open-tofu",
+            "terraform-vars",
+            "power-shell",
+            "go-template",
+            "liquid-haskell",
+        ] {
+            let expected = spelling.parse::<Language>().unwrap();
+            for form in [spelling.to_owned(), spelling.replace('-', "_")] {
+                assert_eq!(
+                    LanguageArg::from_str(&form, true),
+                    Ok(LanguageArg(expected)),
+                    "{form}"
                 );
             }
         }

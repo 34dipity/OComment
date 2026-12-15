@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Regenerate the documentation pages that are derived rather than written."""
 
 from __future__ import annotations
@@ -14,6 +13,11 @@ import subprocess
 import tempfile
 import tomllib
 
+if __package__:
+    from .directive_samples import NIX_SHELL_INTERPRETERS, SampleKey, sample_keys
+else:
+    from directive_samples import NIX_SHELL_INTERPRETERS, SampleKey, sample_keys
+
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 DOCS = ROOT / "docs"
@@ -25,7 +29,73 @@ DEFAULT_BINARIES = (
     (ROOT / "rust/target/release/ocomment").with_suffix(".exe" if os.name == "nt" else ""),
 )
 
-PROTECTED_SAMPLES: dict[str, tuple[str, str | None, bytes]] = {
+PROTECTED_SAMPLES: dict[SampleKey, tuple[str, str | None, bytes]] = {
+    "fish line continuation": ("fish", None, b"echo ok \\\n# continued\n| string trim\n"),
+    "Makefile backslash pair": ("makefile", None, b"X := value\\\\# after a backslash pair\n"),
+    "Go template whitespace control": ("gotemplate", None, b"{{- /* trim */ -}}\n"),
+    "Jinja whitespace control": ("jinja", None, b"{#- trim -#}\n"),
+    "XML conditional": ("xml", None, b"<!--[if IE]-->\n"),
+    ("lint:ignore", "puppet"): ("puppet", None, b"# lint:ignore:140chars\n"),
+    "#region": ("powershell", None, b"#region Helpers\n"),
+    "PowerShell signature": (
+        "powershell",
+        None,
+        b"# SIG # Begin signature block\n# ZGF0YQ==\n# SIG # End signature block\n",
+    ),
+    "#Requires": ("powershell", None, b"#Requires -Version 7.0\n"),
+    "groovylint": ("groovy", None, b"// groovylint-disable-next-line LineLength\n"),
+    "#restore-diagnostics": ("bicep", None, b"#restore-diagnostics no-unused-vars\n"),
+    "#disable-diagnostics": ("bicep", None, b"#disable-diagnostics no-unused-vars\n"),
+    "#disable-next-line": ("bicep", None, b"#disable-next-line no-unused-vars\n"),
+    ("nix-shell", "nix"): ("nix", None, b"let x = 1;\n#! nix-shell -i bash -p git\n"),
+    **{
+        ("nix-shell", language): (
+            language,
+            None,
+            f"\n#! nix-shell -i {program} -p git\n".encode(),
+        )
+        for language, program in NIX_SHELL_INTERPRETERS.items()
+    },
+    "tfsec:ignore": ("hcl", None, b"# tfsec:ignore:example\n"),
+    "terrascan:skip": ("hcl", None, b"# terrascan:skip=example\n"),
+    "tflint-ignore": ("hcl", None, b"# tflint-ignore: terraform_unused_declarations\n"),
+    "regal": ("rego", None, b"# regal ignore:prefer-some-in-iteration\n"),
+    "Rego metadata": ("rego", None, b"# METADATA\npackage example\n"),
+    "buf:lint:ignore": ("protobuf", None, b"// buf:lint:ignore PACKAGE_VERSION_SUFFIX\n"),
+    "buildifier:": ("starlark", None, b"# buildifier: disable=unused-variable\n"),
+    "keep": ("starlark", None, b"# keep\n"),
+    "gazelle:": ("starlark", None, b"# gazelle:prefix example.test/app\n"),
+    "KEEPDUPS": ("gn", None, b"# KEEPDUPS\n"),
+    "NOSORT": ("gn", None, b"# NOSORT\n"),
+    "cmake-format:": ("cmake", None, b"# cmake-format: off\n"),
+    "check=": ("dockerfile", None, b"# check=error=true\n"),
+    "escape=": ("dockerfile", None, b"# escape=`\n"),
+    "model counting": ("dimacs", None, b"c p show 1 0\n"),
+    "independent support": ("dimacs", None, b"c ind 1 0\n"),
+    "VUnit": ("vhdl", None, b"-- vunit: run_all_in_same_sim\n"),
+    "PSL": ("vhdl", None, b"-- psl assert always ready;\n"),
+    "ProB pragma": ("bmethod", None, b"/*@symbolic */\n"),
+    "Abella clause": ("abella", None, b"%:step:\n"),
+    "synthesis": ("systemverilog", None, b"// synthesis translate_off\n"),
+    "Libadalang test": ("ada", None, b"--% node.kind_name\n"),
+    "SPARK": ("ada", None, b"--# global in A;\n"),
+    "TPTP command": ("tptp", None, b"%$ set options\n"),
+    "Metamath command": ("metamath", None, b"$( $t htmldef \"x\" as \"x\"; $)\n"),
+    "PVS proof": ("pvs", None, b"%|- example: PROOF (grind) QED\n"),
+    "SMT-LIB test": ("smtlib", None, b"; EXPECT: sat\n"),
+    "TLA+ annotation": ("tla", None, b"\\* @type: Int;\n"),
+    "PlusCal": ("tla", None, b"(* --algorithm Example begin skip; end algorithm; *)\n"),
+    "TLA+ translation": ("tla", None, b"\\* BEGIN TRANSLATION\n"),
+    "#line": ("sml", None, b"(*#line 20.1 \"file.sml\"*)\n"),
+    "Isabelle document": ("isabelle", None, b"(*<*)\n"),
+    "Rocq printing": ("rocq", None, b"(** printing nat #Number# *)\n"),
+    "Rocq visibility": ("rocq", None, b"(* begin hide *)\n"),
+    "proof test": ("lean", None, b"-- RUN: lean %s\n"),
+    "#guard_msgs": ("lean", None, b"/-- info: 2 -/\n#guard_msgs in\n#eval 2\n"),
+    "zizmor:": ("yaml", None, b"# zizmor: ignore[artipacked]\n"),
+    "{-@": ("haskell", None, b"{-@ measure size @-}\n"),
+    "JML": ("java", None, b"/*@ ensures true; @*/\n"),
+    "ACSL": ("c", None, b"//@ requires n > 0;\n"),
     "shebang": ("shell", None, b"#!/bin/sh\n"),
     "encoding": ("python", None, b"# -*- coding: utf-8 -*-\n"),
     "go:": ("go", None, b"//go:build linux\n"),
@@ -136,6 +206,7 @@ PROTECTED_SAMPLES: dict[str, tuple[str, str | None, bytes]] = {
     "ignore:": ("dart", None, b"// ignore: unused_local_variable\n"),
     "ignore_for_file:": ("dart", None, b"// ignore_for_file: unused_import\n"),
     "{-#": ("haskell", None, b"{-# LANGUAGE LambdaCase #-}\n"),
+    "Dune OCaml script": ("dune", None, b"(* -*- tuareg -*- *)\n"),
     "GHC line marker": ("haskell", None, b'{-\n#line 42 "Source.hs"\n-}\n'),
     "cabal:": ("haskell", None, b"{- cabal: build-depends: base -}\n"),
     "project:": ("haskell", None, b"{- project: packages: . -}\n"),
@@ -157,7 +228,7 @@ PROTECTED_SAMPLES: dict[str, tuple[str, str | None, bytes]] = {
     "no critic": ("perl", None, b"my $x = 1;  ## no critic\n"),
     "use critic": ("perl", None, b"my $x = 1;  ## use critic\n"),
     "cppcheck-suppress": ("c", None, b"// cppcheck-suppress nullPointer\n"),
-    "lint:ignore": ("go", None, b"//lint:ignore SA1000 the pattern is checked\n"),
+    ("lint:ignore", "go"): ("go", None, b"//lint:ignore SA1000 the pattern is checked\n"),
     "format:": ("scala", None, b"// format: off\n"),
 }
 
@@ -194,6 +265,7 @@ class Cli:
             cwd=None if cwd is None else str(cwd),
             capture_output=True,
             env=self.environment,
+            check=False,
         )
         if completed.returncode not in expected:
             raise SystemExit(
@@ -281,37 +353,186 @@ def commands_page(cli: Cli) -> str:
 LANGUAGES_INTRO = """\
 # Languages and dialects
 
-`spec/languages.toml` is the canonical table. The table below is generated from
-that file, while the published pre-commit hooks pass every text file to the CLI
-detector so reserved names and extensionless shebang scripts are covered too.
-The binary embeds that same file, so `ocomment languages` prints these rows in
-columns and `ocomment languages --format json` prints them as JSON.
+`spec/languages.toml` lists the built-in languages, file extensions, reserved names, and dialects.
+Run `ocomment languages` to inspect the embedded table or `ocomment languages --format json` to process it in a script.
+The pre-commit hooks send every text file to the detector, including scripts without an extension.
 
-A dialect changes the lexical rules rather than the file type: `--dialect
-mysql` is still SQL, and only that dialect treats `/*!40101 ... */` as
-something the server executes rather than as a comment.
+A dialect selects lexical rules within a language.
+For example, the `mysql` dialect of SQL treats `/*!40101 ... */` as executable syntax.
 
-A language is chosen from the file extension, and `--language` overrides that
-for a run — which is what `ocomment strip` needs, because standard input has no
-name. `--dialect` picks the dialect for the same run, and `[languages.<name>]
-dialect = "..."` in `.ocomment.toml` picks one for everybody working in the
-repository. An incompatible pair is an error rather than a silent fallback:
+Use `--language` to override detection and `--dialect` to choose a dialect.
+Set `dialect` under `[languages.<name>]` in `.ocomment.toml` for a project default.
+
+When reading standard input, pass a name such as `--stdin-filename Proof.lean` to apply file detection and path overrides.
+Use the option with `strip` or with `-` in `check`, `scan`, or `diff`.
+OComment reads the bytes from standard input and keeps `<stdin>` in reports.
+See [checking proofs and build files](#checking-proofs-and-build-files) for examples and ambiguous extensions.
+
+OComment reports the available dialects when a selection is invalid.
 
 ```console
 $ ocomment strip --language rust --dialect mysql
-ocomment: unsupported dialect `mysql` for rust; supported: standard
+ocomment: invalid effective language/dialect selection: unsupported dialect `mysql` for rust; supported: standard
 ```
 """
 
 
 NAMED_INTRO = """\
-A file whose extension decides nothing is looked up by its whole name, and a
-file with no name at all — a script on standard input — is read from its `#!`
-line. A name is matched without regard to case. A direct shebang uses only the
-executable basename; for `/usr/bin/env`, options, assignments, `--`, and
-`-S`/`--split-string` are consumed to find the executable it actually launches.
-Parent directories, option values, and program arguments are never searched for
-an interpreter-looking name."""
+OComment checks the file extension, then the file name, then the shebang.
+File names match regardless of case.
+For an interpreter path, OComment reads the executable name.
+For `/usr/bin/env`, OComment processes options, assignments, `--`, and `-S` or `--split-string` to find the executable.
+A name in a parent directory, an option value, or a script argument does not select an interpreter.
+For [`nix-shell`](https://nix.dev/manual/nix/2.36/command-ref/nix-shell), OComment reads a single `-i` interpreter from the `#! nix-shell` lines.
+For example, `#! nix-shell -i bash -p git` selects Bash and keeps the package declaration.
+OComment recognizes shell, Python, Ruby, Perl, R, fish, Nushell and PowerShell programs in the table below.
+If the interpreter is missing, ambiguous or unsupported, pass `--language` explicitly."""
+
+
+PROOF_AND_BUILD_GUIDE = """\
+## Checking proofs and build files
+
+Preview proposed changes with `ocomment diff`.
+Run `ocomment check --explain` to see which rules keep a comment.
+Both commands exit with status 1 when they find comments to remove.
+The examples use the default `conservative` policy.
+Pass `--policy conservative` to override a different project or user setting.
+
+```sh
+ocomment diff Proof.lean Proof.v Proof.lagda.md
+ocomment check --explain .github/workflows/ci.yml .gitlab-ci.yml
+ocomment check Jenkinsfile Dockerfile Makefile BUILD.bazel main.tf
+ocomment strip --stdin-filename Proof.lhs < Proof.lhs
+```
+
+Pass hidden paths explicitly or set `hidden = true` under `[files]` in `.ocomment.toml` for directory searches.
+Check the [exclusions](configuration.md) before scanning a whole repository.
+
+### Choosing a scanner
+
+An explicit `--language` takes precedence over project profiles.
+A project profile takes precedence over automatic detection.
+Selecting Haskell, Agda, Idris, or Cryptol preserves the literate dialect implied by a matching filename unless you specify a dialect.
+Use `--dialect standard` to read ordinary source in a file with a literate extension.
+
+| Input | Automatic selection | Explicit selection |
+| --- | --- | --- |
+| `.v` | Rocq unless the opening syntax indicates Verilog | `--language rocq` or `--language verilog` |
+| `.mm` | Metamath for a database opener such as `$c`, otherwise Objective-C++ | `--language metamath` or `--language cpp --dialect objective-cpp` |
+| `.cnf` | DIMACS for a `p cnf` or `p wcnf` header with numeric counts after any leading comments | `--language dimacs` for a fragment |
+| `.lagda.md`, `.idr.md`, `.cry.md` | Literate Agda, Idris, or Cryptol, even when an editor reports Markdown | `--language markdown` for a regular Markdown document |
+
+The reserved names `BUILD`, `WORKSPACE`, `BUCK`, `TARGETS`, and `ROOT` require uppercase letters.
+For a script named `build`, OComment reads the shebang.
+
+When a suffix has no language of its own, OComment recognizes names such as `Dockerfile.test`, `Makefile.ci`, and `Jenkinsfile.release`.
+A known suffix takes precedence, so `Jenkinsfile.yaml` selects YAML.
+A Docker ignore file such as `Dockerfile.test.dockerignore` does not select the Dockerfile scanner.
+
+### Proofs, specifications, and solver inputs
+
+OComment identifies comment boundaries without invoking a compiler or prover.
+Run the project's verifier on the edited source before accepting a change.
+
+The [Lean](https://lean-lang.org/doc/reference/latest/Source-Files-and-Modules/) scanner recognizes nested `/- … -/` comments, escaped identifiers, raw strings, and documentation.
+A documentation comment supplying the expected output of `#guard_msgs` stays in place under `--policy all`.
+The [Lean lexer](https://github.com/leanprover/lean4/blob/v4.35.0/src/Lean/Parser/Basic.lean#L515-L539) ends a line comment at a line feed.
+OComment replaces tabs, form feeds, and isolated carriage returns in removed Lean blocks with spaces and preserves CRLF pairs.
+The [Rocq](https://rocq-prover.org/doc/V9.3.0/refman/language/core/basic.html) scanner handles nested comments and quoted delimiters.
+OComment keeps visibility and printing commands for [rocq doc](https://rocq-prover.org/doc/V9.3.0/refman/using/tools/coqdoc.html) under every policy.
+The formatter leaves Rocq documentation blocks intact so that command examples and verbatim text keep their layout.
+Isabelle cartouches keep their contents.
+
+OComment edits the code in literate sources and preserves the surrounding prose and delimiters.
+[Literate Agda](https://agda.readthedocs.io/en/latest/tools/literate-programming.html) supports TeX, Markdown, Org, reStructuredText, Typst, and Forester.
+The [Agda reader](https://github.com/agda/agda/blob/v2.9.0/src/full/Agda/Utils/IO/UTF8.hs#L20-L36) treats form feeds, carriage returns, U+0085, U+2028, and U+2029 as line breaks.
+The [Agda parser](https://github.com/agda/agda/blob/v2.9.0/src/full/Agda/Syntax/Parser/Literate.hs#L191-L294) accepts vertical tabs around Markdown and Typst fences, Org markers and reStructuredText literal block markers.
+A line containing only Unicode whitespace leaves a pending reStructuredText literal block open.
+By default, OComment leaves a literate Agda file unchanged if a fence has no closing marker.
+The [Idris package lexer](https://github.com/idris-lang/Idris2/blob/v0.8.0/src/Parser/Lexer/Package.idr#L99-L119) allows consecutive dashes in names such as `base--extra`.
+OComment selects `idris-package` for `.ipkg` files and preserves package and dependency names.
+In Idris source, `<--` is an operator and `%cg` passes its arguments to a code generator.
+The [Idris lexer](https://github.com/idris-lang/Idris2/blob/v0.8.0/src/Parser/Lexer/Common.idr#L10-L14) reads past a bare carriage return inside a line comment.
+Literate Idris processes line breaks before tokenization.
+[Literate Idris](https://idris2.readthedocs.io/en/latest/reference/literate.html) supports visible and hidden Bird tracks, Markdown, Djot, Org, Typst, and TeX.
+Literate Cryptol supports Markdown, reStructuredText, and TeX.
+
+In TLA+, OComment protects [PlusCal](https://lamport.azurewebsites.net/tla/p-manual.pdf) algorithms, translation markers, and type annotations.
+SMT-LIB quoted symbols preserve semicolons.
+In DIMACS, model counting instructions survive removal of ordinary comments.
+
+The C and C++ scanners recognize ACSL annotations.
+The Java scanner protects JML annotations and the Haskell scanner protects Liquid Haskell annotations.
+Rust verification tools use the Rust scanner.
+
+### Pipelines, manifests, and templates
+
+[GitHub Actions](https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax) and [GitLab CI/CD](https://docs.gitlab.com/ci/yaml/) workflows use the YAML scanner.
+A block scalar can contain a script whose hashes are part of the YAML value.
+OComment leaves the script intact.
+Scan a standalone script in its own language.
+
+The [Dockerfile](https://docs.docker.com/reference/dockerfile/) scanner recognizes parser directives in the header and preserves hashes in instruction arguments and heredoc bodies.
+Earthfile has its own rules for inline comments and quoted arguments.
+Make and Just recipes contain command text.
+The [CMake](https://cmake.org/cmake/help/latest/manual/cmake-language.7.html) scanner preserves bracket arguments.
+Starlark handles Bazel build definitions, while the [Bazel configuration](https://bazel.build/run/bazelrc) scanner joins continued lines before recognizing comments.
+
+[Xcode build configuration files](https://developer.apple.com/documentation/xcode/adding-a-build-configuration-file-to-your-project/) use `//` for line comments.
+In a [setting value](https://github.com/swiftlang/swift-build/blob/f73113b154a7a06bbbaf1d3166562befd34914ec/Sources/SWBMacro/MacroConfigFileParser.swift#L380-L441), `//` starts a comment even inside quotes.
+OComment preserves those slashes inside an include path or a setting condition.
+It follows continued values across line breaks and stops on an unclosed include path or condition.
+
+Xcode schemes and workspace files use XML.
+OComment detects XML property lists, entitlements, and privacy manifests and skips binary and OpenStep property lists.
+Xcode test plans use the JSON scanner.
+
+Jenkins pipelines and Groovy build scripts use the Groovy scanner.
+Gradle files ending in `.gradle.kts` use Kotlin.
+Terraform and OpenTofu use the HCL scanner for [string templates and heredocs](https://developer.hashicorp.com/terraform/language/expressions/strings).
+
+In [Git configuration](https://git-scm.com/docs/git-config) and `.gitmodules`, both `#` and `;` can start comments outside double quotes.
+The [Dune](https://dune.readthedocs.io/en/stable/reference/lexical-conventions.html) scanner reads semicolon comments and preserves hashes and pipes inside atoms.
+All three layouts keep adjacent block strings separate when a comment line divides them.
+Files that start with the [OCaml script marker](https://github.com/ocaml/dune/blob/3.24.2/src/dune_lang/dune_file_script.mll) use OCaml comment syntax.
+OComment keeps the marker even under `--policy all`.
+The [opam](https://opam.ocaml.org/doc/Manual.html) scanner handles ordinary and triple-quoted strings, line comments, and nested block comments.
+It preserves URL fragments and Markdown headings inside quoted fields.
+Jinja and Go templates keep comments that control whitespace.
+
+PowerShell accepts [typographic quotation marks](https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_quoting_rules) in strings and here-strings.
+OComment preserves hashes inside braced variable names and protects verbatim input after the [stop-parsing token](https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_parsing#the-stop-parsing-token) `--%`.
+In command arguments, a hash can belong to the text before it.
+OComment leaves ambiguous suffixes such as `item[0]#part` intact.
+Separate a trailing comment from the argument with a space.
+The default policy keeps [PowerShell help](https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_comment_based_help) and `#Requires` directives.
+OComment recognizes a trailing [signature block](https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_signing) and preserves the script by default.
+OComment does not validate signatures.
+
+### Layout and migration
+
+All layouts preserve significant indentation and line boundaries in layout-sensitive proof sources.
+In [fish](https://github.com/fish-shell/fish-shell/blob/4.0.2/src/tokenizer.rs#L300-L339), a backslash at an argument boundary can continue a command across comment lines.
+OComment keeps the comments because a blank line would end the command.
+Makefile removals avoid padding that would change a variable value.
+[GNU Make](https://github.com/mirror/make/blob/4.4.1/src/read.c#L2237-L2250) counts each pair of backslashes immediately before a comment marker as one backslash.
+OComment keeps the comment because removing the marker would change the value.
+XML and template comments can span lines.
+Removing their complete spans can change line numbers even with `lines` or `columns`.
+
+Dockerfile and Makefile now use dedicated scanners in place of the shell scanner.
+If you set `enabled = false` under `[languages.shell]`, OComment still skips files named `Dockerfile`, `Containerfile`, `Makefile`, or `GNUmakefile` regardless of case.
+To scan either pair, set `enabled = true` under `[languages.dockerfile]` or `[languages.makefile]`.
+The shell exclusion covers only the four names that used the shell scanner.
+To skip all inputs for either scanner, including `Dockerfile.dev` or `rules.mk`, set `enabled = false` for the corresponding language.
+Move any shell policy settings you want to keep for build files to the corresponding language section.
+
+Reports for `dune`, `dune-project` and `dune-workspace` now identify the built-in `dune` scanner instead of a profile.
+The `gitconfig` and `opam` scanners replace the bundled `hash-anywhere` profile for `.gitmodules` and `.opam` files.
+Update report filters and exhaustive matches on the public Rust enums `Language` and `Dialect`.
+Use `Language::dialects()` to list the accepted dialects for a language.
+See [protected comments](why-kept.md) for the effects of policy and explicit overrides.
+"""
 
 
 def languages_page() -> str:
@@ -324,9 +545,11 @@ def languages_page() -> str:
         BANNER,
         "",
         LANGUAGES_INTRO,
-        f"OComment has {count(len(entries), 'built-in language')} covering "
-        f"{count(len(extensions), 'file extension')} and"
-        f" {count(len(dialects), 'named dialect')}.",
+        (
+            f"OComment has {count(len(entries), 'built-in language')} covering "
+            f"{count(len(extensions), 'file extension')} and"
+            f" {count(len(dialects), 'named dialect')}."
+        ),
         "",
         "| Language | Extensions | Dialects |",
         "| --- | --- | --- |",
@@ -353,6 +576,7 @@ def languages_page() -> str:
     lines.extend(
         [
             "",
+            PROOF_AND_BUILD_GUIDE,
             "## Anything else",
             "",
             "HTML is scanned recursively: the contents of a `<script>` element are",
@@ -610,16 +834,10 @@ def languages_page() -> str:
             "Haddock continuations belong to the preceding documentation comment.",
             "In [literate source](https://www.haskell.org/onlinereport/literate.html), only Bird tracks and LaTeX code blocks are scanned.",
             "",
-            "Perl is scanned conservatively: a `#` runs to the end of its",
-            "line, a POD block is opaque, and every quote word — the single",
-            "and double quotes and backticks, `q`, `qq`, `qw`, `qx`, `m`,",
-            "`s`, `tr` and `y` with delimiters of their own, and the",
-            "here-documents — hides a `#` written inside it. A `/` directly",
-            "after a closing parenthesis, bracket or brace is reported as",
-            "lexically ambiguous: perl reads `f() /a#b/` as a regular",
-            "expression and `(2) / 2` as a division, and only the parse",
-            "context tells which, so the file is called invalid and nothing",
-            "is edited.",
+            "Perl comments begin with `#` outside literals, quote operators, here-documents, and POD blocks.",
+            "OComment recognizes the [defined-or operator](https://perldoc.perl.org/perlop#Logical-Defined-Or) in `$steps[0] // q{# fallback}` and preserves the hash in the quoted value.",
+            "A single slash after a closing parenthesis, bracket, or brace can start a regular expression or denote division.",
+            "OComment reports ambiguous inputs such as `f() /a#b/` and `(2) / 2` and leaves the file unchanged by default.",
             "",
             "YAML is scanned lexically, and `valid` is a lexical answer: the",
             "shapes a YAML *parser* rejects are not all shapes a lexer can see.",
@@ -838,22 +1056,15 @@ def policies_page(cli: Cli, workspace: pathlib.Path) -> str:
         )
     lines.extend(
         [
-            "`lines` and `columns` keep the line count of the file: a comment that",
-            "spanned three lines is replaced by something that still spans three",
-            "lines, so a line number in a stack trace or a `git blame` still points",
-            "at the same statement. `columns` additionally keeps every following",
-            "column in place by padding with spaces, which is what a table of",
-            "aligned initialisers or a column-sensitive language wants, at the cost",
-            "of trailing whitespace that a formatter may then remove.",
+            "For the Rust example above, `lines` and `columns` preserve the original line count.",
+            "The `columns` layout pads removals with spaces to keep following code aligned.",
+            "A formatter may trim the resulting trailing spaces.",
             "",
-            "`compact` is the layout that gives line numbers up. A line that held",
-            "nothing but a removed comment goes away with it, terminator included,",
-            "and the whitespace a removal would leave at the end of a line is",
-            "trimmed. Code keeps its own lines: a comment sharing a line with code",
-            "leaves that line, its terminator and its CRLF or LF style as they",
-            "were. A surviving line keeps the ending it had in the source - the",
-            "same LF or CRLF, from inside the comment if that is where it was - or",
-            "no ending at all if the file stopped there without one.",
+            "The `compact` layout drops lines that held only a removed comment and trims whitespace exposed by a removal.",
+            "A surviving line keeps its original ending, including CRLF or a missing final newline.",
+            "",
+            "[Language rules](configuration.md#layouts) take precedence when whitespace affects the program or its output.",
+            "For example, an XML comment between two text fragments leaves no padding under any layout.",
             "",
             "### Which one a formatter accepts",
             "",
@@ -999,18 +1210,24 @@ def policy_matrix() -> list[str]:
 def protected_table(cli: Cli, cwd: pathlib.Path) -> list[str]:
     with DIRECTIVES.open("rb") as stream:
         table = tomllib.load(stream)
-    names = table["load_bearing"] + table["protected"]
+    keys = sample_keys(table, "load_bearing", PROTECTED_SAMPLES)
+    keys.extend(sample_keys(table, "protected", PROTECTED_SAMPLES))
     lines = [
         "| Marker | Language | Written as | Kind | Kept because |",
         "| --- | --- | --- | --- | --- |",
     ]
-    for name in names:
-        if name not in PROTECTED_SAMPLES:
+    for key in keys:
+        if key not in PROTECTED_SAMPLES:
             raise SystemExit(
-                f"`{name}` is protected by {DIRECTIVES.relative_to(ROOT)} and has no"
+                f"`{key}` is protected by {DIRECTIVES.relative_to(ROOT)} and has no"
                 f" sample in {pathlib.Path(__file__).name}"
             )
-        language, dialect, source = PROTECTED_SAMPLES[name]
+        language, dialect, source = PROTECTED_SAMPLES[key]
+        name = key
+        if isinstance(key, tuple):
+            name, expected = key
+            if language != expected:
+                raise SystemExit(f"{key} uses a sample for {language}")
         comments = scan_comments(cli, language, dialect, source, cwd)
         if len(comments) != 1:
             raise SystemExit(
@@ -1148,8 +1365,10 @@ def why_kept_page(cli: Cli, workspace: pathlib.Path) -> str:
             "",
             "```text",
             "k.yaml:3:1: kept line comment: # ends the block",
-            "    kept: it separates a `yaml` block scalar from the kept comment"
-            " below it; the comment under it has to go first",
+            (
+                "    kept: it separates a `yaml` block scalar from the kept comment"
+                " below it; the comment under it has to go first"
+            ),
             "```",
             "",
             "`--policy all` is not a way out: it removes the directive as well, and",
@@ -1190,11 +1409,15 @@ def why_kept_page(cli: Cli, workspace: pathlib.Path) -> str:
             "",
             "```console",
             "$ ocomment check",
-            "keep_regex #0 `^\\s*rustfmt::` matched none of the 2 comments this "
-            "run scanned; it is set in [policy] in .ocomment.toml",
-            "A pattern is matched against the whole comment token, so `^` is the "
-            "comment's own first byte — the `//`, `#` or `/*` — and not the text "
-            "after it.",
+            (
+                "keep_regex #0 `^\\s*rustfmt::` matched none of the 2 comments this "
+                "run scanned; it is set in [policy] in .ocomment.toml"
+            ),
+            (
+                "A pattern is matched against the whole comment token, so `^` is the "
+                "comment's own first byte — the `//`, `#` or `/*` — and not the text "
+                "after it."
+            ),
             "```",
             "",
             "The report goes to standard error beside the summary, so a",
@@ -1216,8 +1439,10 @@ def why_kept_page(cli: Cli, workspace: pathlib.Path) -> str:
             "",
             "```console",
             "$ ocomment check",
-            "[[overrides]] #0 (`.gitignor`) matched none of the 3 files this run "
-            "reached, so everything it sets was left unapplied",
+            (
+                "[[overrides]] #0 (`.gitignor`) matched none of the 3 files this run "
+                "reached, so everything it sets was left unapplied"
+            ),
             "```",
             "",
             "## Keeping less",
@@ -1265,8 +1490,10 @@ def why_kept_page(cli: Cli, workspace: pathlib.Path) -> str:
             "$ ocomment check --quiet --trace json 2>trace.jsonl >/dev/null",
             "$ head -2 trace.jsonl",
             '{"event":"config-resolved","root":"/repo","sources":["built-in defaults"]}',
-            '{"event":"file-detected","path":"src/main.rs","language":"rust",'
-            '"dialect":"standard","how":"extension","bytes":18}',
+            (
+                '{"event":"file-detected","path":"src/main.rs","language":"rust",'
+                '"dialect":"standard","how":"extension","bytes":18}'
+            ),
             "```",
             "",
             "The stream is described by `spec/trace.schema.json`. What it does not",

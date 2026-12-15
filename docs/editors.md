@@ -80,7 +80,51 @@ code --install-extension ocomment.vsix
 This local build is a client only: it launches the `ocomment` binary, which has to be installed separately and on `PATH`, or named by `ocomment.path`.
 The extension's version and any future publication are independent of CLI tags.
 
-It attaches to thirty-seven language identifiers including `rust`, `ocaml`, `c`, `cpp`, `objective-c`, `objective-cpp`, `cuda-cpp`, `go`, `java`, `javascript`, `javascriptreact`, `typescript`, `typescriptreact`, `python`, `shellscript`, `html`, `css`, `jsonc`, `sql`, `kotlin`, `toml`, `lua`, `yaml`, `php`, `ruby`, `zig`, `r`, `dart`, `swift`, `csharp`, `scala`, `vue`, `svelte`, `markdown`, `perl`, `haskell`, and `literate haskell`.
+It attaches to 154 language identifiers by default.
+The language server uses the file name to select a dialect when a client reports a general language identifier.
+It also recognizes `.lagda.md`, `.idr.md`, and `.cry.md` as literate Agda, Idris, and Cryptol when the client reports Markdown.
+See [checking proofs and build files](languages.md#checking-proofs-and-build-files) for selection rules and overrides.
+
+To limit the extension to a subset, remove identifiers from the following list in your workspace settings.
+
+```json
+{
+  "ocomment.languages": [
+    "rust", "ocaml", "c", "cpp", "objective-c",
+    "objective-cpp", "cuda-cpp", "go", "java", "javascript",
+    "javascriptreact", "typescript", "typescriptreact", "python", "shellscript",
+    "html", "css", "jsonc", "sql", "kotlin",
+    "toml", "lua", "yaml", "php", "ruby",
+    "zig", "r", "dart", "swift", "csharp",
+    "scala", "vue", "svelte", "markdown", "perl",
+    "haskell", "literate haskell", "lean4", "lean", "coq",
+    "rocq", "agda", "literate agda", "idris", "idris2",
+    "literate idris", "isabelle", "isabelle-theory", "sml", "isabelle-ml",
+    "fstar", "whyml", "why3", "dafny", "boogie",
+    "viper", "silver", "tlaplus", "tla", "quint",
+    "alloy", "smtlib", "smt2", "smt-lib", "pvs",
+    "acl2", "commonlisp", "lisp", "metamath", "mizar",
+    "twelf", "tptp", "nusmv", "smv", "promela",
+    "ada", "gpr", "systemverilog", "verilog", "cryptol",
+    "saw", "sawscript", "dedukti", "lambdapi", "dockerfile",
+    "makefile", "cmake", "just", "justfile", "ninja",
+    "meson", "starlark", "bazel", "groovy", "jenkinsfile",
+    "gradle", "powershell", "bat", "hcl", "terraform",
+    "terraform-vars", "opentofu", "nix", "xml", "xsl",
+    "ini", "properties", "java-properties", "dotenv", "env",
+    "earthfile", "earthly", "jsonnet", "cue", "dhall",
+    "bicep", "rego", "gn", "fish", "nushell",
+    "nu", "proto3", "proto", "protobuf", "jinja",
+    "jinja2", "gotmpl", "go-template", "helm", "github-actions-workflow",
+    "github-actions", "gitlab-ci", "azure-pipelines", "ansible", "abella",
+    "beluga", "easycrypt", "proverif", "tamarin", "spthy",
+    "prism", "bmethod", "vhdl", "dimacs", "cnf",
+    "cabal", "gitconfig", "puppet", "opam", "dune",
+    "dune-project", "dune-workspace", "bazelrc", "xcconfig"
+  ]
+}
+```
+
 The extension provides `OComment: Remove comments in file`, `OComment: Remove comments in workspace`, `OComment: Restart server`, and `OComment: Show output`.
 The status bar shows the number of removable comments in open files.
 

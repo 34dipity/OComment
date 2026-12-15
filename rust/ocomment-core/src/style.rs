@@ -82,8 +82,11 @@ pub(crate) fn reflow_run(
     }
     if let [only] = comments {
         let raw = source.get(only.span.start..only.span.end)?;
-        if is_block(raw, markers) {
-            return reflow_block(source, only, rules, markers);
+        if is_block(only.kind, raw, markers) {
+            let replacement = reflow_block(raw, rules, markers)?;
+            return reflow_block(&replacement, rules, markers)
+                .is_none()
+                .then_some(replacement);
         }
     }
     let (opener, indent, mut bodies) = take_apart(source, comments, markers)?;
@@ -111,19 +114,16 @@ pub(crate) fn reflow_run(
     (bytes != source.get(span.start..span.end)?).then_some(bytes)
 }
 
-pub(crate) fn is_block(raw: &[u8], markers: Markers<'_>) -> bool {
-    raw.contains(&b'\n') || markers.closers.iter().any(|closer| raw.ends_with(closer))
+pub(crate) fn is_block(kind: crate::CommentKind, raw: &[u8], markers: Markers<'_>) -> bool {
+    use crate::CommentKind::{Block, DocBlock, HtmlComment};
+    matches!(kind, Block | DocBlock | HtmlComment)
+        || raw.contains(&b'\n')
+        || markers.closers.iter().any(|closer| raw.ends_with(closer))
 }
 
-fn reflow_block(
-    source: &[u8],
-    comment: &crate::Comment,
-    rules: &StyleRules,
-    markers: Markers<'_>,
-) -> Option<Vec<u8>> {
-    let raw = source.get(comment.span.start..comment.span.end)?;
+fn reflow_block(raw: &[u8], rules: &StyleRules, markers: Markers<'_>) -> Option<Vec<u8>> {
     let text = std::str::from_utf8(raw).ok()?;
-    if !text.contains('\n') {
+    if !text.contains('\n') || text.lines().any(|line| line.contains('\r')) {
         return None;
     }
     let opener = markers
@@ -136,6 +136,9 @@ fn reflow_block(
         .iter()
         .filter(|marker| raw.ends_with(marker))
         .max_by_key(|marker| marker.len())?;
+    if raw.get(opener.len()) == opener.last() {
+        return None;
+    }
     let opener = std::str::from_utf8(opener).ok()?;
     let closer = std::str::from_utf8(closer).ok()?;
     let inner = text.get(opener.len()..text.len() - closer.len())?;
@@ -147,7 +150,10 @@ fn reflow_block(
     if interior.is_empty() {
         return None;
     }
-    let star = opener.chars().next_back()?;
+    let star = match opener {
+        "/*!" => '*',
+        _ => opener.chars().next_back()?,
+    };
     let closer_alone = interior
         .last()?
         .trim()
@@ -159,7 +165,7 @@ fn reflow_block(
     } else {
         interior
     };
-    let prefix = continuation_prefix(carrying, opener)?;
+    let prefix = continuation_prefix(carrying, star)?;
     let mut bodies = Vec::with_capacity(rows.len());
     bodies.push(first.strip_prefix(' ').unwrap_or(first).trim_end());
     for row in carrying {
@@ -203,8 +209,7 @@ fn reflow_block(
     (out.as_bytes() != raw).then(|| out.into_bytes())
 }
 
-fn continuation_prefix<'a>(interior: &[&'a str], opener: &str) -> Option<&'a str> {
-    let star = opener.chars().next_back()?;
+fn continuation_prefix<'a>(interior: &[&'a str], star: char) -> Option<&'a str> {
     let carrying: Vec<&'a str> = interior
         .iter()
         .copied()
@@ -438,6 +443,8 @@ const fn is_a_document(language: crate::Language) -> bool {
         | crate::Language::Svelte
         | crate::Language::Perl
         | crate::Language::Haskell
+        | proof_languages!()
+        | automation_languages!()
         | crate::Language::Unknown => false,
     }
 }

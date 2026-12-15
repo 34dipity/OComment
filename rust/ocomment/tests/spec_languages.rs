@@ -17,6 +17,35 @@ const SPEC: &str = include_str!("../../../spec/languages.toml");
 const EMBEDDED: &str = include_str!("../assets/languages.toml");
 
 #[test]
+fn configuration_lists_every_bundled_profile_once() {
+    let spec: toml::Table = toml::from_str(include_str!("../../../spec/profiles.toml")).unwrap();
+    let mut expected = spec["profiles"]
+        .as_table()
+        .unwrap()
+        .keys()
+        .map(String::as_str)
+        .collect::<Vec<_>>();
+    let section = include_str!("../../../docs/configuration.md")
+        .split_once("### The profiles OComment ships with")
+        .unwrap()
+        .1
+        .split("\n### ")
+        .next()
+        .unwrap();
+    let mut documented = section
+        .lines()
+        .filter_map(|line| {
+            line.strip_prefix("- **`")?
+                .split_once("`**")
+                .map(|(name, _)| name)
+        })
+        .collect::<Vec<_>>();
+    documented.sort_unstable();
+    expected.sort_unstable();
+    assert_eq!(documented, expected);
+}
+
+#[test]
 fn published_policies_match_scanner_decisions() {
     let spec: toml::Table = toml::from_str(include_str!("../../../spec/directives.toml")).unwrap();
     let rules = spec["policy"].as_table().unwrap();
@@ -183,6 +212,32 @@ fn every_listed_extension_detects_its_language() {
 }
 
 #[test]
+fn shell_startup_files_select_their_interpreter() {
+    for (name, dialect) in [
+        (".profile", Dialect::PosixSh),
+        (".xprofile", Dialect::PosixSh),
+        (".bashrc", Dialect::Bash53),
+        (".envrc", Dialect::Bash53),
+        (".bash_profile", Dialect::Bash53),
+        (".bash_login", Dialect::Bash53),
+        (".bash_logout", Dialect::Bash53),
+        ("PKGBUILD", Dialect::Bash53),
+        (".zshrc", Dialect::Zsh),
+        (".zshenv", Dialect::Zsh),
+        (".zprofile", Dialect::Zsh),
+        (".zlogin", Dialect::Zsh),
+        (".zlogout", Dialect::Zsh),
+    ] {
+        let detected = detect_language(Some(Path::new(name)), b"").expect(name);
+        assert_eq!(
+            (detected.language, detected.dialect),
+            (Language::Shell, dialect),
+            "{name}"
+        );
+    }
+}
+
+#[test]
 fn every_listed_reserved_name_detects_its_language() {
     let mut checked = 0;
     for entry in table().languages {
@@ -219,6 +274,33 @@ fn every_listed_shebang_detects_its_language() {
         }
     }
     assert!(checked > 0, "the spec claims no shebangs");
+}
+
+#[test]
+fn the_incremental_test_pool_covers_every_language_and_dialect_once() {
+    let mut actual: Vec<_> = ocomment_core::lexical_pool::language_dialects()
+        .map(|(language, dialect)| (language.to_string(), dialect.to_string()))
+        .collect();
+    let mut expected = Vec::new();
+    for entry in table().languages {
+        for dialect in entry.dialects {
+            expected.push((entry.name.clone(), dialect));
+        }
+    }
+    actual.sort();
+    expected.sort();
+    assert_eq!(actual, expected);
+}
+
+#[test]
+fn every_language_lists_its_dialects_in_specification_order() {
+    for entry in table().languages {
+        let language = entry.name.parse::<Language>().unwrap();
+        let dialects: Vec<_> = language.dialects().iter().map(|d| d.as_str()).collect();
+        assert_eq!(dialects, entry.dialects, "{}", entry.name);
+        assert_eq!(language.dialects().first(), Some(&Dialect::Standard));
+    }
+    assert_eq!(Language::Unknown.dialects(), &[Dialect::Standard]);
 }
 
 #[test]
@@ -335,7 +417,7 @@ fn editor_language_identifiers_match_the_vscode_manifest() {
         .iter()
         .flat_map(|entry| entry.editor_ids.iter().cloned())
         .collect();
-    assert_eq!(identifiers.len(), 37, "the v0.1 editor ID set changed");
+    assert_eq!(identifiers.len(), 154, "the v0.1 editor ID set changed");
     assert_eq!(
         identifiers.iter().collect::<BTreeSet<_>>().len(),
         identifiers.len(),
@@ -505,7 +587,7 @@ fn the_detector_knows_no_unrecorded_extension() {
         .iter()
         .flat_map(|entry| entry.extensions.iter().cloned())
         .collect();
-    let known = match_keys("let by_extension = match extension.as_str() {");
+    let known = match_keys("let from_extension = |suffix: &str| match suffix {");
     let missing: BTreeSet<&str> = known
         .iter()
         .map(String::as_str)
@@ -554,42 +636,6 @@ fn the_detector_knows_no_unrecorded_file_name() {
     );
 }
 
-fn number_word(value: usize) -> String {
-    const UNITS: [&str; 20] = [
-        "zero",
-        "one",
-        "two",
-        "three",
-        "four",
-        "five",
-        "six",
-        "seven",
-        "eight",
-        "nine",
-        "ten",
-        "eleven",
-        "twelve",
-        "thirteen",
-        "fourteen",
-        "fifteen",
-        "sixteen",
-        "seventeen",
-        "eighteen",
-        "nineteen",
-    ];
-    const TENS: [&str; 4] = ["twenty", "thirty", "forty", "fifty"];
-    if value < UNITS.len() {
-        return UNITS[value].to_owned();
-    }
-    let tens = TENS
-        .get(value / 10 - 2)
-        .unwrap_or_else(|| panic!("no English word for {value}"));
-    match value % 10 {
-        0 => (*tens).to_owned(),
-        unit => format!("{tens}-{}", UNITS[unit]),
-    }
-}
-
 fn unwrapped(text: &str) -> String {
     text.split_whitespace().collect::<Vec<_>>().join(" ")
 }
@@ -628,15 +674,39 @@ fn the_vscode_activation_events_are_the_languages_it_attaches_to() {
 
 #[test]
 fn documented_editor_identifiers_match_the_extension_defaults() {
-    let identifiers = EDITORS
-        .lines()
-        .find(|line| line.starts_with("It attaches to "))
-        .expect("VS Code language identifiers")
-        .split('`')
+    let section = EDITORS
+        .split_once("## VS Code\n")
+        .expect("VS Code section")
+        .1;
+    let example = section
+        .split_once("```json\n")
+        .expect("workspace settings")
+        .1
+        .split_once("\n```")
+        .expect("closed JSON sample")
+        .0;
+    let settings: Value = serde_json::from_str(example).expect("valid workspace settings");
+    assert_eq!(
+        settings["ocomment.languages"],
+        json!(vscode_language_identifiers())
+    );
+}
+
+fn coverage_entry(text: &str) -> &str {
+    text.split("\n## ")
         .skip(1)
-        .step_by(2)
-        .collect::<Vec<_>>();
-    assert_eq!(identifiers, vscode_language_identifiers());
+        .find(|section| unwrapped(section).contains("language identifiers"))
+        .expect("a changelog entry records editor coverage")
+}
+
+#[test]
+fn published_coverage_stays_at_the_tagged_counts() {
+    for changelog in [CHANGELOG, VSCODE_CHANGELOG] {
+        let published = changelog.split_once("\n## 0.1.0\n").unwrap().1;
+        assert!(unwrapped(published).contains("thirty-five language identifiers"));
+    }
+    let cli = CHANGELOG.split_once("\n## 0.1.0\n").unwrap().1;
+    assert!(unwrapped(cli).contains("30 built-in languages"));
 }
 
 #[test]
@@ -665,31 +735,22 @@ fn every_written_language_count_matches_what_it_counts() {
         (
             "docs/editors.md",
             EDITORS,
-            format!(
-                "It attaches to {} language identifiers",
-                number_word(identifiers)
-            ),
+            format!("It attaches to {identifiers} language identifiers"),
         ),
         (
             "editors/vscode/CHANGELOG.md",
-            VSCODE_CHANGELOG,
-            format!(
-                "attaches it to the {} language identifiers OComment scans",
-                number_word(identifiers)
-            ),
+            coverage_entry(VSCODE_CHANGELOG),
+            format!("recognizes {identifiers} language identifiers"),
         ),
         (
             "CHANGELOG.md",
-            CHANGELOG,
-            format!(
-                "attaches it to the {} language identifiers OComment scans",
-                number_word(identifiers)
-            ),
+            coverage_entry(CHANGELOG),
+            format!("recognizes {identifiers} language identifiers"),
         ),
         (
             "CHANGELOG.md",
-            CHANGELOG,
-            format!("transformations for {languages} built-in languages"),
+            coverage_entry(CHANGELOG),
+            format!("scans {languages} built-in languages"),
         ),
     ];
     for (name, text, claim) in claims {

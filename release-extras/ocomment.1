@@ -4,7 +4,7 @@
 .SH NAME
 ocomment \- Check and remove source\-code comments safely
 .SH SYNOPSIS
-\fBocomment\fR [\fB\-\-config\fR] [\fB\-\-policy\fR] [\fB\-\-layout\fR] [\fB\-\-language\fR] [\fB\-\-dialect\fR] [\fB\-\-keep\-kind\fR] [\fB\-\-remove\-kind\fR] [\fB\-\-include\-generated\fR] [\fB\-\-deny\-skipped\fR] [\fB\-\-force\-invalid\fR] [\fB\-\-force\-protected\fR] [\fB\-\-format\fR] [\fB\-\-color\fR] [\fB\-\-hyperlinks\fR] [\fB\-\-no\-preview\fR] [\fB\-\-annotation\-level\fR] [\fB\-\-explain\fR] [\fB\-\-source\-map\fR] [\fB\-\-trace\fR] [\fB\-\-progress\fR] [\fB\-j\fR|\fB\-\-jobs\fR] [\fB\-\-summary\fR] [\fB\-q\fR|\fB\-\-quiet\fR] [\fB\-v\fR|\fB\-\-verbose\fR] [\fB\-h\fR|\fB\-\-help\fR] [\fB\-V\fR|\fB\-\-version\fR] [\fIPATH\fR] [\fIsubcommands\fR]
+\fBocomment\fR [\fB\-\-config\fR] [\fB\-\-policy\fR] [\fB\-\-layout\fR] [\fB\-\-language\fR] [\fB\-\-stdin\-filename\fR] [\fB\-\-dialect\fR] [\fB\-\-keep\-kind\fR] [\fB\-\-remove\-kind\fR] [\fB\-\-include\-generated\fR] [\fB\-\-deny\-skipped\fR] [\fB\-\-force\-invalid\fR] [\fB\-\-force\-protected\fR] [\fB\-\-format\fR] [\fB\-\-color\fR] [\fB\-\-hyperlinks\fR] [\fB\-\-no\-preview\fR] [\fB\-\-annotation\-level\fR] [\fB\-\-explain\fR] [\fB\-\-source\-map\fR] [\fB\-\-trace\fR] [\fB\-\-progress\fR] [\fB\-j\fR|\fB\-\-jobs\fR] [\fB\-\-summary\fR] [\fB\-q\fR|\fB\-\-quiet\fR] [\fB\-v\fR|\fB\-\-verbose\fR] [\fB\-h\fR|\fB\-\-help\fR] [\fB\-V\fR|\fB\-\-version\fR] [\fIPATH\fR] [\fIsubcommands\fR]
 .SH DESCRIPTION
 OComment scans source bytes without requiring UTF\-8 and reports or removes comment tokens. The default policy removes ordinary comments and keeps the ones something else depends on: documentation, licence notices, tool and language directives, shebangs and encoding lines. Rewrites are prepared and committed as one rollback\-backed transaction.
 .SH OPTIONS
@@ -123,7 +123,156 @@ markdown: Markdown documents, whose fenced code blocks are scanned as their name
 perl: Perl scripts and modules, whose quote words and regexes hide a `#`
 .IP \(bu 2
 haskell: Haskell source, boot modules and signatures with protected GHC pragmas
+.IP \(bu 2
+lean: Lean proofs, programs, and Lake build definitions
+.IP \(bu 2
+rocq: Rocq and Coq vernacular files
+.IP \(bu 2
+agda: Agda modules, pragmas, and literate proofs
+.IP \(bu 2
+idris: Idris modules, packages, and Bird\-style literate sources
+.IP \(bu 2
+isabelle: Isabelle theories with nested cartouches
+.IP \(bu 2
+sml: Standard ML and HOL4 sources
+.IP \(bu 2
+fstar: F* modules and interfaces
+.IP \(bu 2
+whyml: Why3 theories and WhyML programs
+.IP \(bu 2
+dafny: Dafny programs and specifications
+.IP \(bu 2
+boogie: Boogie verification programs
+.IP \(bu 2
+viper: Viper verification programs
+.IP \(bu 2
+tla: TLA+ specifications with embedded PlusCal algorithms
+.IP \(bu 2
+quint: Quint specifications
+.IP \(bu 2
+alloy: Alloy models
+.IP \(bu 2
+smtlib: SMT\-LIB scripts and SyGuS problems
+.IP \(bu 2
+pvs: PVS theories and embedded proof scripts
+.IP \(bu 2
+acl2: ACL2 books and Common Lisp sources
+.IP \(bu 2
+metamath: Metamath databases with delimited comments
+.IP \(bu 2
+mizar: Mizar articles
+.IP \(bu 2
+twelf: Twelf signatures and logic programs
+.IP \(bu 2
+tptp: TPTP problems and axioms
+.IP \(bu 2
+nusmv: NuSMV and nuXmv models
+.IP \(bu 2
+promela: Promela models for SPIN
+.IP \(bu 2
+ada: Ada programs, SPARK contracts, and GPR projects
+.IP \(bu 2
+systemverilog: SystemVerilog and Verilog hardware descriptions
+.IP \(bu 2
+cryptol: Cryptol specifications
+.IP \(bu 2
+saw: SAWScript verification scripts
+.IP \(bu 2
+dedukti: Dedukti signatures and rewrite rules
+.IP \(bu 2
+lambdapi: Lambdapi modules and proof scripts
+.IP \(bu 2
+abella: Abella proofs and theorem declarations
+.IP \(bu 2
+beluga: Beluga and Harpoon proofs
+.IP \(bu 2
+easycrypt: EasyCrypt theories
+.IP \(bu 2
+proverif: ProVerif source and library files
+.IP \(bu 2
+tamarin: Tamarin theory files
+.IP \(bu 2
+prism: PRISM probabilistic models and properties
+.IP \(bu 2
+bmethod: B machines, refinements, and implementations
+.IP \(bu 2
+vhdl: VHDL with embedded property specifications
+.IP \(bu 2
+dimacs: DIMACS and quantified constraint files
+.IP \(bu 2
+cabal: Cabal packages and project files
+.IP \(bu 2
+ninja: Ninja build descriptions
+.IP \(bu 2
+properties: Java and Gradle properties
+.IP \(bu 2
+ini: INI configuration and section files
+.IP \(bu 2
+batch: Windows batch scripts
+.IP \(bu 2
+dockerfile: Dockerfiles and Containerfiles with parser directives
+.IP \(bu 2
+makefile: Makefiles with continued lines and recipe bodies
+.IP \(bu 2
+cmake: CMake lists, scripts, and bracket arguments
+.IP \(bu 2
+meson: Meson builds and option declarations
+.IP \(bu 2
+gn: GN build descriptions
+.IP \(bu 2
+starlark: Bazel, Buck, and Tilt build definitions
+.IP \(bu 2
+just: Just recipes and expressions
+.IP \(bu 2
+gitconfig: Git configuration and submodule files
+.IP \(bu 2
+opam: opam packages with triple\-quoted fields and nested comments
+.IP \(bu 2
+dune: Dune build files and project definitions
+.IP \(bu 2
+dotenv: Environment files with quoted values
+.IP \(bu 2
+earthly: Earthly build recipes
+.IP \(bu 2
+fish: fish shell scripts
+.IP \(bu 2
+nushell: Nushell pipelines and scripts
+.IP \(bu 2
+protobuf: Protocol Buffers definitions
+.IP \(bu 2
+rego: Rego policies and metadata
+.IP \(bu 2
+hcl: Terraform, OpenTofu, Terragrunt, and HCL configuration
+.IP \(bu 2
+nix: Nix expressions and derivations
+.IP \(bu 2
+dhall: Dhall configuration expressions
+.IP \(bu 2
+jsonnet: Jsonnet templates and libraries
+.IP \(bu 2
+cue: CUE configuration and constraints
+.IP \(bu 2
+bicep: Bicep deployments and parameters
+.IP \(bu 2
+groovy: Groovy scripts, Jenkins pipelines, and Gradle builds
+.IP \(bu 2
+powershell: PowerShell scripts, modules, and data files
+.IP \(bu 2
+puppet: Puppet manifests with regular expressions and heredocs
+.IP \(bu 2
+xml: XML files including Maven, Ant, MSBuild, and NuGet projects
+.IP \(bu 2
+jinja: Jinja templates with raw blocks
+.IP \(bu 2
+gotemplate: Go templates and Helm helper definitions
+.IP \(bu 2
+bazelrc: Bazel options and configuration files
+.IP \(bu 2
+xcconfig: Xcode build configuration files
 .RE
+.TP
+\fB\-\-stdin\-filename\fR \fI<PATH>\fR
+Select language and settings by path for strip or `\-` in check, diff, and scan
 .TP
 \fB\-\-dialect\fR \fI<DIALECT>\fR
 Force this dialect of the selected language
@@ -170,6 +319,36 @@ scss: SCSS
 sass: The indentation\-based Sass syntax
 .IP \(bu 2
 literate\-haskell: Haskell code in Bird tracks or LaTeX code blocks
+.IP \(bu 2
+literate\-idris: Idris code in visible and hidden Bird tracks
+.IP \(bu 2
+literate\-agda: Agda code in TeX environments
+.IP \(bu 2
+agda\-markdown: Agda code in Markdown fences
+.IP \(bu 2
+idris\-markdown: Idris code in Markdown or Djot
+.IP \(bu 2
+agda\-typst: Agda code in Typst fences
+.IP \(bu 2
+idris\-typst: Idris code in Typst blocks
+.IP \(bu 2
+agda\-org: Agda code in Org source blocks
+.IP \(bu 2
+idris\-org: Idris code in Org source and comment blocks
+.IP \(bu 2
+idris\-tex: Idris code in TeX environments
+.IP \(bu 2
+idris\-package: Idris package descriptions (.ipkg)
+.IP \(bu 2
+agda\-rst: Agda code in reStructuredText literal blocks
+.IP \(bu 2
+agda\-forester: Agda code in Forester documents
+.IP \(bu 2
+cryptol\-tex: Cryptol code in TeX environments
+.IP \(bu 2
+cryptol\-rst: Cryptol code in reStructuredText directives
+.IP \(bu 2
+cryptol\-markdown: Cryptol code in Markdown blocks
 .RE
 .TP
 \fB\-\-keep\-kind\fR \fI<KIND>\fR

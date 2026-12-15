@@ -54,7 +54,7 @@ pub enum Language {
     TypeScript,
     /// Python, detected from `.py`, `.pyw` and `.pyi`.
     Python,
-    /// Shell, detected from `.sh`, `.bash` and `.zsh`, and from a `Dockerfile` or `Makefile` name.
+    /// Shell, detected from `.sh`, `.bash` and `.zsh`.
     Shell,
     /// HTML, detected from `.html` and its siblings.
     /// `<script>` and `<style>` bodies are scanned as JavaScript and CSS.
@@ -112,6 +112,152 @@ pub enum Language {
     Perl,
     /// Haskell source, boot modules and signatures.
     Haskell,
+    /// Lean proofs, programs, and Lake build definitions.
+    Lean,
+    /// Rocq and Coq vernacular files.
+    Rocq,
+    /// Agda modules, pragmas, and literate proofs.
+    Agda,
+    /// Idris modules, packages, and Bird-style literate sources.
+    Idris,
+    /// Isabelle theories with nested cartouches.
+    Isabelle,
+    /// Standard ML and HOL4 sources.
+    Sml,
+    /// F* modules and interfaces.
+    Fstar,
+    /// Why3 theories and WhyML programs.
+    Whyml,
+    /// Dafny programs and specifications.
+    Dafny,
+    /// Boogie verification programs.
+    Boogie,
+    /// Viper verification programs.
+    Viper,
+    /// TLA+ specifications with embedded PlusCal algorithms.
+    Tla,
+    /// Quint specifications.
+    Quint,
+    /// Alloy models.
+    Alloy,
+    /// SMT-LIB scripts and SyGuS problems.
+    Smtlib,
+    /// PVS theories and embedded proof scripts.
+    Pvs,
+    /// ACL2 books and Common Lisp sources.
+    Acl2,
+    /// Metamath databases with delimited comments.
+    Metamath,
+    /// Mizar articles.
+    Mizar,
+    /// Twelf signatures and logic programs.
+    Twelf,
+    /// TPTP problems and axioms.
+    Tptp,
+    /// NuSMV and nuXmv models.
+    Nusmv,
+    /// Promela models for SPIN.
+    Promela,
+    /// Ada programs, SPARK contracts, and GPR projects.
+    Ada,
+    /// SystemVerilog and Verilog hardware descriptions.
+    Systemverilog,
+    /// Cryptol specifications.
+    Cryptol,
+    /// SAWScript verification scripts.
+    Saw,
+    /// Dedukti signatures and rewrite rules.
+    Dedukti,
+    /// Lambdapi modules and proof scripts.
+    Lambdapi,
+    /// Abella proofs and theorem declarations.
+    Abella,
+    /// Beluga and Harpoon proofs.
+    Beluga,
+    /// EasyCrypt theories.
+    Easycrypt,
+    /// ProVerif source and library files.
+    Proverif,
+    /// Tamarin theory files.
+    Tamarin,
+    /// PRISM probabilistic models and properties.
+    Prism,
+    /// B machines, refinements, and implementations.
+    Bmethod,
+    /// VHDL with embedded property specifications.
+    Vhdl,
+    /// DIMACS and quantified constraint files.
+    Dimacs,
+    /// Cabal packages and project files.
+    Cabal,
+    /// Ninja build descriptions.
+    Ninja,
+    /// Java and Gradle properties.
+    Properties,
+    /// INI configuration and section files.
+    Ini,
+    /// Windows batch scripts.
+    Batch,
+    /// Dockerfiles and Containerfiles with parser directives.
+    Dockerfile,
+    /// Makefiles with continued lines and recipe bodies.
+    Makefile,
+    /// CMake lists, scripts, and bracket arguments.
+    Cmake,
+    /// Meson builds and option declarations.
+    Meson,
+    /// GN build descriptions.
+    Gn,
+    /// Bazel, Buck, and Tilt build definitions.
+    Starlark,
+    /// Just recipes and expressions.
+    Just,
+    /// Git configuration and submodule files.
+    Gitconfig,
+    /// opam packages with quoted fields and nested block comments.
+    Opam,
+    /// Dune build files with semicolon comments and quoted arguments.
+    Dune,
+    /// Environment files with quoted values.
+    Dotenv,
+    /// Earthly build recipes.
+    Earthly,
+    /// fish shell scripts.
+    Fish,
+    /// Nushell pipelines and scripts.
+    Nushell,
+    /// Protocol Buffers definitions.
+    Protobuf,
+    /// Rego policies and metadata.
+    Rego,
+    /// Terraform, OpenTofu, Terragrunt, and HCL configuration.
+    Hcl,
+    /// Nix expressions and derivations.
+    Nix,
+    /// Dhall configuration expressions.
+    Dhall,
+    /// Jsonnet templates and libraries.
+    Jsonnet,
+    /// CUE configuration and constraints.
+    Cue,
+    /// Bicep deployments and parameters.
+    Bicep,
+    /// Groovy scripts, Jenkins pipelines, and Gradle builds.
+    Groovy,
+    /// PowerShell scripts, modules, and data files.
+    Powershell,
+    /// Puppet manifests with regular expressions and heredocs.
+    Puppet,
+    /// XML files including Maven, Ant, MSBuild, and NuGet projects.
+    Xml,
+    /// Jinja templates with raw blocks.
+    Jinja,
+    /// Go templates and Helm helper definitions.
+    Gotemplate,
+    /// Bazel options and configuration files.
+    Bazelrc,
+    /// Xcode build configuration files.
+    Xcconfig,
     /// No built-in scanner, and the default.
     ///
     /// Scanning it yields no comments and one `unknown-language` error diagnostic.
@@ -121,8 +267,190 @@ pub enum Language {
 }
 
 impl Language {
+    pub(crate) const fn preserves_layout(self) -> bool {
+        matches!(
+            self,
+            Self::Haskell
+                | Self::Lean
+                | Self::Agda
+                | Self::Idris
+                | Self::Fstar
+                | Self::Cryptol
+                | Self::Saw
+                | Self::Cabal
+                | Self::Ninja
+                | Self::Properties
+                | Self::Ini
+                | Self::Batch
+                | Self::Dockerfile
+                | Self::Makefile
+                | Self::Just
+                | Self::Gitconfig
+                | Self::Dune
+                | Self::Dotenv
+                | Self::Earthly
+                | Self::Fish
+                | Self::Powershell
+                | Self::Puppet
+                | Self::Xml
+                | Self::Jinja
+                | Self::Gotemplate
+                | Self::Bazelrc
+                | Self::Xcconfig
+        )
+    }
+
+    /// The dialects supported by this scanner, including the default.
+    pub const fn dialects(self) -> &'static [Dialect] {
+        match self {
+            Self::JavaScript => &[Dialect::Standard, Dialect::Jsx],
+            Self::TypeScript => &[Dialect::Standard, Dialect::Tsx],
+            Self::C => &[Dialect::Standard, Dialect::ObjectiveC, Dialect::GnuC],
+            Self::Cpp => &[
+                Dialect::Standard,
+                Dialect::ObjectiveCpp,
+                Dialect::GnuCpp,
+                Dialect::Cuda,
+            ],
+            Self::Css => &[Dialect::Standard, Dialect::Scss, Dialect::Sass],
+            Self::Haskell => &[Dialect::Standard, Dialect::LiterateHaskell],
+            Self::Idris => &[
+                Dialect::Standard,
+                Dialect::LiterateIdris,
+                Dialect::IdrisMarkdown,
+                Dialect::IdrisTypst,
+                Dialect::IdrisOrg,
+                Dialect::IdrisTex,
+                Dialect::IdrisPackage,
+            ],
+            Self::Agda => &[
+                Dialect::Standard,
+                Dialect::LiterateAgda,
+                Dialect::AgdaMarkdown,
+                Dialect::AgdaTypst,
+                Dialect::AgdaOrg,
+                Dialect::AgdaRst,
+                Dialect::AgdaForester,
+            ],
+            Self::Cryptol => &[
+                Dialect::Standard,
+                Dialect::CryptolTex,
+                Dialect::CryptolRst,
+                Dialect::CryptolMarkdown,
+            ],
+            Self::Shell => &[
+                Dialect::Standard,
+                Dialect::PosixSh,
+                Dialect::Bash53,
+                Dialect::Zsh,
+            ],
+            Self::Sql => &[
+                Dialect::Standard,
+                Dialect::PostgreSql,
+                Dialect::MySql,
+                Dialect::Sqlite,
+                Dialect::TSql,
+                Dialect::Oracle,
+            ],
+            Self::Rust
+            | Self::Ocaml
+            | Self::Go
+            | Self::Java
+            | Self::Python
+            | Self::Html
+            | Self::Jsonc
+            | Self::Kotlin
+            | Self::Toml
+            | Self::Lua
+            | Self::Yaml
+            | Self::Php
+            | Self::Ruby
+            | Self::Zig
+            | Self::R
+            | Self::Dart
+            | Self::Swift
+            | Self::CSharp
+            | Self::Scala
+            | Self::Vue
+            | Self::Svelte
+            | Self::Markdown
+            | Self::Perl
+            | Self::Lean
+            | Self::Rocq
+            | Self::Isabelle
+            | Self::Sml
+            | Self::Fstar
+            | Self::Whyml
+            | Self::Dafny
+            | Self::Boogie
+            | Self::Viper
+            | Self::Tla
+            | Self::Quint
+            | Self::Alloy
+            | Self::Smtlib
+            | Self::Pvs
+            | Self::Acl2
+            | Self::Metamath
+            | Self::Mizar
+            | Self::Twelf
+            | Self::Tptp
+            | Self::Nusmv
+            | Self::Promela
+            | Self::Ada
+            | Self::Systemverilog
+            | Self::Saw
+            | Self::Dedukti
+            | Self::Lambdapi
+            | Self::Abella
+            | Self::Beluga
+            | Self::Easycrypt
+            | Self::Proverif
+            | Self::Tamarin
+            | Self::Prism
+            | Self::Bmethod
+            | Self::Vhdl
+            | Self::Dimacs
+            | Self::Cabal
+            | Self::Ninja
+            | Self::Properties
+            | Self::Ini
+            | Self::Batch
+            | Self::Dockerfile
+            | Self::Makefile
+            | Self::Cmake
+            | Self::Meson
+            | Self::Gn
+            | Self::Starlark
+            | Self::Just
+            | Self::Gitconfig
+            | Self::Opam
+            | Self::Dune
+            | Self::Dotenv
+            | Self::Earthly
+            | Self::Fish
+            | Self::Nushell
+            | Self::Protobuf
+            | Self::Rego
+            | Self::Hcl
+            | Self::Nix
+            | Self::Dhall
+            | Self::Jsonnet
+            | Self::Cue
+            | Self::Bicep
+            | Self::Groovy
+            | Self::Powershell
+            | Self::Puppet
+            | Self::Xml
+            | Self::Jinja
+            | Self::Gotemplate
+            | Self::Bazelrc
+            | Self::Xcconfig
+            | Self::Unknown => &[Dialect::Standard],
+        }
+    }
+
     /// Every CLI-visible language; `Unknown` is deliberately excluded.
-    pub const ALL: [Self; 31] = [
+    pub const ALL: [Self; 104] = [
         Self::Rust,
         Self::Ocaml,
         Self::C,
@@ -154,6 +482,79 @@ impl Language {
         Self::Markdown,
         Self::Perl,
         Self::Haskell,
+        Self::Lean,
+        Self::Rocq,
+        Self::Agda,
+        Self::Idris,
+        Self::Isabelle,
+        Self::Sml,
+        Self::Fstar,
+        Self::Whyml,
+        Self::Dafny,
+        Self::Boogie,
+        Self::Viper,
+        Self::Tla,
+        Self::Quint,
+        Self::Alloy,
+        Self::Smtlib,
+        Self::Pvs,
+        Self::Acl2,
+        Self::Metamath,
+        Self::Mizar,
+        Self::Twelf,
+        Self::Tptp,
+        Self::Nusmv,
+        Self::Promela,
+        Self::Ada,
+        Self::Systemverilog,
+        Self::Cryptol,
+        Self::Saw,
+        Self::Dedukti,
+        Self::Lambdapi,
+        Self::Abella,
+        Self::Beluga,
+        Self::Easycrypt,
+        Self::Proverif,
+        Self::Tamarin,
+        Self::Prism,
+        Self::Bmethod,
+        Self::Vhdl,
+        Self::Dimacs,
+        Self::Cabal,
+        Self::Ninja,
+        Self::Properties,
+        Self::Ini,
+        Self::Batch,
+        Self::Dockerfile,
+        Self::Makefile,
+        Self::Cmake,
+        Self::Meson,
+        Self::Gn,
+        Self::Starlark,
+        Self::Just,
+        Self::Gitconfig,
+        Self::Opam,
+        Self::Dune,
+        Self::Dotenv,
+        Self::Earthly,
+        Self::Fish,
+        Self::Nushell,
+        Self::Protobuf,
+        Self::Rego,
+        Self::Hcl,
+        Self::Nix,
+        Self::Dhall,
+        Self::Jsonnet,
+        Self::Cue,
+        Self::Bicep,
+        Self::Groovy,
+        Self::Powershell,
+        Self::Puppet,
+        Self::Xml,
+        Self::Jinja,
+        Self::Gotemplate,
+        Self::Bazelrc,
+        Self::Xcconfig,
     ];
 
     /// The canonical name, identical to the serde representation.
@@ -190,6 +591,79 @@ impl Language {
             Self::Markdown => "markdown",
             Self::Perl => "perl",
             Self::Haskell => "haskell",
+            Self::Lean => "lean",
+            Self::Rocq => "rocq",
+            Self::Agda => "agda",
+            Self::Idris => "idris",
+            Self::Isabelle => "isabelle",
+            Self::Sml => "sml",
+            Self::Fstar => "fstar",
+            Self::Whyml => "whyml",
+            Self::Dafny => "dafny",
+            Self::Boogie => "boogie",
+            Self::Viper => "viper",
+            Self::Tla => "tla",
+            Self::Quint => "quint",
+            Self::Alloy => "alloy",
+            Self::Smtlib => "smtlib",
+            Self::Pvs => "pvs",
+            Self::Acl2 => "acl2",
+            Self::Metamath => "metamath",
+            Self::Mizar => "mizar",
+            Self::Twelf => "twelf",
+            Self::Tptp => "tptp",
+            Self::Nusmv => "nusmv",
+            Self::Promela => "promela",
+            Self::Ada => "ada",
+            Self::Systemverilog => "systemverilog",
+            Self::Cryptol => "cryptol",
+            Self::Saw => "saw",
+            Self::Dedukti => "dedukti",
+            Self::Lambdapi => "lambdapi",
+            Self::Abella => "abella",
+            Self::Beluga => "beluga",
+            Self::Easycrypt => "easycrypt",
+            Self::Proverif => "proverif",
+            Self::Tamarin => "tamarin",
+            Self::Prism => "prism",
+            Self::Bmethod => "bmethod",
+            Self::Vhdl => "vhdl",
+            Self::Dimacs => "dimacs",
+            Self::Cabal => "cabal",
+            Self::Ninja => "ninja",
+            Self::Properties => "properties",
+            Self::Ini => "ini",
+            Self::Batch => "batch",
+            Self::Dockerfile => "dockerfile",
+            Self::Makefile => "makefile",
+            Self::Cmake => "cmake",
+            Self::Meson => "meson",
+            Self::Gn => "gn",
+            Self::Starlark => "starlark",
+            Self::Just => "just",
+            Self::Gitconfig => "gitconfig",
+            Self::Opam => "opam",
+            Self::Dune => "dune",
+            Self::Dotenv => "dotenv",
+            Self::Earthly => "earthly",
+            Self::Fish => "fish",
+            Self::Nushell => "nushell",
+            Self::Protobuf => "protobuf",
+            Self::Rego => "rego",
+            Self::Hcl => "hcl",
+            Self::Nix => "nix",
+            Self::Dhall => "dhall",
+            Self::Jsonnet => "jsonnet",
+            Self::Cue => "cue",
+            Self::Bicep => "bicep",
+            Self::Groovy => "groovy",
+            Self::Powershell => "powershell",
+            Self::Puppet => "puppet",
+            Self::Xml => "xml",
+            Self::Jinja => "jinja",
+            Self::Gotemplate => "gotemplate",
+            Self::Bazelrc => "bazelrc",
+            Self::Xcconfig => "xcconfig",
             Self::Unknown => "unknown",
         }
     }
@@ -197,11 +671,12 @@ impl Language {
     /// Accepted spellings besides [`Self::as_str`], already case- and separator-folded.
     pub const fn aliases(self) -> &'static [&'static str] {
         match self {
-            Self::Rust => &["rs"],
+            Self::Rust => &["rs", "verus", "kani", "creusot"],
             Self::Ocaml => &["ml"],
-            Self::C
-            | Self::Java
-            | Self::Css
+            Self::C => &["acsl"],
+            Self::Java => &["jml"],
+            Self::Haskell => &["liquidhaskell"],
+            Self::Css
             | Self::Sql
             | Self::Toml
             | Self::Lua
@@ -214,8 +689,87 @@ impl Language {
             | Self::Svelte
             | Self::Markdown
             | Self::Perl
-            | Self::Haskell
+            | Self::Agda
+            | Self::Dafny
+            | Self::Boogie
+            | Self::Quint
+            | Self::Alloy
+            | Self::Pvs
+            | Self::Metamath
+            | Self::Mizar
+            | Self::Tptp
+            | Self::Cryptol
+            | Self::Dedukti
+            | Self::Lambdapi
+            | Self::Abella
+            | Self::Easycrypt
+            | Self::Proverif
+            | Self::Prism
+            | Self::Cabal
+            | Self::Ninja
+            | Self::Ini
+            | Self::Cmake
+            | Self::Meson
+            | Self::Gn
+            | Self::Opam
+            | Self::Fish
+            | Self::Nix
+            | Self::Dhall
+            | Self::Jsonnet
+            | Self::Cue
+            | Self::Bicep
+            | Self::Puppet
+            | Self::Bazelrc
+            | Self::Xcconfig
             | Self::Unknown => &[],
+            Self::Lean => &["lean4"],
+            Self::Rocq => &["coq"],
+            Self::Idris => &["idris2"],
+            Self::Isabelle => &["isar"],
+            Self::Sml => &["standardml", "hol4"],
+            Self::Fstar => &["f*"],
+            Self::Whyml => &["why3"],
+            Self::Viper => &["silver"],
+            Self::Tla => &["tlaplus", "tla+", "pluscal"],
+            Self::Smtlib => &["smt2", "smtlib2", "smt", "sygus", "z3"],
+            Self::Acl2 => &["lisp", "commonlisp"],
+            Self::Twelf => &["lf"],
+            Self::Nusmv => &["smv", "nuxmv"],
+            Self::Promela => &["spin"],
+            Self::Ada => &["spark"],
+            Self::Systemverilog => &["verilog"],
+            Self::Saw => &["sawscript"],
+            Self::Beluga => &["harpoon"],
+            Self::Tamarin => &["spthy"],
+            Self::Bmethod => &["prob"],
+            Self::Vhdl => &["vhdl2008"],
+            Self::Dimacs => &["cnf", "qdimacs"],
+            Self::Properties => &["javaproperties"],
+            Self::Batch => &["bat", "cmd"],
+            Self::Dockerfile => &["docker", "containerfile"],
+            Self::Makefile => &["make", "gnumake"],
+            Self::Starlark => &["bazel", "buck", "tilt"],
+            Self::Just => &["justfile"],
+            Self::Gitconfig => &["gitmodules"],
+            Self::Dune => &["duneproject", "duneworkspace"],
+            Self::Dotenv => &["env"],
+            Self::Earthly => &["earthfile"],
+            Self::Nushell => &["nu"],
+            Self::Protobuf => &["proto", "proto3"],
+            Self::Rego => &["opa"],
+            Self::Hcl => &[
+                "terraform",
+                "tf",
+                "opentofu",
+                "terragrunt",
+                "tfvars",
+                "terraformvars",
+            ],
+            Self::Groovy => &["jenkinsfile", "jenkins", "gradle"],
+            Self::Powershell => &["pwsh", "ps1"],
+            Self::Xml => &["maven", "msbuild", "ant"],
+            Self::Jinja => &["jinja2"],
+            Self::Gotemplate => &["gotmpl", "helm"],
             Self::Cpp => &["c++", "cxx"],
             Self::Go => &["golang"],
             Self::JavaScript => &["js", "jsx", "ecmascript"],
@@ -225,7 +779,18 @@ impl Language {
             Self::Html => &["htm"],
             Self::Jsonc => &["json5"],
             Self::Kotlin => &["kt", "kts"],
-            Self::Yaml => &["yml"],
+            Self::Yaml => &[
+                "yml",
+                "githubactionsworkflow",
+                "githubactions",
+                "gitlabci",
+                "azurepipelines",
+                "ansible",
+                "circleci",
+                "buildkite",
+                "travisci",
+                "bitbucketpipelines",
+            ],
             Self::Ruby => &["rb"],
             Self::R => &["rscript"],
             Self::CSharp => &["cs", "c#"],
@@ -315,11 +880,41 @@ pub enum Dialect {
     Sass,
     /// Bird tracks and LaTeX code blocks in literate Haskell.
     LiterateHaskell,
+    /// Idris code in visible and hidden Bird tracks.
+    LiterateIdris,
+    /// Agda code in TeX environments.
+    LiterateAgda,
+    /// Agda code in Markdown fences.
+    AgdaMarkdown,
+    /// Idris code in Markdown or Djot.
+    IdrisMarkdown,
+    /// Agda code in Typst fences.
+    AgdaTypst,
+    /// Idris code in Typst blocks.
+    IdrisTypst,
+    /// Agda code in Org source blocks.
+    AgdaOrg,
+    /// Idris code in Org source and comment blocks.
+    IdrisOrg,
+    /// Idris code in TeX environments.
+    IdrisTex,
+    /// Idris package descriptions in `.ipkg` files.
+    IdrisPackage,
+    /// Agda code in reStructuredText literal blocks.
+    AgdaRst,
+    /// Agda code in Forester documents.
+    AgdaForester,
+    /// Cryptol code in TeX environments.
+    CryptolTex,
+    /// Cryptol code in reStructuredText directives.
+    CryptolRst,
+    /// Cryptol code in Markdown blocks.
+    CryptolMarkdown,
 }
 
 impl Dialect {
     /// Every CLI-visible dialect.
-    pub const ALL: [Self; 19] = [
+    pub const ALL: [Self; 34] = [
         Self::Standard,
         Self::Jsx,
         Self::Tsx,
@@ -339,6 +934,21 @@ impl Dialect {
         Self::Scss,
         Self::Sass,
         Self::LiterateHaskell,
+        Self::LiterateIdris,
+        Self::LiterateAgda,
+        Self::AgdaMarkdown,
+        Self::IdrisMarkdown,
+        Self::AgdaTypst,
+        Self::IdrisTypst,
+        Self::AgdaOrg,
+        Self::IdrisOrg,
+        Self::IdrisTex,
+        Self::IdrisPackage,
+        Self::AgdaRst,
+        Self::AgdaForester,
+        Self::CryptolTex,
+        Self::CryptolRst,
+        Self::CryptolMarkdown,
     ];
 
     /// The canonical name, identical to the serde representation.
@@ -363,6 +973,21 @@ impl Dialect {
             Self::Scss => "scss",
             Self::Sass => "sass",
             Self::LiterateHaskell => "literate-haskell",
+            Self::LiterateIdris => "literate-idris",
+            Self::LiterateAgda => "literate-agda",
+            Self::AgdaMarkdown => "agda-markdown",
+            Self::IdrisMarkdown => "idris-markdown",
+            Self::AgdaTypst => "agda-typst",
+            Self::IdrisTypst => "idris-typst",
+            Self::AgdaOrg => "agda-org",
+            Self::IdrisOrg => "idris-org",
+            Self::IdrisTex => "idris-tex",
+            Self::IdrisPackage => "idris-package",
+            Self::AgdaRst => "agda-rst",
+            Self::AgdaForester => "agda-forester",
+            Self::CryptolTex => "cryptol-tex",
+            Self::CryptolRst => "cryptol-rst",
+            Self::CryptolMarkdown => "cryptol-markdown",
         }
     }
 
@@ -379,7 +1004,22 @@ impl Dialect {
             | Self::Oracle
             | Self::Scss
             | Self::Sass
-            | Self::LiterateHaskell => &[],
+            | Self::LiterateHaskell
+            | Self::LiterateIdris
+            | Self::LiterateAgda
+            | Self::AgdaMarkdown
+            | Self::IdrisMarkdown
+            | Self::AgdaTypst
+            | Self::IdrisTypst
+            | Self::AgdaOrg
+            | Self::IdrisOrg
+            | Self::IdrisTex
+            | Self::IdrisPackage
+            | Self::AgdaRst
+            | Self::AgdaForester
+            | Self::CryptolTex
+            | Self::CryptolRst
+            | Self::CryptolMarkdown => &[],
             Self::ObjectiveC => &["objc"],
             Self::ObjectiveCpp => &["objective-c++", "objcpp"],
             Self::GnuC => &["gnuc"],
@@ -1022,8 +1662,45 @@ pub struct Comment {
     kept_by_regex: Option<RegexKeep>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub(crate) literate_gaps: Option<Box<[ByteSpan]>>,
-    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
-    pub(crate) embedded_haskell: bool,
+    #[serde(flatten, with = "layout_fields")]
+    pub(crate) embedded_layout: Option<Language>,
+}
+
+mod layout_fields {
+    use super::Language;
+    use serde::{Deserialize, Deserializer, Serialize, Serializer};
+
+    #[derive(Serialize, Deserialize)]
+    struct Fields {
+        #[serde(skip_serializing_if = "Option::is_none")]
+        embedded_layout: Option<Language>,
+        #[serde(skip_serializing_if = "Option::is_none")]
+        embedded_haskell: Option<bool>,
+    }
+
+    pub(super) fn serialize<S: Serializer>(
+        layout: &Option<Language>,
+        serializer: S,
+    ) -> Result<S::Ok, S::Error> {
+        Fields {
+            embedded_layout: *layout,
+            embedded_haskell: (*layout == Some(Language::Haskell)).then_some(true),
+        }
+        .serialize(serializer)
+    }
+
+    pub(super) fn deserialize<'de, D: Deserializer<'de>>(
+        deserializer: D,
+    ) -> Result<Option<Language>, D::Error> {
+        let fields = Fields::deserialize(deserializer)?;
+        match (fields.embedded_layout, fields.embedded_haskell) {
+            (None, Some(true)) => Ok(Some(Language::Haskell)),
+            (Some(language), Some(flag)) if flag != (language == Language::Haskell) => Err(
+                serde::de::Error::custom("embedded_layout contradicts embedded_haskell"),
+            ),
+            (layout, _) => Ok(layout),
+        }
+    }
 }
 
 impl Comment {
@@ -1035,7 +1712,7 @@ impl Comment {
             shape: None,
             kept_by_regex: None,
             literate_gaps: None,
-            embedded_haskell: false,
+            embedded_layout: None,
         }
     }
 
@@ -1554,35 +2231,31 @@ impl FromStr for Policy {
     }
 }
 
-/// What a removal leaves behind in place of the comment.
+/// What a removal leaves in place of a comment.
 ///
-/// The choice is only about the hole: no layout moves a byte the comment did not cover, except where the hole itself would say something.
-/// That happens in one place, and it is YAML.
+/// Language rules take precedence over the requested layout.
+/// All layouts preserve significant indentation and line boundaries in Haskell and layout-sensitive proof languages.
+/// Makefile comments leave their line endings without padding that could change a variable value.
+/// XML, Jinja, and Go template comments can consume multiple lines even under [`Self::Lines`] and [`Self::Columns`].
+/// A continued Bazel configuration comment can consume several physical lines under [`Self::Lines`] and [`Self::Compact`].
 ///
-/// A block scalar decides where its body ends from the lines *below* it (YAML 1.2.2, 8.1.1), so a whole-line comment under a body is what terminates it — and the hole a removal would leave on that line is read back as content.
-/// A line of spaces as wide as the comment, which `columns` writes, is indented at least as deep as the body whenever the comment was wide enough; an empty line, which `lines` writes, is content under `|+` and `>+`, which keep every empty line trailing a body (8.1.1.2).
-/// So in YAML a whole-line comment sitting in the run of blank and comment lines under a block scalar body is removed by taking its whole line, terminator and all,
-/// under **every** layout: `lines` gives up that line's number and `columns` its columns, rather than give up the value.
-/// Under `|+` and `>+` the removal also takes the blank lines the comment was sheltering — they are content the moment it is gone — and never the blank lines above the first comment,
-/// which were content already.
+/// A YAML block scalar can absorb a blank or padded line left by a removal.
+/// All layouts remove a whole comment line that terminates a scalar body.
+/// With `|+` or `>+`, OComment also removes the following blank lines that would become part of the scalar.
+/// Blank lines already in the body stay in place.
 #[derive(Clone, Copy, Debug, Default, Eq, Hash, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "kebab-case")]
 pub enum Layout {
-    /// The default.
-    /// The line terminators inside the comment are kept, so every following line keeps its number, and a comment with code on both sides leaves a single space so the two tokens stay apart.
-    /// The YAML exception above is the one place a line does not keep its number.
+    /// Keep the line terminators inside a comment and insert a separator where two tokens would join.
+    /// The language rules on [`Layout`] apply to all three variants.
     #[default]
     Lines,
-    /// As [`Self::Lines`], but the comment is replaced by spaces of the same display width, so every following column on the line keeps its number as well.
-    /// Tabs are expanded to the next multiple of eight.
-    /// A line of spaces under a YAML block scalar body is indented into it, so the YAML exception above applies here too — and reaches further, because it applies whatever the block scalar chomps.
+    /// Pad removals to preserve following columns where the language permits spaces.
+    /// Ordinary display-width calculations expand tabs to the next multiple of eight.
     Columns,
-    /// As [`Self::Lines`], except that a line which held nothing but a removed comment goes away instead of staying behind as a blank one,
-    /// and the whitespace a removal would leave at the end of a line is trimmed away with it.
-    ///
-    /// Code keeps its own lines.
-    /// A comment that shared a line with code leaves that line, its terminator and its CRLF or LF style exactly as they were, so a comment running across several lines with code before or after it closes up to one line rather than joining two statements.
-    /// A surviving line keeps the ending it had in the source — the same LF or CRLF, from inside the comment if that is where it was — or no ending at all if the file stopped there without one.
+    /// Drop a line that contains only one removed comment and trim whitespace exposed by the removal.
+    /// Preserve the original line ending on a surviving line, including the absence of a final newline.
+    /// The language rules on [`Layout`] can retain padding and line endings or remove a complete comment span.
     ///
     /// Being alone on a line is judged from the original bytes, so a line holding two comments and nothing else keeps its terminator: neither comment was alone on it.
     ///

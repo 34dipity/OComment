@@ -2,7 +2,7 @@ use crate::{
     config::{self, ResolvedConfig},
     files,
     output::{kept_label, removable_label, rewritten_label},
-    plugin::PluginHost,
+    plugin::{PluginHost, PluginLanguage},
 };
 use anyhow::Result as AnyResult;
 use ocomment_core::{
@@ -181,6 +181,26 @@ impl Backend {
             );
         };
         let configuration = &context.configuration;
+        if let Some(plugin) = files::plugin_for_path(&path, configuration) {
+            let (policy, options) = match plugin_document_options(&path, document, configuration) {
+                Ok(Some(options)) => options,
+                Ok(None) => return unchanged_result(document.text.as_bytes(), document.language),
+                Err(error) => return plugin_failure(document.text.as_bytes(), error),
+            };
+            return context
+                .plugins
+                .transform(
+                    plugin,
+                    document.text.as_bytes(),
+                    PluginLanguage {
+                        id: &document.language_name,
+                        policy,
+                    },
+                    &path,
+                    options,
+                )
+                .unwrap_or_else(|error| plugin_failure(document.text.as_bytes(), error));
+        }
         let (language, options) = match document_options(&path, document, configuration) {
             Ok(value) => value,
             Err(error) => {
@@ -191,30 +211,15 @@ impl Backend {
                 );
             }
         };
-        if !configuration.language_is_enabled(language) {
+        if !configuration.language_is_enabled(&path, language) {
             return unchanged_result(document.text.as_bytes(), language);
         }
         let profile = (language == Language::Unknown)
             .then(|| files::profile_for_path(&path, configuration))
             .flatten();
-        let plugin = (language == Language::Unknown && profile.is_none())
-            .then(|| files::plugin_for_path(&path, configuration))
-            .flatten();
         if let Some(profile) = profile {
             return ocomment_core::transform_profile(document.text.as_bytes(), &profile, options)
                 .expect("profiles were validated while loading configuration");
-        }
-        if let Some(plugin) = plugin {
-            return context
-                .plugins
-                .transform(
-                    &plugin,
-                    document.text.as_bytes(),
-                    &document.language_name,
-                    &path,
-                    options,
-                )
-                .unwrap_or_else(|error| plugin_failure(document.text.as_bytes(), error));
         }
         if let Some(incremental) = &document.incremental
             && incremental.language() == language
@@ -1289,21 +1294,88 @@ fn unchanged_result(source: &[u8], language: Language) -> TransformResult {
 }
 
 fn language_from_lsp(id: &str, uri: &Url, source: &[u8]) -> (Language, Dialect) {
+    let with_dialect = |language| {
+        (
+            language,
+            detected_dialect(uri, source, language).unwrap_or(Dialect::Standard),
+        )
+    };
     match id.to_ascii_lowercase().as_str() {
         "javascriptreact" => (Language::JavaScript, Dialect::Jsx),
         "typescriptreact" => (Language::TypeScript, Dialect::Tsx),
         "objective-c" => (Language::C, Dialect::ObjectiveC),
         "objective-cpp" => (Language::Cpp, Dialect::ObjectiveCpp),
         "literate haskell" => (Language::Haskell, Dialect::LiterateHaskell),
-        "haskell" => (
-            Language::Haskell,
-            detected_dialect(uri, source, Language::Haskell).unwrap_or(Dialect::Standard),
-        ),
+        "haskell" => with_dialect(Language::Haskell),
         "cuda-cpp" => (Language::Cpp, Dialect::Cuda),
-        "shellscript" => (
-            Language::Shell,
-            detected_dialect(uri, source, Language::Shell).unwrap_or(Dialect::Standard),
+        "shellscript" => with_dialect(Language::Shell),
+        "github-actions-workflow" => (Language::Yaml, Dialect::Standard),
+        "github-actions" => (Language::Yaml, Dialect::Standard),
+        "gitlab-ci" => (Language::Yaml, Dialect::Standard),
+        "azure-pipelines" => (Language::Yaml, Dialect::Standard),
+        "ansible" => (Language::Yaml, Dialect::Standard),
+        "markdown" => {
+            let path = uri.to_file_path().ok();
+            detect_language(path.as_deref(), source)
+                .filter(|found| {
+                    matches!(
+                        found.dialect,
+                        Dialect::AgdaMarkdown | Dialect::IdrisMarkdown | Dialect::CryptolMarkdown
+                    )
+                })
+                .map(|found| (found.language, found.dialect))
+                .unwrap_or((Language::Markdown, Dialect::Standard))
+        }
+        "cryptol" => with_dialect(Language::Cryptol),
+        "agda" => with_dialect(Language::Agda),
+        "literate agda" => (
+            Language::Agda,
+            detected_dialect(uri, source, Language::Agda).unwrap_or(Dialect::LiterateAgda),
         ),
+        "idris" => with_dialect(Language::Idris),
+        "idris2" => with_dialect(Language::Idris),
+        "literate idris" => (
+            Language::Idris,
+            detected_dialect(uri, source, Language::Idris).unwrap_or(Dialect::LiterateIdris),
+        ),
+        "lean4" => (Language::Lean, Dialect::Standard),
+        "coq" => (Language::Rocq, Dialect::Standard),
+        "isabelle-theory" => (Language::Isabelle, Dialect::Standard),
+        "isabelle-ml" => (Language::Sml, Dialect::Standard),
+        "why3" => (Language::Whyml, Dialect::Standard),
+        "silver" => (Language::Viper, Dialect::Standard),
+        "tlaplus" => (Language::Tla, Dialect::Standard),
+        "smt2" => (Language::Smtlib, Dialect::Standard),
+        "smt-lib" => (Language::Smtlib, Dialect::Standard),
+        "commonlisp" => (Language::Acl2, Dialect::Standard),
+        "lisp" => (Language::Acl2, Dialect::Standard),
+        "smv" => (Language::Nusmv, Dialect::Standard),
+        "gpr" => (Language::Ada, Dialect::Standard),
+        "verilog" => (Language::Systemverilog, Dialect::Standard),
+        "sawscript" => (Language::Saw, Dialect::Standard),
+        "spthy" => (Language::Tamarin, Dialect::Standard),
+        "cnf" => (Language::Dimacs, Dialect::Standard),
+        "java-properties" => (Language::Properties, Dialect::Standard),
+        "bat" => (Language::Batch, Dialect::Standard),
+        "bazel" => (Language::Starlark, Dialect::Standard),
+        "dune-project" => (Language::Dune, Dialect::Standard),
+        "dune-workspace" => (Language::Dune, Dialect::Standard),
+        "justfile" => (Language::Just, Dialect::Standard),
+        "env" => (Language::Dotenv, Dialect::Standard),
+        "earthfile" => (Language::Earthly, Dialect::Standard),
+        "nu" => (Language::Nushell, Dialect::Standard),
+        "proto3" => (Language::Protobuf, Dialect::Standard),
+        "proto" => (Language::Protobuf, Dialect::Standard),
+        "terraform" => (Language::Hcl, Dialect::Standard),
+        "terraform-vars" => (Language::Hcl, Dialect::Standard),
+        "opentofu" => (Language::Hcl, Dialect::Standard),
+        "jenkinsfile" => (Language::Groovy, Dialect::Standard),
+        "gradle" => (Language::Groovy, Dialect::Standard),
+        "xsl" => (Language::Xml, Dialect::Standard),
+        "jinja2" => (Language::Jinja, Dialect::Standard),
+        "gotmpl" => (Language::Gotemplate, Dialect::Standard),
+        "go-template" => (Language::Gotemplate, Dialect::Standard),
+        "helm" => (Language::Gotemplate, Dialect::Standard),
         id => id
             .parse()
             .map(|language| (language, Dialect::Standard))
@@ -1338,6 +1410,41 @@ fn document_options(
     }
 }
 
+fn plugin_document_options(
+    path: &Path,
+    document: &Document,
+    configuration: &ResolvedConfig,
+) -> AnyResult<Option<(Language, ocomment_core::TransformOptions)>> {
+    let detected = detect_language(Some(path), document.text.as_bytes());
+    let (language, dialect) = detected.map_or((document.language, document.dialect), |found| {
+        (found.language, found.dialect)
+    });
+    if !configuration.language_is_enabled(path, language)
+        || !configuration.language_is_enabled(path, document.language)
+    {
+        return Ok(None);
+    }
+    let (_, options) = configuration.for_path(path, language, dialect)?;
+    if document.language != Language::Unknown
+        && document.language != language
+        && (configuration
+            .config
+            .languages
+            .contains_key(language.as_str())
+            || configuration
+                .config
+                .languages
+                .contains_key(document.language.as_str()))
+        && configuration
+            .for_path(path, document.language, document.dialect)?
+            .1
+            != options
+    {
+        return Ok(None);
+    }
+    Ok(Some((language, options)))
+}
+
 fn incremental_for_document(
     uri: &Url,
     document: &Document,
@@ -1346,15 +1453,20 @@ fn incremental_for_document(
     let path = uri
         .to_file_path()
         .unwrap_or_else(|_| PathBuf::from(uri.path()));
+    if files::plugin_for_path(&path, configuration).is_some() {
+        return None;
+    }
     let (language, options) = document_options(&path, document, configuration).ok()?;
-    (language != Language::Unknown && configuration.language_is_enabled(language)).then(|| {
-        IncrementalDocument::new(
-            document.text.as_bytes().to_vec(),
-            language,
-            options.scan,
-            i64::from(document.version),
-        )
-    })
+    (language != Language::Unknown && configuration.language_is_enabled(&path, language)).then(
+        || {
+            IncrementalDocument::new(
+                document.text.as_bytes().to_vec(),
+                language,
+                options.scan,
+                i64::from(document.version),
+            )
+        },
+    )
 }
 
 fn annotated_workspace_edit(
@@ -1522,26 +1634,71 @@ mod tests {
 
     #[derive(serde::Deserialize)]
     struct EditorLanguageRow {
+        name: String,
         editor_ids: Vec<String>,
+        #[serde(default)]
+        extension_dialects: std::collections::BTreeMap<String, String>,
     }
 
     #[test]
     fn every_editor_language_identifier_reaches_a_built_in_language() {
         let table: EditorLanguageTable = toml::from_str(include_str!("../assets/languages.toml"))
             .expect("packaged languages.toml parses");
-        let identifiers: Vec<_> = table
-            .languages
-            .iter()
-            .flat_map(|language| &language.editor_ids)
-            .collect();
         let uri = Url::parse("file:///buffer").expect("a well-formed URI");
-        assert!(!identifiers.is_empty());
-        for id in identifiers {
-            let (language, _) = language_from_lsp(id, &uri, b"");
-            assert!(
-                Language::ALL.contains(&language),
-                "the editor identifier `{id}` reaches {language}, which has no built-in scanner"
-            );
+        assert!(!table.languages.is_empty());
+        for entry in table.languages {
+            let expected = entry.name.parse::<Language>().unwrap();
+            assert!(Language::ALL.contains(&expected));
+            assert!(!entry.editor_ids.is_empty(), "{expected}");
+            for id in entry.editor_ids {
+                let (language, _) = language_from_lsp(&id, &uri, b"");
+                assert_eq!(
+                    language, expected,
+                    "the language for editor identifier `{id}`"
+                );
+            }
+        }
+    }
+
+    #[test]
+    fn compound_extensions_select_the_dialect_for_the_matching_language_id() {
+        let table: EditorLanguageTable =
+            toml::from_str(include_str!("../assets/languages.toml")).unwrap();
+        for entry in table.languages {
+            for (suffix, dialect) in entry.extension_dialects {
+                if !suffix.contains('.') {
+                    continue;
+                }
+                let uri = Url::parse(&format!("file:///tmp/Proof.{suffix}")).unwrap();
+                for id in &entry.editor_ids {
+                    let (language, mode) = language_from_lsp(id, &uri, b"");
+                    assert_eq!(language.as_str(), entry.name, "{id} on {suffix}");
+                    assert_eq!(mode.as_str(), dialect, "{id} on {suffix}");
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn compound_literate_names_resolve_markdown_documents() {
+        let table: EditorLanguageTable =
+            toml::from_str(include_str!("../assets/languages.toml")).unwrap();
+        let ordinary = Url::parse("file:///tmp/Proof.md").unwrap();
+        assert_eq!(
+            language_from_lsp("markdown", &ordinary, b""),
+            (Language::Markdown, Dialect::Standard)
+        );
+        for entry in table.languages {
+            for (suffix, dialect) in entry.extension_dialects {
+                if !suffix.ends_with(".md") && !suffix.ends_with(".markdown") {
+                    continue;
+                }
+                let uri = Url::parse(&format!("file:///tmp/Proof.{suffix}")).unwrap();
+                let (language, mode) = language_from_lsp("markdown", &uri, b"");
+                assert_eq!(language.as_str(), entry.name, "{suffix}");
+                assert_eq!(mode.as_str(), dialect, "{suffix}");
+                assert_eq!(language_from_lsp("rust", &uri, b"").0, Language::Rust);
+            }
         }
     }
 

@@ -233,6 +233,34 @@ protected = [
 }
 
 #[test]
+fn the_tag_inventory_distinguishes_blocks_from_similar_line_comments() {
+    let directory = tempfile::tempdir().unwrap();
+    let path = directory.path();
+    for name in ["proof.acl2", "script.sh"] {
+        fs::write(path.join(name), b"#| NOTE: keep |#\n").unwrap();
+    }
+    let output = run(path, &["tags", "--format", "json"]);
+    assert!(output.status.success(), "{output:?}");
+    let inventory: serde_json::Value = serde_json::from_slice(&output.stdout).unwrap();
+    assert_eq!(inventory["counts"], serde_json::json!({"NOTE": 1}));
+}
+
+#[test]
+fn the_tag_inventory_reads_tags_after_batch_commands() {
+    let directory = tempfile::tempdir().unwrap();
+    let path = directory.path();
+    fs::write(
+        path.join("run.cmd"),
+        b"REM NOTE: first\r\n@rEm NOTE: second\r\nREMEMBER NOTE\r\n",
+    )
+    .unwrap();
+    let output = run(path, &["tags", "--format", "json"]);
+    assert!(output.status.success(), "{output:?}");
+    let inventory: serde_json::Value = serde_json::from_slice(&output.stdout).unwrap();
+    assert_eq!(inventory["counts"], serde_json::json!({"NOTE": 2}));
+}
+
+#[test]
 fn the_tag_inventory_reports_both_kinds_of_drift() {
     let directory = tempfile::tempdir().expect("a temporary directory");
     let path = directory.path();

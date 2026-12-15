@@ -7,6 +7,22 @@ All notable changes to OComment will be documented here. The project follows
 
 ### Added
 
+- OComment scans 104 built-in languages.
+  [Proof files](docs/languages.md#checking-proofs-and-build-files) include Lean, Rocq, Agda, Idris, Isabelle, TLA+, and SMT-LIB.
+  The CLI and editors recognize GitHub Actions, GitLab CI/CD, Jenkins, Dockerfile, Makefile, Bazel, and Terraform inputs.
+  [Shell exclusions](docs/languages.md#layout-and-migration) still protect `Dockerfile`, `Containerfile`, `Makefile`, and `GNUmakefile`.
+  Xcode support covers build settings, schemes, workspaces, test plans, and XML property lists.
+  The `idris-package` dialect preserves dashes in package and dependency names in `.ipkg` files.
+  Rust callers can list supported dialects with `Language::dialects()`.
+  [Plugin routes](docs/plugins.md) preserve the comment rules for the detected language.
+  Rust callers can use `PreparedScanner::scan_plugin_spans` to protect directives and preserve layout for matching comments.
+  Staged fixes stop when a comment edit would cross an unchanged line.
+  The `ratchet` command counts comments from the selected plugin.
+- OComment recognizes `.ignore`, `.rgignore`, `.helmignore`, and Dockerfile-specific ignore files.
+- The VS Code extension recognizes 154 language identifiers.
+- Use `--stdin-filename` with `check`, `scan`, `diff`, and `strip` to select a language and configuration for a buffer.
+  The command reads standard input and leaves the named file untouched.
+
 - A second axis: what a comment *says*, as well as whether it stays.
   `[style]` is a table beside `[policy.allow]` rather than inside it, because
   the two have different consequences — a comment that fails a condition of
@@ -54,6 +70,13 @@ All notable changes to OComment will be documented here. The project follows
 
 ### Fixed
 
+- The `editorconfig` and `indented-hash` profiles recognize comments after spaces and tabs.
+  [The configuration guide](docs/configuration.md#the-profiles-ocomment-ships-with) lists affected files and report changes.
+  Rust callers can use [the updated `LineDelimiter` fields](docs/library.md#versioning).
+- The Dune scanner preserves `#|...|#` inside names.
+- Git configuration files and opam manifests now use dedicated scanners that preserve comment markers in quoted values.
+- Git and unified diff headers in `.patch` and `.diff` files prevent accidental detection of HTML in patch hunks.
+- The Perl scanner recognizes the defined-or operator after array indexing and parenthesized expressions.
 - Sentence wrapping keeps an isolated list marker separate from the following paragraph.
 - The differential runner now uses `conservative` for fixtures that omit the policy.
 - The previous policy table incorrectly listed `doc-line` and `doc-block` for removal under `conservative`.
@@ -243,12 +266,10 @@ Tests and specifications keep their input comments.
   passed, because the result still lexed and was still idempotent: nothing in
   it could know the file now means something else.
 
-  `LineDelimiter` gains `requires_line_start`, in both implementations and in
-  the shared corpus, and the shipped profile is split. `hash-line` is the
-  pattern-list family — `CODEOWNERS`, the `ignore` files, `.editorconfig`, the
-  ledger — and `hash-anywhere` is `.gitmodules` and `.opam`, whose syntaxes do
-  let a comment open after a value. They are two profiles because the two rules
-  disagree about the same byte.
+  Both scanners support `requires_line_start` on `LineDelimiter`.
+  The `hash-line` profile applies the rule to ignore files, the ledger, and most `CODEOWNERS` files.
+  The `github-codeowners` profile recognizes inline comments in `.github/CODEOWNERS`.
+  Git configuration and opam scanners handle inline comments in `.gitmodules` and `.opam`.
 
   **If you ran `ocomment fix` over a pattern file with a build that had the
   bundled profiles, check it.** The lines at risk are the ones with a `#` in
@@ -706,7 +727,7 @@ Tests and specifications keep their input comments.
   guess.
 
 
-- Byte-oriented scanners and transformations for 31 built-in languages and the documented dialects.
+- Byte-oriented scanners and transformations for 30 built-in languages and the documented dialects.
 - CLI, staged Git fixes, LSP 3.18 server, declarative profiles, and sandboxed
   WASM component plugins.
 - Independent OCaml reference implementation and byte-for-byte differential
@@ -765,7 +786,7 @@ Tests and specifications keep their input comments.
   for the OCaml reference. `CONTRIBUTING.md` documents the tags.
 - A source-only VS Code extension under `editors/vscode`. It is a client only:
   it launches the separately installed `ocomment lsp`,
-  attaches it to the thirty-seven language identifiers OComment scans, and
+  attaches it to the thirty-five language identifiers OComment scans, and
   exposes the server's quick fixes, `source.fixAll.ocomment`, code lens, and
   pull diagnostics, plus `OComment: Remove comments in file`, `... in
   workspace`, `OComment: Restart server`, `OComment: Show output`, and a status

@@ -1,6 +1,10 @@
 //! The LSP server, exercised over its own stdio protocol.
 
 mod common;
+#[path = "common/language_inputs.rs"]
+mod language_inputs;
+#[path = "common/plugin_route.rs"]
+mod plugin_route;
 
 use serde_json::{Value, json};
 use std::{
@@ -762,6 +766,39 @@ fn editor_language_ids_name_languages_the_path_alone_would_not() {
 }
 
 #[test]
+fn editors_find_only_the_intended_comment_for_every_language() {
+    let workspace = tempfile::tempdir().unwrap();
+    let mut client = LspClient::start(workspace.path());
+    client.initialize(workspace.path(), &["utf-8"]);
+    for &(file, id, text, marker) in language_inputs::EXAMPLES {
+        let uri = Url::from_file_path(workspace.path().join(file)).unwrap();
+        client.send(json!({
+            "jsonrpc": "2.0", "method": "textDocument/didOpen",
+            "params": { "textDocument": {
+                "uri": uri, "languageId": id, "version": 1, "text": text
+            }}
+        }));
+        let pushed = client.notification("textDocument/publishDiagnostics");
+        assert_eq!(pushed["params"]["uri"], uri.as_str());
+        let diagnostics = pushed["params"]["diagnostics"].as_array().unwrap();
+        assert_eq!(diagnostics.len(), 1, "{file}: {pushed}");
+        let before = text.split_once(marker).unwrap().0;
+        let line = before.matches('\n').count();
+        let column = before.rsplit('\n').next().unwrap().len();
+        assert_eq!(diagnostics[0]["code"], "removable-comment", "{file}");
+        assert_eq!(
+            diagnostics[0]["range"],
+            json!({
+                "start": {"line": line, "character": column},
+                "end": {"line": line, "character": column + marker.len()}
+            }),
+            "{file}"
+        );
+    }
+    client.stop();
+}
+
+#[test]
 fn haskell_editor_ids_preserve_operators_and_literate_prose() {
     let workspace = tempfile::tempdir().unwrap();
     let mut client = LspClient::start(workspace.path());
@@ -823,6 +860,135 @@ fn explicit_language_and_dialect_precede_profiles_on_save() {
     let response = client.response(8);
     assert_eq!(response["result"].as_array().unwrap().len(), 1);
     assert_eq!(response["result"][0]["range"]["start"], start);
+    client.stop();
+}
+
+#[test]
+fn shell_exclusions_protect_build_files_from_editor_changes() {
+    let workspace = tempfile::tempdir().unwrap();
+    std::fs::write(
+        workspace.path().join(".ocomment.toml"),
+        "version = 1\n[lsp]\non_save = true\n[languages.shell]\nenabled = false\n",
+    )
+    .unwrap();
+    assert_diagnostics_and_save_edits(
+        workspace.path(),
+        "# remove\n",
+        &[
+            ("Dockerfile", "dockerfile", 0),
+            ("containerfile", "plaintext", 0),
+            ("Makefile", "makefile", 0),
+            ("GNUmakefile", "plaintext", 0),
+            ("rules.mk", "makefile", 1),
+            ("Dockerfile.test", "dockerfile", 1),
+        ],
+    );
+}
+
+#[test]
+fn a_plugin_route_cannot_enable_diagnostics_or_edits_for_a_disabled_language() {
+    let workspace = tempfile::tempdir().unwrap();
+    plugin_route::route_disabled_rust(workspace.path());
+    assert_plugin_respects_rust_rules(workspace.path());
+}
+
+#[test]
+fn routed_plugins_keep_haskell_line_markers_in_open_documents() {
+    let workspace = tempfile::tempdir().unwrap();
+    let source = "{-\n#line 7\n-}\n";
+    plugin_route::block(workspace.path(), 0..source.len() - 1);
+    assert_diagnostics_and_save_edits(
+        workspace.path(),
+        source,
+        &[
+            ("A.hs", "plaintext", 0),
+            ("B.custom", "haskell", 0),
+            ("C.custom", "plaintext", 1),
+        ],
+    );
+}
+
+#[test]
+fn routed_plugins_keep_patterns_from_filenames_and_editor_languages() {
+    let workspace = tempfile::tempdir().unwrap();
+    plugin_route::install(workspace.path());
+    assert_plugin_respects_rust_rules(workspace.path());
+}
+
+fn assert_plugin_respects_rust_rules(root: &Path) {
+    assert_diagnostics_and_save_edits(
+        root,
+        "a##b\n",
+        &[
+            ("a.rs", "plaintext", 0),
+            ("b.lean", "plaintext", 1),
+            ("c.custom", "rust", 0),
+            ("d.custom", "lean4", 1),
+            ("e.lean", "rust", 0),
+            ("f.rs", "lean4", 0),
+        ],
+    );
+}
+
+fn assert_diagnostics_and_save_edits(root: &Path, text: &str, cases: &[(&str, &str, usize)]) {
+    let mut client = LspClient::start(root);
+    client.initialize(root, &["utf-8"]);
+    for &(file, language, count) in cases {
+        let uri = Url::from_file_path(root.join(file)).unwrap();
+        client.send(json!({
+            "jsonrpc": "2.0", "method": "textDocument/didOpen",
+            "params": { "textDocument": {
+                "uri": uri, "languageId": language, "version": 1,
+                "text": text
+            }}
+        }));
+        let pushed = client.notification("textDocument/publishDiagnostics");
+        let diagnostics = pushed["params"]["diagnostics"].as_array().unwrap();
+        assert_eq!(diagnostics.len(), count, "{file}: {pushed}");
+        client.send(json!({
+            "jsonrpc": "2.0", "id": 8, "method": "textDocument/willSaveWaitUntil",
+            "params": { "textDocument": { "uri": uri }, "reason": 1 }
+        }));
+        let response = client.response(8);
+        assert_eq!(
+            response["result"].as_array().unwrap().len(),
+            count,
+            "{file}: {response}"
+        );
+    }
+    client.stop();
+}
+
+#[test]
+fn plugin_routes_precede_editor_language_ids_and_file_detection() {
+    let workspace = tempfile::tempdir().unwrap();
+    plugin_route::install(workspace.path());
+    let mut client = LspClient::start(workspace.path());
+    client.initialize(workspace.path(), &["utf-8"]);
+    for (file, id, column) in [
+        ("Profile.lean", "lean4", 5),
+        ("Explicit.lean", "lean4", 13),
+        ("Proof.lean", "lean4", 1),
+        ("Path.lean", "plaintext", 1),
+        ("view.sql", "sql", 1),
+    ] {
+        let uri = Url::from_file_path(workspace.path().join(file)).unwrap();
+        client.send(json!({
+            "jsonrpc": "2.0", "method": "textDocument/didOpen",
+            "params": { "textDocument": {
+                "uri": uri, "languageId": id, "version": 1,
+                "text": "a##b ;; scan -- keep\n"
+            }}
+        }));
+        let pushed = client.notification("textDocument/publishDiagnostics");
+        let diagnostics = pushed["params"]["diagnostics"].as_array().unwrap();
+        assert_eq!(diagnostics.len(), 1, "{pushed}");
+        assert_eq!(diagnostics[0]["code"], "removable-comment");
+        assert_eq!(
+            diagnostics[0]["range"]["start"]["character"], column,
+            "{file}"
+        );
+    }
     client.stop();
 }
 

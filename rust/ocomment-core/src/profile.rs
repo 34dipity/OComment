@@ -60,7 +60,7 @@ pub struct DeclarativeProfile {
     /// The scanner never reads this; it is for whoever picks a profile for a path.
     #[serde(default)]
     pub extensions: Vec<String>,
-    /// Whole file names this profile claims, matched case-sensitively.
+    /// Case-sensitive file names or relative path suffixes with `/` between components.
     ///
     /// Some of the files most worth reaching have no extension at all -- `dune`, `CODEOWNERS`, `Doxyfile` -- and a profile that could only be selected by suffix could not describe them.
     /// Case-sensitive because these names are conventions of the tools that read them, and those tools are case-sensitive about them.
@@ -119,6 +119,12 @@ pub struct LineDelimiter {
     /// The rule is the whole line's first byte and not "after whitespace", because leading whitespace in such a file is part of the pattern too.
     #[serde(default)]
     pub requires_line_start: bool,
+    /// Only spaces and tabs may precede the token on its line.
+    #[serde(default)]
+    pub requires_first_nonblank: bool,
+    /// End at LF or CRLF, treating a lone carriage return as comment text.
+    #[serde(default)]
+    pub ends_at_lf: bool,
     /// Characters that, coming directly after the token, mean it does not open a comment after all.
     ///
     /// The mirror of [`Self::requires_boundary`], which looks at the byte before.
@@ -477,6 +483,14 @@ enum Opener<'a> {
     Block(&'a BlockDelimiter),
 }
 
+fn first_nonblank(source: &[u8], index: usize) -> bool {
+    source[..index]
+        .iter()
+        .rev()
+        .find(|&&byte| !matches!(byte, b' ' | b'\t'))
+        .is_none_or(|&byte| byte == b'\n')
+}
+
 fn opener_at<'a>(
     source: &[u8],
     index: usize,
@@ -495,6 +509,7 @@ fn opener_at<'a>(
                 || source[index - 1].is_ascii_whitespace())
             && (!delimiter.requires_line_start || index == 0 || source[index - 1] == b'\n')
             && opens_past_its_run(source, index, delimiter)
+            && (!delimiter.requires_first_nonblank || first_nonblank(source, index))
         {
             consider(delimiter.start.len(), Opener::Line(delimiter));
         }
@@ -556,8 +571,20 @@ fn scan_profile_with(
         match opener_at(source, index, profile) {
             Some(Opener::Line(delimiter)) => {
                 let mut end = index + delimiter.start.len();
-                while end < source.len() && !matches!(source[end], b'\r' | b'\n') {
+                while let Some(&byte) = source.get(end) {
+                    if byte == b'\n'
+                        || (byte == b'\r'
+                            && (!delimiter.ends_at_lf || source.get(end + 1) == Some(&b'\n')))
+                    {
+                        break;
+                    }
                     end += 1;
+                }
+                if (delimiter.requires_line_start || delimiter.requires_first_nonblank)
+                    && matches!(&source[end..], [b'\r', next, ..] if *next != b'\n')
+                {
+                    index = end;
+                    continue;
                 }
                 comments.push(profile_comment(
                     source,

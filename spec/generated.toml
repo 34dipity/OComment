@@ -3,6 +3,9 @@ version = 1
 filenames = [
     "Cargo.lock",
     "mise.lock",
+    ".terraform.lock.hcl",
+    "MODULE.bazel.lock",
+    "lake-manifest.json",
     "package-lock.json",
     "pnpm-lock.yaml",
     "yarn.lock",

@@ -1,6 +1,10 @@
 //! The command line, exercised through the built binary.
 
 mod common;
+#[path = "common/language_inputs.rs"]
+mod language_inputs;
+#[path = "common/plugin_route.rs"]
+mod plugin_route;
 
 use std::{
     collections::BTreeSet,
@@ -1073,6 +1077,76 @@ fn path_language_override_uses_its_language_policy_and_cli_stays_final() {
 }
 
 #[test]
+fn shell_exclusions_still_cover_build_files_that_used_the_shell_scanner() {
+    let directory = repository();
+    let root = directory.path();
+    let config = root.join(".ocomment.toml");
+    fs::write(&config, "version = 1\n[languages.shell]\nenabled = false\n").unwrap();
+    let former = ["Dockerfile", "Containerfile", "Makefile", "GNUmakefile"];
+    let source = b"# remove\n";
+    for name in former {
+        fs::write(root.join(name), source).unwrap();
+        git(root, &["add", "--", name]);
+    }
+    let staged = run(root, &["fix", "--staged", "--index-only"]);
+    for name in former {
+        assert_eq!(
+            git(root, &["show", &format!(":{name}")]),
+            source,
+            "{name}: {staged:?}"
+        );
+        let fixed = run(root, &["fix", name]);
+        assert!(fixed.status.success(), "{fixed:?}");
+        assert_eq!(fs::read(root.join(name)).unwrap(), source, "{name}");
+        let buffer = run_stdin(root, &["check", "--stdin-filename", name, "-"], source);
+        assert!(buffer.status.success(), "{buffer:?}");
+        assert!(
+            String::from_utf8_lossy(&buffer.stdout).contains("language disabled"),
+            "{name}"
+        );
+    }
+    assert!(staged.status.success(), "{staged:?}");
+}
+
+#[test]
+fn only_former_shell_filenames_inherit_the_shell_exclusion() {
+    let directory = repository();
+    let root = directory.path();
+    let config = root.join(".ocomment.toml");
+    let settings = "version = 1\n[languages.shell]\nenabled = false\n";
+    fs::write(&config, settings).unwrap();
+    let check = |name: &str, options: &[&str]| {
+        let mut args = vec!["check", "--stdin-filename", name, "-"];
+        args.extend_from_slice(options);
+        let output = run_stdin(root, &args, b"# remove\n");
+        output.status.code()
+    };
+    for name in [
+        "base.mk",
+        "BSDmakefile",
+        "Makefile.am",
+        "Makefile.ci",
+        "Dockerfile.prod",
+        "app.containerfile",
+    ] {
+        assert_eq!(check(name, &[]), Some(1), "{name}");
+    }
+    assert_eq!(check("makefile", &["--language", "makefile"]), Some(1));
+    for (language, enabled, excluded) in [
+        ("dockerfile", "dockerfile", "MAKEFILE"),
+        ("makefile", "GNUMakefile", "containerfile"),
+    ] {
+        fs::write(
+            &config,
+            format!("{settings}[languages.{language}]\nenabled = true\n"),
+        )
+        .unwrap();
+        assert_eq!(check(enabled, &[]), Some(1), "{enabled}");
+        assert_eq!(check(excluded, &[]), Some(0), "{excluded}");
+    }
+}
+
+#[test]
 fn disabled_path_language_is_skipped_but_explicit_cli_language_wins() {
     let directory = tempfile::tempdir().unwrap();
     fs::write(
@@ -1108,6 +1182,63 @@ fn disabled_path_language_is_skipped_but_explicit_cli_language_wins() {
 }
 
 #[test]
+fn staged_edits_match_stdin_and_files_for_every_language() {
+    let repository = repository();
+    let root = repository.path();
+    fs::write(
+        root.join(".ocomment.toml"),
+        "version = 1\n[files]\nhidden = true\n",
+    )
+    .unwrap();
+    let mut languages = std::collections::BTreeSet::new();
+    for &(name, _, input, _) in language_inputs::EXAMPLES {
+        let file = root.join(name);
+        fs::create_dir_all(file.parent().unwrap()).unwrap();
+        fs::write(&file, input).unwrap();
+        let found = ocomment_core::detect_language(Some(&file), input.as_bytes())
+            .unwrap_or_else(|| panic!("no language for {name}"));
+        languages.insert(found.language.as_str());
+    }
+    let all = ocomment_core::Language::ALL
+        .into_iter()
+        .map(ocomment_core::Language::as_str)
+        .collect();
+    assert_eq!(languages, all);
+    git(root, &["add", "-f", "--", "."]);
+    let staged = run(root, &["fix", "--staged", "--index-only"]);
+    assert_eq!(staged.status.code(), Some(1), "{staged:?}");
+    for &(name, _, input, _) in language_inputs::EXAMPLES {
+        assert_eq!(
+            fs::read_to_string(root.join(name)).unwrap(),
+            input,
+            "{name}"
+        );
+    }
+    let fixed = run(root, &["fix", "."]);
+    assert!(fixed.status.success(), "{fixed:?}");
+    for &(name, _, input, marker) in language_inputs::EXAMPLES {
+        let expected = if name == "Case.fst" {
+            input.replace(marker, &" ".repeat(marker.len()))
+        } else {
+            input.replace(marker, "")
+        };
+        assert_eq!(
+            git(root, &["show", &format!(":{name}")]),
+            expected.as_bytes(),
+            "{name}"
+        );
+        let stripped = run_stdin(root, &["strip", "--stdin-filename", name], input.as_bytes());
+        assert!(stripped.status.success(), "{name}: {stripped:?}");
+        assert_eq!(stripped.stdout, expected.as_bytes(), "{name}: {stripped:?}");
+        assert_eq!(
+            fs::read_to_string(root.join(name)).unwrap(),
+            expected,
+            "{name}"
+        );
+    }
+}
+
+#[test]
 fn haskell_fix_keeps_ghc_pragmas_and_whole_operators() {
     let directory = repository();
     let root = directory.path();
@@ -1128,6 +1259,51 @@ fn haskell_fix_keeps_ghc_pragmas_and_whole_operators() {
     assert_eq!(staged.status.code(), Some(1), "{staged:?}");
     assert_eq!(git(root, &["show", ":Math.hs"]), expected.as_bytes());
     assert_eq!(fs::read_to_string(root.join("Math.hs")).unwrap(), input);
+}
+
+#[test]
+fn choosing_a_proof_language_preserves_the_literate_dialect_on_every_input() {
+    let directory = repository();
+    let root = directory.path();
+    for (name, language, marker) in [
+        ("Proof.lagda.md", "agda", "--"),
+        ("Proof.idr.md", "idris", "--"),
+        ("Proof.cry.md", "cryptol", "//"),
+    ] {
+        let input = format!("Text {marker} keep\n\n```{language}\nx = 1 {marker} drop\n```\n");
+        let expected = input.replace(&format!("{marker} drop"), "");
+        let mut args = vec!["strip", "--stdin-filename", name, "--language", language];
+        let stripped = run_stdin(root, &args, input.as_bytes());
+        assert!(stripped.status.success(), "{name}: {stripped:?}");
+        assert_eq!(
+            String::from_utf8(stripped.stdout).unwrap(),
+            expected,
+            "{name}"
+        );
+        args.extend(["--dialect", "standard"]);
+        let plain = run_stdin(root, &args, input.as_bytes());
+        assert!(plain.status.success(), "{name}: {plain:?}");
+        assert_eq!(
+            plain.stdout,
+            expected.replace(&format!("{marker} keep"), "").as_bytes(),
+            "{name}"
+        );
+
+        let path = root.join(name);
+        fs::write(&path, &input).unwrap();
+        git(root, &["add", name]);
+        let mut fix = vec!["fix", "--language", language, name];
+        let edited = run(root, &fix);
+        assert!(edited.status.success(), "{name}: {edited:?}");
+        assert_eq!(fs::read_to_string(&path).unwrap(), expected, "{name}");
+        fix.extend(["--staged", "--index-only"]);
+        let staged = run(root, &fix);
+        assert_eq!(staged.status.code(), Some(1), "{name}: {staged:?}");
+        assert_eq!(
+            git(root, &["show", &format!(":{name}")]),
+            expected.as_bytes()
+        );
+    }
 }
 
 #[test]
@@ -1206,6 +1382,331 @@ fn haskell_tidy_preserves_haddock_and_literate_structure() {
         );
         assert!(run(root, &["fix", "--tidy", name]).status.success());
     }
+}
+
+fn configure_ledger(root: &Path) {
+    let config = root.join(".ocomment.toml");
+    let mut settings = fs::read_to_string(&config).unwrap();
+    settings.push_str("\n[ratchet]\nledger = '.ledger'\n");
+    fs::write(config, settings).unwrap();
+}
+
+fn ledger_counts(root: &Path) -> Vec<String> {
+    fs::read_to_string(root.join(".ledger"))
+        .unwrap()
+        .lines()
+        .filter(|line| !line.starts_with('#') && !line.is_empty())
+        .map(str::to_owned)
+        .collect()
+}
+
+#[test]
+fn ratchet_counts_plugin_spans_under_the_detected_language_policy() {
+    let directory = repository();
+    let root = directory.path();
+    plugin_route::install(root);
+    configure_ledger(root);
+    for name in ["a.rs", "b.lean"] {
+        fs::write(root.join(name), b"a##b\n").unwrap();
+    }
+    let result = run(root, &["ratchet", "--update", "a.rs", "b.lean"]);
+    assert!(result.status.success(), "{result:?}");
+    assert_eq!(ledger_counts(root), ["1 b.lean"]);
+}
+
+#[test]
+fn routed_plugins_keep_language_patterns_on_disk_and_in_buffers() {
+    let directory = repository();
+    let root = directory.path();
+    plugin_route::install(root);
+    let source = b"a##b // keep\n";
+    let path = root.join("a.rs");
+    fs::write(&path, source).unwrap();
+    let fixed = run(root, &["fix", "a.rs"]);
+    assert!(fixed.status.success(), "{fixed:?}");
+    assert_eq!(fs::read(&path).unwrap(), source);
+    let buffer = run_stdin(root, &["strip", "--stdin-filename", "a.rs"], source);
+    assert!(buffer.status.success(), "{buffer:?}");
+    assert_eq!(buffer.stdout, source);
+    let check = run(root, &["check", "--explain", "a.rs"]);
+    assert!(check.status.success(), "{check:?}");
+    let report = String::from_utf8(check.stdout).unwrap();
+    assert!(
+        report.contains("matched keep_regex #0 `^##$` ([languages.rust])"),
+        "{report}"
+    );
+}
+
+#[test]
+fn coverage_honors_an_explicit_language_over_a_disabled_plugin_route() {
+    let directory = repository();
+    let root = directory.path();
+    plugin_route::route_disabled_rust(root);
+    fs::write(root.join("a.rs"), b"a##b // remove\n").unwrap();
+    let coverage = run(
+        root,
+        &["coverage", "--language", "rust", "--format", "json", "a.rs"],
+    );
+    assert!(coverage.status.success(), "{coverage:?}");
+    let report: serde_json::Value = serde_json::from_slice(&coverage.stdout).unwrap();
+    assert_eq!(report["scanned"], 1, "{report}");
+    assert_eq!(report["read_by"][0]["kind"], "language");
+}
+
+#[test]
+fn ratchet_honors_an_explicit_language_over_a_disabled_plugin_route() {
+    let directory = repository();
+    let root = directory.path();
+    plugin_route::route_disabled_rust(root);
+    configure_ledger(root);
+    fs::write(root.join("a.rs"), b"a##b // remove\n").unwrap();
+    let result = run(root, &["ratchet", "--update", "--language", "rust", "a.rs"]);
+    assert!(result.status.success(), "{result:?}");
+    assert_eq!(ledger_counts(root), ["1 a.rs"]);
+}
+
+#[test]
+fn a_plugin_route_cannot_enable_edits_to_a_disabled_language() {
+    let directory = repository();
+    let root = directory.path();
+    plugin_route::route_disabled_rust(root);
+    let source = b"a##b // remove\n";
+    let path = root.join("a.rs");
+    fs::write(&path, source).unwrap();
+    git(root, &["add", "a.rs"]);
+    let staged = run(root, &["fix", "--staged", "--index-only"]);
+    assert_eq!(git(root, &["show", ":a.rs"]), source, "{staged:?}");
+    assert!(staged.status.success(), "{staged:?}");
+    let fixed = run(root, &["fix", "a.rs"]);
+    assert!(fixed.status.success(), "{fixed:?}");
+    assert_eq!(fs::read(&path).unwrap(), source);
+    let check = run_stdin(root, &["check", "--stdin-filename", "a.rs", "-"], source);
+    assert!(check.status.success(), "{check:?}");
+    assert!(String::from_utf8_lossy(&check.stdout).contains("language disabled"));
+    let forced = run(root, &["fix", "a.rs", "--language", "rust"]);
+    assert!(forced.status.success(), "{forced:?}");
+    assert_eq!(fs::read(&path).unwrap(), b"a##b \n");
+}
+
+#[test]
+fn plugin_routes_precede_detected_languages_on_disk() {
+    let directory = repository();
+    let root = directory.path();
+    plugin_route::install(root);
+    let source = b"a##b ;; scan -- keep\n";
+    for (name, args, expected) in [
+        ("Explicit.lean", &[][..], &b"a##b ;; scan \n"[..]),
+        ("Profile.lean", &[][..], b"a##b \n"),
+        (
+            "Forced.lean",
+            &["--language", "lean"][..],
+            b"a##b ;; scan \n",
+        ),
+        ("Project.LEAN", &[][..], b"a b ;; scan -- keep\n"),
+    ] {
+        let file = root.join(name);
+        fs::write(&file, source).unwrap();
+        let mut command = vec!["fix", name];
+        command.extend_from_slice(args);
+        let result = run(root, &command);
+        assert!(result.status.success(), "{result:?}");
+        assert_eq!(fs::read(file).unwrap(), expected, "{name}");
+    }
+}
+
+#[test]
+fn plugin_routes_precede_detected_languages_in_named_buffers() {
+    let directory = repository();
+    let root = directory.path();
+    plugin_route::install(root);
+    let result = run_stdin(
+        root,
+        &["strip", "--stdin-filename", "Proof.lean"],
+        b"a##b -- keep\n",
+    );
+    assert!(result.status.success(), "{result:?}");
+    assert_eq!(result.stdout, b"a b -- keep\n");
+}
+
+#[test]
+fn plugin_routes_validate_path_dialects_against_the_detected_language() {
+    let directory = repository();
+    let root = directory.path();
+    plugin_route::install(root);
+    let source = b"a##b -- keep\n";
+    let path = root.join("view.sql");
+    fs::write(&path, source).unwrap();
+    git(root, &["add", "view.sql"]);
+    let stripped = run_stdin(root, &["strip", "--stdin-filename", "view.sql"], source);
+    assert!(stripped.status.success(), "{stripped:?}");
+    assert_eq!(stripped.stdout, b"a b -- keep\n");
+    let fixed = run(root, &["fix", "--staged"]);
+    assert_eq!(fixed.status.code(), Some(1), "{fixed:?}");
+    assert_eq!(fs::read(&path).unwrap(), stripped.stdout);
+    assert_eq!(git(root, &["show", ":view.sql"]), stripped.stdout);
+}
+
+#[test]
+fn plugin_routes_precede_bundled_profiles() {
+    let directory = repository();
+    let root = directory.path();
+    plugin_route::install(root);
+    let result = run_stdin(
+        root,
+        &["strip", "--stdin-filename", "iface.wit"],
+        b"a##b // keep\n",
+    );
+    assert!(result.status.success(), "{result:?}");
+    assert_eq!(result.stdout, b"a b // keep\n");
+}
+
+#[test]
+fn routed_plugins_leave_literate_prose_outside_the_edit_plan() {
+    let directory = repository();
+    let root = directory.path();
+    let source = b"{- prose -}\n\n> answer = 42\n";
+    plugin_route::block(root, 0..11);
+    fs::write(root.join("A.lhs"), source).unwrap();
+    let stripped = run_stdin(root, &["strip", "--stdin-filename", "A.lhs"], source);
+    assert!(stripped.status.success(), "{stripped:?}");
+    assert_eq!(stripped.stdout, source);
+    let checked = run(root, &["check", "A.lhs"]);
+    assert!(checked.status.success(), "{checked:?}");
+    let control = run_stdin(root, &["strip", "--stdin-filename", "A.hs"], source);
+    assert!(control.status.success(), "{control:?}");
+    assert_ne!(control.stdout, source);
+}
+
+#[test]
+fn routed_plugins_preserve_haskell_binding_columns() {
+    let directory = repository();
+    let root = directory.path();
+    let source = b"f = let {- x -} a = 1\n                b = 2\n    in a + b\n";
+    plugin_route::block(root, 8..15);
+    for layout in ["lines", "compact", "columns"] {
+        let routed = run_stdin(
+            root,
+            &["strip", "--stdin-filename", "A.hs", "--layout", layout],
+            source,
+        );
+        assert!(routed.status.success(), "{routed:?}");
+        assert_eq!(
+            routed.stdout, b"f = let         a = 1\n                b = 2\n    in a + b\n",
+            "{layout}"
+        );
+    }
+}
+
+#[test]
+fn routed_plugins_cannot_remove_all_or_part_of_a_pragma_without_force() {
+    let source = b"{-# LANGUAGE LambdaCase #-}\n";
+    for span in [0..source.len() - 1, 4..12] {
+        let directory = repository();
+        let root = directory.path();
+        plugin_route::block(root, span.clone());
+        let mut args = vec!["strip", "--stdin-filename", "A.hs", "--policy", "all"];
+        let kept = run_stdin(root, &args, source);
+        assert!(kept.status.success(), "{kept:?}");
+        assert_eq!(kept.stdout, source, "{span:?}");
+        args.push("--force-protected");
+        let forced = run_stdin(root, &args, source);
+        assert!(forced.status.success(), "{forced:?}");
+        assert_ne!(forced.stdout, source, "{span:?}");
+    }
+}
+
+#[test]
+fn routed_plugins_keep_haskell_line_markers_in_files_buffers_and_the_index() {
+    let directory = repository();
+    let root = directory.path();
+    let source = b"{-\n#line 7\n-}\n";
+    plugin_route::block(root, 0..source.len() - 1);
+    fs::write(root.join("A.hs"), source).unwrap();
+    git(root, &["add", "A.hs"]);
+    for args in [
+        &["check", "--format", "json", "A.hs"][..],
+        &["check", "--format", "json", "--staged"],
+    ] {
+        let result = run(root, args);
+        let report: serde_json::Value = serde_json::from_slice(&result.stdout).unwrap();
+        let file = &report["files"][0];
+        assert_eq!(file["language"], "unknown");
+        assert_eq!(file["report"]["language"], "unknown");
+        assert_eq!(file["read_by"]["kind"], "plugin");
+        assert_eq!(file["report"]["comments"][0]["kind"], "load-bearing");
+        assert!(result.status.success(), "{result:?}");
+    }
+    let buffer = run_stdin(root, &["strip", "--stdin-filename", "A.hs"], source);
+    assert!(buffer.status.success(), "{buffer:?}");
+    assert_eq!(buffer.stdout, source);
+    let fixed = run(root, &["fix", "--staged"]);
+    assert!(fixed.status.success(), "{fixed:?}");
+    assert_eq!(git(root, &["show", ":A.hs"]), source);
+    assert_eq!(fs::read(root.join("A.hs")).unwrap(), source);
+}
+
+#[test]
+fn a_staged_plugin_edit_cannot_cross_an_unchanged_line() {
+    let directory = repository();
+    let root = directory.path();
+    let file = root.join("a.rs");
+    fs::write(&file, b"original\nshared\nend\n").unwrap();
+    git(root, &["add", "a.rs"]);
+    git(root, &["commit", "-qm", "base"]);
+    let staged = b"changed\nshared\nnew\n";
+    fs::write(&file, staged).unwrap();
+    git(root, &["add", "a.rs"]);
+    plugin_route::block(root, 0..staged.len() - 1);
+    let before = git(root, &["write-tree"]);
+    for args in [
+        &["fix", "--staged", "--index-only"][..],
+        &["fix", "--staged", "--force-invalid"],
+        &["diff", "--staged"],
+    ] {
+        let result = run(root, args);
+        assert_eq!(git(root, &["write-tree"]), before, "{args:?} {result:?}");
+        assert_eq!(fs::read(&file).unwrap(), staged, "{args:?}");
+        assert_eq!(result.status.code(), Some(2), "{args:?} {result:?}");
+        let report = String::from_utf8(result.stdout).unwrap();
+        assert!(report.contains("staged-existing-block-comment"), "{report}");
+        assert!(!report.contains("-shared"), "{report}");
+    }
+    let tidy = run(root, &["fix", "--staged", "--tidy"]);
+    assert_eq!(tidy.status.code(), Some(1), "{tidy:?}");
+    assert!(tidy.stdout.is_empty());
+    assert_eq!(git(root, &["write-tree"]), before);
+    assert_eq!(fs::read(&file).unwrap(), staged);
+}
+
+#[test]
+fn routed_plugins_keep_language_patterns_in_the_index() {
+    let directory = repository();
+    let root = directory.path();
+    plugin_route::install(root);
+    let source = b"a##b // keep\n";
+    let path = root.join("a.rs");
+    fs::write(&path, source).unwrap();
+    git(root, &["add", "a.rs"]);
+    fs::write(&path, b"unstaged\n").unwrap();
+    let fixed = run(root, &["fix", "--staged", "--index-only"]);
+    assert_eq!(git(root, &["show", ":a.rs"]), source, "{fixed:?}");
+    assert!(fixed.status.success(), "{fixed:?}");
+    assert_eq!(fs::read(path).unwrap(), b"unstaged\n");
+}
+
+#[test]
+fn plugin_routes_precede_detected_languages_in_the_index() {
+    let directory = repository();
+    let root = directory.path();
+    plugin_route::install(root);
+    let path = root.join("Proof.lean");
+    fs::write(&path, b"a##b -- keep\n").unwrap();
+    git(root, &["add", "Proof.lean"]);
+    fs::write(&path, b"a##b -- unstaged\n").unwrap();
+    let result = run(root, &["fix", "--staged", "--index-only"]);
+    assert_eq!(result.status.code(), Some(1), "{result:?}");
+    assert_eq!(git(root, &["show", ":Proof.lean"]), b"a b -- keep\n");
+    assert_eq!(fs::read(path).unwrap(), b"a##b -- unstaged\n");
 }
 
 #[test]
@@ -1309,6 +1810,30 @@ fn a_profile_claim_outranks_html_markers_in_string_literals() {
         String::from_utf8_lossy(&staged.stderr)
     );
     assert_eq!(git(directory.path(), &["show", ":page.gleam"]), source);
+}
+
+#[test]
+fn markup_in_patch_hunks_is_literal_input() {
+    let directory = repository();
+    let patch = b"diff --git a/page b/page\n--- a/page\n+++ b/page\n@@ -1 +1 @@\n-<html>old</html>\n+<html><!-- input --></html>\n";
+    let unified = b"--- a/page\n+++ b/page\n@@ -1 +1 @@\n-<html>\n+<html\n";
+    for (name, patch) in [
+        ("site.patch", unified.as_slice()),
+        ("site.diff", patch.as_slice()),
+    ] {
+        let path = directory.path().join(name);
+        fs::write(&path, patch).unwrap();
+        git(directory.path(), &["add", name]);
+        for options in [
+            vec!["fix", "--policy", "all", name],
+            vec!["fix", "--policy", "all", "--staged", name],
+        ] {
+            let output = run(directory.path(), &options);
+            assert_eq!(output.status.code(), Some(0), "{output:?}");
+            assert_eq!(fs::read(&path).unwrap(), patch);
+            assert_eq!(git(directory.path(), &["show", &format!(":{name}")]), patch);
+        }
+    }
 }
 
 #[test]
@@ -1510,6 +2035,94 @@ fn init_help_documents_force_and_stdout() {
     for needle in ["--force", "--stdout"] {
         assert!(help.contains(needle), "`{needle}` is missing from:\n{help}");
     }
+}
+
+#[test]
+fn staged_line_selection_ignores_display_conversions() {
+    let directory = repository();
+    let root = directory.path();
+    let path = root.join("value.rs");
+    fs::write(root.join(".gitattributes"), b"*.rs diff=summary\n").unwrap();
+    git(
+        root,
+        &["config", "diff.summary.textconv", "git hash-object"],
+    );
+    fs::write(&path, b"let old = 1; // existing\n").unwrap();
+    git(root, &["add", "value.rs"]);
+    git(root, &["commit", "-qm", "base"]);
+    fs::write(
+        &path,
+        b"let old = 1; // existing\nlet added = 2; // remove\n",
+    )
+    .unwrap();
+    git(root, &["add", "value.rs"]);
+    let fixed = run(root, &["fix", "--staged", "--index-only"]);
+    assert_eq!(fixed.status.code(), Some(1), "{fixed:?}");
+    assert_eq!(
+        git(root, &["show", ":value.rs"]),
+        b"let old = 1; // existing\nlet added = 2; \n"
+    );
+}
+
+#[test]
+fn staged_line_selection_ignores_external_diff_output() {
+    let directory = repository();
+    let root = directory.path();
+    git(root, &["config", "diff.external", "git --version"]);
+    fs::write(root.join("value.rs"), b"let value = 1; // remove\n").unwrap();
+    git(root, &["add", "value.rs"]);
+    let fixed = run(root, &["fix", "--staged", "--index-only"]);
+    assert_eq!(fixed.status.code(), Some(1), "{fixed:?}");
+    assert_eq!(git(root, &["show", ":value.rs"]), b"let value = 1; \n");
+}
+
+#[test]
+fn staged_line_selection_excludes_context_between_hunks() {
+    let directory = repository();
+    let root = directory.path();
+    let path = root.join("value.rs");
+    git(root, &["config", "diff.interHunkContext", "3"]);
+    fs::write(&path, b"let middle = 1; // existing\n").unwrap();
+    git(root, &["add", "value.rs"]);
+    git(root, &["commit", "-qm", "base"]);
+    fs::write(
+        &path,
+        b"let first = 0; // drop\nlet middle = 1; // existing\nlet last = 2; // drop\n",
+    )
+    .unwrap();
+    git(root, &["add", "value.rs"]);
+    let fixed = run(root, &["fix", "--staged", "--index-only"]);
+    assert_eq!(fixed.status.code(), Some(1), "{fixed:?}");
+    assert_eq!(
+        git(root, &["show", ":value.rs"]),
+        b"let first = 0; \nlet middle = 1; // existing\nlet last = 2; \n"
+    );
+}
+
+#[test]
+fn staged_line_selection_ignores_git_diff_opts() {
+    let directory = repository();
+    let root = directory.path();
+    let path = root.join("value.rs");
+    fs::write(&path, "let value = 1; // existing\n").unwrap();
+    git(root, &["add", "value.rs"]);
+    git(root, &["commit", "-qm", "base"]);
+    fs::write(
+        &path,
+        "let value = 1; // existing\nlet added = 2; // drop\n",
+    )
+    .unwrap();
+    git(root, &["add", "value.rs"]);
+    let fixed = command()
+        .current_dir(root)
+        .env("PATH", test_path())
+        .env("GIT_DIFF_OPTS", "--unified=10")
+        .args(["fix", "--staged", "--index-only", "--policy", "all"])
+        .output()
+        .unwrap();
+    assert_eq!(fixed.status.code(), Some(1), "{fixed:?}");
+    let updated = String::from_utf8(git(root, &["show", ":value.rs"])).unwrap();
+    assert_eq!(updated, "let value = 1; // existing\nlet added = 2; \n");
 }
 
 #[test]
@@ -2915,6 +3528,101 @@ fn man_page_keeps_the_shipped_title_manual_and_see_also() {
     ] {
         assert!(page.contains(needle), "man page lacks {needle}:\n{page}");
     }
+}
+
+#[cfg(unix)]
+#[test]
+fn bash_completions_preserve_literal_path_candidates() {
+    let root = tempfile::tempdir().unwrap();
+    let script = run(root.path(), &["completions", "bash"]);
+    assert!(script.status.success(), "{script:?}");
+    fs::write(root.path().join("complete.bash"), script.stdout).unwrap();
+    let cases = [
+        ("--stdin-filename", "Proof", "Proof Notes.lean"),
+        ("--stdin-filename", "Spec", "Spec[ab].v"),
+        ("--config", "Build", "Build\tconfig.toml"),
+        ("--config", "New", "New\\file.toml"),
+    ];
+    fs::write(root.path().join("Speca.v"), b"").unwrap();
+    for (option, prefix, path) in cases {
+        fs::write(root.path().join(path), b"").unwrap();
+        let output = common::isolated("/bin/bash")
+            .current_dir(root.path())
+            .env_clear()
+            .env("PATH", test_path())
+            .args([
+                "--noprofile",
+                "--norc",
+                "-c",
+                r#"
+source ./complete.bash
+COMP_WORDS=(ocomment check "$1" "$2")
+COMP_CWORD=3
+COMP_LINE="ocomment check $1 $2"
+compopt() { requested="$*"; }
+_ocomment ocomment "$2" "$1"
+if [[ ${BASH_VERSINFO[0]} -lt 4 ]]; then
+    requested=$(complete -p ocomment)
+fi
+[[ $requested == *"-o filenames"* ]] || { echo "unquoted filenames" >&2; exit 1; }
+printf '%s\0' "${COMPREPLY[@]}"
+"#,
+                "test",
+                option,
+                prefix,
+            ])
+            .output()
+            .unwrap();
+        assert!(output.status.success(), "{output:?}");
+        let mut candidates: Vec<_> = output
+            .stdout
+            .strip_suffix(&[0])
+            .unwrap()
+            .split(|&b| b == 0)
+            .collect();
+        candidates.sort();
+        let mut expected = vec![path.as_bytes()];
+        if prefix == "Spec" {
+            expected.push(b"Speca.v");
+        }
+        assert_eq!(candidates, expected, "{option} {prefix}");
+    }
+}
+
+#[cfg(unix)]
+#[test]
+fn bash_completions_keep_policy_choices_separate_with_a_custom_ifs() {
+    let root = tempfile::tempdir().unwrap();
+    let script = run(root.path(), &["completions", "bash"]);
+    assert!(script.status.success(), "{script:?}");
+    fs::write(root.path().join("complete.bash"), script.stdout).unwrap();
+    let result = common::isolated("/bin/bash")
+        .current_dir(root.path())
+        .env_clear()
+        .env("PATH", test_path())
+        .args([
+            "--noprofile",
+            "--norc",
+            "-c",
+            r#"
+source ./complete.bash
+IFS=:
+COMP_WORDS=(ocomment check --policy "")
+COMP_CWORD=3
+_ocomment ocomment "" --policy
+printf '%s\n' "${COMPREPLY[@]}"
+[[ $IFS == : ]]
+"#,
+        ])
+        .output()
+        .unwrap();
+    assert!(result.status.success(), "{result:?}");
+    let mut choices: Vec<_> = std::str::from_utf8(&result.stdout)
+        .unwrap()
+        .lines()
+        .collect();
+    choices.sort_unstable();
+    assert_eq!(choices, ["all", "conservative", "none", "standard"]);
 }
 
 #[test]
@@ -4954,6 +5662,373 @@ fn a_run_of_only_named_skips_does_not_repeat_them() {
 }
 
 #[test]
+fn stdin_filename_selects_a_reader_without_opening_the_named_path() {
+    let directory = tempfile::tempdir().unwrap();
+    let root = directory.path();
+    fs::write(root.join("sample.rs"), b"let x = 1; // disk\n").unwrap();
+    for (name, input, output) in [
+        (
+            "sample.rs",
+            "let s = \"// data\"; // drop\n",
+            "let s = \"// data\"; \n",
+        ),
+        ("demo.py", "x = '# text' # drop\n", "x = '# text' \n"),
+        (
+            "Jenkinsfile",
+            "echo '// source' // drop\n",
+            "echo '// source' \n",
+        ),
+        (
+            "proof.lean",
+            "def s := \"-- text\" -- drop\n",
+            "def s := \"-- text\" \n",
+        ),
+        (
+            "a.lagda.md",
+            "Prose -- keep\n```agda\nx -- drop\n```\n",
+            "Prose -- keep\n```agda\nx \n```\n",
+        ),
+    ] {
+        let stripped = run_stdin(root, &["strip", "--stdin-filename", name], input.as_bytes());
+        assert!(stripped.status.success(), "{name}: {stripped:?}");
+        assert_eq!(stripped.stdout, output.as_bytes());
+        for command in ["check", "diff", "scan"] {
+            let result = run_stdin(
+                root,
+                &[command, "--stdin-filename", name, "-"],
+                input.as_bytes(),
+            );
+            assert_eq!(
+                result.status.code(),
+                Some(if command == "scan" { 0 } else { 1 }),
+                "{result:?}"
+            );
+            let text = String::from_utf8(result.stdout).unwrap();
+            assert!(text.contains("<stdin>") && !text.contains("disk"), "{text}");
+        }
+    }
+    assert_eq!(
+        fs::read(root.join("sample.rs")).unwrap(),
+        b"let x = 1; // disk\n"
+    );
+    for name in ["demo.py", "proof.lean", "Jenkinsfile", "a.lagda.md"] {
+        assert!(!root.join(name).exists(), "{name}");
+    }
+}
+
+#[test]
+fn github_codeowners_resolves_named_buffers_from_the_working_directory() {
+    let directory = repository();
+    let root = directory.path();
+    let cwd = root.join(".github");
+    fs::create_dir(&cwd).unwrap();
+    let source = b"file#part @team # note\n";
+    let expected = b"file#part @team \n";
+    for name in [
+        "CODEOWNERS",
+        "./CODEOWNERS",
+        "missing/../CODEOWNERS",
+        "../.github/CODEOWNERS",
+        cwd.join("CODEOWNERS").to_str().unwrap(),
+    ] {
+        let result = run_stdin(&cwd, &["strip", "--stdin-filename", name], source);
+        assert!(result.status.success(), "{result:?}");
+        assert_eq!(result.stdout, expected, "{name}");
+    }
+    let parent = run_stdin(
+        &cwd,
+        &["strip", "--stdin-filename", "../CODEOWNERS"],
+        source,
+    );
+    assert!(parent.status.success(), "{parent:?}");
+    assert_eq!(parent.stdout, source);
+    assert!(!cwd.join("CODEOWNERS").exists());
+}
+
+#[test]
+fn github_codeowners_resolves_relative_files_without_rebasing_index_paths() {
+    let directory = repository();
+    let root = directory.path();
+    let cwd = root.join(".github");
+    fs::create_dir(&cwd).unwrap();
+    let source = b"* @team # note\n";
+    fs::write(root.join("CODEOWNERS"), source).unwrap();
+    fs::write(cwd.join("CODEOWNERS"), source).unwrap();
+    git(root, &["add", ".github/CODEOWNERS", "CODEOWNERS"]);
+    let staged = run(
+        &cwd,
+        &[
+            "fix",
+            "--staged",
+            "--index-only",
+            "CODEOWNERS",
+            "../CODEOWNERS",
+        ],
+    );
+    assert_eq!(staged.status.code(), Some(1), "{staged:?}");
+    assert_eq!(git(root, &["show", ":CODEOWNERS"]), source);
+    assert_eq!(git(root, &["show", ":.github/CODEOWNERS"]), b"* @team \n");
+    let fixed = run(&cwd, &["fix", "CODEOWNERS"]);
+    assert!(fixed.status.success(), "{fixed:?}");
+    assert_eq!(fs::read(cwd.join("CODEOWNERS")).unwrap(), b"* @team \n");
+}
+
+#[test]
+fn github_codeowners_recognizes_only_separate_hashes() {
+    let dir = repository();
+    let root = dir.path();
+    fs::create_dir_all(root.join(".github")).unwrap();
+    let path = ".github/CODEOWNERS";
+    let input = "# team\nfile#name @dev # review\n*.rs @lib\t#other\n";
+    let expected = "\nfile#name @dev \n*.rs @lib\t\n";
+    fs::write(root.join(path), input).unwrap();
+    git(root, &["add", path]);
+    let stripped = run_stdin(root, &["strip", "--stdin-filename", path], input.as_bytes());
+    assert!(stripped.status.success(), "{stripped:?}");
+    assert_eq!(stripped.stdout, expected.as_bytes());
+    let fixed = run(root, &["fix", "--staged", "--index-only", path]);
+    assert_eq!(fixed.status.code(), Some(1), "{fixed:?}");
+    assert_eq!(
+        git(root, &["show", ":.github/CODEOWNERS"]),
+        expected.as_bytes()
+    );
+    assert_eq!(fs::read_to_string(root.join(path)).unwrap(), input);
+    for name in [
+        "CODEOWNERS",
+        ".gitlab/CODEOWNERS",
+        "docs/CODEOWNERS",
+        ".gitignore",
+    ] {
+        let parent = run_stdin(root, &["strip", "--stdin-filename", name], input.as_bytes());
+        assert!(parent.status.success(), "{name}: {parent:?}");
+        assert_eq!(
+            parent.stdout,
+            input.trim_start_matches("# team").as_bytes(),
+            "{name}"
+        );
+    }
+    fs::write(
+        root.join(".ocomment.toml"),
+        "version = 1\n[profiles.local]\nfilenames = [\"CODEOWNERS\"]\nline_comments = [{start = \";;\"}]\n",
+    )
+    .unwrap();
+    let local = run_stdin(
+        root,
+        &["strip", "--stdin-filename", path],
+        b"* @dev # team ;; drop\n",
+    );
+    assert!(local.status.success(), "{local:?}");
+    assert_eq!(local.stdout, b"* @dev # team \n");
+}
+
+#[cfg(unix)]
+#[test]
+fn profile_filenames_keep_literal_backslashes_in_unix_names() {
+    let directory = tempfile::tempdir().unwrap();
+    let root = directory.path();
+    fs::write(
+        root.join(".ocomment.toml"),
+        r#"version = 1
+[profiles.local]
+filenames = ['prod\RULES']
+line_comments = [{ start = "@@" }]
+"#,
+    )
+    .unwrap();
+    let out = run_stdin(
+        root,
+        &["strip", "--stdin-filename", r"prod\RULES"],
+        b"x @@ note\n",
+    );
+    assert!(out.status.success(), "{out:?}");
+    assert_eq!(out.stdout, b"x \n");
+}
+
+#[test]
+fn staged_profiles_use_the_git_work_tree_with_an_external_git_directory() {
+    let directory = repository();
+    let root = directory.path();
+    let cwd = root.join("sub");
+    fs::create_dir(&cwd).unwrap();
+    fs::write(
+        root.join(".ocomment.toml"),
+        r##"version = 1
+[profiles.base]
+filenames = ["Example.custom"]
+line_comments = [{ start = ";;" }]
+[profiles.nested]
+filenames = ["sub/Example.custom"]
+line_comments = [{ start = "#" }]
+"##,
+    )
+    .unwrap();
+    let source = b"x # value ;; note\n";
+    fs::write(root.join("Example.custom"), source).unwrap();
+    fs::write(cwd.join("Example.custom"), source).unwrap();
+    git(root, &["add", "Example.custom", "sub/Example.custom"]);
+    fs::rename(root.join(".git"), root.join("metadata")).unwrap();
+    let fixed = command()
+        .current_dir(&cwd)
+        .env("PATH", test_path())
+        .env("GIT_DIR", root.join("metadata"))
+        .env("GIT_WORK_TREE", root)
+        .args(["fix", "--staged", "--index-only"])
+        .output()
+        .unwrap();
+    assert_eq!(fixed.status.code(), Some(1), "{fixed:?}");
+    let staged = |path| git(root, &["--git-dir=metadata", "show", path]);
+    assert_eq!(staged(":Example.custom"), b"x # value \n");
+    assert_eq!(staged(":sub/Example.custom"), b"x \n");
+    assert_eq!(fs::read(root.join("Example.custom")).unwrap(), source);
+    assert_eq!(fs::read(cwd.join("Example.custom")).unwrap(), source);
+}
+
+#[test]
+fn profile_filenames_match_the_longest_component_suffix() {
+    let directory = tempfile::tempdir().unwrap();
+    let root = directory.path();
+    fs::write(
+        root.join(".ocomment.toml"),
+        r#"version = 1
+[profiles.base]
+filenames = ["RULES"]
+line_comments = [{ start = "//" }]
+[profiles.directory]
+filenames = ["build/RULES"]
+line_comments = [{ start = ";;" }]
+[profiles.nested]
+filenames = ["ci/build/RULES"]
+line_comments = [{ start = "--" }]
+[profiles.invalid]
+filenames = ["", "/ci/build/RULES", "build//RULES", "ci/./build/RULES"]
+line_comments = [{ start = "!" }]
+"#,
+    )
+    .unwrap();
+    for (name, expected) in [
+        ("ci/build/RULES", "x ! \n"),
+        ("a/ci/build/RULES", "x ! \n"),
+        ("other/build/RULES", "x ! -- \n"),
+        ("other/rebuild/RULES", "x ! -- ;; \n"),
+        ("RULES", "x ! -- ;; \n"),
+    ] {
+        let out = run_stdin(
+            root,
+            &["strip", "--stdin-filename", name],
+            b"x ! -- ;; // note\n",
+        );
+        assert!(out.status.success(), "{name}: {out:?}");
+        assert_eq!(out.stdout, expected.as_bytes(), "{name}");
+    }
+}
+
+#[test]
+fn stdin_filename_obeys_profile_override_and_explicit_language_precedence() {
+    let directory = tempfile::tempdir().unwrap();
+    let root = directory.path();
+    fs::write(
+        root.join(".ocomment.toml"),
+        r#"version = 1
+[profiles.local]
+extensions = ["hs"]
+line_comments = [{ start = ";;" }]
+
+[[overrides]]
+paths = ["generated/**"]
+policy = "none"
+"#,
+    )
+    .unwrap();
+    let source = b"x = 1 ;; profile -- ordinary\n";
+    let strip = |args: &[&str]| {
+        let out = run_stdin(root, args, source);
+        assert!(out.status.success(), "{out:?}");
+        out.stdout
+    };
+    assert_eq!(strip(&["strip", "--stdin-filename", "x.hs"]), b"x = 1 \n");
+    assert_eq!(
+        strip(&["strip", "--stdin-filename", "x.hs", "--language", "haskell"]),
+        b"x = 1 ;; profile \n"
+    );
+    assert_eq!(
+        strip(&["strip", "--stdin-filename", "generated/x.hs"]),
+        source
+    );
+    let traced = run_stdin(
+        root,
+        &[
+            "check",
+            "--stdin-filename",
+            "generated/x.hs",
+            "--explain",
+            "-",
+        ],
+        source,
+    );
+    assert!(traced.status.success(), "{traced:?}");
+}
+
+#[test]
+fn stdin_filename_honors_disabled_languages_unless_explicitly_selected() {
+    let directory = tempfile::tempdir().unwrap();
+    let root = directory.path();
+    fs::write(
+        root.join(".ocomment.toml"),
+        b"version = 1\n[languages.rust]\nenabled = false\n",
+    )
+    .unwrap();
+    let source = b"fn main() {} // drop\n";
+    let skipped = run_stdin(
+        root,
+        &["check", "--stdin-filename", "x.rs", "--format", "json", "-"],
+        source,
+    );
+    assert!(skipped.status.success(), "{skipped:?}");
+    assert!(String::from_utf8_lossy(&skipped.stdout).contains("language disabled"));
+    let refused = run_stdin(root, &["strip", "--stdin-filename", "x.rs"], source);
+    assert_eq!(refused.status.code(), Some(2), "{refused:?}");
+    assert!(refused.stdout.is_empty());
+    assert!(String::from_utf8_lossy(&refused.stderr).contains("language disabled"));
+    let explicit = run_stdin(
+        root,
+        &["strip", "--stdin-filename", "x.rs", "--language", "rust"],
+        source,
+    );
+    assert!(explicit.status.success(), "{explicit:?}");
+    assert_eq!(explicit.stdout, b"fn main() {} \n");
+}
+
+#[test]
+fn stdin_filename_requires_standard_input_and_never_becomes_a_target() {
+    let directory = tempfile::tempdir().unwrap();
+    let root = directory.path();
+    let path = root.join("x.hs");
+    let before = b"x = 1 -- note\n";
+    fs::write(&path, before).unwrap();
+    for args in [
+        vec!["check", "--stdin-filename", "x.hs"],
+        vec!["fix", "--stdin-filename", "x.hs", "x.hs"],
+        vec!["check", "--base", "HEAD", "--stdin-filename", "x.hs", "-"],
+        vec!["scan", "--staged", "--stdin-filename", "x.hs", "-"],
+    ] {
+        let result = run_stdin(root, &args, before);
+        assert_eq!(result.status.code(), Some(2), "{args:?}: {result:?}");
+        let message = if args.contains(&"--base") {
+            "cannot read standard input with --base"
+        } else if args.contains(&"--staged") {
+            "cannot read standard input with --staged"
+        } else {
+            "--stdin-filename requires"
+        };
+        assert!(
+            String::from_utf8_lossy(&result.stderr).contains(message),
+            "{result:?}"
+        );
+    }
+    assert_eq!(fs::read(path).unwrap(), before);
+}
+
+#[test]
 fn a_dash_reads_standard_input_as_a_file() {
     let directory = tempfile::tempdir().unwrap();
     let output = run_stdin(
@@ -5011,7 +6086,7 @@ fn undetectable_standard_input_asks_for_a_language() {
     assert_eq!(
         String::from_utf8(output.stderr).unwrap(),
         "ocomment: cannot detect the language of standard input; \
-         pass --language <LANGUAGE> (see `ocomment languages`)\n"
+         pass --language <LANGUAGE> or --stdin-filename <PATH> (see `ocomment languages`)\n"
     );
 }
 
@@ -5019,7 +6094,7 @@ fn undetectable_standard_input_asks_for_a_language() {
 fn strip_and_check_agree_on_the_undetectable_input_message() {
     let directory = tempfile::tempdir().unwrap();
     let expected = "ocomment: cannot detect the language of standard input; \
-                    pass --language <LANGUAGE> (see `ocomment languages`)\n";
+                    pass --language <LANGUAGE> or --stdin-filename <PATH> (see `ocomment languages`)\n";
     for arguments in [
         vec!["strip"],
         vec!["check", "-"],
@@ -5066,6 +6141,27 @@ fn standard_input_may_be_named_only_once() {
             .contains("cannot read standard input twice"),
         "the second `-` was accepted"
     );
+}
+
+#[test]
+fn standard_input_conflicts_with_a_git_base() {
+    let directory = repository();
+    git(
+        directory.path(),
+        &["commit", "--allow-empty", "-qm", "base"],
+    );
+    for command in ["check", "scan", "diff"] {
+        let output = run_stdin(
+            directory.path(),
+            &[command, "--base", "HEAD", "--language", "rust", "-"],
+            b"let x = 1; // note\n",
+        );
+        assert_eq!(output.status.code(), Some(2), "{output:?}");
+        assert_eq!(
+            String::from_utf8(output.stderr).unwrap(),
+            "ocomment: cannot read standard input with --base\n"
+        );
+    }
 }
 
 #[test]
@@ -5972,6 +7068,18 @@ fn doctor_sanitises_the_directories_it_reports_without_cutting_them_short() {
             "the `{row}` row was cut to the preview width:\n{report}"
         );
     }
+}
+
+#[test]
+fn plugin_new_keeps_instructions_in_the_readme() {
+    let directory = tempfile::tempdir().unwrap();
+    let root = directory.path();
+    let created = run(root, &["plugin", "new", "scanner"]);
+    assert!(created.status.success(), "{created:?}");
+    let readme = fs::read_to_string(root.join("scanner/README.md")).unwrap();
+    assert!(readme.contains("lexical rules"));
+    let result = run(root, &["check", "--policy", "all", "scanner/src/lib.rs"]);
+    assert!(result.status.success(), "{result:?}");
 }
 
 #[test]
@@ -6925,6 +8033,126 @@ fn a_profile_reader_classifies_a_licence_the_way_every_other_reader_does() {
     );
 }
 
+fn assert_profile_rewrite(path: &str, input: &str, expected: &str) {
+    let dir = repository();
+    let root = dir.path();
+    fs::write(root.join(path), input).unwrap();
+    git(root, &["add", "--force", "--", path]);
+    let output = run_stdin(root, &["strip", "--stdin-filename", path], input.as_bytes());
+    assert!(output.status.success(), "{path}: {output:?}");
+    assert_eq!(
+        String::from_utf8(output.stdout).unwrap(),
+        expected,
+        "{path}"
+    );
+    let fixed = run(root, &["fix", "--staged", "--index-only", "--", path]);
+    assert_eq!(fixed.status.code(), Some(1), "{path}: {fixed:?}");
+    assert_eq!(
+        git(root, &["show", &format!(":{path}")]),
+        expected.as_bytes(),
+        "{path}"
+    );
+    assert_eq!(
+        fs::read_to_string(root.join(path)).unwrap(),
+        input,
+        "{path}"
+    );
+}
+
+#[test]
+fn dockerfile_ignore_patterns_only_open_comments_in_column_one() {
+    for name in [
+        "Dockerfile.prod.dockerignore",
+        "build.Dockerfile.dockerignore",
+        ".dockerignore",
+    ] {
+        assert_profile_rewrite(
+            name,
+            "# trim\nnode_modules\n  #literal\nfile#name\n!keep # suffix\n",
+            "\nnode_modules\n  #literal\nfile#name\n!keep # suffix\n",
+        );
+    }
+}
+
+#[test]
+fn search_ignore_profiles_keep_hashes_inside_patterns() {
+    for name in [".rgignore", ".ignore"] {
+        assert_profile_rewrite(
+            name,
+            "# trim\n\\#keep\n  #data\npath#file\n",
+            "\n\\#keep\n  #data\npath#file\n",
+        );
+    }
+}
+
+#[test]
+fn editorconfig_profile_recognizes_indented_comments_and_preserves_values() {
+    assert_profile_rewrite(
+        ".editorconfig",
+        "  ; remove\nroot = true\n\t# trim\n[*.{c,h}]\nx = #value ; text\n; end\n",
+        "  \nroot = true\n\t\n[*.{c,h}]\nx = #value ; text\n\n",
+    );
+}
+
+#[test]
+fn attributes_profile_retains_pattern_hashes_and_indented_paths() {
+    assert_profile_rewrite(
+        ".gitattributes",
+        " \t# trim\n\"#file\" text\npath#file -text\n  ;file export-ignore\n",
+        " \t\n\"#file\" text\npath#file -text\n  ;file export-ignore\n",
+    );
+}
+
+#[test]
+fn helmignore_allows_indentation_before_comments() {
+    assert_profile_rewrite(
+        ".helmignore",
+        "\t# trim\n*.txt\n  # skip\n!chart#name\n;data\n",
+        "\t\n*.txt\n  \n!chart#name\n;data\n",
+    );
+}
+
+#[test]
+fn profiles_distinguish_exact_names_from_matching_extensions() {
+    let dir = tempfile::tempdir().unwrap();
+    let human = run(dir.path(), &["profiles"]);
+    assert!(human.status.success(), "{human:?}");
+    let table = String::from_utf8(human.stdout).unwrap();
+    let names = table
+        .lines()
+        .find(|line| line.starts_with("hash-line\tbundled\t"))
+        .unwrap()
+        .split('\t')
+        .nth(2)
+        .unwrap()
+        .split(',')
+        .filter(|entry| entry.ends_with(".dockerignore"))
+        .collect::<Vec<_>>();
+    assert_eq!(names, [".dockerignore", "*.dockerignore"]);
+    let json = run(dir.path(), &["profiles", "--format", "json"]);
+    let rows: serde_json::Value = serde_json::from_slice(&json.stdout).unwrap();
+    let row = rows
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|row| row["name"] == "hash-line")
+        .unwrap();
+    assert!(
+        row["filenames"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .any(|name| name == ".dockerignore")
+    );
+    assert!(
+        row["extensions"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .any(|ext| ext == "dockerignore")
+    );
+}
+
 #[test]
 fn a_hash_inside_a_pattern_is_not_a_comment() {
     let directory = tempfile::tempdir().unwrap();
@@ -6960,6 +8188,172 @@ fn a_hash_inside_a_pattern_is_not_a_comment() {
         anywhere.contains("# why"),
         "a comment git's config syntax allows was not read:\n{anywhere}"
     );
+}
+
+#[test]
+fn submodule_urls_keep_fragments_and_semicolons() {
+    let directory = repository();
+    let root = directory.path();
+    let source = "[submodule \"tools\"]\n\turl = \"https://example.test/a#b;c\" ; remove\n";
+    let expected = source.replace("; remove", "");
+    fs::write(root.join(".gitmodules"), source).unwrap();
+    let fixed = run(root, &["fix", ".gitmodules"]);
+    assert!(fixed.status.success(), "{fixed:?}");
+    assert_eq!(
+        fs::read_to_string(root.join(".gitmodules")).unwrap(),
+        expected
+    );
+    let stripped = run_stdin(
+        root,
+        &["strip", "--stdin-filename", ".gitmodules"],
+        source.as_bytes(),
+    );
+    assert!(stripped.status.success(), "{stripped:?}");
+    assert_eq!(stripped.stdout, expected.as_bytes());
+}
+
+#[test]
+fn dune_atoms_preserve_hash_pipe_pairs() {
+    let dir = tempfile::tempdir().unwrap();
+    let root = dir.path();
+    let input = "(alias (name build#|test|#)) ; drop\n(rule (action (echo \"x\\\"; y\")))\n";
+    let expected = input.replace("; drop", "");
+    for name in ["dune", "dune-project", "dune-workspace", "library.dune"] {
+        let path = root.join(name);
+        fs::write(&path, input).unwrap();
+        let fixed = run(root, &["fix", name]);
+        assert!(fixed.status.success(), "{name}: {fixed:?}");
+        assert_eq!(fs::read_to_string(&path).unwrap(), expected, "{name}");
+    }
+}
+
+#[test]
+fn opam_descriptions_keep_embedded_hashes() {
+    let root = tempfile::tempdir().unwrap();
+    let source =
+        "opam-version: \"2.0\"\ndescription: \"\"\"\n# Markdown\n(* literal *)\n\"\"\"\n# trim\n";
+    let expected = source.replace("# trim", "");
+    for name in ["sample.opam", "sample.opam.locked", "opam", "opam.locked"] {
+        let path = root.path().join(name);
+        fs::write(&path, source).unwrap();
+        let fixed = run(root.path(), &["fix", name]);
+        assert!(fixed.status.success(), "{fixed:?}");
+        assert_eq!(fs::read_to_string(&path).unwrap(), expected);
+    }
+}
+
+#[test]
+fn build_manifests_preserve_the_index_and_working_tree_unless_requested() {
+    let directory = repository();
+    let root = directory.path();
+    for (name, language, source) in [
+        (
+            ".terraform.lock.hcl",
+            "hcl",
+            "# Manual edits may be lost in future updates.\n",
+        ),
+        ("MODULE.bazel.lock", "jsonc", "{\"lockFileVersion\": 18}\n"),
+        ("lake-manifest.json", "jsonc", "{\"packages\": []}\n"),
+    ] {
+        fs::write(root.join(name), source).unwrap();
+        git(root, &["add", "--", name]);
+        let changed = format!("{source}\n");
+        fs::write(root.join(name), &changed).unwrap();
+        for staged in [false, true] {
+            let mut args = vec!["fix", "--tidy", "--deny-skipped", "--format", "json", name];
+            if staged {
+                args.push("--staged");
+            }
+            let fixed = run(root, &args);
+            assert!(
+                fixed.status.success(),
+                "{name}: {}",
+                String::from_utf8_lossy(&fixed.stderr)
+            );
+            let report: serde_json::Value = serde_json::from_slice(&fixed.stdout).unwrap();
+            assert_eq!(report["files"], serde_json::json!([]), "{name}");
+            assert_eq!(fs::read(root.join(name)).unwrap(), changed.as_bytes());
+            assert_eq!(git(root, &["show", &format!(":{name}")]), source.as_bytes());
+            let mut args = vec!["scan", "--include-generated", "--format", "json", name];
+            if staged {
+                args.push("--staged");
+            }
+            let scanned = run(root, &args);
+            assert!(
+                scanned.status.success(),
+                "{name}: {}",
+                String::from_utf8_lossy(&scanned.stderr)
+            );
+            let report: serde_json::Value = serde_json::from_slice(&scanned.stdout).unwrap();
+            assert_eq!(report["files"][0]["report"]["language"], language, "{name}");
+        }
+    }
+    for name in ["main.tf", "custom.lock.hcl", "manifest.json"] {
+        fs::write(root.join(name), "// ordinary\n").unwrap();
+        let checked = run(root, &["check", name]);
+        assert_eq!(checked.status.code(), Some(1), "{name}");
+    }
+    fs::write(root.join("custom.lock"), "notes\n").unwrap();
+    let checked = run(root, &["check", "--deny-skipped", "custom.lock"]);
+    assert_eq!(checked.status.code(), Some(1));
+    assert!(String::from_utf8_lossy(&checked.stdout).contains(NO_LANGUAGE));
+}
+
+#[test]
+fn bazelignore_only_skips_hashes_in_column_one() {
+    let root = tempfile::tempdir().unwrap();
+    let input = b"# remove\n #actual-path\nsub#folder\n";
+    let file = root.path().join(".bazelignore");
+    fs::write(&file, input).unwrap();
+    let edited = run(root.path(), &["fix", ".bazelignore"]);
+    assert!(edited.status.success(), "{edited:?}");
+    let expected = b"\n #actual-path\nsub#folder\n";
+    assert_eq!(fs::read(file).unwrap(), expected);
+    let result = run_stdin(
+        root.path(),
+        &["strip", "--stdin-filename", ".bazelignore"],
+        input,
+    );
+    assert!(result.status.success(), "{result:?}");
+    assert_eq!(result.stdout, expected);
+}
+
+#[test]
+fn rocq_project_comments_hide_entries_until_line_feed() {
+    let root = tempfile::tempdir().unwrap();
+    let input = b"# note\rExtra.v\nMain.v# hide\rGhost.v\r\n# normal\r\nKeep.v\n# final\rLast.v";
+    for name in ["_CoqProject", "_RocqProject"] {
+        for layout in ["lines", "columns", "compact"] {
+            let args = ["strip", "--stdin-filename", name, "--layout", layout];
+            let result = run_stdin(root.path(), &args, input);
+            assert!(result.status.success(), "{result:?}");
+            let output = String::from_utf8(result.stdout).unwrap();
+            let entries: Vec<_> = output.split_ascii_whitespace().collect();
+            assert_eq!(entries, ["Main.v", "Keep.v"], "{name} {layout}");
+            let file = root.path().join(name);
+            fs::write(&file, input).unwrap();
+            let edit = run(root.path(), &["fix", "--layout", layout, name]);
+            assert!(edit.status.success(), "{edit:?}");
+            assert_eq!(fs::read(file).unwrap(), output.as_bytes());
+        }
+    }
+}
+
+#[test]
+fn rocq_projects_keep_hashes_in_quoted_arguments() {
+    let root = tempfile::tempdir().unwrap();
+    let input = b"# remove\n-arg \"name\n# data\" # note\nProof.v# drop\n";
+    let expected = b"\n-arg \"name\n# data\" \nProof.v\n";
+    for name in ["_CoqProject", "_RocqProject"] {
+        let file = root.path().join(name);
+        fs::write(&file, input).unwrap();
+        let edited = run(root.path(), &["fix", name]);
+        assert!(edited.status.success(), "{edited:?}");
+        assert_eq!(fs::read(file).unwrap(), expected);
+        let result = run_stdin(root.path(), &["strip", "--stdin-filename", name], input);
+        assert!(result.status.success(), "{result:?}");
+        assert_eq!(result.stdout, expected);
+    }
 }
 
 #[test]

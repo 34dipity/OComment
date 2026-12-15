@@ -70,6 +70,14 @@ const GROUPS: &[Group] = &[
         tests: &[],
     },
     Group {
+        name: "proof language line boundaries",
+        package: "ocomment-core",
+        files: &["scanner.rs"],
+        functions: &["lf_line_end", "agda_line_end", "non_ascii_line_break_width"],
+        targets: &["--lib"],
+        tests: &["proof_line_end"],
+    },
+    Group {
         name: "incremental scanning",
         package: "ocomment-core",
         files: &["incremental.rs"],
@@ -238,6 +246,18 @@ pub(super) fn run(sandbox: &Sandbox) -> Result<()> {
 mod tests {
     use super::*;
     use serde_json::json;
+
+    #[test]
+    fn mutation_checks_include_the_line_boundaries_used_by_proof_scanners() {
+        for name in ["lf_line_end", "agda_line_end", "non_ascii_line_break_width"] {
+            assert!(
+                GROUPS.iter().any(|group| group.package == "ocomment-core"
+                    && group.files.contains(&"scanner.rs")
+                    && group.functions.contains(&name)),
+                "no mutation coverage for {name}"
+            );
+        }
+    }
 
     #[test]
     fn a_mutation_run_requires_the_baseline_and_every_selected_mutant() {

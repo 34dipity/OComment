@@ -29,7 +29,10 @@ let comment_json (comment : comment) =
   `Assoc (["span", span_json comment.span; "kind", `String (string_of_comment_kind comment.kind);
     "disposition", disposition_json comment.disposition]
     @ (match comment.shape with None -> [] | Some rule -> ["shape", shape_json rule])
-    @ (if comment.embedded_haskell then ["embedded_haskell", `Bool true] else [])
+    @ (match comment.embedded_layout with
+       | None -> []
+       | Some Haskell -> ["embedded_layout", `String "haskell"; "embedded_haskell", `Bool true]
+       | Some lang -> ["embedded_layout", `String (string_of_language lang)])
     @ (match comment.literate_gaps with [] -> [] | gaps ->
         ["literate_gaps", `List (List.map span_json gaps)])
     @ inherited)
@@ -73,6 +76,21 @@ let dialect_of_string = function
   | "postgresql" -> PostgreSql | "mysql" -> MySql | "sqlite" -> Sqlite
   | "t-sql" -> TSql | "oracle" -> Oracle | "scss" -> Scss | "sass" -> Sass
   | "literate-haskell" -> LiterateHaskell
+  | "literate-idris" -> LiterateIdris
+  | "literate-agda" -> LiterateAgda
+  | "agda-markdown" -> AgdaMarkdown
+  | "idris-markdown" -> IdrisMarkdown
+  | "agda-typst" -> AgdaTypst
+  | "idris-typst" -> IdrisTypst
+  | "agda-org" -> AgdaOrg
+  | "idris-org" -> IdrisOrg
+  | "idris-tex" -> IdrisTex
+  | "idris-package" -> IdrisPackage
+  | "agda-rst" -> AgdaRst
+  | "agda-forester" -> AgdaForester
+  | "cryptol-tex" -> CryptolTex
+  | "cryptol-rst" -> CryptolRst
+  | "cryptol-markdown" -> CryptolMarkdown
   | value -> failwith ("unknown dialect `" ^ value ^ "`")
 
 let strings name json =
@@ -123,6 +141,8 @@ let profile_of_json json =
     ({ line_start = member_string "start" item;
        requires_boundary = bool_or false "requires_boundary" item;
        requires_line_start = bool_or false "requires_line_start" item;
+       requires_first_nonblank = bool_or false "requires_first_nonblank" item;
+       ends_at_lf = bool_or false "ends_at_lf" item;
        forbidden_after = string_or "" "forbidden_after" item;
        line_kind = comment_kind_of_string (string_or "line" "kind" item) } : line_delimiter)) in
   let block_comments = list_or_empty "block_comments" json |> List.map (fun item ->

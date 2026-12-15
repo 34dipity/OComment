@@ -130,6 +130,37 @@ PERL_STRUCTURE = [
     "$x", "@y", "%h", "# not", "#c", "\\", "(" , ")", "{", "}", "[", "]",
 ]
 
+PROOF_STRUCTURE = [
+    "/-", "-/", "/-!", "/--", "#guard_msgs", "«", "»", "‹", "›", "\\<open>", "\\<close>",
+    "s!\"", "r##\"", "\"##", "(*", "*)", "|||", "\\*", "(* --algorithm", "%{", "}%", "(;", ";)",
+    "#|", "|#", "$( ", " $)", "::", "--#", "{-@", "/*@", "//@", "module", "```agda\n",
+    "%cg ", "package ", "base--extra", "depends =", "+|||",
+    "```idris\n", "#+begin_src agda2\n", "#+end_src\n", "::\n  ", "/\\", "%:step:", "%{{",
+    "}}%", "(*<*)", "{*", "*}", "-- psl ", "assert always", "c ind ", "c p show ",
+    "p cnf 2 1\n", "#eval ", "def name := ", "{|", "|}", "\\*}", "(*&", "(*^", "-- vunit: ",
+    "// vunit_pragma ", "#META ", "%:", "c p weight ", "\\agda{", "```cryptol\n",
+    ".. sourcecode:: cryptol\n", "{{", "}}", "$t ", "--% ", "#lang-", "|->", "\\\"", "%%",
+    "-- fair", "##\"", "==>",
+]
+
+BUILD_STRUCTURE = [
+    "{{/*", "*/}}", "{#", "#}", "{% raw %}", "{% endraw %}", "<#", "#>", "@'\n", "\n'@",
+    "#Requires ", "# METADATA\n# ", "# syntax=", "RUN <<EOF\n", "\nEOF\n", "#[=[",
+    ".RECIPEPREFIX =", "\t# ", "define ", "endef\n", "<![CDATA[", "]]>", "$(shell ", "//=",
+    "<<-E\n", "=~ /", "@(\"DATA\"/L)", "\n | - DATA\n", "[remote \"upstream\"]", "-- note\n",
+    "; trim\n", "<#.SYNOPSIS",
+]
+
+DUNE_STRUCTURE = [
+    "(rule", "(action", "(echo ", " ; ", "#|a|#", '"\\| ', '"\\> ', "(* -*- tuareg -*- *)",
+]
+
+OPAM_STRUCTURE = [
+    "opam-version: \"2.0\"", "description: \"\"\"\n# Title\n", "\"\"\"",
+    "homepage: \"https://x/#y\"", "(* outer (* inner *) end *)",
+    "synopsis: \"package \\\"#1\\\"\"",
+]
+
 AWKWARD_BYTES = [
     "\x00", "\x7f", "﻿", " ", " ", " ", "é", "中",
 ]
@@ -157,6 +188,10 @@ TOKENS = (
     + SCSS_STRUCTURE
     + PERL_STRUCTURE
     + HASKELL_STRUCTURE
+    + PROOF_STRUCTURE
+    + BUILD_STRUCTURE
+    + DUNE_STRUCTURE
+    + OPAM_STRUCTURE
     + AWKWARD_BYTES
 )
 
@@ -290,9 +325,11 @@ def shrink(item, tokens, language, budget):
 
 def sweep(seed, cases, languages):
     rng = random.Random(seed)
-    requests = []
+    total = 0
+    divergences = []
     sources = {}
     for language, dialects in languages:
+        requests = []
         for index in range(cases):
             tokens = random_tokens(rng)
             identifier = f"{language}-{seed}-{index}"
@@ -306,7 +343,14 @@ def sweep(seed, cases, languages):
                     rng.choice(OPERATIONS),
                 )
             )
-    return requests, sources, compare(requests)
+        total += len(requests)
+        differences = compare(requests)
+        divergences.extend(differences)
+        keep = {item["id"] for item, _, _ in differences}
+        for item in requests:
+            if item["id"] not in keep:
+                del sources[item["id"]]
+    return total, sources, divergences
 
 
 def main(argv):
@@ -337,8 +381,8 @@ def main(argv):
     total = 0
     diverged = 0
     for seed in seeds:
-        requests, sources, divergences = sweep(seed, arguments.cases, languages)
-        total += len(requests)
+        count, sources, divergences = sweep(seed, arguments.cases, languages)
+        total += count
         diverged += len(divergences)
         for item, left, right in divergences:
             key = signature(item["language"], left.get("ok", left), right.get("ok", right))

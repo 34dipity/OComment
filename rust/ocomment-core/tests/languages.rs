@@ -5766,6 +5766,57 @@ fn markdown_fenced_code_blocks_are_scanned_per_language() {
 }
 
 #[test]
+fn markdown_reports_with_a_haskell_flag_keep_the_binding_column() {
+    let source =
+        b"```haskell\nf = let {- pad -} x = 1\n                  y = 2\n    in x + y\n```\n";
+    let report = scan(source, Language::Markdown, ScanOptions::default());
+    let mut wire = serde_json::to_value(&report).unwrap();
+    let comment = wire["comments"][0].as_object_mut().unwrap();
+    comment.remove("embedded_layout");
+    comment.insert("embedded_haskell".into(), true.into());
+    let restored: ocomment_core::ScanReport = serde_json::from_value(wire).unwrap();
+    for layout in Layout::ALL {
+        let plan = ocomment_core::plan_report(source, restored.clone(), layout, false);
+        assert_eq!(
+            plan.finish(source).output,
+            b"```haskell\nf = let           x = 1\n                  y = 2\n    in x + y\n```\n"
+        );
+    }
+    assert_eq!(restored, report);
+}
+
+#[test]
+fn markdown_reports_the_layout_language_of_each_fenced_comment() {
+    let input = b"```haskell\nx = 1 -- drop\n```\n```rust\n// ordinary\n```\n";
+    let report = scan(input, Language::Markdown, ScanOptions::default());
+    assert_eq!(report.comments.len(), 2);
+    let json = serde_json::to_value(&report.comments).unwrap();
+    assert_eq!(json[0]["embedded_layout"], "haskell");
+    assert_eq!(json[0]["embedded_haskell"], true);
+    assert!(json[1].get("embedded_layout").is_none());
+    assert!(json[1].get("embedded_haskell").is_none());
+    assert_eq!(
+        serde_json::from_value::<Vec<ocomment_core::Comment>>(json).unwrap(),
+        report.comments
+    );
+}
+
+#[test]
+fn markdown_reports_reject_conflicting_layouts() {
+    let report = scan(
+        b"```haskell\nx = 1 -- pad\n```\n",
+        Language::Markdown,
+        ScanOptions::default(),
+    );
+    for (name, flag) in [("lean", true), ("haskell", false)] {
+        let mut fields = serde_json::to_value(&report).unwrap();
+        fields["comments"][0]["embedded_layout"] = name.into();
+        fields["comments"][0]["embedded_haskell"] = flag.into();
+        assert!(serde_json::from_value::<ocomment_core::ScanReport>(fields).is_err());
+    }
+}
+
+#[test]
 fn markdown_unknown_fences_are_opaque() {
     let source = b"```nope\n// not\n```\n```\n/* not */\n```\n";
     let report = scan(source, Language::Markdown, ScanOptions::default());

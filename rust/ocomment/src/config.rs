@@ -398,14 +398,43 @@ impl ResolvedConfig {
             .collect()
     }
 
-    pub fn language_is_enabled(&self, language: Language) -> bool {
+    pub fn has_language_override(&self, path: &Path) -> bool {
+        let normalized = self.relative_to_root(path);
         self.cli_overrides.language.is_some()
-            || self
-                .config
+            || self.overrides.iter().any(|rule| {
+                rule.value.language.is_some()
+                    && rule
+                        .matchers
+                        .iter()
+                        .any(|matcher| matcher.is_match(&normalized))
+            })
+    }
+
+    pub fn language_is_enabled(&self, path: &Path, language: Language) -> bool {
+        if self.cli_overrides.language.is_some() {
+            return true;
+        }
+        let enabled = |key: Language| {
+            self.config
                 .languages
-                .get(language.as_str())
+                .get(key.as_str())
                 .and_then(|item| item.enabled)
-                != Some(false)
+        };
+        if let Some(value) = enabled(language) {
+            return value;
+        }
+        let names = if language == Language::Dockerfile {
+            ["Dockerfile", "Containerfile"]
+        } else if language == Language::Makefile {
+            ["Makefile", "GNUmakefile"]
+        } else {
+            return true;
+        };
+        enabled(Language::Shell) != Some(false)
+            || !path
+                .file_name()
+                .and_then(|name| name.to_str())
+                .is_some_and(|name| names.iter().any(|former| name.eq_ignore_ascii_case(former)))
     }
 
     pub fn for_path(
@@ -435,8 +464,10 @@ impl ResolvedConfig {
             chosen_language = value;
             chosen_dialect = Dialect::Standard;
         }
-        if chosen_language == Language::Haskell
-            && chosen_dialect == Dialect::Standard
+        if matches!(
+            chosen_language,
+            Language::Haskell | Language::Agda | Language::Idris | Language::Cryptol
+        ) && chosen_dialect == Dialect::Standard
             && let Some(found) = ocomment_core::detect_language(Some(path), &[])
             && found.language == chosen_language
         {
@@ -760,62 +791,8 @@ fn validate_languages(config: &Config) -> Result<()> {
     Ok(())
 }
 
-pub fn supported_dialects(language: Language) -> &'static [Dialect] {
-    match language {
-        Language::JavaScript => &[Dialect::Standard, Dialect::Jsx],
-        Language::TypeScript => &[Dialect::Standard, Dialect::Tsx],
-        Language::C => &[Dialect::Standard, Dialect::ObjectiveC, Dialect::GnuC],
-        Language::Cpp => &[
-            Dialect::Standard,
-            Dialect::ObjectiveCpp,
-            Dialect::GnuCpp,
-            Dialect::Cuda,
-        ],
-        Language::Css => &[Dialect::Standard, Dialect::Scss, Dialect::Sass],
-        Language::Haskell => &[Dialect::Standard, Dialect::LiterateHaskell],
-        Language::Shell => &[
-            Dialect::Standard,
-            Dialect::PosixSh,
-            Dialect::Bash53,
-            Dialect::Zsh,
-        ],
-        Language::Sql => &[
-            Dialect::Standard,
-            Dialect::PostgreSql,
-            Dialect::MySql,
-            Dialect::Sqlite,
-            Dialect::TSql,
-            Dialect::Oracle,
-        ],
-        Language::Rust
-        | Language::Ocaml
-        | Language::Go
-        | Language::Java
-        | Language::Python
-        | Language::Html
-        | Language::Jsonc
-        | Language::Kotlin
-        | Language::Toml
-        | Language::Lua
-        | Language::Yaml
-        | Language::Php
-        | Language::Ruby
-        | Language::Zig
-        | Language::R
-        | Language::Dart
-        | Language::Swift
-        | Language::CSharp
-        | Language::Scala
-        | Language::Vue
-        | Language::Svelte
-        | Language::Markdown
-        | Language::Perl
-        | Language::Unknown => &[Dialect::Standard],
-    }
-}
-
 pub fn validate_dialect(language: Language, dialect: Dialect) -> Result<()> {
-    let supported = supported_dialects(language);
+    let supported = language.dialects();
     ensure!(
         supported.contains(&dialect),
         "unsupported dialect `{dialect}` for {language}; supported: {}",

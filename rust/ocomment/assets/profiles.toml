@@ -2,33 +2,46 @@ version = 1
 
 [profiles.hash-line]
 name = "hash-line"
+extensions = ["dockerignore"]
 filenames = [
     "CODEOWNERS",
     ".gitignore",
-    ".gitattributes",
+    ".ignore",
+    ".rgignore",
     ".dockerignore",
+    ".bazelignore",
     ".npmignore",
     ".eslintignore",
     ".prettierignore",
     ".vscodeignore",
-    ".editorconfig",
     ".ocommentignore",
     ".ocomment-ledger",
 ]
 line_comments = [{ start = "#", requires_line_start = true, kind = "line" }]
 
-[profiles.hash-anywhere]
-name = "hash-anywhere"
-filenames = [".gitmodules"]
-extensions = ["opam"]
-line_comments = [{ start = "#", kind = "line" }]
+[profiles.indented-hash]
+name = "indented-hash"
+filenames = [".gitattributes", ".helmignore"]
+line_comments = [{ start = "#", requires_first_nonblank = true, kind = "line" }]
 
-[profiles.dune]
-name = "dune"
-filenames = ["dune", "dune-project", "dune-workspace"]
-line_comments = [{ start = ";", kind = "line" }]
-block_comments = [{ start = "#|", end = "|#", nested = true, kind = "block" }]
-strings = [{ start = '"', end = '"', escape = '\' }]
+[profiles.editorconfig]
+name = "editorconfig"
+filenames = [".editorconfig"]
+line_comments = [
+    { start = "#", requires_first_nonblank = true, kind = "line" },
+    { start = ";", requires_first_nonblank = true, kind = "line" },
+]
+
+[profiles.github-codeowners]
+name = "github-codeowners"
+filenames = [".github/CODEOWNERS"]
+line_comments = [{ start = "#", requires_boundary = true, kind = "line" }]
+
+[profiles.rocq-project]
+name = "rocq-project"
+filenames = ["_CoqProject", "_RocqProject"]
+line_comments = [{ start = "#", ends_at_lf = true, kind = "line" }]
+strings = [{ start = '"', end = '"', multiline = true }]
 
 [profiles.wit]
 name = "wit"

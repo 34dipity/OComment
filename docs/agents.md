@@ -50,6 +50,29 @@ Only the reader knows which, so the report does not pick.
 A clean run writes **nothing at all**, on either stream, and exits 0. Silence is the pass.
 That is what makes this format usable as the body of a hook decision: there is no "nothing to do" line to parse before finding out whether there is anything to do.
 
+## Reading an editor buffer
+
+Pass the buffer name to select the language, dialect, profile, and path overrides.
+OComment reads the bytes from standard input and reports the path as `<stdin>`.
+OComment does not read or write the named file.
+When a tag has a deadline, `check`, `diff`, and `scan` compare the buffer with the named file's Git history.
+Relative names start at the directory where you run OComment.
+An uncommitted line has no age.
+Without a filename, OComment skips the history lookup.
+
+```sh
+ocomment scan --quiet --format jsonl --stdin-filename Proof.lean - < Proof.lean
+ocomment diff --stdin-filename .github/workflows/ci.yml - < proposed.yml
+ocomment strip --language agda --stdin-filename Proof.lagda.md < proposed.md
+```
+
+Use `--language` when the name is unknown or ambiguous.
+For example, `ocomment strip --language lean` reads Lean from a pipe.
+Pass the actual path when fixing a file or checking the Git index.
+Omit `--stdin-filename` with `--staged` or `--base`.
+The commands `check`, `diff`, and `scan` require the `-` target with `--stdin-filename`.
+The `strip` command always reads standard input.
+
 ## Editing hooks
 
 `ocomment hook <SURFACE>` reads an agent host's hook payload on standard input and answers in that host's protocol.

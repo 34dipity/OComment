@@ -1,20 +1,4 @@
-type language =
-  | Rust | Ocaml | C | Cpp | Go | Java | JavaScript | TypeScript | Python
-  | Shell | Html | Css | Jsonc | Sql | Kotlin | Toml | Lua | Yaml | Php | Ruby
-  | Zig | R | Dart | Swift | CSharp | Scala | Vue | Svelte | Markdown | Perl | Haskell | Unknown
-
-type policy = RemoveNothing | Conservative | Standard | All
-
-type dialect =
-  | Standard | Jsx | Tsx | ObjectiveC | ObjectiveCpp | GnuC | GnuCpp | Cuda
-  | PosixSh | Bash53 | Zsh | PostgreSql | MySql | Sqlite | TSql | Oracle | Scss
-  | Sass | LiterateHaskell
-
-type byte_span = { start : int; finish : int }
-
-type comment_kind =
-  | Line | Block | DocLine | DocBlock | Directive | License | HtmlComment
-  | Shebang | Encoding | OptimizerHint | VersionComment | LoadBearing
+include Syntax
 
 type protection = NoProtection | Preamble | LoadBearingTier
 
@@ -60,7 +44,7 @@ type comment =
   { span : byte_span; kind : comment_kind; disposition : disposition;
     shape : shape_rule option; kept_by_regex : (int * string) option;
     literate_gaps : byte_span list;
-    embedded_haskell : bool }
+    embedded_layout : language option }
 
 let shape_disposition = function
   | Tagged tag -> Keep (Printf.sprintf "tagged `%s`" tag)
@@ -133,6 +117,8 @@ type line_delimiter = {
   line_start : string;
   requires_boundary : bool;
   requires_line_start : bool;
+  requires_first_nonblank : bool;
+  ends_at_lf : bool;
   forbidden_after : string;
   line_kind : comment_kind;
 }
@@ -174,25 +160,105 @@ let default_transform_options = { scan = default_scan_options; layout = Lines }
 let lowercase value = String.lowercase_ascii value
 
 let language_of_string value =
-  match lowercase value with
+  let key = lowercase value in
+  match String.to_seq key |> Seq.filter (function '_' | '-' -> false | _ -> true)
+        |> String.of_seq with
   | "rust" | "rs" -> Ok Rust | "ocaml" | "ml" -> Ok Ocaml | "c" -> Ok C
-  | "cpp" | "c++" | "cxx" -> Ok Cpp | "go" -> Ok Go | "java" -> Ok Java
-  | "javascript" | "js" | "jsx" -> Ok JavaScript
+  | "cpp" | "c++" | "cxx" -> Ok Cpp | "go" | "golang" -> Ok Go | "java" -> Ok Java
+  | "javascript" | "js" | "jsx" | "ecmascript" -> Ok JavaScript
   | "typescript" | "ts" | "tsx" -> Ok TypeScript | "python" | "py" -> Ok Python
   | "shell" | "sh" | "bash" | "zsh" -> Ok Shell | "html" | "htm" -> Ok Html
   | "css" -> Ok Css | "jsonc" | "json5" -> Ok Jsonc | "sql" -> Ok Sql
   | "kotlin" | "kt" | "kts" -> Ok Kotlin | "toml" -> Ok Toml | "lua" -> Ok Lua
+  | "githubactionsworkflow" | "githubactions" | "gitlabci" | "azurepipelines"
+  | "ansible" | "circleci" | "buildkite" | "travisci" | "bitbucketpipelines" -> Ok Yaml
   | "yaml" | "yml" -> Ok Yaml | "php" -> Ok Php | "ruby" | "rb" -> Ok Ruby
   | "zig" -> Ok Zig | "r" | "rscript" -> Ok R | "dart" -> Ok Dart
   | "swift" -> Ok Swift
-  | "csharp" | "cs" | "c#" | "c-sharp" -> Ok CSharp
+  | "csharp" | "cs" | "c#" -> Ok CSharp
   | "scala" -> Ok Scala
   | "vue" -> Ok Vue
   | "svelte" -> Ok Svelte
   | "markdown" -> Ok Markdown
   | "perl" -> Ok Perl
-  | "haskell" -> Ok Haskell
-  | other -> Error ("unsupported language `" ^ other ^ "`")
+  | "haskell" | "liquidhaskell" -> Ok Haskell
+  | "verus" | "kani" | "creusot" -> Ok Rust
+  | "jml" -> Ok Java
+  | "acsl" -> Ok C
+  | "lean" | "lean4" -> Ok Lean
+  | "rocq" | "coq" -> Ok Rocq
+  | "agda" -> Ok Agda
+  | "idris" | "idris2" -> Ok Idris
+  | "isabelle" | "isar" -> Ok Isabelle
+  | "sml" | "standardml" | "hol4" -> Ok Sml
+  | "fstar" | "f*" -> Ok Fstar
+  | "whyml" | "why3" -> Ok Whyml
+  | "dafny" -> Ok Dafny
+  | "boogie" -> Ok Boogie
+  | "viper" | "silver" -> Ok Viper
+  | "tla" | "tlaplus" | "tla+" | "pluscal" -> Ok Tla
+  | "quint" -> Ok Quint
+  | "alloy" -> Ok Alloy
+  | "smtlib" | "smt2" | "smtlib2" | "smt" | "sygus" | "z3" -> Ok Smtlib
+  | "pvs" -> Ok Pvs
+  | "acl2" | "lisp" | "commonlisp" -> Ok Acl2
+  | "metamath" -> Ok Metamath
+  | "mizar" -> Ok Mizar
+  | "twelf" | "lf" -> Ok Twelf
+  | "tptp" -> Ok Tptp
+  | "nusmv" | "smv" | "nuxmv" -> Ok Nusmv
+  | "promela" | "spin" -> Ok Promela
+  | "ada" | "spark" -> Ok Ada
+  | "systemverilog" | "verilog" -> Ok Systemverilog
+  | "cryptol" -> Ok Cryptol
+  | "saw" | "sawscript" -> Ok Saw
+  | "dedukti" -> Ok Dedukti
+  | "lambdapi" -> Ok Lambdapi
+  | "abella" -> Ok Abella
+  | "beluga" | "harpoon" -> Ok Beluga
+  | "easycrypt" -> Ok Easycrypt
+  | "proverif" -> Ok Proverif
+  | "tamarin" | "spthy" -> Ok Tamarin
+  | "prism" -> Ok Prism
+  | "bmethod" | "prob" -> Ok Bmethod
+  | "vhdl" | "vhdl2008" -> Ok Vhdl
+  | "dimacs" | "cnf" | "qdimacs" -> Ok Dimacs
+  | "cabal" -> Ok Cabal
+  | "ninja" -> Ok Ninja
+  | "properties" | "javaproperties" -> Ok Properties
+  | "ini" -> Ok Ini
+  | "batch" | "bat" | "cmd" -> Ok Batch
+  | "dockerfile" | "docker" | "containerfile" -> Ok Dockerfile
+  | "makefile" | "make" | "gnumake" -> Ok Makefile
+  | "cmake" -> Ok Cmake
+  | "meson" -> Ok Meson
+  | "gn" -> Ok Gn
+  | "starlark" | "bazel" | "buck" | "tilt" -> Ok Starlark
+  | "just" | "justfile" -> Ok Just
+  | "gitconfig" | "gitmodules" -> Ok Gitconfig
+  | "opam" -> Ok Opam
+  | "dune" | "duneproject" | "duneworkspace" -> Ok Dune
+  | "dotenv" | "env" -> Ok Dotenv
+  | "earthly" | "earthfile" -> Ok Earthly
+  | "fish" -> Ok Fish
+  | "nushell" | "nu" -> Ok Nushell
+  | "protobuf" | "proto" | "proto3" -> Ok Protobuf
+  | "rego" | "opa" -> Ok Rego
+  | "hcl" | "terraform" | "tf" | "opentofu" | "terragrunt" | "tfvars" | "terraformvars" -> Ok Hcl
+  | "nix" -> Ok Nix
+  | "dhall" -> Ok Dhall
+  | "jsonnet" -> Ok Jsonnet
+  | "cue" -> Ok Cue
+  | "bicep" -> Ok Bicep
+  | "groovy" | "jenkinsfile" | "jenkins" | "gradle" -> Ok Groovy
+  | "powershell" | "pwsh" | "ps1" -> Ok Powershell
+  | "puppet" -> Ok Puppet
+  | "xml" | "maven" | "msbuild" | "ant" -> Ok Xml
+  | "jinja" | "jinja2" -> Ok Jinja
+  | "gotemplate" | "gotmpl" | "helm" -> Ok Gotemplate
+  | "bazelrc" -> Ok Bazelrc
+  | "xcconfig" -> Ok Xcconfig
+  | _ -> Error ("unsupported language `" ^ key ^ "`")
 
 let string_of_language = function
   | Rust -> "rust" | Ocaml -> "ocaml" | C -> "c" | Cpp -> "cpp" | Go -> "go"
@@ -208,6 +274,79 @@ let string_of_language = function
   | Markdown -> "markdown"
   | Perl -> "perl"
   | Haskell -> "haskell"
+  | Lean -> "lean"
+  | Rocq -> "rocq"
+  | Agda -> "agda"
+  | Idris -> "idris"
+  | Isabelle -> "isabelle"
+  | Sml -> "sml"
+  | Fstar -> "fstar"
+  | Whyml -> "whyml"
+  | Dafny -> "dafny"
+  | Boogie -> "boogie"
+  | Viper -> "viper"
+  | Tla -> "tla"
+  | Quint -> "quint"
+  | Alloy -> "alloy"
+  | Smtlib -> "smtlib"
+  | Pvs -> "pvs"
+  | Acl2 -> "acl2"
+  | Metamath -> "metamath"
+  | Mizar -> "mizar"
+  | Twelf -> "twelf"
+  | Tptp -> "tptp"
+  | Nusmv -> "nusmv"
+  | Promela -> "promela"
+  | Ada -> "ada"
+  | Systemverilog -> "systemverilog"
+  | Cryptol -> "cryptol"
+  | Saw -> "saw"
+  | Dedukti -> "dedukti"
+  | Lambdapi -> "lambdapi"
+  | Abella -> "abella"
+  | Beluga -> "beluga"
+  | Easycrypt -> "easycrypt"
+  | Proverif -> "proverif"
+  | Tamarin -> "tamarin"
+  | Prism -> "prism"
+  | Bmethod -> "bmethod"
+  | Vhdl -> "vhdl"
+  | Dimacs -> "dimacs"
+  | Cabal -> "cabal"
+  | Ninja -> "ninja"
+  | Properties -> "properties"
+  | Ini -> "ini"
+  | Batch -> "batch"
+  | Dockerfile -> "dockerfile"
+  | Makefile -> "makefile"
+  | Cmake -> "cmake"
+  | Meson -> "meson"
+  | Gn -> "gn"
+  | Starlark -> "starlark"
+  | Just -> "just"
+  | Gitconfig -> "gitconfig"
+  | Opam -> "opam"
+  | Dune -> "dune"
+  | Dotenv -> "dotenv"
+  | Earthly -> "earthly"
+  | Fish -> "fish"
+  | Nushell -> "nushell"
+  | Protobuf -> "protobuf"
+  | Rego -> "rego"
+  | Hcl -> "hcl"
+  | Nix -> "nix"
+  | Dhall -> "dhall"
+  | Jsonnet -> "jsonnet"
+  | Cue -> "cue"
+  | Bicep -> "bicep"
+  | Groovy -> "groovy"
+  | Powershell -> "powershell"
+  | Puppet -> "puppet"
+  | Xml -> "xml"
+  | Jinja -> "jinja"
+  | Gotemplate -> "gotemplate"
+  | Bazelrc -> "bazelrc"
+  | Xcconfig -> "xcconfig"
   | Unknown -> "unknown"
 
 let string_of_comment_kind = function
@@ -216,12 +355,7 @@ let string_of_comment_kind = function
   | Shebang -> "shebang" | Encoding -> "encoding" | OptimizerHint -> "optimizer-hint"
   | VersionComment -> "version-comment" | LoadBearing -> "load-bearing"
 
-let starts source index token =
-  let source_length = Bytes.length source and token_length = String.length token in
-  index >= 0 && index + token_length <= source_length &&
-  let rec loop offset = offset = token_length ||
-    (Bytes.get source (index + offset) = String.get token offset && loop (offset + 1)) in
-  loop 0
+let starts = Lexeme.starts
 
 let c_line_kind source index =
   if starts source index "//!" then DocLine
@@ -274,15 +408,9 @@ let count_run source index byte =
     else cursor in
   loop index - index
 
-let line_end source index =
-  let rec loop cursor =
-    if cursor >= Bytes.length source then cursor else
-    match Bytes.get source cursor with '\r' | '\n' -> cursor | _ -> loop (cursor + 1)
-  in loop index
+let line_end = Lexeme.line_end
 
-let ascii_whitespace = function
-  | ' ' | '\t' | '\n' | '\r' | '\012' -> true
-  | _ -> false
+let ascii_whitespace = Lexeme.ascii_whitespace
 
 let js_is_space = function
   | ' ' | '\t' | '\n' | '\011' | '\012' | '\r' -> true
@@ -395,16 +523,39 @@ let unicode_trim text =
   String.sub text start (back start start - start)
 
 let comment_openers =
-  ["<!--"; "///"; "//!"; "//"; "/**"; "/*"; "(**"; "(*"; "{-"; ";;"; ";"; "--"; "%"; "#"]
+  ["<!--"; "///"; "//!"; "//"; "/**"; "/*!"; "/*"; "(**"; "(*"; "{-"; "/-"; ";;"; ";"; "--"; "%"; "#"]
 
-let comment_closers = ["-->"; "*/"; "*)"; "-}"]
+let comment_closers = ["-->"; "*/"; "*)"; "-}"; "-/"]
 
-let trim_markers raw =
-  let start = match List.find_opt (fun marker -> String.starts_with ~prefix:marker raw) comment_openers with
-    | Some marker -> String.length marker | None -> 0 in
-  let finish = match List.find_opt (fun marker -> String.ends_with ~suffix:marker raw) comment_closers with
-    | Some marker -> String.length raw - String.length marker | None -> String.length raw in
-  String.sub raw start (max 0 (finish - start)) |> unicode_trim |> lowercase
+let strip_registered_markers raw =
+  let openers = comment_openers in
+  let closers = comment_closers in
+  let start = match List.find_opt (fun marker -> String.starts_with ~prefix:marker raw) openers with
+    | Some marker -> String.length marker
+    | None -> 0 in
+  let finish = match List.find_opt (fun marker ->
+      String.length raw >= String.length marker &&
+      String.sub raw (String.length raw - String.length marker) (String.length marker) = marker)
+      closers with
+    | Some marker -> String.length raw - String.length marker
+    | None -> String.length raw in
+  let start = min start finish in
+  String.sub raw start (finish - start)
+
+let strip_comment_markers raw =
+  let n = String.length raw in
+  let rec repeated marker at =
+    if at < n && raw.[at] = marker then repeated marker (at + 1) else at in
+  let prefix =
+    if String.starts_with ~prefix:"::" raw || String.starts_with ~prefix:"\\*" raw then Some 2
+    else if n > 1 && raw.[0] = 'c' && ascii_whitespace raw.[1] then Some 1
+    else if n > 0 && (raw.[0] = ';' || raw.[0] = '%') then Some (repeated raw.[0] 1)
+    else Manifest.batch_marker raw in
+  match prefix with
+  | Some start -> String.sub raw start (n - start)
+  | None -> strip_registered_markers raw
+
+let trim_markers raw = strip_comment_markers raw |> unicode_trim |> lowercase
 
 let is_legal text =
   List.exists (contains text) ["spdx-license-identifier"; "copyright"; "licensed under";
@@ -552,6 +703,7 @@ let is_directive language text raw =
   | Java -> List.exists (fun prefix -> String.starts_with ~prefix compact)
       ["$non-nls"; "checkstyle:"]
   | Perl -> List.exists (opens_with_keyword compact) ["no critic"; "use critic"]
+  | Dockerfile -> opens_with_keyword compact "hadolint"
   | Shell -> opens_with_keyword compact "hadolint" ||
       String.starts_with ~prefix:"syntax=" compact
   | Toml -> opens_with_keyword compact ":schema" ||
@@ -561,6 +713,10 @@ let is_directive language text raw =
       List.exists (fun prefix -> String.starts_with ~prefix compact)
         ["luacheck:"; "selene:"; "stylua:"; "luacov:"]
   | Yaml -> opens_with_keyword text "@schema" ||
+      (String.starts_with ~prefix:"zizmor:" text &&
+       let rest = String.sub text 7 (String.length text - 7) |> unicode_trim in
+       String.starts_with ~prefix:"ignore[" rest &&
+       Option.fold ~none:false ~some:((<) 7) (String.index_opt rest ']')) ||
       List.exists (opens_with_keyword compact) ["yamllint"; "nosec"; "kics-scan"] ||
       List.exists (fun prefix -> String.starts_with ~prefix compact)
         ["yaml-language-server:"; "renovate:"; "checkov:skip"; "trivy:ignore"]
@@ -657,7 +813,7 @@ let within_first_two_lines source finish =
     else loop (index + 1) line_breaks
   in loop 0 0
 
-let byte_order_mark_width source = if starts source 0 "\xef\xbb\xbf" then 3 else 0
+let byte_order_mark_width = Lexeme.byte_order_mark_width
 
 let encoding_declaration source start raw =
   if not (within_first_two_lines source start) || not (String.starts_with ~prefix:"#" raw)
@@ -793,6 +949,11 @@ let action_pin_line source start raw =
       String.starts_with ~prefix:"#" raw &&
       action_annotation (String.sub raw 1 (String.length raw - 1))
 
+let dune_script = "(* -*- tuareg -*- *)"
+
+let dune_script_marker language start raw =
+  language = Dune && start = 0 && raw = dune_script
+
 let haskell_guards_splice source start finish raw =
   let line = String.starts_with ~prefix:"--" raw in
   if not (line || String.starts_with ~prefix:"{-" raw) then false else
@@ -815,22 +976,40 @@ let haskell_guards_splice source start finish raw =
     (newline || tail = size || starts source tail "--" || starts source tail "{-" ||
      stop < finish))
 
+let has_intrinsic_kinds = function
+  | Haskell | Lean | Rocq | Agda | Idris | Isabelle | Sml | Fstar | Whyml | Dafny
+  | Boogie | Viper | Tla | Quint | Alloy | Smtlib | Pvs | Acl2 | Metamath | Mizar
+  | Twelf | Tptp | Nusmv | Promela | Ada | Systemverilog | Cryptol | Saw | Dedukti
+  | Lambdapi | Abella | Beluga | Easycrypt | Proverif | Tamarin | Prism | Bmethod
+  | Vhdl | Dimacs | Cabal | Ninja | Properties | Ini | Batch | Dockerfile | Makefile
+  | Cmake | Meson | Gn | Starlark | Just | Gitconfig | Opam | Dune | Dotenv | Earthly | Fish
+  | Nushell | Protobuf | Rego | Hcl | Nix | Dhall | Jsonnet | Cue | Bicep | Groovy
+  | Powershell | Puppet | Xml | Jinja | Gotemplate | Bazelrc | Xcconfig -> true
+  | _ -> false
+
 let classify source language lexical start finish =
   let raw = Bytes.sub_string source start (finish - start) in
   let text = trim_markers raw in
   if start = byte_order_mark_width source && String.starts_with ~prefix:"#!" raw then Shebang
   else if (language = Python || language = Ruby) &&
     encoding_declaration source start raw then Encoding
+  else if dune_script_marker language start raw then LoadBearing
   else if language = Haskell && haskell_guards_splice source start finish raw then LoadBearing
   else if language = Sql && String.starts_with ~prefix:"/*+" raw then OptimizerHint
   else if language = Sql && String.starts_with ~prefix:"/*!" raw then VersionComment
-  else if language = Haskell && lexical = LoadBearing then LoadBearing
-  else if is_legal text then License
-  else if language = Haskell && (lexical = DocLine || lexical = DocBlock) then lexical
-  else if language = Yaml && action_pin_line source start raw then Directive
-  else if is_directive language text raw then
-    (if is_load_bearing language text raw then LoadBearing else Directive)
-  else lexical
+  else if (language = C || language = Cpp || language = Java) &&
+    (String.starts_with ~prefix:"//@" raw || String.starts_with ~prefix:"/*@" raw)
+  then LoadBearing
+  else if lexical = LoadBearing && has_intrinsic_kinds language then lexical
+  else match Automation.instruction language raw with
+    | Some Directive when language = Powershell && not (Powershell.leading source start) -> lexical
+    | Some kind -> kind
+    | None when is_legal text -> License
+    | None when (lexical = DocLine || lexical = DocBlock) && has_intrinsic_kinds language -> lexical
+    | None when language = Yaml && action_pin_line source start raw -> Directive
+    | None when is_directive language text raw ->
+      if is_load_bearing language text raw then LoadBearing else Directive
+    | None -> lexical
 
 type yaml_block_scalar = { body_end : int; content_indent : int; keeps_empties : bool }
 
@@ -840,13 +1019,17 @@ type accumulator = {
   mutable yaml_blocks_rev : yaml_block_scalar list;
 }
 
-let add_comment ?(literate_gaps = []) accumulator source language options lexical start finish =
+let make_comment ?(literate_gaps = []) source language options lexical start finish =
   let start = max 0 (min start (Bytes.length source)) in
   let finish = max start (min finish (Bytes.length source)) in
   let kind = classify source language lexical start finish in
   let raw = Bytes.sub_string source start (finish - start) in
   let kind, decided = claim options kind raw in
-  accumulator.comments_rev <- { span = { start; finish }; kind; disposition = decided; shape = None; kept_by_regex = None; literate_gaps; embedded_haskell = false } :: accumulator.comments_rev
+  { span = { start; finish }; kind; disposition = decided; shape = None; kept_by_regex = None; literate_gaps; embedded_layout = None }
+
+let add_comment ?literate_gaps accumulator source language options lexical start finish =
+  let comment = make_comment ?literate_gaps source language options lexical start finish in
+  accumulator.comments_rev <- comment :: accumulator.comments_rev
 
 let add_error accumulator code message start finish =
   accumulator.diagnostics_rev <- { code; message; severity = Error; span = { start; finish } } :: accumulator.diagnostics_rev
@@ -2574,24 +2757,13 @@ let scan_swift source language options accumulator =
       | None -> loop (index + 1)
   in loop 0
 
-type heredoc = { operator : int; delimiter : bytes; strip_tabs : bool }
+type heredoc = Lexeme.heredoc = { operator : int; delimiter : bytes; strip_tabs : bool }
 
-let consume_newline source index =
-  if starts source index "\r\n" then index + 2 else index + 1
-
-let csharp_unicode_line_terminator_width source index =
-  let length = Bytes.length source in
-  if index + 1 < length && Bytes.get source index = '\xc2'
-     && Bytes.get source (index + 1) = '\x85' then Some 2
-  else if index + 2 < length && Bytes.get source index = '\xe2'
-          && Bytes.get source (index + 1) = '\x80'
-          && (Bytes.get source (index + 2) = '\xa8'
-              || Bytes.get source (index + 2) = '\xa9') then Some 3
-  else None
+let consume_newline = Lexeme.consume_newline
 
 let csharp_line_terminator_width source index =
   if index >= Bytes.length source then None
-  else match csharp_unicode_line_terminator_width source index with
+  else match Lexeme.non_ascii_line_break_width source index with
     | Some width -> Some width
     | None ->
       if starts source index "\r\n" then Some 2
@@ -2915,7 +3087,7 @@ let scan_csharp source language options accumulator =
       | None ->
         if is_line_terminator (Bytes.get source index) then
           loop (consume_newline source index) true
-        else match csharp_unicode_line_terminator_width source index with
+        else match Lexeme.non_ascii_line_break_width source index with
           | Some width -> loop (index + width) true
           | None ->
             loop (index + 1) (blank_line && is_csharp_blank (Bytes.get source index))
@@ -3135,63 +3307,8 @@ let scan_yaml source language options accumulator =
     accumulator.comments_rev <- List.rev (Array.to_list comments)
   end
 
-let parse_heredoc source index =
-  let strip_tabs = index + 2 < Bytes.length source && Bytes.get source (index + 2) = '-' in
-  let cursor = ref (index + if strip_tabs then 3 else 2) in
-  while !cursor < Bytes.length source && ascii_whitespace (Bytes.get source !cursor) &&
-    Bytes.get source !cursor <> '\r' && Bytes.get source !cursor <> '\n' do incr cursor done;
-  let delimiter = Buffer.create 16 in
-  let quote = ref None and saw_word = ref false and invalid = ref false in
-  let escaped in_double =
-    if !cursor + 1 >= Bytes.length source then invalid := true
-    else begin
-      let value = Bytes.get source (!cursor + 1) in
-      if value = '\r' && !cursor + 2 < Bytes.length source &&
-        Bytes.get source (!cursor + 2) = '\n'
-      then cursor := !cursor + 3
-      else begin
-        if value <> '\r' && value <> '\n' then begin
-          if in_double && not (String.contains "$`\"\\" value)
-          then Buffer.add_char delimiter '\\';
-          Buffer.add_char delimiter value
-        end;
-        cursor := !cursor + 2
-      end
-    end in
-  while !cursor < Bytes.length source && not !invalid &&
-    (match !quote with
-    | Some _ -> true
-    | None -> let byte = Bytes.get source !cursor in
-      not (ascii_whitespace byte) && not (String.contains ";|&()<>" byte))
-  do
-    let byte = Bytes.get source !cursor in
-    match !quote with
-    | Some active when byte = active -> quote := None; incr cursor
-    | Some '"' when byte = '\\' -> escaped true
-    | Some _ -> Buffer.add_char delimiter byte; incr cursor
-    | None when byte = '\'' || byte = '"' ->
-      saw_word := true; quote := Some byte; incr cursor
-    | None when byte = '\\' -> saw_word := true; escaped false
-    | None -> saw_word := true; Buffer.add_char delimiter byte; incr cursor
-  done;
-  if not !saw_word || !invalid || !quote <> None then None
-  else Some ({ operator = index; delimiter = Buffer.contents delimiter |> Bytes.of_string;
-    strip_tabs }, !cursor)
-
-let heredoc_body_end source start heredoc =
-  let rec loop index =
-    if index > Bytes.length source then None else
-    let finish = line_end source index in
-    let line_start = if heredoc.strip_tabs then
-      let cursor = ref index in
-      while !cursor < finish && Bytes.get source !cursor = '\t' do incr cursor done;
-      !cursor else index in
-    let line = Bytes.sub source line_start (finish - line_start) in
-    if line = heredoc.delimiter then
-      Some (if finish < Bytes.length source then consume_newline source finish else finish)
-    else if finish = Bytes.length source then None
-    else loop (consume_newline source finish)
-  in loop start
+let parse_heredoc = Lexeme.parse_heredoc
+let heredoc_body_end = Lexeme.heredoc_body_end
 
 let shell_quote_end source start closing escapes =
   let rec loop index =
@@ -4496,38 +4613,6 @@ let vue_style_language lang =
   | Some "sass" -> Some (Css, Sass)
   | Some _ -> None
 
-let ghc_line_end code start =
-  match Bytes.index_from_opt code start '\n' with
-  | Some i when i > start && Bytes.get code (i - 1) = '\r' -> i - 1
-  | Some i -> i
-  | None -> Bytes.length code
-
-let haskell_code source dialect =
-  if dialect <> LiterateHaskell then Ok (source, Bytes.empty)
-  else
-    let code = Bytes.copy source and mask = Bytes.make (Bytes.length source) '\000' in
-    let hide start finish =
-      Bytes.fill code start (finish - start) ' ';
-      Bytes.fill mask start (finish - start) '\001' in
-    let rec lines pos latex =
-      if pos >= Bytes.length source then
-        match latex with None -> Ok (code, mask) | Some start -> Error start
-      else
-        let finish = ghc_line_end source pos in
-        let next = consume_newline source finish in
-        if starts source pos "\\begin{code}" then
-          if Option.is_some latex then Error pos
-          else (hide pos finish; lines next (Some pos))
-        else if starts source pos "\\end{code}" then
-          if Option.is_none latex then Error pos
-          else (hide pos finish; lines next None)
-        else begin
-          if Option.is_none latex then
-            hide pos (if Bytes.get source pos = '>' then pos + 1 else finish);
-          lines next latex
-        end
-    in lines (byte_order_mark_width source) None
-
 let haskell_symbol_width code index =
   let byte = Bytes.get code index in
   if Char.code byte < 128 then
@@ -4539,17 +4624,6 @@ let haskell_symbol_width code index =
     | `Pc | `Pd | `Ps | `Pe | `Pi | `Pf | `Po | `Sm | `Sc | `Sk | `So ->
       Uchar.utf_decode_length decoded
     | _ -> 0
-
-let haskell_gaps mask start finish =
-  let hidden i = Bytes.get mask i = '\001' in
-  let rec gaps acc i =
-    if i >= finish then List.rev acc
-    else if not (hidden i) then gaps acc (i + 1)
-    else
-      let rec next j = if j < finish && hidden j then next (j + 1) else j in
-      let j = next (i + 1) in
-      gaps ({ start = i - start; finish = j - start } :: acc) j in
-  if Bytes.length mask = 0 then [] else gaps [] start
 
 let unquote_flag inner =
   let len = String.length inner in
@@ -4615,13 +4689,13 @@ let haskell_line_marker source start finish =
 let scan_haskell_mode source language options ending ambiguous multiline_strings mode accumulator =
   let size = Bytes.length source in
   let error code message start = add_error accumulator code message start size in
-  match haskell_code source options.dialect with
+  match Literate.project source options.dialect with
   | Error start ->
     error "lexical-ambiguity" "unmatched literate Haskell code delimiter" start
   | Ok (code, mask) ->
     let at = Bytes.get code and has = starts code in
     let add kind start finish =
-      let literate_gaps = haskell_gaps mask start finish in
+      let literate_gaps = Literate.gaps mask start finish in
       add_comment ~literate_gaps accumulator source language options kind start finish in
     let rec skip predicate i =
       if i < size && predicate (at i) then skip predicate (i + 1) else i in
@@ -4742,7 +4816,7 @@ let scan_haskell_mode source language options ending ambiguous multiline_strings
       let rec first i = if i < finish && ascii_whitespace (at i) then first (i + 1) else i in
       let text = first (start + 2) in
       let doc = first body in
-      if has start "{-#" || (block && haskell_line_marker code body finish) || (header &&
+      if has start "{-#" || has start "{-@" || (block && haskell_line_marker code body finish) || (header &&
         ((block && (has text "cabal:" || has text "project:")) ||
           (has text "stack" && text + 5 < finish && ascii_whitespace (at (text + 5)))))
       then LoadBearing
@@ -4802,7 +4876,7 @@ let scan_haskell_mode source language options ending ambiguous multiline_strings
         if dashes && after >= pos + 2 then begin
           let finish = match ending with
             | `Report -> skip (function '\n' | '\r' | '\012' -> false | _ -> true) after
-            | `Ghc -> ghc_line_end code after in
+            | `Ghc -> Lexeme.lf_line_end code after in
           let token = kind false header continuing pos after finish in
           add token pos finish;
           if token = DocLine && finish < size then
@@ -4903,7 +4977,7 @@ let scan_haskell source language options accumulator =
     accumulator.diagnostics_rev <- ghc.diagnostics_rev
   end;
   if accumulator.diagnostics_rev = [] then
-    match haskell_code source options.dialect with
+    match Literate.project source options.dialect with
     | Error _ -> ()
     | Ok (code, _) ->
       match haskell_splices code with
@@ -5148,6 +5222,12 @@ let scan_perl source language options accumulator =
         modifiers (index + 1)
       end else loop (index + 1) in
     loop (start + 1) in
+  let braces = Stack.create () in
+  let subscript_at = ref None in
+  let mark pos = subscript_at := Some (Lexeme.advance source horizontal pos) in
+  let rec arrow pos =
+    if pos > 0 && horizontal (Bytes.get source (pos - 1)) then arrow (pos - 1)
+    else starts source (pos - 2) "->" in
   let rec loop index regex_allowed =
     if index >= length then ()
     else if at_line_start index
@@ -5181,16 +5261,35 @@ let scan_perl source language options accumulator =
     else if Bytes.get source index = '/' then
       (match regex_allowed with
        | Some true -> loop (regex index) (Some false)
+       | (None | Some false) when starts source index "//" &&
+           (Option.is_some regex_allowed ||
+            let rec after_value i = i > 0 && match Bytes.get source (i - 1) with
+              | ')' | ']' -> true
+              | c when ascii_whitespace c -> after_value (i - 1)
+              | _ -> false in
+            after_value index) -> loop (index + 2) (Some true)
        | Some false -> loop (index + 1) (Some true)
        | None ->
          let finish = regex index in
          add_error accumulator "lexical-ambiguity"
            "ambiguous `/` after a closing delimiter: a regex or a division" index finish;
          loop finish (Some false))
-    else if List.mem (Bytes.get source index) [')'; ']'; '}'] then loop (index + 1) None
-    else if List.mem (Bytes.get source index) ['('; '['; '{'] then loop (index + 1) (Some true)
-    else if List.mem (Bytes.get source index) ['$'; '@'; '%'] then
-      loop (variable_end index) (Some false)
+    else if Bytes.get source index = '}' then begin
+      match Stack.pop_opt braces with
+      | Some true -> mark (index + 1); loop (index + 1) (Some false)
+      | _ -> loop (index + 1) None
+    end else if List.mem (Bytes.get source index) [')'; ']'] then begin
+      if Bytes.get source index = ']' then mark (index + 1);
+      loop (index + 1) None
+    end else if List.mem (Bytes.get source index) ['('; '['; '{'] then begin
+      if Bytes.get source index = '{' then
+        Stack.push (!subscript_at = Some index || arrow index) braces;
+      loop (index + 1) (Some true)
+    end else if List.mem (Bytes.get source index) ['$'; '@'; '%'] then begin
+      let finish = variable_end index in
+      mark finish;
+      loop finish (Some false)
+    end
     else if alphabetic (Bytes.get source index) || Bytes.get source index = '_' then begin
       let start = index in
       let rec ident cursor =
@@ -5217,6 +5316,89 @@ let scan_perl source language options accumulator =
     then loop (consume_newline source index) (Some true)
     else loop (index + 1) regex_allowed in
   loop 0 (Some true)
+
+let scan_proof source language options accumulator =
+  try
+    let code, mask =
+      if not (Literate.applies language options.dialect) then source, Bytes.empty
+      else match Literate.project source options.dialect with
+        | Ok view -> view
+        | Error first -> Lexeme.fail Lexeme.Uncertain first in
+    let emit kind first last =
+      let literate_gaps = Literate.gaps mask first last in
+      add_comment ~literate_gaps accumulator source language options kind first last in
+    if language = Idris && options.dialect = IdrisPackage then Proof.idris_package code emit
+    else Proof.scan code language emit
+  with Lexeme.Unclosed (why, start) ->
+    let code, message = Lexeme.reason why in
+    add_error accumulator code message start (Bytes.length source)
+
+let adjacent_comments code (previous : comment) (next : comment) =
+  let finish = next.span.start in
+  let rec gap index lines =
+    if lines > 1 then false
+    else if index >= finish then lines = 1
+    else match Bytes.get code index with
+      | '\r' ->
+        let width = if index + 1 < finish && Bytes.get code (index + 1) = '\n'
+          then 2 else 1 in
+        gap (index + width) (lines + 1)
+      | '\n' -> gap (index + 1) (lines + 1)
+      | ' ' | '\t' | '\012' -> gap (index + 1) lines
+      | _ -> false in
+  previous.kind = next.kind && previous.span.finish <= finish
+  && gap previous.span.finish 0
+
+let protect_jinja_line_starts source options accumulator =
+  let rec visit next matched state complete = function
+    | [] -> List.rev complete
+    | (comment : comment) :: rest ->
+      let { start; finish } = comment.span in
+      let following = Option.map (fun (c : comment) -> c.span.start, state) next in
+      let boundary = Markup.jinja_boundary source finish following in
+      let comment =
+        if Markup.needs_comment source start boundary then
+          make_comment source Jinja options LoadBearing start finish
+        else comment in
+      let retained =
+        options.keep_regex <> [] &&
+        (regex_matches options.keep_regex (Bytes.sub_string source start (finish - start)) ||
+         (matched && Option.fold ~none:false ~some:(adjacent_comments source comment) next)) in
+      let state =
+        if retained || comment.disposition <> Remove then Markup.BlockStart else boundary in
+      visit (Some comment) retained state (comment :: complete) rest
+  in
+  accumulator.comments_rev <- visit None false Markup.Text [] accumulator.comments_rev
+
+let scan_automation source language options accumulator =
+  let emit = add_comment accumulator source language options in
+  (try match language with
+    | Dune when starts source 0 dune_script -> scan_ocaml source language options accumulator
+    | Dotenv -> Manifest.dotenv source emit
+    | Makefile -> Manifest.make source emit
+    | Dockerfile -> Manifest.container source emit
+    | Batch | Cabal | Ini | Ninja | Properties -> Manifest.records source language emit
+    | Powershell -> Powershell.scan source emit
+    | Bazelrc -> Manifest.bazelrc source emit
+    | Xcconfig -> Manifest.xcconfig source ~line_end:js_line_end
+                    ~terminator_width:unicode_line_terminator_width emit
+    | Gotemplate -> Markup.gotemplate source emit
+    | Jinja -> Markup.jinja source emit
+    | Xml -> Markup.xml source emit
+    | _ -> Automation.script source language emit
+  with Lexeme.Unclosed (why, start) ->
+    let code, message = Lexeme.reason why in
+    add_error accumulator code message start (Bytes.length source));
+  if language = Jinja then protect_jinja_line_starts source options accumulator
+
+let preserves_layout = function
+  | Haskell | Lean | Agda | Idris | Fstar | Cryptol | Saw | Cabal | Ninja | Properties
+  | Ini | Batch | Dockerfile | Makefile | Just | Gitconfig | Dune | Dotenv | Earthly
+  | Fish | Powershell | Puppet | Xml | Jinja | Gotemplate | Bazelrc | Xcconfig -> true
+  | _ -> false
+
+let preserves_doc_layout language kind =
+  (language = Rocq || language = Easycrypt) && kind = DocBlock
 
 let scan_markdown source language options accumulator =
   let length = Bytes.length source in
@@ -5324,12 +5506,25 @@ let scan_markdown source language options accumulator =
         | R -> scan_r child_source embedded options child
         | Perl -> scan_perl child_source embedded options child
         | Haskell -> scan_haskell child_source embedded options child
+        | Lean | Rocq | Agda | Idris | Isabelle | Sml | Fstar | Whyml | Dafny | Boogie
+        | Viper | Tla | Quint | Alloy | Smtlib | Pvs | Acl2 | Metamath | Mizar
+        | Twelf | Tptp | Nusmv | Promela | Ada | Systemverilog | Cryptol | Saw
+        | Dedukti | Lambdapi | Abella | Beluga | Easycrypt | Proverif | Tamarin
+        | Prism | Bmethod | Vhdl | Dimacs -> scan_proof child_source embedded options child
+        | Cabal | Ninja | Properties | Ini | Batch | Dockerfile | Makefile | Cmake
+        | Meson | Gn | Starlark | Just | Gitconfig | Opam | Dune | Dotenv | Earthly | Fish
+        | Nushell | Protobuf | Rego | Hcl | Nix | Dhall | Jsonnet | Cue | Bicep
+        | Groovy | Powershell | Puppet | Xml | Jinja | Gotemplate | Bazelrc | Xcconfig ->
+          scan_automation child_source embedded options child
         | Html | Markdown | Vue | Svelte | Unknown -> ());
        let place span =
          let span = mapped_span mapping span in
          { start = span.start + info_finish; finish = span.finish + info_finish } in
        List.iter (fun (comment : comment) ->
-         accumulator.comments_rev <- { comment with span = place comment.span; embedded_haskell = (embedded = Haskell) }
+         let preserve = preserves_layout embedded ||
+           (preserves_doc_layout embedded comment.kind && comment.disposition <> Remove) in
+         accumulator.comments_rev <- { comment with span = place comment.span;
+           embedded_layout = if preserve then Some embedded else None }
            :: accumulator.comments_rev)
          (List.rev child.comments_rev);
        List.iter (fun (diagnostic : diagnostic) ->
@@ -6036,21 +6231,6 @@ and scan_vue_template source language options accumulator context mode text cont
         end in
   loop content_start 1
 
-let strip_comment_markers raw =
-  let openers = comment_openers in
-  let closers = comment_closers in
-  let start = match List.find_opt (fun marker -> String.starts_with ~prefix:marker raw) openers with
-    | Some marker -> String.length marker
-    | None -> 0 in
-  let finish = match List.find_opt (fun marker ->
-      String.length raw >= String.length marker &&
-      String.sub raw (String.length raw - String.length marker) (String.length marker) = marker)
-      closers with
-    | Some marker -> String.length raw - String.length marker
-    | None -> String.length raw in
-  let start = min start finish in
-  String.sub raw start (finish - start)
-
 let has_code_before_it source start =
   let limit = min start (Bytes.length source) in
   let rec line_start index =
@@ -6073,9 +6253,54 @@ let line_span source start finish =
     else loop (index + 1) (if Bytes.get source index = '\n' then total + 1 else total)
   in loop (min start limit) 1
 
-let matching_tag source (span : byte_span) tags =
+let bracket_comment_body raw =
+  let start = if String.starts_with ~prefix:"#" raw then 1
+    else if String.starts_with ~prefix:"--" raw then 2 else 0 in
+  if start = 0 then None else
+    let source = Bytes.of_string raw in
+    match long_bracket_level source start with
+    | None -> None
+    | Some level ->
+      let content = start + level + 2 in
+      let finish, closed = long_bracket_end source content level in
+      if closed && finish = String.length raw
+      then Some (String.sub raw content (finish - content - level - 2))
+      else None
+
+let block_text raw =
+  let pairs = ["#|", "|#"; "%{{", "}}%"; "%{", "}%"; "(;", ";)";
+               "$(", "$)"; "<#", "#>"; "{{/*", "*/}}"; "{#", "#}"] in
+  let body (prefix, suffix) =
+    let start = String.length prefix in
+    let length = String.length raw - start - String.length suffix in
+    if length >= 0 && String.starts_with ~prefix raw && String.ends_with ~suffix raw
+    then Some (String.sub raw start length) else None in
+  match List.find_map body pairs with
+  | Some text -> text
+  | None ->
+    match bracket_comment_body raw with
+    | Some text -> text
+    | None -> strip_comment_markers raw
+
+let documentation_text raw text =
+  let begins prefix = String.starts_with ~prefix raw in
+  let skip s count = String.sub s count (String.length s - count) in
+  if begins "|||" then skip raw 3
+  else if (begins "(*&" || begins "(*^") && text <> "" then skip text 1
+  else if begins "{-" || begins "--" then
+    let trimmed = String.trim text in
+    if trimmed <> "" && (trimmed.[0] = '|' || trimmed.[0] = '^') then skip trimmed 1
+    else text
+  else text
+
+let matching_tag source (comment : comment) tags =
+  let span = comment.span in
   let raw = Bytes.sub_string source span.start (span.finish - span.start) in
-  let text = strip_comment_markers raw in
+  let text = match comment.kind with
+    | Block -> block_text raw
+    | DocBlock -> documentation_text raw (block_text raw)
+    | DocLine -> documentation_text raw (strip_comment_markers raw)
+    | _ -> strip_comment_markers raw in
   let rec skip index =
     if index >= String.length text then index
     else match text.[index] with
@@ -6153,7 +6378,7 @@ let space_after_marker raw openers closers =
   if start = 0 || start >= finish then None
   else
     let first = raw.[start] in
-    if first = ' ' || first = '\t' || is_ascii_punctuation first then None
+    if ascii_whitespace first || is_ascii_punctuation first then None
     else Some (String.sub raw 0 start ^ " " ^ String.sub raw start (String.length raw - start))
 
 let trailing_whitespace raw =
@@ -6553,21 +6778,6 @@ let apply_keep_blocks source code options (comments : comment list) =
   let raw (comment : comment) =
     Bytes.sub_string source comment.span.start
       (comment.span.finish - comment.span.start) in
-  let adjacent (previous : comment) (next : comment) =
-    let finish = next.span.start in
-    let rec gap index lines =
-      if lines > 1 then false
-      else if index >= finish then lines = 1
-      else match Bytes.get code index with
-        | '\r' ->
-          let width = if index + 1 < finish && Bytes.get code (index + 1) = '\n'
-            then 2 else 1 in
-          gap (index + width) (lines + 1)
-        | '\n' -> gap (index + 1) (lines + 1)
-        | ' ' | '\t' | '\012' -> gap (index + 1) lines
-        | _ -> false in
-    previous.kind = next.kind && previous.span.finish <= finish
-    && gap previous.span.finish 0 in
   let keep run =
     let rec first_pattern index = function
       | [] -> None
@@ -6586,7 +6796,7 @@ let apply_keep_blocks source code options (comments : comment list) =
     | [] -> List.concat (List.rev (keep (List.rev current) :: complete))
     | comment :: rest ->
       (match current with
-       | previous :: _ when adjacent previous comment ->
+       | previous :: _ when adjacent_comments code previous comment ->
          blocks (comment :: current) complete rest
        | [] -> blocks [comment] complete rest
        | _ -> blocks [comment] (keep (List.rev current) :: complete) rest) in
@@ -6596,13 +6806,12 @@ let apply_allow_rules source options (comments : comment list) : comment list =
   let rules = options.allow in
   let code =
     if options.keep_regex = [] && rules.trailing <> Some false && rules.max_lines = None then source
-    else match haskell_code source options.dialect with
+    else match Literate.project source options.dialect with
+      | Ok (_, mask) when Bytes.length mask = 0 -> source
       | Ok (visible, _) ->
-        if options.dialect = LiterateHaskell then begin
-          Bytes.fill visible 0 (byte_order_mark_width source) ' ';
-          Bytes.iteri (fun i c ->
-            if c = '\r' && not (starts source i "\r\n") then Bytes.set visible i '\n') visible
-        end;
+        Bytes.fill visible 0 (byte_order_mark_width source) ' ';
+        Bytes.iteri (fun i c ->
+          if c = '\r' && not (starts source i "\r\n") then Bytes.set visible i '\n') visible;
         visible
       | Error _ -> source in
   let comments = apply_keep_blocks source code options comments in
@@ -6612,7 +6821,7 @@ let apply_allow_rules source options (comments : comment list) : comment list =
   else
     let tagged comment =
       if comment.disposition <> Remove then comment
-      else match matching_tag source comment.span tags with
+      else match matching_tag source comment tags with
         | Some tag -> decide comment (Tagged tag)
         | None -> comment
     in
@@ -6740,8 +6949,9 @@ let shared_tag bodies tags =
     | Some tag ->
       if List.for_all (fun body -> opening body = Some tag) bodies then Some tag else None
 
-let is_block raw closers =
-  String.contains raw '\n'
+let is_block kind raw closers =
+  (match kind with Block | DocBlock | HtmlComment -> true | _ -> false)
+  || String.contains raw '\n'
   || List.exists (fun closer -> String.ends_with ~suffix:closer raw) closers
 
 let continuation_prefix interior star =
@@ -6769,10 +6979,13 @@ let trim_end text =
   while !stop > 0 && (text.[!stop - 1] = ' ' || text.[!stop - 1] = '\t') do decr stop done;
   String.sub text 0 !stop
 
-let reflow_block source (comment : comment) rules openers closers =
-  let raw = Bytes.sub_string source comment.span.start
-      (max 0 (comment.span.finish - comment.span.start)) in
-  if not (String.contains raw '\n') then None
+let reflow_block raw rules openers closers =
+  let rec lone_carriage_return start =
+    match String.index_from_opt raw start '\r' with
+    | None -> false
+    | Some at -> at + 1 = String.length raw || raw.[at + 1] <> '\n'
+                 || lone_carriage_return (at + 2) in
+  if not (String.contains raw '\n') || lone_carriage_return 0 then None
   else
     let longest candidates matches = List.fold_left (fun best marker ->
       if matches marker then
@@ -6782,8 +6995,11 @@ let reflow_block source (comment : comment) rules openers closers =
       else best) None candidates in
     match longest openers (fun m -> String.starts_with ~prefix:m raw),
           longest closers (fun m -> String.ends_with ~suffix:m raw) with
+    | Some opener, Some _
+      when String.length raw > String.length opener
+           && raw.[String.length opener] = opener.[String.length opener - 1] -> None
     | Some opener, Some closer ->
-      let star = opener.[String.length opener - 1] in
+      let star = if opener = "/*!" then '*' else opener.[String.length opener - 1] in
       let inner = String.sub raw (String.length opener)
           (String.length raw - String.length opener - String.length closer) in
       let rows = String.split_on_char '\n' inner
@@ -6846,9 +7062,14 @@ let reflow_run source (run : comment list) rules openers closers tags =
   if not (wrap_rewrites rules.wrap) then None
   else match run with
   | [] -> None
-  | [ only ] when is_block (Bytes.sub_string source only.span.start
+  | [ only ] when is_block only.kind (Bytes.sub_string source only.span.start
       (max 0 (only.span.finish - only.span.start))) closers ->
-    reflow_block source only rules openers closers
+    let raw = Bytes.sub_string source only.span.start
+        (max 0 (only.span.finish - only.span.start)) in
+    (match reflow_block raw rules openers closers with
+     | Some after when Option.is_none
+         (reflow_block (Bytes.to_string after) rules openers closers) -> Some after
+     | _ -> None)
   | first :: _ ->
     match take_run_apart source openers run with
     | None -> None
@@ -6882,12 +7103,21 @@ let reads_a_preamble = function
   | Python | Ruby -> true
   | Rust | Ocaml | C | Cpp | Go | Java | JavaScript | TypeScript | Shell | Html
   | Css | Jsonc | Sql | Kotlin | Toml | Lua | Yaml | Php | Zig | R | Dart
-  | Swift | CSharp | Scala | Vue | Svelte | Markdown | Perl | Haskell | Unknown -> false
+  | Swift | CSharp | Scala | Vue | Svelte | Markdown | Perl | Haskell | Lean | Rocq
+  | Agda | Idris | Isabelle | Sml | Fstar | Whyml | Dafny | Boogie | Viper | Tla
+  | Quint | Alloy | Smtlib | Pvs | Acl2 | Metamath | Mizar | Twelf | Tptp | Nusmv
+  | Promela | Ada | Systemverilog | Cryptol | Saw | Dedukti | Lambdapi | Abella
+  | Beluga | Easycrypt | Proverif | Tamarin | Prism | Bmethod | Vhdl | Dimacs | Cabal
+  | Ninja | Properties | Ini | Batch | Dockerfile | Makefile | Cmake | Meson | Gn
+  | Starlark | Just | Gitconfig | Opam | Dune | Dotenv | Earthly | Fish | Nushell | Protobuf
+  | Rego | Hcl | Nix | Dhall | Jsonnet | Cue | Bicep | Groovy | Powershell | Puppet
+  | Xml | Jinja | Gotemplate | Bazelrc | Xcconfig | Unknown -> false
 
 let safe_to_reflow source language (run : comment list) =
   match run with
   | [] -> false
   | first :: _ ->
+    not (preserves_doc_layout language first.kind) &&
     not (List.exists (fun (comment : comment) ->
       comment.disposition = Keep yaml_structural_trail) run)
     && (not (reads_a_preamble language) || line_span source 0 first.span.start > 2)
@@ -6899,9 +7129,9 @@ let apply_style_rules_with source language options openers closers (comments : c
     let eligible run =
       let reachable (comment : comment) =
         (match comment.disposition with Keep _ -> true | Remove | Rewrite _ -> false)
-        && not comment.embedded_haskell && subject_to_style comment.kind in
+        && Option.is_none comment.embedded_layout && subject_to_style comment.kind in
       let alone (comment : comment) =
-        is_block (Bytes.sub_string source comment.span.start
+        is_block comment.kind (Bytes.sub_string source comment.span.start
           (max 0 (comment.span.finish - comment.span.start))) closers in
       let stretches, open_ = List.fold_left (fun (stretches, open_) comment ->
         if not (reachable comment) then
@@ -6912,7 +7142,7 @@ let apply_style_rules_with source language options openers closers (comments : c
       List.rev (if open_ = [] then stretches else List.rev open_ :: stretches) in
     let runs = List.concat_map eligible (prose_runs source comments)
       |> List.filter_map (fun run ->
-      if language = Haskell || run = [] || not (safe_to_reflow source language run) then None
+      if preserves_layout language || run = [] || not (safe_to_reflow source language run) then None
       else
         let tags = if subject_to_shape (List.hd run).kind
           then options.allow.tags @ options.allow.expiring_tags else [] in
@@ -6930,7 +7160,8 @@ let apply_style_rules_with source language options openers closers (comments : c
       match comment.disposition with
       | Remove | Rewrite _ -> comment
       | Keep _ ->
-        if comment.embedded_haskell || (language = Haskell && comment.kind <> Line) ||
+        if Option.is_some comment.embedded_layout || (preserves_layout language && comment.kind <> Line) ||
+           preserves_doc_layout language comment.kind ||
            not (subject_to_style comment.kind) || covered comment.span then comment
         else
           let raw = Bytes.sub_string source comment.span.start
@@ -7098,6 +7329,15 @@ and scan source language options =
   | Markdown -> scan_markdown source language options accumulator
   | Perl -> scan_perl source language options accumulator
   | Haskell -> scan_haskell source language options accumulator
+  | Lean | Rocq | Agda | Idris | Isabelle | Sml | Fstar | Whyml | Dafny | Boogie | Viper
+  | Tla | Quint | Alloy | Smtlib | Pvs | Acl2 | Metamath | Mizar | Twelf | Tptp
+  | Nusmv | Promela | Ada | Systemverilog | Cryptol | Saw | Dedukti | Lambdapi
+  | Abella | Beluga | Easycrypt | Proverif | Tamarin | Prism | Bmethod | Vhdl | Dimacs -> scan_proof source language options accumulator
+  | Cabal | Ninja | Properties | Ini | Batch | Dockerfile | Makefile | Cmake | Meson
+  | Gn | Starlark | Just | Gitconfig | Opam | Dune | Dotenv | Earthly | Fish | Nushell
+  | Protobuf | Rego | Hcl | Nix | Dhall | Jsonnet | Cue | Bicep | Groovy | Powershell
+  | Puppet | Xml | Jinja | Gotemplate | Bazelrc | Xcconfig ->
+    scan_automation source language options accumulator
   | R -> scan_r source language options accumulator
   | Html -> scan_html source language options accumulator
   | Unknown -> add_error accumulator "unknown-language" "a language is required" 0 0);
@@ -7181,7 +7421,7 @@ let profile_comment source profile options start finish kind =
   let kind = classify source Unknown kind start finish in
   let raw = Bytes.sub_string source start (finish - start) in
   match List.find_opt (fun item -> contains raw item.pattern) profile.protected_patterns with
-  | None -> { span = { start; finish }; kind; disposition = disposition options kind raw; shape = None; kept_by_regex = None; literate_gaps = []; embedded_haskell = false }
+  | None -> { span = { start; finish }; kind; disposition = disposition options kind raw; shape = None; kept_by_regex = None; literate_gaps = []; embedded_layout = None }
   | Some protected ->
     let kind = match protected.tier with
       | Tool -> Directive
@@ -7189,7 +7429,7 @@ let profile_comment source profile options start finish kind =
     let selected = disposition options kind raw in
     let disposition = match selected with
       | Keep _ | Rewrite _ -> Keep protected.reason | Remove -> Remove in
-    { span = { start; finish }; kind; disposition; shape = None; kept_by_regex = None; literate_gaps = []; embedded_haskell = false }
+    { span = { start; finish }; kind; disposition; shape = None; kept_by_regex = None; literate_gaps = []; embedded_layout = None }
 
 let scan_profile source profile options =
   match validate_profile profile with
@@ -7235,6 +7475,12 @@ let scan_profile source profile options =
       match best with
       | Some (_, other) when other >= length -> best
       | _ -> Some (current, length) in
+    let rec first_nonblank index =
+      index = 0 ||
+      match Bytes.get source (index - 1) with
+      | ' ' | '\t' -> first_nonblank (index - 1)
+      | '\n' -> true
+      | _ -> false in
     let line_opener index =
       List.fold_left (fun best delimiter ->
         if starts source index delimiter.line_start &&
@@ -7242,7 +7488,8 @@ let scan_profile source profile options =
             ascii_whitespace (Bytes.get source (index - 1))) &&
           (not delimiter.requires_line_start || index = 0 ||
             Bytes.get source (index - 1) = '\n') &&
-          opens_past_its_run delimiter index
+          opens_past_its_run delimiter index &&
+          (not delimiter.requires_first_nonblank || first_nonblank index)
         then longest delimiter (String.length delimiter.line_start) best
         else best) None profile.line_comments in
     let block_opener index =
@@ -7268,9 +7515,20 @@ let scan_profile source profile options =
           match line with
           | None -> loop (index + 1)
           | Some (delimiter, _) ->
-            let finish = line_end source (index + String.length delimiter.line_start) in
-            accumulator.comments_rev <- profile_comment source profile options index finish
-              delimiter.line_kind :: accumulator.comments_rev;
+            let start = index + String.length delimiter.line_start in
+            let finish =
+              if not delimiter.ends_at_lf then line_end source start
+              else match Bytes.index_from_opt source start '\n' with
+                | None -> Bytes.length source
+                | Some stop when stop > start && Bytes.get source (stop - 1) = '\r' -> stop - 1
+                | Some stop -> stop in
+            let ambiguous =
+              (delimiter.requires_line_start || delimiter.requires_first_nonblank) &&
+              finish + 1 < Bytes.length source &&
+              Bytes.get source finish = '\r' && Bytes.get source (finish + 1) <> '\n' in
+            if not ambiguous then
+              accumulator.comments_rev <- profile_comment source profile options index finish
+                delimiter.line_kind :: accumulator.comments_rev;
             loop finish
         else if block_length > 0 then
           match block with
@@ -7725,18 +7983,22 @@ let established_everything report =
   List.for_all (fun (diagnostic : diagnostic) -> diagnostic.severity <> Error)
     report.diagnostics
 
-let haskell_edits source options comments =
-  let blank pad start finish =
+let layout_edits source language options comments =
+  let blank selected lf_only pad start finish =
     let result = Buffer.create (finish - start) in
     let rec write i =
       if i < finish then begin
-        (match Bytes.get source i with
-         | ('\r' | '\n' | '\012') as c -> Buffer.add_char result c
-         | '\t' when pad -> Buffer.add_char result '\t'
-         | _ when pad -> Buffer.add_char result ' '
-         | _ -> ());
         let width = match utf8_character source i finish with
           | Some (_, width) -> width | None -> 1 in
+        (match Bytes.get source i with
+         | _ when selected = Agda && Lexeme.non_ascii_line_break_width source i = Some width ->
+            Buffer.add_subbytes result source i width
+         | '\n' -> Buffer.add_char result '\n'
+         | '\r' when not lf_only || starts source i "\r\n" -> Buffer.add_char result '\r'
+         | '\012' when not lf_only -> Buffer.add_char result '\012'
+         | '\t' when pad && selected <> Lean && selected <> Agda -> Buffer.add_char result '\t'
+         | _ when pad -> Buffer.add_char result ' '
+         | _ -> ());
         write (i + width)
       end in
     write start;
@@ -7745,11 +8007,27 @@ let haskell_edits source options comments =
     | Keep _ -> edits
     | Rewrite (_, replacement) -> { span = comment.span; replacement } :: edits
     | Remove ->
-      let pad = options.layout = Columns || starts source comment.span.start "{-" in
+      let selected = Option.value comment.embedded_layout ~default:language in
+      let lf_only = selected = Lean ||
+        (selected = Idris && List.exists (starts source comment.span.start) ["--"; "|||"]) in
+      let pad = options.layout = Columns ||
+        List.exists (starts source comment.span.start) ["{-"; "/-"; "(*"; "/*"; "<#"] in
       let segment edits start finish =
         if start >= finish then edits
         else
-          let replacement = blank pad start finish in
+          let replacement =
+            if selected = Xml || selected = Jinja || selected = Gotemplate then Bytes.empty
+            else if selected = Bazelrc && options.layout <> Columns then
+              if starts source (start - 1) "\\" then Bytes.of_string " " else Bytes.empty
+            else if selected = Makefile then begin
+              let lines = Buffer.create 16 in
+              for i = start to finish - 1 do
+                match Bytes.get source i with
+                | ('\r' | '\n') as c -> Buffer.add_char lines c
+                | _ -> ()
+              done;
+              Buffer.to_bytes lines
+            end else blank selected lf_only pad start finish in
           { span = { start; finish }; replacement } :: edits in
       let base = comment.span.start in
       let edits, last = List.fold_left (fun (edits, first) (gap : byte_span) ->
@@ -7765,10 +8043,11 @@ let transform_report source report options =
   in
   let edits =
     if not report.valid && not options.scan.force_invalid then []
-    else if report.language = Haskell then haskell_edits source options planned
+    else if preserves_layout report.language then layout_edits source report.language options planned
     else
     let embedded, planned =
-      if report.language = Markdown then List.partition (fun c -> c.embedded_haskell) planned
+      if report.language = Markdown || report.language = Unknown then
+        List.partition (fun c -> Option.is_some c.embedded_layout) planned
       else [], planned in
     let swallow = lines_a_removal_must_swallow source report.language planned in
     let swallowed index = if index < Array.length swallow then swallow.(index) else None in
@@ -7809,7 +8088,7 @@ let transform_report source report options =
             loop (index + 1) edit.span.finish (edit :: edits) tail)
       in loop 0 0 [] planned
     | Compact -> compact_edits source planned swallowed in
-    haskell_edits source options embedded @ ordinary
+    layout_edits source report.language options embedded @ ordinary
   in
   let edits =
     if not report.valid && not options.scan.force_invalid then edits
@@ -7833,8 +8112,8 @@ let transform_profile source profile options =
 
 let transform_spans source language spans options =
   let mask =
-    if language <> Haskell || options.scan.dialect <> LiterateHaskell then Bytes.empty
-    else match haskell_code source options.scan.dialect with
+    if not (Literate.applies language options.scan.dialect) then Bytes.empty
+    else match Literate.project source options.scan.dialect with
       | Ok (_, mask) -> mask
       | Error _ -> Bytes.make (Bytes.length source) '\001' in
   let rec validate cursor index comments = function
@@ -7848,13 +8127,14 @@ let transform_spans source language spans options =
       else if index > 0 && span.start < cursor then
         Result.Error (Printf.sprintf "external comment #%d is out of order or overlaps its predecessor" index)
       else let raw = Bytes.sub_string source span.start (span.finish - span.start) in
-        let kind = if language = Haskell &&
+        let kind = if dune_script_marker language span.start raw ||
+          (language = Haskell &&
           (haskell_guards_splice source span.start span.finish raw ||
            (String.starts_with ~prefix:"{-" raw &&
-            haskell_line_marker source span.start span.finish))
+            haskell_line_marker source span.start span.finish)))
           then LoadBearing else kind in
-        let literate_gaps = haskell_gaps mask span.start span.finish in
-        let comment = { span; kind; disposition = disposition options.scan kind raw; shape = None; kept_by_regex = None; literate_gaps; embedded_haskell = false } in
+        let literate_gaps = Literate.gaps mask span.start span.finish in
+        let comment = { span; kind; disposition = disposition options.scan kind raw; shape = None; kept_by_regex = None; literate_gaps; embedded_layout = None } in
         validate span.finish (index + 1) (comment :: comments) tail
   in
   match validate 0 0 [] spans with

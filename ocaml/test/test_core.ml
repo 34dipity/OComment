@@ -524,8 +524,42 @@ let check_action_pins () =
     ["# v2"; "  uses: owner/repo@v2 # v2"; "  uses: owner/repo@abc1234 # v2";
      "  uses: owner/repo@" ^ sha ^ " # ordinary prose"]
 
+let check_language_separators () =
+  List.iter (fun (spelling, expected) ->
+    Alcotest.(check bool) spelling true (language_of_string spelling = Ok expected))
+    ["C-Sharp", CSharp; "C_Sharp", CSharp; "Java-Script", JavaScript;
+      "Type_script", TypeScript; "BASH", Shell];
+  Alcotest.(check bool) "spaces are significant" true
+    (Result.is_error (language_of_string "type script"))
+
+let check_verification_aliases () =
+  List.iter (fun (spelling, expected) ->
+    Alcotest.(check bool) spelling true (language_of_string spelling = Ok expected))
+    ["verus", Rust;
+      "kani", Rust;
+      "creusot", Rust;
+      "liquidhaskell", Haskell;
+      "jml", Java;
+      "acsl", C]
+
+let check_workflow_aliases () =
+  List.iter (fun (spelling, expected) ->
+    Alcotest.(check bool) spelling true (language_of_string spelling = Ok expected))
+    ["githubactionsworkflow", Yaml;
+      "githubactions", Yaml;
+      "gitlabci", Yaml;
+      "azurepipelines", Yaml;
+      "ansible", Yaml;
+      "circleci", Yaml;
+      "buildkite", Yaml;
+      "travisci", Yaml;
+      "bitbucketpipelines", Yaml]
+
 let () = Alcotest.run "ocomment-ref" [
   "core", [
+    Alcotest.test_case "workflow-aliases" `Quick check_workflow_aliases;
+    Alcotest.test_case "verification-aliases" `Quick check_verification_aliases;
+    Alcotest.test_case "language-separators" `Quick check_language_separators;
     Alcotest.test_case "transform" `Quick check_transform;
     Alcotest.test_case "cpp-raw-delimiter" `Quick check_cpp_raw_delimiter;
     Alcotest.test_case "haskell-symbols" `Quick check_haskell_symbols;

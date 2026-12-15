@@ -12,10 +12,18 @@ use std::{
 };
 
 #[derive(Clone, Debug)]
+enum Origin {
+    File,
+    Stdin(Option<PathBuf>),
+}
+
+#[derive(Clone, Debug)]
 pub struct SourceFile {
+    origin: Origin,
     pub path: PathBuf,
     pub source: Vec<u8>,
     pub language: Language,
+    pub policy_language: Language,
     pub dialect: Dialect,
     pub options: TransformOptions,
     pub profile: Option<DeclarativeProfile>,
@@ -24,6 +32,21 @@ pub struct SourceFile {
 }
 
 impl SourceFile {
+    pub fn selection_path(&self) -> &Path {
+        self.history_path().unwrap_or(&self.path)
+    }
+
+    pub fn history_path(&self) -> Option<&Path> {
+        match &self.origin {
+            Origin::File => Some(&self.path),
+            Origin::Stdin(name) => name.as_deref(),
+        }
+    }
+
+    pub fn has_reader(&self) -> bool {
+        self.language != Language::Unknown || self.profile.is_some() || self.plugin.is_some()
+    }
+
     pub fn read_by(&self) -> ReadBy {
         match (&self.profile, &self.plugin) {
             (Some(profile), _) => ReadBy::Profile(profile.name.clone()),
@@ -66,7 +89,7 @@ impl Discovery {
 pub const STDIN_PATH: &str = "<stdin>";
 
 pub const STDIN_LANGUAGE_HELP: &str = "cannot detect the language of standard input; \
-pass --language <LANGUAGE> (see `ocomment languages`)";
+pass --language <LANGUAGE> or --stdin-filename <PATH> (see `ocomment languages`)";
 
 pub const NO_LANGUAGE: &str =
     "no built-in language for this file (see `ocomment languages`; use --language to force)";
@@ -83,11 +106,17 @@ fn missing_path_reason() -> String {
     )
 }
 
+#[derive(Clone, Copy)]
+pub enum StdinUse {
+    Report,
+    Strip,
+}
+
 pub fn stdin_source(
     bytes: Vec<u8>,
     resolved: &ResolvedConfig,
-    forced_language: Option<Language>,
-    forced_dialect: Option<Dialect>,
+    filename: Option<&Path>,
+    purpose: StdinUse,
 ) -> Result<SourceFile, SkippedFile> {
     let skipped = |reason: &str, error: bool| SkippedFile {
         path: PathBuf::from(STDIN_PATH),
@@ -95,44 +124,37 @@ pub fn stdin_source(
         error,
         explicit: true,
     };
-    if bytes.iter().take(8192).any(|byte| *byte == 0) {
+    let filter = matches!(purpose, StdinUse::Report);
+    if filter && bytes.iter().take(8192).any(|byte| *byte == 0) {
         return Err(skipped("binary file (NUL byte)", false));
     }
-    let detection = forced_language
+    let detection = resolved
+        .cli_overrides
+        .language
         .map(|language| Detection {
             language,
-            dialect: forced_dialect.unwrap_or(Dialect::Standard),
+            dialect: resolved.cli_overrides.dialect.unwrap_or(Dialect::Standard),
             reason: "command-line",
         })
-        .or_else(|| detect_language(None, &bytes));
-    let Some(Detection {
-        language,
-        dialect,
-        reason: detection_reason,
-    }) = detection
-    else {
+        .or_else(|| match filename {
+            Some(path) => detect_for_path(path, &bytes, resolved),
+            None => detect_language(None, &bytes),
+        });
+    if filename.is_none() && detection.is_none() {
         return Err(skipped(STDIN_LANGUAGE_HELP, true));
-    };
-    let (language, options) = resolved
-        .for_path(
-            Path::new(STDIN_PATH),
-            language,
-            forced_dialect.unwrap_or(dialect),
-        )
-        .map_err(|error| skipped(&error.to_string(), true))?;
-    if forced_language.is_none() && !resolved.language_is_enabled(language) {
+    }
+    let path = filename.unwrap_or_else(|| Path::new(STDIN_PATH));
+    let mut file = route_source(path, bytes, resolved, detection)
+        .map_err(|error| skipped(&format!("{error:#}"), true))?;
+    if !file.has_reader() {
+        return Err(skipped(STDIN_LANGUAGE_HELP, true));
+    }
+    if (filter || filename.is_some()) && !resolved.language_is_enabled(path, file.policy_language) {
         return Err(skipped("language disabled by configuration", false));
     }
-    Ok(SourceFile {
-        path: PathBuf::from(STDIN_PATH),
-        source: bytes,
-        language,
-        dialect: options.scan.dialect,
-        options,
-        profile: None,
-        plugin: None,
-        detection: detection_reason,
-    })
+    file.origin = Origin::Stdin(filename.map(Path::to_path_buf));
+    file.path = PathBuf::from(STDIN_PATH);
+    Ok(file)
 }
 
 pub const DEFAULT_TARGET: &str = ".";
@@ -444,6 +466,31 @@ fn classify(
             reason: "command-line",
         })
         .or_else(|| detect_for_path(path, &source, resolved));
+    let file = match route_source(path, source, resolved, built_in) {
+        Ok(value) => value,
+        Err(error) => return Looked::Fatal(error),
+    };
+    let reason = if !resolved.language_is_enabled(path, file.policy_language) {
+        "language disabled by configuration"
+    } else if !file.has_reader() {
+        NO_LANGUAGE
+    } else {
+        return Looked::Found(Box::new(file));
+    };
+    Looked::Passed(SkippedFile {
+        path: path.to_path_buf(),
+        reason: reason.into(),
+        error: false,
+        explicit: explicit_path,
+    })
+}
+
+pub fn route_source(
+    path: &Path,
+    source: Vec<u8>,
+    resolved: &ResolvedConfig,
+    built_in: Option<Detection>,
+) -> Result<SourceFile> {
     let Detection {
         language: detected_language,
         dialect: detected_dialect,
@@ -453,68 +500,65 @@ fn classify(
         dialect: Dialect::Standard,
         reason: "configuration-routing",
     });
-    let (language, options) = match resolved.for_path(path, detected_language, detected_dialect) {
-        Ok(value) => value,
-        Err(error) => return Looked::Fatal(error),
-    };
-    if !resolved.language_is_enabled(language) {
-        return Looked::Passed(SkippedFile {
-            path: path.to_path_buf(),
-            reason: "language disabled by configuration".into(),
-            error: false,
-            explicit: explicit_path,
-        });
-    }
-    let profile = if language == Language::Unknown {
-        profile_for_path(path, resolved)
+    let (policy_language, options) =
+        resolved.for_path(path, detected_language, detected_dialect)?;
+    let plugin = plugin_for_path(path, resolved).map(str::to_owned);
+    let language = if plugin.is_some() {
+        Language::Unknown
     } else {
-        None
+        policy_language
     };
-    let plugin = if language == Language::Unknown && profile.is_none() {
-        plugin_for_path(path, resolved)
-    } else {
-        None
-    };
-    if language == Language::Unknown && profile.is_none() && plugin.is_none() {
-        return Looked::Passed(SkippedFile {
-            path: path.to_path_buf(),
-            reason: NO_LANGUAGE.into(),
-            error: false,
-            explicit: explicit_path,
-        });
-    }
-    Looked::Found(Box::new(SourceFile {
+    let profile = (language == Language::Unknown && plugin.is_none())
+        .then(|| profile_for_path(path, resolved))
+        .flatten();
+    Ok(SourceFile {
         path: path.to_path_buf(),
+        origin: Origin::File,
         source,
         language,
+        policy_language,
         dialect: options.scan.dialect,
         options,
         profile,
         plugin,
         detection: detection_reason,
-    }))
+    })
 }
 
-pub fn plugin_for_path(path: &Path, resolved: &ResolvedConfig) -> Option<String> {
+pub fn plugin_for_path<'a>(path: &Path, resolved: &'a ResolvedConfig) -> Option<&'a str> {
+    let name = plugin_route(path, resolved)?;
+    (!resolved.has_language_override(path) && !has_configured_profile(path, resolved))
+        .then_some(name)
+}
+
+fn plugin_route<'a>(path: &Path, resolved: &'a ResolvedConfig) -> Option<&'a str> {
+    if resolved.config.plugins.routes.is_empty() {
+        return None;
+    }
     let extension = path.extension()?.to_str()?.trim_start_matches('.');
     resolved
         .config
         .plugins
         .routes
         .get(&extension.to_ascii_lowercase())
-        .cloned()
+        .map(String::as_str)
 }
 
 pub fn detect_for_path(path: &Path, source: &[u8], resolved: &ResolvedConfig) -> Option<Detection> {
     detect_language(Some(path), source).filter(|found| {
-        profile_claim(path, resolved).is_none_or(|(name, _)| {
-            !resolved.configured_profiles.contains(name) && !found.from_markup_markers()
+        !profile_claim(path, resolved).is_some_and(|(name, _)| {
+            resolved.configured_profiles.contains(name)
+                || (found.from_markup_markers() && plugin_route(path, resolved).is_none())
         })
     })
 }
 
 pub fn profile_for_path(path: &Path, resolved: &ResolvedConfig) -> Option<DeclarativeProfile> {
-    profile_claim(path, resolved).map(|(_, profile)| profile.clone())
+    profile_claim(path, resolved)
+        .filter(|(name, _)| {
+            resolved.configured_profiles.contains(*name) || plugin_route(path, resolved).is_none()
+        })
+        .map(|(_, profile)| profile.clone())
 }
 
 pub fn has_configured_profile(path: &Path, resolved: &ResolvedConfig) -> bool {
@@ -526,16 +570,27 @@ fn profile_claim<'a>(
     path: &Path,
     resolved: &'a ResolvedConfig,
 ) -> Option<(&'a String, &'a DeclarativeProfile)> {
-    let name = path.file_name().and_then(|value| value.to_str());
+    let path = crate::config::lexical(&resolved.cwd.join(path));
     let extension = path.extension().and_then(|value| value.to_str());
     resolved
         .config
         .profiles
         .iter()
         .filter_map(|(key, profile)| {
-            let exact = name
-                .is_some_and(|name| profile.filenames.iter().any(|candidate| candidate == name));
-            let matches = exact
+            let depth = profile
+                .filenames
+                .iter()
+                .filter(|candidate| {
+                    (!cfg!(windows) || !candidate.contains('\\'))
+                        && !candidate
+                            .split('/')
+                            .any(|part| matches!(part, "" | "." | ".."))
+                        && path.ends_with(candidate)
+                })
+                .map(|candidate| candidate.split('/').count())
+                .max()
+                .unwrap_or_default();
+            let matches = depth > 0
                 || extension.is_some_and(|extension| {
                     profile.extensions.iter().any(|candidate| {
                         candidate
@@ -545,7 +600,10 @@ fn profile_claim<'a>(
                 });
             matches.then(|| {
                 (
-                    (!resolved.configured_profiles.contains(key), !exact),
+                    (
+                        !resolved.configured_profiles.contains(key),
+                        std::cmp::Reverse(depth),
+                    ),
                     (key, profile),
                 )
             })

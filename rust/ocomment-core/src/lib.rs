@@ -132,6 +132,89 @@
 //! assert_eq!(document.report().comments.len(), 1);
 //! ```
 
+macro_rules! proof_languages {
+    () => {
+        $crate::Language::Lean
+            | $crate::Language::Rocq
+            | $crate::Language::Agda
+            | $crate::Language::Idris
+            | $crate::Language::Isabelle
+            | $crate::Language::Sml
+            | $crate::Language::Fstar
+            | $crate::Language::Whyml
+            | $crate::Language::Dafny
+            | $crate::Language::Boogie
+            | $crate::Language::Viper
+            | $crate::Language::Tla
+            | $crate::Language::Quint
+            | $crate::Language::Alloy
+            | $crate::Language::Smtlib
+            | $crate::Language::Pvs
+            | $crate::Language::Acl2
+            | $crate::Language::Metamath
+            | $crate::Language::Mizar
+            | $crate::Language::Twelf
+            | $crate::Language::Tptp
+            | $crate::Language::Nusmv
+            | $crate::Language::Promela
+            | $crate::Language::Ada
+            | $crate::Language::Systemverilog
+            | $crate::Language::Cryptol
+            | $crate::Language::Saw
+            | $crate::Language::Dedukti
+            | $crate::Language::Lambdapi
+            | $crate::Language::Abella
+            | $crate::Language::Beluga
+            | $crate::Language::Easycrypt
+            | $crate::Language::Proverif
+            | $crate::Language::Tamarin
+            | $crate::Language::Prism
+            | $crate::Language::Bmethod
+            | $crate::Language::Vhdl
+            | $crate::Language::Dimacs
+    };
+}
+
+macro_rules! automation_languages {
+    () => {
+        $crate::Language::Cabal
+            | $crate::Language::Ninja
+            | $crate::Language::Properties
+            | $crate::Language::Ini
+            | $crate::Language::Batch
+            | $crate::Language::Dockerfile
+            | $crate::Language::Makefile
+            | $crate::Language::Cmake
+            | $crate::Language::Meson
+            | $crate::Language::Gn
+            | $crate::Language::Starlark
+            | $crate::Language::Just
+            | $crate::Language::Gitconfig
+            | $crate::Language::Opam
+            | $crate::Language::Dune
+            | $crate::Language::Dotenv
+            | $crate::Language::Earthly
+            | $crate::Language::Fish
+            | $crate::Language::Nushell
+            | $crate::Language::Protobuf
+            | $crate::Language::Rego
+            | $crate::Language::Hcl
+            | $crate::Language::Nix
+            | $crate::Language::Dhall
+            | $crate::Language::Jsonnet
+            | $crate::Language::Cue
+            | $crate::Language::Bicep
+            | $crate::Language::Groovy
+            | $crate::Language::Powershell
+            | $crate::Language::Puppet
+            | $crate::Language::Xml
+            | $crate::Language::Jinja
+            | $crate::Language::Gotemplate
+            | $crate::Language::Bazelrc
+            | $crate::Language::Xcconfig
+    };
+}
+
 mod action_pins;
 mod biome_rules;
 mod detect;

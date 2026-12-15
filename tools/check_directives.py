@@ -11,6 +11,11 @@ import subprocess
 import tempfile
 import tomllib
 
+if __package__:
+    from .directive_samples import NIX_SHELL_INTERPRETERS, SampleKey, sample_keys
+else:
+    from directive_samples import NIX_SHELL_INTERPRETERS, SampleKey, sample_keys
+
 def _isolated_environment() -> dict[str, str]:
     environment = dict(os.environ)
     empty = tempfile.mkdtemp(prefix="ocomment-no-user-config-")
@@ -47,7 +52,450 @@ class Sample:
         return self.template.replace(SLOT, comment, 1).encode()
 
 
-SAMPLES: dict[str, Sample] = {
+SAMPLES: dict[SampleKey, Sample] = {
+    "fish line continuation": Sample(
+        "fish",
+        None,
+        f"echo ok {SLOT}\nmore # control\n",
+        "\\\n# continued",
+        "# continued",
+        KEPT_AS_LOAD_BEARING,
+    ),
+    "Makefile backslash pair": Sample(
+        "makefile",
+        None,
+        f"X := value{SLOT}\n# control\n",
+        r"\\# after a backslash pair",
+        r"\\ # after a backslash pair",
+        KEPT_AS_LOAD_BEARING,
+    ),
+    "Go template whitespace control": Sample(
+        "gotemplate",
+        None,
+        f"a{SLOT}b{{{{/* control */}}}}c\n",
+        "{{- /* trim */ -}}",
+        "{{/* trim */}}",
+        KEPT_AS_LOAD_BEARING,
+    ),
+    "Jinja whitespace control": Sample(
+        "jinja",
+        None,
+        f"a{SLOT}b{{# control #}}c\n",
+        "{#- trim -#}",
+        "{# trim #}",
+        KEPT_AS_LOAD_BEARING,
+    ),
+    "XML conditional": Sample(
+        "xml",
+        None,
+        f"{SLOT}\n<!-- control -->\n",
+        "<!--[if IE]-->",
+        "<!-- note about if -->",
+        KEPT_AS_LOAD_BEARING,
+    ),
+    ("lint:ignore", "puppet"): Sample(
+        "puppet",
+        None,
+        f"{SLOT}\n# control\n",
+        "# lint:ignore:140chars",
+        "# note about lint:ignore",
+        KEPT_AS_DIRECTIVE,
+    ),
+    "#region": Sample(
+        "powershell",
+        None,
+        f"{SLOT}\n# control\n",
+        "#region Helpers",
+        "# note about region",
+        KEPT_AS_DIRECTIVE,
+    ),
+    "PowerShell signature": Sample(
+        "powershell",
+        None,
+        f"{SLOT}\n# control\n",
+        "# SIG # Begin signature block\n# ZGF0YQ==\n# SIG # End signature block",
+        "# note about SIG",
+        KEPT_AS_LOAD_BEARING,
+    ),
+    "#Requires": Sample(
+        "powershell",
+        None,
+        f"{SLOT}\n# control\n",
+        "#Requires -Version 7.0",
+        "# note about Requires",
+        KEPT_AS_LOAD_BEARING,
+    ),
+    "groovylint": Sample(
+        "groovy",
+        None,
+        f"{SLOT}\n// control\n",
+        "// groovylint-disable-next-line LineLength",
+        "// note about groovylint-disable-next-line",
+        KEPT_AS_DIRECTIVE,
+    ),
+    "#restore-diagnostics": Sample(
+        "bicep",
+        None,
+        f"{SLOT}\n// control\n",
+        "#restore-diagnostics no-unused-vars",
+        "// note about #restore-diagnostics",
+        KEPT_AS_LOAD_BEARING,
+    ),
+    "#disable-diagnostics": Sample(
+        "bicep",
+        None,
+        f"{SLOT}\n// control\n",
+        "#disable-diagnostics no-unused-vars",
+        "// note about #disable-diagnostics",
+        KEPT_AS_LOAD_BEARING,
+    ),
+    "#disable-next-line": Sample(
+        "bicep",
+        None,
+        f"{SLOT}\n// control\n",
+        "#disable-next-line no-unused-vars",
+        "// note about disable-next-line",
+        KEPT_AS_LOAD_BEARING,
+    ),
+    **{
+        ("nix-shell", language): Sample(
+            language,
+            None,
+            f"\n{SLOT}\n# control\n",
+            f"#! nix-shell -i {program} -p git",
+            "#! nix-shell-info",
+            KEPT_AS_LOAD_BEARING,
+        )
+        for language, program in NIX_SHELL_INTERPRETERS.items()
+    },
+    ("nix-shell", "nix"): Sample(
+        "nix",
+        None,
+        f"let x = 1;\n{SLOT}\n# control\n",
+        "#! nix-shell -i bash -p git",
+        "# note about nix-shell",
+        KEPT_AS_LOAD_BEARING,
+    ),
+    "tfsec:ignore": Sample(
+        "hcl",
+        None,
+        f"{SLOT}\n# control\n",
+        "# tfsec:ignore:example",
+        "# note about tfsec:ignore",
+        KEPT_AS_DIRECTIVE,
+    ),
+    "terrascan:skip": Sample(
+        "hcl",
+        None,
+        f"{SLOT}\n# control\n",
+        "# terrascan:skip=example",
+        "# note about terrascan:skip",
+        KEPT_AS_DIRECTIVE,
+    ),
+    "tflint-ignore": Sample(
+        "hcl",
+        None,
+        f"{SLOT}\n# control\n",
+        "# tflint-ignore: terraform_unused_declarations",
+        "# note about tflint-ignore",
+        KEPT_AS_DIRECTIVE,
+    ),
+    "regal": Sample(
+        "rego",
+        None,
+        f"{SLOT}\n# control\n",
+        "# regal ignore:prefer-some-in-iteration",
+        "# note about regal",
+        KEPT_AS_DIRECTIVE,
+    ),
+    "Rego metadata": Sample(
+        "rego",
+        None,
+        f"{SLOT}\npackage example\n# control\n",
+        "# METADATA",
+        "# note about METADATA",
+        KEPT_AS_LOAD_BEARING,
+    ),
+    "buf:lint:ignore": Sample(
+        "protobuf",
+        None,
+        f"{SLOT}\n// control\n",
+        "// buf:lint:ignore PACKAGE_VERSION_SUFFIX",
+        "// note about buf:lint:ignore",
+        KEPT_AS_DIRECTIVE,
+    ),
+    "buildifier:": Sample(
+        "starlark",
+        None,
+        f"{SLOT}\n# control\n",
+        "# buildifier: disable=unused-variable",
+        "# note about buildifier: disable",
+        KEPT_AS_DIRECTIVE,
+    ),
+    "keep": Sample(
+        "starlark",
+        None,
+        f"{SLOT}\n# control\n",
+        "# keep",
+        "# note about keep",
+        KEPT_AS_LOAD_BEARING,
+    ),
+    "gazelle:": Sample(
+        "starlark",
+        None,
+        f"{SLOT}\n# control\n",
+        "# gazelle:prefix example.test/app",
+        "# note about gazelle:prefix",
+        KEPT_AS_LOAD_BEARING,
+    ),
+    "KEEPDUPS": Sample(
+        "gn",
+        None,
+        f"{SLOT}\n# control\n",
+        "# KEEPDUPS",
+        "# note about KEEPDUPS",
+        KEPT_AS_DIRECTIVE,
+    ),
+    "NOSORT": Sample(
+        "gn",
+        None,
+        f"{SLOT}\n# control\n",
+        "# NOSORT",
+        "# note about NOSORT",
+        KEPT_AS_DIRECTIVE,
+    ),
+    "cmake-format:": Sample(
+        "cmake",
+        None,
+        f"{SLOT}\n# control\n",
+        "# cmake-format: off",
+        "# note about cmake-format: off",
+        KEPT_AS_DIRECTIVE,
+    ),
+    "check=": Sample(
+        "dockerfile",
+        None,
+        f"{SLOT}\n# control\n",
+        "# check=error=true",
+        "# note about check",
+        KEPT_AS_LOAD_BEARING,
+    ),
+    "escape=": Sample(
+        "dockerfile",
+        None,
+        f"{SLOT}\n# control\n",
+        "# escape=`",
+        "# note about escape",
+        KEPT_AS_LOAD_BEARING,
+    ),
+    "model counting": Sample(
+        "dimacs",
+        None,
+        f"{SLOT}\nc control\n",
+        "c p show 1 0",
+        "c about p show",
+        KEPT_AS_LOAD_BEARING,
+    ),
+    "independent support": Sample(
+        "dimacs",
+        None,
+        f"{SLOT}\nc control\n",
+        "c ind 1 0",
+        "c an ind note",
+        KEPT_AS_LOAD_BEARING,
+    ),
+    "VUnit": Sample(
+        "vhdl",
+        None,
+        f"{SLOT}\n-- control\n",
+        "-- vunit: run_all_in_same_sim",
+        "-- note about vunit",
+        KEPT_AS_LOAD_BEARING,
+    ),
+    "PSL": Sample(
+        "vhdl",
+        None,
+        f"{SLOT}\n-- control\n",
+        "-- psl assert always ready;",
+        "-- note about psl",
+        KEPT_AS_LOAD_BEARING,
+    ),
+    "ProB pragma": Sample(
+        "bmethod",
+        None,
+        f"{SLOT}\n// control\n",
+        "/*@symbolic */",
+        "/* note about symbolic */",
+        KEPT_AS_LOAD_BEARING,
+    ),
+    "Abella clause": Sample(
+        "abella",
+        None,
+        f"{SLOT}\n% control\n",
+        "%:step:",
+        "% about step",
+        KEPT_AS_LOAD_BEARING,
+    ),
+    "synthesis": Sample(
+        "systemverilog",
+        None,
+        f"{SLOT}\n// control\n",
+        "// synthesis translate_off",
+        "// note about synthesis",
+        KEPT_AS_LOAD_BEARING,
+    ),
+    "Libadalang test": Sample(
+        "ada",
+        None,
+        f"{SLOT}\n-- control\n",
+        "--% node.kind_name",
+        "-- note about node.kind_name",
+        KEPT_AS_LOAD_BEARING,
+    ),
+    "SPARK": Sample(
+        "ada",
+        None,
+        f"{SLOT}\n-- control\n",
+        "--# global in A;",
+        "-- note about global",
+        KEPT_AS_LOAD_BEARING,
+    ),
+    "TPTP command": Sample(
+        "tptp",
+        None,
+        f"{SLOT}\n% control\n",
+        "%$ set options",
+        "% note about set",
+        KEPT_AS_LOAD_BEARING,
+    ),
+    "Metamath command": Sample(
+        "metamath",
+        None,
+        f"{SLOT}\n$( control $)\n",
+        "$( $t htmldef \"x\" as \"x\"; $)",
+        "$( note about $t $)",
+        KEPT_AS_LOAD_BEARING,
+    ),
+    "PVS proof": Sample(
+        "pvs",
+        None,
+        f"{SLOT}\n% control\n",
+        "%|- example: PROOF (grind) QED",
+        "% note about example",
+        KEPT_AS_LOAD_BEARING,
+    ),
+    "SMT-LIB test": Sample(
+        "smtlib",
+        None,
+        f"{SLOT}\n; control\n",
+        "; EXPECT: sat",
+        "; a note about EXPECT",
+        KEPT_AS_LOAD_BEARING,
+    ),
+    "TLA+ annotation": Sample(
+        "tla",
+        None,
+        f"{SLOT}\n\\* control\n",
+        "\\* @type: Int;",
+        "\\* note about type",
+        KEPT_AS_LOAD_BEARING,
+    ),
+    "PlusCal": Sample(
+        "tla",
+        None,
+        f"{SLOT}\n\\* control\n",
+        "(* --algorithm Example begin skip; end algorithm; *)",
+        "(* note about algorithm *)",
+        KEPT_AS_LOAD_BEARING,
+    ),
+    "TLA+ translation": Sample(
+        "tla",
+        None,
+        f"{SLOT}\n\\* control\n",
+        "\\* BEGIN TRANSLATION",
+        "\\* note about BEGIN TRANSLATION",
+        KEPT_AS_LOAD_BEARING,
+    ),
+    "#line": Sample(
+        "sml",
+        None,
+        f"{SLOT}\n(* control *)\n",
+        "(*#line 20.1 \"file.sml\"*)",
+        "(* note about line *)",
+        KEPT_AS_LOAD_BEARING,
+    ),
+    "Isabelle document": Sample(
+        "isabelle",
+        None,
+        f"{SLOT}\n(* control *)\n",
+        "(*<*)",
+        "(* plain *)",
+        KEPT_AS_LOAD_BEARING,
+    ),
+    "Rocq printing": Sample(
+        "rocq",
+        None,
+        f"{SLOT}\nCheck nat. (* control *)\n",
+        "(** printing nat #Number# *)",
+        "(* printing nat #Number# *)",
+        KEPT_AS_LOAD_BEARING,
+    ),
+    "Rocq visibility": Sample(
+        "rocq",
+        None,
+        f"{SLOT}\n(* control *)\n",
+        "(* begin hide *)",
+        "(* a note about begin hide *)",
+        KEPT_AS_LOAD_BEARING,
+    ),
+    "proof test": Sample(
+        "lean",
+        None,
+        f"{SLOT}\n-- control\n",
+        "-- RUN: lean %s",
+        "-- note about RUN",
+        KEPT_AS_LOAD_BEARING,
+    ),
+    "#guard_msgs": Sample(
+        "lean",
+        None,
+        f"{SLOT}\n#guard_msgs in\n#eval 2\n-- control\n",
+        "/-- info: 2 -/",
+        "/- expected info -/",
+        KEPT_AS_LOAD_BEARING,
+    ),
+    "zizmor:": Sample(
+        "yaml",
+        None,
+        f"{SLOT}\n# control\n",
+        "# zizmor: ignore[artipacked]",
+        "# note about zizmor: ignore[artipacked]",
+        KEPT_AS_DIRECTIVE,
+    ),
+    "{-@": Sample(
+        "haskell",
+        None,
+        f"{SLOT}\n-- control\n",
+        "{-@ measure size @-}",
+        "{- note about measure -}",
+        KEPT_AS_LOAD_BEARING,
+    ),
+    "JML": Sample(
+        "java",
+        None,
+        f"{SLOT}\n// control\n",
+        "/*@ ensures true; @*/",
+        "/* note about ensures */",
+        KEPT_AS_LOAD_BEARING,
+    ),
+    "ACSL": Sample(
+        "c",
+        None,
+        f"{SLOT}\n// control\n",
+        "//@ requires n > 0;",
+        "// note about requires",
+        KEPT_AS_LOAD_BEARING,
+    ),
     "shebang": Sample(
         "shell",
         None,
@@ -507,6 +955,14 @@ SAMPLES: dict[str, Sample] = {
         "{- # LANGUAGE LambdaCase #-}",
         KEPT_AS_LOAD_BEARING,
     ),
+    "Dune OCaml script": Sample(
+        "dune",
+        None,
+        f"{SLOT}\nlet () = (); () (* control *)\n",
+        "(* -*- tuareg -*- *)",
+        "; -*- tuareg -*-",
+        KEPT_AS_LOAD_BEARING,
+    ),
     "GHC line marker": Sample(
         "haskell",
         None,
@@ -663,7 +1119,7 @@ SAMPLES: dict[str, Sample] = {
         "// a note about cppcheck-suppress",
         KEPT_AS_DIRECTIVE,
     ),
-    "lint:ignore": Sample(
+    ("lint:ignore", "go"): Sample(
         "go",
         None,
         f"{SLOT}\n// control\n",
@@ -785,8 +1241,14 @@ def scan(
     return document["files"][0]["report"]["comments"]
 
 
-def check_sample(binary: pathlib.Path, name: str, failures: list[str]) -> None:
-    sample = SAMPLES[name]
+def check_sample(binary: pathlib.Path, key: SampleKey, failures: list[str]) -> None:
+    sample = SAMPLES[key]
+    name = key
+    if isinstance(key, tuple):
+        name, language = key
+        if sample.language != language:
+            failures.append(f"{key} uses a sample for {sample.language}")
+            return
     where = f"`{name}` ({sample.language})"
     word = marker_word(sample.marker)
     if word and word.lower() not in sample.near_miss.lower():
@@ -868,25 +1330,28 @@ def main() -> int:
     if not binary.is_file():
         parser.error(f"CLI binary does not exist: {binary}")
 
-    tool_tier, load_bearing = protected_names()
+    with DIRECTIVES.open("rb") as stream:
+        table = tomllib.load(stream)
+    tool_tier = sample_keys(table, "protected", SAMPLES)
+    load_bearing = sample_keys(table, "load_bearing", SAMPLES)
     names = tool_tier + load_bearing
     failures: list[str] = []
-    for name in sorted(set(names) - set(SAMPLES)):
+    for name in sorted(set(names) - set(SAMPLES), key=str):
         failures.append(
             f"`{name}` is protected by {DIRECTIVES.relative_to(ROOT)}"
             f" and has no sample; add one to {pathlib.Path(__file__).name}"
         )
-    for name in sorted(set(SAMPLES) - set(names)):
+    for name in sorted(set(SAMPLES) - set(names), key=str):
         failures.append(
             f"`{name}` has a sample but {DIRECTIVES.relative_to(ROOT)} does not protect it"
         )
-    for name in sorted(set(load_bearing) & set(SAMPLES)):
+    for name in sorted(set(load_bearing) & set(SAMPLES), key=str):
         if SAMPLES[name].reason != KEPT_AS_LOAD_BEARING:
             failures.append(
                 f"`{name}` is under `load_bearing` in {DIRECTIVES.relative_to(ROOT)}"
                 f" but its sample expects {SAMPLES[name].reason!r}"
             )
-    for name in sorted(set(tool_tier) & set(SAMPLES)):
+    for name in sorted(set(tool_tier) & set(SAMPLES), key=str):
         if SAMPLES[name].reason == KEPT_AS_LOAD_BEARING:
             failures.append(
                 f"`{name}` expects {KEPT_AS_LOAD_BEARING!r} but"
@@ -901,7 +1366,7 @@ def main() -> int:
         print("\n".join(failures))
         return 1
     print(
-        f"{len(names)} protected directives in spec/directives.toml are recognised"
+        f"{len(names)} directive samples from spec/directives.toml are recognised"
         f" ({len(load_bearing)} of them load-bearing and out of reach of"
         " --policy all), and none of them protects the near-miss written in its"
         " place"

@@ -4,13 +4,13 @@ use crate::{
     files::SkippedFile,
     output::{
         self, AnnotationLevel, Operation, OutputFormat, Presentation, ProcessedFile,
-        ProcessedResult, ReadBy, RenderOptions, Verbosity, Writes,
+        ProcessedResult, RenderOptions, Verbosity, Writes,
     },
     plugin::PluginHost,
 };
 use anyhow::{Context, Result, anyhow, bail};
 use ocomment_core::{
-    ByteSpan, CommentKind, Diagnostic, Edit, PreparedScanner, Severity, TransformPlan, apply_edits,
+    Action, ByteSpan, Diagnostic, Edit, PreparedScanner, Severity, TransformPlan, apply_edits,
 };
 use std::{
     borrow::Cow,
@@ -33,7 +33,7 @@ struct IndexEntry {
 pub struct StagedRequest<'a> {
     pub operation: Operation,
     pub paths: &'a [PathBuf],
-    pub resolved: &'a ResolvedConfig,
+    pub resolved: &'a mut ResolvedConfig,
     pub format: OutputFormat,
     pub index_only: bool,
     pub plugin_host: &'a PluginHost,
@@ -67,6 +67,7 @@ pub fn run_staged(request: StagedRequest<'_>) -> Result<u8> {
         dry_run,
     } = request;
     let root = repository_root()?;
+    resolved.cwd.clone_from(&root);
     let generated = crate::generated::Generated::load()?;
     let (blobs, mut skipped) = configured_paths(&root, staged_paths(&root, paths)?, resolved)?;
     if blobs.is_empty() && skipped.is_empty() {
@@ -112,14 +113,8 @@ pub fn run_staged(request: StagedRequest<'_>) -> Result<u8> {
                 reason: "command-line",
             })
             .or_else(|| crate::files::detect_for_path(&path, &source, resolved));
-        let detected_language = detection
-            .as_ref()
-            .map_or(ocomment_core::Language::Unknown, |value| value.language);
-        let detected_dialect = detection
-            .as_ref()
-            .map_or(ocomment_core::Dialect::Standard, |value| value.dialect);
-        let (language, options) = resolved.for_path(&path, detected_language, detected_dialect)?;
-        if !resolved.language_is_enabled(language) {
+        let file = crate::files::route_source(&path, source, resolved, detection)?;
+        if !resolved.language_is_enabled(&path, file.policy_language) {
             skipped.push(skipped_blob(
                 path,
                 "language disabled by configuration".to_owned(),
@@ -127,6 +122,7 @@ pub fn run_staged(request: StagedRequest<'_>) -> Result<u8> {
             ));
             continue;
         }
+        let options = &file.options;
         let scanner = if let Some(scanner) = scanners.get(&options.scan) {
             Arc::clone(scanner)
         } else {
@@ -137,16 +133,7 @@ pub fn run_staged(request: StagedRequest<'_>) -> Result<u8> {
             scanners.insert(options.scan.clone(), Arc::clone(&scanner));
             scanner
         };
-        let profile = (language == ocomment_core::Language::Unknown)
-            .then(|| crate::files::profile_for_path(&path, resolved))
-            .flatten();
-        let routed_plugin = (language == ocomment_core::Language::Unknown && profile.is_none())
-            .then(|| crate::files::plugin_for_path(&path, resolved))
-            .flatten();
-        if language == ocomment_core::Language::Unknown
-            && profile.is_none()
-            && routed_plugin.is_none()
-        {
+        if !file.has_reader() {
             skipped.push(skipped_blob(
                 path,
                 crate::files::NO_LANGUAGE.to_owned(),
@@ -154,20 +141,10 @@ pub fn run_staged(request: StagedRequest<'_>) -> Result<u8> {
             ));
             continue;
         }
-        let report = if let Some(profile) = &profile {
-            scanner
-                .scan_profile(&source, profile)
-                .expect("profiles were validated while loading configuration")
-        } else if let Some(name) = &routed_plugin {
-            let language_name = path
-                .extension()
-                .and_then(|value| value.to_str())
-                .unwrap_or("unknown")
-                .to_ascii_lowercase();
-            plugin_host.scan_report(name, &source, &language_name, &path, &options, &scanner)?
-        } else {
-            scanner.scan(&source, language)
-        };
+        let report = crate::cli::scan_bytes(&file.source, &file, &scanner, plugin_host)?;
+        let read_by = file.read_by();
+        let source = file.source;
+        let language = file.language;
         let full = match operation.half() {
             Some(Writes::RewritesOnly) => {
                 ocomment_core::plan_rewrites(&source, report, options.scan.force_invalid)
@@ -181,45 +158,46 @@ pub fn run_staged(request: StagedRequest<'_>) -> Result<u8> {
         };
         let ranges = added_line_ranges(&root, &path)?;
         let lines = LineNumberIndex::new(&source);
+        let fully_added = |span: ByteSpan| {
+            let first = lines.line_number(span.start);
+            let last = lines.line_number(span.end.saturating_sub(1).max(span.start));
+            ranges
+                .iter()
+                .any(|range| range.contains(&first) && range.contains(&last))
+        };
         let mut selected_comments = Vec::new();
         let mut conflict = None;
         for comment in &full.report.comments {
             let start_line = lines.line_number(comment.span.start);
             let end_line = lines.line_number(comment.span.end.saturating_sub(1));
-            let starts_added = ranges.iter().any(|range| range.contains(&start_line));
-            let intersects = ranges
-                .iter()
-                .any(|range| range.start <= end_line && start_line < range.end);
-            if starts_added {
-                selected_comments.push(comment.clone());
-            } else if intersects
-                && comment.disposition().action().changes_bytes()
-                && matches!(comment.kind, CommentKind::Block | CommentKind::DocBlock)
+            let planned = match comment.disposition().action() {
+                Action::Remove => !matches!(operation.half(), Some(Writes::RewritesOnly)),
+                Action::Rewrite => true,
+                Action::Keep => false,
+            };
+            if planned
+                && !fully_added(comment.span)
+                && ranges
+                    .iter()
+                    .any(|range| range.start <= end_line && start_line < range.end)
             {
                 conflict = Some(comment.span);
-                selected_comments.push(comment.clone());
+            } else if !ranges.iter().any(|range| range.contains(&start_line)) {
+                continue;
             }
+            selected_comments.push(comment.clone());
         }
         let selected_edits: Vec<Edit> = full
             .edits
             .iter()
-            .filter(|edit| {
-                let line = lines.line_number(edit.span.start);
-                ranges.iter().any(|range| range.contains(&line))
-            })
+            .filter(|edit| conflict.is_none() && fully_added(edit.span))
             .cloned()
             .collect();
         let selected_runs = full
             .report
             .runs
             .iter()
-            .filter(|run| {
-                let line = lines.line_number(run.span.start);
-                let end = lines.line_number(run.span.end.saturating_sub(1));
-                ranges
-                    .iter()
-                    .any(|range| range.start <= end && line < range.end)
-            })
+            .filter(|run| conflict.is_none() && fully_added(run.span))
             .cloned()
             .collect();
         let mut report = full.report;
@@ -229,7 +207,7 @@ pub fn run_staged(request: StagedRequest<'_>) -> Result<u8> {
             report.valid = false;
             report.diagnostics.push(Diagnostic {
                 code: "staged-existing-block-comment".into(),
-                message: "added lines modify the interior of an existing block comment; automatic removal would include pre-existing content".into(),
+                message: "editing a comment across staged and unchanged lines would change existing content".into(),
                 severity: Severity::Error, span,
             });
         }
@@ -243,11 +221,6 @@ pub fn run_staged(request: StagedRequest<'_>) -> Result<u8> {
             materialize_output,
             materialize_source_map,
         );
-        let read_by = match (&profile, &routed_plugin) {
-            (Some(profile), _) => ReadBy::Profile(profile.name.clone()),
-            (None, Some(plugin)) => ReadBy::Plugin(plugin.clone()),
-            (None, None) => ReadBy::Language,
-        };
         let processed = ProcessedFile {
             path: path.clone(),
             source,
@@ -604,7 +577,17 @@ fn added_line_ranges(root: &Path, path: &Path) -> Result<Vec<std::ops::Range<usi
     let output = command_output(
         Command::new("git")
             .current_dir(root)
-            .args(["diff", "--cached", "--unified=0", "--no-color", "--"])
+            .env_remove("GIT_DIFF_OPTS")
+            .args([
+                "diff",
+                "--cached",
+                "--unified=0",
+                "--inter-hunk-context=0",
+                "--no-color",
+                "--no-textconv",
+                "--no-ext-diff",
+                "--",
+            ])
             .arg(path_for_git(path)),
         "cannot read staged diff",
     )?;

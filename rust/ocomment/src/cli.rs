@@ -12,7 +12,7 @@ use crate::{
 use anyhow::{Context, Result, bail, ensure};
 use clap::{Args, CommandFactory, Parser, Subcommand, ValueEnum};
 use clap_complete::{Shell, generate};
-use ocomment_core::{Action, CommentKind, Dialect, Language, PreparedScanner, transform};
+use ocomment_core::{Action, CommentKind, Dialect, Language, PreparedScanner};
 use rayon::prelude::*;
 use serde::{Deserialize, Serialize};
 use std::{
@@ -159,6 +159,9 @@ struct PolicyArgs {
         value_name = "LANGUAGE"
     )]
     language: Option<LanguageArg>,
+    /// Select language and settings by path for strip or `-` in check, diff, and scan.
+    #[arg(long, global = true, value_name = "PATH")]
+    stdin_filename: Option<PathBuf>,
     /// Force this dialect of the selected language.
     #[arg(
         long,
@@ -562,6 +565,24 @@ impl RunFlags {
 pub fn run() -> Result<u8> {
     let cli = Cli::parse();
     let common = cli.common;
+    if common.policy.stdin_filename.is_some() {
+        let input = match &cli.command {
+            None => cli
+                .paths
+                .iter()
+                .any(|path| path.as_os_str() == STDIN_ARGUMENT),
+            Some(Command::Check(args) | Command::Scan(args) | Command::Diff(args)) => args
+                .paths
+                .iter()
+                .any(|path| path.as_os_str() == STDIN_ARGUMENT),
+            Some(Command::Strip) => true,
+            _ => false,
+        };
+        ensure!(
+            input,
+            "--stdin-filename requires `-` with check, scan, or diff, or the strip command"
+        );
+    }
     if let Some(jobs) = common.output.jobs {
         rayon::ThreadPoolBuilder::new()
             .num_threads(jobs)
@@ -650,7 +671,7 @@ pub(crate) fn scan_bytes(
 ) -> Result<ocomment_core::ScanReport> {
     if let Some(name) = &file.plugin {
         let extension = file
-            .path
+            .selection_path()
             .extension()
             .and_then(|value| value.to_str())
             .unwrap_or("unknown")
@@ -658,8 +679,11 @@ pub(crate) fn scan_bytes(
         return plugin_host.scan_report(
             name,
             bytes,
-            &extension,
-            &file.path,
+            plugin::PluginLanguage {
+                id: &extension,
+                policy: file.policy_language,
+            },
+            file.selection_path(),
             &file.options,
             scanner,
         );
@@ -691,11 +715,12 @@ fn run_target(
     if operation.writes() && !staged && args.paths.is_empty() {
         note_fix_scope(&resolved, common)?;
     }
-    if staged && let Some(repository) = config::locate_repository(&resolved.cwd) {
-        resolved.cwd = repository;
-    }
     let rewrites = operation.writes() || flags.dry_run;
     let (paths, stdin) = target_paths(&args.paths, rewrites, staged)?;
+    ensure!(
+        !stdin || args.git.base.is_none(),
+        "cannot read standard input with --base"
+    );
     if staged {
         if common.output.explain {
             bail!(
@@ -706,9 +731,9 @@ fn run_target(
         return git::run_staged(git::StagedRequest {
             operation,
             paths: &paths,
-            resolved: &resolved,
             format: common.output.format,
             index_only: args.git.index_only || resolved.config.git.index_only,
+            resolved: &mut resolved,
             plugin_host: &plugin_host,
             forced_language: common.language(),
             forced_dialect: common.dialect(),
@@ -773,9 +798,12 @@ fn run_target(
         .into_par_iter()
         .map(|file| {
             let trace = if needs_explanations {
-                let (traced_language, traced_options, trace) =
-                    resolved.for_path_traced(&file.path, file.language, file.dialect)?;
-                debug_assert_eq!(traced_language, file.language);
+                let (traced_language, traced_options, trace) = resolved.for_path_traced(
+                    file.selection_path(),
+                    file.policy_language,
+                    file.dialect,
+                )?;
+                debug_assert_eq!(traced_language, file.policy_language);
                 debug_assert_eq!(traced_options, file.options);
                 Some(trace)
             } else {
@@ -792,14 +820,18 @@ fn run_target(
                 trace,
             });
             let mut report = scan_bytes(&file.source, &file, scanner, &plugin_host)?;
-            let overdue = deadline::apply(
-                &resolved.root,
-                &file.path,
-                &file.source,
-                &mut report,
-                &options.scan.allow,
-                now,
-            )?;
+            let overdue = if let Some(path) = file.history_path() {
+                deadline::apply(
+                    &resolved.cwd,
+                    path,
+                    &file.source,
+                    &mut report,
+                    &options.scan.allow,
+                    now,
+                )?
+            } else {
+                deadline::Overdue::default()
+            };
             let result = if needs_plan {
                 let plan = match operation.half() {
                     Some(Writes::RewritesOnly) => ocomment_core::plan_rewrites(
@@ -1125,7 +1157,12 @@ fn read_targets(
         .lock()
         .read_to_end(&mut bytes)
         .context("cannot read standard input")?;
-    match files::stdin_source(bytes, resolved, common.language(), common.dialect()) {
+    match files::stdin_source(
+        bytes,
+        resolved,
+        common.policy.stdin_filename.as_deref(),
+        files::StdinUse::Report,
+    ) {
         Ok(file) => discovery.files.push(file),
         Err(skipped) if skipped.error => {
             let reason = skipped.reason;
@@ -1154,20 +1191,28 @@ fn run_strip(common: &CommonArgs) -> Result<u8> {
         .context("cannot read standard input")?;
     let mut resolved = config::load(common.config.as_deref())?;
     apply_cli_overrides(&mut resolved, common);
-    let detection = common
-        .language()
-        .map(|language| (language, common.dialect().unwrap_or(Dialect::Standard)))
-        .or_else(|| {
-            ocomment_core::detect_language(None, &source)
-                .map(|value| (value.language, value.dialect))
-        })
-        .context(files::STDIN_LANGUAGE_HELP)?;
-    let (language, options) = resolved.for_path(
-        std::path::Path::new(files::STDIN_PATH),
-        detection.0,
-        detection.1,
-    )?;
-    let result = transform(&source, language, options);
+    let file = files::stdin_source(
+        source,
+        &resolved,
+        common.policy.stdin_filename.as_deref(),
+        files::StdinUse::Strip,
+    )
+    .map_err(|skipped| anyhow::anyhow!(skipped.reason))?;
+    let scanner =
+        PreparedScanner::new(file.options.scan.clone()).context("cannot prepare comment policy")?;
+    let plugins = if file.plugin.is_some() {
+        plugin::PluginHost::load(&resolved.root, &resolved.config.plugins)?
+    } else {
+        plugin::PluginHost::default()
+    };
+    let report = scan_bytes(&file.source, &file, &scanner, &plugins)?;
+    let result = ocomment_core::plan_report(
+        &file.source,
+        report,
+        file.options.layout,
+        file.options.scan.force_invalid,
+    )
+    .finish(&file.source);
     let stderr = io::stderr();
     let mut report = stderr.lock();
     for diagnostic in &result.report.diagnostics {
@@ -1318,9 +1363,61 @@ fn run_man() -> Result<u8> {
     Ok(0)
 }
 
+fn bash_completions(generated: &str) -> String {
+    let mut output = String::from(
+        r#"_ocomment_candidates() {
+    local candidate
+    if [[ $1 == -f && ${BASH_VERSINFO[0]} -ge 4 && -n ${COMP_LINE-} ]]; then
+        compopt -o filenames
+    fi
+    while IFS= read -r candidate; do
+        COMPREPLY+=("$candidate")
+    done < <(compgen "$@")
+}
+
+"#,
+    );
+    for line in generated.lines() {
+        let args = line
+            .trim_start()
+            .strip_prefix("COMPREPLY=(")
+            .and_then(|s| s.strip_suffix(')'))
+            .and_then(|s| s.trim().strip_prefix("$(compgen "))
+            .and_then(|s| s.strip_suffix(')'));
+        if let Some(args) = args {
+            output.push_str(&line[..line.len() - line.trim_start().len()]);
+            output.push_str("_ocomment_candidates ");
+            if let Some(path) = args.strip_prefix("-f ") {
+                output.push_str("-f -- ");
+                output.push_str(path);
+            } else {
+                output.push_str(args);
+            }
+        } else {
+            output.push_str(line);
+        }
+        output.push('\n');
+        if line == "_ocomment() {" {
+            output.push_str("    local IFS=$' \\t\\n'\n");
+        }
+    }
+    output.push_str(
+        r#"
+if [[ ${BASH_VERSINFO[0]} -lt 4 ]]; then
+    complete -F _ocomment -o filenames -o bashdefault -o default ocomment
+fi
+"#,
+    );
+    output
+}
+
 fn run_completions(shell: Shell) -> Result<u8> {
     let mut script = Vec::new();
     generate(shell, &mut Cli::command(), "ocomment", &mut script);
+    if shell == Shell::Bash {
+        let generated = std::str::from_utf8(&script).context("invalid Bash completion script")?;
+        script = bash_completions(generated).into_bytes();
+    }
     let mut stdout = output::stdout();
     output::wrote(stdout.write_all(&script))?;
     output::finish(&mut stdout)?;
@@ -1657,11 +1754,13 @@ fn print_profiles(common: &CommonArgs) -> Result<u8> {
                     .filenames
                     .iter()
                     .cloned()
-                    .chain(
-                        row.extensions
-                            .iter()
-                            .map(|extension| format!(".{extension}")),
-                    )
+                    .chain(row.extensions.iter().map(|extension| {
+                        let mut suffix = format!(".{}", extension.trim_start_matches('.'));
+                        if row.filenames.contains(&suffix) {
+                            suffix.insert(0, '*');
+                        }
+                        suffix
+                    }))
                     .collect::<Vec<_>>()
                     .join(",");
                 output::wrote(writeln!(
@@ -1770,7 +1869,8 @@ struct RatchetArgs {
 }
 
 fn run_ratchet(args: &RatchetArgs, common: &CommonArgs) -> Result<u8> {
-    let resolved = config::load(common.config.as_deref())?;
+    let mut resolved = config::load(common.config.as_deref())?;
+    apply_cli_overrides(&mut resolved, common);
     let configured = resolved.config.ratchet.ledger.clone();
     ensure!(
         !configured.is_empty(),
@@ -1801,6 +1901,7 @@ fn scan_for_counts(
     common: &CommonArgs,
 ) -> Result<Vec<ProcessedFile>> {
     let discovery = read_targets(paths, false, resolved, common)?;
+    let plugin_host = plugin::PluginHost::load(&resolved.root, &resolved.config.plugins)?;
     let mut scanners: HashMap<ocomment_core::ScanOptions, Arc<PreparedScanner>> = HashMap::new();
     let mut files = Vec::with_capacity(discovery.files.len());
     for file in discovery.files {
@@ -1815,13 +1916,7 @@ fn scan_for_counts(
                 scanner
             }
         };
-        let report = if let Some(profile) = &file.profile {
-            scanner
-                .scan_profile(&file.source, profile)
-                .expect("profiles were validated while loading configuration")
-        } else {
-            scanner.scan(&file.source, file.language)
-        };
+        let report = scan_bytes(&file.source, &file, &scanner, &plugin_host)?;
         let changed = report.changes_bytes();
         let read_by = file.read_by();
         files.push(ProcessedFile {
@@ -1836,7 +1931,8 @@ fn scan_for_counts(
 }
 
 fn run_coverage(target: &TargetArgs, common: &CommonArgs) -> Result<u8> {
-    let resolved = config::load(common.config.as_deref())?;
+    let mut resolved = config::load(common.config.as_deref())?;
+    apply_cli_overrides(&mut resolved, common);
     let (paths, stdin) = target_paths(&target.paths, false, target.git.staged)?;
     ensure!(
         !stdin,

@@ -115,37 +115,113 @@ Policy:
           Force this language instead of detecting it from path and contents
 
           Possible values:
-          - rust:       Rust source files
-          - ocaml:      OCaml implementation and interface files
-          - c:          C source and header files
-          - cpp:        C++ source and header files
-          - go:         Go source files
-          - java:       Java source files, including Unicode escape translation
-          - javascript: JavaScript modules and scripts, including JSX
-          - typescript: TypeScript modules and scripts, including TSX
-          - python:     Python source and stub files
-          - shell:      POSIX sh, Bash, and zsh scripts
-          - html:       HTML documents, including nested script and style elements
-          - css:        CSS stylesheets
-          - jsonc:      JSON with comments, including JSON5
-          - sql:        SQL for every supported database dialect
-          - kotlin:     Kotlin source and script files
-          - toml:       TOML documents, including the lock files written in it
-          - lua:        Lua chunks and LuaRocks rockspecs
-          - yaml:       YAML documents, including the tool configurations written in it
-          - php:        PHP scripts and templates; the inline HTML around the tags is content
-          - ruby:       Ruby scripts, gem manifests, and the project files named after their tool
-          - zig:        Zig source files and Zig Object Notation data
-          - r:          R scripts and the `.Rprofile` an R session sources at start-up
-          - dart:       Dart source files, whose block comments nest
-          - swift:      Swift source files, whose block comments nest and whose `#/../#` is a regex
-          - csharp:     C# source and script files, whose `#` lines are preprocessor directives
-          - scala:      Scala source and script files, whose block comments nest and whose XML literals are opaque
-          - vue:        Vue single-file components, whose templates are HTML with `{{ ... }}` code
-          - svelte:     Svelte components, whose templates are HTML with `{ ... }` code
-          - markdown:   Markdown documents, whose fenced code blocks are scanned as their named languages
-          - perl:       Perl scripts and modules, whose quote words and regexes hide a `#`
-          - haskell:    Haskell source, boot modules and signatures with protected GHC pragmas
+          - rust:          Rust source files
+          - ocaml:         OCaml implementation and interface files
+          - c:             C source and header files
+          - cpp:           C++ source and header files
+          - go:            Go source files
+          - java:          Java source files, including Unicode escape translation
+          - javascript:    JavaScript modules and scripts, including JSX
+          - typescript:    TypeScript modules and scripts, including TSX
+          - python:        Python source and stub files
+          - shell:         POSIX sh, Bash, and zsh scripts
+          - html:          HTML documents, including nested script and style elements
+          - css:           CSS stylesheets
+          - jsonc:         JSON with comments, including JSON5
+          - sql:           SQL for every supported database dialect
+          - kotlin:        Kotlin source and script files
+          - toml:          TOML documents, including the lock files written in it
+          - lua:           Lua chunks and LuaRocks rockspecs
+          - yaml:          YAML documents, including the tool configurations written in it
+          - php:           PHP scripts and templates; the inline HTML around the tags is content
+          - ruby:          Ruby scripts, gem manifests, and the project files named after their tool
+          - zig:           Zig source files and Zig Object Notation data
+          - r:             R scripts and the `.Rprofile` an R session sources at start-up
+          - dart:          Dart source files, whose block comments nest
+          - swift:         Swift source files, whose block comments nest and whose `#/../#` is a regex
+          - csharp:        C# source and script files, whose `#` lines are preprocessor directives
+          - scala:         Scala source and script files, whose block comments nest and whose XML literals are opaque
+          - vue:           Vue single-file components, whose templates are HTML with `{{ ... }}` code
+          - svelte:        Svelte components, whose templates are HTML with `{ ... }` code
+          - markdown:      Markdown documents, whose fenced code blocks are scanned as their named languages
+          - perl:          Perl scripts and modules, whose quote words and regexes hide a `#`
+          - haskell:       Haskell source, boot modules and signatures with protected GHC pragmas
+          - lean:          Lean proofs, programs, and Lake build definitions
+          - rocq:          Rocq and Coq vernacular files
+          - agda:          Agda modules, pragmas, and literate proofs
+          - idris:         Idris modules, packages, and Bird-style literate sources
+          - isabelle:      Isabelle theories with nested cartouches
+          - sml:           Standard ML and HOL4 sources
+          - fstar:         F* modules and interfaces
+          - whyml:         Why3 theories and WhyML programs
+          - dafny:         Dafny programs and specifications
+          - boogie:        Boogie verification programs
+          - viper:         Viper verification programs
+          - tla:           TLA+ specifications with embedded PlusCal algorithms
+          - quint:         Quint specifications
+          - alloy:         Alloy models
+          - smtlib:        SMT-LIB scripts and SyGuS problems
+          - pvs:           PVS theories and embedded proof scripts
+          - acl2:          ACL2 books and Common Lisp sources
+          - metamath:      Metamath databases with delimited comments
+          - mizar:         Mizar articles
+          - twelf:         Twelf signatures and logic programs
+          - tptp:          TPTP problems and axioms
+          - nusmv:         NuSMV and nuXmv models
+          - promela:       Promela models for SPIN
+          - ada:           Ada programs, SPARK contracts, and GPR projects
+          - systemverilog: SystemVerilog and Verilog hardware descriptions
+          - cryptol:       Cryptol specifications
+          - saw:           SAWScript verification scripts
+          - dedukti:       Dedukti signatures and rewrite rules
+          - lambdapi:      Lambdapi modules and proof scripts
+          - abella:        Abella proofs and theorem declarations
+          - beluga:        Beluga and Harpoon proofs
+          - easycrypt:     EasyCrypt theories
+          - proverif:      ProVerif source and library files
+          - tamarin:       Tamarin theory files
+          - prism:         PRISM probabilistic models and properties
+          - bmethod:       B machines, refinements, and implementations
+          - vhdl:          VHDL with embedded property specifications
+          - dimacs:        DIMACS and quantified constraint files
+          - cabal:         Cabal packages and project files
+          - ninja:         Ninja build descriptions
+          - properties:    Java and Gradle properties
+          - ini:           INI configuration and section files
+          - batch:         Windows batch scripts
+          - dockerfile:    Dockerfiles and Containerfiles with parser directives
+          - makefile:      Makefiles with continued lines and recipe bodies
+          - cmake:         CMake lists, scripts, and bracket arguments
+          - meson:         Meson builds and option declarations
+          - gn:            GN build descriptions
+          - starlark:      Bazel, Buck, and Tilt build definitions
+          - just:          Just recipes and expressions
+          - gitconfig:     Git configuration and submodule files
+          - opam:          opam packages with triple-quoted fields and nested comments
+          - dune:          Dune build files and project definitions
+          - dotenv:        Environment files with quoted values
+          - earthly:       Earthly build recipes
+          - fish:          fish shell scripts
+          - nushell:       Nushell pipelines and scripts
+          - protobuf:      Protocol Buffers definitions
+          - rego:          Rego policies and metadata
+          - hcl:           Terraform, OpenTofu, Terragrunt, and HCL configuration
+          - nix:           Nix expressions and derivations
+          - dhall:         Dhall configuration expressions
+          - jsonnet:       Jsonnet templates and libraries
+          - cue:           CUE configuration and constraints
+          - bicep:         Bicep deployments and parameters
+          - groovy:        Groovy scripts, Jenkins pipelines, and Gradle builds
+          - powershell:    PowerShell scripts, modules, and data files
+          - puppet:        Puppet manifests with regular expressions and heredocs
+          - xml:           XML files including Maven, Ant, MSBuild, and NuGet projects
+          - jinja:         Jinja templates with raw blocks
+          - gotemplate:    Go templates and Helm helper definitions
+          - bazelrc:       Bazel options and configuration files
+          - xcconfig:      Xcode build configuration files
+
+      --stdin-filename <PATH>
+          Select language and settings by path for strip or `-` in check, diff, and scan
 
       --dialect <DIALECT>
           Force this dialect of the selected language
@@ -170,6 +246,21 @@ Policy:
           - scss:             SCSS
           - sass:             The indentation-based Sass syntax
           - literate-haskell: Haskell code in Bird tracks or LaTeX code blocks
+          - literate-idris:   Idris code in visible and hidden Bird tracks
+          - literate-agda:    Agda code in TeX environments
+          - agda-markdown:    Agda code in Markdown fences
+          - idris-markdown:   Idris code in Markdown or Djot
+          - agda-typst:       Agda code in Typst fences
+          - idris-typst:      Idris code in Typst blocks
+          - agda-org:         Agda code in Org source blocks
+          - idris-org:        Idris code in Org source and comment blocks
+          - idris-tex:        Idris code in TeX environments
+          - idris-package:    Idris package descriptions (.ipkg)
+          - agda-rst:         Agda code in reStructuredText literal blocks
+          - agda-forester:    Agda code in Forester documents
+          - cryptol-tex:      Cryptol code in TeX environments
+          - cryptol-rst:      Cryptol code in reStructuredText directives
+          - cryptol-markdown: Cryptol code in Markdown blocks
 
       --keep-kind <KIND>
           Comma-separated comment kinds to protect on top of the policy
@@ -373,37 +464,113 @@ Policy:
           Force this language instead of detecting it from path and contents
 
           Possible values:
-          - rust:       Rust source files
-          - ocaml:      OCaml implementation and interface files
-          - c:          C source and header files
-          - cpp:        C++ source and header files
-          - go:         Go source files
-          - java:       Java source files, including Unicode escape translation
-          - javascript: JavaScript modules and scripts, including JSX
-          - typescript: TypeScript modules and scripts, including TSX
-          - python:     Python source and stub files
-          - shell:      POSIX sh, Bash, and zsh scripts
-          - html:       HTML documents, including nested script and style elements
-          - css:        CSS stylesheets
-          - jsonc:      JSON with comments, including JSON5
-          - sql:        SQL for every supported database dialect
-          - kotlin:     Kotlin source and script files
-          - toml:       TOML documents, including the lock files written in it
-          - lua:        Lua chunks and LuaRocks rockspecs
-          - yaml:       YAML documents, including the tool configurations written in it
-          - php:        PHP scripts and templates; the inline HTML around the tags is content
-          - ruby:       Ruby scripts, gem manifests, and the project files named after their tool
-          - zig:        Zig source files and Zig Object Notation data
-          - r:          R scripts and the `.Rprofile` an R session sources at start-up
-          - dart:       Dart source files, whose block comments nest
-          - swift:      Swift source files, whose block comments nest and whose `#/../#` is a regex
-          - csharp:     C# source and script files, whose `#` lines are preprocessor directives
-          - scala:      Scala source and script files, whose block comments nest and whose XML literals are opaque
-          - vue:        Vue single-file components, whose templates are HTML with `{{ ... }}` code
-          - svelte:     Svelte components, whose templates are HTML with `{ ... }` code
-          - markdown:   Markdown documents, whose fenced code blocks are scanned as their named languages
-          - perl:       Perl scripts and modules, whose quote words and regexes hide a `#`
-          - haskell:    Haskell source, boot modules and signatures with protected GHC pragmas
+          - rust:          Rust source files
+          - ocaml:         OCaml implementation and interface files
+          - c:             C source and header files
+          - cpp:           C++ source and header files
+          - go:            Go source files
+          - java:          Java source files, including Unicode escape translation
+          - javascript:    JavaScript modules and scripts, including JSX
+          - typescript:    TypeScript modules and scripts, including TSX
+          - python:        Python source and stub files
+          - shell:         POSIX sh, Bash, and zsh scripts
+          - html:          HTML documents, including nested script and style elements
+          - css:           CSS stylesheets
+          - jsonc:         JSON with comments, including JSON5
+          - sql:           SQL for every supported database dialect
+          - kotlin:        Kotlin source and script files
+          - toml:          TOML documents, including the lock files written in it
+          - lua:           Lua chunks and LuaRocks rockspecs
+          - yaml:          YAML documents, including the tool configurations written in it
+          - php:           PHP scripts and templates; the inline HTML around the tags is content
+          - ruby:          Ruby scripts, gem manifests, and the project files named after their tool
+          - zig:           Zig source files and Zig Object Notation data
+          - r:             R scripts and the `.Rprofile` an R session sources at start-up
+          - dart:          Dart source files, whose block comments nest
+          - swift:         Swift source files, whose block comments nest and whose `#/../#` is a regex
+          - csharp:        C# source and script files, whose `#` lines are preprocessor directives
+          - scala:         Scala source and script files, whose block comments nest and whose XML literals are opaque
+          - vue:           Vue single-file components, whose templates are HTML with `{{ ... }}` code
+          - svelte:        Svelte components, whose templates are HTML with `{ ... }` code
+          - markdown:      Markdown documents, whose fenced code blocks are scanned as their named languages
+          - perl:          Perl scripts and modules, whose quote words and regexes hide a `#`
+          - haskell:       Haskell source, boot modules and signatures with protected GHC pragmas
+          - lean:          Lean proofs, programs, and Lake build definitions
+          - rocq:          Rocq and Coq vernacular files
+          - agda:          Agda modules, pragmas, and literate proofs
+          - idris:         Idris modules, packages, and Bird-style literate sources
+          - isabelle:      Isabelle theories with nested cartouches
+          - sml:           Standard ML and HOL4 sources
+          - fstar:         F* modules and interfaces
+          - whyml:         Why3 theories and WhyML programs
+          - dafny:         Dafny programs and specifications
+          - boogie:        Boogie verification programs
+          - viper:         Viper verification programs
+          - tla:           TLA+ specifications with embedded PlusCal algorithms
+          - quint:         Quint specifications
+          - alloy:         Alloy models
+          - smtlib:        SMT-LIB scripts and SyGuS problems
+          - pvs:           PVS theories and embedded proof scripts
+          - acl2:          ACL2 books and Common Lisp sources
+          - metamath:      Metamath databases with delimited comments
+          - mizar:         Mizar articles
+          - twelf:         Twelf signatures and logic programs
+          - tptp:          TPTP problems and axioms
+          - nusmv:         NuSMV and nuXmv models
+          - promela:       Promela models for SPIN
+          - ada:           Ada programs, SPARK contracts, and GPR projects
+          - systemverilog: SystemVerilog and Verilog hardware descriptions
+          - cryptol:       Cryptol specifications
+          - saw:           SAWScript verification scripts
+          - dedukti:       Dedukti signatures and rewrite rules
+          - lambdapi:      Lambdapi modules and proof scripts
+          - abella:        Abella proofs and theorem declarations
+          - beluga:        Beluga and Harpoon proofs
+          - easycrypt:     EasyCrypt theories
+          - proverif:      ProVerif source and library files
+          - tamarin:       Tamarin theory files
+          - prism:         PRISM probabilistic models and properties
+          - bmethod:       B machines, refinements, and implementations
+          - vhdl:          VHDL with embedded property specifications
+          - dimacs:        DIMACS and quantified constraint files
+          - cabal:         Cabal packages and project files
+          - ninja:         Ninja build descriptions
+          - properties:    Java and Gradle properties
+          - ini:           INI configuration and section files
+          - batch:         Windows batch scripts
+          - dockerfile:    Dockerfiles and Containerfiles with parser directives
+          - makefile:      Makefiles with continued lines and recipe bodies
+          - cmake:         CMake lists, scripts, and bracket arguments
+          - meson:         Meson builds and option declarations
+          - gn:            GN build descriptions
+          - starlark:      Bazel, Buck, and Tilt build definitions
+          - just:          Just recipes and expressions
+          - gitconfig:     Git configuration and submodule files
+          - opam:          opam packages with triple-quoted fields and nested comments
+          - dune:          Dune build files and project definitions
+          - dotenv:        Environment files with quoted values
+          - earthly:       Earthly build recipes
+          - fish:          fish shell scripts
+          - nushell:       Nushell pipelines and scripts
+          - protobuf:      Protocol Buffers definitions
+          - rego:          Rego policies and metadata
+          - hcl:           Terraform, OpenTofu, Terragrunt, and HCL configuration
+          - nix:           Nix expressions and derivations
+          - dhall:         Dhall configuration expressions
+          - jsonnet:       Jsonnet templates and libraries
+          - cue:           CUE configuration and constraints
+          - bicep:         Bicep deployments and parameters
+          - groovy:        Groovy scripts, Jenkins pipelines, and Gradle builds
+          - powershell:    PowerShell scripts, modules, and data files
+          - puppet:        Puppet manifests with regular expressions and heredocs
+          - xml:           XML files including Maven, Ant, MSBuild, and NuGet projects
+          - jinja:         Jinja templates with raw blocks
+          - gotemplate:    Go templates and Helm helper definitions
+          - bazelrc:       Bazel options and configuration files
+          - xcconfig:      Xcode build configuration files
+
+      --stdin-filename <PATH>
+          Select language and settings by path for strip or `-` in check, diff, and scan
 
       --dialect <DIALECT>
           Force this dialect of the selected language
@@ -428,6 +595,21 @@ Policy:
           - scss:             SCSS
           - sass:             The indentation-based Sass syntax
           - literate-haskell: Haskell code in Bird tracks or LaTeX code blocks
+          - literate-idris:   Idris code in visible and hidden Bird tracks
+          - literate-agda:    Agda code in TeX environments
+          - agda-markdown:    Agda code in Markdown fences
+          - idris-markdown:   Idris code in Markdown or Djot
+          - agda-typst:       Agda code in Typst fences
+          - idris-typst:      Idris code in Typst blocks
+          - agda-org:         Agda code in Org source blocks
+          - idris-org:        Idris code in Org source and comment blocks
+          - idris-tex:        Idris code in TeX environments
+          - idris-package:    Idris package descriptions (.ipkg)
+          - agda-rst:         Agda code in reStructuredText literal blocks
+          - agda-forester:    Agda code in Forester documents
+          - cryptol-tex:      Cryptol code in TeX environments
+          - cryptol-rst:      Cryptol code in reStructuredText directives
+          - cryptol-markdown: Cryptol code in Markdown blocks
 
       --keep-kind <KIND>
           Comma-separated comment kinds to protect on top of the policy
@@ -618,37 +800,113 @@ Policy:
           Force this language instead of detecting it from path and contents
 
           Possible values:
-          - rust:       Rust source files
-          - ocaml:      OCaml implementation and interface files
-          - c:          C source and header files
-          - cpp:        C++ source and header files
-          - go:         Go source files
-          - java:       Java source files, including Unicode escape translation
-          - javascript: JavaScript modules and scripts, including JSX
-          - typescript: TypeScript modules and scripts, including TSX
-          - python:     Python source and stub files
-          - shell:      POSIX sh, Bash, and zsh scripts
-          - html:       HTML documents, including nested script and style elements
-          - css:        CSS stylesheets
-          - jsonc:      JSON with comments, including JSON5
-          - sql:        SQL for every supported database dialect
-          - kotlin:     Kotlin source and script files
-          - toml:       TOML documents, including the lock files written in it
-          - lua:        Lua chunks and LuaRocks rockspecs
-          - yaml:       YAML documents, including the tool configurations written in it
-          - php:        PHP scripts and templates; the inline HTML around the tags is content
-          - ruby:       Ruby scripts, gem manifests, and the project files named after their tool
-          - zig:        Zig source files and Zig Object Notation data
-          - r:          R scripts and the `.Rprofile` an R session sources at start-up
-          - dart:       Dart source files, whose block comments nest
-          - swift:      Swift source files, whose block comments nest and whose `#/../#` is a regex
-          - csharp:     C# source and script files, whose `#` lines are preprocessor directives
-          - scala:      Scala source and script files, whose block comments nest and whose XML literals are opaque
-          - vue:        Vue single-file components, whose templates are HTML with `{{ ... }}` code
-          - svelte:     Svelte components, whose templates are HTML with `{ ... }` code
-          - markdown:   Markdown documents, whose fenced code blocks are scanned as their named languages
-          - perl:       Perl scripts and modules, whose quote words and regexes hide a `#`
-          - haskell:    Haskell source, boot modules and signatures with protected GHC pragmas
+          - rust:          Rust source files
+          - ocaml:         OCaml implementation and interface files
+          - c:             C source and header files
+          - cpp:           C++ source and header files
+          - go:            Go source files
+          - java:          Java source files, including Unicode escape translation
+          - javascript:    JavaScript modules and scripts, including JSX
+          - typescript:    TypeScript modules and scripts, including TSX
+          - python:        Python source and stub files
+          - shell:         POSIX sh, Bash, and zsh scripts
+          - html:          HTML documents, including nested script and style elements
+          - css:           CSS stylesheets
+          - jsonc:         JSON with comments, including JSON5
+          - sql:           SQL for every supported database dialect
+          - kotlin:        Kotlin source and script files
+          - toml:          TOML documents, including the lock files written in it
+          - lua:           Lua chunks and LuaRocks rockspecs
+          - yaml:          YAML documents, including the tool configurations written in it
+          - php:           PHP scripts and templates; the inline HTML around the tags is content
+          - ruby:          Ruby scripts, gem manifests, and the project files named after their tool
+          - zig:           Zig source files and Zig Object Notation data
+          - r:             R scripts and the `.Rprofile` an R session sources at start-up
+          - dart:          Dart source files, whose block comments nest
+          - swift:         Swift source files, whose block comments nest and whose `#/../#` is a regex
+          - csharp:        C# source and script files, whose `#` lines are preprocessor directives
+          - scala:         Scala source and script files, whose block comments nest and whose XML literals are opaque
+          - vue:           Vue single-file components, whose templates are HTML with `{{ ... }}` code
+          - svelte:        Svelte components, whose templates are HTML with `{ ... }` code
+          - markdown:      Markdown documents, whose fenced code blocks are scanned as their named languages
+          - perl:          Perl scripts and modules, whose quote words and regexes hide a `#`
+          - haskell:       Haskell source, boot modules and signatures with protected GHC pragmas
+          - lean:          Lean proofs, programs, and Lake build definitions
+          - rocq:          Rocq and Coq vernacular files
+          - agda:          Agda modules, pragmas, and literate proofs
+          - idris:         Idris modules, packages, and Bird-style literate sources
+          - isabelle:      Isabelle theories with nested cartouches
+          - sml:           Standard ML and HOL4 sources
+          - fstar:         F* modules and interfaces
+          - whyml:         Why3 theories and WhyML programs
+          - dafny:         Dafny programs and specifications
+          - boogie:        Boogie verification programs
+          - viper:         Viper verification programs
+          - tla:           TLA+ specifications with embedded PlusCal algorithms
+          - quint:         Quint specifications
+          - alloy:         Alloy models
+          - smtlib:        SMT-LIB scripts and SyGuS problems
+          - pvs:           PVS theories and embedded proof scripts
+          - acl2:          ACL2 books and Common Lisp sources
+          - metamath:      Metamath databases with delimited comments
+          - mizar:         Mizar articles
+          - twelf:         Twelf signatures and logic programs
+          - tptp:          TPTP problems and axioms
+          - nusmv:         NuSMV and nuXmv models
+          - promela:       Promela models for SPIN
+          - ada:           Ada programs, SPARK contracts, and GPR projects
+          - systemverilog: SystemVerilog and Verilog hardware descriptions
+          - cryptol:       Cryptol specifications
+          - saw:           SAWScript verification scripts
+          - dedukti:       Dedukti signatures and rewrite rules
+          - lambdapi:      Lambdapi modules and proof scripts
+          - abella:        Abella proofs and theorem declarations
+          - beluga:        Beluga and Harpoon proofs
+          - easycrypt:     EasyCrypt theories
+          - proverif:      ProVerif source and library files
+          - tamarin:       Tamarin theory files
+          - prism:         PRISM probabilistic models and properties
+          - bmethod:       B machines, refinements, and implementations
+          - vhdl:          VHDL with embedded property specifications
+          - dimacs:        DIMACS and quantified constraint files
+          - cabal:         Cabal packages and project files
+          - ninja:         Ninja build descriptions
+          - properties:    Java and Gradle properties
+          - ini:           INI configuration and section files
+          - batch:         Windows batch scripts
+          - dockerfile:    Dockerfiles and Containerfiles with parser directives
+          - makefile:      Makefiles with continued lines and recipe bodies
+          - cmake:         CMake lists, scripts, and bracket arguments
+          - meson:         Meson builds and option declarations
+          - gn:            GN build descriptions
+          - starlark:      Bazel, Buck, and Tilt build definitions
+          - just:          Just recipes and expressions
+          - gitconfig:     Git configuration and submodule files
+          - opam:          opam packages with triple-quoted fields and nested comments
+          - dune:          Dune build files and project definitions
+          - dotenv:        Environment files with quoted values
+          - earthly:       Earthly build recipes
+          - fish:          fish shell scripts
+          - nushell:       Nushell pipelines and scripts
+          - protobuf:      Protocol Buffers definitions
+          - rego:          Rego policies and metadata
+          - hcl:           Terraform, OpenTofu, Terragrunt, and HCL configuration
+          - nix:           Nix expressions and derivations
+          - dhall:         Dhall configuration expressions
+          - jsonnet:       Jsonnet templates and libraries
+          - cue:           CUE configuration and constraints
+          - bicep:         Bicep deployments and parameters
+          - groovy:        Groovy scripts, Jenkins pipelines, and Gradle builds
+          - powershell:    PowerShell scripts, modules, and data files
+          - puppet:        Puppet manifests with regular expressions and heredocs
+          - xml:           XML files including Maven, Ant, MSBuild, and NuGet projects
+          - jinja:         Jinja templates with raw blocks
+          - gotemplate:    Go templates and Helm helper definitions
+          - bazelrc:       Bazel options and configuration files
+          - xcconfig:      Xcode build configuration files
+
+      --stdin-filename <PATH>
+          Select language and settings by path for strip or `-` in check, diff, and scan
 
       --dialect <DIALECT>
           Force this dialect of the selected language
@@ -673,6 +931,21 @@ Policy:
           - scss:             SCSS
           - sass:             The indentation-based Sass syntax
           - literate-haskell: Haskell code in Bird tracks or LaTeX code blocks
+          - literate-idris:   Idris code in visible and hidden Bird tracks
+          - literate-agda:    Agda code in TeX environments
+          - agda-markdown:    Agda code in Markdown fences
+          - idris-markdown:   Idris code in Markdown or Djot
+          - agda-typst:       Agda code in Typst fences
+          - idris-typst:      Idris code in Typst blocks
+          - agda-org:         Agda code in Org source blocks
+          - idris-org:        Idris code in Org source and comment blocks
+          - idris-tex:        Idris code in TeX environments
+          - idris-package:    Idris package descriptions (.ipkg)
+          - agda-rst:         Agda code in reStructuredText literal blocks
+          - agda-forester:    Agda code in Forester documents
+          - cryptol-tex:      Cryptol code in TeX environments
+          - cryptol-rst:      Cryptol code in reStructuredText directives
+          - cryptol-markdown: Cryptol code in Markdown blocks
 
       --keep-kind <KIND>
           Comma-separated comment kinds to protect on top of the policy
@@ -850,37 +1123,113 @@ Policy:
           Force this language instead of detecting it from path and contents
 
           Possible values:
-          - rust:       Rust source files
-          - ocaml:      OCaml implementation and interface files
-          - c:          C source and header files
-          - cpp:        C++ source and header files
-          - go:         Go source files
-          - java:       Java source files, including Unicode escape translation
-          - javascript: JavaScript modules and scripts, including JSX
-          - typescript: TypeScript modules and scripts, including TSX
-          - python:     Python source and stub files
-          - shell:      POSIX sh, Bash, and zsh scripts
-          - html:       HTML documents, including nested script and style elements
-          - css:        CSS stylesheets
-          - jsonc:      JSON with comments, including JSON5
-          - sql:        SQL for every supported database dialect
-          - kotlin:     Kotlin source and script files
-          - toml:       TOML documents, including the lock files written in it
-          - lua:        Lua chunks and LuaRocks rockspecs
-          - yaml:       YAML documents, including the tool configurations written in it
-          - php:        PHP scripts and templates; the inline HTML around the tags is content
-          - ruby:       Ruby scripts, gem manifests, and the project files named after their tool
-          - zig:        Zig source files and Zig Object Notation data
-          - r:          R scripts and the `.Rprofile` an R session sources at start-up
-          - dart:       Dart source files, whose block comments nest
-          - swift:      Swift source files, whose block comments nest and whose `#/../#` is a regex
-          - csharp:     C# source and script files, whose `#` lines are preprocessor directives
-          - scala:      Scala source and script files, whose block comments nest and whose XML literals are opaque
-          - vue:        Vue single-file components, whose templates are HTML with `{{ ... }}` code
-          - svelte:     Svelte components, whose templates are HTML with `{ ... }` code
-          - markdown:   Markdown documents, whose fenced code blocks are scanned as their named languages
-          - perl:       Perl scripts and modules, whose quote words and regexes hide a `#`
-          - haskell:    Haskell source, boot modules and signatures with protected GHC pragmas
+          - rust:          Rust source files
+          - ocaml:         OCaml implementation and interface files
+          - c:             C source and header files
+          - cpp:           C++ source and header files
+          - go:            Go source files
+          - java:          Java source files, including Unicode escape translation
+          - javascript:    JavaScript modules and scripts, including JSX
+          - typescript:    TypeScript modules and scripts, including TSX
+          - python:        Python source and stub files
+          - shell:         POSIX sh, Bash, and zsh scripts
+          - html:          HTML documents, including nested script and style elements
+          - css:           CSS stylesheets
+          - jsonc:         JSON with comments, including JSON5
+          - sql:           SQL for every supported database dialect
+          - kotlin:        Kotlin source and script files
+          - toml:          TOML documents, including the lock files written in it
+          - lua:           Lua chunks and LuaRocks rockspecs
+          - yaml:          YAML documents, including the tool configurations written in it
+          - php:           PHP scripts and templates; the inline HTML around the tags is content
+          - ruby:          Ruby scripts, gem manifests, and the project files named after their tool
+          - zig:           Zig source files and Zig Object Notation data
+          - r:             R scripts and the `.Rprofile` an R session sources at start-up
+          - dart:          Dart source files, whose block comments nest
+          - swift:         Swift source files, whose block comments nest and whose `#/../#` is a regex
+          - csharp:        C# source and script files, whose `#` lines are preprocessor directives
+          - scala:         Scala source and script files, whose block comments nest and whose XML literals are opaque
+          - vue:           Vue single-file components, whose templates are HTML with `{{ ... }}` code
+          - svelte:        Svelte components, whose templates are HTML with `{ ... }` code
+          - markdown:      Markdown documents, whose fenced code blocks are scanned as their named languages
+          - perl:          Perl scripts and modules, whose quote words and regexes hide a `#`
+          - haskell:       Haskell source, boot modules and signatures with protected GHC pragmas
+          - lean:          Lean proofs, programs, and Lake build definitions
+          - rocq:          Rocq and Coq vernacular files
+          - agda:          Agda modules, pragmas, and literate proofs
+          - idris:         Idris modules, packages, and Bird-style literate sources
+          - isabelle:      Isabelle theories with nested cartouches
+          - sml:           Standard ML and HOL4 sources
+          - fstar:         F* modules and interfaces
+          - whyml:         Why3 theories and WhyML programs
+          - dafny:         Dafny programs and specifications
+          - boogie:        Boogie verification programs
+          - viper:         Viper verification programs
+          - tla:           TLA+ specifications with embedded PlusCal algorithms
+          - quint:         Quint specifications
+          - alloy:         Alloy models
+          - smtlib:        SMT-LIB scripts and SyGuS problems
+          - pvs:           PVS theories and embedded proof scripts
+          - acl2:          ACL2 books and Common Lisp sources
+          - metamath:      Metamath databases with delimited comments
+          - mizar:         Mizar articles
+          - twelf:         Twelf signatures and logic programs
+          - tptp:          TPTP problems and axioms
+          - nusmv:         NuSMV and nuXmv models
+          - promela:       Promela models for SPIN
+          - ada:           Ada programs, SPARK contracts, and GPR projects
+          - systemverilog: SystemVerilog and Verilog hardware descriptions
+          - cryptol:       Cryptol specifications
+          - saw:           SAWScript verification scripts
+          - dedukti:       Dedukti signatures and rewrite rules
+          - lambdapi:      Lambdapi modules and proof scripts
+          - abella:        Abella proofs and theorem declarations
+          - beluga:        Beluga and Harpoon proofs
+          - easycrypt:     EasyCrypt theories
+          - proverif:      ProVerif source and library files
+          - tamarin:       Tamarin theory files
+          - prism:         PRISM probabilistic models and properties
+          - bmethod:       B machines, refinements, and implementations
+          - vhdl:          VHDL with embedded property specifications
+          - dimacs:        DIMACS and quantified constraint files
+          - cabal:         Cabal packages and project files
+          - ninja:         Ninja build descriptions
+          - properties:    Java and Gradle properties
+          - ini:           INI configuration and section files
+          - batch:         Windows batch scripts
+          - dockerfile:    Dockerfiles and Containerfiles with parser directives
+          - makefile:      Makefiles with continued lines and recipe bodies
+          - cmake:         CMake lists, scripts, and bracket arguments
+          - meson:         Meson builds and option declarations
+          - gn:            GN build descriptions
+          - starlark:      Bazel, Buck, and Tilt build definitions
+          - just:          Just recipes and expressions
+          - gitconfig:     Git configuration and submodule files
+          - opam:          opam packages with triple-quoted fields and nested comments
+          - dune:          Dune build files and project definitions
+          - dotenv:        Environment files with quoted values
+          - earthly:       Earthly build recipes
+          - fish:          fish shell scripts
+          - nushell:       Nushell pipelines and scripts
+          - protobuf:      Protocol Buffers definitions
+          - rego:          Rego policies and metadata
+          - hcl:           Terraform, OpenTofu, Terragrunt, and HCL configuration
+          - nix:           Nix expressions and derivations
+          - dhall:         Dhall configuration expressions
+          - jsonnet:       Jsonnet templates and libraries
+          - cue:           CUE configuration and constraints
+          - bicep:         Bicep deployments and parameters
+          - groovy:        Groovy scripts, Jenkins pipelines, and Gradle builds
+          - powershell:    PowerShell scripts, modules, and data files
+          - puppet:        Puppet manifests with regular expressions and heredocs
+          - xml:           XML files including Maven, Ant, MSBuild, and NuGet projects
+          - jinja:         Jinja templates with raw blocks
+          - gotemplate:    Go templates and Helm helper definitions
+          - bazelrc:       Bazel options and configuration files
+          - xcconfig:      Xcode build configuration files
+
+      --stdin-filename <PATH>
+          Select language and settings by path for strip or `-` in check, diff, and scan
 
       --dialect <DIALECT>
           Force this dialect of the selected language
@@ -905,6 +1254,21 @@ Policy:
           - scss:             SCSS
           - sass:             The indentation-based Sass syntax
           - literate-haskell: Haskell code in Bird tracks or LaTeX code blocks
+          - literate-idris:   Idris code in visible and hidden Bird tracks
+          - literate-agda:    Agda code in TeX environments
+          - agda-markdown:    Agda code in Markdown fences
+          - idris-markdown:   Idris code in Markdown or Djot
+          - agda-typst:       Agda code in Typst fences
+          - idris-typst:      Idris code in Typst blocks
+          - agda-org:         Agda code in Org source blocks
+          - idris-org:        Idris code in Org source and comment blocks
+          - idris-tex:        Idris code in TeX environments
+          - idris-package:    Idris package descriptions (.ipkg)
+          - agda-rst:         Agda code in reStructuredText literal blocks
+          - agda-forester:    Agda code in Forester documents
+          - cryptol-tex:      Cryptol code in TeX environments
+          - cryptol-rst:      Cryptol code in reStructuredText directives
+          - cryptol-markdown: Cryptol code in Markdown blocks
 
       --keep-kind <KIND>
           Comma-separated comment kinds to protect on top of the policy
@@ -1082,37 +1446,113 @@ Policy:
           Force this language instead of detecting it from path and contents
 
           Possible values:
-          - rust:       Rust source files
-          - ocaml:      OCaml implementation and interface files
-          - c:          C source and header files
-          - cpp:        C++ source and header files
-          - go:         Go source files
-          - java:       Java source files, including Unicode escape translation
-          - javascript: JavaScript modules and scripts, including JSX
-          - typescript: TypeScript modules and scripts, including TSX
-          - python:     Python source and stub files
-          - shell:      POSIX sh, Bash, and zsh scripts
-          - html:       HTML documents, including nested script and style elements
-          - css:        CSS stylesheets
-          - jsonc:      JSON with comments, including JSON5
-          - sql:        SQL for every supported database dialect
-          - kotlin:     Kotlin source and script files
-          - toml:       TOML documents, including the lock files written in it
-          - lua:        Lua chunks and LuaRocks rockspecs
-          - yaml:       YAML documents, including the tool configurations written in it
-          - php:        PHP scripts and templates; the inline HTML around the tags is content
-          - ruby:       Ruby scripts, gem manifests, and the project files named after their tool
-          - zig:        Zig source files and Zig Object Notation data
-          - r:          R scripts and the `.Rprofile` an R session sources at start-up
-          - dart:       Dart source files, whose block comments nest
-          - swift:      Swift source files, whose block comments nest and whose `#/../#` is a regex
-          - csharp:     C# source and script files, whose `#` lines are preprocessor directives
-          - scala:      Scala source and script files, whose block comments nest and whose XML literals are opaque
-          - vue:        Vue single-file components, whose templates are HTML with `{{ ... }}` code
-          - svelte:     Svelte components, whose templates are HTML with `{ ... }` code
-          - markdown:   Markdown documents, whose fenced code blocks are scanned as their named languages
-          - perl:       Perl scripts and modules, whose quote words and regexes hide a `#`
-          - haskell:    Haskell source, boot modules and signatures with protected GHC pragmas
+          - rust:          Rust source files
+          - ocaml:         OCaml implementation and interface files
+          - c:             C source and header files
+          - cpp:           C++ source and header files
+          - go:            Go source files
+          - java:          Java source files, including Unicode escape translation
+          - javascript:    JavaScript modules and scripts, including JSX
+          - typescript:    TypeScript modules and scripts, including TSX
+          - python:        Python source and stub files
+          - shell:         POSIX sh, Bash, and zsh scripts
+          - html:          HTML documents, including nested script and style elements
+          - css:           CSS stylesheets
+          - jsonc:         JSON with comments, including JSON5
+          - sql:           SQL for every supported database dialect
+          - kotlin:        Kotlin source and script files
+          - toml:          TOML documents, including the lock files written in it
+          - lua:           Lua chunks and LuaRocks rockspecs
+          - yaml:          YAML documents, including the tool configurations written in it
+          - php:           PHP scripts and templates; the inline HTML around the tags is content
+          - ruby:          Ruby scripts, gem manifests, and the project files named after their tool
+          - zig:           Zig source files and Zig Object Notation data
+          - r:             R scripts and the `.Rprofile` an R session sources at start-up
+          - dart:          Dart source files, whose block comments nest
+          - swift:         Swift source files, whose block comments nest and whose `#/../#` is a regex
+          - csharp:        C# source and script files, whose `#` lines are preprocessor directives
+          - scala:         Scala source and script files, whose block comments nest and whose XML literals are opaque
+          - vue:           Vue single-file components, whose templates are HTML with `{{ ... }}` code
+          - svelte:        Svelte components, whose templates are HTML with `{ ... }` code
+          - markdown:      Markdown documents, whose fenced code blocks are scanned as their named languages
+          - perl:          Perl scripts and modules, whose quote words and regexes hide a `#`
+          - haskell:       Haskell source, boot modules and signatures with protected GHC pragmas
+          - lean:          Lean proofs, programs, and Lake build definitions
+          - rocq:          Rocq and Coq vernacular files
+          - agda:          Agda modules, pragmas, and literate proofs
+          - idris:         Idris modules, packages, and Bird-style literate sources
+          - isabelle:      Isabelle theories with nested cartouches
+          - sml:           Standard ML and HOL4 sources
+          - fstar:         F* modules and interfaces
+          - whyml:         Why3 theories and WhyML programs
+          - dafny:         Dafny programs and specifications
+          - boogie:        Boogie verification programs
+          - viper:         Viper verification programs
+          - tla:           TLA+ specifications with embedded PlusCal algorithms
+          - quint:         Quint specifications
+          - alloy:         Alloy models
+          - smtlib:        SMT-LIB scripts and SyGuS problems
+          - pvs:           PVS theories and embedded proof scripts
+          - acl2:          ACL2 books and Common Lisp sources
+          - metamath:      Metamath databases with delimited comments
+          - mizar:         Mizar articles
+          - twelf:         Twelf signatures and logic programs
+          - tptp:          TPTP problems and axioms
+          - nusmv:         NuSMV and nuXmv models
+          - promela:       Promela models for SPIN
+          - ada:           Ada programs, SPARK contracts, and GPR projects
+          - systemverilog: SystemVerilog and Verilog hardware descriptions
+          - cryptol:       Cryptol specifications
+          - saw:           SAWScript verification scripts
+          - dedukti:       Dedukti signatures and rewrite rules
+          - lambdapi:      Lambdapi modules and proof scripts
+          - abella:        Abella proofs and theorem declarations
+          - beluga:        Beluga and Harpoon proofs
+          - easycrypt:     EasyCrypt theories
+          - proverif:      ProVerif source and library files
+          - tamarin:       Tamarin theory files
+          - prism:         PRISM probabilistic models and properties
+          - bmethod:       B machines, refinements, and implementations
+          - vhdl:          VHDL with embedded property specifications
+          - dimacs:        DIMACS and quantified constraint files
+          - cabal:         Cabal packages and project files
+          - ninja:         Ninja build descriptions
+          - properties:    Java and Gradle properties
+          - ini:           INI configuration and section files
+          - batch:         Windows batch scripts
+          - dockerfile:    Dockerfiles and Containerfiles with parser directives
+          - makefile:      Makefiles with continued lines and recipe bodies
+          - cmake:         CMake lists, scripts, and bracket arguments
+          - meson:         Meson builds and option declarations
+          - gn:            GN build descriptions
+          - starlark:      Bazel, Buck, and Tilt build definitions
+          - just:          Just recipes and expressions
+          - gitconfig:     Git configuration and submodule files
+          - opam:          opam packages with triple-quoted fields and nested comments
+          - dune:          Dune build files and project definitions
+          - dotenv:        Environment files with quoted values
+          - earthly:       Earthly build recipes
+          - fish:          fish shell scripts
+          - nushell:       Nushell pipelines and scripts
+          - protobuf:      Protocol Buffers definitions
+          - rego:          Rego policies and metadata
+          - hcl:           Terraform, OpenTofu, Terragrunt, and HCL configuration
+          - nix:           Nix expressions and derivations
+          - dhall:         Dhall configuration expressions
+          - jsonnet:       Jsonnet templates and libraries
+          - cue:           CUE configuration and constraints
+          - bicep:         Bicep deployments and parameters
+          - groovy:        Groovy scripts, Jenkins pipelines, and Gradle builds
+          - powershell:    PowerShell scripts, modules, and data files
+          - puppet:        Puppet manifests with regular expressions and heredocs
+          - xml:           XML files including Maven, Ant, MSBuild, and NuGet projects
+          - jinja:         Jinja templates with raw blocks
+          - gotemplate:    Go templates and Helm helper definitions
+          - bazelrc:       Bazel options and configuration files
+          - xcconfig:      Xcode build configuration files
+
+      --stdin-filename <PATH>
+          Select language and settings by path for strip or `-` in check, diff, and scan
 
       --dialect <DIALECT>
           Force this dialect of the selected language
@@ -1137,6 +1577,21 @@ Policy:
           - scss:             SCSS
           - sass:             The indentation-based Sass syntax
           - literate-haskell: Haskell code in Bird tracks or LaTeX code blocks
+          - literate-idris:   Idris code in visible and hidden Bird tracks
+          - literate-agda:    Agda code in TeX environments
+          - agda-markdown:    Agda code in Markdown fences
+          - idris-markdown:   Idris code in Markdown or Djot
+          - agda-typst:       Agda code in Typst fences
+          - idris-typst:      Idris code in Typst blocks
+          - agda-org:         Agda code in Org source blocks
+          - idris-org:        Idris code in Org source and comment blocks
+          - idris-tex:        Idris code in TeX environments
+          - idris-package:    Idris package descriptions (.ipkg)
+          - agda-rst:         Agda code in reStructuredText literal blocks
+          - agda-forester:    Agda code in Forester documents
+          - cryptol-tex:      Cryptol code in TeX environments
+          - cryptol-rst:      Cryptol code in reStructuredText directives
+          - cryptol-markdown: Cryptol code in Markdown blocks
 
       --keep-kind <KIND>
           Comma-separated comment kinds to protect on top of the policy
@@ -1301,37 +1756,113 @@ Policy:
           Force this language instead of detecting it from path and contents
 
           Possible values:
-          - rust:       Rust source files
-          - ocaml:      OCaml implementation and interface files
-          - c:          C source and header files
-          - cpp:        C++ source and header files
-          - go:         Go source files
-          - java:       Java source files, including Unicode escape translation
-          - javascript: JavaScript modules and scripts, including JSX
-          - typescript: TypeScript modules and scripts, including TSX
-          - python:     Python source and stub files
-          - shell:      POSIX sh, Bash, and zsh scripts
-          - html:       HTML documents, including nested script and style elements
-          - css:        CSS stylesheets
-          - jsonc:      JSON with comments, including JSON5
-          - sql:        SQL for every supported database dialect
-          - kotlin:     Kotlin source and script files
-          - toml:       TOML documents, including the lock files written in it
-          - lua:        Lua chunks and LuaRocks rockspecs
-          - yaml:       YAML documents, including the tool configurations written in it
-          - php:        PHP scripts and templates; the inline HTML around the tags is content
-          - ruby:       Ruby scripts, gem manifests, and the project files named after their tool
-          - zig:        Zig source files and Zig Object Notation data
-          - r:          R scripts and the `.Rprofile` an R session sources at start-up
-          - dart:       Dart source files, whose block comments nest
-          - swift:      Swift source files, whose block comments nest and whose `#/../#` is a regex
-          - csharp:     C# source and script files, whose `#` lines are preprocessor directives
-          - scala:      Scala source and script files, whose block comments nest and whose XML literals are opaque
-          - vue:        Vue single-file components, whose templates are HTML with `{{ ... }}` code
-          - svelte:     Svelte components, whose templates are HTML with `{ ... }` code
-          - markdown:   Markdown documents, whose fenced code blocks are scanned as their named languages
-          - perl:       Perl scripts and modules, whose quote words and regexes hide a `#`
-          - haskell:    Haskell source, boot modules and signatures with protected GHC pragmas
+          - rust:          Rust source files
+          - ocaml:         OCaml implementation and interface files
+          - c:             C source and header files
+          - cpp:           C++ source and header files
+          - go:            Go source files
+          - java:          Java source files, including Unicode escape translation
+          - javascript:    JavaScript modules and scripts, including JSX
+          - typescript:    TypeScript modules and scripts, including TSX
+          - python:        Python source and stub files
+          - shell:         POSIX sh, Bash, and zsh scripts
+          - html:          HTML documents, including nested script and style elements
+          - css:           CSS stylesheets
+          - jsonc:         JSON with comments, including JSON5
+          - sql:           SQL for every supported database dialect
+          - kotlin:        Kotlin source and script files
+          - toml:          TOML documents, including the lock files written in it
+          - lua:           Lua chunks and LuaRocks rockspecs
+          - yaml:          YAML documents, including the tool configurations written in it
+          - php:           PHP scripts and templates; the inline HTML around the tags is content
+          - ruby:          Ruby scripts, gem manifests, and the project files named after their tool
+          - zig:           Zig source files and Zig Object Notation data
+          - r:             R scripts and the `.Rprofile` an R session sources at start-up
+          - dart:          Dart source files, whose block comments nest
+          - swift:         Swift source files, whose block comments nest and whose `#/../#` is a regex
+          - csharp:        C# source and script files, whose `#` lines are preprocessor directives
+          - scala:         Scala source and script files, whose block comments nest and whose XML literals are opaque
+          - vue:           Vue single-file components, whose templates are HTML with `{{ ... }}` code
+          - svelte:        Svelte components, whose templates are HTML with `{ ... }` code
+          - markdown:      Markdown documents, whose fenced code blocks are scanned as their named languages
+          - perl:          Perl scripts and modules, whose quote words and regexes hide a `#`
+          - haskell:       Haskell source, boot modules and signatures with protected GHC pragmas
+          - lean:          Lean proofs, programs, and Lake build definitions
+          - rocq:          Rocq and Coq vernacular files
+          - agda:          Agda modules, pragmas, and literate proofs
+          - idris:         Idris modules, packages, and Bird-style literate sources
+          - isabelle:      Isabelle theories with nested cartouches
+          - sml:           Standard ML and HOL4 sources
+          - fstar:         F* modules and interfaces
+          - whyml:         Why3 theories and WhyML programs
+          - dafny:         Dafny programs and specifications
+          - boogie:        Boogie verification programs
+          - viper:         Viper verification programs
+          - tla:           TLA+ specifications with embedded PlusCal algorithms
+          - quint:         Quint specifications
+          - alloy:         Alloy models
+          - smtlib:        SMT-LIB scripts and SyGuS problems
+          - pvs:           PVS theories and embedded proof scripts
+          - acl2:          ACL2 books and Common Lisp sources
+          - metamath:      Metamath databases with delimited comments
+          - mizar:         Mizar articles
+          - twelf:         Twelf signatures and logic programs
+          - tptp:          TPTP problems and axioms
+          - nusmv:         NuSMV and nuXmv models
+          - promela:       Promela models for SPIN
+          - ada:           Ada programs, SPARK contracts, and GPR projects
+          - systemverilog: SystemVerilog and Verilog hardware descriptions
+          - cryptol:       Cryptol specifications
+          - saw:           SAWScript verification scripts
+          - dedukti:       Dedukti signatures and rewrite rules
+          - lambdapi:      Lambdapi modules and proof scripts
+          - abella:        Abella proofs and theorem declarations
+          - beluga:        Beluga and Harpoon proofs
+          - easycrypt:     EasyCrypt theories
+          - proverif:      ProVerif source and library files
+          - tamarin:       Tamarin theory files
+          - prism:         PRISM probabilistic models and properties
+          - bmethod:       B machines, refinements, and implementations
+          - vhdl:          VHDL with embedded property specifications
+          - dimacs:        DIMACS and quantified constraint files
+          - cabal:         Cabal packages and project files
+          - ninja:         Ninja build descriptions
+          - properties:    Java and Gradle properties
+          - ini:           INI configuration and section files
+          - batch:         Windows batch scripts
+          - dockerfile:    Dockerfiles and Containerfiles with parser directives
+          - makefile:      Makefiles with continued lines and recipe bodies
+          - cmake:         CMake lists, scripts, and bracket arguments
+          - meson:         Meson builds and option declarations
+          - gn:            GN build descriptions
+          - starlark:      Bazel, Buck, and Tilt build definitions
+          - just:          Just recipes and expressions
+          - gitconfig:     Git configuration and submodule files
+          - opam:          opam packages with triple-quoted fields and nested comments
+          - dune:          Dune build files and project definitions
+          - dotenv:        Environment files with quoted values
+          - earthly:       Earthly build recipes
+          - fish:          fish shell scripts
+          - nushell:       Nushell pipelines and scripts
+          - protobuf:      Protocol Buffers definitions
+          - rego:          Rego policies and metadata
+          - hcl:           Terraform, OpenTofu, Terragrunt, and HCL configuration
+          - nix:           Nix expressions and derivations
+          - dhall:         Dhall configuration expressions
+          - jsonnet:       Jsonnet templates and libraries
+          - cue:           CUE configuration and constraints
+          - bicep:         Bicep deployments and parameters
+          - groovy:        Groovy scripts, Jenkins pipelines, and Gradle builds
+          - powershell:    PowerShell scripts, modules, and data files
+          - puppet:        Puppet manifests with regular expressions and heredocs
+          - xml:           XML files including Maven, Ant, MSBuild, and NuGet projects
+          - jinja:         Jinja templates with raw blocks
+          - gotemplate:    Go templates and Helm helper definitions
+          - bazelrc:       Bazel options and configuration files
+          - xcconfig:      Xcode build configuration files
+
+      --stdin-filename <PATH>
+          Select language and settings by path for strip or `-` in check, diff, and scan
 
       --dialect <DIALECT>
           Force this dialect of the selected language
@@ -1356,6 +1887,21 @@ Policy:
           - scss:             SCSS
           - sass:             The indentation-based Sass syntax
           - literate-haskell: Haskell code in Bird tracks or LaTeX code blocks
+          - literate-idris:   Idris code in visible and hidden Bird tracks
+          - literate-agda:    Agda code in TeX environments
+          - agda-markdown:    Agda code in Markdown fences
+          - idris-markdown:   Idris code in Markdown or Djot
+          - agda-typst:       Agda code in Typst fences
+          - idris-typst:      Idris code in Typst blocks
+          - agda-org:         Agda code in Org source blocks
+          - idris-org:        Idris code in Org source and comment blocks
+          - idris-tex:        Idris code in TeX environments
+          - idris-package:    Idris package descriptions (.ipkg)
+          - agda-rst:         Agda code in reStructuredText literal blocks
+          - agda-forester:    Agda code in Forester documents
+          - cryptol-tex:      Cryptol code in TeX environments
+          - cryptol-rst:      Cryptol code in reStructuredText directives
+          - cryptol-markdown: Cryptol code in Markdown blocks
 
       --keep-kind <KIND>
           Comma-separated comment kinds to protect on top of the policy
@@ -1520,37 +2066,113 @@ Policy:
           Force this language instead of detecting it from path and contents
 
           Possible values:
-          - rust:       Rust source files
-          - ocaml:      OCaml implementation and interface files
-          - c:          C source and header files
-          - cpp:        C++ source and header files
-          - go:         Go source files
-          - java:       Java source files, including Unicode escape translation
-          - javascript: JavaScript modules and scripts, including JSX
-          - typescript: TypeScript modules and scripts, including TSX
-          - python:     Python source and stub files
-          - shell:      POSIX sh, Bash, and zsh scripts
-          - html:       HTML documents, including nested script and style elements
-          - css:        CSS stylesheets
-          - jsonc:      JSON with comments, including JSON5
-          - sql:        SQL for every supported database dialect
-          - kotlin:     Kotlin source and script files
-          - toml:       TOML documents, including the lock files written in it
-          - lua:        Lua chunks and LuaRocks rockspecs
-          - yaml:       YAML documents, including the tool configurations written in it
-          - php:        PHP scripts and templates; the inline HTML around the tags is content
-          - ruby:       Ruby scripts, gem manifests, and the project files named after their tool
-          - zig:        Zig source files and Zig Object Notation data
-          - r:          R scripts and the `.Rprofile` an R session sources at start-up
-          - dart:       Dart source files, whose block comments nest
-          - swift:      Swift source files, whose block comments nest and whose `#/../#` is a regex
-          - csharp:     C# source and script files, whose `#` lines are preprocessor directives
-          - scala:      Scala source and script files, whose block comments nest and whose XML literals are opaque
-          - vue:        Vue single-file components, whose templates are HTML with `{{ ... }}` code
-          - svelte:     Svelte components, whose templates are HTML with `{ ... }` code
-          - markdown:   Markdown documents, whose fenced code blocks are scanned as their named languages
-          - perl:       Perl scripts and modules, whose quote words and regexes hide a `#`
-          - haskell:    Haskell source, boot modules and signatures with protected GHC pragmas
+          - rust:          Rust source files
+          - ocaml:         OCaml implementation and interface files
+          - c:             C source and header files
+          - cpp:           C++ source and header files
+          - go:            Go source files
+          - java:          Java source files, including Unicode escape translation
+          - javascript:    JavaScript modules and scripts, including JSX
+          - typescript:    TypeScript modules and scripts, including TSX
+          - python:        Python source and stub files
+          - shell:         POSIX sh, Bash, and zsh scripts
+          - html:          HTML documents, including nested script and style elements
+          - css:           CSS stylesheets
+          - jsonc:         JSON with comments, including JSON5
+          - sql:           SQL for every supported database dialect
+          - kotlin:        Kotlin source and script files
+          - toml:          TOML documents, including the lock files written in it
+          - lua:           Lua chunks and LuaRocks rockspecs
+          - yaml:          YAML documents, including the tool configurations written in it
+          - php:           PHP scripts and templates; the inline HTML around the tags is content
+          - ruby:          Ruby scripts, gem manifests, and the project files named after their tool
+          - zig:           Zig source files and Zig Object Notation data
+          - r:             R scripts and the `.Rprofile` an R session sources at start-up
+          - dart:          Dart source files, whose block comments nest
+          - swift:         Swift source files, whose block comments nest and whose `#/../#` is a regex
+          - csharp:        C# source and script files, whose `#` lines are preprocessor directives
+          - scala:         Scala source and script files, whose block comments nest and whose XML literals are opaque
+          - vue:           Vue single-file components, whose templates are HTML with `{{ ... }}` code
+          - svelte:        Svelte components, whose templates are HTML with `{ ... }` code
+          - markdown:      Markdown documents, whose fenced code blocks are scanned as their named languages
+          - perl:          Perl scripts and modules, whose quote words and regexes hide a `#`
+          - haskell:       Haskell source, boot modules and signatures with protected GHC pragmas
+          - lean:          Lean proofs, programs, and Lake build definitions
+          - rocq:          Rocq and Coq vernacular files
+          - agda:          Agda modules, pragmas, and literate proofs
+          - idris:         Idris modules, packages, and Bird-style literate sources
+          - isabelle:      Isabelle theories with nested cartouches
+          - sml:           Standard ML and HOL4 sources
+          - fstar:         F* modules and interfaces
+          - whyml:         Why3 theories and WhyML programs
+          - dafny:         Dafny programs and specifications
+          - boogie:        Boogie verification programs
+          - viper:         Viper verification programs
+          - tla:           TLA+ specifications with embedded PlusCal algorithms
+          - quint:         Quint specifications
+          - alloy:         Alloy models
+          - smtlib:        SMT-LIB scripts and SyGuS problems
+          - pvs:           PVS theories and embedded proof scripts
+          - acl2:          ACL2 books and Common Lisp sources
+          - metamath:      Metamath databases with delimited comments
+          - mizar:         Mizar articles
+          - twelf:         Twelf signatures and logic programs
+          - tptp:          TPTP problems and axioms
+          - nusmv:         NuSMV and nuXmv models
+          - promela:       Promela models for SPIN
+          - ada:           Ada programs, SPARK contracts, and GPR projects
+          - systemverilog: SystemVerilog and Verilog hardware descriptions
+          - cryptol:       Cryptol specifications
+          - saw:           SAWScript verification scripts
+          - dedukti:       Dedukti signatures and rewrite rules
+          - lambdapi:      Lambdapi modules and proof scripts
+          - abella:        Abella proofs and theorem declarations
+          - beluga:        Beluga and Harpoon proofs
+          - easycrypt:     EasyCrypt theories
+          - proverif:      ProVerif source and library files
+          - tamarin:       Tamarin theory files
+          - prism:         PRISM probabilistic models and properties
+          - bmethod:       B machines, refinements, and implementations
+          - vhdl:          VHDL with embedded property specifications
+          - dimacs:        DIMACS and quantified constraint files
+          - cabal:         Cabal packages and project files
+          - ninja:         Ninja build descriptions
+          - properties:    Java and Gradle properties
+          - ini:           INI configuration and section files
+          - batch:         Windows batch scripts
+          - dockerfile:    Dockerfiles and Containerfiles with parser directives
+          - makefile:      Makefiles with continued lines and recipe bodies
+          - cmake:         CMake lists, scripts, and bracket arguments
+          - meson:         Meson builds and option declarations
+          - gn:            GN build descriptions
+          - starlark:      Bazel, Buck, and Tilt build definitions
+          - just:          Just recipes and expressions
+          - gitconfig:     Git configuration and submodule files
+          - opam:          opam packages with triple-quoted fields and nested comments
+          - dune:          Dune build files and project definitions
+          - dotenv:        Environment files with quoted values
+          - earthly:       Earthly build recipes
+          - fish:          fish shell scripts
+          - nushell:       Nushell pipelines and scripts
+          - protobuf:      Protocol Buffers definitions
+          - rego:          Rego policies and metadata
+          - hcl:           Terraform, OpenTofu, Terragrunt, and HCL configuration
+          - nix:           Nix expressions and derivations
+          - dhall:         Dhall configuration expressions
+          - jsonnet:       Jsonnet templates and libraries
+          - cue:           CUE configuration and constraints
+          - bicep:         Bicep deployments and parameters
+          - groovy:        Groovy scripts, Jenkins pipelines, and Gradle builds
+          - powershell:    PowerShell scripts, modules, and data files
+          - puppet:        Puppet manifests with regular expressions and heredocs
+          - xml:           XML files including Maven, Ant, MSBuild, and NuGet projects
+          - jinja:         Jinja templates with raw blocks
+          - gotemplate:    Go templates and Helm helper definitions
+          - bazelrc:       Bazel options and configuration files
+          - xcconfig:      Xcode build configuration files
+
+      --stdin-filename <PATH>
+          Select language and settings by path for strip or `-` in check, diff, and scan
 
       --dialect <DIALECT>
           Force this dialect of the selected language
@@ -1575,6 +2197,21 @@ Policy:
           - scss:             SCSS
           - sass:             The indentation-based Sass syntax
           - literate-haskell: Haskell code in Bird tracks or LaTeX code blocks
+          - literate-idris:   Idris code in visible and hidden Bird tracks
+          - literate-agda:    Agda code in TeX environments
+          - agda-markdown:    Agda code in Markdown fences
+          - idris-markdown:   Idris code in Markdown or Djot
+          - agda-typst:       Agda code in Typst fences
+          - idris-typst:      Idris code in Typst blocks
+          - agda-org:         Agda code in Org source blocks
+          - idris-org:        Idris code in Org source and comment blocks
+          - idris-tex:        Idris code in TeX environments
+          - idris-package:    Idris package descriptions (.ipkg)
+          - agda-rst:         Agda code in reStructuredText literal blocks
+          - agda-forester:    Agda code in Forester documents
+          - cryptol-tex:      Cryptol code in TeX environments
+          - cryptol-rst:      Cryptol code in reStructuredText directives
+          - cryptol-markdown: Cryptol code in Markdown blocks
 
       --keep-kind <KIND>
           Comma-separated comment kinds to protect on top of the policy
@@ -1762,37 +2399,113 @@ Policy:
           Force this language instead of detecting it from path and contents
 
           Possible values:
-          - rust:       Rust source files
-          - ocaml:      OCaml implementation and interface files
-          - c:          C source and header files
-          - cpp:        C++ source and header files
-          - go:         Go source files
-          - java:       Java source files, including Unicode escape translation
-          - javascript: JavaScript modules and scripts, including JSX
-          - typescript: TypeScript modules and scripts, including TSX
-          - python:     Python source and stub files
-          - shell:      POSIX sh, Bash, and zsh scripts
-          - html:       HTML documents, including nested script and style elements
-          - css:        CSS stylesheets
-          - jsonc:      JSON with comments, including JSON5
-          - sql:        SQL for every supported database dialect
-          - kotlin:     Kotlin source and script files
-          - toml:       TOML documents, including the lock files written in it
-          - lua:        Lua chunks and LuaRocks rockspecs
-          - yaml:       YAML documents, including the tool configurations written in it
-          - php:        PHP scripts and templates; the inline HTML around the tags is content
-          - ruby:       Ruby scripts, gem manifests, and the project files named after their tool
-          - zig:        Zig source files and Zig Object Notation data
-          - r:          R scripts and the `.Rprofile` an R session sources at start-up
-          - dart:       Dart source files, whose block comments nest
-          - swift:      Swift source files, whose block comments nest and whose `#/../#` is a regex
-          - csharp:     C# source and script files, whose `#` lines are preprocessor directives
-          - scala:      Scala source and script files, whose block comments nest and whose XML literals are opaque
-          - vue:        Vue single-file components, whose templates are HTML with `{{ ... }}` code
-          - svelte:     Svelte components, whose templates are HTML with `{ ... }` code
-          - markdown:   Markdown documents, whose fenced code blocks are scanned as their named languages
-          - perl:       Perl scripts and modules, whose quote words and regexes hide a `#`
-          - haskell:    Haskell source, boot modules and signatures with protected GHC pragmas
+          - rust:          Rust source files
+          - ocaml:         OCaml implementation and interface files
+          - c:             C source and header files
+          - cpp:           C++ source and header files
+          - go:            Go source files
+          - java:          Java source files, including Unicode escape translation
+          - javascript:    JavaScript modules and scripts, including JSX
+          - typescript:    TypeScript modules and scripts, including TSX
+          - python:        Python source and stub files
+          - shell:         POSIX sh, Bash, and zsh scripts
+          - html:          HTML documents, including nested script and style elements
+          - css:           CSS stylesheets
+          - jsonc:         JSON with comments, including JSON5
+          - sql:           SQL for every supported database dialect
+          - kotlin:        Kotlin source and script files
+          - toml:          TOML documents, including the lock files written in it
+          - lua:           Lua chunks and LuaRocks rockspecs
+          - yaml:          YAML documents, including the tool configurations written in it
+          - php:           PHP scripts and templates; the inline HTML around the tags is content
+          - ruby:          Ruby scripts, gem manifests, and the project files named after their tool
+          - zig:           Zig source files and Zig Object Notation data
+          - r:             R scripts and the `.Rprofile` an R session sources at start-up
+          - dart:          Dart source files, whose block comments nest
+          - swift:         Swift source files, whose block comments nest and whose `#/../#` is a regex
+          - csharp:        C# source and script files, whose `#` lines are preprocessor directives
+          - scala:         Scala source and script files, whose block comments nest and whose XML literals are opaque
+          - vue:           Vue single-file components, whose templates are HTML with `{{ ... }}` code
+          - svelte:        Svelte components, whose templates are HTML with `{ ... }` code
+          - markdown:      Markdown documents, whose fenced code blocks are scanned as their named languages
+          - perl:          Perl scripts and modules, whose quote words and regexes hide a `#`
+          - haskell:       Haskell source, boot modules and signatures with protected GHC pragmas
+          - lean:          Lean proofs, programs, and Lake build definitions
+          - rocq:          Rocq and Coq vernacular files
+          - agda:          Agda modules, pragmas, and literate proofs
+          - idris:         Idris modules, packages, and Bird-style literate sources
+          - isabelle:      Isabelle theories with nested cartouches
+          - sml:           Standard ML and HOL4 sources
+          - fstar:         F* modules and interfaces
+          - whyml:         Why3 theories and WhyML programs
+          - dafny:         Dafny programs and specifications
+          - boogie:        Boogie verification programs
+          - viper:         Viper verification programs
+          - tla:           TLA+ specifications with embedded PlusCal algorithms
+          - quint:         Quint specifications
+          - alloy:         Alloy models
+          - smtlib:        SMT-LIB scripts and SyGuS problems
+          - pvs:           PVS theories and embedded proof scripts
+          - acl2:          ACL2 books and Common Lisp sources
+          - metamath:      Metamath databases with delimited comments
+          - mizar:         Mizar articles
+          - twelf:         Twelf signatures and logic programs
+          - tptp:          TPTP problems and axioms
+          - nusmv:         NuSMV and nuXmv models
+          - promela:       Promela models for SPIN
+          - ada:           Ada programs, SPARK contracts, and GPR projects
+          - systemverilog: SystemVerilog and Verilog hardware descriptions
+          - cryptol:       Cryptol specifications
+          - saw:           SAWScript verification scripts
+          - dedukti:       Dedukti signatures and rewrite rules
+          - lambdapi:      Lambdapi modules and proof scripts
+          - abella:        Abella proofs and theorem declarations
+          - beluga:        Beluga and Harpoon proofs
+          - easycrypt:     EasyCrypt theories
+          - proverif:      ProVerif source and library files
+          - tamarin:       Tamarin theory files
+          - prism:         PRISM probabilistic models and properties
+          - bmethod:       B machines, refinements, and implementations
+          - vhdl:          VHDL with embedded property specifications
+          - dimacs:        DIMACS and quantified constraint files
+          - cabal:         Cabal packages and project files
+          - ninja:         Ninja build descriptions
+          - properties:    Java and Gradle properties
+          - ini:           INI configuration and section files
+          - batch:         Windows batch scripts
+          - dockerfile:    Dockerfiles and Containerfiles with parser directives
+          - makefile:      Makefiles with continued lines and recipe bodies
+          - cmake:         CMake lists, scripts, and bracket arguments
+          - meson:         Meson builds and option declarations
+          - gn:            GN build descriptions
+          - starlark:      Bazel, Buck, and Tilt build definitions
+          - just:          Just recipes and expressions
+          - gitconfig:     Git configuration and submodule files
+          - opam:          opam packages with triple-quoted fields and nested comments
+          - dune:          Dune build files and project definitions
+          - dotenv:        Environment files with quoted values
+          - earthly:       Earthly build recipes
+          - fish:          fish shell scripts
+          - nushell:       Nushell pipelines and scripts
+          - protobuf:      Protocol Buffers definitions
+          - rego:          Rego policies and metadata
+          - hcl:           Terraform, OpenTofu, Terragrunt, and HCL configuration
+          - nix:           Nix expressions and derivations
+          - dhall:         Dhall configuration expressions
+          - jsonnet:       Jsonnet templates and libraries
+          - cue:           CUE configuration and constraints
+          - bicep:         Bicep deployments and parameters
+          - groovy:        Groovy scripts, Jenkins pipelines, and Gradle builds
+          - powershell:    PowerShell scripts, modules, and data files
+          - puppet:        Puppet manifests with regular expressions and heredocs
+          - xml:           XML files including Maven, Ant, MSBuild, and NuGet projects
+          - jinja:         Jinja templates with raw blocks
+          - gotemplate:    Go templates and Helm helper definitions
+          - bazelrc:       Bazel options and configuration files
+          - xcconfig:      Xcode build configuration files
+
+      --stdin-filename <PATH>
+          Select language and settings by path for strip or `-` in check, diff, and scan
 
       --dialect <DIALECT>
           Force this dialect of the selected language
@@ -1817,6 +2530,21 @@ Policy:
           - scss:             SCSS
           - sass:             The indentation-based Sass syntax
           - literate-haskell: Haskell code in Bird tracks or LaTeX code blocks
+          - literate-idris:   Idris code in visible and hidden Bird tracks
+          - literate-agda:    Agda code in TeX environments
+          - agda-markdown:    Agda code in Markdown fences
+          - idris-markdown:   Idris code in Markdown or Djot
+          - agda-typst:       Agda code in Typst fences
+          - idris-typst:      Idris code in Typst blocks
+          - agda-org:         Agda code in Org source blocks
+          - idris-org:        Idris code in Org source and comment blocks
+          - idris-tex:        Idris code in TeX environments
+          - idris-package:    Idris package descriptions (.ipkg)
+          - agda-rst:         Agda code in reStructuredText literal blocks
+          - agda-forester:    Agda code in Forester documents
+          - cryptol-tex:      Cryptol code in TeX environments
+          - cryptol-rst:      Cryptol code in reStructuredText directives
+          - cryptol-markdown: Cryptol code in Markdown blocks
 
       --keep-kind <KIND>
           Comma-separated comment kinds to protect on top of the policy
@@ -1988,37 +2716,113 @@ Policy:
           Force this language instead of detecting it from path and contents
 
           Possible values:
-          - rust:       Rust source files
-          - ocaml:      OCaml implementation and interface files
-          - c:          C source and header files
-          - cpp:        C++ source and header files
-          - go:         Go source files
-          - java:       Java source files, including Unicode escape translation
-          - javascript: JavaScript modules and scripts, including JSX
-          - typescript: TypeScript modules and scripts, including TSX
-          - python:     Python source and stub files
-          - shell:      POSIX sh, Bash, and zsh scripts
-          - html:       HTML documents, including nested script and style elements
-          - css:        CSS stylesheets
-          - jsonc:      JSON with comments, including JSON5
-          - sql:        SQL for every supported database dialect
-          - kotlin:     Kotlin source and script files
-          - toml:       TOML documents, including the lock files written in it
-          - lua:        Lua chunks and LuaRocks rockspecs
-          - yaml:       YAML documents, including the tool configurations written in it
-          - php:        PHP scripts and templates; the inline HTML around the tags is content
-          - ruby:       Ruby scripts, gem manifests, and the project files named after their tool
-          - zig:        Zig source files and Zig Object Notation data
-          - r:          R scripts and the `.Rprofile` an R session sources at start-up
-          - dart:       Dart source files, whose block comments nest
-          - swift:      Swift source files, whose block comments nest and whose `#/../#` is a regex
-          - csharp:     C# source and script files, whose `#` lines are preprocessor directives
-          - scala:      Scala source and script files, whose block comments nest and whose XML literals are opaque
-          - vue:        Vue single-file components, whose templates are HTML with `{{ ... }}` code
-          - svelte:     Svelte components, whose templates are HTML with `{ ... }` code
-          - markdown:   Markdown documents, whose fenced code blocks are scanned as their named languages
-          - perl:       Perl scripts and modules, whose quote words and regexes hide a `#`
-          - haskell:    Haskell source, boot modules and signatures with protected GHC pragmas
+          - rust:          Rust source files
+          - ocaml:         OCaml implementation and interface files
+          - c:             C source and header files
+          - cpp:           C++ source and header files
+          - go:            Go source files
+          - java:          Java source files, including Unicode escape translation
+          - javascript:    JavaScript modules and scripts, including JSX
+          - typescript:    TypeScript modules and scripts, including TSX
+          - python:        Python source and stub files
+          - shell:         POSIX sh, Bash, and zsh scripts
+          - html:          HTML documents, including nested script and style elements
+          - css:           CSS stylesheets
+          - jsonc:         JSON with comments, including JSON5
+          - sql:           SQL for every supported database dialect
+          - kotlin:        Kotlin source and script files
+          - toml:          TOML documents, including the lock files written in it
+          - lua:           Lua chunks and LuaRocks rockspecs
+          - yaml:          YAML documents, including the tool configurations written in it
+          - php:           PHP scripts and templates; the inline HTML around the tags is content
+          - ruby:          Ruby scripts, gem manifests, and the project files named after their tool
+          - zig:           Zig source files and Zig Object Notation data
+          - r:             R scripts and the `.Rprofile` an R session sources at start-up
+          - dart:          Dart source files, whose block comments nest
+          - swift:         Swift source files, whose block comments nest and whose `#/../#` is a regex
+          - csharp:        C# source and script files, whose `#` lines are preprocessor directives
+          - scala:         Scala source and script files, whose block comments nest and whose XML literals are opaque
+          - vue:           Vue single-file components, whose templates are HTML with `{{ ... }}` code
+          - svelte:        Svelte components, whose templates are HTML with `{ ... }` code
+          - markdown:      Markdown documents, whose fenced code blocks are scanned as their named languages
+          - perl:          Perl scripts and modules, whose quote words and regexes hide a `#`
+          - haskell:       Haskell source, boot modules and signatures with protected GHC pragmas
+          - lean:          Lean proofs, programs, and Lake build definitions
+          - rocq:          Rocq and Coq vernacular files
+          - agda:          Agda modules, pragmas, and literate proofs
+          - idris:         Idris modules, packages, and Bird-style literate sources
+          - isabelle:      Isabelle theories with nested cartouches
+          - sml:           Standard ML and HOL4 sources
+          - fstar:         F* modules and interfaces
+          - whyml:         Why3 theories and WhyML programs
+          - dafny:         Dafny programs and specifications
+          - boogie:        Boogie verification programs
+          - viper:         Viper verification programs
+          - tla:           TLA+ specifications with embedded PlusCal algorithms
+          - quint:         Quint specifications
+          - alloy:         Alloy models
+          - smtlib:        SMT-LIB scripts and SyGuS problems
+          - pvs:           PVS theories and embedded proof scripts
+          - acl2:          ACL2 books and Common Lisp sources
+          - metamath:      Metamath databases with delimited comments
+          - mizar:         Mizar articles
+          - twelf:         Twelf signatures and logic programs
+          - tptp:          TPTP problems and axioms
+          - nusmv:         NuSMV and nuXmv models
+          - promela:       Promela models for SPIN
+          - ada:           Ada programs, SPARK contracts, and GPR projects
+          - systemverilog: SystemVerilog and Verilog hardware descriptions
+          - cryptol:       Cryptol specifications
+          - saw:           SAWScript verification scripts
+          - dedukti:       Dedukti signatures and rewrite rules
+          - lambdapi:      Lambdapi modules and proof scripts
+          - abella:        Abella proofs and theorem declarations
+          - beluga:        Beluga and Harpoon proofs
+          - easycrypt:     EasyCrypt theories
+          - proverif:      ProVerif source and library files
+          - tamarin:       Tamarin theory files
+          - prism:         PRISM probabilistic models and properties
+          - bmethod:       B machines, refinements, and implementations
+          - vhdl:          VHDL with embedded property specifications
+          - dimacs:        DIMACS and quantified constraint files
+          - cabal:         Cabal packages and project files
+          - ninja:         Ninja build descriptions
+          - properties:    Java and Gradle properties
+          - ini:           INI configuration and section files
+          - batch:         Windows batch scripts
+          - dockerfile:    Dockerfiles and Containerfiles with parser directives
+          - makefile:      Makefiles with continued lines and recipe bodies
+          - cmake:         CMake lists, scripts, and bracket arguments
+          - meson:         Meson builds and option declarations
+          - gn:            GN build descriptions
+          - starlark:      Bazel, Buck, and Tilt build definitions
+          - just:          Just recipes and expressions
+          - gitconfig:     Git configuration and submodule files
+          - opam:          opam packages with triple-quoted fields and nested comments
+          - dune:          Dune build files and project definitions
+          - dotenv:        Environment files with quoted values
+          - earthly:       Earthly build recipes
+          - fish:          fish shell scripts
+          - nushell:       Nushell pipelines and scripts
+          - protobuf:      Protocol Buffers definitions
+          - rego:          Rego policies and metadata
+          - hcl:           Terraform, OpenTofu, Terragrunt, and HCL configuration
+          - nix:           Nix expressions and derivations
+          - dhall:         Dhall configuration expressions
+          - jsonnet:       Jsonnet templates and libraries
+          - cue:           CUE configuration and constraints
+          - bicep:         Bicep deployments and parameters
+          - groovy:        Groovy scripts, Jenkins pipelines, and Gradle builds
+          - powershell:    PowerShell scripts, modules, and data files
+          - puppet:        Puppet manifests with regular expressions and heredocs
+          - xml:           XML files including Maven, Ant, MSBuild, and NuGet projects
+          - jinja:         Jinja templates with raw blocks
+          - gotemplate:    Go templates and Helm helper definitions
+          - bazelrc:       Bazel options and configuration files
+          - xcconfig:      Xcode build configuration files
+
+      --stdin-filename <PATH>
+          Select language and settings by path for strip or `-` in check, diff, and scan
 
       --dialect <DIALECT>
           Force this dialect of the selected language
@@ -2043,6 +2847,21 @@ Policy:
           - scss:             SCSS
           - sass:             The indentation-based Sass syntax
           - literate-haskell: Haskell code in Bird tracks or LaTeX code blocks
+          - literate-idris:   Idris code in visible and hidden Bird tracks
+          - literate-agda:    Agda code in TeX environments
+          - agda-markdown:    Agda code in Markdown fences
+          - idris-markdown:   Idris code in Markdown or Djot
+          - agda-typst:       Agda code in Typst fences
+          - idris-typst:      Idris code in Typst blocks
+          - agda-org:         Agda code in Org source blocks
+          - idris-org:        Idris code in Org source and comment blocks
+          - idris-tex:        Idris code in TeX environments
+          - idris-package:    Idris package descriptions (.ipkg)
+          - agda-rst:         Agda code in reStructuredText literal blocks
+          - agda-forester:    Agda code in Forester documents
+          - cryptol-tex:      Cryptol code in TeX environments
+          - cryptol-rst:      Cryptol code in reStructuredText directives
+          - cryptol-markdown: Cryptol code in Markdown blocks
 
       --keep-kind <KIND>
           Comma-separated comment kinds to protect on top of the policy
@@ -2207,37 +3026,113 @@ Policy:
           Force this language instead of detecting it from path and contents
 
           Possible values:
-          - rust:       Rust source files
-          - ocaml:      OCaml implementation and interface files
-          - c:          C source and header files
-          - cpp:        C++ source and header files
-          - go:         Go source files
-          - java:       Java source files, including Unicode escape translation
-          - javascript: JavaScript modules and scripts, including JSX
-          - typescript: TypeScript modules and scripts, including TSX
-          - python:     Python source and stub files
-          - shell:      POSIX sh, Bash, and zsh scripts
-          - html:       HTML documents, including nested script and style elements
-          - css:        CSS stylesheets
-          - jsonc:      JSON with comments, including JSON5
-          - sql:        SQL for every supported database dialect
-          - kotlin:     Kotlin source and script files
-          - toml:       TOML documents, including the lock files written in it
-          - lua:        Lua chunks and LuaRocks rockspecs
-          - yaml:       YAML documents, including the tool configurations written in it
-          - php:        PHP scripts and templates; the inline HTML around the tags is content
-          - ruby:       Ruby scripts, gem manifests, and the project files named after their tool
-          - zig:        Zig source files and Zig Object Notation data
-          - r:          R scripts and the `.Rprofile` an R session sources at start-up
-          - dart:       Dart source files, whose block comments nest
-          - swift:      Swift source files, whose block comments nest and whose `#/../#` is a regex
-          - csharp:     C# source and script files, whose `#` lines are preprocessor directives
-          - scala:      Scala source and script files, whose block comments nest and whose XML literals are opaque
-          - vue:        Vue single-file components, whose templates are HTML with `{{ ... }}` code
-          - svelte:     Svelte components, whose templates are HTML with `{ ... }` code
-          - markdown:   Markdown documents, whose fenced code blocks are scanned as their named languages
-          - perl:       Perl scripts and modules, whose quote words and regexes hide a `#`
-          - haskell:    Haskell source, boot modules and signatures with protected GHC pragmas
+          - rust:          Rust source files
+          - ocaml:         OCaml implementation and interface files
+          - c:             C source and header files
+          - cpp:           C++ source and header files
+          - go:            Go source files
+          - java:          Java source files, including Unicode escape translation
+          - javascript:    JavaScript modules and scripts, including JSX
+          - typescript:    TypeScript modules and scripts, including TSX
+          - python:        Python source and stub files
+          - shell:         POSIX sh, Bash, and zsh scripts
+          - html:          HTML documents, including nested script and style elements
+          - css:           CSS stylesheets
+          - jsonc:         JSON with comments, including JSON5
+          - sql:           SQL for every supported database dialect
+          - kotlin:        Kotlin source and script files
+          - toml:          TOML documents, including the lock files written in it
+          - lua:           Lua chunks and LuaRocks rockspecs
+          - yaml:          YAML documents, including the tool configurations written in it
+          - php:           PHP scripts and templates; the inline HTML around the tags is content
+          - ruby:          Ruby scripts, gem manifests, and the project files named after their tool
+          - zig:           Zig source files and Zig Object Notation data
+          - r:             R scripts and the `.Rprofile` an R session sources at start-up
+          - dart:          Dart source files, whose block comments nest
+          - swift:         Swift source files, whose block comments nest and whose `#/../#` is a regex
+          - csharp:        C# source and script files, whose `#` lines are preprocessor directives
+          - scala:         Scala source and script files, whose block comments nest and whose XML literals are opaque
+          - vue:           Vue single-file components, whose templates are HTML with `{{ ... }}` code
+          - svelte:        Svelte components, whose templates are HTML with `{ ... }` code
+          - markdown:      Markdown documents, whose fenced code blocks are scanned as their named languages
+          - perl:          Perl scripts and modules, whose quote words and regexes hide a `#`
+          - haskell:       Haskell source, boot modules and signatures with protected GHC pragmas
+          - lean:          Lean proofs, programs, and Lake build definitions
+          - rocq:          Rocq and Coq vernacular files
+          - agda:          Agda modules, pragmas, and literate proofs
+          - idris:         Idris modules, packages, and Bird-style literate sources
+          - isabelle:      Isabelle theories with nested cartouches
+          - sml:           Standard ML and HOL4 sources
+          - fstar:         F* modules and interfaces
+          - whyml:         Why3 theories and WhyML programs
+          - dafny:         Dafny programs and specifications
+          - boogie:        Boogie verification programs
+          - viper:         Viper verification programs
+          - tla:           TLA+ specifications with embedded PlusCal algorithms
+          - quint:         Quint specifications
+          - alloy:         Alloy models
+          - smtlib:        SMT-LIB scripts and SyGuS problems
+          - pvs:           PVS theories and embedded proof scripts
+          - acl2:          ACL2 books and Common Lisp sources
+          - metamath:      Metamath databases with delimited comments
+          - mizar:         Mizar articles
+          - twelf:         Twelf signatures and logic programs
+          - tptp:          TPTP problems and axioms
+          - nusmv:         NuSMV and nuXmv models
+          - promela:       Promela models for SPIN
+          - ada:           Ada programs, SPARK contracts, and GPR projects
+          - systemverilog: SystemVerilog and Verilog hardware descriptions
+          - cryptol:       Cryptol specifications
+          - saw:           SAWScript verification scripts
+          - dedukti:       Dedukti signatures and rewrite rules
+          - lambdapi:      Lambdapi modules and proof scripts
+          - abella:        Abella proofs and theorem declarations
+          - beluga:        Beluga and Harpoon proofs
+          - easycrypt:     EasyCrypt theories
+          - proverif:      ProVerif source and library files
+          - tamarin:       Tamarin theory files
+          - prism:         PRISM probabilistic models and properties
+          - bmethod:       B machines, refinements, and implementations
+          - vhdl:          VHDL with embedded property specifications
+          - dimacs:        DIMACS and quantified constraint files
+          - cabal:         Cabal packages and project files
+          - ninja:         Ninja build descriptions
+          - properties:    Java and Gradle properties
+          - ini:           INI configuration and section files
+          - batch:         Windows batch scripts
+          - dockerfile:    Dockerfiles and Containerfiles with parser directives
+          - makefile:      Makefiles with continued lines and recipe bodies
+          - cmake:         CMake lists, scripts, and bracket arguments
+          - meson:         Meson builds and option declarations
+          - gn:            GN build descriptions
+          - starlark:      Bazel, Buck, and Tilt build definitions
+          - just:          Just recipes and expressions
+          - gitconfig:     Git configuration and submodule files
+          - opam:          opam packages with triple-quoted fields and nested comments
+          - dune:          Dune build files and project definitions
+          - dotenv:        Environment files with quoted values
+          - earthly:       Earthly build recipes
+          - fish:          fish shell scripts
+          - nushell:       Nushell pipelines and scripts
+          - protobuf:      Protocol Buffers definitions
+          - rego:          Rego policies and metadata
+          - hcl:           Terraform, OpenTofu, Terragrunt, and HCL configuration
+          - nix:           Nix expressions and derivations
+          - dhall:         Dhall configuration expressions
+          - jsonnet:       Jsonnet templates and libraries
+          - cue:           CUE configuration and constraints
+          - bicep:         Bicep deployments and parameters
+          - groovy:        Groovy scripts, Jenkins pipelines, and Gradle builds
+          - powershell:    PowerShell scripts, modules, and data files
+          - puppet:        Puppet manifests with regular expressions and heredocs
+          - xml:           XML files including Maven, Ant, MSBuild, and NuGet projects
+          - jinja:         Jinja templates with raw blocks
+          - gotemplate:    Go templates and Helm helper definitions
+          - bazelrc:       Bazel options and configuration files
+          - xcconfig:      Xcode build configuration files
+
+      --stdin-filename <PATH>
+          Select language and settings by path for strip or `-` in check, diff, and scan
 
       --dialect <DIALECT>
           Force this dialect of the selected language
@@ -2262,6 +3157,21 @@ Policy:
           - scss:             SCSS
           - sass:             The indentation-based Sass syntax
           - literate-haskell: Haskell code in Bird tracks or LaTeX code blocks
+          - literate-idris:   Idris code in visible and hidden Bird tracks
+          - literate-agda:    Agda code in TeX environments
+          - agda-markdown:    Agda code in Markdown fences
+          - idris-markdown:   Idris code in Markdown or Djot
+          - agda-typst:       Agda code in Typst fences
+          - idris-typst:      Idris code in Typst blocks
+          - agda-org:         Agda code in Org source blocks
+          - idris-org:        Idris code in Org source and comment blocks
+          - idris-tex:        Idris code in TeX environments
+          - idris-package:    Idris package descriptions (.ipkg)
+          - agda-rst:         Agda code in reStructuredText literal blocks
+          - agda-forester:    Agda code in Forester documents
+          - cryptol-tex:      Cryptol code in TeX environments
+          - cryptol-rst:      Cryptol code in reStructuredText directives
+          - cryptol-markdown: Cryptol code in Markdown blocks
 
       --keep-kind <KIND>
           Comma-separated comment kinds to protect on top of the policy
@@ -2426,37 +3336,113 @@ Policy:
           Force this language instead of detecting it from path and contents
 
           Possible values:
-          - rust:       Rust source files
-          - ocaml:      OCaml implementation and interface files
-          - c:          C source and header files
-          - cpp:        C++ source and header files
-          - go:         Go source files
-          - java:       Java source files, including Unicode escape translation
-          - javascript: JavaScript modules and scripts, including JSX
-          - typescript: TypeScript modules and scripts, including TSX
-          - python:     Python source and stub files
-          - shell:      POSIX sh, Bash, and zsh scripts
-          - html:       HTML documents, including nested script and style elements
-          - css:        CSS stylesheets
-          - jsonc:      JSON with comments, including JSON5
-          - sql:        SQL for every supported database dialect
-          - kotlin:     Kotlin source and script files
-          - toml:       TOML documents, including the lock files written in it
-          - lua:        Lua chunks and LuaRocks rockspecs
-          - yaml:       YAML documents, including the tool configurations written in it
-          - php:        PHP scripts and templates; the inline HTML around the tags is content
-          - ruby:       Ruby scripts, gem manifests, and the project files named after their tool
-          - zig:        Zig source files and Zig Object Notation data
-          - r:          R scripts and the `.Rprofile` an R session sources at start-up
-          - dart:       Dart source files, whose block comments nest
-          - swift:      Swift source files, whose block comments nest and whose `#/../#` is a regex
-          - csharp:     C# source and script files, whose `#` lines are preprocessor directives
-          - scala:      Scala source and script files, whose block comments nest and whose XML literals are opaque
-          - vue:        Vue single-file components, whose templates are HTML with `{{ ... }}` code
-          - svelte:     Svelte components, whose templates are HTML with `{ ... }` code
-          - markdown:   Markdown documents, whose fenced code blocks are scanned as their named languages
-          - perl:       Perl scripts and modules, whose quote words and regexes hide a `#`
-          - haskell:    Haskell source, boot modules and signatures with protected GHC pragmas
+          - rust:          Rust source files
+          - ocaml:         OCaml implementation and interface files
+          - c:             C source and header files
+          - cpp:           C++ source and header files
+          - go:            Go source files
+          - java:          Java source files, including Unicode escape translation
+          - javascript:    JavaScript modules and scripts, including JSX
+          - typescript:    TypeScript modules and scripts, including TSX
+          - python:        Python source and stub files
+          - shell:         POSIX sh, Bash, and zsh scripts
+          - html:          HTML documents, including nested script and style elements
+          - css:           CSS stylesheets
+          - jsonc:         JSON with comments, including JSON5
+          - sql:           SQL for every supported database dialect
+          - kotlin:        Kotlin source and script files
+          - toml:          TOML documents, including the lock files written in it
+          - lua:           Lua chunks and LuaRocks rockspecs
+          - yaml:          YAML documents, including the tool configurations written in it
+          - php:           PHP scripts and templates; the inline HTML around the tags is content
+          - ruby:          Ruby scripts, gem manifests, and the project files named after their tool
+          - zig:           Zig source files and Zig Object Notation data
+          - r:             R scripts and the `.Rprofile` an R session sources at start-up
+          - dart:          Dart source files, whose block comments nest
+          - swift:         Swift source files, whose block comments nest and whose `#/../#` is a regex
+          - csharp:        C# source and script files, whose `#` lines are preprocessor directives
+          - scala:         Scala source and script files, whose block comments nest and whose XML literals are opaque
+          - vue:           Vue single-file components, whose templates are HTML with `{{ ... }}` code
+          - svelte:        Svelte components, whose templates are HTML with `{ ... }` code
+          - markdown:      Markdown documents, whose fenced code blocks are scanned as their named languages
+          - perl:          Perl scripts and modules, whose quote words and regexes hide a `#`
+          - haskell:       Haskell source, boot modules and signatures with protected GHC pragmas
+          - lean:          Lean proofs, programs, and Lake build definitions
+          - rocq:          Rocq and Coq vernacular files
+          - agda:          Agda modules, pragmas, and literate proofs
+          - idris:         Idris modules, packages, and Bird-style literate sources
+          - isabelle:      Isabelle theories with nested cartouches
+          - sml:           Standard ML and HOL4 sources
+          - fstar:         F* modules and interfaces
+          - whyml:         Why3 theories and WhyML programs
+          - dafny:         Dafny programs and specifications
+          - boogie:        Boogie verification programs
+          - viper:         Viper verification programs
+          - tla:           TLA+ specifications with embedded PlusCal algorithms
+          - quint:         Quint specifications
+          - alloy:         Alloy models
+          - smtlib:        SMT-LIB scripts and SyGuS problems
+          - pvs:           PVS theories and embedded proof scripts
+          - acl2:          ACL2 books and Common Lisp sources
+          - metamath:      Metamath databases with delimited comments
+          - mizar:         Mizar articles
+          - twelf:         Twelf signatures and logic programs
+          - tptp:          TPTP problems and axioms
+          - nusmv:         NuSMV and nuXmv models
+          - promela:       Promela models for SPIN
+          - ada:           Ada programs, SPARK contracts, and GPR projects
+          - systemverilog: SystemVerilog and Verilog hardware descriptions
+          - cryptol:       Cryptol specifications
+          - saw:           SAWScript verification scripts
+          - dedukti:       Dedukti signatures and rewrite rules
+          - lambdapi:      Lambdapi modules and proof scripts
+          - abella:        Abella proofs and theorem declarations
+          - beluga:        Beluga and Harpoon proofs
+          - easycrypt:     EasyCrypt theories
+          - proverif:      ProVerif source and library files
+          - tamarin:       Tamarin theory files
+          - prism:         PRISM probabilistic models and properties
+          - bmethod:       B machines, refinements, and implementations
+          - vhdl:          VHDL with embedded property specifications
+          - dimacs:        DIMACS and quantified constraint files
+          - cabal:         Cabal packages and project files
+          - ninja:         Ninja build descriptions
+          - properties:    Java and Gradle properties
+          - ini:           INI configuration and section files
+          - batch:         Windows batch scripts
+          - dockerfile:    Dockerfiles and Containerfiles with parser directives
+          - makefile:      Makefiles with continued lines and recipe bodies
+          - cmake:         CMake lists, scripts, and bracket arguments
+          - meson:         Meson builds and option declarations
+          - gn:            GN build descriptions
+          - starlark:      Bazel, Buck, and Tilt build definitions
+          - just:          Just recipes and expressions
+          - gitconfig:     Git configuration and submodule files
+          - opam:          opam packages with triple-quoted fields and nested comments
+          - dune:          Dune build files and project definitions
+          - dotenv:        Environment files with quoted values
+          - earthly:       Earthly build recipes
+          - fish:          fish shell scripts
+          - nushell:       Nushell pipelines and scripts
+          - protobuf:      Protocol Buffers definitions
+          - rego:          Rego policies and metadata
+          - hcl:           Terraform, OpenTofu, Terragrunt, and HCL configuration
+          - nix:           Nix expressions and derivations
+          - dhall:         Dhall configuration expressions
+          - jsonnet:       Jsonnet templates and libraries
+          - cue:           CUE configuration and constraints
+          - bicep:         Bicep deployments and parameters
+          - groovy:        Groovy scripts, Jenkins pipelines, and Gradle builds
+          - powershell:    PowerShell scripts, modules, and data files
+          - puppet:        Puppet manifests with regular expressions and heredocs
+          - xml:           XML files including Maven, Ant, MSBuild, and NuGet projects
+          - jinja:         Jinja templates with raw blocks
+          - gotemplate:    Go templates and Helm helper definitions
+          - bazelrc:       Bazel options and configuration files
+          - xcconfig:      Xcode build configuration files
+
+      --stdin-filename <PATH>
+          Select language and settings by path for strip or `-` in check, diff, and scan
 
       --dialect <DIALECT>
           Force this dialect of the selected language
@@ -2481,6 +3467,21 @@ Policy:
           - scss:             SCSS
           - sass:             The indentation-based Sass syntax
           - literate-haskell: Haskell code in Bird tracks or LaTeX code blocks
+          - literate-idris:   Idris code in visible and hidden Bird tracks
+          - literate-agda:    Agda code in TeX environments
+          - agda-markdown:    Agda code in Markdown fences
+          - idris-markdown:   Idris code in Markdown or Djot
+          - agda-typst:       Agda code in Typst fences
+          - idris-typst:      Idris code in Typst blocks
+          - agda-org:         Agda code in Org source blocks
+          - idris-org:        Idris code in Org source and comment blocks
+          - idris-tex:        Idris code in TeX environments
+          - idris-package:    Idris package descriptions (.ipkg)
+          - agda-rst:         Agda code in reStructuredText literal blocks
+          - agda-forester:    Agda code in Forester documents
+          - cryptol-tex:      Cryptol code in TeX environments
+          - cryptol-rst:      Cryptol code in reStructuredText directives
+          - cryptol-markdown: Cryptol code in Markdown blocks
 
       --keep-kind <KIND>
           Comma-separated comment kinds to protect on top of the policy
@@ -2654,37 +3655,113 @@ Policy:
           Force this language instead of detecting it from path and contents
 
           Possible values:
-          - rust:       Rust source files
-          - ocaml:      OCaml implementation and interface files
-          - c:          C source and header files
-          - cpp:        C++ source and header files
-          - go:         Go source files
-          - java:       Java source files, including Unicode escape translation
-          - javascript: JavaScript modules and scripts, including JSX
-          - typescript: TypeScript modules and scripts, including TSX
-          - python:     Python source and stub files
-          - shell:      POSIX sh, Bash, and zsh scripts
-          - html:       HTML documents, including nested script and style elements
-          - css:        CSS stylesheets
-          - jsonc:      JSON with comments, including JSON5
-          - sql:        SQL for every supported database dialect
-          - kotlin:     Kotlin source and script files
-          - toml:       TOML documents, including the lock files written in it
-          - lua:        Lua chunks and LuaRocks rockspecs
-          - yaml:       YAML documents, including the tool configurations written in it
-          - php:        PHP scripts and templates; the inline HTML around the tags is content
-          - ruby:       Ruby scripts, gem manifests, and the project files named after their tool
-          - zig:        Zig source files and Zig Object Notation data
-          - r:          R scripts and the `.Rprofile` an R session sources at start-up
-          - dart:       Dart source files, whose block comments nest
-          - swift:      Swift source files, whose block comments nest and whose `#/../#` is a regex
-          - csharp:     C# source and script files, whose `#` lines are preprocessor directives
-          - scala:      Scala source and script files, whose block comments nest and whose XML literals are opaque
-          - vue:        Vue single-file components, whose templates are HTML with `{{ ... }}` code
-          - svelte:     Svelte components, whose templates are HTML with `{ ... }` code
-          - markdown:   Markdown documents, whose fenced code blocks are scanned as their named languages
-          - perl:       Perl scripts and modules, whose quote words and regexes hide a `#`
-          - haskell:    Haskell source, boot modules and signatures with protected GHC pragmas
+          - rust:          Rust source files
+          - ocaml:         OCaml implementation and interface files
+          - c:             C source and header files
+          - cpp:           C++ source and header files
+          - go:            Go source files
+          - java:          Java source files, including Unicode escape translation
+          - javascript:    JavaScript modules and scripts, including JSX
+          - typescript:    TypeScript modules and scripts, including TSX
+          - python:        Python source and stub files
+          - shell:         POSIX sh, Bash, and zsh scripts
+          - html:          HTML documents, including nested script and style elements
+          - css:           CSS stylesheets
+          - jsonc:         JSON with comments, including JSON5
+          - sql:           SQL for every supported database dialect
+          - kotlin:        Kotlin source and script files
+          - toml:          TOML documents, including the lock files written in it
+          - lua:           Lua chunks and LuaRocks rockspecs
+          - yaml:          YAML documents, including the tool configurations written in it
+          - php:           PHP scripts and templates; the inline HTML around the tags is content
+          - ruby:          Ruby scripts, gem manifests, and the project files named after their tool
+          - zig:           Zig source files and Zig Object Notation data
+          - r:             R scripts and the `.Rprofile` an R session sources at start-up
+          - dart:          Dart source files, whose block comments nest
+          - swift:         Swift source files, whose block comments nest and whose `#/../#` is a regex
+          - csharp:        C# source and script files, whose `#` lines are preprocessor directives
+          - scala:         Scala source and script files, whose block comments nest and whose XML literals are opaque
+          - vue:           Vue single-file components, whose templates are HTML with `{{ ... }}` code
+          - svelte:        Svelte components, whose templates are HTML with `{ ... }` code
+          - markdown:      Markdown documents, whose fenced code blocks are scanned as their named languages
+          - perl:          Perl scripts and modules, whose quote words and regexes hide a `#`
+          - haskell:       Haskell source, boot modules and signatures with protected GHC pragmas
+          - lean:          Lean proofs, programs, and Lake build definitions
+          - rocq:          Rocq and Coq vernacular files
+          - agda:          Agda modules, pragmas, and literate proofs
+          - idris:         Idris modules, packages, and Bird-style literate sources
+          - isabelle:      Isabelle theories with nested cartouches
+          - sml:           Standard ML and HOL4 sources
+          - fstar:         F* modules and interfaces
+          - whyml:         Why3 theories and WhyML programs
+          - dafny:         Dafny programs and specifications
+          - boogie:        Boogie verification programs
+          - viper:         Viper verification programs
+          - tla:           TLA+ specifications with embedded PlusCal algorithms
+          - quint:         Quint specifications
+          - alloy:         Alloy models
+          - smtlib:        SMT-LIB scripts and SyGuS problems
+          - pvs:           PVS theories and embedded proof scripts
+          - acl2:          ACL2 books and Common Lisp sources
+          - metamath:      Metamath databases with delimited comments
+          - mizar:         Mizar articles
+          - twelf:         Twelf signatures and logic programs
+          - tptp:          TPTP problems and axioms
+          - nusmv:         NuSMV and nuXmv models
+          - promela:       Promela models for SPIN
+          - ada:           Ada programs, SPARK contracts, and GPR projects
+          - systemverilog: SystemVerilog and Verilog hardware descriptions
+          - cryptol:       Cryptol specifications
+          - saw:           SAWScript verification scripts
+          - dedukti:       Dedukti signatures and rewrite rules
+          - lambdapi:      Lambdapi modules and proof scripts
+          - abella:        Abella proofs and theorem declarations
+          - beluga:        Beluga and Harpoon proofs
+          - easycrypt:     EasyCrypt theories
+          - proverif:      ProVerif source and library files
+          - tamarin:       Tamarin theory files
+          - prism:         PRISM probabilistic models and properties
+          - bmethod:       B machines, refinements, and implementations
+          - vhdl:          VHDL with embedded property specifications
+          - dimacs:        DIMACS and quantified constraint files
+          - cabal:         Cabal packages and project files
+          - ninja:         Ninja build descriptions
+          - properties:    Java and Gradle properties
+          - ini:           INI configuration and section files
+          - batch:         Windows batch scripts
+          - dockerfile:    Dockerfiles and Containerfiles with parser directives
+          - makefile:      Makefiles with continued lines and recipe bodies
+          - cmake:         CMake lists, scripts, and bracket arguments
+          - meson:         Meson builds and option declarations
+          - gn:            GN build descriptions
+          - starlark:      Bazel, Buck, and Tilt build definitions
+          - just:          Just recipes and expressions
+          - gitconfig:     Git configuration and submodule files
+          - opam:          opam packages with triple-quoted fields and nested comments
+          - dune:          Dune build files and project definitions
+          - dotenv:        Environment files with quoted values
+          - earthly:       Earthly build recipes
+          - fish:          fish shell scripts
+          - nushell:       Nushell pipelines and scripts
+          - protobuf:      Protocol Buffers definitions
+          - rego:          Rego policies and metadata
+          - hcl:           Terraform, OpenTofu, Terragrunt, and HCL configuration
+          - nix:           Nix expressions and derivations
+          - dhall:         Dhall configuration expressions
+          - jsonnet:       Jsonnet templates and libraries
+          - cue:           CUE configuration and constraints
+          - bicep:         Bicep deployments and parameters
+          - groovy:        Groovy scripts, Jenkins pipelines, and Gradle builds
+          - powershell:    PowerShell scripts, modules, and data files
+          - puppet:        Puppet manifests with regular expressions and heredocs
+          - xml:           XML files including Maven, Ant, MSBuild, and NuGet projects
+          - jinja:         Jinja templates with raw blocks
+          - gotemplate:    Go templates and Helm helper definitions
+          - bazelrc:       Bazel options and configuration files
+          - xcconfig:      Xcode build configuration files
+
+      --stdin-filename <PATH>
+          Select language and settings by path for strip or `-` in check, diff, and scan
 
       --dialect <DIALECT>
           Force this dialect of the selected language
@@ -2709,6 +3786,21 @@ Policy:
           - scss:             SCSS
           - sass:             The indentation-based Sass syntax
           - literate-haskell: Haskell code in Bird tracks or LaTeX code blocks
+          - literate-idris:   Idris code in visible and hidden Bird tracks
+          - literate-agda:    Agda code in TeX environments
+          - agda-markdown:    Agda code in Markdown fences
+          - idris-markdown:   Idris code in Markdown or Djot
+          - agda-typst:       Agda code in Typst fences
+          - idris-typst:      Idris code in Typst blocks
+          - agda-org:         Agda code in Org source blocks
+          - idris-org:        Idris code in Org source and comment blocks
+          - idris-tex:        Idris code in TeX environments
+          - idris-package:    Idris package descriptions (.ipkg)
+          - agda-rst:         Agda code in reStructuredText literal blocks
+          - agda-forester:    Agda code in Forester documents
+          - cryptol-tex:      Cryptol code in TeX environments
+          - cryptol-rst:      Cryptol code in reStructuredText directives
+          - cryptol-markdown: Cryptol code in Markdown blocks
 
       --keep-kind <KIND>
           Comma-separated comment kinds to protect on top of the policy
@@ -2886,37 +3978,113 @@ Policy:
           Force this language instead of detecting it from path and contents
 
           Possible values:
-          - rust:       Rust source files
-          - ocaml:      OCaml implementation and interface files
-          - c:          C source and header files
-          - cpp:        C++ source and header files
-          - go:         Go source files
-          - java:       Java source files, including Unicode escape translation
-          - javascript: JavaScript modules and scripts, including JSX
-          - typescript: TypeScript modules and scripts, including TSX
-          - python:     Python source and stub files
-          - shell:      POSIX sh, Bash, and zsh scripts
-          - html:       HTML documents, including nested script and style elements
-          - css:        CSS stylesheets
-          - jsonc:      JSON with comments, including JSON5
-          - sql:        SQL for every supported database dialect
-          - kotlin:     Kotlin source and script files
-          - toml:       TOML documents, including the lock files written in it
-          - lua:        Lua chunks and LuaRocks rockspecs
-          - yaml:       YAML documents, including the tool configurations written in it
-          - php:        PHP scripts and templates; the inline HTML around the tags is content
-          - ruby:       Ruby scripts, gem manifests, and the project files named after their tool
-          - zig:        Zig source files and Zig Object Notation data
-          - r:          R scripts and the `.Rprofile` an R session sources at start-up
-          - dart:       Dart source files, whose block comments nest
-          - swift:      Swift source files, whose block comments nest and whose `#/../#` is a regex
-          - csharp:     C# source and script files, whose `#` lines are preprocessor directives
-          - scala:      Scala source and script files, whose block comments nest and whose XML literals are opaque
-          - vue:        Vue single-file components, whose templates are HTML with `{{ ... }}` code
-          - svelte:     Svelte components, whose templates are HTML with `{ ... }` code
-          - markdown:   Markdown documents, whose fenced code blocks are scanned as their named languages
-          - perl:       Perl scripts and modules, whose quote words and regexes hide a `#`
-          - haskell:    Haskell source, boot modules and signatures with protected GHC pragmas
+          - rust:          Rust source files
+          - ocaml:         OCaml implementation and interface files
+          - c:             C source and header files
+          - cpp:           C++ source and header files
+          - go:            Go source files
+          - java:          Java source files, including Unicode escape translation
+          - javascript:    JavaScript modules and scripts, including JSX
+          - typescript:    TypeScript modules and scripts, including TSX
+          - python:        Python source and stub files
+          - shell:         POSIX sh, Bash, and zsh scripts
+          - html:          HTML documents, including nested script and style elements
+          - css:           CSS stylesheets
+          - jsonc:         JSON with comments, including JSON5
+          - sql:           SQL for every supported database dialect
+          - kotlin:        Kotlin source and script files
+          - toml:          TOML documents, including the lock files written in it
+          - lua:           Lua chunks and LuaRocks rockspecs
+          - yaml:          YAML documents, including the tool configurations written in it
+          - php:           PHP scripts and templates; the inline HTML around the tags is content
+          - ruby:          Ruby scripts, gem manifests, and the project files named after their tool
+          - zig:           Zig source files and Zig Object Notation data
+          - r:             R scripts and the `.Rprofile` an R session sources at start-up
+          - dart:          Dart source files, whose block comments nest
+          - swift:         Swift source files, whose block comments nest and whose `#/../#` is a regex
+          - csharp:        C# source and script files, whose `#` lines are preprocessor directives
+          - scala:         Scala source and script files, whose block comments nest and whose XML literals are opaque
+          - vue:           Vue single-file components, whose templates are HTML with `{{ ... }}` code
+          - svelte:        Svelte components, whose templates are HTML with `{ ... }` code
+          - markdown:      Markdown documents, whose fenced code blocks are scanned as their named languages
+          - perl:          Perl scripts and modules, whose quote words and regexes hide a `#`
+          - haskell:       Haskell source, boot modules and signatures with protected GHC pragmas
+          - lean:          Lean proofs, programs, and Lake build definitions
+          - rocq:          Rocq and Coq vernacular files
+          - agda:          Agda modules, pragmas, and literate proofs
+          - idris:         Idris modules, packages, and Bird-style literate sources
+          - isabelle:      Isabelle theories with nested cartouches
+          - sml:           Standard ML and HOL4 sources
+          - fstar:         F* modules and interfaces
+          - whyml:         Why3 theories and WhyML programs
+          - dafny:         Dafny programs and specifications
+          - boogie:        Boogie verification programs
+          - viper:         Viper verification programs
+          - tla:           TLA+ specifications with embedded PlusCal algorithms
+          - quint:         Quint specifications
+          - alloy:         Alloy models
+          - smtlib:        SMT-LIB scripts and SyGuS problems
+          - pvs:           PVS theories and embedded proof scripts
+          - acl2:          ACL2 books and Common Lisp sources
+          - metamath:      Metamath databases with delimited comments
+          - mizar:         Mizar articles
+          - twelf:         Twelf signatures and logic programs
+          - tptp:          TPTP problems and axioms
+          - nusmv:         NuSMV and nuXmv models
+          - promela:       Promela models for SPIN
+          - ada:           Ada programs, SPARK contracts, and GPR projects
+          - systemverilog: SystemVerilog and Verilog hardware descriptions
+          - cryptol:       Cryptol specifications
+          - saw:           SAWScript verification scripts
+          - dedukti:       Dedukti signatures and rewrite rules
+          - lambdapi:      Lambdapi modules and proof scripts
+          - abella:        Abella proofs and theorem declarations
+          - beluga:        Beluga and Harpoon proofs
+          - easycrypt:     EasyCrypt theories
+          - proverif:      ProVerif source and library files
+          - tamarin:       Tamarin theory files
+          - prism:         PRISM probabilistic models and properties
+          - bmethod:       B machines, refinements, and implementations
+          - vhdl:          VHDL with embedded property specifications
+          - dimacs:        DIMACS and quantified constraint files
+          - cabal:         Cabal packages and project files
+          - ninja:         Ninja build descriptions
+          - properties:    Java and Gradle properties
+          - ini:           INI configuration and section files
+          - batch:         Windows batch scripts
+          - dockerfile:    Dockerfiles and Containerfiles with parser directives
+          - makefile:      Makefiles with continued lines and recipe bodies
+          - cmake:         CMake lists, scripts, and bracket arguments
+          - meson:         Meson builds and option declarations
+          - gn:            GN build descriptions
+          - starlark:      Bazel, Buck, and Tilt build definitions
+          - just:          Just recipes and expressions
+          - gitconfig:     Git configuration and submodule files
+          - opam:          opam packages with triple-quoted fields and nested comments
+          - dune:          Dune build files and project definitions
+          - dotenv:        Environment files with quoted values
+          - earthly:       Earthly build recipes
+          - fish:          fish shell scripts
+          - nushell:       Nushell pipelines and scripts
+          - protobuf:      Protocol Buffers definitions
+          - rego:          Rego policies and metadata
+          - hcl:           Terraform, OpenTofu, Terragrunt, and HCL configuration
+          - nix:           Nix expressions and derivations
+          - dhall:         Dhall configuration expressions
+          - jsonnet:       Jsonnet templates and libraries
+          - cue:           CUE configuration and constraints
+          - bicep:         Bicep deployments and parameters
+          - groovy:        Groovy scripts, Jenkins pipelines, and Gradle builds
+          - powershell:    PowerShell scripts, modules, and data files
+          - puppet:        Puppet manifests with regular expressions and heredocs
+          - xml:           XML files including Maven, Ant, MSBuild, and NuGet projects
+          - jinja:         Jinja templates with raw blocks
+          - gotemplate:    Go templates and Helm helper definitions
+          - bazelrc:       Bazel options and configuration files
+          - xcconfig:      Xcode build configuration files
+
+      --stdin-filename <PATH>
+          Select language and settings by path for strip or `-` in check, diff, and scan
 
       --dialect <DIALECT>
           Force this dialect of the selected language
@@ -2941,6 +4109,21 @@ Policy:
           - scss:             SCSS
           - sass:             The indentation-based Sass syntax
           - literate-haskell: Haskell code in Bird tracks or LaTeX code blocks
+          - literate-idris:   Idris code in visible and hidden Bird tracks
+          - literate-agda:    Agda code in TeX environments
+          - agda-markdown:    Agda code in Markdown fences
+          - idris-markdown:   Idris code in Markdown or Djot
+          - agda-typst:       Agda code in Typst fences
+          - idris-typst:      Idris code in Typst blocks
+          - agda-org:         Agda code in Org source blocks
+          - idris-org:        Idris code in Org source and comment blocks
+          - idris-tex:        Idris code in TeX environments
+          - idris-package:    Idris package descriptions (.ipkg)
+          - agda-rst:         Agda code in reStructuredText literal blocks
+          - agda-forester:    Agda code in Forester documents
+          - cryptol-tex:      Cryptol code in TeX environments
+          - cryptol-rst:      Cryptol code in reStructuredText directives
+          - cryptol-markdown: Cryptol code in Markdown blocks
 
       --keep-kind <KIND>
           Comma-separated comment kinds to protect on top of the policy
@@ -3109,37 +4292,113 @@ Policy:
           Force this language instead of detecting it from path and contents
 
           Possible values:
-          - rust:       Rust source files
-          - ocaml:      OCaml implementation and interface files
-          - c:          C source and header files
-          - cpp:        C++ source and header files
-          - go:         Go source files
-          - java:       Java source files, including Unicode escape translation
-          - javascript: JavaScript modules and scripts, including JSX
-          - typescript: TypeScript modules and scripts, including TSX
-          - python:     Python source and stub files
-          - shell:      POSIX sh, Bash, and zsh scripts
-          - html:       HTML documents, including nested script and style elements
-          - css:        CSS stylesheets
-          - jsonc:      JSON with comments, including JSON5
-          - sql:        SQL for every supported database dialect
-          - kotlin:     Kotlin source and script files
-          - toml:       TOML documents, including the lock files written in it
-          - lua:        Lua chunks and LuaRocks rockspecs
-          - yaml:       YAML documents, including the tool configurations written in it
-          - php:        PHP scripts and templates; the inline HTML around the tags is content
-          - ruby:       Ruby scripts, gem manifests, and the project files named after their tool
-          - zig:        Zig source files and Zig Object Notation data
-          - r:          R scripts and the `.Rprofile` an R session sources at start-up
-          - dart:       Dart source files, whose block comments nest
-          - swift:      Swift source files, whose block comments nest and whose `#/../#` is a regex
-          - csharp:     C# source and script files, whose `#` lines are preprocessor directives
-          - scala:      Scala source and script files, whose block comments nest and whose XML literals are opaque
-          - vue:        Vue single-file components, whose templates are HTML with `{{ ... }}` code
-          - svelte:     Svelte components, whose templates are HTML with `{ ... }` code
-          - markdown:   Markdown documents, whose fenced code blocks are scanned as their named languages
-          - perl:       Perl scripts and modules, whose quote words and regexes hide a `#`
-          - haskell:    Haskell source, boot modules and signatures with protected GHC pragmas
+          - rust:          Rust source files
+          - ocaml:         OCaml implementation and interface files
+          - c:             C source and header files
+          - cpp:           C++ source and header files
+          - go:            Go source files
+          - java:          Java source files, including Unicode escape translation
+          - javascript:    JavaScript modules and scripts, including JSX
+          - typescript:    TypeScript modules and scripts, including TSX
+          - python:        Python source and stub files
+          - shell:         POSIX sh, Bash, and zsh scripts
+          - html:          HTML documents, including nested script and style elements
+          - css:           CSS stylesheets
+          - jsonc:         JSON with comments, including JSON5
+          - sql:           SQL for every supported database dialect
+          - kotlin:        Kotlin source and script files
+          - toml:          TOML documents, including the lock files written in it
+          - lua:           Lua chunks and LuaRocks rockspecs
+          - yaml:          YAML documents, including the tool configurations written in it
+          - php:           PHP scripts and templates; the inline HTML around the tags is content
+          - ruby:          Ruby scripts, gem manifests, and the project files named after their tool
+          - zig:           Zig source files and Zig Object Notation data
+          - r:             R scripts and the `.Rprofile` an R session sources at start-up
+          - dart:          Dart source files, whose block comments nest
+          - swift:         Swift source files, whose block comments nest and whose `#/../#` is a regex
+          - csharp:        C# source and script files, whose `#` lines are preprocessor directives
+          - scala:         Scala source and script files, whose block comments nest and whose XML literals are opaque
+          - vue:           Vue single-file components, whose templates are HTML with `{{ ... }}` code
+          - svelte:        Svelte components, whose templates are HTML with `{ ... }` code
+          - markdown:      Markdown documents, whose fenced code blocks are scanned as their named languages
+          - perl:          Perl scripts and modules, whose quote words and regexes hide a `#`
+          - haskell:       Haskell source, boot modules and signatures with protected GHC pragmas
+          - lean:          Lean proofs, programs, and Lake build definitions
+          - rocq:          Rocq and Coq vernacular files
+          - agda:          Agda modules, pragmas, and literate proofs
+          - idris:         Idris modules, packages, and Bird-style literate sources
+          - isabelle:      Isabelle theories with nested cartouches
+          - sml:           Standard ML and HOL4 sources
+          - fstar:         F* modules and interfaces
+          - whyml:         Why3 theories and WhyML programs
+          - dafny:         Dafny programs and specifications
+          - boogie:        Boogie verification programs
+          - viper:         Viper verification programs
+          - tla:           TLA+ specifications with embedded PlusCal algorithms
+          - quint:         Quint specifications
+          - alloy:         Alloy models
+          - smtlib:        SMT-LIB scripts and SyGuS problems
+          - pvs:           PVS theories and embedded proof scripts
+          - acl2:          ACL2 books and Common Lisp sources
+          - metamath:      Metamath databases with delimited comments
+          - mizar:         Mizar articles
+          - twelf:         Twelf signatures and logic programs
+          - tptp:          TPTP problems and axioms
+          - nusmv:         NuSMV and nuXmv models
+          - promela:       Promela models for SPIN
+          - ada:           Ada programs, SPARK contracts, and GPR projects
+          - systemverilog: SystemVerilog and Verilog hardware descriptions
+          - cryptol:       Cryptol specifications
+          - saw:           SAWScript verification scripts
+          - dedukti:       Dedukti signatures and rewrite rules
+          - lambdapi:      Lambdapi modules and proof scripts
+          - abella:        Abella proofs and theorem declarations
+          - beluga:        Beluga and Harpoon proofs
+          - easycrypt:     EasyCrypt theories
+          - proverif:      ProVerif source and library files
+          - tamarin:       Tamarin theory files
+          - prism:         PRISM probabilistic models and properties
+          - bmethod:       B machines, refinements, and implementations
+          - vhdl:          VHDL with embedded property specifications
+          - dimacs:        DIMACS and quantified constraint files
+          - cabal:         Cabal packages and project files
+          - ninja:         Ninja build descriptions
+          - properties:    Java and Gradle properties
+          - ini:           INI configuration and section files
+          - batch:         Windows batch scripts
+          - dockerfile:    Dockerfiles and Containerfiles with parser directives
+          - makefile:      Makefiles with continued lines and recipe bodies
+          - cmake:         CMake lists, scripts, and bracket arguments
+          - meson:         Meson builds and option declarations
+          - gn:            GN build descriptions
+          - starlark:      Bazel, Buck, and Tilt build definitions
+          - just:          Just recipes and expressions
+          - gitconfig:     Git configuration and submodule files
+          - opam:          opam packages with triple-quoted fields and nested comments
+          - dune:          Dune build files and project definitions
+          - dotenv:        Environment files with quoted values
+          - earthly:       Earthly build recipes
+          - fish:          fish shell scripts
+          - nushell:       Nushell pipelines and scripts
+          - protobuf:      Protocol Buffers definitions
+          - rego:          Rego policies and metadata
+          - hcl:           Terraform, OpenTofu, Terragrunt, and HCL configuration
+          - nix:           Nix expressions and derivations
+          - dhall:         Dhall configuration expressions
+          - jsonnet:       Jsonnet templates and libraries
+          - cue:           CUE configuration and constraints
+          - bicep:         Bicep deployments and parameters
+          - groovy:        Groovy scripts, Jenkins pipelines, and Gradle builds
+          - powershell:    PowerShell scripts, modules, and data files
+          - puppet:        Puppet manifests with regular expressions and heredocs
+          - xml:           XML files including Maven, Ant, MSBuild, and NuGet projects
+          - jinja:         Jinja templates with raw blocks
+          - gotemplate:    Go templates and Helm helper definitions
+          - bazelrc:       Bazel options and configuration files
+          - xcconfig:      Xcode build configuration files
+
+      --stdin-filename <PATH>
+          Select language and settings by path for strip or `-` in check, diff, and scan
 
       --dialect <DIALECT>
           Force this dialect of the selected language
@@ -3164,6 +4423,21 @@ Policy:
           - scss:             SCSS
           - sass:             The indentation-based Sass syntax
           - literate-haskell: Haskell code in Bird tracks or LaTeX code blocks
+          - literate-idris:   Idris code in visible and hidden Bird tracks
+          - literate-agda:    Agda code in TeX environments
+          - agda-markdown:    Agda code in Markdown fences
+          - idris-markdown:   Idris code in Markdown or Djot
+          - agda-typst:       Agda code in Typst fences
+          - idris-typst:      Idris code in Typst blocks
+          - agda-org:         Agda code in Org source blocks
+          - idris-org:        Idris code in Org source and comment blocks
+          - idris-tex:        Idris code in TeX environments
+          - idris-package:    Idris package descriptions (.ipkg)
+          - agda-rst:         Agda code in reStructuredText literal blocks
+          - agda-forester:    Agda code in Forester documents
+          - cryptol-tex:      Cryptol code in TeX environments
+          - cryptol-rst:      Cryptol code in reStructuredText directives
+          - cryptol-markdown: Cryptol code in Markdown blocks
 
       --keep-kind <KIND>
           Comma-separated comment kinds to protect on top of the policy
@@ -3328,37 +4602,113 @@ Policy:
           Force this language instead of detecting it from path and contents
 
           Possible values:
-          - rust:       Rust source files
-          - ocaml:      OCaml implementation and interface files
-          - c:          C source and header files
-          - cpp:        C++ source and header files
-          - go:         Go source files
-          - java:       Java source files, including Unicode escape translation
-          - javascript: JavaScript modules and scripts, including JSX
-          - typescript: TypeScript modules and scripts, including TSX
-          - python:     Python source and stub files
-          - shell:      POSIX sh, Bash, and zsh scripts
-          - html:       HTML documents, including nested script and style elements
-          - css:        CSS stylesheets
-          - jsonc:      JSON with comments, including JSON5
-          - sql:        SQL for every supported database dialect
-          - kotlin:     Kotlin source and script files
-          - toml:       TOML documents, including the lock files written in it
-          - lua:        Lua chunks and LuaRocks rockspecs
-          - yaml:       YAML documents, including the tool configurations written in it
-          - php:        PHP scripts and templates; the inline HTML around the tags is content
-          - ruby:       Ruby scripts, gem manifests, and the project files named after their tool
-          - zig:        Zig source files and Zig Object Notation data
-          - r:          R scripts and the `.Rprofile` an R session sources at start-up
-          - dart:       Dart source files, whose block comments nest
-          - swift:      Swift source files, whose block comments nest and whose `#/../#` is a regex
-          - csharp:     C# source and script files, whose `#` lines are preprocessor directives
-          - scala:      Scala source and script files, whose block comments nest and whose XML literals are opaque
-          - vue:        Vue single-file components, whose templates are HTML with `{{ ... }}` code
-          - svelte:     Svelte components, whose templates are HTML with `{ ... }` code
-          - markdown:   Markdown documents, whose fenced code blocks are scanned as their named languages
-          - perl:       Perl scripts and modules, whose quote words and regexes hide a `#`
-          - haskell:    Haskell source, boot modules and signatures with protected GHC pragmas
+          - rust:          Rust source files
+          - ocaml:         OCaml implementation and interface files
+          - c:             C source and header files
+          - cpp:           C++ source and header files
+          - go:            Go source files
+          - java:          Java source files, including Unicode escape translation
+          - javascript:    JavaScript modules and scripts, including JSX
+          - typescript:    TypeScript modules and scripts, including TSX
+          - python:        Python source and stub files
+          - shell:         POSIX sh, Bash, and zsh scripts
+          - html:          HTML documents, including nested script and style elements
+          - css:           CSS stylesheets
+          - jsonc:         JSON with comments, including JSON5
+          - sql:           SQL for every supported database dialect
+          - kotlin:        Kotlin source and script files
+          - toml:          TOML documents, including the lock files written in it
+          - lua:           Lua chunks and LuaRocks rockspecs
+          - yaml:          YAML documents, including the tool configurations written in it
+          - php:           PHP scripts and templates; the inline HTML around the tags is content
+          - ruby:          Ruby scripts, gem manifests, and the project files named after their tool
+          - zig:           Zig source files and Zig Object Notation data
+          - r:             R scripts and the `.Rprofile` an R session sources at start-up
+          - dart:          Dart source files, whose block comments nest
+          - swift:         Swift source files, whose block comments nest and whose `#/../#` is a regex
+          - csharp:        C# source and script files, whose `#` lines are preprocessor directives
+          - scala:         Scala source and script files, whose block comments nest and whose XML literals are opaque
+          - vue:           Vue single-file components, whose templates are HTML with `{{ ... }}` code
+          - svelte:        Svelte components, whose templates are HTML with `{ ... }` code
+          - markdown:      Markdown documents, whose fenced code blocks are scanned as their named languages
+          - perl:          Perl scripts and modules, whose quote words and regexes hide a `#`
+          - haskell:       Haskell source, boot modules and signatures with protected GHC pragmas
+          - lean:          Lean proofs, programs, and Lake build definitions
+          - rocq:          Rocq and Coq vernacular files
+          - agda:          Agda modules, pragmas, and literate proofs
+          - idris:         Idris modules, packages, and Bird-style literate sources
+          - isabelle:      Isabelle theories with nested cartouches
+          - sml:           Standard ML and HOL4 sources
+          - fstar:         F* modules and interfaces
+          - whyml:         Why3 theories and WhyML programs
+          - dafny:         Dafny programs and specifications
+          - boogie:        Boogie verification programs
+          - viper:         Viper verification programs
+          - tla:           TLA+ specifications with embedded PlusCal algorithms
+          - quint:         Quint specifications
+          - alloy:         Alloy models
+          - smtlib:        SMT-LIB scripts and SyGuS problems
+          - pvs:           PVS theories and embedded proof scripts
+          - acl2:          ACL2 books and Common Lisp sources
+          - metamath:      Metamath databases with delimited comments
+          - mizar:         Mizar articles
+          - twelf:         Twelf signatures and logic programs
+          - tptp:          TPTP problems and axioms
+          - nusmv:         NuSMV and nuXmv models
+          - promela:       Promela models for SPIN
+          - ada:           Ada programs, SPARK contracts, and GPR projects
+          - systemverilog: SystemVerilog and Verilog hardware descriptions
+          - cryptol:       Cryptol specifications
+          - saw:           SAWScript verification scripts
+          - dedukti:       Dedukti signatures and rewrite rules
+          - lambdapi:      Lambdapi modules and proof scripts
+          - abella:        Abella proofs and theorem declarations
+          - beluga:        Beluga and Harpoon proofs
+          - easycrypt:     EasyCrypt theories
+          - proverif:      ProVerif source and library files
+          - tamarin:       Tamarin theory files
+          - prism:         PRISM probabilistic models and properties
+          - bmethod:       B machines, refinements, and implementations
+          - vhdl:          VHDL with embedded property specifications
+          - dimacs:        DIMACS and quantified constraint files
+          - cabal:         Cabal packages and project files
+          - ninja:         Ninja build descriptions
+          - properties:    Java and Gradle properties
+          - ini:           INI configuration and section files
+          - batch:         Windows batch scripts
+          - dockerfile:    Dockerfiles and Containerfiles with parser directives
+          - makefile:      Makefiles with continued lines and recipe bodies
+          - cmake:         CMake lists, scripts, and bracket arguments
+          - meson:         Meson builds and option declarations
+          - gn:            GN build descriptions
+          - starlark:      Bazel, Buck, and Tilt build definitions
+          - just:          Just recipes and expressions
+          - gitconfig:     Git configuration and submodule files
+          - opam:          opam packages with triple-quoted fields and nested comments
+          - dune:          Dune build files and project definitions
+          - dotenv:        Environment files with quoted values
+          - earthly:       Earthly build recipes
+          - fish:          fish shell scripts
+          - nushell:       Nushell pipelines and scripts
+          - protobuf:      Protocol Buffers definitions
+          - rego:          Rego policies and metadata
+          - hcl:           Terraform, OpenTofu, Terragrunt, and HCL configuration
+          - nix:           Nix expressions and derivations
+          - dhall:         Dhall configuration expressions
+          - jsonnet:       Jsonnet templates and libraries
+          - cue:           CUE configuration and constraints
+          - bicep:         Bicep deployments and parameters
+          - groovy:        Groovy scripts, Jenkins pipelines, and Gradle builds
+          - powershell:    PowerShell scripts, modules, and data files
+          - puppet:        Puppet manifests with regular expressions and heredocs
+          - xml:           XML files including Maven, Ant, MSBuild, and NuGet projects
+          - jinja:         Jinja templates with raw blocks
+          - gotemplate:    Go templates and Helm helper definitions
+          - bazelrc:       Bazel options and configuration files
+          - xcconfig:      Xcode build configuration files
+
+      --stdin-filename <PATH>
+          Select language and settings by path for strip or `-` in check, diff, and scan
 
       --dialect <DIALECT>
           Force this dialect of the selected language
@@ -3383,6 +4733,21 @@ Policy:
           - scss:             SCSS
           - sass:             The indentation-based Sass syntax
           - literate-haskell: Haskell code in Bird tracks or LaTeX code blocks
+          - literate-idris:   Idris code in visible and hidden Bird tracks
+          - literate-agda:    Agda code in TeX environments
+          - agda-markdown:    Agda code in Markdown fences
+          - idris-markdown:   Idris code in Markdown or Djot
+          - agda-typst:       Agda code in Typst fences
+          - idris-typst:      Idris code in Typst blocks
+          - agda-org:         Agda code in Org source blocks
+          - idris-org:        Idris code in Org source and comment blocks
+          - idris-tex:        Idris code in TeX environments
+          - idris-package:    Idris package descriptions (.ipkg)
+          - agda-rst:         Agda code in reStructuredText literal blocks
+          - agda-forester:    Agda code in Forester documents
+          - cryptol-tex:      Cryptol code in TeX environments
+          - cryptol-rst:      Cryptol code in reStructuredText directives
+          - cryptol-markdown: Cryptol code in Markdown blocks
 
       --keep-kind <KIND>
           Comma-separated comment kinds to protect on top of the policy
@@ -3551,37 +4916,113 @@ Policy:
           Force this language instead of detecting it from path and contents
 
           Possible values:
-          - rust:       Rust source files
-          - ocaml:      OCaml implementation and interface files
-          - c:          C source and header files
-          - cpp:        C++ source and header files
-          - go:         Go source files
-          - java:       Java source files, including Unicode escape translation
-          - javascript: JavaScript modules and scripts, including JSX
-          - typescript: TypeScript modules and scripts, including TSX
-          - python:     Python source and stub files
-          - shell:      POSIX sh, Bash, and zsh scripts
-          - html:       HTML documents, including nested script and style elements
-          - css:        CSS stylesheets
-          - jsonc:      JSON with comments, including JSON5
-          - sql:        SQL for every supported database dialect
-          - kotlin:     Kotlin source and script files
-          - toml:       TOML documents, including the lock files written in it
-          - lua:        Lua chunks and LuaRocks rockspecs
-          - yaml:       YAML documents, including the tool configurations written in it
-          - php:        PHP scripts and templates; the inline HTML around the tags is content
-          - ruby:       Ruby scripts, gem manifests, and the project files named after their tool
-          - zig:        Zig source files and Zig Object Notation data
-          - r:          R scripts and the `.Rprofile` an R session sources at start-up
-          - dart:       Dart source files, whose block comments nest
-          - swift:      Swift source files, whose block comments nest and whose `#/../#` is a regex
-          - csharp:     C# source and script files, whose `#` lines are preprocessor directives
-          - scala:      Scala source and script files, whose block comments nest and whose XML literals are opaque
-          - vue:        Vue single-file components, whose templates are HTML with `{{ ... }}` code
-          - svelte:     Svelte components, whose templates are HTML with `{ ... }` code
-          - markdown:   Markdown documents, whose fenced code blocks are scanned as their named languages
-          - perl:       Perl scripts and modules, whose quote words and regexes hide a `#`
-          - haskell:    Haskell source, boot modules and signatures with protected GHC pragmas
+          - rust:          Rust source files
+          - ocaml:         OCaml implementation and interface files
+          - c:             C source and header files
+          - cpp:           C++ source and header files
+          - go:            Go source files
+          - java:          Java source files, including Unicode escape translation
+          - javascript:    JavaScript modules and scripts, including JSX
+          - typescript:    TypeScript modules and scripts, including TSX
+          - python:        Python source and stub files
+          - shell:         POSIX sh, Bash, and zsh scripts
+          - html:          HTML documents, including nested script and style elements
+          - css:           CSS stylesheets
+          - jsonc:         JSON with comments, including JSON5
+          - sql:           SQL for every supported database dialect
+          - kotlin:        Kotlin source and script files
+          - toml:          TOML documents, including the lock files written in it
+          - lua:           Lua chunks and LuaRocks rockspecs
+          - yaml:          YAML documents, including the tool configurations written in it
+          - php:           PHP scripts and templates; the inline HTML around the tags is content
+          - ruby:          Ruby scripts, gem manifests, and the project files named after their tool
+          - zig:           Zig source files and Zig Object Notation data
+          - r:             R scripts and the `.Rprofile` an R session sources at start-up
+          - dart:          Dart source files, whose block comments nest
+          - swift:         Swift source files, whose block comments nest and whose `#/../#` is a regex
+          - csharp:        C# source and script files, whose `#` lines are preprocessor directives
+          - scala:         Scala source and script files, whose block comments nest and whose XML literals are opaque
+          - vue:           Vue single-file components, whose templates are HTML with `{{ ... }}` code
+          - svelte:        Svelte components, whose templates are HTML with `{ ... }` code
+          - markdown:      Markdown documents, whose fenced code blocks are scanned as their named languages
+          - perl:          Perl scripts and modules, whose quote words and regexes hide a `#`
+          - haskell:       Haskell source, boot modules and signatures with protected GHC pragmas
+          - lean:          Lean proofs, programs, and Lake build definitions
+          - rocq:          Rocq and Coq vernacular files
+          - agda:          Agda modules, pragmas, and literate proofs
+          - idris:         Idris modules, packages, and Bird-style literate sources
+          - isabelle:      Isabelle theories with nested cartouches
+          - sml:           Standard ML and HOL4 sources
+          - fstar:         F* modules and interfaces
+          - whyml:         Why3 theories and WhyML programs
+          - dafny:         Dafny programs and specifications
+          - boogie:        Boogie verification programs
+          - viper:         Viper verification programs
+          - tla:           TLA+ specifications with embedded PlusCal algorithms
+          - quint:         Quint specifications
+          - alloy:         Alloy models
+          - smtlib:        SMT-LIB scripts and SyGuS problems
+          - pvs:           PVS theories and embedded proof scripts
+          - acl2:          ACL2 books and Common Lisp sources
+          - metamath:      Metamath databases with delimited comments
+          - mizar:         Mizar articles
+          - twelf:         Twelf signatures and logic programs
+          - tptp:          TPTP problems and axioms
+          - nusmv:         NuSMV and nuXmv models
+          - promela:       Promela models for SPIN
+          - ada:           Ada programs, SPARK contracts, and GPR projects
+          - systemverilog: SystemVerilog and Verilog hardware descriptions
+          - cryptol:       Cryptol specifications
+          - saw:           SAWScript verification scripts
+          - dedukti:       Dedukti signatures and rewrite rules
+          - lambdapi:      Lambdapi modules and proof scripts
+          - abella:        Abella proofs and theorem declarations
+          - beluga:        Beluga and Harpoon proofs
+          - easycrypt:     EasyCrypt theories
+          - proverif:      ProVerif source and library files
+          - tamarin:       Tamarin theory files
+          - prism:         PRISM probabilistic models and properties
+          - bmethod:       B machines, refinements, and implementations
+          - vhdl:          VHDL with embedded property specifications
+          - dimacs:        DIMACS and quantified constraint files
+          - cabal:         Cabal packages and project files
+          - ninja:         Ninja build descriptions
+          - properties:    Java and Gradle properties
+          - ini:           INI configuration and section files
+          - batch:         Windows batch scripts
+          - dockerfile:    Dockerfiles and Containerfiles with parser directives
+          - makefile:      Makefiles with continued lines and recipe bodies
+          - cmake:         CMake lists, scripts, and bracket arguments
+          - meson:         Meson builds and option declarations
+          - gn:            GN build descriptions
+          - starlark:      Bazel, Buck, and Tilt build definitions
+          - just:          Just recipes and expressions
+          - gitconfig:     Git configuration and submodule files
+          - opam:          opam packages with triple-quoted fields and nested comments
+          - dune:          Dune build files and project definitions
+          - dotenv:        Environment files with quoted values
+          - earthly:       Earthly build recipes
+          - fish:          fish shell scripts
+          - nushell:       Nushell pipelines and scripts
+          - protobuf:      Protocol Buffers definitions
+          - rego:          Rego policies and metadata
+          - hcl:           Terraform, OpenTofu, Terragrunt, and HCL configuration
+          - nix:           Nix expressions and derivations
+          - dhall:         Dhall configuration expressions
+          - jsonnet:       Jsonnet templates and libraries
+          - cue:           CUE configuration and constraints
+          - bicep:         Bicep deployments and parameters
+          - groovy:        Groovy scripts, Jenkins pipelines, and Gradle builds
+          - powershell:    PowerShell scripts, modules, and data files
+          - puppet:        Puppet manifests with regular expressions and heredocs
+          - xml:           XML files including Maven, Ant, MSBuild, and NuGet projects
+          - jinja:         Jinja templates with raw blocks
+          - gotemplate:    Go templates and Helm helper definitions
+          - bazelrc:       Bazel options and configuration files
+          - xcconfig:      Xcode build configuration files
+
+      --stdin-filename <PATH>
+          Select language and settings by path for strip or `-` in check, diff, and scan
 
       --dialect <DIALECT>
           Force this dialect of the selected language
@@ -3606,6 +5047,21 @@ Policy:
           - scss:             SCSS
           - sass:             The indentation-based Sass syntax
           - literate-haskell: Haskell code in Bird tracks or LaTeX code blocks
+          - literate-idris:   Idris code in visible and hidden Bird tracks
+          - literate-agda:    Agda code in TeX environments
+          - agda-markdown:    Agda code in Markdown fences
+          - idris-markdown:   Idris code in Markdown or Djot
+          - agda-typst:       Agda code in Typst fences
+          - idris-typst:      Idris code in Typst blocks
+          - agda-org:         Agda code in Org source blocks
+          - idris-org:        Idris code in Org source and comment blocks
+          - idris-tex:        Idris code in TeX environments
+          - idris-package:    Idris package descriptions (.ipkg)
+          - agda-rst:         Agda code in reStructuredText literal blocks
+          - agda-forester:    Agda code in Forester documents
+          - cryptol-tex:      Cryptol code in TeX environments
+          - cryptol-rst:      Cryptol code in reStructuredText directives
+          - cryptol-markdown: Cryptol code in Markdown blocks
 
       --keep-kind <KIND>
           Comma-separated comment kinds to protect on top of the policy
@@ -3774,37 +5230,113 @@ Policy:
           Force this language instead of detecting it from path and contents
 
           Possible values:
-          - rust:       Rust source files
-          - ocaml:      OCaml implementation and interface files
-          - c:          C source and header files
-          - cpp:        C++ source and header files
-          - go:         Go source files
-          - java:       Java source files, including Unicode escape translation
-          - javascript: JavaScript modules and scripts, including JSX
-          - typescript: TypeScript modules and scripts, including TSX
-          - python:     Python source and stub files
-          - shell:      POSIX sh, Bash, and zsh scripts
-          - html:       HTML documents, including nested script and style elements
-          - css:        CSS stylesheets
-          - jsonc:      JSON with comments, including JSON5
-          - sql:        SQL for every supported database dialect
-          - kotlin:     Kotlin source and script files
-          - toml:       TOML documents, including the lock files written in it
-          - lua:        Lua chunks and LuaRocks rockspecs
-          - yaml:       YAML documents, including the tool configurations written in it
-          - php:        PHP scripts and templates; the inline HTML around the tags is content
-          - ruby:       Ruby scripts, gem manifests, and the project files named after their tool
-          - zig:        Zig source files and Zig Object Notation data
-          - r:          R scripts and the `.Rprofile` an R session sources at start-up
-          - dart:       Dart source files, whose block comments nest
-          - swift:      Swift source files, whose block comments nest and whose `#/../#` is a regex
-          - csharp:     C# source and script files, whose `#` lines are preprocessor directives
-          - scala:      Scala source and script files, whose block comments nest and whose XML literals are opaque
-          - vue:        Vue single-file components, whose templates are HTML with `{{ ... }}` code
-          - svelte:     Svelte components, whose templates are HTML with `{ ... }` code
-          - markdown:   Markdown documents, whose fenced code blocks are scanned as their named languages
-          - perl:       Perl scripts and modules, whose quote words and regexes hide a `#`
-          - haskell:    Haskell source, boot modules and signatures with protected GHC pragmas
+          - rust:          Rust source files
+          - ocaml:         OCaml implementation and interface files
+          - c:             C source and header files
+          - cpp:           C++ source and header files
+          - go:            Go source files
+          - java:          Java source files, including Unicode escape translation
+          - javascript:    JavaScript modules and scripts, including JSX
+          - typescript:    TypeScript modules and scripts, including TSX
+          - python:        Python source and stub files
+          - shell:         POSIX sh, Bash, and zsh scripts
+          - html:          HTML documents, including nested script and style elements
+          - css:           CSS stylesheets
+          - jsonc:         JSON with comments, including JSON5
+          - sql:           SQL for every supported database dialect
+          - kotlin:        Kotlin source and script files
+          - toml:          TOML documents, including the lock files written in it
+          - lua:           Lua chunks and LuaRocks rockspecs
+          - yaml:          YAML documents, including the tool configurations written in it
+          - php:           PHP scripts and templates; the inline HTML around the tags is content
+          - ruby:          Ruby scripts, gem manifests, and the project files named after their tool
+          - zig:           Zig source files and Zig Object Notation data
+          - r:             R scripts and the `.Rprofile` an R session sources at start-up
+          - dart:          Dart source files, whose block comments nest
+          - swift:         Swift source files, whose block comments nest and whose `#/../#` is a regex
+          - csharp:        C# source and script files, whose `#` lines are preprocessor directives
+          - scala:         Scala source and script files, whose block comments nest and whose XML literals are opaque
+          - vue:           Vue single-file components, whose templates are HTML with `{{ ... }}` code
+          - svelte:        Svelte components, whose templates are HTML with `{ ... }` code
+          - markdown:      Markdown documents, whose fenced code blocks are scanned as their named languages
+          - perl:          Perl scripts and modules, whose quote words and regexes hide a `#`
+          - haskell:       Haskell source, boot modules and signatures with protected GHC pragmas
+          - lean:          Lean proofs, programs, and Lake build definitions
+          - rocq:          Rocq and Coq vernacular files
+          - agda:          Agda modules, pragmas, and literate proofs
+          - idris:         Idris modules, packages, and Bird-style literate sources
+          - isabelle:      Isabelle theories with nested cartouches
+          - sml:           Standard ML and HOL4 sources
+          - fstar:         F* modules and interfaces
+          - whyml:         Why3 theories and WhyML programs
+          - dafny:         Dafny programs and specifications
+          - boogie:        Boogie verification programs
+          - viper:         Viper verification programs
+          - tla:           TLA+ specifications with embedded PlusCal algorithms
+          - quint:         Quint specifications
+          - alloy:         Alloy models
+          - smtlib:        SMT-LIB scripts and SyGuS problems
+          - pvs:           PVS theories and embedded proof scripts
+          - acl2:          ACL2 books and Common Lisp sources
+          - metamath:      Metamath databases with delimited comments
+          - mizar:         Mizar articles
+          - twelf:         Twelf signatures and logic programs
+          - tptp:          TPTP problems and axioms
+          - nusmv:         NuSMV and nuXmv models
+          - promela:       Promela models for SPIN
+          - ada:           Ada programs, SPARK contracts, and GPR projects
+          - systemverilog: SystemVerilog and Verilog hardware descriptions
+          - cryptol:       Cryptol specifications
+          - saw:           SAWScript verification scripts
+          - dedukti:       Dedukti signatures and rewrite rules
+          - lambdapi:      Lambdapi modules and proof scripts
+          - abella:        Abella proofs and theorem declarations
+          - beluga:        Beluga and Harpoon proofs
+          - easycrypt:     EasyCrypt theories
+          - proverif:      ProVerif source and library files
+          - tamarin:       Tamarin theory files
+          - prism:         PRISM probabilistic models and properties
+          - bmethod:       B machines, refinements, and implementations
+          - vhdl:          VHDL with embedded property specifications
+          - dimacs:        DIMACS and quantified constraint files
+          - cabal:         Cabal packages and project files
+          - ninja:         Ninja build descriptions
+          - properties:    Java and Gradle properties
+          - ini:           INI configuration and section files
+          - batch:         Windows batch scripts
+          - dockerfile:    Dockerfiles and Containerfiles with parser directives
+          - makefile:      Makefiles with continued lines and recipe bodies
+          - cmake:         CMake lists, scripts, and bracket arguments
+          - meson:         Meson builds and option declarations
+          - gn:            GN build descriptions
+          - starlark:      Bazel, Buck, and Tilt build definitions
+          - just:          Just recipes and expressions
+          - gitconfig:     Git configuration and submodule files
+          - opam:          opam packages with triple-quoted fields and nested comments
+          - dune:          Dune build files and project definitions
+          - dotenv:        Environment files with quoted values
+          - earthly:       Earthly build recipes
+          - fish:          fish shell scripts
+          - nushell:       Nushell pipelines and scripts
+          - protobuf:      Protocol Buffers definitions
+          - rego:          Rego policies and metadata
+          - hcl:           Terraform, OpenTofu, Terragrunt, and HCL configuration
+          - nix:           Nix expressions and derivations
+          - dhall:         Dhall configuration expressions
+          - jsonnet:       Jsonnet templates and libraries
+          - cue:           CUE configuration and constraints
+          - bicep:         Bicep deployments and parameters
+          - groovy:        Groovy scripts, Jenkins pipelines, and Gradle builds
+          - powershell:    PowerShell scripts, modules, and data files
+          - puppet:        Puppet manifests with regular expressions and heredocs
+          - xml:           XML files including Maven, Ant, MSBuild, and NuGet projects
+          - jinja:         Jinja templates with raw blocks
+          - gotemplate:    Go templates and Helm helper definitions
+          - bazelrc:       Bazel options and configuration files
+          - xcconfig:      Xcode build configuration files
+
+      --stdin-filename <PATH>
+          Select language and settings by path for strip or `-` in check, diff, and scan
 
       --dialect <DIALECT>
           Force this dialect of the selected language
@@ -3829,6 +5361,21 @@ Policy:
           - scss:             SCSS
           - sass:             The indentation-based Sass syntax
           - literate-haskell: Haskell code in Bird tracks or LaTeX code blocks
+          - literate-idris:   Idris code in visible and hidden Bird tracks
+          - literate-agda:    Agda code in TeX environments
+          - agda-markdown:    Agda code in Markdown fences
+          - idris-markdown:   Idris code in Markdown or Djot
+          - agda-typst:       Agda code in Typst fences
+          - idris-typst:      Idris code in Typst blocks
+          - agda-org:         Agda code in Org source blocks
+          - idris-org:        Idris code in Org source and comment blocks
+          - idris-tex:        Idris code in TeX environments
+          - idris-package:    Idris package descriptions (.ipkg)
+          - agda-rst:         Agda code in reStructuredText literal blocks
+          - agda-forester:    Agda code in Forester documents
+          - cryptol-tex:      Cryptol code in TeX environments
+          - cryptol-rst:      Cryptol code in reStructuredText directives
+          - cryptol-markdown: Cryptol code in Markdown blocks
 
       --keep-kind <KIND>
           Comma-separated comment kinds to protect on top of the policy
@@ -3997,37 +5544,113 @@ Policy:
           Force this language instead of detecting it from path and contents
 
           Possible values:
-          - rust:       Rust source files
-          - ocaml:      OCaml implementation and interface files
-          - c:          C source and header files
-          - cpp:        C++ source and header files
-          - go:         Go source files
-          - java:       Java source files, including Unicode escape translation
-          - javascript: JavaScript modules and scripts, including JSX
-          - typescript: TypeScript modules and scripts, including TSX
-          - python:     Python source and stub files
-          - shell:      POSIX sh, Bash, and zsh scripts
-          - html:       HTML documents, including nested script and style elements
-          - css:        CSS stylesheets
-          - jsonc:      JSON with comments, including JSON5
-          - sql:        SQL for every supported database dialect
-          - kotlin:     Kotlin source and script files
-          - toml:       TOML documents, including the lock files written in it
-          - lua:        Lua chunks and LuaRocks rockspecs
-          - yaml:       YAML documents, including the tool configurations written in it
-          - php:        PHP scripts and templates; the inline HTML around the tags is content
-          - ruby:       Ruby scripts, gem manifests, and the project files named after their tool
-          - zig:        Zig source files and Zig Object Notation data
-          - r:          R scripts and the `.Rprofile` an R session sources at start-up
-          - dart:       Dart source files, whose block comments nest
-          - swift:      Swift source files, whose block comments nest and whose `#/../#` is a regex
-          - csharp:     C# source and script files, whose `#` lines are preprocessor directives
-          - scala:      Scala source and script files, whose block comments nest and whose XML literals are opaque
-          - vue:        Vue single-file components, whose templates are HTML with `{{ ... }}` code
-          - svelte:     Svelte components, whose templates are HTML with `{ ... }` code
-          - markdown:   Markdown documents, whose fenced code blocks are scanned as their named languages
-          - perl:       Perl scripts and modules, whose quote words and regexes hide a `#`
-          - haskell:    Haskell source, boot modules and signatures with protected GHC pragmas
+          - rust:          Rust source files
+          - ocaml:         OCaml implementation and interface files
+          - c:             C source and header files
+          - cpp:           C++ source and header files
+          - go:            Go source files
+          - java:          Java source files, including Unicode escape translation
+          - javascript:    JavaScript modules and scripts, including JSX
+          - typescript:    TypeScript modules and scripts, including TSX
+          - python:        Python source and stub files
+          - shell:         POSIX sh, Bash, and zsh scripts
+          - html:          HTML documents, including nested script and style elements
+          - css:           CSS stylesheets
+          - jsonc:         JSON with comments, including JSON5
+          - sql:           SQL for every supported database dialect
+          - kotlin:        Kotlin source and script files
+          - toml:          TOML documents, including the lock files written in it
+          - lua:           Lua chunks and LuaRocks rockspecs
+          - yaml:          YAML documents, including the tool configurations written in it
+          - php:           PHP scripts and templates; the inline HTML around the tags is content
+          - ruby:          Ruby scripts, gem manifests, and the project files named after their tool
+          - zig:           Zig source files and Zig Object Notation data
+          - r:             R scripts and the `.Rprofile` an R session sources at start-up
+          - dart:          Dart source files, whose block comments nest
+          - swift:         Swift source files, whose block comments nest and whose `#/../#` is a regex
+          - csharp:        C# source and script files, whose `#` lines are preprocessor directives
+          - scala:         Scala source and script files, whose block comments nest and whose XML literals are opaque
+          - vue:           Vue single-file components, whose templates are HTML with `{{ ... }}` code
+          - svelte:        Svelte components, whose templates are HTML with `{ ... }` code
+          - markdown:      Markdown documents, whose fenced code blocks are scanned as their named languages
+          - perl:          Perl scripts and modules, whose quote words and regexes hide a `#`
+          - haskell:       Haskell source, boot modules and signatures with protected GHC pragmas
+          - lean:          Lean proofs, programs, and Lake build definitions
+          - rocq:          Rocq and Coq vernacular files
+          - agda:          Agda modules, pragmas, and literate proofs
+          - idris:         Idris modules, packages, and Bird-style literate sources
+          - isabelle:      Isabelle theories with nested cartouches
+          - sml:           Standard ML and HOL4 sources
+          - fstar:         F* modules and interfaces
+          - whyml:         Why3 theories and WhyML programs
+          - dafny:         Dafny programs and specifications
+          - boogie:        Boogie verification programs
+          - viper:         Viper verification programs
+          - tla:           TLA+ specifications with embedded PlusCal algorithms
+          - quint:         Quint specifications
+          - alloy:         Alloy models
+          - smtlib:        SMT-LIB scripts and SyGuS problems
+          - pvs:           PVS theories and embedded proof scripts
+          - acl2:          ACL2 books and Common Lisp sources
+          - metamath:      Metamath databases with delimited comments
+          - mizar:         Mizar articles
+          - twelf:         Twelf signatures and logic programs
+          - tptp:          TPTP problems and axioms
+          - nusmv:         NuSMV and nuXmv models
+          - promela:       Promela models for SPIN
+          - ada:           Ada programs, SPARK contracts, and GPR projects
+          - systemverilog: SystemVerilog and Verilog hardware descriptions
+          - cryptol:       Cryptol specifications
+          - saw:           SAWScript verification scripts
+          - dedukti:       Dedukti signatures and rewrite rules
+          - lambdapi:      Lambdapi modules and proof scripts
+          - abella:        Abella proofs and theorem declarations
+          - beluga:        Beluga and Harpoon proofs
+          - easycrypt:     EasyCrypt theories
+          - proverif:      ProVerif source and library files
+          - tamarin:       Tamarin theory files
+          - prism:         PRISM probabilistic models and properties
+          - bmethod:       B machines, refinements, and implementations
+          - vhdl:          VHDL with embedded property specifications
+          - dimacs:        DIMACS and quantified constraint files
+          - cabal:         Cabal packages and project files
+          - ninja:         Ninja build descriptions
+          - properties:    Java and Gradle properties
+          - ini:           INI configuration and section files
+          - batch:         Windows batch scripts
+          - dockerfile:    Dockerfiles and Containerfiles with parser directives
+          - makefile:      Makefiles with continued lines and recipe bodies
+          - cmake:         CMake lists, scripts, and bracket arguments
+          - meson:         Meson builds and option declarations
+          - gn:            GN build descriptions
+          - starlark:      Bazel, Buck, and Tilt build definitions
+          - just:          Just recipes and expressions
+          - gitconfig:     Git configuration and submodule files
+          - opam:          opam packages with triple-quoted fields and nested comments
+          - dune:          Dune build files and project definitions
+          - dotenv:        Environment files with quoted values
+          - earthly:       Earthly build recipes
+          - fish:          fish shell scripts
+          - nushell:       Nushell pipelines and scripts
+          - protobuf:      Protocol Buffers definitions
+          - rego:          Rego policies and metadata
+          - hcl:           Terraform, OpenTofu, Terragrunt, and HCL configuration
+          - nix:           Nix expressions and derivations
+          - dhall:         Dhall configuration expressions
+          - jsonnet:       Jsonnet templates and libraries
+          - cue:           CUE configuration and constraints
+          - bicep:         Bicep deployments and parameters
+          - groovy:        Groovy scripts, Jenkins pipelines, and Gradle builds
+          - powershell:    PowerShell scripts, modules, and data files
+          - puppet:        Puppet manifests with regular expressions and heredocs
+          - xml:           XML files including Maven, Ant, MSBuild, and NuGet projects
+          - jinja:         Jinja templates with raw blocks
+          - gotemplate:    Go templates and Helm helper definitions
+          - bazelrc:       Bazel options and configuration files
+          - xcconfig:      Xcode build configuration files
+
+      --stdin-filename <PATH>
+          Select language and settings by path for strip or `-` in check, diff, and scan
 
       --dialect <DIALECT>
           Force this dialect of the selected language
@@ -4052,6 +5675,21 @@ Policy:
           - scss:             SCSS
           - sass:             The indentation-based Sass syntax
           - literate-haskell: Haskell code in Bird tracks or LaTeX code blocks
+          - literate-idris:   Idris code in visible and hidden Bird tracks
+          - literate-agda:    Agda code in TeX environments
+          - agda-markdown:    Agda code in Markdown fences
+          - idris-markdown:   Idris code in Markdown or Djot
+          - agda-typst:       Agda code in Typst fences
+          - idris-typst:      Idris code in Typst blocks
+          - agda-org:         Agda code in Org source blocks
+          - idris-org:        Idris code in Org source and comment blocks
+          - idris-tex:        Idris code in TeX environments
+          - idris-package:    Idris package descriptions (.ipkg)
+          - agda-rst:         Agda code in reStructuredText literal blocks
+          - agda-forester:    Agda code in Forester documents
+          - cryptol-tex:      Cryptol code in TeX environments
+          - cryptol-rst:      Cryptol code in reStructuredText directives
+          - cryptol-markdown: Cryptol code in Markdown blocks
 
       --keep-kind <KIND>
           Comma-separated comment kinds to protect on top of the policy
@@ -4222,37 +5860,113 @@ Policy:
           Force this language instead of detecting it from path and contents
 
           Possible values:
-          - rust:       Rust source files
-          - ocaml:      OCaml implementation and interface files
-          - c:          C source and header files
-          - cpp:        C++ source and header files
-          - go:         Go source files
-          - java:       Java source files, including Unicode escape translation
-          - javascript: JavaScript modules and scripts, including JSX
-          - typescript: TypeScript modules and scripts, including TSX
-          - python:     Python source and stub files
-          - shell:      POSIX sh, Bash, and zsh scripts
-          - html:       HTML documents, including nested script and style elements
-          - css:        CSS stylesheets
-          - jsonc:      JSON with comments, including JSON5
-          - sql:        SQL for every supported database dialect
-          - kotlin:     Kotlin source and script files
-          - toml:       TOML documents, including the lock files written in it
-          - lua:        Lua chunks and LuaRocks rockspecs
-          - yaml:       YAML documents, including the tool configurations written in it
-          - php:        PHP scripts and templates; the inline HTML around the tags is content
-          - ruby:       Ruby scripts, gem manifests, and the project files named after their tool
-          - zig:        Zig source files and Zig Object Notation data
-          - r:          R scripts and the `.Rprofile` an R session sources at start-up
-          - dart:       Dart source files, whose block comments nest
-          - swift:      Swift source files, whose block comments nest and whose `#/../#` is a regex
-          - csharp:     C# source and script files, whose `#` lines are preprocessor directives
-          - scala:      Scala source and script files, whose block comments nest and whose XML literals are opaque
-          - vue:        Vue single-file components, whose templates are HTML with `{{ ... }}` code
-          - svelte:     Svelte components, whose templates are HTML with `{ ... }` code
-          - markdown:   Markdown documents, whose fenced code blocks are scanned as their named languages
-          - perl:       Perl scripts and modules, whose quote words and regexes hide a `#`
-          - haskell:    Haskell source, boot modules and signatures with protected GHC pragmas
+          - rust:          Rust source files
+          - ocaml:         OCaml implementation and interface files
+          - c:             C source and header files
+          - cpp:           C++ source and header files
+          - go:            Go source files
+          - java:          Java source files, including Unicode escape translation
+          - javascript:    JavaScript modules and scripts, including JSX
+          - typescript:    TypeScript modules and scripts, including TSX
+          - python:        Python source and stub files
+          - shell:         POSIX sh, Bash, and zsh scripts
+          - html:          HTML documents, including nested script and style elements
+          - css:           CSS stylesheets
+          - jsonc:         JSON with comments, including JSON5
+          - sql:           SQL for every supported database dialect
+          - kotlin:        Kotlin source and script files
+          - toml:          TOML documents, including the lock files written in it
+          - lua:           Lua chunks and LuaRocks rockspecs
+          - yaml:          YAML documents, including the tool configurations written in it
+          - php:           PHP scripts and templates; the inline HTML around the tags is content
+          - ruby:          Ruby scripts, gem manifests, and the project files named after their tool
+          - zig:           Zig source files and Zig Object Notation data
+          - r:             R scripts and the `.Rprofile` an R session sources at start-up
+          - dart:          Dart source files, whose block comments nest
+          - swift:         Swift source files, whose block comments nest and whose `#/../#` is a regex
+          - csharp:        C# source and script files, whose `#` lines are preprocessor directives
+          - scala:         Scala source and script files, whose block comments nest and whose XML literals are opaque
+          - vue:           Vue single-file components, whose templates are HTML with `{{ ... }}` code
+          - svelte:        Svelte components, whose templates are HTML with `{ ... }` code
+          - markdown:      Markdown documents, whose fenced code blocks are scanned as their named languages
+          - perl:          Perl scripts and modules, whose quote words and regexes hide a `#`
+          - haskell:       Haskell source, boot modules and signatures with protected GHC pragmas
+          - lean:          Lean proofs, programs, and Lake build definitions
+          - rocq:          Rocq and Coq vernacular files
+          - agda:          Agda modules, pragmas, and literate proofs
+          - idris:         Idris modules, packages, and Bird-style literate sources
+          - isabelle:      Isabelle theories with nested cartouches
+          - sml:           Standard ML and HOL4 sources
+          - fstar:         F* modules and interfaces
+          - whyml:         Why3 theories and WhyML programs
+          - dafny:         Dafny programs and specifications
+          - boogie:        Boogie verification programs
+          - viper:         Viper verification programs
+          - tla:           TLA+ specifications with embedded PlusCal algorithms
+          - quint:         Quint specifications
+          - alloy:         Alloy models
+          - smtlib:        SMT-LIB scripts and SyGuS problems
+          - pvs:           PVS theories and embedded proof scripts
+          - acl2:          ACL2 books and Common Lisp sources
+          - metamath:      Metamath databases with delimited comments
+          - mizar:         Mizar articles
+          - twelf:         Twelf signatures and logic programs
+          - tptp:          TPTP problems and axioms
+          - nusmv:         NuSMV and nuXmv models
+          - promela:       Promela models for SPIN
+          - ada:           Ada programs, SPARK contracts, and GPR projects
+          - systemverilog: SystemVerilog and Verilog hardware descriptions
+          - cryptol:       Cryptol specifications
+          - saw:           SAWScript verification scripts
+          - dedukti:       Dedukti signatures and rewrite rules
+          - lambdapi:      Lambdapi modules and proof scripts
+          - abella:        Abella proofs and theorem declarations
+          - beluga:        Beluga and Harpoon proofs
+          - easycrypt:     EasyCrypt theories
+          - proverif:      ProVerif source and library files
+          - tamarin:       Tamarin theory files
+          - prism:         PRISM probabilistic models and properties
+          - bmethod:       B machines, refinements, and implementations
+          - vhdl:          VHDL with embedded property specifications
+          - dimacs:        DIMACS and quantified constraint files
+          - cabal:         Cabal packages and project files
+          - ninja:         Ninja build descriptions
+          - properties:    Java and Gradle properties
+          - ini:           INI configuration and section files
+          - batch:         Windows batch scripts
+          - dockerfile:    Dockerfiles and Containerfiles with parser directives
+          - makefile:      Makefiles with continued lines and recipe bodies
+          - cmake:         CMake lists, scripts, and bracket arguments
+          - meson:         Meson builds and option declarations
+          - gn:            GN build descriptions
+          - starlark:      Bazel, Buck, and Tilt build definitions
+          - just:          Just recipes and expressions
+          - gitconfig:     Git configuration and submodule files
+          - opam:          opam packages with triple-quoted fields and nested comments
+          - dune:          Dune build files and project definitions
+          - dotenv:        Environment files with quoted values
+          - earthly:       Earthly build recipes
+          - fish:          fish shell scripts
+          - nushell:       Nushell pipelines and scripts
+          - protobuf:      Protocol Buffers definitions
+          - rego:          Rego policies and metadata
+          - hcl:           Terraform, OpenTofu, Terragrunt, and HCL configuration
+          - nix:           Nix expressions and derivations
+          - dhall:         Dhall configuration expressions
+          - jsonnet:       Jsonnet templates and libraries
+          - cue:           CUE configuration and constraints
+          - bicep:         Bicep deployments and parameters
+          - groovy:        Groovy scripts, Jenkins pipelines, and Gradle builds
+          - powershell:    PowerShell scripts, modules, and data files
+          - puppet:        Puppet manifests with regular expressions and heredocs
+          - xml:           XML files including Maven, Ant, MSBuild, and NuGet projects
+          - jinja:         Jinja templates with raw blocks
+          - gotemplate:    Go templates and Helm helper definitions
+          - bazelrc:       Bazel options and configuration files
+          - xcconfig:      Xcode build configuration files
+
+      --stdin-filename <PATH>
+          Select language and settings by path for strip or `-` in check, diff, and scan
 
       --dialect <DIALECT>
           Force this dialect of the selected language
@@ -4277,6 +5991,21 @@ Policy:
           - scss:             SCSS
           - sass:             The indentation-based Sass syntax
           - literate-haskell: Haskell code in Bird tracks or LaTeX code blocks
+          - literate-idris:   Idris code in visible and hidden Bird tracks
+          - literate-agda:    Agda code in TeX environments
+          - agda-markdown:    Agda code in Markdown fences
+          - idris-markdown:   Idris code in Markdown or Djot
+          - agda-typst:       Agda code in Typst fences
+          - idris-typst:      Idris code in Typst blocks
+          - agda-org:         Agda code in Org source blocks
+          - idris-org:        Idris code in Org source and comment blocks
+          - idris-tex:        Idris code in TeX environments
+          - idris-package:    Idris package descriptions (.ipkg)
+          - agda-rst:         Agda code in reStructuredText literal blocks
+          - agda-forester:    Agda code in Forester documents
+          - cryptol-tex:      Cryptol code in TeX environments
+          - cryptol-rst:      Cryptol code in reStructuredText directives
+          - cryptol-markdown: Cryptol code in Markdown blocks
 
       --keep-kind <KIND>
           Comma-separated comment kinds to protect on top of the policy
@@ -4454,37 +6183,113 @@ Policy:
           Force this language instead of detecting it from path and contents
 
           Possible values:
-          - rust:       Rust source files
-          - ocaml:      OCaml implementation and interface files
-          - c:          C source and header files
-          - cpp:        C++ source and header files
-          - go:         Go source files
-          - java:       Java source files, including Unicode escape translation
-          - javascript: JavaScript modules and scripts, including JSX
-          - typescript: TypeScript modules and scripts, including TSX
-          - python:     Python source and stub files
-          - shell:      POSIX sh, Bash, and zsh scripts
-          - html:       HTML documents, including nested script and style elements
-          - css:        CSS stylesheets
-          - jsonc:      JSON with comments, including JSON5
-          - sql:        SQL for every supported database dialect
-          - kotlin:     Kotlin source and script files
-          - toml:       TOML documents, including the lock files written in it
-          - lua:        Lua chunks and LuaRocks rockspecs
-          - yaml:       YAML documents, including the tool configurations written in it
-          - php:        PHP scripts and templates; the inline HTML around the tags is content
-          - ruby:       Ruby scripts, gem manifests, and the project files named after their tool
-          - zig:        Zig source files and Zig Object Notation data
-          - r:          R scripts and the `.Rprofile` an R session sources at start-up
-          - dart:       Dart source files, whose block comments nest
-          - swift:      Swift source files, whose block comments nest and whose `#/../#` is a regex
-          - csharp:     C# source and script files, whose `#` lines are preprocessor directives
-          - scala:      Scala source and script files, whose block comments nest and whose XML literals are opaque
-          - vue:        Vue single-file components, whose templates are HTML with `{{ ... }}` code
-          - svelte:     Svelte components, whose templates are HTML with `{ ... }` code
-          - markdown:   Markdown documents, whose fenced code blocks are scanned as their named languages
-          - perl:       Perl scripts and modules, whose quote words and regexes hide a `#`
-          - haskell:    Haskell source, boot modules and signatures with protected GHC pragmas
+          - rust:          Rust source files
+          - ocaml:         OCaml implementation and interface files
+          - c:             C source and header files
+          - cpp:           C++ source and header files
+          - go:            Go source files
+          - java:          Java source files, including Unicode escape translation
+          - javascript:    JavaScript modules and scripts, including JSX
+          - typescript:    TypeScript modules and scripts, including TSX
+          - python:        Python source and stub files
+          - shell:         POSIX sh, Bash, and zsh scripts
+          - html:          HTML documents, including nested script and style elements
+          - css:           CSS stylesheets
+          - jsonc:         JSON with comments, including JSON5
+          - sql:           SQL for every supported database dialect
+          - kotlin:        Kotlin source and script files
+          - toml:          TOML documents, including the lock files written in it
+          - lua:           Lua chunks and LuaRocks rockspecs
+          - yaml:          YAML documents, including the tool configurations written in it
+          - php:           PHP scripts and templates; the inline HTML around the tags is content
+          - ruby:          Ruby scripts, gem manifests, and the project files named after their tool
+          - zig:           Zig source files and Zig Object Notation data
+          - r:             R scripts and the `.Rprofile` an R session sources at start-up
+          - dart:          Dart source files, whose block comments nest
+          - swift:         Swift source files, whose block comments nest and whose `#/../#` is a regex
+          - csharp:        C# source and script files, whose `#` lines are preprocessor directives
+          - scala:         Scala source and script files, whose block comments nest and whose XML literals are opaque
+          - vue:           Vue single-file components, whose templates are HTML with `{{ ... }}` code
+          - svelte:        Svelte components, whose templates are HTML with `{ ... }` code
+          - markdown:      Markdown documents, whose fenced code blocks are scanned as their named languages
+          - perl:          Perl scripts and modules, whose quote words and regexes hide a `#`
+          - haskell:       Haskell source, boot modules and signatures with protected GHC pragmas
+          - lean:          Lean proofs, programs, and Lake build definitions
+          - rocq:          Rocq and Coq vernacular files
+          - agda:          Agda modules, pragmas, and literate proofs
+          - idris:         Idris modules, packages, and Bird-style literate sources
+          - isabelle:      Isabelle theories with nested cartouches
+          - sml:           Standard ML and HOL4 sources
+          - fstar:         F* modules and interfaces
+          - whyml:         Why3 theories and WhyML programs
+          - dafny:         Dafny programs and specifications
+          - boogie:        Boogie verification programs
+          - viper:         Viper verification programs
+          - tla:           TLA+ specifications with embedded PlusCal algorithms
+          - quint:         Quint specifications
+          - alloy:         Alloy models
+          - smtlib:        SMT-LIB scripts and SyGuS problems
+          - pvs:           PVS theories and embedded proof scripts
+          - acl2:          ACL2 books and Common Lisp sources
+          - metamath:      Metamath databases with delimited comments
+          - mizar:         Mizar articles
+          - twelf:         Twelf signatures and logic programs
+          - tptp:          TPTP problems and axioms
+          - nusmv:         NuSMV and nuXmv models
+          - promela:       Promela models for SPIN
+          - ada:           Ada programs, SPARK contracts, and GPR projects
+          - systemverilog: SystemVerilog and Verilog hardware descriptions
+          - cryptol:       Cryptol specifications
+          - saw:           SAWScript verification scripts
+          - dedukti:       Dedukti signatures and rewrite rules
+          - lambdapi:      Lambdapi modules and proof scripts
+          - abella:        Abella proofs and theorem declarations
+          - beluga:        Beluga and Harpoon proofs
+          - easycrypt:     EasyCrypt theories
+          - proverif:      ProVerif source and library files
+          - tamarin:       Tamarin theory files
+          - prism:         PRISM probabilistic models and properties
+          - bmethod:       B machines, refinements, and implementations
+          - vhdl:          VHDL with embedded property specifications
+          - dimacs:        DIMACS and quantified constraint files
+          - cabal:         Cabal packages and project files
+          - ninja:         Ninja build descriptions
+          - properties:    Java and Gradle properties
+          - ini:           INI configuration and section files
+          - batch:         Windows batch scripts
+          - dockerfile:    Dockerfiles and Containerfiles with parser directives
+          - makefile:      Makefiles with continued lines and recipe bodies
+          - cmake:         CMake lists, scripts, and bracket arguments
+          - meson:         Meson builds and option declarations
+          - gn:            GN build descriptions
+          - starlark:      Bazel, Buck, and Tilt build definitions
+          - just:          Just recipes and expressions
+          - gitconfig:     Git configuration and submodule files
+          - opam:          opam packages with triple-quoted fields and nested comments
+          - dune:          Dune build files and project definitions
+          - dotenv:        Environment files with quoted values
+          - earthly:       Earthly build recipes
+          - fish:          fish shell scripts
+          - nushell:       Nushell pipelines and scripts
+          - protobuf:      Protocol Buffers definitions
+          - rego:          Rego policies and metadata
+          - hcl:           Terraform, OpenTofu, Terragrunt, and HCL configuration
+          - nix:           Nix expressions and derivations
+          - dhall:         Dhall configuration expressions
+          - jsonnet:       Jsonnet templates and libraries
+          - cue:           CUE configuration and constraints
+          - bicep:         Bicep deployments and parameters
+          - groovy:        Groovy scripts, Jenkins pipelines, and Gradle builds
+          - powershell:    PowerShell scripts, modules, and data files
+          - puppet:        Puppet manifests with regular expressions and heredocs
+          - xml:           XML files including Maven, Ant, MSBuild, and NuGet projects
+          - jinja:         Jinja templates with raw blocks
+          - gotemplate:    Go templates and Helm helper definitions
+          - bazelrc:       Bazel options and configuration files
+          - xcconfig:      Xcode build configuration files
+
+      --stdin-filename <PATH>
+          Select language and settings by path for strip or `-` in check, diff, and scan
 
       --dialect <DIALECT>
           Force this dialect of the selected language
@@ -4509,6 +6314,21 @@ Policy:
           - scss:             SCSS
           - sass:             The indentation-based Sass syntax
           - literate-haskell: Haskell code in Bird tracks or LaTeX code blocks
+          - literate-idris:   Idris code in visible and hidden Bird tracks
+          - literate-agda:    Agda code in TeX environments
+          - agda-markdown:    Agda code in Markdown fences
+          - idris-markdown:   Idris code in Markdown or Djot
+          - agda-typst:       Agda code in Typst fences
+          - idris-typst:      Idris code in Typst blocks
+          - agda-org:         Agda code in Org source blocks
+          - idris-org:        Idris code in Org source and comment blocks
+          - idris-tex:        Idris code in TeX environments
+          - idris-package:    Idris package descriptions (.ipkg)
+          - agda-rst:         Agda code in reStructuredText literal blocks
+          - agda-forester:    Agda code in Forester documents
+          - cryptol-tex:      Cryptol code in TeX environments
+          - cryptol-rst:      Cryptol code in reStructuredText directives
+          - cryptol-markdown: Cryptol code in Markdown blocks
 
       --keep-kind <KIND>
           Comma-separated comment kinds to protect on top of the policy
@@ -4686,37 +6506,113 @@ Policy:
           Force this language instead of detecting it from path and contents
 
           Possible values:
-          - rust:       Rust source files
-          - ocaml:      OCaml implementation and interface files
-          - c:          C source and header files
-          - cpp:        C++ source and header files
-          - go:         Go source files
-          - java:       Java source files, including Unicode escape translation
-          - javascript: JavaScript modules and scripts, including JSX
-          - typescript: TypeScript modules and scripts, including TSX
-          - python:     Python source and stub files
-          - shell:      POSIX sh, Bash, and zsh scripts
-          - html:       HTML documents, including nested script and style elements
-          - css:        CSS stylesheets
-          - jsonc:      JSON with comments, including JSON5
-          - sql:        SQL for every supported database dialect
-          - kotlin:     Kotlin source and script files
-          - toml:       TOML documents, including the lock files written in it
-          - lua:        Lua chunks and LuaRocks rockspecs
-          - yaml:       YAML documents, including the tool configurations written in it
-          - php:        PHP scripts and templates; the inline HTML around the tags is content
-          - ruby:       Ruby scripts, gem manifests, and the project files named after their tool
-          - zig:        Zig source files and Zig Object Notation data
-          - r:          R scripts and the `.Rprofile` an R session sources at start-up
-          - dart:       Dart source files, whose block comments nest
-          - swift:      Swift source files, whose block comments nest and whose `#/../#` is a regex
-          - csharp:     C# source and script files, whose `#` lines are preprocessor directives
-          - scala:      Scala source and script files, whose block comments nest and whose XML literals are opaque
-          - vue:        Vue single-file components, whose templates are HTML with `{{ ... }}` code
-          - svelte:     Svelte components, whose templates are HTML with `{ ... }` code
-          - markdown:   Markdown documents, whose fenced code blocks are scanned as their named languages
-          - perl:       Perl scripts and modules, whose quote words and regexes hide a `#`
-          - haskell:    Haskell source, boot modules and signatures with protected GHC pragmas
+          - rust:          Rust source files
+          - ocaml:         OCaml implementation and interface files
+          - c:             C source and header files
+          - cpp:           C++ source and header files
+          - go:            Go source files
+          - java:          Java source files, including Unicode escape translation
+          - javascript:    JavaScript modules and scripts, including JSX
+          - typescript:    TypeScript modules and scripts, including TSX
+          - python:        Python source and stub files
+          - shell:         POSIX sh, Bash, and zsh scripts
+          - html:          HTML documents, including nested script and style elements
+          - css:           CSS stylesheets
+          - jsonc:         JSON with comments, including JSON5
+          - sql:           SQL for every supported database dialect
+          - kotlin:        Kotlin source and script files
+          - toml:          TOML documents, including the lock files written in it
+          - lua:           Lua chunks and LuaRocks rockspecs
+          - yaml:          YAML documents, including the tool configurations written in it
+          - php:           PHP scripts and templates; the inline HTML around the tags is content
+          - ruby:          Ruby scripts, gem manifests, and the project files named after their tool
+          - zig:           Zig source files and Zig Object Notation data
+          - r:             R scripts and the `.Rprofile` an R session sources at start-up
+          - dart:          Dart source files, whose block comments nest
+          - swift:         Swift source files, whose block comments nest and whose `#/../#` is a regex
+          - csharp:        C# source and script files, whose `#` lines are preprocessor directives
+          - scala:         Scala source and script files, whose block comments nest and whose XML literals are opaque
+          - vue:           Vue single-file components, whose templates are HTML with `{{ ... }}` code
+          - svelte:        Svelte components, whose templates are HTML with `{ ... }` code
+          - markdown:      Markdown documents, whose fenced code blocks are scanned as their named languages
+          - perl:          Perl scripts and modules, whose quote words and regexes hide a `#`
+          - haskell:       Haskell source, boot modules and signatures with protected GHC pragmas
+          - lean:          Lean proofs, programs, and Lake build definitions
+          - rocq:          Rocq and Coq vernacular files
+          - agda:          Agda modules, pragmas, and literate proofs
+          - idris:         Idris modules, packages, and Bird-style literate sources
+          - isabelle:      Isabelle theories with nested cartouches
+          - sml:           Standard ML and HOL4 sources
+          - fstar:         F* modules and interfaces
+          - whyml:         Why3 theories and WhyML programs
+          - dafny:         Dafny programs and specifications
+          - boogie:        Boogie verification programs
+          - viper:         Viper verification programs
+          - tla:           TLA+ specifications with embedded PlusCal algorithms
+          - quint:         Quint specifications
+          - alloy:         Alloy models
+          - smtlib:        SMT-LIB scripts and SyGuS problems
+          - pvs:           PVS theories and embedded proof scripts
+          - acl2:          ACL2 books and Common Lisp sources
+          - metamath:      Metamath databases with delimited comments
+          - mizar:         Mizar articles
+          - twelf:         Twelf signatures and logic programs
+          - tptp:          TPTP problems and axioms
+          - nusmv:         NuSMV and nuXmv models
+          - promela:       Promela models for SPIN
+          - ada:           Ada programs, SPARK contracts, and GPR projects
+          - systemverilog: SystemVerilog and Verilog hardware descriptions
+          - cryptol:       Cryptol specifications
+          - saw:           SAWScript verification scripts
+          - dedukti:       Dedukti signatures and rewrite rules
+          - lambdapi:      Lambdapi modules and proof scripts
+          - abella:        Abella proofs and theorem declarations
+          - beluga:        Beluga and Harpoon proofs
+          - easycrypt:     EasyCrypt theories
+          - proverif:      ProVerif source and library files
+          - tamarin:       Tamarin theory files
+          - prism:         PRISM probabilistic models and properties
+          - bmethod:       B machines, refinements, and implementations
+          - vhdl:          VHDL with embedded property specifications
+          - dimacs:        DIMACS and quantified constraint files
+          - cabal:         Cabal packages and project files
+          - ninja:         Ninja build descriptions
+          - properties:    Java and Gradle properties
+          - ini:           INI configuration and section files
+          - batch:         Windows batch scripts
+          - dockerfile:    Dockerfiles and Containerfiles with parser directives
+          - makefile:      Makefiles with continued lines and recipe bodies
+          - cmake:         CMake lists, scripts, and bracket arguments
+          - meson:         Meson builds and option declarations
+          - gn:            GN build descriptions
+          - starlark:      Bazel, Buck, and Tilt build definitions
+          - just:          Just recipes and expressions
+          - gitconfig:     Git configuration and submodule files
+          - opam:          opam packages with triple-quoted fields and nested comments
+          - dune:          Dune build files and project definitions
+          - dotenv:        Environment files with quoted values
+          - earthly:       Earthly build recipes
+          - fish:          fish shell scripts
+          - nushell:       Nushell pipelines and scripts
+          - protobuf:      Protocol Buffers definitions
+          - rego:          Rego policies and metadata
+          - hcl:           Terraform, OpenTofu, Terragrunt, and HCL configuration
+          - nix:           Nix expressions and derivations
+          - dhall:         Dhall configuration expressions
+          - jsonnet:       Jsonnet templates and libraries
+          - cue:           CUE configuration and constraints
+          - bicep:         Bicep deployments and parameters
+          - groovy:        Groovy scripts, Jenkins pipelines, and Gradle builds
+          - powershell:    PowerShell scripts, modules, and data files
+          - puppet:        Puppet manifests with regular expressions and heredocs
+          - xml:           XML files including Maven, Ant, MSBuild, and NuGet projects
+          - jinja:         Jinja templates with raw blocks
+          - gotemplate:    Go templates and Helm helper definitions
+          - bazelrc:       Bazel options and configuration files
+          - xcconfig:      Xcode build configuration files
+
+      --stdin-filename <PATH>
+          Select language and settings by path for strip or `-` in check, diff, and scan
 
       --dialect <DIALECT>
           Force this dialect of the selected language
@@ -4741,6 +6637,21 @@ Policy:
           - scss:             SCSS
           - sass:             The indentation-based Sass syntax
           - literate-haskell: Haskell code in Bird tracks or LaTeX code blocks
+          - literate-idris:   Idris code in visible and hidden Bird tracks
+          - literate-agda:    Agda code in TeX environments
+          - agda-markdown:    Agda code in Markdown fences
+          - idris-markdown:   Idris code in Markdown or Djot
+          - agda-typst:       Agda code in Typst fences
+          - idris-typst:      Idris code in Typst blocks
+          - agda-org:         Agda code in Org source blocks
+          - idris-org:        Idris code in Org source and comment blocks
+          - idris-tex:        Idris code in TeX environments
+          - idris-package:    Idris package descriptions (.ipkg)
+          - agda-rst:         Agda code in reStructuredText literal blocks
+          - agda-forester:    Agda code in Forester documents
+          - cryptol-tex:      Cryptol code in TeX environments
+          - cryptol-rst:      Cryptol code in reStructuredText directives
+          - cryptol-markdown: Cryptol code in Markdown blocks
 
       --keep-kind <KIND>
           Comma-separated comment kinds to protect on top of the policy
@@ -4921,37 +6832,113 @@ Policy:
           Force this language instead of detecting it from path and contents
 
           Possible values:
-          - rust:       Rust source files
-          - ocaml:      OCaml implementation and interface files
-          - c:          C source and header files
-          - cpp:        C++ source and header files
-          - go:         Go source files
-          - java:       Java source files, including Unicode escape translation
-          - javascript: JavaScript modules and scripts, including JSX
-          - typescript: TypeScript modules and scripts, including TSX
-          - python:     Python source and stub files
-          - shell:      POSIX sh, Bash, and zsh scripts
-          - html:       HTML documents, including nested script and style elements
-          - css:        CSS stylesheets
-          - jsonc:      JSON with comments, including JSON5
-          - sql:        SQL for every supported database dialect
-          - kotlin:     Kotlin source and script files
-          - toml:       TOML documents, including the lock files written in it
-          - lua:        Lua chunks and LuaRocks rockspecs
-          - yaml:       YAML documents, including the tool configurations written in it
-          - php:        PHP scripts and templates; the inline HTML around the tags is content
-          - ruby:       Ruby scripts, gem manifests, and the project files named after their tool
-          - zig:        Zig source files and Zig Object Notation data
-          - r:          R scripts and the `.Rprofile` an R session sources at start-up
-          - dart:       Dart source files, whose block comments nest
-          - swift:      Swift source files, whose block comments nest and whose `#/../#` is a regex
-          - csharp:     C# source and script files, whose `#` lines are preprocessor directives
-          - scala:      Scala source and script files, whose block comments nest and whose XML literals are opaque
-          - vue:        Vue single-file components, whose templates are HTML with `{{ ... }}` code
-          - svelte:     Svelte components, whose templates are HTML with `{ ... }` code
-          - markdown:   Markdown documents, whose fenced code blocks are scanned as their named languages
-          - perl:       Perl scripts and modules, whose quote words and regexes hide a `#`
-          - haskell:    Haskell source, boot modules and signatures with protected GHC pragmas
+          - rust:          Rust source files
+          - ocaml:         OCaml implementation and interface files
+          - c:             C source and header files
+          - cpp:           C++ source and header files
+          - go:            Go source files
+          - java:          Java source files, including Unicode escape translation
+          - javascript:    JavaScript modules and scripts, including JSX
+          - typescript:    TypeScript modules and scripts, including TSX
+          - python:        Python source and stub files
+          - shell:         POSIX sh, Bash, and zsh scripts
+          - html:          HTML documents, including nested script and style elements
+          - css:           CSS stylesheets
+          - jsonc:         JSON with comments, including JSON5
+          - sql:           SQL for every supported database dialect
+          - kotlin:        Kotlin source and script files
+          - toml:          TOML documents, including the lock files written in it
+          - lua:           Lua chunks and LuaRocks rockspecs
+          - yaml:          YAML documents, including the tool configurations written in it
+          - php:           PHP scripts and templates; the inline HTML around the tags is content
+          - ruby:          Ruby scripts, gem manifests, and the project files named after their tool
+          - zig:           Zig source files and Zig Object Notation data
+          - r:             R scripts and the `.Rprofile` an R session sources at start-up
+          - dart:          Dart source files, whose block comments nest
+          - swift:         Swift source files, whose block comments nest and whose `#/../#` is a regex
+          - csharp:        C# source and script files, whose `#` lines are preprocessor directives
+          - scala:         Scala source and script files, whose block comments nest and whose XML literals are opaque
+          - vue:           Vue single-file components, whose templates are HTML with `{{ ... }}` code
+          - svelte:        Svelte components, whose templates are HTML with `{ ... }` code
+          - markdown:      Markdown documents, whose fenced code blocks are scanned as their named languages
+          - perl:          Perl scripts and modules, whose quote words and regexes hide a `#`
+          - haskell:       Haskell source, boot modules and signatures with protected GHC pragmas
+          - lean:          Lean proofs, programs, and Lake build definitions
+          - rocq:          Rocq and Coq vernacular files
+          - agda:          Agda modules, pragmas, and literate proofs
+          - idris:         Idris modules, packages, and Bird-style literate sources
+          - isabelle:      Isabelle theories with nested cartouches
+          - sml:           Standard ML and HOL4 sources
+          - fstar:         F* modules and interfaces
+          - whyml:         Why3 theories and WhyML programs
+          - dafny:         Dafny programs and specifications
+          - boogie:        Boogie verification programs
+          - viper:         Viper verification programs
+          - tla:           TLA+ specifications with embedded PlusCal algorithms
+          - quint:         Quint specifications
+          - alloy:         Alloy models
+          - smtlib:        SMT-LIB scripts and SyGuS problems
+          - pvs:           PVS theories and embedded proof scripts
+          - acl2:          ACL2 books and Common Lisp sources
+          - metamath:      Metamath databases with delimited comments
+          - mizar:         Mizar articles
+          - twelf:         Twelf signatures and logic programs
+          - tptp:          TPTP problems and axioms
+          - nusmv:         NuSMV and nuXmv models
+          - promela:       Promela models for SPIN
+          - ada:           Ada programs, SPARK contracts, and GPR projects
+          - systemverilog: SystemVerilog and Verilog hardware descriptions
+          - cryptol:       Cryptol specifications
+          - saw:           SAWScript verification scripts
+          - dedukti:       Dedukti signatures and rewrite rules
+          - lambdapi:      Lambdapi modules and proof scripts
+          - abella:        Abella proofs and theorem declarations
+          - beluga:        Beluga and Harpoon proofs
+          - easycrypt:     EasyCrypt theories
+          - proverif:      ProVerif source and library files
+          - tamarin:       Tamarin theory files
+          - prism:         PRISM probabilistic models and properties
+          - bmethod:       B machines, refinements, and implementations
+          - vhdl:          VHDL with embedded property specifications
+          - dimacs:        DIMACS and quantified constraint files
+          - cabal:         Cabal packages and project files
+          - ninja:         Ninja build descriptions
+          - properties:    Java and Gradle properties
+          - ini:           INI configuration and section files
+          - batch:         Windows batch scripts
+          - dockerfile:    Dockerfiles and Containerfiles with parser directives
+          - makefile:      Makefiles with continued lines and recipe bodies
+          - cmake:         CMake lists, scripts, and bracket arguments
+          - meson:         Meson builds and option declarations
+          - gn:            GN build descriptions
+          - starlark:      Bazel, Buck, and Tilt build definitions
+          - just:          Just recipes and expressions
+          - gitconfig:     Git configuration and submodule files
+          - opam:          opam packages with triple-quoted fields and nested comments
+          - dune:          Dune build files and project definitions
+          - dotenv:        Environment files with quoted values
+          - earthly:       Earthly build recipes
+          - fish:          fish shell scripts
+          - nushell:       Nushell pipelines and scripts
+          - protobuf:      Protocol Buffers definitions
+          - rego:          Rego policies and metadata
+          - hcl:           Terraform, OpenTofu, Terragrunt, and HCL configuration
+          - nix:           Nix expressions and derivations
+          - dhall:         Dhall configuration expressions
+          - jsonnet:       Jsonnet templates and libraries
+          - cue:           CUE configuration and constraints
+          - bicep:         Bicep deployments and parameters
+          - groovy:        Groovy scripts, Jenkins pipelines, and Gradle builds
+          - powershell:    PowerShell scripts, modules, and data files
+          - puppet:        Puppet manifests with regular expressions and heredocs
+          - xml:           XML files including Maven, Ant, MSBuild, and NuGet projects
+          - jinja:         Jinja templates with raw blocks
+          - gotemplate:    Go templates and Helm helper definitions
+          - bazelrc:       Bazel options and configuration files
+          - xcconfig:      Xcode build configuration files
+
+      --stdin-filename <PATH>
+          Select language and settings by path for strip or `-` in check, diff, and scan
 
       --dialect <DIALECT>
           Force this dialect of the selected language
@@ -4976,6 +6963,21 @@ Policy:
           - scss:             SCSS
           - sass:             The indentation-based Sass syntax
           - literate-haskell: Haskell code in Bird tracks or LaTeX code blocks
+          - literate-idris:   Idris code in visible and hidden Bird tracks
+          - literate-agda:    Agda code in TeX environments
+          - agda-markdown:    Agda code in Markdown fences
+          - idris-markdown:   Idris code in Markdown or Djot
+          - agda-typst:       Agda code in Typst fences
+          - idris-typst:      Idris code in Typst blocks
+          - agda-org:         Agda code in Org source blocks
+          - idris-org:        Idris code in Org source and comment blocks
+          - idris-tex:        Idris code in TeX environments
+          - idris-package:    Idris package descriptions (.ipkg)
+          - agda-rst:         Agda code in reStructuredText literal blocks
+          - agda-forester:    Agda code in Forester documents
+          - cryptol-tex:      Cryptol code in TeX environments
+          - cryptol-rst:      Cryptol code in reStructuredText directives
+          - cryptol-markdown: Cryptol code in Markdown blocks
 
       --keep-kind <KIND>
           Comma-separated comment kinds to protect on top of the policy
@@ -5147,37 +7149,113 @@ Policy:
           Force this language instead of detecting it from path and contents
 
           Possible values:
-          - rust:       Rust source files
-          - ocaml:      OCaml implementation and interface files
-          - c:          C source and header files
-          - cpp:        C++ source and header files
-          - go:         Go source files
-          - java:       Java source files, including Unicode escape translation
-          - javascript: JavaScript modules and scripts, including JSX
-          - typescript: TypeScript modules and scripts, including TSX
-          - python:     Python source and stub files
-          - shell:      POSIX sh, Bash, and zsh scripts
-          - html:       HTML documents, including nested script and style elements
-          - css:        CSS stylesheets
-          - jsonc:      JSON with comments, including JSON5
-          - sql:        SQL for every supported database dialect
-          - kotlin:     Kotlin source and script files
-          - toml:       TOML documents, including the lock files written in it
-          - lua:        Lua chunks and LuaRocks rockspecs
-          - yaml:       YAML documents, including the tool configurations written in it
-          - php:        PHP scripts and templates; the inline HTML around the tags is content
-          - ruby:       Ruby scripts, gem manifests, and the project files named after their tool
-          - zig:        Zig source files and Zig Object Notation data
-          - r:          R scripts and the `.Rprofile` an R session sources at start-up
-          - dart:       Dart source files, whose block comments nest
-          - swift:      Swift source files, whose block comments nest and whose `#/../#` is a regex
-          - csharp:     C# source and script files, whose `#` lines are preprocessor directives
-          - scala:      Scala source and script files, whose block comments nest and whose XML literals are opaque
-          - vue:        Vue single-file components, whose templates are HTML with `{{ ... }}` code
-          - svelte:     Svelte components, whose templates are HTML with `{ ... }` code
-          - markdown:   Markdown documents, whose fenced code blocks are scanned as their named languages
-          - perl:       Perl scripts and modules, whose quote words and regexes hide a `#`
-          - haskell:    Haskell source, boot modules and signatures with protected GHC pragmas
+          - rust:          Rust source files
+          - ocaml:         OCaml implementation and interface files
+          - c:             C source and header files
+          - cpp:           C++ source and header files
+          - go:            Go source files
+          - java:          Java source files, including Unicode escape translation
+          - javascript:    JavaScript modules and scripts, including JSX
+          - typescript:    TypeScript modules and scripts, including TSX
+          - python:        Python source and stub files
+          - shell:         POSIX sh, Bash, and zsh scripts
+          - html:          HTML documents, including nested script and style elements
+          - css:           CSS stylesheets
+          - jsonc:         JSON with comments, including JSON5
+          - sql:           SQL for every supported database dialect
+          - kotlin:        Kotlin source and script files
+          - toml:          TOML documents, including the lock files written in it
+          - lua:           Lua chunks and LuaRocks rockspecs
+          - yaml:          YAML documents, including the tool configurations written in it
+          - php:           PHP scripts and templates; the inline HTML around the tags is content
+          - ruby:          Ruby scripts, gem manifests, and the project files named after their tool
+          - zig:           Zig source files and Zig Object Notation data
+          - r:             R scripts and the `.Rprofile` an R session sources at start-up
+          - dart:          Dart source files, whose block comments nest
+          - swift:         Swift source files, whose block comments nest and whose `#/../#` is a regex
+          - csharp:        C# source and script files, whose `#` lines are preprocessor directives
+          - scala:         Scala source and script files, whose block comments nest and whose XML literals are opaque
+          - vue:           Vue single-file components, whose templates are HTML with `{{ ... }}` code
+          - svelte:        Svelte components, whose templates are HTML with `{ ... }` code
+          - markdown:      Markdown documents, whose fenced code blocks are scanned as their named languages
+          - perl:          Perl scripts and modules, whose quote words and regexes hide a `#`
+          - haskell:       Haskell source, boot modules and signatures with protected GHC pragmas
+          - lean:          Lean proofs, programs, and Lake build definitions
+          - rocq:          Rocq and Coq vernacular files
+          - agda:          Agda modules, pragmas, and literate proofs
+          - idris:         Idris modules, packages, and Bird-style literate sources
+          - isabelle:      Isabelle theories with nested cartouches
+          - sml:           Standard ML and HOL4 sources
+          - fstar:         F* modules and interfaces
+          - whyml:         Why3 theories and WhyML programs
+          - dafny:         Dafny programs and specifications
+          - boogie:        Boogie verification programs
+          - viper:         Viper verification programs
+          - tla:           TLA+ specifications with embedded PlusCal algorithms
+          - quint:         Quint specifications
+          - alloy:         Alloy models
+          - smtlib:        SMT-LIB scripts and SyGuS problems
+          - pvs:           PVS theories and embedded proof scripts
+          - acl2:          ACL2 books and Common Lisp sources
+          - metamath:      Metamath databases with delimited comments
+          - mizar:         Mizar articles
+          - twelf:         Twelf signatures and logic programs
+          - tptp:          TPTP problems and axioms
+          - nusmv:         NuSMV and nuXmv models
+          - promela:       Promela models for SPIN
+          - ada:           Ada programs, SPARK contracts, and GPR projects
+          - systemverilog: SystemVerilog and Verilog hardware descriptions
+          - cryptol:       Cryptol specifications
+          - saw:           SAWScript verification scripts
+          - dedukti:       Dedukti signatures and rewrite rules
+          - lambdapi:      Lambdapi modules and proof scripts
+          - abella:        Abella proofs and theorem declarations
+          - beluga:        Beluga and Harpoon proofs
+          - easycrypt:     EasyCrypt theories
+          - proverif:      ProVerif source and library files
+          - tamarin:       Tamarin theory files
+          - prism:         PRISM probabilistic models and properties
+          - bmethod:       B machines, refinements, and implementations
+          - vhdl:          VHDL with embedded property specifications
+          - dimacs:        DIMACS and quantified constraint files
+          - cabal:         Cabal packages and project files
+          - ninja:         Ninja build descriptions
+          - properties:    Java and Gradle properties
+          - ini:           INI configuration and section files
+          - batch:         Windows batch scripts
+          - dockerfile:    Dockerfiles and Containerfiles with parser directives
+          - makefile:      Makefiles with continued lines and recipe bodies
+          - cmake:         CMake lists, scripts, and bracket arguments
+          - meson:         Meson builds and option declarations
+          - gn:            GN build descriptions
+          - starlark:      Bazel, Buck, and Tilt build definitions
+          - just:          Just recipes and expressions
+          - gitconfig:     Git configuration and submodule files
+          - opam:          opam packages with triple-quoted fields and nested comments
+          - dune:          Dune build files and project definitions
+          - dotenv:        Environment files with quoted values
+          - earthly:       Earthly build recipes
+          - fish:          fish shell scripts
+          - nushell:       Nushell pipelines and scripts
+          - protobuf:      Protocol Buffers definitions
+          - rego:          Rego policies and metadata
+          - hcl:           Terraform, OpenTofu, Terragrunt, and HCL configuration
+          - nix:           Nix expressions and derivations
+          - dhall:         Dhall configuration expressions
+          - jsonnet:       Jsonnet templates and libraries
+          - cue:           CUE configuration and constraints
+          - bicep:         Bicep deployments and parameters
+          - groovy:        Groovy scripts, Jenkins pipelines, and Gradle builds
+          - powershell:    PowerShell scripts, modules, and data files
+          - puppet:        Puppet manifests with regular expressions and heredocs
+          - xml:           XML files including Maven, Ant, MSBuild, and NuGet projects
+          - jinja:         Jinja templates with raw blocks
+          - gotemplate:    Go templates and Helm helper definitions
+          - bazelrc:       Bazel options and configuration files
+          - xcconfig:      Xcode build configuration files
+
+      --stdin-filename <PATH>
+          Select language and settings by path for strip or `-` in check, diff, and scan
 
       --dialect <DIALECT>
           Force this dialect of the selected language
@@ -5202,6 +7280,21 @@ Policy:
           - scss:             SCSS
           - sass:             The indentation-based Sass syntax
           - literate-haskell: Haskell code in Bird tracks or LaTeX code blocks
+          - literate-idris:   Idris code in visible and hidden Bird tracks
+          - literate-agda:    Agda code in TeX environments
+          - agda-markdown:    Agda code in Markdown fences
+          - idris-markdown:   Idris code in Markdown or Djot
+          - agda-typst:       Agda code in Typst fences
+          - idris-typst:      Idris code in Typst blocks
+          - agda-org:         Agda code in Org source blocks
+          - idris-org:        Idris code in Org source and comment blocks
+          - idris-tex:        Idris code in TeX environments
+          - idris-package:    Idris package descriptions (.ipkg)
+          - agda-rst:         Agda code in reStructuredText literal blocks
+          - agda-forester:    Agda code in Forester documents
+          - cryptol-tex:      Cryptol code in TeX environments
+          - cryptol-rst:      Cryptol code in reStructuredText directives
+          - cryptol-markdown: Cryptol code in Markdown blocks
 
       --keep-kind <KIND>
           Comma-separated comment kinds to protect on top of the policy
@@ -5366,37 +7459,113 @@ Policy:
           Force this language instead of detecting it from path and contents
 
           Possible values:
-          - rust:       Rust source files
-          - ocaml:      OCaml implementation and interface files
-          - c:          C source and header files
-          - cpp:        C++ source and header files
-          - go:         Go source files
-          - java:       Java source files, including Unicode escape translation
-          - javascript: JavaScript modules and scripts, including JSX
-          - typescript: TypeScript modules and scripts, including TSX
-          - python:     Python source and stub files
-          - shell:      POSIX sh, Bash, and zsh scripts
-          - html:       HTML documents, including nested script and style elements
-          - css:        CSS stylesheets
-          - jsonc:      JSON with comments, including JSON5
-          - sql:        SQL for every supported database dialect
-          - kotlin:     Kotlin source and script files
-          - toml:       TOML documents, including the lock files written in it
-          - lua:        Lua chunks and LuaRocks rockspecs
-          - yaml:       YAML documents, including the tool configurations written in it
-          - php:        PHP scripts and templates; the inline HTML around the tags is content
-          - ruby:       Ruby scripts, gem manifests, and the project files named after their tool
-          - zig:        Zig source files and Zig Object Notation data
-          - r:          R scripts and the `.Rprofile` an R session sources at start-up
-          - dart:       Dart source files, whose block comments nest
-          - swift:      Swift source files, whose block comments nest and whose `#/../#` is a regex
-          - csharp:     C# source and script files, whose `#` lines are preprocessor directives
-          - scala:      Scala source and script files, whose block comments nest and whose XML literals are opaque
-          - vue:        Vue single-file components, whose templates are HTML with `{{ ... }}` code
-          - svelte:     Svelte components, whose templates are HTML with `{ ... }` code
-          - markdown:   Markdown documents, whose fenced code blocks are scanned as their named languages
-          - perl:       Perl scripts and modules, whose quote words and regexes hide a `#`
-          - haskell:    Haskell source, boot modules and signatures with protected GHC pragmas
+          - rust:          Rust source files
+          - ocaml:         OCaml implementation and interface files
+          - c:             C source and header files
+          - cpp:           C++ source and header files
+          - go:            Go source files
+          - java:          Java source files, including Unicode escape translation
+          - javascript:    JavaScript modules and scripts, including JSX
+          - typescript:    TypeScript modules and scripts, including TSX
+          - python:        Python source and stub files
+          - shell:         POSIX sh, Bash, and zsh scripts
+          - html:          HTML documents, including nested script and style elements
+          - css:           CSS stylesheets
+          - jsonc:         JSON with comments, including JSON5
+          - sql:           SQL for every supported database dialect
+          - kotlin:        Kotlin source and script files
+          - toml:          TOML documents, including the lock files written in it
+          - lua:           Lua chunks and LuaRocks rockspecs
+          - yaml:          YAML documents, including the tool configurations written in it
+          - php:           PHP scripts and templates; the inline HTML around the tags is content
+          - ruby:          Ruby scripts, gem manifests, and the project files named after their tool
+          - zig:           Zig source files and Zig Object Notation data
+          - r:             R scripts and the `.Rprofile` an R session sources at start-up
+          - dart:          Dart source files, whose block comments nest
+          - swift:         Swift source files, whose block comments nest and whose `#/../#` is a regex
+          - csharp:        C# source and script files, whose `#` lines are preprocessor directives
+          - scala:         Scala source and script files, whose block comments nest and whose XML literals are opaque
+          - vue:           Vue single-file components, whose templates are HTML with `{{ ... }}` code
+          - svelte:        Svelte components, whose templates are HTML with `{ ... }` code
+          - markdown:      Markdown documents, whose fenced code blocks are scanned as their named languages
+          - perl:          Perl scripts and modules, whose quote words and regexes hide a `#`
+          - haskell:       Haskell source, boot modules and signatures with protected GHC pragmas
+          - lean:          Lean proofs, programs, and Lake build definitions
+          - rocq:          Rocq and Coq vernacular files
+          - agda:          Agda modules, pragmas, and literate proofs
+          - idris:         Idris modules, packages, and Bird-style literate sources
+          - isabelle:      Isabelle theories with nested cartouches
+          - sml:           Standard ML and HOL4 sources
+          - fstar:         F* modules and interfaces
+          - whyml:         Why3 theories and WhyML programs
+          - dafny:         Dafny programs and specifications
+          - boogie:        Boogie verification programs
+          - viper:         Viper verification programs
+          - tla:           TLA+ specifications with embedded PlusCal algorithms
+          - quint:         Quint specifications
+          - alloy:         Alloy models
+          - smtlib:        SMT-LIB scripts and SyGuS problems
+          - pvs:           PVS theories and embedded proof scripts
+          - acl2:          ACL2 books and Common Lisp sources
+          - metamath:      Metamath databases with delimited comments
+          - mizar:         Mizar articles
+          - twelf:         Twelf signatures and logic programs
+          - tptp:          TPTP problems and axioms
+          - nusmv:         NuSMV and nuXmv models
+          - promela:       Promela models for SPIN
+          - ada:           Ada programs, SPARK contracts, and GPR projects
+          - systemverilog: SystemVerilog and Verilog hardware descriptions
+          - cryptol:       Cryptol specifications
+          - saw:           SAWScript verification scripts
+          - dedukti:       Dedukti signatures and rewrite rules
+          - lambdapi:      Lambdapi modules and proof scripts
+          - abella:        Abella proofs and theorem declarations
+          - beluga:        Beluga and Harpoon proofs
+          - easycrypt:     EasyCrypt theories
+          - proverif:      ProVerif source and library files
+          - tamarin:       Tamarin theory files
+          - prism:         PRISM probabilistic models and properties
+          - bmethod:       B machines, refinements, and implementations
+          - vhdl:          VHDL with embedded property specifications
+          - dimacs:        DIMACS and quantified constraint files
+          - cabal:         Cabal packages and project files
+          - ninja:         Ninja build descriptions
+          - properties:    Java and Gradle properties
+          - ini:           INI configuration and section files
+          - batch:         Windows batch scripts
+          - dockerfile:    Dockerfiles and Containerfiles with parser directives
+          - makefile:      Makefiles with continued lines and recipe bodies
+          - cmake:         CMake lists, scripts, and bracket arguments
+          - meson:         Meson builds and option declarations
+          - gn:            GN build descriptions
+          - starlark:      Bazel, Buck, and Tilt build definitions
+          - just:          Just recipes and expressions
+          - gitconfig:     Git configuration and submodule files
+          - opam:          opam packages with triple-quoted fields and nested comments
+          - dune:          Dune build files and project definitions
+          - dotenv:        Environment files with quoted values
+          - earthly:       Earthly build recipes
+          - fish:          fish shell scripts
+          - nushell:       Nushell pipelines and scripts
+          - protobuf:      Protocol Buffers definitions
+          - rego:          Rego policies and metadata
+          - hcl:           Terraform, OpenTofu, Terragrunt, and HCL configuration
+          - nix:           Nix expressions and derivations
+          - dhall:         Dhall configuration expressions
+          - jsonnet:       Jsonnet templates and libraries
+          - cue:           CUE configuration and constraints
+          - bicep:         Bicep deployments and parameters
+          - groovy:        Groovy scripts, Jenkins pipelines, and Gradle builds
+          - powershell:    PowerShell scripts, modules, and data files
+          - puppet:        Puppet manifests with regular expressions and heredocs
+          - xml:           XML files including Maven, Ant, MSBuild, and NuGet projects
+          - jinja:         Jinja templates with raw blocks
+          - gotemplate:    Go templates and Helm helper definitions
+          - bazelrc:       Bazel options and configuration files
+          - xcconfig:      Xcode build configuration files
+
+      --stdin-filename <PATH>
+          Select language and settings by path for strip or `-` in check, diff, and scan
 
       --dialect <DIALECT>
           Force this dialect of the selected language
@@ -5421,6 +7590,21 @@ Policy:
           - scss:             SCSS
           - sass:             The indentation-based Sass syntax
           - literate-haskell: Haskell code in Bird tracks or LaTeX code blocks
+          - literate-idris:   Idris code in visible and hidden Bird tracks
+          - literate-agda:    Agda code in TeX environments
+          - agda-markdown:    Agda code in Markdown fences
+          - idris-markdown:   Idris code in Markdown or Djot
+          - agda-typst:       Agda code in Typst fences
+          - idris-typst:      Idris code in Typst blocks
+          - agda-org:         Agda code in Org source blocks
+          - idris-org:        Idris code in Org source and comment blocks
+          - idris-tex:        Idris code in TeX environments
+          - idris-package:    Idris package descriptions (.ipkg)
+          - agda-rst:         Agda code in reStructuredText literal blocks
+          - agda-forester:    Agda code in Forester documents
+          - cryptol-tex:      Cryptol code in TeX environments
+          - cryptol-rst:      Cryptol code in reStructuredText directives
+          - cryptol-markdown: Cryptol code in Markdown blocks
 
       --keep-kind <KIND>
           Comma-separated comment kinds to protect on top of the policy
@@ -5585,37 +7769,113 @@ Policy:
           Force this language instead of detecting it from path and contents
 
           Possible values:
-          - rust:       Rust source files
-          - ocaml:      OCaml implementation and interface files
-          - c:          C source and header files
-          - cpp:        C++ source and header files
-          - go:         Go source files
-          - java:       Java source files, including Unicode escape translation
-          - javascript: JavaScript modules and scripts, including JSX
-          - typescript: TypeScript modules and scripts, including TSX
-          - python:     Python source and stub files
-          - shell:      POSIX sh, Bash, and zsh scripts
-          - html:       HTML documents, including nested script and style elements
-          - css:        CSS stylesheets
-          - jsonc:      JSON with comments, including JSON5
-          - sql:        SQL for every supported database dialect
-          - kotlin:     Kotlin source and script files
-          - toml:       TOML documents, including the lock files written in it
-          - lua:        Lua chunks and LuaRocks rockspecs
-          - yaml:       YAML documents, including the tool configurations written in it
-          - php:        PHP scripts and templates; the inline HTML around the tags is content
-          - ruby:       Ruby scripts, gem manifests, and the project files named after their tool
-          - zig:        Zig source files and Zig Object Notation data
-          - r:          R scripts and the `.Rprofile` an R session sources at start-up
-          - dart:       Dart source files, whose block comments nest
-          - swift:      Swift source files, whose block comments nest and whose `#/../#` is a regex
-          - csharp:     C# source and script files, whose `#` lines are preprocessor directives
-          - scala:      Scala source and script files, whose block comments nest and whose XML literals are opaque
-          - vue:        Vue single-file components, whose templates are HTML with `{{ ... }}` code
-          - svelte:     Svelte components, whose templates are HTML with `{ ... }` code
-          - markdown:   Markdown documents, whose fenced code blocks are scanned as their named languages
-          - perl:       Perl scripts and modules, whose quote words and regexes hide a `#`
-          - haskell:    Haskell source, boot modules and signatures with protected GHC pragmas
+          - rust:          Rust source files
+          - ocaml:         OCaml implementation and interface files
+          - c:             C source and header files
+          - cpp:           C++ source and header files
+          - go:            Go source files
+          - java:          Java source files, including Unicode escape translation
+          - javascript:    JavaScript modules and scripts, including JSX
+          - typescript:    TypeScript modules and scripts, including TSX
+          - python:        Python source and stub files
+          - shell:         POSIX sh, Bash, and zsh scripts
+          - html:          HTML documents, including nested script and style elements
+          - css:           CSS stylesheets
+          - jsonc:         JSON with comments, including JSON5
+          - sql:           SQL for every supported database dialect
+          - kotlin:        Kotlin source and script files
+          - toml:          TOML documents, including the lock files written in it
+          - lua:           Lua chunks and LuaRocks rockspecs
+          - yaml:          YAML documents, including the tool configurations written in it
+          - php:           PHP scripts and templates; the inline HTML around the tags is content
+          - ruby:          Ruby scripts, gem manifests, and the project files named after their tool
+          - zig:           Zig source files and Zig Object Notation data
+          - r:             R scripts and the `.Rprofile` an R session sources at start-up
+          - dart:          Dart source files, whose block comments nest
+          - swift:         Swift source files, whose block comments nest and whose `#/../#` is a regex
+          - csharp:        C# source and script files, whose `#` lines are preprocessor directives
+          - scala:         Scala source and script files, whose block comments nest and whose XML literals are opaque
+          - vue:           Vue single-file components, whose templates are HTML with `{{ ... }}` code
+          - svelte:        Svelte components, whose templates are HTML with `{ ... }` code
+          - markdown:      Markdown documents, whose fenced code blocks are scanned as their named languages
+          - perl:          Perl scripts and modules, whose quote words and regexes hide a `#`
+          - haskell:       Haskell source, boot modules and signatures with protected GHC pragmas
+          - lean:          Lean proofs, programs, and Lake build definitions
+          - rocq:          Rocq and Coq vernacular files
+          - agda:          Agda modules, pragmas, and literate proofs
+          - idris:         Idris modules, packages, and Bird-style literate sources
+          - isabelle:      Isabelle theories with nested cartouches
+          - sml:           Standard ML and HOL4 sources
+          - fstar:         F* modules and interfaces
+          - whyml:         Why3 theories and WhyML programs
+          - dafny:         Dafny programs and specifications
+          - boogie:        Boogie verification programs
+          - viper:         Viper verification programs
+          - tla:           TLA+ specifications with embedded PlusCal algorithms
+          - quint:         Quint specifications
+          - alloy:         Alloy models
+          - smtlib:        SMT-LIB scripts and SyGuS problems
+          - pvs:           PVS theories and embedded proof scripts
+          - acl2:          ACL2 books and Common Lisp sources
+          - metamath:      Metamath databases with delimited comments
+          - mizar:         Mizar articles
+          - twelf:         Twelf signatures and logic programs
+          - tptp:          TPTP problems and axioms
+          - nusmv:         NuSMV and nuXmv models
+          - promela:       Promela models for SPIN
+          - ada:           Ada programs, SPARK contracts, and GPR projects
+          - systemverilog: SystemVerilog and Verilog hardware descriptions
+          - cryptol:       Cryptol specifications
+          - saw:           SAWScript verification scripts
+          - dedukti:       Dedukti signatures and rewrite rules
+          - lambdapi:      Lambdapi modules and proof scripts
+          - abella:        Abella proofs and theorem declarations
+          - beluga:        Beluga and Harpoon proofs
+          - easycrypt:     EasyCrypt theories
+          - proverif:      ProVerif source and library files
+          - tamarin:       Tamarin theory files
+          - prism:         PRISM probabilistic models and properties
+          - bmethod:       B machines, refinements, and implementations
+          - vhdl:          VHDL with embedded property specifications
+          - dimacs:        DIMACS and quantified constraint files
+          - cabal:         Cabal packages and project files
+          - ninja:         Ninja build descriptions
+          - properties:    Java and Gradle properties
+          - ini:           INI configuration and section files
+          - batch:         Windows batch scripts
+          - dockerfile:    Dockerfiles and Containerfiles with parser directives
+          - makefile:      Makefiles with continued lines and recipe bodies
+          - cmake:         CMake lists, scripts, and bracket arguments
+          - meson:         Meson builds and option declarations
+          - gn:            GN build descriptions
+          - starlark:      Bazel, Buck, and Tilt build definitions
+          - just:          Just recipes and expressions
+          - gitconfig:     Git configuration and submodule files
+          - opam:          opam packages with triple-quoted fields and nested comments
+          - dune:          Dune build files and project definitions
+          - dotenv:        Environment files with quoted values
+          - earthly:       Earthly build recipes
+          - fish:          fish shell scripts
+          - nushell:       Nushell pipelines and scripts
+          - protobuf:      Protocol Buffers definitions
+          - rego:          Rego policies and metadata
+          - hcl:           Terraform, OpenTofu, Terragrunt, and HCL configuration
+          - nix:           Nix expressions and derivations
+          - dhall:         Dhall configuration expressions
+          - jsonnet:       Jsonnet templates and libraries
+          - cue:           CUE configuration and constraints
+          - bicep:         Bicep deployments and parameters
+          - groovy:        Groovy scripts, Jenkins pipelines, and Gradle builds
+          - powershell:    PowerShell scripts, modules, and data files
+          - puppet:        Puppet manifests with regular expressions and heredocs
+          - xml:           XML files including Maven, Ant, MSBuild, and NuGet projects
+          - jinja:         Jinja templates with raw blocks
+          - gotemplate:    Go templates and Helm helper definitions
+          - bazelrc:       Bazel options and configuration files
+          - xcconfig:      Xcode build configuration files
+
+      --stdin-filename <PATH>
+          Select language and settings by path for strip or `-` in check, diff, and scan
 
       --dialect <DIALECT>
           Force this dialect of the selected language
@@ -5640,6 +7900,21 @@ Policy:
           - scss:             SCSS
           - sass:             The indentation-based Sass syntax
           - literate-haskell: Haskell code in Bird tracks or LaTeX code blocks
+          - literate-idris:   Idris code in visible and hidden Bird tracks
+          - literate-agda:    Agda code in TeX environments
+          - agda-markdown:    Agda code in Markdown fences
+          - idris-markdown:   Idris code in Markdown or Djot
+          - agda-typst:       Agda code in Typst fences
+          - idris-typst:      Idris code in Typst blocks
+          - agda-org:         Agda code in Org source blocks
+          - idris-org:        Idris code in Org source and comment blocks
+          - idris-tex:        Idris code in TeX environments
+          - idris-package:    Idris package descriptions (.ipkg)
+          - agda-rst:         Agda code in reStructuredText literal blocks
+          - agda-forester:    Agda code in Forester documents
+          - cryptol-tex:      Cryptol code in TeX environments
+          - cryptol-rst:      Cryptol code in reStructuredText directives
+          - cryptol-markdown: Cryptol code in Markdown blocks
 
       --keep-kind <KIND>
           Comma-separated comment kinds to protect on top of the policy
@@ -5804,37 +8079,113 @@ Policy:
           Force this language instead of detecting it from path and contents
 
           Possible values:
-          - rust:       Rust source files
-          - ocaml:      OCaml implementation and interface files
-          - c:          C source and header files
-          - cpp:        C++ source and header files
-          - go:         Go source files
-          - java:       Java source files, including Unicode escape translation
-          - javascript: JavaScript modules and scripts, including JSX
-          - typescript: TypeScript modules and scripts, including TSX
-          - python:     Python source and stub files
-          - shell:      POSIX sh, Bash, and zsh scripts
-          - html:       HTML documents, including nested script and style elements
-          - css:        CSS stylesheets
-          - jsonc:      JSON with comments, including JSON5
-          - sql:        SQL for every supported database dialect
-          - kotlin:     Kotlin source and script files
-          - toml:       TOML documents, including the lock files written in it
-          - lua:        Lua chunks and LuaRocks rockspecs
-          - yaml:       YAML documents, including the tool configurations written in it
-          - php:        PHP scripts and templates; the inline HTML around the tags is content
-          - ruby:       Ruby scripts, gem manifests, and the project files named after their tool
-          - zig:        Zig source files and Zig Object Notation data
-          - r:          R scripts and the `.Rprofile` an R session sources at start-up
-          - dart:       Dart source files, whose block comments nest
-          - swift:      Swift source files, whose block comments nest and whose `#/../#` is a regex
-          - csharp:     C# source and script files, whose `#` lines are preprocessor directives
-          - scala:      Scala source and script files, whose block comments nest and whose XML literals are opaque
-          - vue:        Vue single-file components, whose templates are HTML with `{{ ... }}` code
-          - svelte:     Svelte components, whose templates are HTML with `{ ... }` code
-          - markdown:   Markdown documents, whose fenced code blocks are scanned as their named languages
-          - perl:       Perl scripts and modules, whose quote words and regexes hide a `#`
-          - haskell:    Haskell source, boot modules and signatures with protected GHC pragmas
+          - rust:          Rust source files
+          - ocaml:         OCaml implementation and interface files
+          - c:             C source and header files
+          - cpp:           C++ source and header files
+          - go:            Go source files
+          - java:          Java source files, including Unicode escape translation
+          - javascript:    JavaScript modules and scripts, including JSX
+          - typescript:    TypeScript modules and scripts, including TSX
+          - python:        Python source and stub files
+          - shell:         POSIX sh, Bash, and zsh scripts
+          - html:          HTML documents, including nested script and style elements
+          - css:           CSS stylesheets
+          - jsonc:         JSON with comments, including JSON5
+          - sql:           SQL for every supported database dialect
+          - kotlin:        Kotlin source and script files
+          - toml:          TOML documents, including the lock files written in it
+          - lua:           Lua chunks and LuaRocks rockspecs
+          - yaml:          YAML documents, including the tool configurations written in it
+          - php:           PHP scripts and templates; the inline HTML around the tags is content
+          - ruby:          Ruby scripts, gem manifests, and the project files named after their tool
+          - zig:           Zig source files and Zig Object Notation data
+          - r:             R scripts and the `.Rprofile` an R session sources at start-up
+          - dart:          Dart source files, whose block comments nest
+          - swift:         Swift source files, whose block comments nest and whose `#/../#` is a regex
+          - csharp:        C# source and script files, whose `#` lines are preprocessor directives
+          - scala:         Scala source and script files, whose block comments nest and whose XML literals are opaque
+          - vue:           Vue single-file components, whose templates are HTML with `{{ ... }}` code
+          - svelte:        Svelte components, whose templates are HTML with `{ ... }` code
+          - markdown:      Markdown documents, whose fenced code blocks are scanned as their named languages
+          - perl:          Perl scripts and modules, whose quote words and regexes hide a `#`
+          - haskell:       Haskell source, boot modules and signatures with protected GHC pragmas
+          - lean:          Lean proofs, programs, and Lake build definitions
+          - rocq:          Rocq and Coq vernacular files
+          - agda:          Agda modules, pragmas, and literate proofs
+          - idris:         Idris modules, packages, and Bird-style literate sources
+          - isabelle:      Isabelle theories with nested cartouches
+          - sml:           Standard ML and HOL4 sources
+          - fstar:         F* modules and interfaces
+          - whyml:         Why3 theories and WhyML programs
+          - dafny:         Dafny programs and specifications
+          - boogie:        Boogie verification programs
+          - viper:         Viper verification programs
+          - tla:           TLA+ specifications with embedded PlusCal algorithms
+          - quint:         Quint specifications
+          - alloy:         Alloy models
+          - smtlib:        SMT-LIB scripts and SyGuS problems
+          - pvs:           PVS theories and embedded proof scripts
+          - acl2:          ACL2 books and Common Lisp sources
+          - metamath:      Metamath databases with delimited comments
+          - mizar:         Mizar articles
+          - twelf:         Twelf signatures and logic programs
+          - tptp:          TPTP problems and axioms
+          - nusmv:         NuSMV and nuXmv models
+          - promela:       Promela models for SPIN
+          - ada:           Ada programs, SPARK contracts, and GPR projects
+          - systemverilog: SystemVerilog and Verilog hardware descriptions
+          - cryptol:       Cryptol specifications
+          - saw:           SAWScript verification scripts
+          - dedukti:       Dedukti signatures and rewrite rules
+          - lambdapi:      Lambdapi modules and proof scripts
+          - abella:        Abella proofs and theorem declarations
+          - beluga:        Beluga and Harpoon proofs
+          - easycrypt:     EasyCrypt theories
+          - proverif:      ProVerif source and library files
+          - tamarin:       Tamarin theory files
+          - prism:         PRISM probabilistic models and properties
+          - bmethod:       B machines, refinements, and implementations
+          - vhdl:          VHDL with embedded property specifications
+          - dimacs:        DIMACS and quantified constraint files
+          - cabal:         Cabal packages and project files
+          - ninja:         Ninja build descriptions
+          - properties:    Java and Gradle properties
+          - ini:           INI configuration and section files
+          - batch:         Windows batch scripts
+          - dockerfile:    Dockerfiles and Containerfiles with parser directives
+          - makefile:      Makefiles with continued lines and recipe bodies
+          - cmake:         CMake lists, scripts, and bracket arguments
+          - meson:         Meson builds and option declarations
+          - gn:            GN build descriptions
+          - starlark:      Bazel, Buck, and Tilt build definitions
+          - just:          Just recipes and expressions
+          - gitconfig:     Git configuration and submodule files
+          - opam:          opam packages with triple-quoted fields and nested comments
+          - dune:          Dune build files and project definitions
+          - dotenv:        Environment files with quoted values
+          - earthly:       Earthly build recipes
+          - fish:          fish shell scripts
+          - nushell:       Nushell pipelines and scripts
+          - protobuf:      Protocol Buffers definitions
+          - rego:          Rego policies and metadata
+          - hcl:           Terraform, OpenTofu, Terragrunt, and HCL configuration
+          - nix:           Nix expressions and derivations
+          - dhall:         Dhall configuration expressions
+          - jsonnet:       Jsonnet templates and libraries
+          - cue:           CUE configuration and constraints
+          - bicep:         Bicep deployments and parameters
+          - groovy:        Groovy scripts, Jenkins pipelines, and Gradle builds
+          - powershell:    PowerShell scripts, modules, and data files
+          - puppet:        Puppet manifests with regular expressions and heredocs
+          - xml:           XML files including Maven, Ant, MSBuild, and NuGet projects
+          - jinja:         Jinja templates with raw blocks
+          - gotemplate:    Go templates and Helm helper definitions
+          - bazelrc:       Bazel options and configuration files
+          - xcconfig:      Xcode build configuration files
+
+      --stdin-filename <PATH>
+          Select language and settings by path for strip or `-` in check, diff, and scan
 
       --dialect <DIALECT>
           Force this dialect of the selected language
@@ -5859,6 +8210,21 @@ Policy:
           - scss:             SCSS
           - sass:             The indentation-based Sass syntax
           - literate-haskell: Haskell code in Bird tracks or LaTeX code blocks
+          - literate-idris:   Idris code in visible and hidden Bird tracks
+          - literate-agda:    Agda code in TeX environments
+          - agda-markdown:    Agda code in Markdown fences
+          - idris-markdown:   Idris code in Markdown or Djot
+          - agda-typst:       Agda code in Typst fences
+          - idris-typst:      Idris code in Typst blocks
+          - agda-org:         Agda code in Org source blocks
+          - idris-org:        Idris code in Org source and comment blocks
+          - idris-tex:        Idris code in TeX environments
+          - idris-package:    Idris package descriptions (.ipkg)
+          - agda-rst:         Agda code in reStructuredText literal blocks
+          - agda-forester:    Agda code in Forester documents
+          - cryptol-tex:      Cryptol code in TeX environments
+          - cryptol-rst:      Cryptol code in reStructuredText directives
+          - cryptol-markdown: Cryptol code in Markdown blocks
 
       --keep-kind <KIND>
           Comma-separated comment kinds to protect on top of the policy

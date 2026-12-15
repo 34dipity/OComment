@@ -194,7 +194,8 @@ fn judge(
             std::time::SystemTime::now(),
         )?;
         let changed = (report.valid || scanner.options().force_invalid) && report.changes_bytes();
-        let (_, _, trace) = resolved.for_path_traced(&file.path, file.language, file.dialect)?;
+        let (_, _, trace) =
+            resolved.for_path_traced(&file.path, file.policy_language, file.dialect)?;
         explanations.insert(
             file.path.clone(),
             FileExplanation {

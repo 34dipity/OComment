@@ -7,7 +7,15 @@ use regex::bytes::RegexSet;
 use std::cmp::Ordering;
 use std::sync::LazyLock;
 
+mod automation;
 pub(crate) mod haskell;
+pub(crate) mod literate;
+mod manifests;
+mod powershell;
+mod proof;
+mod templates;
+pub(crate) use proof::hardware_source;
+mod regions;
 
 /// Scan options with their policy regular expressions compiled once.
 ///
@@ -211,13 +219,12 @@ pub(crate) fn apply_allow_rules(
     patterns: &DispositionPatterns,
 ) {
     let rules = &options.allow;
-    let projected = if options.dialect == Dialect::LiterateHaskell
-        && (patterns.keep_active || rules.trailing == Some(false) || rules.max_lines.is_some())
-    {
-        haskell::projected_code(source)
-    } else {
-        None
-    };
+    let projected =
+        if patterns.keep_active || rules.trailing == Some(false) || rules.max_lines.is_some() {
+            literate::projected_code(source, options.dialect)
+        } else {
+            None
+        };
     let code = projected.as_deref().unwrap_or(source);
     apply_keep_blocks(source, code, comments, options, patterns);
     if options.policy == Policy::None {
@@ -433,7 +440,7 @@ pub(crate) fn apply_style_rules_with(
         }
     }
     for comment in comments.iter_mut() {
-        if !comment.embedded_haskell
+        if comment.embedded_layout.is_none()
             && restyles_individually(language, comment.kind)
             && !covered_by(&runs, comment.span)
         {
@@ -450,8 +457,14 @@ pub(crate) fn apply_style_rules_with(
     runs
 }
 
+fn preserves_doc_layout(language: Language, kind: CommentKind) -> bool {
+    matches!(language, Language::Rocq | Language::Easycrypt) && kind == CommentKind::DocBlock
+}
+
 fn restyles_individually(language: Language, kind: CommentKind) -> bool {
-    (language != Language::Haskell || kind == CommentKind::Line) && subject_to_style(kind)
+    (!language.preserves_layout() || kind == CommentKind::Line)
+        && !preserves_doc_layout(language, kind)
+        && subject_to_style(kind)
 }
 
 fn eligible_stretches(
@@ -463,10 +476,11 @@ fn eligible_stretches(
     let mut stretches = Vec::new();
     let mut open: Option<usize> = None;
     for (index, comment) in run.iter().enumerate() {
-        let reachable = !comment.embedded_haskell
+        let reachable = comment.embedded_layout.is_none()
             && !comment.action().removes()
             && subject_to_style(comment.kind);
         let alone = crate::style::is_block(
+            comment.kind,
             source
                 .get(comment.span.start..comment.span.end)
                 .unwrap_or_default(),
@@ -494,7 +508,8 @@ fn eligible_stretches(
 }
 
 fn safe_to_reflow(source: &[u8], language: Language, run: &[Comment]) -> bool {
-    language != Language::Haskell
+    !language.preserves_layout()
+        && !preserves_doc_layout(language, run[0].kind)
         && !run.iter().any(Comment::is_structural_keep)
         && (!reads_a_preamble(language) || line_span(source, 0, run[0].span.start) > 2)
 }
@@ -531,6 +546,8 @@ const fn reads_a_preamble(language: Language) -> bool {
         | Language::Markdown
         | Language::Perl
         | Language::Haskell
+        | proof_languages!()
+        | automation_languages!()
         | Language::Unknown => false,
     }
 }
@@ -541,8 +558,7 @@ fn covered_by(runs: &[crate::ProseRun], span: ByteSpan) -> bool {
 }
 
 fn matching_tag<'a>(source: &[u8], comment: &Comment, tags: &[&'a str]) -> Option<&'a str> {
-    let raw = source.get(comment.span.start..comment.span.end)?;
-    let text = String::from_utf8_lossy(strip_comment_markers(raw));
+    let text = String::from_utf8_lossy(comment.text(source)?);
     let body = text
         .trim_start_matches(|character: char| {
             character.is_whitespace() || matches!(character, '*' | '!' | '-' | '/' | '#')
@@ -797,6 +813,8 @@ impl<'a> Scanner<'a> {
             Language::Markdown => self.scan_markdown(),
             Language::Perl => self.scan_perl(),
             Language::Haskell => self.scan_haskell(),
+            proof_languages!() => self.scan_proof(),
+            automation_languages!() => self.scan_automation(),
             Language::Unknown => self.error(
                 "unknown-language",
                 "a language is required",
@@ -821,6 +839,11 @@ impl<'a> Scanner<'a> {
     }
 
     fn add_comment(&mut self, start: usize, end: usize, lexical_kind: CommentKind) {
+        self.comments
+            .push(self.comment_at(start, end, lexical_kind));
+    }
+
+    fn comment_at(&self, start: usize, end: usize, lexical_kind: CommentKind) -> Comment {
         let start = start.min(self.source.len());
         let end = end.max(start).min(self.source.len());
         let kind = classify_comment(
@@ -833,11 +856,11 @@ impl<'a> Scanner<'a> {
         );
         let raw = &self.source[start..end];
         let (kind, disposition) = claim(kind, &self.options, raw, &self.patterns);
-        self.comments.push(Comment::new(
+        Comment::new(
             ByteSpan::new(start + self.offset, end + self.offset),
             kind,
             disposition,
-        ));
+        )
     }
 
     fn merge_child(&mut self, child: Scanner<'_>) {
@@ -1006,7 +1029,7 @@ impl<'a> Scanner<'a> {
         }
     }
 
-    fn sass_silent_comment_end(&self, start: usize) -> usize {
+    fn sass_silent_comment_end(&mut self, start: usize) -> usize {
         let bytes = self.source;
         let line_start = line_start(bytes, start);
         if bytes[line_start..start]
@@ -1031,14 +1054,16 @@ impl<'a> Scanner<'a> {
             }
             let blank = content == finish || matches!(bytes.get(content), Some(b'\r' | b'\n'));
             if !blank && sass_indent_width(&bytes[next..content]) <= base_indent {
-                break;
+                self.consult(Reach(content + 1));
+                return included_end;
             }
             included_end = finish;
             if finish >= bytes.len() {
-                break;
+                return finish;
             }
             next = consume_newline(bytes, finish);
         }
+        self.consult(Reach(next + 1));
         included_end
     }
 
@@ -1296,6 +1321,8 @@ impl<'a> Scanner<'a> {
             | Language::Markdown
             | Language::Perl
             | Language::Haskell
+            | proof_languages!()
+            | automation_languages!()
             | Language::Unknown => {}
         }
         None
@@ -3160,7 +3187,7 @@ impl<'a> Scanner<'a> {
                 blank_line = true;
                 continue;
             }
-            if let Some(width) = csharp_unicode_line_terminator_width(bytes, index) {
+            if let Some(width) = non_ascii_line_break_width(bytes, index) {
                 index += width;
                 blank_line = true;
                 continue;
@@ -3882,7 +3909,7 @@ impl<'a> Scanner<'a> {
                         index += 3;
                     } else {
                         let mut reach = Reach::default();
-                        let parsed = parse_heredoc(bytes, index, &mut reach);
+                        let parsed = parse_heredoc(bytes, index, &mut reach, HeredocSyntax::Shell);
                         self.consult(reach);
                         if let Some((heredoc, end)) = parsed {
                             heredocs.push(heredoc);
@@ -4683,6 +4710,8 @@ impl<'a> Scanner<'a> {
         let bytes = self.source;
         let mut index = 0;
         let mut regex_allowed: Option<bool> = Some(true);
+        let mut hash_braces = Vec::new();
+        let mut indexable_end = None;
         while index < bytes.len() && !self.stopped {
             if perl_at_line_start(bytes, index)
                 && (perl_marker_line(bytes, index, b"__DATA__")
@@ -4730,6 +4759,17 @@ impl<'a> Scanner<'a> {
             }
             if bytes[index] == b'/' {
                 match regex_allowed {
+                    Some(false) | None
+                        if bytes.get(index + 1) == Some(&b'/')
+                            && (regex_allowed.is_some()
+                                || matches!(
+                                    bytes[..index].trim_ascii_end().last(),
+                                    Some(b')' | b']')
+                                )) =>
+                    {
+                        index += 2;
+                        regex_allowed = Some(true);
+                    }
                     Some(true) => {
                         let end = self.scan_perl_regex(index);
                         index = end;
@@ -4753,17 +4793,32 @@ impl<'a> Scanner<'a> {
                 continue;
             }
             if bytes[index] == b')' || bytes[index] == b']' || bytes[index] == b'}' {
+                let subscript = bytes[index] == b'}' && hash_braces.pop().unwrap_or(false);
+                if subscript || bytes[index] == b']' {
+                    indexable_end = Some(index + 1);
+                }
                 index += 1;
-                regex_allowed = None;
+                regex_allowed = subscript.then_some(false);
                 continue;
             }
             if bytes[index] == b'(' || bytes[index] == b'[' || bytes[index] == b'{' {
+                if bytes[index] == b'{' {
+                    let mut end = index;
+                    while end > 0 && matches!(bytes[end - 1], b' ' | b'\t' | b'\x0b' | b'\x0c') {
+                        end -= 1;
+                    }
+                    let subscript = indexable_end == Some(end) || bytes[..end].ends_with(b"->");
+                    if subscript || !hash_braces.is_empty() {
+                        hash_braces.push(subscript);
+                    }
+                }
                 index += 1;
                 regex_allowed = Some(true);
                 continue;
             }
             if matches!(bytes[index], b'$' | b'@' | b'%') {
                 index = perl_variable_end(bytes, index);
+                indexable_end = Some(index);
                 regex_allowed = Some(false);
                 continue;
             }
@@ -4804,7 +4859,9 @@ impl<'a> Scanner<'a> {
                 }
                 b'\r' | b'\n' => {
                     index = consume_newline(bytes, index);
-                    self.add_safe_checkpoint(index);
+                    if hash_braces.is_empty() {
+                        self.add_safe_checkpoint(index);
+                    }
                     regex_allowed = Some(true);
                 }
                 _ => index += 1,
@@ -5182,9 +5239,11 @@ impl<'a> Scanner<'a> {
                 child.scan_language();
                 self.merge_mapped(child, &mapped, info_end);
             }
-            if language == Language::Haskell {
-                for comment in &mut self.comments[first..] {
-                    comment.embedded_haskell = true;
+            for comment in &mut self.comments[first..] {
+                if language.preserves_layout()
+                    || (preserves_doc_layout(language, comment.kind) && !comment.action().removes())
+                {
+                    comment.embedded_layout = Some(language);
                 }
             }
         }
@@ -5413,6 +5472,8 @@ impl<'a> Scanner<'a> {
                 | Language::Markdown
                 | Language::Perl
                 | Language::Haskell
+                | proof_languages!()
+                | automation_languages!()
                 | Language::Unknown => {}
             }
             self.merge_child(child);
@@ -5690,6 +5751,8 @@ fn is_load_bearing(name: &str, language: Language) -> bool {
         | Language::Markdown
         | Language::Perl
         | Language::Haskell
+        | proof_languages!()
+        | automation_languages!()
         | Language::Unknown => false,
     }
 }
@@ -5794,7 +5857,47 @@ fn first_match(set: &RegexSet, raw: &[u8], sources: &[String]) -> Option<(usize,
     Some((index, pattern))
 }
 
+fn specification_name(raw: &[u8], language: Language) -> Option<&'static str> {
+    if !raw.starts_with(b"//@") && !raw.starts_with(b"/*@") {
+        return None;
+    }
+    if matches!(language, Language::C | Language::Cpp) {
+        Some("ACSL")
+    } else if language == Language::Java {
+        Some("JML")
+    } else {
+        None
+    }
+}
+
+const DUNE_SCRIPT: &[u8] = b"(* -*- tuareg -*- *)";
+
+pub(crate) fn dune_script_marker(language: Language, start: usize, raw: &[u8]) -> bool {
+    language == Language::Dune && start == 0 && raw == DUNE_SCRIPT
+}
+
 fn directive_name_of(raw: &[u8], language: Language) -> Option<&'static str> {
+    if language == Language::Dune && raw == DUNE_SCRIPT {
+        return Some("Dune OCaml script");
+    }
+    if (matches!(language, automation_languages!()) || raw.starts_with(b"#!"))
+        && let Some((name, _)) = automation::instruction(language, raw)
+    {
+        return Some(name);
+    }
+    if language == Language::Dockerfile
+        && let Some((name, _)) = manifests::container_directive(raw)
+    {
+        return Some(name);
+    }
+    if let Some(name) = specification_name(raw, language) {
+        return Some(name);
+    }
+    if matches!(language, proof_languages!())
+        && let Some(name) = proof::protected_name(language, raw)
+    {
+        return Some(name);
+    }
     if language == Language::Haskell
         && let Some(name) = haskell::directive(raw)
     {
@@ -5905,7 +6008,31 @@ fn explain_kept_or_removed(
             | CommentKind::OptimizerHint
             | CommentKind::VersionComment
             | CommentKind::LoadBearing => DispositionExplanation::KeptLoadBearing {
-                name: directive_name_of(raw, language),
+                name: if language == Language::Rego {
+                    Some("Rego metadata")
+                } else if language == Language::Fish {
+                    Some("fish line continuation")
+                } else if language == Language::Makefile {
+                    Some("Makefile backslash pair")
+                } else if language == Language::Gotemplate {
+                    Some("Go template whitespace control")
+                } else if language == Language::Jinja {
+                    Some("Jinja whitespace control")
+                } else if language == Language::Xml {
+                    if templates::xml_conditional(raw) {
+                        Some("XML conditional")
+                    } else {
+                        Some("XML text boundary")
+                    }
+                } else {
+                    directive_name_of(raw, language).or_else(|| {
+                        if language == Language::Powershell {
+                            Some("PowerShell signature")
+                        } else {
+                            (language == Language::Vhdl && raw.starts_with(b"--")).then_some("PSL")
+                        }
+                    })
+                },
             },
         };
     }
@@ -6016,8 +6143,8 @@ pub fn explain_comment_with(
     if is_yaml_structural_trail(comment.disposition()) {
         return DispositionExplanation::KeptStructural { language };
     }
-    if comment.embedded_haskell {
-        return explain_kept_or_removed(patterns, comment.kind, raw, Language::Haskell, options);
+    if let Some(embedded) = comment.embedded_layout {
+        return explain_kept_or_removed(patterns, comment.kind, raw, embedded, options);
     }
     explain_disposition_with(patterns, comment.kind, raw, language, options)
 }
@@ -6070,6 +6197,9 @@ pub(crate) fn classify_comment(
     {
         return CommentKind::Encoding;
     }
+    if dune_script_marker(language, start, raw) {
+        return CommentKind::LoadBearing;
+    }
     if language == Language::Haskell && haskell::guards_line_splice(source, start, end) {
         return CommentKind::LoadBearing;
     }
@@ -6079,15 +6209,33 @@ pub(crate) fn classify_comment(
     if raw.starts_with(b"/*!") && language == Language::Sql {
         return CommentKind::VersionComment;
     }
-    if language == Language::Haskell && lexical == CommentKind::LoadBearing {
+    if specification_name(raw, language).is_some() {
+        return CommentKind::LoadBearing;
+    }
+    let intrinsic = matches!(
+        language,
+        Language::Haskell | proof_languages!() | automation_languages!()
+    );
+    if intrinsic && lexical == CommentKind::LoadBearing {
         return lexical;
+    }
+    if (matches!(language, automation_languages!()) || raw.starts_with(b"#!"))
+        && let Some((_, kind)) = automation::instruction(language, raw)
+    {
+        if language == Language::Powershell && kind == CommentKind::Directive {
+            let from = line_start(source, start)
+                .max(byte_order_mark_width(source))
+                .min(start);
+            if !source[from..start].trim_ascii().is_empty() {
+                return lexical;
+            }
+        }
+        return kind;
     }
     if legal_marker(trimmed).is_some() {
         return CommentKind::License;
     }
-    if language == Language::Haskell
-        && matches!(lexical, CommentKind::DocLine | CommentKind::DocBlock)
-    {
+    if intrinsic && matches!(lexical, CommentKind::DocLine | CommentKind::DocBlock) {
         return lexical;
     }
     if language == Language::Yaml {
@@ -6286,7 +6434,65 @@ fn is_encoding_declaration(source: &[u8], start: usize, raw: &[u8]) -> bool {
 ///
 /// The same reading `[policy.allow] tags` matches against, so a caller that wants to know what a comment *says* asks the same question the tag rule asks rather than writing a second answer to it.
 pub fn comment_text(raw: &[u8]) -> &[u8] {
-    strip_comment_markers(raw)
+    const PAIRS: &[(&[u8], &[u8])] = &[
+        (b"#|", b"|#"),
+        (b"%{{", b"}}%"),
+        (b"%{", b"}%"),
+        (b"(;", b";)"),
+        (b"$(", b"$)"),
+        (b"<#", b"#>"),
+        (b"{{/*", b"*/}}"),
+        (b"{#", b"#}"),
+    ];
+    PAIRS
+        .iter()
+        .find_map(|&(left, right)| raw.strip_prefix(left)?.strip_suffix(right))
+        .or_else(|| bracket_comment_body(raw))
+        .unwrap_or_else(|| strip_comment_markers(raw))
+}
+
+fn bracket_comment_body(raw: &[u8]) -> Option<&[u8]> {
+    let token = raw.strip_prefix(b"#").or_else(|| raw.strip_prefix(b"--"))?;
+    let level = long_bracket_level(token, 0)?;
+    let width = level + 2;
+    let (end, closed) = long_bracket_end(token, width, level);
+    (closed && end == token.len()).then(|| &token[width..end - width])
+}
+
+fn documentation_text<'a>(raw: &'a [u8], body: &'a [u8]) -> &'a [u8] {
+    if let Some(text) = raw.strip_prefix(b"|||") {
+        return text;
+    }
+    if raw.starts_with(b"(*&") || raw.starts_with(b"(*^") {
+        return body.get(1..).unwrap_or_default();
+    }
+    if (raw.starts_with(b"{-") || raw.starts_with(b"--"))
+        && let [b'|' | b'^', text @ ..] = body.trim_ascii_start()
+    {
+        return text;
+    }
+    body
+}
+
+impl Comment {
+    /// Return the text used for tag matching, or `None` if the span is outside `source`.
+    pub fn text<'a>(&self, source: &'a [u8]) -> Option<&'a [u8]> {
+        let raw = source.get(self.span.start..self.span.end)?;
+        Some(match self.kind {
+            CommentKind::Block => comment_text(raw),
+            CommentKind::DocBlock => documentation_text(raw, comment_text(raw)),
+            CommentKind::DocLine => documentation_text(raw, strip_comment_markers(raw)),
+            CommentKind::Line
+            | CommentKind::Directive
+            | CommentKind::License
+            | CommentKind::HtmlComment
+            | CommentKind::Shebang
+            | CommentKind::Encoding
+            | CommentKind::OptimizerHint
+            | CommentKind::VersionComment
+            | CommentKind::LoadBearing => strip_comment_markers(raw),
+        })
+    }
 }
 
 pub(crate) fn strip_comment_markers(raw: &[u8]) -> &[u8] {
@@ -6295,13 +6501,22 @@ pub(crate) fn strip_comment_markers(raw: &[u8]) -> &[u8] {
 }
 
 pub(crate) const BUILTIN_OPENERS: &[&[u8]] = &[
-    b"<!--", b"///", b"//!", b"//", b"/**", b"/*", b"(**", b"(*", b"{-", b";;", b";", b"--", b"%",
-    b"#",
+    b"<!--", b"///", b"//!", b"//", b"/**", b"/*!", b"/*", b"(**", b"(*", b"{-", b"/-", b";;",
+    b";", b"--", b"%", b"#",
 ];
 
-pub(crate) const BUILTIN_CLOSERS: &[&[u8]] = &[b"-->", b"*/", b"*)", b"-}"];
+pub(crate) const BUILTIN_CLOSERS: &[&[u8]] = &[b"-->", b"*/", b"*)", b"-}", b"-/"];
 
 pub(crate) fn comment_marker_bounds(raw: &[u8]) -> (usize, usize) {
+    let line_marker = match raw {
+        [b'c', space, ..] if space.is_ascii_whitespace() => Some(1),
+        [b'\\', b'*', ..] | [b':', b':', ..] => Some(2),
+        [marker @ (b';' | b'%'), ..] => Some(raw.iter().take_while(|&byte| byte == marker).count()),
+        _ => manifests::batch_marker(raw),
+    };
+    if let Some(prefix) = line_marker {
+        return (prefix, raw.len());
+    }
     marker_bounds_with(raw, BUILTIN_OPENERS, BUILTIN_CLOSERS)
 }
 
@@ -6425,6 +6640,9 @@ fn directive_name(text: &str, language: Language, raw: &[u8]) -> Option<&'static
     if opens_with_keyword(compact, "shellcheck") {
         return Some("shellcheck");
     }
+    if language == Language::Dockerfile && opens_with_keyword(compact, "hadolint") {
+        return Some("hadolint");
+    }
     if opens_with_keyword(compact, "nosonar") {
         return Some("nosonar");
     }
@@ -6458,6 +6676,12 @@ fn directive_name(text: &str, language: Language, raw: &[u8]) -> Option<&'static
                 .find(|prefix| compact.starts_with(prefix))
         }
         Language::Yaml => {
+            if let Some(rest) = text.strip_prefix("zizmor:")
+                && let Some(audits) = rest.trim_start().strip_prefix("ignore[")
+                && audits.find(']').is_some_and(|end| end > 0)
+            {
+                return Some("zizmor:");
+            }
             if opens_with_keyword(text, "@schema") {
                 return Some("@schema");
             }
@@ -6581,6 +6805,8 @@ fn directive_name(text: &str, language: Language, raw: &[u8]) -> Option<&'static
         | Language::Svelte
         | Language::Markdown
         | Language::Haskell
+        | proof_languages!()
+        | automation_languages!()
         | Language::Unknown => None,
     }
 }
@@ -6866,11 +7092,10 @@ fn csharp_hole_close(bytes: &[u8], index: usize, braces: usize) -> (usize, bool)
 }
 
 fn csharp_line_terminator_width(bytes: &[u8], index: usize) -> Option<usize> {
-    csharp_unicode_line_terminator_width(bytes, index)
-        .or_else(|| unicode_line_terminator_width(bytes, index))
+    non_ascii_line_break_width(bytes, index).or_else(|| unicode_line_terminator_width(bytes, index))
 }
 
-fn csharp_unicode_line_terminator_width(bytes: &[u8], index: usize) -> Option<usize> {
+pub(crate) fn non_ascii_line_break_width(bytes: &[u8], index: usize) -> Option<usize> {
     match bytes.get(index) {
         Some(0xc2) if bytes.get(index + 1) == Some(&0x85) => Some(2),
         Some(0xe2)
@@ -7577,6 +7802,22 @@ fn is_line_terminator(byte: u8) -> bool {
     matches!(byte, b'\r' | b'\n')
 }
 
+fn agda_line_end(bytes: &[u8], start: usize) -> usize {
+    (start..bytes.len())
+        .find(|&i| {
+            matches!(bytes[i], b'\r' | b'\n' | 12) || non_ascii_line_break_width(bytes, i).is_some()
+        })
+        .unwrap_or(bytes.len())
+}
+
+fn lf_line_end(bytes: &[u8], start: usize) -> usize {
+    let body = &bytes[start..];
+    memchr::memchr(b'\n', body).map_or(bytes.len(), |n| {
+        let cr = usize::from(body[..n].ends_with(b"\r"));
+        start + n - cr
+    })
+}
+
 fn line_end(bytes: &[u8], mut index: usize) -> usize {
     while index < bytes.len() && !matches!(bytes[index], b'\r' | b'\n') {
         index += 1;
@@ -7905,13 +8146,24 @@ enum ShellCaseState {
     Body,
 }
 
+enum HeredocSyntax {
+    Shell,
+    Dockerfile,
+}
+
 struct Heredoc {
+    syntax: HeredocSyntax,
     operator: usize,
     delimiter: Vec<u8>,
     strip_tabs: bool,
 }
 
-fn parse_heredoc(bytes: &[u8], index: usize, reach: &mut Reach) -> Option<(Heredoc, usize)> {
+fn parse_heredoc(
+    bytes: &[u8],
+    index: usize,
+    reach: &mut Reach,
+    syntax: HeredocSyntax,
+) -> Option<(Heredoc, usize)> {
     reach.byte(index + 2);
     let strip_tabs = bytes.get(index + 2) == Some(&b'-');
     let mut cursor = index + if strip_tabs { 3 } else { 2 };
@@ -7941,7 +8193,9 @@ fn parse_heredoc(bytes: &[u8], index: usize, reach: &mut Reach) -> Option<(Hered
                     cursor += 3;
                 } else if matches!(escaped, b'\r' | b'\n') {
                     cursor += 2;
-                } else if matches!(escaped, b'$' | b'`' | b'"' | b'\\') {
+                } else if matches!(escaped, b'$' | b'"' | b'\\')
+                    || (escaped == b'`' && matches!(syntax, HeredocSyntax::Shell))
+                {
                     delimiter.push(escaped);
                     cursor += 2;
                 } else {
@@ -7954,9 +8208,14 @@ fn parse_heredoc(bytes: &[u8], index: usize, reach: &mut Reach) -> Option<(Hered
             }
             continue;
         }
-        if byte.is_ascii_whitespace()
-            || matches!(byte, b';' | b'|' | b'&' | b'(' | b')' | b'<' | b'>')
-        {
+        let ends_word = match syntax {
+            HeredocSyntax::Shell => {
+                byte.is_ascii_whitespace()
+                    || matches!(byte, b';' | b'|' | b'&' | b'(' | b')' | b'<' | b'>')
+            }
+            HeredocSyntax::Dockerfile => manifests::argument_space(bytes, cursor).is_some(),
+        };
+        if ends_word {
             break;
         }
         match byte {
@@ -7996,6 +8255,7 @@ fn parse_heredoc(bytes: &[u8], index: usize, reach: &mut Reach) -> Option<(Hered
     }
     Some((
         Heredoc {
+            syntax,
             operator: index,
             delimiter,
             strip_tabs,
@@ -8006,7 +8266,13 @@ fn parse_heredoc(bytes: &[u8], index: usize, reach: &mut Reach) -> Option<(Hered
 
 fn heredoc_body_end(bytes: &[u8], mut index: usize, heredoc: &Heredoc) -> Option<usize> {
     while index <= bytes.len() {
-        let end = line_end(bytes, index);
+        let (end, next) = match heredoc.syntax {
+            HeredocSyntax::Shell => {
+                let end = line_end(bytes, index);
+                (end, consume_newline(bytes, end).min(bytes.len()))
+            }
+            HeredocSyntax::Dockerfile => manifests::container_line(bytes, index),
+        };
         let mut line = &bytes[index..end];
         if heredoc.strip_tabs {
             let first = line
@@ -8016,16 +8282,12 @@ fn heredoc_body_end(bytes: &[u8], mut index: usize, heredoc: &Heredoc) -> Option
             line = &line[first..];
         }
         if line == heredoc.delimiter {
-            return Some(if end < bytes.len() {
-                consume_newline(bytes, end)
-            } else {
-                end
-            });
+            return Some(next);
         }
         if end == bytes.len() {
             break;
         }
-        index = consume_newline(bytes, end);
+        index = next;
     }
     None
 }
@@ -9838,6 +10100,8 @@ fn next_c_family_trigger(
         | Language::Markdown
         | Language::Perl
         | Language::Haskell
+        | proof_languages!()
+        | automation_languages!()
         | Language::Unknown => memchr3(b'/', b'"', b'\'', remaining),
     }?;
     Some(start + primary)
@@ -10058,6 +10322,73 @@ mod tests {
     }
 
     #[test]
+    fn proof_line_end_distinguishes_bare_cr_from_crlf() {
+        for (input, end) in [
+            (b"abc\rdef\nnext".as_slice(), 7),
+            (b"abc\r\nnext", 3),
+            (b"abc\r", 4),
+            (b"abc\n", 3),
+            (b"abc", 3),
+            (b"\r\n", 0),
+            (b"\n", 0),
+            (b"", 0),
+        ] {
+            let mut source = b"first\n--".to_vec();
+            let start = source.len();
+            source.extend_from_slice(input);
+            assert_eq!(lf_line_end(&source, start), start + end, "{input:?}");
+        }
+    }
+
+    #[test]
+    fn proof_line_end_respects_agda_separators_and_lookalikes() {
+        for separator in ["\r", "\n", "\r\n", "\x0c", "\u{85}", "\u{2028}", "\u{2029}"] {
+            let prefix = "a\n-- text";
+            let source = format!("{prefix}{separator}x = Set");
+            assert_eq!(agda_line_end(source.as_bytes(), 2), prefix.len());
+            assert_eq!(
+                non_ascii_line_break_width(source.as_bytes(), prefix.len()),
+                (!separator.is_ascii()).then_some(separator.len())
+            );
+        }
+        for suffix in [
+            b"\xc2".as_slice(),
+            b"\xc2\xa0",
+            b"\xe2",
+            b"\xe2\x80",
+            b"\xe2\x80\xa7",
+            b"\xe2\x81\xa8",
+            b"\x0b",
+            b"",
+        ] {
+            let mut source = b"--".to_vec();
+            source.extend_from_slice(suffix);
+            assert_eq!(non_ascii_line_break_width(&source, 2), None);
+            assert_eq!(agda_line_end(&source, 2), source.len());
+        }
+    }
+
+    #[test]
+    fn adjacent_acl2_blocks_are_separate_reflow_units() {
+        let source = b"#| First sentence. Another thought. |#\n#| Second paragraph. |#\n";
+        let options = ScanOptions {
+            policy: Policy::None,
+            style: crate::StyleRules {
+                wrap: crate::Wrap::Sentence,
+                ..Default::default()
+            },
+            ..Default::default()
+        };
+        let report = scan(source, Language::Acl2, options);
+        assert_eq!(report.comments.len(), 2);
+        assert_eq!(
+            eligible_stretches(source, &report.comments, 0, crate::Markers::BUILTIN),
+            [(0, 1), (1, 2)]
+        );
+        assert!(report.runs.is_empty());
+    }
+
+    #[test]
     fn rust_nested_and_raw() {
         let report = comments(
             br##"r#"// nope"# /* one /* two */ end */ // yes"##,
@@ -10124,8 +10455,8 @@ mod tests {
         assert_eq!(quoted[9], b'\n');
         assert_eq!(quoted[11], b'"');
         let mut reach = Reach::default();
-        let (heredoc, end) =
-            parse_heredoc(quoted, 4, &mut reach).expect("a quoted delimiter word spanning a line");
+        let (heredoc, end) = parse_heredoc(quoted, 4, &mut reach, HeredocSyntax::Shell)
+            .expect("a quoted delimiter word spanning a line");
         assert_eq!(heredoc.delimiter, b"EO\nF");
         assert_eq!(end, 12);
         assert_eq!(reach, Reach(13));
@@ -10137,7 +10468,8 @@ mod tests {
         let plain = b"cat <<EOF\nx\n";
         assert_eq!(plain[9], b'\n');
         let mut reach = Reach::default();
-        let (heredoc, end) = parse_heredoc(plain, 4, &mut reach).expect("a plain delimiter word");
+        let (heredoc, end) = parse_heredoc(plain, 4, &mut reach, HeredocSyntax::Shell)
+            .expect("a plain delimiter word");
         assert_eq!(heredoc.delimiter, b"EOF");
         assert_eq!(end, 9);
         assert_eq!(reach, Reach(10));
