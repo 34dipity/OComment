@@ -2,7 +2,7 @@
 
 use std::{collections::BTreeSet, fs, path::PathBuf};
 
-const SOURCES: [(&str, &str); 20] = [
+const SOURCES: [(&str, &str); 21] = [
     ("advice.rs", include_str!("../src/advice.rs")),
     ("atomic.rs", include_str!("../src/atomic.rs")),
     ("cli.rs", include_str!("../src/cli.rs")),
@@ -18,6 +18,10 @@ const SOURCES: [(&str, &str); 20] = [
     ("main.rs", include_str!("../src/main.rs")),
     ("output.rs", include_str!("../src/output.rs")),
     ("plugin.rs", include_str!("../src/plugin.rs")),
+    (
+        "plugin_fixture.rs",
+        include_str!("../src/plugin_fixture.rs"),
+    ),
     ("ratchet.rs", include_str!("../src/ratchet.rs")),
     ("selftest.rs", include_str!("../src/selftest.rs")),
     ("tags.rs", include_str!("../src/tags.rs")),
