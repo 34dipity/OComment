@@ -1543,6 +1543,29 @@
       }
     },
     {
+      "id": "idris-backend-through-return",
+      "language": "idris",
+      "operation": "transform",
+      "note": "An Idris code generation directive keeps the text after a bare carriage return.",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "%cg chez build\r-- option\nf = 2 -- drop\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 31,
+            "end": 38,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "%cg chez build\r-- option\nf = 2 \n"
+      }
+    },
+    {
       "id": "idris-backend-line",
       "language": "idris",
       "operation": "transform",

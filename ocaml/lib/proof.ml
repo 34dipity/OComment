@@ -173,7 +173,7 @@ let idris_backend_end source first =
   let opening = spaces finish in
   if name > first + 3 && finish > name && starts source opening "{" then
     through ~error:Uncertain source first (opening + 1) "}"
-  else line_end source first
+  else lf_line_end source first
 
 let idris_symbol_end source first =
   if List.exists (starts source first) ["[<"; "[>"; "[|"; "@{"; "`{"] then first + 2

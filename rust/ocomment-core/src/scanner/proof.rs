@@ -669,7 +669,7 @@ fn idris_backend_end(bytes: &[u8], start: usize) -> End {
     }
     let open = space(end);
     if name == start + 3 || end == name || bytes.get(open) != Some(&b'{') {
-        return Ok(line_end(bytes, start));
+        return Ok(super::lf_line_end(bytes, start));
     }
     super::regions::raw(bytes, start, open + 1, b"}").map_err(|_| Unclosed::Region(start))
 }
