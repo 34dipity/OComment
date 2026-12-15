@@ -61,6 +61,53 @@ fn repository() -> TempDir {
     directory
 }
 
+fn buffer(directory: &Path, arguments: &[&str], source: &[u8]) -> Output {
+    use std::io::Write;
+    use std::process::Stdio;
+
+    let mut child = common::isolated(binary())
+        .env("XDG_CONFIG_HOME", no_user_config())
+        .current_dir(directory)
+        .args(arguments)
+        .stdin(Stdio::piped())
+        .stdout(Stdio::piped())
+        .stderr(Stdio::piped())
+        .spawn()
+        .unwrap();
+    child.stdin.take().unwrap().write_all(source).unwrap();
+    child.wait_with_output().unwrap()
+}
+
+#[test]
+fn named_buffers_use_the_tracked_history_and_the_supplied_bytes() {
+    let directory = repository();
+    let root = directory.path();
+    let cwd = root.join("src");
+    fs::create_dir(&cwd).unwrap();
+    let file = cwd.join("sample.rs");
+    let old = b"// TODO: old promise\nfn f() {}\n";
+    fs::write(&file, old).unwrap();
+    git(root, &["add", "-A"], None);
+    git(
+        root,
+        &["commit", "-qm", "old"],
+        Some("2000-01-01T00:00:00 +0000"),
+    );
+    let disk = b"fn changed() {}\n";
+    fs::write(&file, disk).unwrap();
+    for name in ["sample.rs", "../src/sample.rs", file.to_str().unwrap()] {
+        let args = ["check", "--format", "human", "--stdin-filename", name, "-"];
+        let output = buffer(&cwd, &args, old);
+        assert_eq!(output.status.code(), Some(1), "{name}: {output:?}");
+        let findings = String::from_utf8(output.stdout).unwrap();
+        assert!(findings.contains("<stdin>:1:1:"), "{findings}");
+        assert!(findings.contains("old promise"), "{findings}");
+        let fresh = buffer(&cwd, &args, b"// TODO: new promise\nfn f() {}\n");
+        assert!(fresh.status.success(), "{fresh:?}");
+    }
+    assert_eq!(fs::read(&file).unwrap(), disk);
+}
+
 #[test]
 fn a_promise_is_fine_until_its_time_is_up() {
     let directory = repository();

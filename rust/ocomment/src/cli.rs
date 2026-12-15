@@ -818,8 +818,8 @@ fn run_target(
             });
             let mut report = scan_bytes(&file.source, &file, scanner, &plugin_host)?;
             let overdue = deadline::apply(
-                &resolved.root,
-                &file.path,
+                &resolved.cwd,
+                file.selection_path(),
                 &file.source,
                 &mut report,
                 &options.scan.allow,

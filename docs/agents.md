@@ -55,6 +55,9 @@ That is what makes this format usable as the body of a hook decision: there is n
 Pass the buffer name to select the language, dialect, profile, and path overrides.
 OComment reads the bytes from standard input and reports the path as `<stdin>`.
 OComment does not read or write the named file.
+When a tag has a deadline, `check`, `diff`, and `scan` compare the buffer with the named file's Git history.
+Relative names start at the directory where you run OComment.
+An uncommitted line has no age.
 
 ```sh
 ocomment scan --quiet --format jsonl --stdin-filename Proof.lean - < Proof.lean
