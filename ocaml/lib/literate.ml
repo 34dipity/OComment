@@ -135,8 +135,7 @@ let project source dialect =
           let rec ticks i = if i < n && text.[i] = '`' then ticks (i + 1) else i in
           let width = ticks 3 in
           let label = String.sub text width (n - width) in
-          let ends line = String.length line >= 3 && String.for_all ((=) '`') line in
-          fence := Some (pos, label = "" || label = "agda", ends)
+          fence := Some (pos, label = "" || label = "agda", (=) "```")
         end;
         hide pos finish in
     let include_rst = cryptol_rst () in

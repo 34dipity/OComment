@@ -304,9 +304,7 @@ pub(super) fn unlit(source: &[u8], dialect: Dialect) -> Result<Literate, usize> 
                     Dialect::AgdaOrg => text
                         .get(..close.len())
                         .is_some_and(|prefix| prefix.eq_ignore_ascii_case(close)),
-                    Dialect::AgdaMarkdown | Dialect::AgdaTypst => {
-                        text.len() >= close.len() && text.iter().all(|&b| b == close[0])
-                    }
+                    Dialect::AgdaMarkdown | Dialect::AgdaTypst => text == close,
                     _ => memchr::memmem::find(line, close).is_some(),
                 };
                 if closes {

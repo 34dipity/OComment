@@ -1971,6 +1971,54 @@
       }
     },
     {
+      "id": "agda-markdown-exact-close",
+      "language": "agda",
+      "operation": "transform",
+      "note": "A fourth backtick keeps the Agda block open.",
+      "options": {
+        "layout": "lines",
+        "dialect": "agda-markdown"
+      },
+      "source_utf8": "```agda\n````\nx -- drop\n  ```  \n-- prose\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 15,
+            "end": 22,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "```agda\n````\nx \n  ```  \n-- prose\n"
+      }
+    },
+    {
+      "id": "agda-typst-exact-close",
+      "language": "agda",
+      "operation": "transform",
+      "note": "A fourth backtick keeps the Agda block open.",
+      "options": {
+        "layout": "lines",
+        "dialect": "agda-typst"
+      },
+      "source_utf8": "```agda\n````\nx -- drop\n  ```  \n-- prose\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 15,
+            "end": 22,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "```agda\n````\nx \n  ```  \n-- prose\n"
+      }
+    },
+    {
       "id": "agda-anonymous-code",
       "language": "agda",
       "operation": "transform",
