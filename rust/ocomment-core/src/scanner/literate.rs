@@ -289,16 +289,16 @@ pub(super) fn unlit(source: &[u8], dialect: Dialect) -> Result<Literate, usize> 
         ) {
             let text = line.trim_ascii();
             if let Some((close, code, _)) = fence {
-                if text == close
-                    || (dialect == Dialect::IdrisOrg && text.eq_ignore_ascii_case(close))
-                    || (dialect == Dialect::AgdaOrg
-                        && text
-                            .get(..close.len())
-                            .is_some_and(|prefix| prefix.eq_ignore_ascii_case(close)))
-                    || (matches!(close, b"```" | b"~~~")
-                        && text.len() >= close.len()
-                        && text.iter().all(|&b| b == close[0]))
-                {
+                let closes = match dialect {
+                    Dialect::AgdaOrg => text
+                        .get(..close.len())
+                        .is_some_and(|prefix| prefix.eq_ignore_ascii_case(close)),
+                    Dialect::AgdaMarkdown | Dialect::AgdaTypst => {
+                        text.len() >= close.len() && text.iter().all(|&b| b == close[0])
+                    }
+                    _ => memchr::memmem::find(line, close).is_some(),
+                };
+                if closes {
                     fence = None;
                     end
                 } else if code {

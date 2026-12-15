@@ -2299,6 +2299,126 @@
       }
     },
     {
+      "id": "idris-close-md",
+      "language": "idris",
+      "operation": "transform",
+      "note": "An Idris closing marker consumes the complete line.",
+      "options": {
+        "layout": "lines",
+        "dialect": "idris-markdown"
+      },
+      "source_utf8": "```idris\nx -- drop\nprefix ``` notes\n-- prose\n```\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 11,
+            "end": 18,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "```idris\nx \nprefix ``` notes\n-- prose\n```\n"
+      }
+    },
+    {
+      "id": "idris-close-typ",
+      "language": "idris",
+      "operation": "transform",
+      "note": "An Idris closing marker consumes the complete line.",
+      "options": {
+        "layout": "lines",
+        "dialect": "idris-typst"
+      },
+      "source_utf8": "/* idris\nx -- drop\nprefix */ notes\n-- prose\n*/\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 11,
+            "end": 18,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "/* idris\nx \nprefix */ notes\n-- prose\n*/\n"
+      }
+    },
+    {
+      "id": "idris-close-tex",
+      "language": "idris",
+      "operation": "transform",
+      "note": "An Idris closing marker consumes the complete line.",
+      "options": {
+        "layout": "lines",
+        "dialect": "idris-tex"
+      },
+      "source_utf8": "\\begin{hidden}\nx -- drop\nprefix \\end{hidden} notes\n-- prose\n\\end{hidden}\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 17,
+            "end": 24,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "\\begin{hidden}\nx \nprefix \\end{hidden} notes\n-- prose\n\\end{hidden}\n"
+      }
+    },
+    {
+      "id": "idris-close-org",
+      "language": "idris",
+      "operation": "transform",
+      "note": "An Idris closing marker consumes the complete line.",
+      "options": {
+        "layout": "lines",
+        "dialect": "idris-org"
+      },
+      "source_utf8": "#+begin_src idris\nx -- drop\nprefix #+end_src notes\n-- prose\n#+end_src\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 20,
+            "end": 27,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "#+begin_src idris\nx \nprefix #+end_src notes\n-- prose\n#+end_src\n"
+      }
+    },
+    {
+      "id": "idris-org-close-case",
+      "language": "idris",
+      "operation": "transform",
+      "note": "The closing Org directive uses the case of its opener.",
+      "options": {
+        "layout": "lines",
+        "dialect": "idris-org"
+      },
+      "source_utf8": "#+BEGIN_SRC idris\n#+end_src\nx -- drop\n#+END_SRC\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 30,
+            "end": 37,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "#+BEGIN_SRC idris\n#+end_src\nx \n#+END_SRC\n"
+      }
+    },
+    {
       "id": "idris-markdown-fences",
       "language": "idris",
       "operation": "transform",

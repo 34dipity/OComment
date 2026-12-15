@@ -106,9 +106,7 @@ let project source dialect =
         if idris_markers <> [] then begin
           let matches (prefix, _) = starts source pos prefix in
           Option.iter (fun (_, close) ->
-            let ends line = if dialect = IdrisOrg then
-              String.lowercase_ascii line = String.lowercase_ascii close
-              else line = close in
+            let ends line = Option.is_some (seek (Bytes.unsafe_of_string line) close 0) in
             fence := Some (pos, true, ends)
           ) (List.find_opt matches idris_markers)
         end else if dialect = AgdaOrg then begin
