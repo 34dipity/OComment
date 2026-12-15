@@ -705,7 +705,6 @@ name = "nix"
 editor_ids = ["nix"]
 extensions = ["nix"]
 dialects = ["standard"]
-shebangs = ["nix-shell"]
 
 [[languages]]
 name = "dhall"

@@ -33,7 +33,7 @@ enum Spelling {
     NumericVersion,
 }
 
-const SHEBANGS: [(&str, Language, Dialect, Spelling); 32] = [
+const SHEBANGS: [(&str, Language, Dialect, Spelling); 31] = [
     (
         "pwsh",
         Language::Powershell,
@@ -49,12 +49,6 @@ const SHEBANGS: [(&str, Language, Dialect, Spelling); 32] = [
     (
         "groovy",
         Language::Groovy,
-        Dialect::Standard,
-        Spelling::Exact,
-    ),
-    (
-        "nix-shell",
-        Language::Nix,
         Dialect::Standard,
         Spelling::Exact,
     ),
@@ -639,11 +633,16 @@ pub fn detect_language(path: Option<&Path>, source: &[u8]) -> Option<Detection> 
     let first_line = source.split(|byte| *byte == b'\n').next().unwrap_or(source);
     if let Some(executable) = shebang_executable(first_line)
         && let Some(basename) = executable_basename(&executable)
-        && let Some((_, language, dialect, _)) = SHEBANGS
+    {
+        if basename.eq_ignore_ascii_case("nix-shell") {
+            return None;
+        }
+        if let Some((_, language, dialect, _)) = SHEBANGS
             .iter()
             .find(|(name, _, _, spelling)| interpreter_matches(basename, name, *spelling))
-    {
-        return Some(Detection::new(*language, *dialect, "shebang"));
+        {
+            return Some(Detection::new(*language, *dialect, "shebang"));
+        }
     }
 
     let prefix = &source[..source.len().min(4096)];
@@ -850,6 +849,28 @@ mod tests {
                 .language,
             Language::Python
         );
+    }
+
+    #[test]
+    fn nix_shell_without_a_known_interpreter_does_not_identify_the_body() {
+        for source in [
+            "#!/usr/bin/env nix-shell\n",
+            "#!/usr/bin/nix-shell\n#! nix-shell -p bash\n",
+            "#!/usr/bin/env nix-shell\n#! nix-shell -i custom\nprint '<html>'\n",
+            "#!/usr/bin/env -S nix-shell\n#! nix-shell -i\n",
+        ] {
+            assert_eq!(
+                detect_language(Some(Path::new("script")), source.as_bytes()),
+                None,
+                "{source}"
+            );
+            assert_eq!(
+                detect_language(Some(Path::new("entry.nix")), source.as_bytes())
+                    .unwrap()
+                    .language,
+                Language::Nix
+            );
+        }
     }
 
     #[test]
