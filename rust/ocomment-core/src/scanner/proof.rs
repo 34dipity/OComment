@@ -653,6 +653,10 @@ fn idris_expression(bytes: &[u8], start: usize, depth: usize) -> End {
     while let Some(&b) = bytes.get(i) {
         match b {
             b'{' if starts(bytes, i, b"{-") => i = nested_comment(bytes, i, Language::Idris)?,
+            b'@' | b'`' if bytes.get(i + 1) == Some(&b'{') => {
+                level += 1;
+                i += 2;
+            }
             b'{' => {
                 level += 1;
                 i += 1;
@@ -667,7 +671,7 @@ fn idris_expression(bytes: &[u8], start: usize, depth: usize) -> End {
             b'"' | b'#' => i = idris_string(bytes, i, depth + 1)?,
             b'\'' => i = super::haskell::character_end(bytes, i).unwrap_or(i + 1),
             b'-' if starts(bytes, i, b"--") => i = line_end(bytes, i),
-            _ => i += 1,
+            _ => i = idris_symbol_end(bytes, i),
         }
     }
     Err(Unclosed::Region(start))

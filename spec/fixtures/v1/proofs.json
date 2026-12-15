@@ -888,6 +888,121 @@
       }
     },
     {
+      "id": "idris-interpolated-operator",
+      "language": "idris",
+      "operation": "transform",
+      "options": {
+        "layout": "compact"
+      },
+      "source_utf8": "example = \"\\{\"x\" <-- \"y\"}\" -- remove\n",
+      "note": "A double dash inside an interpolated operator does not hide the closing brace.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 27,
+            "end": 36,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "example = \"\\{\"x\" <-- \"y\"}\" \n"
+      }
+    },
+    {
+      "id": "idris-interpolated-hash",
+      "language": "idris",
+      "operation": "transform",
+      "options": {
+        "layout": "compact"
+      },
+      "source_utf8": "example = #\"\\#{\"a\" ?--# \"b\"}\"# -- remove\n",
+      "note": "An operator in raw interpolation can end in a hash.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 31,
+            "end": 40,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "example = #\"\\#{\"a\" ?--# \"b\"}\"# \n"
+      }
+    },
+    {
+      "id": "idris-interpolated-nested",
+      "language": "idris",
+      "operation": "transform",
+      "options": {
+        "layout": "compact"
+      },
+      "source_utf8": "example = \"\\{f @{arg} (\"x\" <-- \"y\")}\" -- remove\n",
+      "note": "The brace after the instance marker still opens a nested group.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 38,
+            "end": 47,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "example = \"\\{f @{arg} (\"x\" <-- \"y\")}\" \n"
+      }
+    },
+    {
+      "id": "idris-interpolated-line",
+      "language": "idris",
+      "operation": "transform",
+      "options": {
+        "layout": "compact"
+      },
+      "source_utf8": "example = \"\\{f -- } ignored\n  x}\" -- remove\n",
+      "note": "A line comment in an expression hides its closing brace.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 34,
+            "end": 43,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "example = \"\\{f -- } ignored\n  x}\" \n"
+      }
+    },
+    {
+      "id": "idris-interpolated-bars",
+      "language": "idris",
+      "operation": "transform",
+      "options": {
+        "layout": "compact"
+      },
+      "source_utf8": "example = \"\\{\"x\" +||| \"y\"}\" -- remove\n",
+      "note": "The bars in an operator belong to the expression.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 28,
+            "end": 37,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "example = \"\\{\"x\" +||| \"y\"}\" \n"
+      }
+    },
+    {
       "id": "idris-literal-and-comment",
       "language": "idris",
       "operation": "transform",

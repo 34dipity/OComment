@@ -159,12 +159,13 @@ and idris_expression source depth first =
     else match Bytes.get source i with
       | '{' when starts source i "{-" ->
         step (block ~lang:Idris source i "{-" "-}") level
+      | ('@' | '`') when starts source (i + 1) "{" -> step (i + 2) (level + 1)
       | '{' -> step (i + 1) (level + 1)
       | '}' -> if level = 1 then i + 1 else step (i + 1) (level - 1)
       | '"' | '#' -> step (idris_string source (depth + 1) i) level
       | '\'' -> step (Option.value (character source i) ~default:(i + 1)) level
       | '-' when starts source i "--" -> step (line_end source i) level
-      | _ -> step (i + 1) level
+      | _ -> step (idris_symbol_end source i) level
   in step (first + 1) 1
 
 let cartouche source first =
