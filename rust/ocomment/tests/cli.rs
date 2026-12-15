@@ -3077,15 +3077,21 @@ fn staged_line_selection_excludes_context_between_hunks() {
     );
 }
 
-#[test]
-fn staged_rename_leaves_unchanged_lines_alone() {
+fn tracked_source_for_move(contents: &[u8], detection: &str) -> TempDir {
     let directory = repository();
     let root = directory.path();
-    let source = b"let value = 1; // already committed\n";
-    fs::write(root.join("before.rs"), source).unwrap();
-    git(root, &["config", "diff.renames", "true"]);
+    fs::write(root.join("before.rs"), contents).unwrap();
+    git(root, &["config", "diff.renames", detection]);
     git(root, &["add", "before.rs"]);
     git(root, &["commit", "-qm", "base"]);
+    directory
+}
+
+#[test]
+fn staged_rename_leaves_unchanged_lines_alone() {
+    let source = b"let value = 1; // already committed\n";
+    let directory = tracked_source_for_move(source, "true");
+    let root = directory.path();
     git(root, &["mv", "before.rs", "after.rs"]);
     assert!(git(root, &["diff", "--cached", "--name-status"]).starts_with(b"R100"));
     let fixed = run(root, &["fix", "--staged", "--policy", "all"]);
@@ -3096,14 +3102,10 @@ fn staged_rename_leaves_unchanged_lines_alone() {
 
 #[test]
 fn staged_rename_only_edits_added_lines() {
-    let directory = repository();
-    let root = directory.path();
     let original = "let value = 1; // existing\nlet other = value + 2;\n";
     let staged = format!("{original}let added = 3; // remove\n");
-    fs::write(root.join("before.rs"), original).unwrap();
-    git(root, &["config", "diff.renames", "true"]);
-    git(root, &["add", "before.rs"]);
-    git(root, &["commit", "-qm", "base"]);
+    let directory = tracked_source_for_move(original.as_bytes(), "true");
+    let root = directory.path();
     git(root, &["mv", "before.rs", "after.rs"]);
     fs::write(root.join("after.rs"), &staged).unwrap();
     git(root, &["add", "after.rs"]);
@@ -3120,13 +3122,9 @@ fn staged_rename_only_edits_added_lines() {
 
 #[test]
 fn staged_path_filters_preserve_the_source_of_a_rename() {
-    let directory = repository();
-    let root = directory.path();
     let original = "let value = 1; // keep\nlet other = value + 2;\n";
-    fs::write(root.join("before.rs"), original).unwrap();
-    git(root, &["config", "diff.renames", "true"]);
-    git(root, &["add", "before.rs"]);
-    git(root, &["commit", "-qm", "base"]);
+    let directory = tracked_source_for_move(original.as_bytes(), "true");
+    let root = directory.path();
     git(root, &["mv", "before.rs", "after[1].rs"]);
     let staged = format!("{original}let added = 3; // remove\n");
     let unrelated = b"let new = 4; // outside\n";
@@ -3156,13 +3154,9 @@ fn staged_path_filters_preserve_the_source_of_a_rename() {
 
 #[test]
 fn staged_copies_preserve_comments_in_inherited_lines() {
-    let directory = repository();
-    let root = directory.path();
     let original = "let value = 1; // existing\nlet other = value + 2;\n";
-    fs::write(root.join("before.rs"), original).unwrap();
-    git(root, &["config", "diff.renames", "copies"]);
-    git(root, &["add", "before.rs"]);
-    git(root, &["commit", "-qm", "base"]);
+    let directory = tracked_source_for_move(original.as_bytes(), "copies");
+    let root = directory.path();
     let source = format!("{original}let source = 3; // outside\n");
     let copied = format!("{original}let added = 4; // remove\n");
     fs::write(root.join("before.rs"), &source).unwrap();
