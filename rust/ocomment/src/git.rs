@@ -10,7 +10,7 @@ use crate::{
 };
 use anyhow::{Context, Result, anyhow, bail};
 use ocomment_core::{
-    ByteSpan, Diagnostic, Edit, PreparedScanner, Severity, TransformPlan, apply_edits,
+    Action, ByteSpan, Diagnostic, Edit, PreparedScanner, Severity, TransformPlan, apply_edits,
 };
 use std::{
     borrow::Cow,
@@ -170,7 +170,12 @@ pub fn run_staged(request: StagedRequest<'_>) -> Result<u8> {
         for comment in &full.report.comments {
             let start_line = lines.line_number(comment.span.start);
             let end_line = lines.line_number(comment.span.end.saturating_sub(1));
-            if comment.disposition().action().changes_bytes()
+            let planned = match comment.disposition().action() {
+                Action::Remove => !matches!(operation.half(), Some(Writes::RewritesOnly)),
+                Action::Rewrite => true,
+                Action::Keep => false,
+            };
+            if planned
                 && !fully_added(comment.span)
                 && ranges
                     .iter()

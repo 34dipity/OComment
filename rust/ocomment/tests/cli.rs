@@ -1671,6 +1671,11 @@ fn a_staged_plugin_edit_cannot_cross_an_unchanged_line() {
         assert!(report.contains("staged-existing-block-comment"), "{report}");
         assert!(!report.contains("-shared"), "{report}");
     }
+    let tidy = run(root, &["fix", "--staged", "--tidy"]);
+    assert_eq!(tidy.status.code(), Some(1), "{tidy:?}");
+    assert!(tidy.stdout.is_empty());
+    assert_eq!(git(root, &["write-tree"]), before);
+    assert_eq!(fs::read(&file).unwrap(), staged);
 }
 
 #[test]
