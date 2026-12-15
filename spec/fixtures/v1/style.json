@@ -2,6 +2,180 @@
   "version": 1,
   "cases": [
     {
+      "id": "wrap-twelf-delimiters",
+      "language": "twelf",
+      "operation": "transform",
+      "options": {
+        "policy": "none",
+        "layout": "lines",
+        "style": {
+          "wrap": "sentence",
+          "space_after_marker": true
+        }
+      },
+      "source_utf8": "%{ An ordinary sentence starts here. Another ordinary sentence follows and more words finish it. }%\n",
+      "note": "Reflow keeps a complete block inside its original delimiters.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 99,
+            "kind": "block",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "%{ An ordinary sentence starts here. Another ordinary sentence follows and more words finish it. }%\n",
+        "runs": []
+      }
+    },
+    {
+      "id": "wrap-beluga-delimiters",
+      "language": "beluga",
+      "operation": "transform",
+      "options": {
+        "policy": "none",
+        "layout": "lines",
+        "style": {
+          "wrap": "sentence",
+          "space_after_marker": true
+        }
+      },
+      "source_utf8": "%{ An ordinary sentence starts here. Another ordinary sentence follows and more words finish it. }%\n",
+      "note": "Reflow keeps a complete block inside its original delimiters.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 99,
+            "kind": "block",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "%{ An ordinary sentence starts here. Another ordinary sentence follows and more words finish it. }%\n",
+        "runs": []
+      }
+    },
+    {
+      "id": "wrap-beluga-doc-delimiters",
+      "language": "beluga",
+      "operation": "transform",
+      "options": {
+        "policy": "none",
+        "layout": "lines",
+        "style": {
+          "wrap": "sentence",
+          "space_after_marker": true
+        }
+      },
+      "source_utf8": "%{{ An ordinary sentence starts here. Another ordinary sentence follows and more words finish it. }}%\n",
+      "note": "Reflow keeps a complete block inside its original delimiters.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 101,
+            "kind": "doc-block",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "%{{ An ordinary sentence starts here. Another ordinary sentence follows and more words finish it. }}%\n",
+        "runs": []
+      }
+    },
+    {
+      "id": "wrap-cmake-bracket-delimiters",
+      "language": "cmake",
+      "operation": "transform",
+      "options": {
+        "policy": "none",
+        "layout": "lines",
+        "style": {
+          "wrap": "sentence",
+          "space_after_marker": true
+        }
+      },
+      "source_utf8": "#[==[ An ordinary sentence starts here. Another ordinary sentence follows and more words finish it. ]==]\n",
+      "note": "Reflow keeps a complete block inside its original delimiters.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 104,
+            "kind": "block",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "#[==[ An ordinary sentence starts here. Another ordinary sentence follows and more words finish it. ]==]\n",
+        "runs": []
+      }
+    },
+    {
+      "id": "wrap-lua-bracket-delimiters",
+      "language": "lua",
+      "operation": "transform",
+      "options": {
+        "policy": "none",
+        "layout": "lines",
+        "style": {
+          "wrap": "sentence",
+          "space_after_marker": true
+        }
+      },
+      "source_utf8": "--[=[ An ordinary sentence starts here. Another ordinary sentence follows and more words finish it. ]=]\n",
+      "note": "Reflow keeps a complete block inside its original delimiters.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 103,
+            "kind": "block",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "--[=[ An ordinary sentence starts here. Another ordinary sentence follows and more words finish it. ]=]\n",
+        "runs": []
+      }
+    },
+    {
+      "id": "wrap-twelf-nested-delimiters",
+      "language": "twelf",
+      "operation": "transform",
+      "options": {
+        "policy": "none",
+        "layout": "lines",
+        "style": {
+          "wrap": "sentence",
+          "space_after_marker": true
+        }
+      },
+      "source_utf8": "%{ Before. %{ The nested comment. More text. }% After. }%\n",
+      "note": "Reflow keeps a complete block inside its original delimiters.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 57,
+            "kind": "block",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "%{ Before. %{ The nested comment. More text. }% After. }%\n",
+        "runs": []
+      }
+    },
+    {
       "id": "wrap-isolated-dash",
       "language": "html",
       "operation": "transform",

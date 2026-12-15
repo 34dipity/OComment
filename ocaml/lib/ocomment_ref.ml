@@ -6889,8 +6889,9 @@ let shared_tag bodies tags =
     | Some tag ->
       if List.for_all (fun body -> opening body = Some tag) bodies then Some tag else None
 
-let is_block raw closers =
-  String.contains raw '\n'
+let is_block kind raw closers =
+  (match kind with Block | DocBlock | HtmlComment -> true | _ -> false)
+  || String.contains raw '\n'
   || List.exists (fun closer -> String.ends_with ~suffix:closer raw) closers
 
 let continuation_prefix interior star =
@@ -6995,7 +6996,7 @@ let reflow_run source (run : comment list) rules openers closers tags =
   if not (wrap_rewrites rules.wrap) then None
   else match run with
   | [] -> None
-  | [ only ] when is_block (Bytes.sub_string source only.span.start
+  | [ only ] when is_block only.kind (Bytes.sub_string source only.span.start
       (max 0 (only.span.finish - only.span.start))) closers ->
     reflow_block source only rules openers closers
   | first :: _ ->
@@ -7059,7 +7060,7 @@ let apply_style_rules_with source language options openers closers (comments : c
         (match comment.disposition with Keep _ -> true | Remove | Rewrite _ -> false)
         && Option.is_none comment.embedded_layout && subject_to_style comment.kind in
       let alone (comment : comment) =
-        is_block (Bytes.sub_string source comment.span.start
+        is_block comment.kind (Bytes.sub_string source comment.span.start
           (max 0 (comment.span.finish - comment.span.start))) closers in
       let stretches, open_ = List.fold_left (fun (stretches, open_) comment ->
         if not (reachable comment) then

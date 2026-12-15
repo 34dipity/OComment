@@ -82,7 +82,7 @@ pub(crate) fn reflow_run(
     }
     if let [only] = comments {
         let raw = source.get(only.span.start..only.span.end)?;
-        if is_block(raw, markers) {
+        if is_block(only.kind, raw, markers) {
             return reflow_block(source, only, rules, markers);
         }
     }
@@ -111,8 +111,11 @@ pub(crate) fn reflow_run(
     (bytes != source.get(span.start..span.end)?).then_some(bytes)
 }
 
-pub(crate) fn is_block(raw: &[u8], markers: Markers<'_>) -> bool {
-    raw.contains(&b'\n') || markers.closers.iter().any(|closer| raw.ends_with(closer))
+pub(crate) fn is_block(kind: crate::CommentKind, raw: &[u8], markers: Markers<'_>) -> bool {
+    use crate::CommentKind::{Block, DocBlock, HtmlComment};
+    matches!(kind, Block | DocBlock | HtmlComment)
+        || raw.contains(&b'\n')
+        || markers.closers.iter().any(|closer| raw.ends_with(closer))
 }
 
 fn reflow_block(

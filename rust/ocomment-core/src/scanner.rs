@@ -480,6 +480,7 @@ fn eligible_stretches(
             && !comment.action().removes()
             && subject_to_style(comment.kind);
         let alone = crate::style::is_block(
+            comment.kind,
             source
                 .get(comment.span.start..comment.span.end)
                 .unwrap_or_default(),
@@ -10219,6 +10220,26 @@ mod tests {
 
     fn comments(source: &[u8], language: Language) -> ScanReport {
         scan(source, language, ScanOptions::default())
+    }
+
+    #[test]
+    fn adjacent_acl2_blocks_are_separate_reflow_units() {
+        let source = b"#| First sentence. Another thought. |#\n#| Second paragraph. |#\n";
+        let options = ScanOptions {
+            policy: Policy::None,
+            style: crate::StyleRules {
+                wrap: crate::Wrap::Sentence,
+                ..Default::default()
+            },
+            ..Default::default()
+        };
+        let report = scan(source, Language::Acl2, options);
+        assert_eq!(report.comments.len(), 2);
+        assert_eq!(
+            eligible_stretches(source, &report.comments, 0, crate::Markers::BUILTIN),
+            [(0, 1), (1, 2)]
+        );
+        assert!(report.runs.is_empty());
     }
 
     #[test]
