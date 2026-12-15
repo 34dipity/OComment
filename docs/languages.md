@@ -219,6 +219,9 @@ Use `--dialect standard` to read ordinary source in a file with a literate exten
 | `.cnf` | DIMACS for a `p cnf` or `p wcnf` header with numeric counts after any leading comments | `--language dimacs` for a fragment |
 | `.lagda.md`, `.idr.md`, `.cry.md` | Literate Agda, Idris, or Cryptol, even when an editor reports Markdown | `--language markdown` for a regular Markdown document |
 
+The reserved names `BUILD`, `WORKSPACE`, `BUCK`, `TARGETS`, and `ROOT` require uppercase letters.
+For a script named `build`, OComment reads the shebang.
+
 When a suffix has no language of its own, OComment recognizes names such as `Dockerfile.test`, `Makefile.ci`, and `Jenkinsfile.release`.
 A known suffix takes precedence, so `Jenkinsfile.yaml` selects YAML.
 A Docker ignore file such as `Dockerfile.test.dockerignore` does not select the Dockerfile scanner.

@@ -599,6 +599,7 @@ pub fn detect_language(path: Option<&Path>, source: &[u8]) -> Option<Detection> 
         if let Some((language, dialect)) = by_extension {
             return Some(Detection::new(language, dialect, "extension"));
         }
+        let uppercase = name.bytes().all(|byte| byte.is_ascii_uppercase());
         let reserved = match lower.as_str() {
             ".envrc" | ".bashrc" | ".bash_profile" | ".bash_login" | ".bash_logout"
             | "pkgbuild" => Some((Language::Shell, Dialect::Bash53)),
@@ -606,7 +607,7 @@ pub fn detect_language(path: Option<&Path>, source: &[u8]) -> Option<Detection> 
                 Some((Language::Shell, Dialect::Zsh))
             }
             ".profile" | ".xprofile" => Some((Language::Shell, Dialect::PosixSh)),
-            "root" => Some((Language::Isabelle, Dialect::Standard)),
+            "root" if uppercase => Some((Language::Isabelle, Dialect::Standard)),
             "cabal.project" | "cabal.project.local" | "cabal.project.freeze" => {
                 Some((Language::Cabal, Dialect::Standard))
             }
@@ -622,7 +623,8 @@ pub fn detect_language(path: Option<&Path>, source: &[u8]) -> Option<Detection> 
                 Some((Language::Meson, Dialect::Standard))
             }
             ".gn" => Some((Language::Gn, Dialect::Standard)),
-            "build" | "workspace" | "buck" | "targets" | "tiltfile" => {
+            "tiltfile" => Some((Language::Starlark, Dialect::Standard)),
+            "build" | "workspace" | "buck" | "targets" if uppercase => {
                 Some((Language::Starlark, Dialect::Standard))
             }
             "justfile" | ".justfile" => Some((Language::Just, Dialect::Standard)),
@@ -887,6 +889,29 @@ mod tests {
             |path: &str| detect_language(Some(Path::new(path)), b"").map(|value| value.language);
         assert_eq!(guess("Jenkinsfile.prod"), Some(Language::Groovy));
         assert_eq!(guess("Jenkinsfile.yaml"), Some(Language::Yaml));
+    }
+
+    #[test]
+    fn uppercase_build_and_session_names_leave_other_scripts_to_the_shebang() {
+        let script = b"#!/bin/bash\nif [ $# -eq 0 ]; then exit 1; fi\n";
+        for path in [
+            "build",
+            "Build",
+            "workspace",
+            "buck",
+            "targets",
+            "root",
+            "Root",
+        ] {
+            let path = Some(Path::new(path));
+            let found = detect_language(path, script).unwrap();
+            assert_eq!(
+                (found.language, found.reason),
+                (Language::Shell, "shebang"),
+                "{path:?}"
+            );
+            assert_eq!(detect_language(path, b""), None, "{path:?}");
+        }
     }
 
     #[test]
