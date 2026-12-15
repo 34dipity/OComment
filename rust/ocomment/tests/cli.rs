@@ -3216,6 +3216,35 @@ fn staged_glob_pathspecs_limit_the_filter_to_one_directory() {
 }
 
 #[test]
+fn staged_case_insensitive_pathspecs_select_the_original_spelling() {
+    let directory = repository();
+    let root = directory.path();
+    fs::create_dir_all(root.join("src/deep")).unwrap();
+    let original = b"fn test() {} // remove\n";
+    fs::write(root.join("src/value.rs"), original).unwrap();
+    fs::write(root.join("src/deep/other.rs"), original).unwrap();
+    git(root, &["add", "."]);
+    let fixed = command()
+        .current_dir(root)
+        .env("PATH", test_path())
+        .env("GIT_ICASE_PATHSPECS", "1")
+        .args([
+            "fix",
+            "--staged",
+            "--index-only",
+            "--policy",
+            "all",
+            "SRC/VALUE.RS",
+        ])
+        .output()
+        .unwrap();
+    assert_eq!(fixed.status.code(), Some(1), "{fixed:?}");
+    assert_eq!(git(root, &["show", ":src/value.rs"]), b"fn test() {} \n");
+    assert_eq!(git(root, &["show", ":src/deep/other.rs"]), original);
+    assert_eq!(fs::read(root.join("src/value.rs")).unwrap(), original);
+}
+
+#[test]
 fn staged_line_selection_ignores_git_diff_opts() {
     let directory = repository();
     let root = directory.path();

@@ -663,6 +663,7 @@ fn added_line_ranges(
     let mut diff = Command::new("git");
     diff.env_remove("GIT_DIFF_OPTS")
         .env_remove("GIT_GLOB_PATHSPECS")
+        .env_remove("GIT_ICASE_PATHSPECS")
         .args([
             "--literal-pathspecs",
             "diff",
