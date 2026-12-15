@@ -581,6 +581,7 @@ fn added_line_ranges(root: &Path, path: &Path) -> Result<Vec<std::ops::Range<usi
                 "diff",
                 "--cached",
                 "--unified=0",
+                "--inter-hunk-context=0",
                 "--no-color",
                 "--no-textconv",
                 "--no-ext-diff",

@@ -2077,6 +2077,29 @@ fn staged_line_selection_ignores_external_diff_output() {
 }
 
 #[test]
+fn staged_line_selection_excludes_context_between_hunks() {
+    let directory = repository();
+    let root = directory.path();
+    let path = root.join("value.rs");
+    git(root, &["config", "diff.interHunkContext", "3"]);
+    fs::write(&path, b"let middle = 1; // existing\n").unwrap();
+    git(root, &["add", "value.rs"]);
+    git(root, &["commit", "-qm", "base"]);
+    fs::write(
+        &path,
+        b"let first = 0; // drop\nlet middle = 1; // existing\nlet last = 2; // drop\n",
+    )
+    .unwrap();
+    git(root, &["add", "value.rs"]);
+    let fixed = run(root, &["fix", "--staged", "--index-only"]);
+    assert_eq!(fixed.status.code(), Some(1), "{fixed:?}");
+    assert_eq!(
+        git(root, &["show", ":value.rs"]),
+        b"let first = 0; \nlet middle = 1; // existing\nlet last = 2; \n"
+    );
+}
+
+#[test]
 fn staged_fix_does_not_stage_unrelated_working_tree_changes() {
     let directory = repository();
     let path = directory.path().join("partial stage.rs");
