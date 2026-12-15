@@ -143,7 +143,7 @@ let project source dialect =
             String.for_all (fun c -> alnum c || c = '-')
               (String.sub text 3 (String.length text - 3)) in
           if code || foreign then
-            fence := Some (pos, code, (=) "```")
+            fence := Some (pos, code, fun line -> agda_markup line = "```")
         end;
         hide pos finish in
     let include_rst = cryptol_rst () in

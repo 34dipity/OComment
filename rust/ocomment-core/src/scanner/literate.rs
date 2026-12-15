@@ -126,7 +126,7 @@ impl FenceEnd {
                 .trim_ascii_start()
                 .get(..b"#+end_src".len())
                 .is_some_and(|prefix| prefix.eq_ignore_ascii_case(b"#+end_src")),
-            Self::AgdaBackticks => line.trim_ascii() == b"```",
+            Self::AgdaBackticks => trim_agda_markup(line) == b"```",
             Self::Idris(close) => memchr::memmem::find(line, close).is_some(),
         }
     }
