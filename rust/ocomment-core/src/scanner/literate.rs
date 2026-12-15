@@ -132,6 +132,21 @@ impl FenceEnd {
     }
 }
 
+fn agda_markup_space(byte: u8) -> bool {
+    byte.is_ascii_whitespace() || byte == 0x0b
+}
+
+fn trim_agda_markup(line: &[u8]) -> &[u8] {
+    let content = |byte: &u8| !agda_markup_space(*byte);
+    match (
+        line.iter().position(content),
+        line.iter().rposition(content),
+    ) {
+        (Some(first), Some(last)) => &line[first..=last],
+        _ => &[],
+    }
+}
+
 fn opening(line: &[u8], dialect: Dialect) -> Option<(FenceEnd, bool)> {
     if dialect == Dialect::AgdaOrg {
         const MARKER: &[u8] = b"#+begin_src agda2";
@@ -144,6 +159,7 @@ fn opening(line: &[u8], dialect: Dialect) -> Option<(FenceEnd, bool)> {
         return opens.then_some((FenceEnd::AgdaOrg, true));
     }
     if matches!(dialect, Dialect::AgdaMarkdown | Dialect::AgdaTypst) {
+        let line = trim_agda_markup(line);
         let code = line.ends_with(b"```") || line.ends_with(b"```agda");
         let foreign = line
             .strip_prefix(b"```")

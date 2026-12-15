@@ -18,6 +18,11 @@ let agda_opens marker line =
       | _ -> seek (i + 1) in
   seek 0
 
+let agda_markup text =
+  if String.contains text '\011' then
+    String.trim (String.map (function '\011' -> ' ' | c -> c) text)
+  else text
+
 let normalize_space line =
   let out = Buffer.create (String.length line) in
   let rec fold i =
@@ -131,6 +136,7 @@ let project source dialect =
             fence := Some (pos, true, ends)
           end
         end else begin
+          let text = agda_markup text in
           let code = String.ends_with ~suffix:"```agda" text || String.ends_with ~suffix:"```" text in
           let foreign =
             String.starts_with ~prefix:"```" text &&

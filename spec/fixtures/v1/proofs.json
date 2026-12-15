@@ -2685,6 +2685,150 @@
       }
     },
     {
+      "id": "agda-markdown-foreign-trailing-vtab",
+      "language": "agda",
+      "operation": "transform",
+      "note": "A vertical tab after a foreign label keeps the next line inside the example.",
+      "options": {
+        "layout": "lines",
+        "dialect": "agda-markdown"
+      },
+      "source_utf8": "```text-2\u000b\n```agda\n-- prose\n```\n```agda\nx = 1 -- drop\n```\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 46,
+            "end": 53,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "```text-2\u000b\n```agda\n-- prose\n```\n```agda\nx = 1 \n```\n"
+      }
+    },
+    {
+      "id": "agda-markdown-foreign-leading-vtab",
+      "language": "agda",
+      "operation": "transform",
+      "note": "A vertical tab can precede a foreign opening fence.",
+      "options": {
+        "layout": "lines",
+        "dialect": "agda-markdown"
+      },
+      "source_utf8": "\u000b```text\n```agda\n-- prose\n```\n```agda\nx = 1 -- drop\n```\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 44,
+            "end": 51,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "\u000b```text\n```agda\n-- prose\n```\n```agda\nx = 1 \n```\n"
+      }
+    },
+    {
+      "id": "agda-markdown-code-trailing-vtab",
+      "language": "agda",
+      "operation": "transform",
+      "note": "An Agda label can end in a mix of tabs and vertical tabs.",
+      "options": {
+        "layout": "lines",
+        "dialect": "agda-markdown"
+      },
+      "source_utf8": "```agda\u000b\t\nx = 1 -- drop\n```\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 16,
+            "end": 23,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "```agda\u000b\t\nx = 1 \n```\n"
+      }
+    },
+    {
+      "id": "agda-typst-foreign-trailing-vtab",
+      "language": "agda",
+      "operation": "transform",
+      "note": "A vertical tab after a foreign label keeps the next line inside the example.",
+      "options": {
+        "layout": "lines",
+        "dialect": "agda-typst"
+      },
+      "source_utf8": "```text-2\u000b\n```agda\n-- prose\n```\n```agda\nx = 1 -- drop\n```\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 46,
+            "end": 53,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "```text-2\u000b\n```agda\n-- prose\n```\n```agda\nx = 1 \n```\n"
+      }
+    },
+    {
+      "id": "agda-typst-foreign-leading-vtab",
+      "language": "agda",
+      "operation": "transform",
+      "note": "A vertical tab can precede a foreign opening fence.",
+      "options": {
+        "layout": "lines",
+        "dialect": "agda-typst"
+      },
+      "source_utf8": "\u000b```text\n```agda\n-- prose\n```\n```agda\nx = 1 -- drop\n```\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 44,
+            "end": 51,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "\u000b```text\n```agda\n-- prose\n```\n```agda\nx = 1 \n```\n"
+      }
+    },
+    {
+      "id": "agda-typst-code-trailing-vtab",
+      "language": "agda",
+      "operation": "transform",
+      "note": "An Agda label can end in a mix of tabs and vertical tabs.",
+      "options": {
+        "layout": "lines",
+        "dialect": "agda-typst"
+      },
+      "source_utf8": "```agda\u000b\t\nx = 1 -- drop\n```\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 16,
+            "end": 23,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "```agda\u000b\t\nx = 1 \n```\n"
+      }
+    },
+    {
       "id": "agda-markdown-unrecognized-header",
       "language": "agda",
       "operation": "transform",
