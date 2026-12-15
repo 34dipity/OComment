@@ -340,7 +340,15 @@ enum Command {
     /// Remove comments in place through an atomic, rollback-backed transaction
     Fix(FixArgs),
     /// Print a unified diff of the changes fix would make
-    Diff(TargetArgs),
+    Diff {
+        #[command(flatten)]
+        target: TargetArgs,
+        #[arg(
+            long,
+            help = "Preview only the style changes that `fix --tidy` would make"
+        )]
+        tidy: bool,
+    },
     /// List every comment with its kind, disposition and byte span
     Scan(TargetArgs),
     /// Read source on stdin and write the stripped result to stdout
@@ -389,8 +397,10 @@ struct TargetArgs {
 
 #[derive(Clone, Debug, Default, Args)]
 struct GitArgs {
-    /// Read and update Git index blobs rather than treating the working tree as the source.
-    #[arg(long)]
+    #[arg(
+        long,
+        help = "Read staged files from the Git index, which only `fix` can update"
+    )]
     staged: bool,
     /// With `--staged`, do not attempt a uniquely mappable working-tree update.
     #[arg(long, requires = "staged")]
@@ -410,11 +420,16 @@ struct FixArgs {
     /// Print the patch `fix` would apply and write nothing.
     #[arg(long)]
     dry_run: bool,
-    /// Apply what the style rules rewrote and leave every removal to you.
-    ///
-    /// The removals are still reported and the run still exits 1 for them; what changes is that none of them reaches the file.
-    /// This is the half a machine can finish on its own, which is what makes it the half a commit hook may run unattended.
-    #[arg(long, conflicts_with = "interactive")]
+    #[arg(
+        long,
+        conflicts_with = "interactive",
+        help = "Apply style edits and leave removal candidates in place",
+        long_help = "Apply style edits and leave removal candidates in place.\n\
+                     When writing files, return 1 if removal candidates remain or the Git index changes.\n\
+                     With `--dry-run`, preview the same edits as `diff --tidy`.\n\
+                     The preview returns 1 for planned style edits.\n\
+                     Removal candidates alone leave the preview status at 0."
+    )]
     tidy: bool,
     /// Ask about each comment in turn and remove only the accepted ones.
     ///
@@ -424,15 +439,15 @@ struct FixArgs {
     interactive: bool,
 }
 
-impl FixArgs {
-    const fn writes(&self) -> Writes {
-        if self.tidy {
-            Writes::RewritesOnly
-        } else {
-            Writes::Everything
-        }
+const fn selected_writes(tidy: bool) -> Writes {
+    if tidy {
+        Writes::RewritesOnly
+    } else {
+        Writes::Everything
     }
+}
 
+impl FixArgs {
     fn target(self) -> TargetArgs {
         TargetArgs {
             paths: self.paths,
@@ -562,6 +577,13 @@ impl RunFlags {
     };
 }
 
+fn removal_action_diff() -> bool {
+    std::env::var_os("OCOMMENT_BIN").is_some_and(|binary| !binary.is_empty())
+        && std::env::var_os("INPUT_COMMAND").is_some_and(|command| command == "diff")
+        && std::env::var_os("INPUT_UPLOAD_SARIF")
+            .is_some_and(|upload| upload == "true" || upload == "false")
+}
+
 pub fn run() -> Result<u8> {
     let cli = Cli::parse();
     let common = cli.common;
@@ -571,7 +593,9 @@ pub fn run() -> Result<u8> {
                 .paths
                 .iter()
                 .any(|path| path.as_os_str() == STDIN_ARGUMENT),
-            Some(Command::Check(args) | Command::Scan(args) | Command::Diff(args)) => args
+            Some(
+                Command::Check(args) | Command::Scan(args) | Command::Diff { target: args, .. },
+            ) => args
                 .paths
                 .iter()
                 .any(|path| path.as_os_str() == STDIN_ARGUMENT),
@@ -617,7 +641,7 @@ pub fn run() -> Result<u8> {
         ),
         Some(Command::Check(args)) => run_target(Operation::Check, args, &common, RunFlags::NONE),
         Some(Command::Fix(args)) if args.dry_run => {
-            let operation = Operation::Diff(args.writes());
+            let operation = Operation::Diff(selected_writes(args.tidy));
             run_target(operation, args.target(), &common, RunFlags::DRY_RUN)
         }
         Some(Command::Fix(args)) if args.interactive => {
@@ -628,19 +652,24 @@ pub fn run() -> Result<u8> {
                 bail!("--interactive needs a terminal; run without -i or use `ocomment diff`");
             }
             run_target(
-                Operation::Fix(args.writes()),
+                Operation::Fix(selected_writes(args.tidy)),
                 args.target(),
                 &common,
                 RunFlags::INTERACTIVE,
             )
         }
         Some(Command::Fix(args)) => {
-            let operation = Operation::Fix(args.writes());
+            let operation = Operation::Fix(selected_writes(args.tidy));
             run_target(operation, args.target(), &common, RunFlags::NONE)
         }
-        Some(Command::Diff(args)) => run_target(
-            Operation::Diff(Writes::Everything),
-            args,
+        Some(Command::Diff { tidy: true, .. }) if removal_action_diff() => {
+            bail!(
+                "run `ocomment diff --tidy` directly because the action checks for removable comments"
+            );
+        }
+        Some(Command::Diff { target, tidy }) => run_target(
+            Operation::Diff(selected_writes(tidy)),
+            target,
             &common,
             RunFlags::NONE,
         ),
@@ -767,6 +796,7 @@ fn run_target(
         );
     let needs_plan = materialize_output
         || materialize_source_map
+        || operation.is_tidy_preview()
         || matches!(
             common.output.format,
             OutputFormat::Sarif | OutputFormat::Json | OutputFormat::Jsonl

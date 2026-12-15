@@ -7,6 +7,10 @@ All notable changes to OComment will be documented here. The project follows
 
 ### Added
 
+`ocomment diff --tidy` previews style changes in files, staged content, and standard input.
+Run the preview in a separate step from the [GitHub Action](docs/ci.md#inputs).
+The CLI prevents older action releases from treating a style preview as a removal check.
+
 - OComment scans 104 built-in languages.
   [Proof files](docs/languages.md#checking-proofs-and-build-files) include Lean, Rocq, Agda, Idris, Isabelle, TLA+, and SMT-LIB.
   The CLI and editors recognize GitHub Actions, GitLab CI/CD, Jenkins, Dockerfile, Makefile, Bazel, and Terraform inputs.
@@ -67,6 +71,18 @@ All notable changes to OComment will be documented here. The project follows
   GHC pragmas, script metadata, and Haddock documentation survive the default policy.
   Reports and Rust enums have changed as described in the [migration guide](docs/configuration.md#migrating-from-the-bundled-haskell-profile).
 - The Gleam profile distinguishes ordinary, item, and module comments.
+
+### Changed
+
+[Style previews](docs/reports.md#previewing-style-edits) with `ocomment fix --tidy --dry-run` now report only planned style edits and diagnostics.
+The `human` and `review` formats reserve standard output for the patch and send parse errors to standard error.
+The summary counts files with style edits and omits removal advice.
+JSON `decisions` and SARIF results omit removal findings, as do GitHub annotations.
+The scan report still lists removal candidates.
+JSON and agent instructions now label excerpts and point to the full patch.
+Match the file and byte span to `files[].edits` for the complete replacement.
+The agent format omits `RECHECK`, `TIDY-ALL`, and `REMOVE-ALL`.
+In the `github` and `agent` formats, a valid working file with only removal candidates now yields exit status 0 instead of 1.
 
 ### Fixed
 

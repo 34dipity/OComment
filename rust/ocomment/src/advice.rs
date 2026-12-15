@@ -1,6 +1,6 @@
-use crate::output::{ProcessedFile, sanitize_source_line};
+use crate::output::{Operation, ProcessedFile, sanitize_source_line};
 use ocomment_core::{
-    Age, Comment, CommentKind, Disposition, Language, Policy, ShapeRule, StyleRule,
+    Age, ByteSpan, Comment, CommentKind, Disposition, Language, Policy, ShapeRule, StyleRule,
 };
 use std::collections::BTreeSet;
 use std::path::PathBuf;
@@ -21,7 +21,7 @@ pub enum Decision {
 
 impl Decision {
     #[must_use]
-    pub fn instruction(&self) -> String {
+    pub fn instruction(&self, operation: Operation) -> String {
         match self {
             Self::Promise => "do what it promises, or delete it".to_owned(),
             Self::BesideCode => "move it above the code, or drop it".to_owned(),
@@ -38,6 +38,9 @@ impl Decision {
             ),
             Self::StricterThanTheKind { kind, keeps } => {
                 format!("keep `{kind}` comments with `{keeps}`, or mean to remove them")
+            }
+            Self::Restyle { .. } if operation.is_tidy_preview() => {
+                "use excerpts only for review and get the full patch with `--format human` for the same selection".to_owned()
             }
             Self::Restyle { .. } => {
                 "run `ocomment fix --tidy` and it is written for you".to_owned()
@@ -152,11 +155,13 @@ const DOC_PREFIX: [(Language, &str); 8] = [
 ];
 
 #[must_use]
-pub fn plan(files: &[ProcessedFile], policy: Policy) -> Vec<Group> {
+pub fn plan(files: &[ProcessedFile], policy: Policy, operation: Operation) -> Vec<Group> {
     let mut groups: Vec<Group> = Vec::new();
     for file in files {
-        for item in file_items(file, policy) {
-            let (decision, item) = item;
+        for (decision, item) in file_items(file, policy) {
+            if !operation.reports_span(file, ByteSpan::new(item.start, item.end)) {
+                continue;
+            }
             match groups.iter_mut().find(|group| group.decision == decision) {
                 Some(group) => group.items.push(item),
                 None => groups.push(Group {

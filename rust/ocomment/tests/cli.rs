@@ -182,6 +182,558 @@ fn repository() -> TempDir {
     directory
 }
 
+fn tidy_preview_inputs() -> TempDir {
+    let directory = tidy_repository();
+    let root = directory.path();
+    fs::write(root.join("other.rs"), b"let y = 1; // remove\n").unwrap();
+    let sample = root.join("sample.rs");
+    let mut broken = fs::read(sample).unwrap();
+    broken.extend_from_slice(b"let broken = \"unclosed\n");
+    fs::write(root.join("broken.rs"), broken).unwrap();
+    directory
+}
+
+#[test]
+fn tidy_dry_run_keeps_removal_findings_out_of_the_patch() {
+    let directory = tempfile::tempdir().unwrap();
+    let path = directory.path().join("sample.rs");
+    let source = b"let x = 1; // remove\n";
+    fs::write(&path, source).unwrap();
+    for format in ["review", "human"] {
+        let preview = run(
+            directory.path(),
+            &[
+                "fix",
+                "--dry-run",
+                "--tidy",
+                "--format",
+                format,
+                "sample.rs",
+            ],
+        );
+        assert_eq!(preview.status.code(), Some(0));
+        assert!(
+            preview.stdout.is_empty(),
+            "{}",
+            String::from_utf8_lossy(&preview.stdout)
+        );
+        assert_eq!(fs::read(&path).unwrap(), source);
+    }
+}
+
+#[test]
+fn tidy_dry_run_counts_only_files_with_style_edits() {
+    let directory = tidy_preview_inputs();
+    let root = directory.path();
+    let mixed = run(
+        root,
+        &["fix", "--tidy", "--dry-run", "sample.rs", "other.rs"],
+    );
+    assert_eq!(mixed.status.code(), Some(1));
+    assert_eq!(
+        String::from_utf8(mixed.stderr).unwrap(),
+        "Would rewrite comments in 1 file.\n"
+    );
+    let no_edits = run(root, &["fix", "--tidy", "--dry-run", "other.rs"]);
+    assert_eq!(no_edits.status.code(), Some(0));
+    assert_eq!(
+        String::from_utf8(no_edits.stderr).unwrap(),
+        "Nothing to tidy in 1 file.\n"
+    );
+}
+
+#[test]
+fn tidy_preview_exit_status_follows_edits_in_every_format() {
+    let directory = tidy_preview_inputs();
+    let root = directory.path();
+    let help = String::from_utf8(run(root, &["diff", "-h"]).stdout).unwrap();
+    let (_, option) = help.split_once("--format <FORMAT>").unwrap();
+    let (_, choices) = option.split_once("[possible values: ").unwrap();
+    let (formats, _) = choices.split_once(']').unwrap();
+    git(root, &["add", "sample.rs", "other.rs", "broken.rs"]);
+    let index = git(root, &["write-tree"]);
+    for format in formats.split(", ") {
+        for (file, expected) in [("other.rs", 0), ("sample.rs", 1), ("broken.rs", 2)] {
+            for source in [&[][..], &["--staged"]] {
+                let target = [source, &["--format", format, file]].concat();
+                let dry = run(
+                    root,
+                    &[&["fix", "--tidy", "--dry-run"][..], &target].concat(),
+                );
+                let preview = run(root, &[&["diff", "--tidy"][..], &target].concat());
+                let case = format!("{format} {file} {source:?}");
+                assert_eq!(dry.status.code(), Some(expected), "{case}");
+                assert_eq!(preview.status.code(), Some(expected), "{case}");
+                assert_eq!(preview.stdout, dry.stdout, "{case}");
+                assert_eq!(preview.stderr, dry.stderr, "{case}");
+            }
+        }
+    }
+    assert_eq!(git(root, &["write-tree"]), index);
+}
+
+#[test]
+fn diff_tidy_previews_only_the_edits_fix_tidy_writes() {
+    let directory = tidy_repository();
+    let root = directory.path();
+    let path = root.join("sample.rs");
+    let before = fs::read(&path).unwrap();
+    let dry = run(root, &["fix", "--tidy", "--dry-run", "sample.rs"]);
+    let preview = run(root, &["diff", "--tidy", "sample.rs"]);
+    assert_eq!(
+        preview.status.code(),
+        Some(1),
+        "{}",
+        String::from_utf8_lossy(&preview.stderr)
+    );
+    assert_eq!(preview.stdout, dry.stdout);
+    assert_eq!(preview.stderr, dry.stderr);
+    assert_eq!(fs::read(&path).unwrap(), before);
+    let patch = String::from_utf8(preview.stdout).unwrap();
+    assert!(patch.contains("+// NOTE: A second sentence.\n"));
+    assert!(patch.contains(" let x = 1; // NOTE: beside the code\n"));
+    let full = run(root, &["diff", "sample.rs"]);
+    assert!(
+        String::from_utf8(full.stdout)
+            .unwrap()
+            .contains("-let x = 1; // NOTE: beside the code\n")
+    );
+    let applied = run(root, &["fix", "--tidy", "sample.rs"]);
+    assert_eq!(applied.status.code(), Some(1));
+    let again = run(root, &["diff", "--tidy", "sample.rs"]);
+    assert!(again.status.success());
+    assert!(again.stdout.is_empty());
+}
+
+#[test]
+fn diff_tidy_uses_the_buffer_instead_of_the_named_file() {
+    let directory = tidy_repository();
+    let root = directory.path();
+    let path = root.join("sample.rs");
+    let source = fs::read(&path).unwrap();
+    fs::write(&path, b"let untouched = 1;\n").unwrap();
+    let preview = run_stdin(
+        root,
+        &["diff", "--tidy", "--stdin-filename", "sample.rs", "-q", "-"],
+        &source,
+    );
+    assert_eq!(
+        preview.status.code(),
+        Some(1),
+        "{}",
+        String::from_utf8_lossy(&preview.stderr)
+    );
+    assert!(preview.stderr.is_empty());
+    let patch = String::from_utf8(preview.stdout).unwrap();
+    assert!(patch.starts_with("--- a/<stdin>\n"));
+    assert!(patch.contains("+// NOTE: A second sentence.\n"));
+    assert!(patch.contains(" let x = 1; // NOTE: beside the code\n"));
+    assert_eq!(fs::read(path).unwrap(), b"let untouched = 1;\n");
+}
+
+#[test]
+fn diff_tidy_reads_the_index_and_leaves_both_copies_untouched() {
+    let directory = tidy_repository();
+    let root = directory.path();
+    let path = root.join("sample.rs");
+    let staged = fs::read(&path).unwrap();
+    git(root, &["add", "sample.rs"]);
+    let working = b"let untouched = 1;\n";
+    fs::write(&path, working).unwrap();
+    let preview = run(root, &["diff", "--tidy", "--staged", "sample.rs"]);
+    assert_eq!(
+        preview.status.code(),
+        Some(1),
+        "{}",
+        String::from_utf8_lossy(&preview.stderr)
+    );
+    let dry = run(
+        root,
+        &["fix", "--tidy", "--dry-run", "--staged", "sample.rs"],
+    );
+    assert_eq!(dry.stdout, preview.stdout);
+    assert!(
+        String::from_utf8(preview.stdout)
+            .unwrap()
+            .contains("+// NOTE: A second sentence.\n")
+    );
+    assert_eq!(git(root, &["show", ":sample.rs"]), staged);
+    assert_eq!(fs::read(path).unwrap(), working);
+}
+
+#[test]
+fn diff_tidy_leaves_check_and_scan_unchanged() {
+    let directory = tempfile::tempdir().unwrap();
+    for command in ["diff", "check", "scan"] {
+        let help = run(directory.path(), &[command, "--help"]);
+        assert_eq!(
+            String::from_utf8(help.stdout).unwrap().contains("--tidy"),
+            command == "diff"
+        );
+        if command != "diff" {
+            let rejected = run(directory.path(), &[command, "--tidy"]);
+            assert_eq!(rejected.status.code(), Some(2));
+        }
+    }
+}
+
+#[test]
+fn tidy_previews_offer_no_removal_commands_to_agents() {
+    let directory = tidy_preview_inputs();
+    let root = directory.path();
+    for args in [&["diff", "--tidy"][..], &["fix", "--dry-run", "--tidy"]] {
+        let mixed = run(root, &[args, &["--format", "agent", "sample.rs"]].concat());
+        assert_eq!(mixed.status.code(), Some(1));
+        let plan = String::from_utf8(mixed.stdout).unwrap();
+        assert!(plan.lines().any(|line| line.starts_with("TIDY ")), "{plan}");
+        assert!(
+            !plan
+                .lines()
+                .any(|line| line.starts_with("REMOVE-ALL ") || line.starts_with("DECIDE ")),
+            "{plan}"
+        );
+        let none = run(root, &[args, &["--format", "agent", "other.rs"]].concat());
+        assert!(none.status.success());
+        assert!(none.stdout.is_empty());
+    }
+}
+
+#[test]
+fn diff_tidy_rejects_style_results_for_the_removal_action() {
+    let directory = tidy_preview_inputs();
+    let root = directory.path();
+    for (file, status) in [("other.rs", 0), ("sample.rs", 1)] {
+        for (format, upload) in [("github", "false"), ("sarif", "true")] {
+            let summary = root.join("counts.json");
+            let action = [
+                ("OCOMMENT_BIN", binary()),
+                ("INPUT_COMMAND", "diff"),
+                ("INPUT_UPLOAD_SARIF", upload),
+            ];
+            let mut preview = command();
+            preview
+                .current_dir(root)
+                .env("GITHUB_ACTIONS", "true")
+                .envs(action)
+                .args(["diff", file, "--format", format, "--tidy"]);
+            if format == "sarif" {
+                preview.arg("--summary").arg(&summary);
+            }
+            let result = preview.output().unwrap();
+            assert_eq!(result.status.code(), Some(2), "{file} {format}");
+            assert!(result.stdout.is_empty());
+            assert!(!summary.exists());
+            let message = String::from_utf8(result.stderr).unwrap();
+            assert!(
+                message.contains("--tidy") && message.contains("action"),
+                "{message}"
+            );
+
+            for (key, value) in action {
+                let direct = preview.env_remove(key).output().unwrap();
+                assert_eq!(direct.status.code(), Some(status), "{file} {format} {key}");
+                if format == "sarif" {
+                    let sarif: serde_json::Value = serde_json::from_slice(&direct.stdout).unwrap();
+                    assert!(sarif["runs"].is_array());
+                    fs::remove_file(&summary).unwrap();
+                }
+                preview.env(key, value);
+            }
+        }
+    }
+}
+
+#[test]
+fn sarif_tidy_previews_offer_only_planned_fixes() {
+    let directory = tidy_preview_inputs();
+    let root = directory.path();
+    for (file, status) in [("sample.rs", 1), ("broken.rs", 2)] {
+        let result = run(root, &["diff", "--tidy", "--format", "sarif", file]);
+        assert_eq!(result.status.code(), Some(status));
+        let report: serde_json::Value = serde_json::from_slice(&result.stdout).unwrap();
+        let results = report["runs"][0]["results"].as_array().unwrap();
+        assert_eq!(results.len(), 1, "{file}");
+        let result = &results[0];
+        if status == 2 {
+            assert_eq!(result["ruleId"], "unterminated-string");
+            assert!(result.get("fixes").is_none());
+        } else {
+            let fix = &result["fixes"][0]["artifactChanges"][0]["replacements"][0];
+            assert_eq!(
+                fix["insertedContent"]["text"],
+                "// NOTE: A first sentence wrapped to a column.\n// NOTE: A second sentence."
+            );
+        }
+    }
+}
+
+#[test]
+fn github_tidy_previews_annotate_only_planned_edits() {
+    let directory = tidy_preview_inputs();
+    let root = directory.path();
+    for (file, status, message) in [
+        ("sample.rs", 1, "reflowed comment paragraph"),
+        ("broken.rs", 2, "unterminated-string"),
+    ] {
+        let result = run(root, &["diff", "--tidy", "--format", "github", file]);
+        assert_eq!(result.status.code(), Some(status));
+        let annotations = String::from_utf8(result.stdout).unwrap();
+        assert!(annotations.contains(message), "{annotations}");
+        assert_eq!(annotations.lines().count(), 1, "{annotations}");
+    }
+}
+
+#[test]
+fn tidy_preview_advice_matches_the_edits_and_keeps_the_scan_report() {
+    let directory = tidy_preview_inputs();
+    let root = directory.path();
+    let mixed = run(root, &["diff", "--tidy", "--format", "json", "sample.rs"]);
+    assert_eq!(mixed.status.code(), Some(1));
+    let report: serde_json::Value = serde_json::from_slice(&mixed.stdout).unwrap();
+    let file = &report["files"][0];
+    assert!(
+        file["report"]["comments"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .any(|comment| comment["disposition"]["action"] == "remove")
+    );
+    let choices = report["decisions"].as_array().unwrap();
+    assert_eq!(choices.len(), 1);
+    assert_eq!(choices[0]["decision"], "wrap");
+    assert_eq!(choices[0]["findings"][0]["span"], file["edits"][0]["span"]);
+    let broken = run(root, &["diff", "--tidy", "--format", "json", "broken.rs"]);
+    assert_eq!(broken.status.code(), Some(2));
+    let report: serde_json::Value = serde_json::from_slice(&broken.stdout).unwrap();
+    assert!(report.get("decisions").is_none());
+    let broken = run(root, &["diff", "--tidy", "--format", "agent", "broken.rs"]);
+    assert_eq!(broken.status.code(), Some(2));
+    let plan = String::from_utf8(broken.stdout).unwrap();
+    assert!(plan.lines().any(|line| line.starts_with("BROKEN ")));
+    assert!(!plan.lines().any(|line| line.starts_with("TIDY")));
+}
+
+#[test]
+fn diff_help_distinguishes_reading_staged_files_from_writing_them() {
+    let directory = tempfile::tempdir().unwrap();
+    let help = run(directory.path(), &["diff", "--help"]);
+    assert!(help.status.success());
+    let text = String::from_utf8(help.stdout).unwrap();
+    assert!(
+        text.contains("Read staged files from the Git index"),
+        "{text}"
+    );
+    assert!(text.contains("Preview only the style changes that `fix --tidy` would make"));
+}
+
+#[test]
+fn style_preview_examples_match_the_json_dry_run() {
+    let directory = tidy_preview_inputs();
+    let preview = run(
+        directory.path(),
+        &[
+            "fix",
+            "--tidy",
+            "--dry-run",
+            "--format",
+            "json",
+            "sample.rs",
+        ],
+    );
+    assert_eq!(preview.status.code(), Some(1));
+    let actual: serde_json::Value = serde_json::from_slice(&preview.stdout).unwrap();
+    let examples: Vec<serde_json::Value> = include_str!("../../../docs/reports.md")
+        .replace("\r\n", "\n")
+        .split("```json\n")
+        .skip(1)
+        .map(|block| serde_json::from_str(block.split_once("\n```").unwrap().0).unwrap())
+        .collect();
+    let decision = examples
+        .iter()
+        .find(|item| item["decision"] == "wrap")
+        .unwrap();
+    let runs = examples.iter().find_map(|item| item.get("runs")).unwrap();
+    assert_eq!(decision, &actual["decisions"][0]);
+    assert_eq!(runs, &actual["files"][0]["report"]["runs"]);
+}
+
+#[test]
+fn tidy_preview_marks_shortened_advice_as_excerpts() {
+    let directory = tidy_repository();
+    let root = directory.path();
+    let source = b"// NOTE: These words should stay together when shown as one sentence even if\n// NOTE: the following fragment extends far beyond the length of one display line.\n";
+    fs::write(root.join("long.rs"), source).unwrap();
+    let preview = |format| {
+        let output = run(root, &["diff", "--tidy", "--format", format, "long.rs"]);
+        assert_eq!(output.status.code(), Some(1));
+        String::from_utf8(output.stdout).unwrap()
+    };
+    let patch = preview("human");
+    let report: serde_json::Value = serde_json::from_str(&preview("json")).unwrap();
+    let edit = &report["files"][0]["edits"][0];
+    let decision = &report["decisions"][0];
+    let finding = &decision["findings"][0];
+    let replacement = edit["replacement"].as_str().unwrap();
+    assert_eq!(edit["span"], finding["span"]);
+    assert!(replacement.ends_with("one display line."));
+    assert!(patch.contains(&format!("+{replacement}\n")));
+    let excerpt = finding["new"][0].as_str().unwrap();
+    assert!(excerpt.ends_with('…'));
+    let agent = preview("agent");
+    assert!(agent.contains(&format!("+ {excerpt}\n")));
+    assert!(
+        agent.contains("# The `-` and `+` lines show excerpts"),
+        "{agent}"
+    );
+    let instruction = decision["instruction"].as_str().unwrap();
+    assert!(agent.contains(&format!("TIDY {instruction}")));
+    assert!(instruction.contains("excerpts only"), "{instruction}");
+    assert!(instruction.contains("full patch"), "{instruction}");
+    assert!(instruction.contains("`--format human`"), "{instruction}");
+}
+
+#[test]
+fn tidy_preview_guidance_stays_within_the_selected_files() {
+    let directory = tidy_preview_inputs();
+    let root = directory.path();
+    git(root, &["add", "sample.rs"]);
+    for format in ["agent", "json"] {
+        let preview = run(
+            root,
+            &[
+                "diff",
+                "--tidy",
+                "--format",
+                format,
+                "--staged",
+                "sample.rs",
+            ],
+        );
+        assert_eq!(preview.status.code(), Some(1));
+        let plan = String::from_utf8(preview.stdout).unwrap();
+        assert!(plan.contains("sample.rs"), "{plan}");
+        assert!(!plan.contains("ocomment fix --tidy"), "{plan}");
+        assert!(
+            !plan.lines().any(|line| line.starts_with("TIDY-ALL ")),
+            "{plan}"
+        );
+    }
+}
+
+#[test]
+fn quiet_tidy_previews_report_only_the_skipped_files_with_errors() {
+    let directory = tidy_preview_inputs();
+    let root = directory.path();
+    fs::write(root.join("notes.unknownext"), b"text").unwrap();
+    for args in [&["diff", "--tidy"][..], &["fix", "--dry-run", "--tidy"]] {
+        for format in ["human", "review"] {
+            let target = ["-q", "--format", format, "notes.unknownext", "missing.rs"];
+            let preview = run(root, &[args, &target].concat());
+            assert_eq!(preview.status.code(), Some(2));
+            assert!(preview.stdout.is_empty());
+            let errors = String::from_utf8(preview.stderr).unwrap();
+            assert!(
+                errors.contains("missing.rs: error: path does not exist"),
+                "{args:?} {format}: {errors:?}"
+            );
+            assert_eq!(errors.lines().count(), 1, "{errors}");
+        }
+    }
+}
+
+#[test]
+fn tidy_preview_keeps_parse_errors_out_of_unified_diffs() {
+    let directory = tidy_preview_inputs();
+    let root = directory.path();
+    let patch = run(root, &["diff", "--tidy", "-q", "sample.rs"]);
+    assert_eq!(patch.status.code(), Some(1));
+    assert!(!patch.stdout.is_empty());
+    for args in [&["diff", "--tidy"][..], &["fix", "--dry-run", "--tidy"]] {
+        let mixed = run(root, &[args, &["-q", "sample.rs", "broken.rs"]].concat());
+        assert_eq!(mixed.status.code(), Some(2));
+        let diagnostic = String::from_utf8(mixed.stderr).unwrap();
+        assert!(diagnostic.contains("broken.rs:"), "{diagnostic}");
+        assert!(
+            diagnostic.contains("error[unterminated-string]"),
+            "{diagnostic}"
+        );
+        assert_eq!(mixed.stdout, patch.stdout);
+    }
+}
+
+#[test]
+fn tidy_preview_skips_removal_statistics_and_force_protected_advice() {
+    let directory = tidy_preview_inputs();
+    let root = directory.path();
+    let source = format!("#!/usr/bin/env python3\n{}", "x = 1 # remove\n".repeat(12));
+    fs::write(root.join("other.py"), source).unwrap();
+    let preview = run(
+        root,
+        &["diff", "--tidy", "--policy", "all", "-v", "other.py"],
+    );
+    assert_eq!(preview.status.code(), Some(0));
+    assert!(preview.stdout.is_empty());
+    let report = String::from_utf8(preview.stderr).unwrap();
+    assert!(report.contains("Nothing to tidy"), "{report}");
+    for text in ["removable", "where they are", "--force-protected"] {
+        assert!(!report.contains(text), "{report}");
+    }
+}
+
+#[test]
+fn tidy_preview_explains_named_skips_on_standard_error() {
+    let directory = tempfile::tempdir().unwrap();
+    let root = directory.path();
+    fs::write(root.join("notes.unknownext"), b"# notes\n").unwrap();
+    let expected = format!("notes.unknownext: skipped: {NO_LANGUAGE}\nNothing to tidy.\n");
+    for args in [&["diff", "--tidy"][..], &["fix", "--dry-run", "--tidy"]] {
+        let preview = run(root, &[args, &["notes.unknownext"]].concat());
+        assert!(preview.status.success());
+        assert!(preview.stdout.is_empty());
+        assert_eq!(String::from_utf8(preview.stderr).unwrap(), expected);
+    }
+}
+
+#[test]
+fn tidy_preview_keeps_diagnostics_when_forced_edits_are_available() {
+    let directory = tidy_preview_inputs();
+    let root = directory.path();
+    let source = fs::read(root.join("broken.rs")).unwrap();
+    for args in [&["diff", "--tidy"][..], &["fix", "--dry-run", "--tidy"]] {
+        let preview = run(
+            root,
+            &[args, &["--force-invalid", "-q", "broken.rs"]].concat(),
+        );
+        assert_eq!(preview.status.code(), Some(2));
+        let patch = String::from_utf8(preview.stdout).unwrap();
+        assert!(patch.contains("+// NOTE: A second sentence."), "{patch}");
+        assert!(!patch.contains("unterminated-string"), "{patch}");
+        let diagnostic = String::from_utf8(preview.stderr).unwrap();
+        assert!(
+            diagnostic.contains("error[unterminated-string]"),
+            "{diagnostic}"
+        );
+        assert_eq!(fs::read(root.join("broken.rs")).unwrap(), source);
+    }
+}
+
+#[test]
+fn fix_help_distinguishes_tidy_previews_from_writes() {
+    let directory = tempfile::tempdir().unwrap();
+    let output = run(directory.path(), &["fix", "--help"]);
+    assert!(output.status.success());
+    let help = String::from_utf8(output.stdout).unwrap();
+    let help = help.split_whitespace().collect::<Vec<_>>().join(" ");
+    assert!(
+        help.contains("With `--dry-run`, preview the same edits as `diff --tidy`."),
+        "{help}"
+    );
+    assert!(
+        help.contains("Removal candidates alone leave the preview status at 0."),
+        "{help}"
+    );
+}
+
 #[test]
 fn check_diff_and_fix_follow_the_exit_contract() {
     let directory = tempfile::tempdir().unwrap();
@@ -231,8 +783,7 @@ fn a_repository_named_by_the_callers_environment_is_left_alone() {
     assert_eq!(fs::read(&config).unwrap(), before);
 }
 
-#[test]
-fn a_tidy_and_a_staged_write_both_exit_one() {
+fn tidy_repository() -> TempDir {
     let directory = repository();
     fs::write(
         directory.path().join(".ocomment.toml"),
@@ -241,7 +792,14 @@ fn a_tidy_and_a_staged_write_both_exit_one() {
     .unwrap();
     let path = directory.path().join("sample.rs");
     let source = b"// NOTE: A first sentence wrapped to a\n// NOTE: column. A second sentence.\nlet x = 1; // NOTE: beside the code\n";
-    fs::write(&path, source).unwrap();
+    fs::write(path, source).unwrap();
+    directory
+}
+
+#[test]
+fn a_tidy_and_a_staged_write_both_exit_one() {
+    let directory = tidy_repository();
+    let path = directory.path().join("sample.rs");
 
     let tidied = run(directory.path(), &["fix", "--tidy", "sample.rs"]);
     assert_eq!(
