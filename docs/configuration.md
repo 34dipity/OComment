@@ -360,6 +360,11 @@ include_generated = true
 
 `--include-generated` does the same for one run.
 
+## Language exclusions
+
+Set `enabled = false` for a language to exclude its files, even when a [plugin](plugins.md) handles the extension.
+The [migration guide](languages.md#layout-and-migration) explains how shell exclusions affect Dockerfiles and Makefiles.
+
 ## Declarative language profiles
 
 Profiles cover delimiter-based syntaxes.

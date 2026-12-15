@@ -521,6 +521,12 @@ XML and template comments can span lines.
 Removing their complete spans can change line numbers even with `lines` or `columns`.
 
 Dockerfile and Makefile now use dedicated scanners in place of the shell scanner.
+If you set `enabled = false` under `[languages.shell]`, OComment still skips files named `Dockerfile`, `Containerfile`, `Makefile`, or `GNUmakefile` regardless of case.
+To scan either pair, set `enabled = true` under `[languages.dockerfile]` or `[languages.makefile]`.
+The shell exclusion covers only the four names that used the shell scanner.
+To skip all inputs for either scanner, including `Dockerfile.dev` or `rules.mk`, set `enabled = false` for the corresponding language.
+Move any shell policy settings you want to keep for build files to the corresponding language section.
+
 Reports for `dune`, `dune-project` and `dune-workspace` now identify the built-in `dune` scanner instead of a profile.
 The `gitconfig` and `opam` scanners replace the bundled `hash-anywhere` profile for `.gitmodules` and `.opam` files.
 Update report filters and exhaustive matches on the public Rust enums `Language` and `Dialect`.
