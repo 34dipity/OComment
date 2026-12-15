@@ -154,7 +154,7 @@ let idris_package source emit =
   let rec walk i =
     if i < length then
       if has i "--" then
-        let last = line_end source i in emit Line i last; walk last
+        let last = lf_line_end source i in emit Line i last; walk last
       else if has i "{-" then
         let last = block ~lang:Idris source i "{-" "-}" in emit Block i last; walk last
       else if at i = '"' then walk (escaped_quote source i)

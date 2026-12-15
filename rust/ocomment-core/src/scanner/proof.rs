@@ -20,7 +20,7 @@ impl Scanner<'_> {
         while i < bytes.len() {
             let start = i;
             if starts(bytes, start, b"--") {
-                i = line_end(bytes, start);
+                i = super::lf_line_end(bytes, start);
                 self.add_comment(start, i, CommentKind::Line);
             } else if starts(bytes, start, b"{-") {
                 i = nested_comment(bytes, start, Language::Idris)?;

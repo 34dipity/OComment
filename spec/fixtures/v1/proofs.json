@@ -1733,6 +1733,30 @@
       }
     },
     {
+      "id": "idris-package-comment-return",
+      "language": "idris",
+      "operation": "transform",
+      "note": "An Idris package reads line comments through a bare carriage return.",
+      "options": {
+        "layout": "lines",
+        "dialect": "idris-package"
+      },
+      "source_utf8": "package check -- x\ry\nversion = 1\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 14,
+            "end": 20,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "package check \nversion = 1\n"
+      }
+    },
+    {
       "id": "idris-package-trailing",
       "language": "idris",
       "operation": "transform",
