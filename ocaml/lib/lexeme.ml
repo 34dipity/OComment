@@ -205,7 +205,7 @@ let lean_string source first =
           | '/' when has i "/-" -> block source i "/-" "-/"
           | '\'' -> Option.value (character source i) ~default:(i + 1)
           | '"' -> quoted (depth + 1) i
-          | '-' when has i "--" -> line_end source i
+          | '-' when has i "--" -> lf_line_end source i
           | _ -> lean_word source i in
         next balance after
     in next 1 (from + 1)

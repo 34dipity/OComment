@@ -205,7 +205,7 @@ fn lean_expression(bytes: &[u8], at: usize, depth: usize) -> End {
             }
             b'"' => i = lean_string(bytes, i, depth + 1)?,
             b'\'' => i = super::haskell::character_end(bytes, i).unwrap_or(i + 1),
-            b'-' if starts(bytes, i, b"--") => i = super::line_end(bytes, i),
+            b'-' if starts(bytes, i, b"--") => i = super::lf_line_end(bytes, i),
             b'/' if starts(bytes, i, b"/-") => i = block(bytes, i, b"/-", b"-/", true)?,
             _ => i = lean_name_or_raw(bytes, i).unwrap_or(Ok(i + 1))?,
         }

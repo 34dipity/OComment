@@ -564,6 +564,29 @@
       }
     },
     {
+      "id": "lean-interpolation-comment-end",
+      "language": "lean",
+      "operation": "transform",
+      "note": "A quote after a bare carriage return stays inside the interpolation comment.",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "#eval s!\"value {1 -- note\r}\" -- hidden\n}\" -- drop\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 42,
+            "end": 49,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "#eval s!\"value {1 -- note\r}\" -- hidden\n}\" \n"
+      }
+    },
+    {
       "id": "lean-interpolation",
       "language": "lean",
       "operation": "scan",
