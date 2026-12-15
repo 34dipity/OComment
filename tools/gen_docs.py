@@ -382,7 +382,11 @@ OComment checks the file extension, then the file name, then the shebang.
 File names match regardless of case.
 For an interpreter path, OComment reads the executable name.
 For `/usr/bin/env`, OComment processes options, assignments, `--`, and `-S` or `--split-string` to find the executable.
-A name in a parent directory, an option value, or a script argument does not select an interpreter."""
+A name in a parent directory, an option value, or a script argument does not select an interpreter.
+For [`nix-shell`](https://nix.dev/manual/nix/2.36/command-ref/nix-shell), OComment reads a single `-i` interpreter from the `#! nix-shell` lines.
+For example, `#! nix-shell -i bash -p git` selects Bash and keeps the package declaration.
+OComment recognizes shell, Python, Ruby, Perl, R, fish, Nushell and PowerShell programs in the table below.
+If the interpreter is missing, ambiguous or unsupported, pass `--language` explicitly."""
 
 
 PROOF_AND_BUILD_GUIDE = """\

@@ -146,6 +146,49 @@ pub(crate) fn nix_shell_body(language: Language) -> bool {
     )
 }
 
+fn interpreter(basename: &str) -> Option<Detection> {
+    SHEBANGS
+        .iter()
+        .find(|(name, _, _, spelling)| interpreter_matches(basename, name, *spelling))
+        .map(|(_, language, dialect, _)| Detection::new(*language, *dialect, "shebang"))
+}
+
+fn nix_shell_interpreter(source: &[u8]) -> Option<Detection> {
+    let mut selected = None;
+    for line in source.split(|&b| b == b'\n').skip(1) {
+        let Some(options) = line
+            .strip_prefix(b"#!")
+            .and_then(|s| s.trim_ascii_start().strip_prefix(b"nix-shell"))
+            .filter(|s| s.first().is_some_and(u8::is_ascii_whitespace))
+        else {
+            continue;
+        };
+        let mut args = split_env_string(std::str::from_utf8(options).ok()?)?.into_iter();
+        while let Some(arg) = args.next() {
+            match arg.as_str() {
+                "-i" if selected.is_none() => {
+                    let command = args.next()?;
+                    if !command
+                        .bytes()
+                        .all(|b| b.is_ascii_alphanumeric() || b"/.-_+".contains(&b))
+                    {
+                        return None;
+                    }
+                    let found = interpreter(executable_basename(&command)?)?;
+                    if !nix_shell_body(found.language) {
+                        return None;
+                    }
+                    selected = Some(found);
+                }
+                "--pure" | "--impure" | "--packages" | "-p" | "--expr" | "-E" => {}
+                option if option.starts_with('-') => return None,
+                _ => {}
+            }
+        }
+    }
+    selected
+}
+
 fn shebang_executable(line: &[u8]) -> Option<String> {
     let text = std::str::from_utf8(line.strip_prefix(b"#!")?).ok()?;
     let mut words: Vec<String> = text.split_ascii_whitespace().map(str::to_owned).collect();
@@ -649,13 +692,10 @@ pub fn detect_language(path: Option<&Path>, source: &[u8]) -> Option<Detection> 
         && let Some(basename) = executable_basename(&executable)
     {
         if basename.eq_ignore_ascii_case("nix-shell") {
-            return None;
+            return nix_shell_interpreter(source);
         }
-        if let Some((_, language, dialect, _)) = SHEBANGS
-            .iter()
-            .find(|(name, _, _, spelling)| interpreter_matches(basename, name, *spelling))
-        {
-            return Some(Detection::new(*language, *dialect, "shebang"));
+        if let Some(detection) = interpreter(basename) {
+            return Some(detection);
         }
     }
 
@@ -884,6 +924,54 @@ mod tests {
                     .language,
                 Language::Nix
             );
+        }
+    }
+
+    #[test]
+    fn nix_shell_selects_one_explicit_interpreter_from_option_lines() {
+        for (options, language, dialect) in [
+            ("-i bash -p bash", Language::Shell, Dialect::Bash53),
+            (
+                "-i 'python3.14' -p 'python3.withPackages (p: [p.click])'",
+                Language::Python,
+                Dialect::Standard,
+            ),
+            ("-i perl", Language::Perl, Dialect::Standard),
+            ("-i ruby", Language::Ruby, Dialect::Standard),
+            ("-i Rscript", Language::R, Dialect::Standard),
+            ("-i fish", Language::Fish, Dialect::Standard),
+            ("-i nu", Language::Nushell, Dialect::Standard),
+            ("-i pwsh", Language::Powershell, Dialect::Standard),
+            (
+                "-p jq\n#!nix-shell -i /bin/sh",
+                Language::Shell,
+                Dialect::PosixSh,
+            ),
+            ("--pure -p git -i zsh", Language::Shell, Dialect::Zsh),
+        ] {
+            let source = format!("#!/usr/bin/env nix-shell\n#! nix-shell {options}\n");
+            let found =
+                detect_language(None, source.as_bytes()).expect("known nix-shell interpreter");
+            assert_eq!(
+                (found.language, found.dialect, found.reason),
+                (language, dialect, "shebang")
+            );
+        }
+        for options in [
+            "-i bash -i python",
+            "-i ruby\n#! nix-shell -i bash",
+            "-i nix-shell",
+            "--argstr name -i bash",
+            "-i bash --run custom",
+            "-i '${command}/bash'",
+            "-i 'bash",
+            "-i 'bash; python'",
+            "-p 'foo -i python'",
+            "-i runghc",
+            "-i ''",
+        ] {
+            let source = format!("#!/bin/nix-shell\n#! nix-shell {options}\n");
+            assert_eq!(detect_language(None, source.as_bytes()), None, "{source}");
         }
     }
 
