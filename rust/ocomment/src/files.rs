@@ -542,9 +542,10 @@ pub fn profile_for_path(path: &Path, resolved: &ResolvedConfig) -> Option<Declar
     profile_claim(path, resolved).map(|(_, profile)| profile.clone())
 }
 
-pub fn has_configured_profile(path: &Path, resolved: &ResolvedConfig) -> bool {
-    profile_claim(path, resolved)
-        .is_some_and(|(name, _)| resolved.configured_profiles.contains(name))
+pub fn has_configured_reader(path: &Path, resolved: &ResolvedConfig) -> bool {
+    plugin_route(path, resolved).is_some()
+        || profile_claim(path, resolved)
+            .is_some_and(|(name, _)| resolved.configured_profiles.contains(name))
 }
 
 fn profile_claim<'a>(

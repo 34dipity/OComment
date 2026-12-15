@@ -3,6 +3,8 @@
 mod common;
 #[path = "common/language_inputs.rs"]
 mod language_inputs;
+#[path = "common/plugin_route.rs"]
+mod plugin_route;
 
 use serde_json::{Value, json};
 use std::{
@@ -858,6 +860,38 @@ fn explicit_language_and_dialect_precede_profiles_on_save() {
     let response = client.response(8);
     assert_eq!(response["result"].as_array().unwrap().len(), 1);
     assert_eq!(response["result"][0]["range"]["start"], start);
+    client.stop();
+}
+
+#[test]
+fn plugin_routes_precede_editor_language_ids_and_file_detection() {
+    let workspace = tempfile::tempdir().unwrap();
+    plugin_route::install(workspace.path());
+    let mut client = LspClient::start(workspace.path());
+    client.initialize(workspace.path(), &["utf-8"]);
+    for (file, id, column) in [
+        ("Profile.lean", "lean4", 5),
+        ("Explicit.lean", "lean4", 13),
+        ("Proof.lean", "lean4", 1),
+        ("Path.lean", "plaintext", 1),
+    ] {
+        let uri = Url::from_file_path(workspace.path().join(file)).unwrap();
+        client.send(json!({
+            "jsonrpc": "2.0", "method": "textDocument/didOpen",
+            "params": { "textDocument": {
+                "uri": uri, "languageId": id, "version": 1,
+                "text": "a##b ;; scan -- keep\n"
+            }}
+        }));
+        let pushed = client.notification("textDocument/publishDiagnostics");
+        let diagnostics = pushed["params"]["diagnostics"].as_array().unwrap();
+        assert_eq!(diagnostics.len(), 1, "{pushed}");
+        assert_eq!(diagnostics[0]["code"], "removable-comment");
+        assert_eq!(
+            diagnostics[0]["range"]["start"]["character"], column,
+            "{file}"
+        );
+    }
     client.stop();
 }
 

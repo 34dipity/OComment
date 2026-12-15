@@ -1397,7 +1397,7 @@ fn document_options(
     configuration: &ResolvedConfig,
 ) -> AnyResult<(Language, ocomment_core::TransformOptions)> {
     if configuration.cli_overrides.language.is_none()
-        && files::has_configured_profile(path, configuration)
+        && files::has_configured_reader(path, configuration)
     {
         configuration.for_path(path, Language::Unknown, Dialect::Standard)
     } else {
