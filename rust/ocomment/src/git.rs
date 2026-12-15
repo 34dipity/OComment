@@ -661,16 +661,18 @@ fn added_line_ranges(
     object: &StagedObject,
 ) -> Result<Vec<std::ops::Range<usize>>> {
     let mut diff = Command::new("git");
-    diff.env_remove("GIT_DIFF_OPTS").args([
-        "--literal-pathspecs",
-        "diff",
-        "--no-relative",
-        "--unified=0",
-        "--inter-hunk-context=0",
-        "--no-color",
-        "--no-textconv",
-        "--no-ext-diff",
-    ]);
+    diff.env_remove("GIT_DIFF_OPTS")
+        .env_remove("GIT_GLOB_PATHSPECS")
+        .args([
+            "--literal-pathspecs",
+            "diff",
+            "--no-relative",
+            "--unified=0",
+            "--inter-hunk-context=0",
+            "--no-color",
+            "--no-textconv",
+            "--no-ext-diff",
+        ]);
     if let Some(previous) = &object.rename_or_copy_source {
         diff.arg(previous).arg(&object.id).arg("--");
     } else {
