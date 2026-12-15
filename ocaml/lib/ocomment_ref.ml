@@ -6378,7 +6378,7 @@ let space_after_marker raw openers closers =
   if start = 0 || start >= finish then None
   else
     let first = raw.[start] in
-    if first = ' ' || first = '\t' || is_ascii_punctuation first then None
+    if ascii_whitespace first || is_ascii_punctuation first then None
     else Some (String.sub raw 0 start ^ " " ^ String.sub raw start (String.length raw - start))
 
 let trailing_whitespace raw =

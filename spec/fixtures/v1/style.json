@@ -250,6 +250,114 @@
       }
     },
     {
+      "id": "space-after-inner-doc-lf",
+      "language": "rust",
+      "operation": "transform",
+      "options": {
+        "policy": "none",
+        "layout": "lines",
+        "style": {
+          "space_after_marker": true
+        }
+      },
+      "source_utf8": "/*!\n alpha. */\n",
+      "note": "Whitespace after the opening marker needs no additional space.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 14,
+            "kind": "doc-block",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "/*!\n alpha. */\n"
+      }
+    },
+    {
+      "id": "space-after-inner-doc-crlf",
+      "language": "rust",
+      "operation": "transform",
+      "options": {
+        "policy": "none",
+        "layout": "lines",
+        "style": {
+          "space_after_marker": true
+        }
+      },
+      "source_utf8": "/*!\r\n alpha. */\n",
+      "note": "Whitespace after the opening marker needs no additional space.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 15,
+            "kind": "doc-block",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "/*!\r\n alpha. */\n"
+      }
+    },
+    {
+      "id": "space-after-inner-doc-form-feed",
+      "language": "rust",
+      "operation": "transform",
+      "options": {
+        "policy": "none",
+        "layout": "lines",
+        "style": {
+          "space_after_marker": true
+        }
+      },
+      "source_utf8": "/*!\f alpha. */\n",
+      "note": "Whitespace after the opening marker needs no additional space.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 14,
+            "kind": "doc-block",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "/*!\f alpha. */\n"
+      }
+    },
+    {
+      "id": "space-after-inner-doc-cr",
+      "language": "rust",
+      "operation": "transform",
+      "options": {
+        "policy": "none",
+        "layout": "lines",
+        "style": {
+          "space_after_marker": true
+        }
+      },
+      "source_utf8": "/*!\r alpha. */\n",
+      "note": "Whitespace after the opening marker needs no additional space.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 14,
+            "kind": "doc-block",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "/*!\r alpha. */\n"
+      }
+    },
+    {
       "id": "wrap-twelf-delimiters",
       "language": "twelf",
       "operation": "transform",
