@@ -1662,30 +1662,41 @@ pub struct Comment {
     kept_by_regex: Option<RegexKeep>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub(crate) literate_gaps: Option<Box<[ByteSpan]>>,
-    #[serde(
-        default,
-        alias = "embedded_haskell",
-        deserialize_with = "read_embedded_layout",
-        skip_serializing_if = "Option::is_none"
-    )]
+    #[serde(flatten, with = "layout_fields")]
     pub(crate) embedded_layout: Option<Language>,
 }
 
-fn read_embedded_layout<'de, D: serde::Deserializer<'de>>(
-    deserializer: D,
-) -> Result<Option<Language>, D::Error> {
-    #[derive(Deserialize)]
-    #[serde(untagged)]
-    enum LayoutHint {
-        Language(Language),
-        Haskell(bool),
+mod layout_fields {
+    use super::Language;
+    use serde::{Deserialize, Deserializer, Serialize, Serializer};
+
+    #[derive(Serialize, Deserialize)]
+    struct Fields {
+        #[serde(skip_serializing_if = "Option::is_none")]
+        embedded_layout: Option<Language>,
+        #[serde(skip_serializing_if = "Option::is_none")]
+        embedded_haskell: Option<bool>,
     }
 
-    Ok(match Option::<LayoutHint>::deserialize(deserializer)? {
-        Some(LayoutHint::Language(language)) => Some(language),
-        Some(LayoutHint::Haskell(true)) => Some(Language::Haskell),
-        Some(LayoutHint::Haskell(false)) | None => None,
-    })
+    pub(super) fn serialize<S: Serializer>(
+        layout: &Option<Language>,
+        serializer: S,
+    ) -> Result<S::Ok, S::Error> {
+        Fields {
+            embedded_layout: *layout,
+            embedded_haskell: (*layout == Some(Language::Haskell)).then_some(true),
+        }
+        .serialize(serializer)
+    }
+
+    pub(super) fn deserialize<'de, D: Deserializer<'de>>(
+        deserializer: D,
+    ) -> Result<Option<Language>, D::Error> {
+        let fields = Fields::deserialize(deserializer)?;
+        Ok(fields
+            .embedded_layout
+            .or_else(|| (fields.embedded_haskell == Some(true)).then_some(Language::Haskell)))
+    }
 }
 
 impl Comment {

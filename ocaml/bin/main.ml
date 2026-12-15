@@ -31,6 +31,7 @@ let comment_json (comment : comment) =
     @ (match comment.shape with None -> [] | Some rule -> ["shape", shape_json rule])
     @ (match comment.embedded_layout with
        | None -> []
+       | Some Haskell -> ["embedded_layout", `String "haskell"; "embedded_haskell", `Bool true]
        | Some lang -> ["embedded_layout", `String (string_of_language lang)])
     @ (match comment.literate_gaps with [] -> [] | gaps ->
         ["literate_gaps", `List (List.map span_json gaps)])

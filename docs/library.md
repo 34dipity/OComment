@@ -324,7 +324,9 @@ When updating exhaustive matches, check the [language and dialect table](languag
 Use `Language::dialects()` to list the dialects available for a single language.
 
 When serializing `ScanReport` directly with Serde, a fenced comment can carry an `embedded_layout` language name.
-The reader also accepts the previous `embedded_haskell` flag so that `plan_report` can preserve binding columns when loading a stored report.
+For Haskell fences the writer also sets `embedded_haskell` to `true` so earlier versions of `plan_report` preserve binding columns.
+The reader accepts reports with the flag alone.
+Use a reader that supports the layout language before replaying other fenced comments.
 Use the same source bytes that produced the report.
 The CLI publishes its own [result schema](https://github.com/P4suta/OComment/blob/main/spec/result.schema.json).
 

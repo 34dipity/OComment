@@ -5792,7 +5792,9 @@ fn markdown_reports_the_layout_language_of_each_fenced_comment() {
     assert_eq!(report.comments.len(), 2);
     let json = serde_json::to_value(&report.comments).unwrap();
     assert_eq!(json[0]["embedded_layout"], "haskell");
+    assert_eq!(json[0]["embedded_haskell"], true);
     assert!(json[1].get("embedded_layout").is_none());
+    assert!(json[1].get("embedded_haskell").is_none());
     assert_eq!(
         serde_json::from_value::<Vec<ocomment_core::Comment>>(json).unwrap(),
         report.comments
