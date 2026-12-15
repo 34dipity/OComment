@@ -2,6 +2,36 @@
   "version": 1,
   "cases": [
     {
+      "id": "wrap-mixed-star-bullet",
+      "language": "rust",
+      "operation": "transform",
+      "options": {
+        "policy": "none",
+        "layout": "lines",
+        "style": {
+          "wrap": "sentence",
+          "space_after_marker": true,
+          "trailing_whitespace": false
+        }
+      },
+      "source_utf8": "/* Alpha\n continues\n * A list item. */\n",
+      "note": "Joining the paragraph would turn a bullet into a continuation marker on the next pass.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 38,
+            "kind": "block",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "/* Alpha\n continues\n * A list item. */\n",
+        "runs": []
+      }
+    },
+    {
       "id": "rust-inner-doc-agda-fence",
       "language": "rust",
       "operation": "transform",

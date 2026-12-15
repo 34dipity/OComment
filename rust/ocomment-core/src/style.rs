@@ -83,7 +83,10 @@ pub(crate) fn reflow_run(
     if let [only] = comments {
         let raw = source.get(only.span.start..only.span.end)?;
         if is_block(only.kind, raw, markers) {
-            return reflow_block(source, only, rules, markers);
+            let replacement = reflow_block(raw, rules, markers)?;
+            return reflow_block(&replacement, rules, markers)
+                .is_none()
+                .then_some(replacement);
         }
     }
     let (opener, indent, mut bodies) = take_apart(source, comments, markers)?;
@@ -118,13 +121,7 @@ pub(crate) fn is_block(kind: crate::CommentKind, raw: &[u8], markers: Markers<'_
         || markers.closers.iter().any(|closer| raw.ends_with(closer))
 }
 
-fn reflow_block(
-    source: &[u8],
-    comment: &crate::Comment,
-    rules: &StyleRules,
-    markers: Markers<'_>,
-) -> Option<Vec<u8>> {
-    let raw = source.get(comment.span.start..comment.span.end)?;
+fn reflow_block(raw: &[u8], rules: &StyleRules, markers: Markers<'_>) -> Option<Vec<u8>> {
     let text = std::str::from_utf8(raw).ok()?;
     if !text.contains('\n') {
         return None;

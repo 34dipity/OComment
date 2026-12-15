@@ -6979,9 +6979,7 @@ let trim_end text =
   while !stop > 0 && (text.[!stop - 1] = ' ' || text.[!stop - 1] = '\t') do decr stop done;
   String.sub text 0 !stop
 
-let reflow_block source (comment : comment) rules openers closers =
-  let raw = Bytes.sub_string source comment.span.start
-      (max 0 (comment.span.finish - comment.span.start)) in
+let reflow_block raw rules openers closers =
   if not (String.contains raw '\n') then None
   else
     let longest candidates matches = List.fold_left (fun best marker ->
@@ -7061,7 +7059,12 @@ let reflow_run source (run : comment list) rules openers closers tags =
   | [] -> None
   | [ only ] when is_block only.kind (Bytes.sub_string source only.span.start
       (max 0 (only.span.finish - only.span.start))) closers ->
-    reflow_block source only rules openers closers
+    let raw = Bytes.sub_string source only.span.start
+        (max 0 (only.span.finish - only.span.start)) in
+    (match reflow_block raw rules openers closers with
+     | Some after when Option.is_none
+         (reflow_block (Bytes.to_string after) rules openers closers) -> Some after
+     | _ -> None)
   | first :: _ ->
     match take_run_apart source openers run with
     | None -> None
