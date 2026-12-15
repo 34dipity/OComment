@@ -2065,6 +2065,18 @@ fn staged_line_selection_ignores_display_conversions() {
 }
 
 #[test]
+fn staged_line_selection_ignores_external_diff_output() {
+    let directory = repository();
+    let root = directory.path();
+    git(root, &["config", "diff.external", "git --version"]);
+    fs::write(root.join("value.rs"), b"let value = 1; // remove\n").unwrap();
+    git(root, &["add", "value.rs"]);
+    let fixed = run(root, &["fix", "--staged", "--index-only"]);
+    assert_eq!(fixed.status.code(), Some(1), "{fixed:?}");
+    assert_eq!(git(root, &["show", ":value.rs"]), b"let value = 1; \n");
+}
+
+#[test]
 fn staged_fix_does_not_stage_unrelated_working_tree_changes() {
     let directory = repository();
     let path = directory.path().join("partial stage.rs");

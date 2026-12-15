@@ -583,6 +583,7 @@ fn added_line_ranges(root: &Path, path: &Path) -> Result<Vec<std::ops::Range<usi
                 "--unified=0",
                 "--no-color",
                 "--no-textconv",
+                "--no-ext-diff",
                 "--",
             ])
             .arg(path_for_git(path)),
