@@ -19,9 +19,10 @@ let agda_opens marker line =
   seek 0
 
 let agda_markup text =
-  if String.contains text '\011' then
-    String.trim (String.map (function '\011' -> ' ' | c -> c) text)
-  else text
+  let normalized = if String.contains text '\011' then
+      String.map (function '\011' -> ' ' | c -> c) text
+    else text in
+  String.trim normalized
 
 let normalize_space line =
   let out = Buffer.create (String.length line) in
@@ -107,8 +108,10 @@ let project source dialect =
       if List.mem close !exhausted then false
       else if Option.is_some (seek source close finish) then true
       else (exhausted := close :: !exhausted; false) in
+    let agda = applies Agda dialect in
     let markup pos finish =
-      let text = String.trim (slice source pos finish) in
+      let raw = slice source pos finish in
+      let text = if agda then agda_markup raw else String.trim raw in
       match !fence with
       | Some (_, _, ends) when ends text ->
         fence := None; hide pos finish
@@ -124,7 +127,7 @@ let project source dialect =
             fence := Some (pos, true, ends)
           ) (List.find_opt matches idris_markers)
         end else if dialect = AgdaOrg then begin
-          let header = Bytes.of_string (String.lowercase_ascii (agda_markup text)) in
+          let header = Bytes.of_string (String.lowercase_ascii text) in
           let marker = "#+begin_src agda2" in
           let rec opens start = match seek header marker start with
             | None -> false
@@ -132,25 +135,24 @@ let project source dialect =
               let after = at + String.length marker in
               after = Bytes.length header || ascii_whitespace (Bytes.get header after) || opens after in
           if opens 0 then begin
-            let ends line = String.starts_with ~prefix:"#+end_src" (String.lowercase_ascii (agda_markup line)) in
+            let ends line = String.starts_with ~prefix:"#+end_src" (String.lowercase_ascii line) in
             fence := Some (pos, true, ends)
           end
         end else begin
-          let text = agda_markup text in
           let code = String.ends_with ~suffix:"```agda" text || String.ends_with ~suffix:"```" text in
           let foreign =
             String.starts_with ~prefix:"```" text &&
             String.for_all (fun c -> alnum c || c = '-')
               (String.sub text 3 (String.length text - 3)) in
           if code || foreign then
-            fence := Some (pos, code, fun line -> agda_markup line = "```")
+            fence := Some (pos, code, (=) "```")
         end;
         hide pos finish in
     let include_rst = cryptol_rst () in
     let rst_prefix = ref None in
     let rst pos finish =
       let raw = slice source pos finish in
-      let text = agda_markup (String.trim raw) in
+      let text = agda_markup raw in
       let margin = advance source (function ' ' | '\t' -> true | _ -> false) pos - pos in
       match !rst_prefix with
       | _ when String.trim (normalize_space text) = "" -> ()
@@ -160,7 +162,6 @@ let project source dialect =
         rst_prefix := (if first_word text <> ".." && String.ends_with ~suffix:"::" text
           then Some "" else None);
         hide pos finish in
-    let agda = applies Agda dialect in
     let rec lines pos latex =
       if pos >= Bytes.length source then
         match latex, !fence with

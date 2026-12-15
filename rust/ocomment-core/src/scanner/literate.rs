@@ -122,10 +122,10 @@ enum FenceEnd {
 impl FenceEnd {
     fn matches(self, line: &[u8]) -> bool {
         match self {
-            Self::AgdaOrg => trim_agda_markup(line)
+            Self::AgdaOrg => line
                 .get(..b"#+end_src".len())
                 .is_some_and(|prefix| prefix.eq_ignore_ascii_case(b"#+end_src")),
-            Self::AgdaBackticks => trim_agda_markup(line) == b"```",
+            Self::AgdaBackticks => line == b"```",
             Self::Idris(close) => memchr::memmem::find(line, close).is_some(),
         }
     }
@@ -158,7 +158,6 @@ fn opening(line: &[u8], dialect: Dialect) -> Option<(FenceEnd, bool)> {
         return opens.then_some((FenceEnd::AgdaOrg, true));
     }
     if matches!(dialect, Dialect::AgdaMarkdown | Dialect::AgdaTypst) {
-        let line = trim_agda_markup(line);
         let code = line.ends_with(b"```") || line.ends_with(b"```agda");
         let foreign = line
             .strip_prefix(b"```")
@@ -343,9 +342,9 @@ pub(super) fn unlit(source: &[u8], dialect: Dialect) -> Result<Literate, usize> 
                 | Dialect::IdrisOrg
                 | Dialect::IdrisTex
         ) {
-            let text = line.trim_ascii();
+            let markup = if agda { trim_agda_markup(line) } else { line };
             if let Some((close, code, _)) = fence {
-                if close.matches(line) {
+                if close.matches(markup) {
                     fence = None;
                     end
                 } else if code {
@@ -358,12 +357,7 @@ pub(super) fn unlit(source: &[u8], dialect: Dialect) -> Result<Literate, usize> 
             {
                 pos + b"#+IDRIS:".len() + space
             } else {
-                let header = if host_language(dialect) == Some(Language::Idris) {
-                    line
-                } else {
-                    text
-                };
-                fence = opening(header, dialect)
+                fence = opening(markup, dialect)
                     .filter(|&(close, _)| match close {
                         FenceEnd::AgdaOrg | FenceEnd::AgdaBackticks => true,
                         FenceEnd::Idris(marker) => last_closers
