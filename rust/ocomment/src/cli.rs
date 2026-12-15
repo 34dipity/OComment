@@ -1869,7 +1869,8 @@ struct RatchetArgs {
 }
 
 fn run_ratchet(args: &RatchetArgs, common: &CommonArgs) -> Result<u8> {
-    let resolved = config::load(common.config.as_deref())?;
+    let mut resolved = config::load(common.config.as_deref())?;
+    apply_cli_overrides(&mut resolved, common);
     let configured = resolved.config.ratchet.ledger.clone();
     ensure!(
         !configured.is_empty(),

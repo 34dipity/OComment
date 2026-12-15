@@ -1376,6 +1376,22 @@ fn coverage_honors_an_explicit_language_over_a_disabled_plugin_route() {
 }
 
 #[test]
+fn ratchet_honors_an_explicit_language_over_a_disabled_plugin_route() {
+    let directory = repository();
+    let root = directory.path();
+    plugin_route::route_disabled_rust(root);
+    let config = root.join(".ocomment.toml");
+    let mut settings = fs::read_to_string(&config).unwrap();
+    settings.push_str("\n[ratchet]\nledger = '.ledger'\n");
+    fs::write(config, settings).unwrap();
+    fs::write(root.join("a.rs"), b"a##b // remove\n").unwrap();
+    let result = run(root, &["ratchet", "--update", "--language", "rust", "a.rs"]);
+    assert!(result.status.success(), "{result:?}");
+    let ledger = fs::read_to_string(root.join(".ledger")).unwrap();
+    assert!(ledger.lines().any(|line| line == "1 a.rs"), "{ledger}");
+}
+
+#[test]
 fn a_plugin_route_cannot_enable_edits_to_a_disabled_language() {
     let directory = repository();
     let root = directory.path();
