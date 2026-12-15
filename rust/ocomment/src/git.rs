@@ -542,6 +542,7 @@ fn parse_staged_paths(output: &[u8]) -> Result<BTreeMap<PathBuf, StagedObject>> 
                 .filter(|name| !name.is_empty())
                 .context("missing staged path")
         };
+        let mut rename_or_copy_source = None;
         match status.as_bytes() {
             b"A" | b"M" => {}
             [kind @ (b'C' | b'R' | b'M'), score @ ..]
@@ -554,6 +555,7 @@ fn parse_staged_paths(output: &[u8]) -> Result<BTreeMap<PathBuf, StagedObject>> 
                         bail!("missing staged rename or copy source");
                     }
                     next_path()?;
+                    rename_or_copy_source = Some((*previous).to_owned());
                 }
             }
             _ => bail!("unexpected staged diff status"),
@@ -561,9 +563,7 @@ fn parse_staged_paths(output: &[u8]) -> Result<BTreeMap<PathBuf, StagedObject>> 
         let staged = StagedObject {
             mode: (*mode).to_owned(),
             id: (*object).to_owned(),
-            rename_or_copy_source: status
-                .starts_with(['R', 'C'])
-                .then(|| (*previous).to_owned()),
+            rename_or_copy_source,
         };
         if paths.insert(bytes_to_path(next_path()?), staged).is_some() {
             bail!("duplicate staged destination");
