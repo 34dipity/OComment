@@ -10,7 +10,7 @@ use crate::{
 };
 use anyhow::{Context, Result, anyhow, bail};
 use ocomment_core::{
-    ByteSpan, CommentKind, Diagnostic, Edit, PreparedScanner, Severity, TransformPlan, apply_edits,
+    ByteSpan, Diagnostic, Edit, PreparedScanner, Severity, TransformPlan, apply_edits,
 };
 use std::{
     borrow::Cow,
@@ -158,45 +158,41 @@ pub fn run_staged(request: StagedRequest<'_>) -> Result<u8> {
         };
         let ranges = added_line_ranges(&root, &path)?;
         let lines = LineNumberIndex::new(&source);
+        let fully_added = |span: ByteSpan| {
+            let first = lines.line_number(span.start);
+            let last = lines.line_number(span.end.saturating_sub(1).max(span.start));
+            ranges
+                .iter()
+                .any(|range| range.contains(&first) && range.contains(&last))
+        };
         let mut selected_comments = Vec::new();
         let mut conflict = None;
         for comment in &full.report.comments {
             let start_line = lines.line_number(comment.span.start);
             let end_line = lines.line_number(comment.span.end.saturating_sub(1));
-            let starts_added = ranges.iter().any(|range| range.contains(&start_line));
-            let intersects = ranges
-                .iter()
-                .any(|range| range.start <= end_line && start_line < range.end);
-            if starts_added {
-                selected_comments.push(comment.clone());
-            } else if intersects
-                && comment.disposition().action().changes_bytes()
-                && matches!(comment.kind, CommentKind::Block | CommentKind::DocBlock)
+            if comment.disposition().action().changes_bytes()
+                && !fully_added(comment.span)
+                && ranges
+                    .iter()
+                    .any(|range| range.start <= end_line && start_line < range.end)
             {
                 conflict = Some(comment.span);
-                selected_comments.push(comment.clone());
+            } else if !ranges.iter().any(|range| range.contains(&start_line)) {
+                continue;
             }
+            selected_comments.push(comment.clone());
         }
         let selected_edits: Vec<Edit> = full
             .edits
             .iter()
-            .filter(|edit| {
-                let line = lines.line_number(edit.span.start);
-                ranges.iter().any(|range| range.contains(&line))
-            })
+            .filter(|edit| conflict.is_none() && fully_added(edit.span))
             .cloned()
             .collect();
         let selected_runs = full
             .report
             .runs
             .iter()
-            .filter(|run| {
-                let line = lines.line_number(run.span.start);
-                let end = lines.line_number(run.span.end.saturating_sub(1));
-                ranges
-                    .iter()
-                    .any(|range| range.start <= end && line < range.end)
-            })
+            .filter(|run| conflict.is_none() && fully_added(run.span))
             .cloned()
             .collect();
         let mut report = full.report;
@@ -206,7 +202,7 @@ pub fn run_staged(request: StagedRequest<'_>) -> Result<u8> {
             report.valid = false;
             report.diagnostics.push(Diagnostic {
                 code: "staged-existing-block-comment".into(),
-                message: "added lines modify the interior of an existing block comment; automatic removal would include pre-existing content".into(),
+                message: "editing a comment across staged and unchanged lines would change existing content".into(),
                 severity: Severity::Error, span,
             });
         }

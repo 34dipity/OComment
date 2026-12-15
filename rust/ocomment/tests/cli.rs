@@ -1646,6 +1646,34 @@ fn routed_plugins_keep_haskell_line_markers_in_files_buffers_and_the_index() {
 }
 
 #[test]
+fn a_staged_plugin_edit_cannot_cross_an_unchanged_line() {
+    let directory = repository();
+    let root = directory.path();
+    let file = root.join("a.rs");
+    fs::write(&file, b"original\nshared\nend\n").unwrap();
+    git(root, &["add", "a.rs"]);
+    git(root, &["commit", "-qm", "base"]);
+    let staged = b"changed\nshared\nnew\n";
+    fs::write(&file, staged).unwrap();
+    git(root, &["add", "a.rs"]);
+    plugin_route::block(root, 0..staged.len() - 1);
+    let before = git(root, &["write-tree"]);
+    for args in [
+        &["fix", "--staged", "--index-only"][..],
+        &["fix", "--staged", "--force-invalid"],
+        &["diff", "--staged"],
+    ] {
+        let result = run(root, args);
+        assert_eq!(git(root, &["write-tree"]), before, "{args:?} {result:?}");
+        assert_eq!(fs::read(&file).unwrap(), staged, "{args:?}");
+        assert_eq!(result.status.code(), Some(2), "{args:?} {result:?}");
+        let report = String::from_utf8(result.stdout).unwrap();
+        assert!(report.contains("staged-existing-block-comment"), "{report}");
+        assert!(!report.contains("-shared"), "{report}");
+    }
+}
+
+#[test]
 fn routed_plugins_keep_language_patterns_in_the_index() {
     let directory = repository();
     let root = directory.path();
