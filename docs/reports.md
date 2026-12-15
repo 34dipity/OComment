@@ -214,7 +214,7 @@ Match the file and byte span to `files[].edits` for the complete replacement.
 }
 ```
 
-The `origin` field distinguishes adjacent comments (`comments`) from Markdown prose (`document`).
+The `origin` field contains `comments` for adjacent comments and `document` for Markdown prose.
 The report omits `runs` when no paragraph rules apply.
 
 `--format jsonl` writes one object per file or skipped path.
