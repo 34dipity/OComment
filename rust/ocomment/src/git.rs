@@ -172,7 +172,7 @@ pub fn run_staged(request: StagedRequest<'_>) -> Result<u8> {
                 options.scan.force_invalid,
             ),
         };
-        let ranges = if object.rename_source.as_ref() == Some(&object.id)
+        let ranges = if object.rename_or_copy_source.as_ref() == Some(&object.id)
             || (full.report.comments.is_empty()
                 && full.report.runs.is_empty()
                 && full.edits.is_empty())
@@ -463,7 +463,7 @@ struct StagedPaths {
 struct StagedObject {
     mode: String,
     id: String,
-    rename_source: Option<String>,
+    rename_or_copy_source: Option<String>,
 }
 
 struct StagedBlob {
@@ -556,7 +556,9 @@ fn parse_staged_paths(output: &[u8]) -> Result<BTreeMap<PathBuf, StagedObject>> 
         let staged = StagedObject {
             mode: (*mode).to_owned(),
             id: (*object).to_owned(),
-            rename_source: status.starts_with('R').then(|| (*previous).to_owned()),
+            rename_or_copy_source: status
+                .starts_with(['R', 'C'])
+                .then(|| (*previous).to_owned()),
         };
         if paths.insert(bytes_to_path(next_path()?), staged).is_some() {
             bail!("duplicate staged destination");
@@ -664,7 +666,7 @@ fn added_line_ranges(
         "--no-textconv",
         "--no-ext-diff",
     ]);
-    if let Some(previous) = &object.rename_source {
+    if let Some(previous) = &object.rename_or_copy_source {
         diff.arg(previous).arg(&object.id).arg("--");
     } else {
         diff.args(["--cached", "--"]).arg(root.join(path));

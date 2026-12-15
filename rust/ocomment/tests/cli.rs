@@ -3155,6 +3155,44 @@ fn staged_path_filters_preserve_the_source_of_a_rename() {
 }
 
 #[test]
+fn staged_copies_preserve_comments_in_inherited_lines() {
+    let directory = repository();
+    let root = directory.path();
+    let original = "let value = 1; // existing\nlet other = value + 2;\n";
+    fs::write(root.join("before.rs"), original).unwrap();
+    git(root, &["config", "diff.renames", "copies"]);
+    git(root, &["add", "before.rs"]);
+    git(root, &["commit", "-qm", "base"]);
+    let source = format!("{original}let source = 3; // outside\n");
+    let copied = format!("{original}let added = 4; // remove\n");
+    fs::write(root.join("before.rs"), &source).unwrap();
+    fs::write(root.join("copied.rs"), &copied).unwrap();
+    git(root, &["add", "."]);
+    assert!(
+        String::from_utf8(git(root, &["diff", "--cached", "--name-status"]))
+            .unwrap()
+            .lines()
+            .any(|line| line.starts_with('C'))
+    );
+    let fixed = run(
+        root,
+        &[
+            "fix",
+            "--staged",
+            "--index-only",
+            "--policy",
+            "all",
+            "copied.rs",
+        ],
+    );
+    assert_eq!(fixed.status.code(), Some(1), "{fixed:?}");
+    let updated = String::from_utf8(git(root, &["show", ":copied.rs"])).unwrap();
+    assert_eq!(updated, format!("{original}let added = 4; \n"));
+    assert_eq!(git(root, &["show", ":before.rs"]), source.as_bytes());
+    assert_eq!(fs::read_to_string(root.join("copied.rs")).unwrap(), copied);
+}
+
+#[test]
 fn staged_line_selection_ignores_git_diff_opts() {
     let directory = repository();
     let root = directory.path();
