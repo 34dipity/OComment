@@ -154,6 +154,7 @@ let project source dialect =
         rst_prefix := (if first_word text <> ".." && String.ends_with ~suffix:"::" text
           then Some "" else None);
         hide pos finish in
+    let agda = applies Agda dialect in
     let rec lines pos latex =
       if pos >= Bytes.length source then
         match latex, !fence with
@@ -161,9 +162,12 @@ let project source dialect =
         | Some start, _ | _, Some (start,_,_) -> Error start
       else
         let finish =
-          if dialect = LiterateHaskell then lf_line_end source pos
+          if agda then agda_line_end source pos
+          else if dialect = LiterateHaskell then lf_line_end source pos
           else line_end source pos in
-        let next = consume_newline source finish in
+        let next = match non_ascii_line_break_width source finish with
+          | Some width when agda -> finish + width
+          | _ -> consume_newline source finish in
         if dialect = CryptolMarkdown then (cryptol_markdown pos finish; lines next None)
         else if dialect = CryptolRst then begin
           let line = slice source pos finish in

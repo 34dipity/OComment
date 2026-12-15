@@ -980,6 +980,102 @@
       }
     },
     {
+      "id": "agda-literate-break-feed",
+      "language": "agda",
+      "operation": "transform",
+      "note": "Literate Agda uses the same line separators for fences and code.",
+      "options": {
+        "layout": "lines",
+        "dialect": "agda-markdown"
+      },
+      "source_utf8": "Heading -- prose\f```agda\fmodule Probe where\fa = Set -- drop\f```\fText -- prose\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 52,
+            "end": 59,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "Heading -- prose\f```agda\fmodule Probe where\fa = Set \f```\fText -- prose\n"
+      }
+    },
+    {
+      "id": "agda-literate-break-nel",
+      "language": "agda",
+      "operation": "transform",
+      "note": "Literate Agda uses the same line separators for fences and code.",
+      "options": {
+        "layout": "lines",
+        "dialect": "agda-markdown"
+      },
+      "source_utf8": "Heading -- prose```agdamodule Probe wherea = Set -- drop```Text -- prose\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 55,
+            "end": 62,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "Heading -- prose```agdamodule Probe wherea = Set ```Text -- prose\n"
+      }
+    },
+    {
+      "id": "agda-literate-break-ls",
+      "language": "agda",
+      "operation": "transform",
+      "note": "Literate Agda uses the same line separators for fences and code.",
+      "options": {
+        "layout": "lines",
+        "dialect": "agda-markdown"
+      },
+      "source_utf8": "Heading -- prose ```agda module Probe where a = Set -- drop ``` Text -- prose\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 58,
+            "end": 65,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "Heading -- prose ```agda module Probe where a = Set  ``` Text -- prose\n"
+      }
+    },
+    {
+      "id": "agda-literate-break-ps",
+      "language": "agda",
+      "operation": "transform",
+      "note": "Literate Agda uses the same line separators for fences and code.",
+      "options": {
+        "layout": "lines",
+        "dialect": "agda-markdown"
+      },
+      "source_utf8": "Heading -- prose ```agda module Probe where a = Set -- drop ``` Text -- prose\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 58,
+            "end": 65,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "Heading -- prose ```agda module Probe where a = Set  ``` Text -- prose\n"
+      }
+    },
+    {
       "id": "agda-literal-and-comment",
       "language": "agda",
       "operation": "transform",

@@ -279,9 +279,12 @@ pub(super) fn unlit(source: &[u8], dialect: Dialect) -> Result<Literate, usize> 
     let mut rst_prefix: Option<&[u8]> = None;
     let mut fence: Option<(FenceEnd, bool, usize)> = None;
     let mut last_closers = std::collections::BTreeMap::new();
+    let agda = host_language(dialect) == Some(Language::Agda);
     let mut pos = byte_order_mark_width(source);
     while pos < source.len() {
-        let end = if dialect == Dialect::LiterateHaskell {
+        let end = if agda {
+            super::agda_line_end(source, pos)
+        } else if dialect == Dialect::LiterateHaskell {
             super::lf_line_end(source, pos)
         } else {
             line_end(source, pos)
@@ -404,7 +407,11 @@ pub(super) fn unlit(source: &[u8], dialect: Dialect) -> Result<Literate, usize> 
             bytes[pos..until].fill(b' ');
             gaps.push(ByteSpan::new(pos, until));
         }
-        pos = consume_newline(source, end);
+        pos = if agda && let Some(width) = super::non_ascii_line_break_width(source, end) {
+            end + width
+        } else {
+            consume_newline(source, end)
+        };
     }
     if let CryptolMarkdown::Fenced { start, .. } = markdown {
         return Err(start);
