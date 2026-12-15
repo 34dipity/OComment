@@ -873,7 +873,7 @@ mod tests {
                 path,
                 source,
                 language,
-                read_by: ReadBy::Language,
+                read_by: output::ReadBy::Language,
                 result,
             },
         };
