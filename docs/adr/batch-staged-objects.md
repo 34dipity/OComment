@@ -11,19 +11,19 @@ Proposed.
 ## Context
 
 A [382-path check](https://github.com/P4suta/OComment/issues/119) launched 1,530 Git commands.
-The CLI needs each file's mode and staged bytes.
-Size limits apply before the CLI requests content.
+Size checks must precede content reads.
 
 ## Decision
 
 Read destination modes and object IDs from [raw diffs](https://git-scm.com/docs/git-diff#_raw_output_format).
 Use [batch queries](https://git-scm.com/docs/git-cat-file#_batch_output) for sizes and contents.
-Send object IDs so that filenames stay out of the line protocol.
-Request one reply at a time and check its ID, type, and length.
-Use Git's built-in diff with zero context and literal paths to select added lines.
-Before scanning for a fix, read the selected index.
-Hold the [Git index lock](https://git-scm.com/docs/api-lockfile) while preparing and applying the write transaction.
-Compare the index with the original snapshot before applying edits.
+Query by object ID to avoid filename escaping.
+Validate each reply's ID, type, and length.
+Select added lines with literal paths and zero context.
+Detect renames and copies before filtering paths.
+[Compare the two blobs](https://git-scm.com/docs/git-diff) because a diff limited to the destination can report an addition.
+Snapshot the selected index before scanning.
+Hold the [index lock](https://git-scm.com/docs/api-lockfile) during the write transaction and verify the snapshot before applying edits.
 
 ## Alternatives
 
@@ -33,7 +33,7 @@ Reading every blob together would load excluded content into memory.
 ## Consequences
 
 The CLI must reject incomplete replies and wait for Git before writing.
-An index update during a scan can require a retry, even if it affects an unrelated file.
+Even unrelated index changes can require a retry.
 Revisit the choice if diff queries dominate runtime.
 
 ## Confirmation

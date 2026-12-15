@@ -106,6 +106,9 @@ OComment reads staged blobs by object ID and checks size limits before loading f
 It uses one batch for sizes and another for contents.
 Git resolves relative [`GIT_DIR` and `GIT_WORK_TREE` paths](https://git-scm.com/docs/git) from the directory where you run OComment.
 For files with comments or edits, OComment asks Git which lines the staged change added.
+When [Git detects a rename or copy](https://git-scm.com/docs/diff-format#_raw_output_format), OComment compares the original and staged blobs even if you name only the destination.
+A rename with no content change leaves every comment intact.
+If Git reports an addition, every line counts as new.
 OComment ignores `diff.interHunkContext`, text conversion, and external diff tools when selecting lines.
 
 A staged fix locks the selected Git index while it prepares and writes the changes.

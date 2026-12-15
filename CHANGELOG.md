@@ -88,6 +88,7 @@ In the `github` and `agent` formats, a valid working file with only removal cand
 
 The `--staged` option batches Git object reads and treats each selected filename literally.
 A staged fix ignores display settings when selecting added lines and stops if the index changes during the scan.
+When Git detects a rename or copy, staged checks preserve comments on unchanged lines.
 Staged commands respect relative `GIT_DIR` and `GIT_WORK_TREE` paths in subdirectories.
 
 - The `editorconfig` and `indented-hash` profiles recognize comments after spaces and tabs.
