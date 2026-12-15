@@ -7987,7 +7987,8 @@ let layout_edits source language options comments =
     let rec write i =
       if i < finish then begin
         (match Bytes.get source i with
-         | ('\r' | '\n' | '\012') as c -> Buffer.add_char result c
+         | ('\r' | '\n') as c -> Buffer.add_char result c
+         | '\012' when selected <> Lean -> Buffer.add_char result '\012'
          | '\t' when pad && selected <> Lean -> Buffer.add_char result '\t'
          | _ when pad -> Buffer.add_char result ' '
          | _ -> ());

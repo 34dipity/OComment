@@ -439,13 +439,13 @@ fn push_layout_edit(
         let mut pos = start;
         while pos < end {
             replacement.push(match source[pos] {
-                b'\t' if language == Language::Lean => b' ',
+                b'\t' | 12 if language == Language::Lean => b' ',
                 byte @ (b'\r' | b'\n' | b'\t' | 12) => byte,
                 _ => b' ',
             });
             pos += utf8_character(source, pos, end).map_or(1, |(_, width)| width);
         }
-    } else {
+    } else if language != Language::Lean {
         replacement.extend(
             source[start..end]
                 .iter()

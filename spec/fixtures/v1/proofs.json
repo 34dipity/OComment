@@ -138,6 +138,52 @@
       }
     },
     {
+      "id": "lean-block-form-feed",
+      "language": "lean",
+      "operation": "transform",
+      "note": "Form feeds in a Lean block become spaces under compact layout.",
+      "options": {
+        "layout": "compact"
+      },
+      "source_utf8": "def x := /- x\fy -/ 1\r\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 9,
+            "end": 18,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "def x :=           1\r\n"
+      }
+    },
+    {
+      "id": "lean-trailing-form-feed",
+      "language": "lean",
+      "operation": "transform",
+      "note": "Removing a line comment also removes the form feed it contains.",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "def x := 1 -- x\fy\r\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 11,
+            "end": 17,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "def x := 1 \r\n"
+      }
+    },
+    {
       "id": "lean-incomplete-block",
       "language": "lean",
       "operation": "transform",
