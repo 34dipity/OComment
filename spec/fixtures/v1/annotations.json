@@ -1158,6 +1158,102 @@
       }
     },
     {
+      "id": "nix-shell-shell-vertical-tabs",
+      "language": "shell",
+      "operation": "transform",
+      "note": "A vertical tab separates the wrapper name from the interpreter option.",
+      "options": {
+        "policy": "all",
+        "layout": "lines"
+      },
+      "source_utf8": "#!/usr/bin/env nix-shell\n#! nix-shell\u000b-i bash\n#!\u000bnix-shell -p git\n#! nix-shell\f--pure\n#! nix-shell-info\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 24,
+            "kind": "shebang",
+            "action": "keep"
+          },
+          {
+            "start": 25,
+            "end": 45,
+            "kind": "load-bearing",
+            "action": "keep"
+          },
+          {
+            "start": 46,
+            "end": 65,
+            "kind": "load-bearing",
+            "action": "keep"
+          },
+          {
+            "start": 66,
+            "end": 85,
+            "kind": "load-bearing",
+            "action": "keep"
+          },
+          {
+            "start": 86,
+            "end": 103,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "#!/usr/bin/env nix-shell\n#! nix-shell\u000b-i bash\n#!\u000bnix-shell -p git\n#! nix-shell\f--pure\n\n"
+      }
+    },
+    {
+      "id": "nix-shell-nix-vertical-tabs",
+      "language": "nix",
+      "operation": "transform",
+      "note": "A vertical tab separates the wrapper name from the interpreter option.",
+      "options": {
+        "policy": "all",
+        "layout": "lines"
+      },
+      "source_utf8": "#!/usr/bin/env nix-shell\n#! nix-shell\u000b-i bash\n#!\u000bnix-shell -p git\n#! nix-shell\f--pure\n#! nix-shell-info\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 24,
+            "kind": "shebang",
+            "action": "keep"
+          },
+          {
+            "start": 25,
+            "end": 45,
+            "kind": "load-bearing",
+            "action": "keep"
+          },
+          {
+            "start": 46,
+            "end": 65,
+            "kind": "load-bearing",
+            "action": "keep"
+          },
+          {
+            "start": 66,
+            "end": 85,
+            "kind": "load-bearing",
+            "action": "keep"
+          },
+          {
+            "start": 86,
+            "end": 103,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "#!/usr/bin/env nix-shell\n#! nix-shell\u000b-i bash\n#!\u000bnix-shell -p git\n#! nix-shell\f--pure\n\n"
+      }
+    },
+    {
       "id": "nix-shell-shell-options",
       "language": "shell",
       "operation": "transform",

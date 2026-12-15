@@ -153,6 +153,15 @@ fn interpreter(basename: &str) -> Option<Detection> {
         .map(|(_, language, dialect, _)| Detection::new(*language, *dialect, "shebang"))
 }
 
+pub(crate) fn nix_shell_options(line: &[u8]) -> Option<&[u8]> {
+    let separator = |byte: &u8| byte.is_ascii_whitespace() || *byte == b'\x0b';
+    let body = line.strip_prefix(b"#!")?;
+    let start = body.iter().position(|byte| !separator(byte))?;
+    body[start..]
+        .strip_prefix(b"nix-shell")
+        .filter(|options| options.first().is_none_or(separator))
+}
+
 fn nix_shell_interpreter(source: &[u8]) -> Option<Detection> {
     let mut selected = None;
     for line in source.split(|&b| b == b'\n').skip(1) {

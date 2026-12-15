@@ -459,6 +459,16 @@ let header text =
     else if String.starts_with ~prefix:"#" text then 1 else 0 in
   String.sub text skip (String.length text - skip) |> String.trim
 
+let nix_shell_option raw =
+  let space c = c = '\011' || ascii_whitespace c in
+  let source = Bytes.unsafe_of_string raw in
+  starts source 0 "#!" &&
+  let first = advance source space 2 in
+  let name = "nix-shell" in
+  let after = first + String.length name in
+  starts source first name &&
+  (after = String.length raw || space raw.[after])
+
 let instruction lang raw =
   match lang with
   | Gn when List.mem (first_word (header raw)) ["NOSORT"; "KEEPDUPS"] -> Some Directive
@@ -471,8 +481,7 @@ let instruction lang raw =
   | Hcl when List.exists (fun prefix -> String.starts_with ~prefix (header raw))
       ["tfsec:ignore:"; "terrascan:skip="; "checkov:skip="; "trivy:ignore:"] -> Some Directive
   | Nix | Shell | Python | Ruby | Perl | R | Fish | Nushell | Powershell
-    when String.starts_with ~prefix:"#!" raw &&
-      first_word (String.trim (String.sub raw 2 (String.length raw-2))) = "nix-shell" -> Some LoadBearing
+    when nix_shell_option raw -> Some LoadBearing
   | Bicep -> Option.map (fun _ -> LoadBearing) (bicep_pragma (Bytes.of_string raw) 0)
   | Groovy ->
       let n = String.length raw in
