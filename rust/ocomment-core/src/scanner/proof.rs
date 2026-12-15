@@ -48,6 +48,13 @@ impl Scanner<'_> {
         let bytes = projection
             .as_ref()
             .map_or(self.source, |p| p.bytes.as_slice());
+        let comment_end = if matches!(lang, Language::Lean | Language::Idris) {
+            super::lf_line_end
+        } else if lang == Language::Agda {
+            super::agda_line_end
+        } else {
+            line_end
+        };
         let mut psl = Psl::default();
         let mut i = byte_order_mark_width(bytes);
         if starts(bytes, i, b"#!") {
@@ -91,11 +98,7 @@ impl Scanner<'_> {
                 continue;
             }
             if line_body(lang, rest).is_some() {
-                i = match lang {
-                    Language::Lean | Language::Idris => super::lf_line_end(bytes, i),
-                    Language::Agda => super::agda_line_end(bytes, i),
-                    _ => line_end(bytes, i),
-                };
+                i = comment_end(bytes, i);
                 let raw = &bytes[start..i];
                 let kind = if (lang == Language::Idris && raw.starts_with(b"|||"))
                     || (matches!(lang, Language::Fstar | Language::Dafny | Language::Quint)
