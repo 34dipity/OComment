@@ -109,7 +109,7 @@ For files with comments or edits, OComment asks Git which lines the staged chang
 When [Git detects a rename or copy](https://git-scm.com/docs/diff-format#_raw_output_format), OComment compares the original and staged blobs even if you name only the destination.
 A rename with no content change leaves every comment intact.
 If Git reports an addition, every line counts as new.
-OComment ignores `diff.interHunkContext`, text conversion, and external diff tools when selecting lines.
+OComment ignores [`GIT_DIFF_OPTS`](https://git-scm.com/docs/git#_git_diffs), `diff.interHunkContext`, text conversion, and external diff tools when selecting lines.
 
 A staged fix locks the selected Git index while it prepares and writes the changes.
 If the index has changed since the scan began, inspect `git diff --cached` and retry the fix.
