@@ -1360,6 +1360,9 @@ fn bash_completions(generated: &str) -> String {
     let mut output = String::from(
         r#"_ocomment_candidates() {
     local candidate
+    if [[ $1 == -f && ${BASH_VERSINFO[0]} -ge 4 && -n ${COMP_LINE-} ]]; then
+        compopt -o filenames
+    fi
     while IFS= read -r candidate; do
         COMPREPLY+=("$candidate")
     done < <(compgen "$@")
@@ -1391,6 +1394,13 @@ fn bash_completions(generated: &str) -> String {
             output.push_str("    local IFS=$' \\t\\n'\n");
         }
     }
+    output.push_str(
+        r#"
+if [[ ${BASH_VERSINFO[0]} -lt 4 ]]; then
+    complete -F _ocomment -o filenames -o bashdefault -o default ocomment
+fi
+"#,
+    );
     output
 }
 

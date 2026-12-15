@@ -1,5 +1,8 @@
 _ocomment_candidates() {
     local candidate
+    if [[ $1 == -f && ${BASH_VERSINFO[0]} -ge 4 && -n ${COMP_LINE-} ]]; then
+        compopt -o filenames
+    fi
     while IFS= read -r candidate; do
         COMPREPLY+=("$candidate")
     done < <(compgen "$@")
@@ -2983,4 +2986,8 @@ if [[ "${BASH_VERSINFO[0]}" -eq 4 && "${BASH_VERSINFO[1]}" -ge 4 || "${BASH_VERS
     complete -F _ocomment -o nosort -o bashdefault -o default ocomment
 else
     complete -F _ocomment -o bashdefault -o default ocomment
+fi
+
+if [[ ${BASH_VERSINFO[0]} -lt 4 ]]; then
+    complete -F _ocomment -o filenames -o bashdefault -o default ocomment
 fi

@@ -3144,7 +3144,13 @@ fn bash_completions_preserve_literal_path_candidates() {
 source ./complete.bash
 COMP_WORDS=(ocomment check "$1" "$2")
 COMP_CWORD=3
+COMP_LINE="ocomment check $1 $2"
+compopt() { requested="$*"; }
 _ocomment ocomment "$2" "$1"
+if [[ ${BASH_VERSINFO[0]} -lt 4 ]]; then
+    requested=$(complete -p ocomment)
+fi
+[[ $requested == *"-o filenames"* ]] || { echo "unquoted filenames" >&2; exit 1; }
 printf '%s\0' "${COMPREPLY[@]}"
 "#,
                 "test",
