@@ -40,7 +40,7 @@ impl Decision {
                 format!("keep `{kind}` comments with `{keeps}`, or mean to remove them")
             }
             Self::Restyle { .. } if operation.is_tidy_preview() => {
-                "apply the proposed replacement at each listed location".to_owned()
+                "use excerpts only for review and get the full patch with `--format human` for the same selection".to_owned()
             }
             Self::Restyle { .. } => {
                 "run `ocomment fix --tidy` and it is written for you".to_owned()

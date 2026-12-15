@@ -482,6 +482,37 @@ fn diff_help_distinguishes_reading_staged_files_from_writing_them() {
 }
 
 #[test]
+fn tidy_preview_marks_shortened_advice_as_excerpts() {
+    let directory = tidy_repository();
+    let root = directory.path();
+    let source = b"// NOTE: These words should stay together when shown as one sentence even if\n// NOTE: the following fragment extends far beyond the length of one display line.\n";
+    fs::write(root.join("long.rs"), source).unwrap();
+    let preview = |format| {
+        let output = run(root, &["diff", "--tidy", "--format", format, "long.rs"]);
+        assert_eq!(output.status.code(), Some(1));
+        String::from_utf8(output.stdout).unwrap()
+    };
+    let patch = preview("human");
+    let report: serde_json::Value = serde_json::from_str(&preview("json")).unwrap();
+    let edit = &report["files"][0]["edits"][0];
+    let decision = &report["decisions"][0];
+    let finding = &decision["findings"][0];
+    let replacement = edit["replacement"].as_str().unwrap();
+    assert_eq!(edit["span"], finding["span"]);
+    assert!(replacement.ends_with("one display line."));
+    assert!(patch.contains(&format!("+{replacement}\n")));
+    let excerpt = finding["new"][0].as_str().unwrap();
+    assert!(excerpt.ends_with('…'));
+    let agent = preview("agent");
+    assert!(agent.contains(&format!("+ {excerpt}\n")));
+    let instruction = decision["instruction"].as_str().unwrap();
+    assert!(agent.contains(&format!("TIDY {instruction}")));
+    assert!(instruction.contains("excerpts only"), "{instruction}");
+    assert!(instruction.contains("full patch"), "{instruction}");
+    assert!(instruction.contains("`--format human`"), "{instruction}");
+}
+
+#[test]
 fn tidy_preview_guidance_stays_within_the_selected_files() {
     let directory = tidy_preview_inputs();
     let root = directory.path();
