@@ -99,6 +99,8 @@ let project source dialect =
       | Some (_, _, ends) when ends text ->
         fence := None; hide pos finish
       | Some (_, keep, _) -> if not keep then hide pos finish
+      | None when (idris || dialect = IdrisTex || dialect = IdrisOrg) &&
+                  not (starts source pos text) -> hide pos finish
       | None ->
         if dialect = IdrisTex then begin
           match text with

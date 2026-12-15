@@ -1863,6 +1863,174 @@
       }
     },
     {
+      "id": "idris-indented-md",
+      "language": "idris",
+      "operation": "transform",
+      "note": "Indented Idris openers belong to the surrounding text.",
+      "options": {
+        "layout": "lines",
+        "dialect": "idris-markdown"
+      },
+      "source_utf8": "  ```idris\n  -- prose\n  ```\n```idris\nx = 1 -- drop\n```\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 43,
+            "end": 50,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "  ```idris\n  -- prose\n  ```\n```idris\nx = 1 \n```\n"
+      }
+    },
+    {
+      "id": "idris-indented-hidden-md",
+      "language": "idris",
+      "operation": "transform",
+      "note": "Indented Idris openers belong to the surrounding text.",
+      "options": {
+        "layout": "lines",
+        "dialect": "idris-markdown"
+      },
+      "source_utf8": "  <!-- idris\n  -- prose\n  -->\n<!-- idris\nx = 1 -- drop\n-->\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 47,
+            "end": 54,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "  <!-- idris\n  -- prose\n  -->\n<!-- idris\nx = 1 \n-->\n"
+      }
+    },
+    {
+      "id": "idris-indented-tilde",
+      "language": "idris",
+      "operation": "transform",
+      "note": "Indented Idris openers belong to the surrounding text.",
+      "options": {
+        "layout": "lines",
+        "dialect": "idris-markdown"
+      },
+      "source_utf8": "  ~~~idris\n  -- prose\n  ~~~\n~~~idris\nx = 1 -- drop\n~~~\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 43,
+            "end": 50,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "  ~~~idris\n  -- prose\n  ~~~\n~~~idris\nx = 1 \n~~~\n"
+      }
+    },
+    {
+      "id": "idris-indented-typ",
+      "language": "idris",
+      "operation": "transform",
+      "note": "Indented Idris openers belong to the surrounding text.",
+      "options": {
+        "layout": "lines",
+        "dialect": "idris-typst"
+      },
+      "source_utf8": "  ```idris\n  -- prose\n  ```\n```idris\nx = 1 -- drop\n```\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 43,
+            "end": 50,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "  ```idris\n  -- prose\n  ```\n```idris\nx = 1 \n```\n"
+      }
+    },
+    {
+      "id": "idris-indented-hidden-typ",
+      "language": "idris",
+      "operation": "transform",
+      "note": "Indented Idris openers belong to the surrounding text.",
+      "options": {
+        "layout": "lines",
+        "dialect": "idris-typst"
+      },
+      "source_utf8": "  /* idris\n  -- prose\n  */\n/* idris\nx = 1 -- drop\n*/\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 42,
+            "end": 49,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "  /* idris\n  -- prose\n  */\n/* idris\nx = 1 \n*/\n"
+      }
+    },
+    {
+      "id": "idris-indented-org",
+      "language": "idris",
+      "operation": "transform",
+      "note": "Indented Idris openers belong to the surrounding text.",
+      "options": {
+        "layout": "lines",
+        "dialect": "idris-org"
+      },
+      "source_utf8": "  #+BEGIN_SRC idris\n  -- prose\n  #+END_SRC\n#+BEGIN_SRC idris\nx = 1 -- drop\n#+END_SRC\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 67,
+            "end": 74,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "  #+BEGIN_SRC idris\n  -- prose\n  #+END_SRC\n#+BEGIN_SRC idris\nx = 1 \n#+END_SRC\n"
+      }
+    },
+    {
+      "id": "idris-indented-tex",
+      "language": "idris",
+      "operation": "transform",
+      "note": "Indented Idris openers belong to the surrounding text.",
+      "options": {
+        "layout": "lines",
+        "dialect": "idris-tex"
+      },
+      "source_utf8": "  \\begin{code}\n  -- prose\n  \\end{code}\n\\begin{code}\nx = 1 -- drop\n\\end{code}\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 58,
+            "end": 65,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "  \\begin{code}\n  -- prose\n  \\end{code}\n\\begin{code}\nx = 1 \n\\end{code}\n"
+      }
+    },
+    {
       "id": "idris-markdown-fences",
       "language": "idris",
       "operation": "transform",

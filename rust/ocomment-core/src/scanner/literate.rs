@@ -322,7 +322,15 @@ pub(super) fn unlit(source: &[u8], dialect: Dialect) -> Result<Literate, usize> 
                     end
                 }
             } else {
-                fence = opening(text, dialect).map(|(close, code)| (close, code, pos));
+                let indented = line.len() != line.trim_ascii_start().len();
+                if !indented
+                    || matches!(
+                        dialect,
+                        Dialect::AgdaMarkdown | Dialect::AgdaTypst | Dialect::AgdaOrg
+                    )
+                {
+                    fence = opening(text, dialect).map(|(close, code)| (close, code, pos));
+                }
                 end
             }
         } else if matches!(dialect, Dialect::LiterateAgda | Dialect::AgdaForester) {
