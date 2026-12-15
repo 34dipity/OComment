@@ -318,7 +318,7 @@ pub(super) fn unlit(source: &[u8], dialect: Dialect) -> Result<Literate, usize> 
                 .iter()
                 .take_while(|b| matches!(b, b' ' | b'\t'))
                 .count();
-            let text = line[indent..].trim_ascii_end();
+            let text = trim_agda_markup(&line[indent..]);
             if text.is_empty() {
                 pos
             } else if indent > 0 && rst_prefix.is_some_and(|prefix| line.starts_with(prefix)) {
@@ -327,7 +327,7 @@ pub(super) fn unlit(source: &[u8], dialect: Dialect) -> Result<Literate, usize> 
                 }
                 pos
             } else {
-                let directive = trim_agda_markup(text)
+                let directive = text
                     .strip_prefix(b"..")
                     .is_some_and(|tail| tail.first().is_none_or(|byte| agda_markup_space(*byte)));
                 rst_prefix = (!directive && text.ends_with(b"::")).then_some(&[][..]);

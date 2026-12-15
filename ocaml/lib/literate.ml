@@ -150,14 +150,14 @@ let project source dialect =
     let rst_prefix = ref None in
     let rst pos finish =
       let raw = slice source pos finish in
-      let text = String.trim raw in
+      let text = agda_markup (String.trim raw) in
       let margin = advance source (function ' ' | '\t' -> true | _ -> false) pos - pos in
       match !rst_prefix with
       | _ when text = "" -> ()
       | Some prefix when margin > 0 && String.starts_with ~prefix raw ->
         if prefix = "" then rst_prefix := Some (String.sub raw 0 margin)
       | _ ->
-        rst_prefix := (if first_word (agda_markup text) <> ".." && String.ends_with ~suffix:"::" text
+        rst_prefix := (if first_word text <> ".." && String.ends_with ~suffix:"::" text
           then Some "" else None);
         hide pos finish in
     let agda = applies Agda dialect in

@@ -4698,6 +4698,54 @@
       }
     },
     {
+      "id": "agda-rst-vtab-literal",
+      "language": "agda",
+      "operation": "transform",
+      "note": "A vertical tab may follow the literal block marker.",
+      "options": {
+        "layout": "lines",
+        "dialect": "agda-rst"
+      },
+      "source_utf8": "Example::\u000b\n  x = 1 -- drop\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 19,
+            "end": 26,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "Example::\u000b\n  x = 1 \n"
+      }
+    },
+    {
+      "id": "agda-rst-vtab-line",
+      "language": "agda",
+      "operation": "transform",
+      "note": "A blank line before the first indented line preserves the literal block.",
+      "options": {
+        "layout": "lines",
+        "dialect": "agda-rst"
+      },
+      "source_utf8": "::\n\u000b\n  x = 1 -- drop\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 13,
+            "end": 20,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "::\n\u000b\n  x = 1 \n"
+      }
+    },
+    {
       "id": "agda-rst-literal",
       "language": "agda",
       "operation": "transform",
