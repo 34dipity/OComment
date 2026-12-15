@@ -527,12 +527,35 @@ let comment_openers =
 
 let comment_closers = ["-->"; "*/"; "*)"; "-}"; "-/"]
 
-let trim_markers raw =
-  let start = match List.find_opt (fun marker -> String.starts_with ~prefix:marker raw) comment_openers with
-    | Some marker -> String.length marker | None -> 0 in
-  let finish = match List.find_opt (fun marker -> String.ends_with ~suffix:marker raw) comment_closers with
-    | Some marker -> String.length raw - String.length marker | None -> String.length raw in
-  String.sub raw start (max 0 (finish - start)) |> unicode_trim |> lowercase
+let strip_registered_markers raw =
+  let openers = comment_openers in
+  let closers = comment_closers in
+  let start = match List.find_opt (fun marker -> String.starts_with ~prefix:marker raw) openers with
+    | Some marker -> String.length marker
+    | None -> 0 in
+  let finish = match List.find_opt (fun marker ->
+      String.length raw >= String.length marker &&
+      String.sub raw (String.length raw - String.length marker) (String.length marker) = marker)
+      closers with
+    | Some marker -> String.length raw - String.length marker
+    | None -> String.length raw in
+  let start = min start finish in
+  String.sub raw start (finish - start)
+
+let strip_comment_markers raw =
+  let n = String.length raw in
+  let rec repeated marker at =
+    if at < n && raw.[at] = marker then repeated marker (at + 1) else at in
+  let prefix =
+    if String.starts_with ~prefix:"::" raw || String.starts_with ~prefix:"\\*" raw then Some 2
+    else if n > 1 && raw.[0] = 'c' && ascii_whitespace raw.[1] then Some 1
+    else if n > 0 && (raw.[0] = ';' || raw.[0] = '%') then Some (repeated raw.[0] 1)
+    else Manifest.batch_marker raw in
+  match prefix with
+  | Some start -> String.sub raw start (n - start)
+  | None -> strip_registered_markers raw
+
+let trim_markers raw = strip_comment_markers raw |> unicode_trim |> lowercase
 
 let is_legal text =
   List.exists (contains text) ["spdx-license-identifier"; "copyright"; "licensed under";
@@ -6198,34 +6221,6 @@ and scan_vue_template source language options accumulator context mode text cont
           else loop finish (depth + 1)
         end in
   loop content_start 1
-
-let strip_registered_markers raw =
-  let openers = comment_openers in
-  let closers = comment_closers in
-  let start = match List.find_opt (fun marker -> String.starts_with ~prefix:marker raw) openers with
-    | Some marker -> String.length marker
-    | None -> 0 in
-  let finish = match List.find_opt (fun marker ->
-      String.length raw >= String.length marker &&
-      String.sub raw (String.length raw - String.length marker) (String.length marker) = marker)
-      closers with
-    | Some marker -> String.length raw - String.length marker
-    | None -> String.length raw in
-  let start = min start finish in
-  String.sub raw start (finish - start)
-
-let strip_comment_markers raw =
-  let n = String.length raw in
-  let rec repeated marker at =
-    if at < n && raw.[at] = marker then repeated marker (at + 1) else at in
-  let prefix =
-    if String.starts_with ~prefix:"::" raw || String.starts_with ~prefix:"\\*" raw then Some 2
-    else if n > 1 && raw.[0] = 'c' && ascii_whitespace raw.[1] then Some 1
-    else if n > 0 && (raw.[0] = ';' || raw.[0] = '%') then Some (repeated raw.[0] 1)
-    else Manifest.batch_marker raw in
-  match prefix with
-  | Some start -> String.sub raw start (n - start)
-  | None -> strip_registered_markers raw
 
 let has_code_before_it source start =
   let limit = min start (Bytes.length source) in
