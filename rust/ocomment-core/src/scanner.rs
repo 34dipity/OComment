@@ -10319,6 +10319,53 @@ mod tests {
     }
 
     #[test]
+    fn proof_line_end_distinguishes_bare_cr_from_crlf() {
+        for (input, end) in [
+            (b"abc\rdef\nnext".as_slice(), 7),
+            (b"abc\r\nnext", 3),
+            (b"abc\r", 4),
+            (b"abc\n", 3),
+            (b"abc", 3),
+            (b"\r\n", 0),
+            (b"\n", 0),
+            (b"", 0),
+        ] {
+            let mut source = b"first\n--".to_vec();
+            let start = source.len();
+            source.extend_from_slice(input);
+            assert_eq!(lf_line_end(&source, start), start + end, "{input:?}");
+        }
+    }
+
+    #[test]
+    fn proof_line_end_respects_agda_separators_and_lookalikes() {
+        for separator in ["\r", "\n", "\r\n", "\x0c", "\u{85}", "\u{2028}", "\u{2029}"] {
+            let prefix = "a\n-- text";
+            let source = format!("{prefix}{separator}x = Set");
+            assert_eq!(agda_line_end(source.as_bytes(), 2), prefix.len());
+            assert_eq!(
+                non_ascii_line_break_width(source.as_bytes(), prefix.len()),
+                (!separator.is_ascii()).then_some(separator.len())
+            );
+        }
+        for suffix in [
+            b"\xc2".as_slice(),
+            b"\xc2\xa0",
+            b"\xe2",
+            b"\xe2\x80",
+            b"\xe2\x80\xa7",
+            b"\xe2\x81\xa8",
+            b"\x0b",
+            b"",
+        ] {
+            let mut source = b"--".to_vec();
+            source.extend_from_slice(suffix);
+            assert_eq!(non_ascii_line_break_width(&source, 2), None);
+            assert_eq!(agda_line_end(&source, 2), source.len());
+        }
+    }
+
+    #[test]
     fn adjacent_acl2_blocks_are_separate_reflow_units() {
         let source = b"#| First sentence. Another thought. |#\n#| Second paragraph. |#\n";
         let options = ScanOptions {
