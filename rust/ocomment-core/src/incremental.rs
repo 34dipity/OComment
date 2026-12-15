@@ -764,6 +764,45 @@ mod tests {
     }
 
     #[test]
+    fn perl_restarts_in_statement_blocks_but_not_in_nested_hash_subscripts() {
+        let prefix = b"package Example {\nsub read_key {\nmy %h;\n";
+        let hash = b"my $v = $h{do {\n  'key'\n}\n} // 7; # keep\n";
+        let suffix = b"return $v; # old\n}\n}\n";
+        let mut doc = IncrementalDocument::new(
+            [prefix.as_slice(), hash, suffix].concat(),
+            Language::Perl,
+            ScanOptions::default(),
+            1,
+        );
+        let after = prefix.len() + hash.len();
+        assert!(doc.safe_checkpoints().contains(&prefix.len()));
+        assert!(
+            !doc.safe_checkpoints()
+                .iter()
+                .any(|&pos| prefix.len() < pos && pos < after)
+        );
+        let at = memchr::memmem::find(doc.source(), b"old").unwrap();
+        doc.apply_changes(
+            &[DocumentChange {
+                span: ByteSpan::new(at, at + 3),
+                replacement: b"updated".to_vec(),
+            }],
+            2,
+        )
+        .unwrap();
+        assert_eq!(doc.last_rescan_span().start, after);
+        assert_eq!(
+            doc.last_rescan_span().end,
+            after + b"return $v; # updated\n".len()
+        );
+        let (expected, checkpoints) =
+            scan_with_checkpoints(doc.source(), Language::Perl, ScanOptions::default(), 0);
+        assert!(expected.valid);
+        assert_eq!(doc.report(), &expected);
+        assert_eq!(doc.safe_checkpoints(), checkpoints);
+    }
+
+    #[test]
     fn a_perl_hash_key_keeps_its_opening_brace_across_edits() {
         let mut doc = IncrementalDocument::new(
             b"my %h;\nmy $v = $h{\n  'key'\n} // 7; # drop\n".to_vec(),

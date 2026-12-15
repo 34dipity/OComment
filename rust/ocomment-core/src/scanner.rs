@@ -4807,7 +4807,10 @@ impl<'a> Scanner<'a> {
                     while end > 0 && matches!(bytes[end - 1], b' ' | b'\t' | b'\x0b' | b'\x0c') {
                         end -= 1;
                     }
-                    hash_braces.push(indexable_end == Some(end) || bytes[..end].ends_with(b"->"));
+                    let subscript = indexable_end == Some(end) || bytes[..end].ends_with(b"->");
+                    if subscript || !hash_braces.is_empty() {
+                        hash_braces.push(subscript);
+                    }
                 }
                 index += 1;
                 regex_allowed = Some(true);
