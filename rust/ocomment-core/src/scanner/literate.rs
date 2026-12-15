@@ -112,7 +112,27 @@ fn idris_separator(suffix: &[u8]) -> Option<usize> {
     }
 }
 
-fn opening(line: &[u8], dialect: Dialect) -> Option<(&'static [u8], bool)> {
+#[derive(Clone, Copy)]
+enum FenceEnd {
+    AgdaOrg,
+    AgdaBackticks,
+    Idris(&'static [u8]),
+}
+
+impl FenceEnd {
+    fn matches(self, line: &[u8]) -> bool {
+        match self {
+            Self::AgdaOrg => line
+                .trim_ascii_start()
+                .get(..b"#+end_src".len())
+                .is_some_and(|prefix| prefix.eq_ignore_ascii_case(b"#+end_src")),
+            Self::AgdaBackticks => line.trim_ascii() == b"```",
+            Self::Idris(close) => memchr::memmem::find(line, close).is_some(),
+        }
+    }
+}
+
+fn opening(line: &[u8], dialect: Dialect) -> Option<(FenceEnd, bool)> {
     if dialect == Dialect::AgdaOrg {
         const MARKER: &[u8] = b"#+begin_src agda2";
         let opens = line.windows(MARKER.len()).enumerate().any(|(at, token)| {
@@ -121,34 +141,36 @@ fn opening(line: &[u8], dialect: Dialect) -> Option<(&'static [u8], bool)> {
                     .get(at + MARKER.len())
                     .is_none_or(u8::is_ascii_whitespace)
         });
-        return opens.then_some((b"#+end_src", true));
+        return opens.then_some((FenceEnd::AgdaOrg, true));
     }
     if matches!(dialect, Dialect::AgdaMarkdown | Dialect::AgdaTypst) {
         let code = line.ends_with(b"```") || line.ends_with(b"```agda");
-        return (code || line.starts_with(b"```")).then_some((b"```", code));
+        return (code || line.starts_with(b"```")).then_some((FenceEnd::AgdaBackticks, code));
     }
-    let markers: &[(&[u8], &[u8])] = match dialect {
-        Dialect::IdrisMarkdown => &[
-            (b"```idris", b"```"),
-            (b"~~~idris", b"~~~"),
-            (b"<!-- idris", b"-->"),
-        ],
-        Dialect::IdrisTypst => &[(b"```idris", b"```"), (b"/* idris", b"*/")],
-        Dialect::IdrisTex => &[
-            (b"\\begin{code}", b"\\end{code}"),
-            (b"\\begin{hidden}", b"\\end{hidden}"),
-        ],
-        Dialect::IdrisOrg => &[
-            (b"#+BEGIN_SRC idris", b"#+END_SRC"),
-            (b"#+begin_src idris", b"#+end_src"),
-            (b"#+BEGIN_COMMENT idris", b"#+END_COMMENT"),
-            (b"#+begin_comment idris", b"#+end_comment"),
-        ],
-        _ => return None,
-    };
-    markers
-        .iter()
-        .find_map(|&(start, close)| line.starts_with(start).then_some((close, true)))
+    const IDRIS_FENCES: &[(Dialect, &[u8], &[u8])] = &[
+        (Dialect::IdrisMarkdown, b"```idris", b"```"),
+        (Dialect::IdrisMarkdown, b"~~~idris", b"~~~"),
+        (Dialect::IdrisMarkdown, b"<!-- idris", b"-->"),
+        (Dialect::IdrisTypst, b"```idris", b"```"),
+        (Dialect::IdrisTypst, b"/* idris", b"*/"),
+        (Dialect::IdrisTex, b"\\begin{code}", b"\\end{code}"),
+        (Dialect::IdrisTex, b"\\begin{hidden}", b"\\end{hidden}"),
+        (Dialect::IdrisOrg, b"#+BEGIN_SRC idris", b"#+END_SRC"),
+        (Dialect::IdrisOrg, b"#+begin_src idris", b"#+end_src"),
+        (
+            Dialect::IdrisOrg,
+            b"#+BEGIN_COMMENT idris",
+            b"#+END_COMMENT",
+        ),
+        (
+            Dialect::IdrisOrg,
+            b"#+begin_comment idris",
+            b"#+end_comment",
+        ),
+    ];
+    IDRIS_FENCES.iter().find_map(|&(host, start, close)| {
+        (dialect == host && line.starts_with(start)).then_some((FenceEnd::Idris(close), true))
+    })
 }
 
 #[derive(Default)]
@@ -252,7 +274,7 @@ pub(super) fn unlit(source: &[u8], dialect: Dialect) -> Result<Literate, usize> 
     let mut markdown = CryptolMarkdown::AfterBlank;
     let mut cryptol_rst = CryptolRst::default();
     let mut rst_prefix: Option<&[u8]> = None;
-    let mut fence: Option<(&[u8], bool, usize)> = None;
+    let mut fence: Option<(FenceEnd, bool, usize)> = None;
     let mut pos = byte_order_mark_width(source);
     while pos < source.len() {
         let end = if dialect == Dialect::LiterateHaskell {
@@ -299,14 +321,7 @@ pub(super) fn unlit(source: &[u8], dialect: Dialect) -> Result<Literate, usize> 
         ) {
             let text = line.trim_ascii();
             if let Some((close, code, _)) = fence {
-                let closes = match dialect {
-                    Dialect::AgdaOrg => text
-                        .get(..close.len())
-                        .is_some_and(|prefix| prefix.eq_ignore_ascii_case(close)),
-                    Dialect::AgdaMarkdown | Dialect::AgdaTypst => text == close,
-                    _ => memchr::memmem::find(line, close).is_some(),
-                };
-                if closes {
+                if close.matches(line) {
                     fence = None;
                     end
                 } else if code {
