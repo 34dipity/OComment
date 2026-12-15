@@ -1315,6 +1315,29 @@ fn haskell_tidy_preserves_haddock_and_literate_structure() {
 }
 
 #[test]
+fn a_plugin_route_cannot_enable_edits_to_a_disabled_language() {
+    let directory = repository();
+    let root = directory.path();
+    plugin_route::route_disabled_rust(root);
+    let source = b"a##b // remove\n";
+    let path = root.join("a.rs");
+    fs::write(&path, source).unwrap();
+    git(root, &["add", "a.rs"]);
+    let staged = run(root, &["fix", "--staged", "--index-only"]);
+    assert_eq!(git(root, &["show", ":a.rs"]), source, "{staged:?}");
+    assert!(staged.status.success(), "{staged:?}");
+    let fixed = run(root, &["fix", "a.rs"]);
+    assert!(fixed.status.success(), "{fixed:?}");
+    assert_eq!(fs::read(&path).unwrap(), source);
+    let check = run_stdin(root, &["check", "--stdin-filename", "a.rs", "-"], source);
+    assert!(check.status.success(), "{check:?}");
+    assert!(String::from_utf8_lossy(&check.stdout).contains("language disabled"));
+    let forced = run(root, &["fix", "a.rs", "--language", "rust"]);
+    assert!(forced.status.success(), "{forced:?}");
+    assert_eq!(fs::read(&path).unwrap(), b"a##b \n");
+}
+
+#[test]
 fn plugin_routes_precede_detected_languages_on_disk() {
     let directory = repository();
     let root = directory.path();

@@ -864,6 +864,28 @@ fn explicit_language_and_dialect_precede_profiles_on_save() {
 }
 
 #[test]
+fn a_plugin_route_cannot_enable_diagnostics_for_a_disabled_language() {
+    let workspace = tempfile::tempdir().unwrap();
+    plugin_route::route_disabled_rust(workspace.path());
+    let mut client = LspClient::start(workspace.path());
+    client.initialize(workspace.path(), &["utf-8"]);
+    for (file, count) in [("a.rs", 0), ("b.lean", 1)] {
+        let uri = Url::from_file_path(workspace.path().join(file)).unwrap();
+        client.send(json!({
+            "jsonrpc": "2.0", "method": "textDocument/didOpen",
+            "params": { "textDocument": {
+                "uri": uri, "languageId": "plaintext", "version": 1,
+                "text": "a##b\n"
+            }}
+        }));
+        let pushed = client.notification("textDocument/publishDiagnostics");
+        let diagnostics = pushed["params"]["diagnostics"].as_array().unwrap();
+        assert_eq!(diagnostics.len(), count, "{pushed}");
+    }
+    client.stop();
+}
+
+#[test]
 fn plugin_routes_precede_editor_language_ids_and_file_detection() {
     let workspace = tempfile::tempdir().unwrap();
     plugin_route::install(workspace.path());

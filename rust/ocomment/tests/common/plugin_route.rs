@@ -34,3 +34,18 @@ language = "lean"
     )
     .unwrap();
 }
+
+pub fn route_disabled_rust(root: &Path) {
+    install(root);
+    fs::write(
+        root.join(".ocomment.toml"),
+        r#"version = 1
+[languages.rust]
+enabled = false
+[plugins]
+enabled = ["one"]
+routes = { rs = "one", lean = "one" }
+"#,
+    )
+    .unwrap();
+}

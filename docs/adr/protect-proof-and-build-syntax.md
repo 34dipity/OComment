@@ -19,6 +19,7 @@ A shell scan can truncate an instruction.
 
 Write independent Rust and OCaml scanners.
 Share quote and delimiter rules within each implementation.
+Check language exclusions before invoking plugins so an extension route cannot restore edits to excluded files.
 Keep semantic directives under load-bearing protection.
 Preserve columns where layout determines the parse and protect text outside literate code.
 Refuse edits when a literal or region has no established end.

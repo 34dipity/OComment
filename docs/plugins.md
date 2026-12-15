@@ -37,6 +37,9 @@ Artifacts live below `.ocomment/plugins/`.
 An explicit language setting or a project profile takes precedence over a plugin route.
 An extension route takes precedence over bundled profiles, editor language identifiers and automatic language detection.
 Adding a built-in scanner for the extension preserves the route.
+When the configuration excludes the detected language, OComment skips the file before invoking the plugin.
+For example, setting `enabled = false` under `[languages.rust]` excludes `.rs` files even if a plugin claims `rs`.
+An explicit `--language rust` selects the Rust scanner for the invocation.
 
 Route a locked and enabled plugin by extension.
 

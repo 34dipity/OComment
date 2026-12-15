@@ -541,13 +541,13 @@ fn plugin_route<'a>(path: &Path, resolved: &'a ResolvedConfig) -> Option<&'a str
 }
 
 pub fn detect_for_path(path: &Path, source: &[u8], resolved: &ResolvedConfig) -> Option<Detection> {
-    if plugin_route(path, resolved).is_some() {
-        return None;
-    }
     detect_language(Some(path), source).filter(|found| {
-        profile_claim(path, resolved).is_none_or(|(name, _)| {
-            !resolved.configured_profiles.contains(name) && !found.from_markup_markers()
-        })
+        let profile = profile_claim(path, resolved).is_some_and(|(name, _)| {
+            resolved.configured_profiles.contains(name) || found.from_markup_markers()
+        });
+        !profile
+            && (plugin_route(path, resolved).is_none()
+                || !resolved.language_is_enabled(found.language))
     })
 }
 

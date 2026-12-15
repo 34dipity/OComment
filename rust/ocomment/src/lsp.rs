@@ -1396,13 +1396,17 @@ fn document_options(
     document: &Document,
     configuration: &ResolvedConfig,
 ) -> AnyResult<(Language, ocomment_core::TransformOptions)> {
-    if configuration.cli_overrides.language.is_none()
+    let (language, dialect) = if configuration.cli_overrides.language.is_none()
         && files::has_configured_reader(path, configuration)
     {
-        configuration.for_path(path, Language::Unknown, Dialect::Standard)
+        files::detect_for_path(path, document.text.as_bytes(), configuration)
+            .map_or((Language::Unknown, Dialect::Standard), |found| {
+                (found.language, found.dialect)
+            })
     } else {
-        configuration.for_path(path, document.language, document.dialect)
-    }
+        (document.language, document.dialect)
+    };
+    configuration.for_path(path, language, dialect)
 }
 
 fn incremental_for_document(
