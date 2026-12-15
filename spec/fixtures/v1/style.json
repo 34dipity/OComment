@@ -2,6 +2,36 @@
   "version": 1,
   "cases": [
     {
+      "id": "wrap-block-lone-carriage",
+      "language": "dafny",
+      "operation": "transform",
+      "options": {
+        "policy": "none",
+        "layout": "lines",
+        "style": {
+          "wrap": "sentence",
+          "space_after_marker": true,
+          "trailing_whitespace": false
+        }
+      },
+      "source_utf8": "/* Alpha\n * B.\n  \rB */\n",
+      "note": "A standalone carriage return in the block keeps the continuation text in place.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 22,
+            "kind": "block",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "/* Alpha\n * B.\n  \rB */\n",
+        "runs": []
+      }
+    },
+    {
       "id": "wrap-mixed-star-bullet",
       "language": "rust",
       "operation": "transform",

@@ -123,7 +123,7 @@ pub(crate) fn is_block(kind: crate::CommentKind, raw: &[u8], markers: Markers<'_
 
 fn reflow_block(raw: &[u8], rules: &StyleRules, markers: Markers<'_>) -> Option<Vec<u8>> {
     let text = std::str::from_utf8(raw).ok()?;
-    if !text.contains('\n') {
+    if !text.contains('\n') || text.lines().any(|line| line.contains('\r')) {
         return None;
     }
     let opener = markers

@@ -6980,7 +6980,12 @@ let trim_end text =
   String.sub text 0 !stop
 
 let reflow_block raw rules openers closers =
-  if not (String.contains raw '\n') then None
+  let rec lone_carriage_return start =
+    match String.index_from_opt raw start '\r' with
+    | None -> false
+    | Some at -> at + 1 = String.length raw || raw.[at + 1] <> '\n'
+                 || lone_carriage_return (at + 2) in
+  if not (String.contains raw '\n') || lone_carriage_return 0 then None
   else
     let longest candidates matches = List.fold_left (fun best marker ->
       if matches marker then
