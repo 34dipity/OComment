@@ -124,7 +124,7 @@ let project source dialect =
             fence := Some (pos, true, ends)
           ) (List.find_opt matches idris_markers)
         end else if dialect = AgdaOrg then begin
-          let header = Bytes.of_string (String.lowercase_ascii text) in
+          let header = Bytes.of_string (String.lowercase_ascii (agda_markup text)) in
           let marker = "#+begin_src agda2" in
           let rec opens start = match seek header marker start with
             | None -> false

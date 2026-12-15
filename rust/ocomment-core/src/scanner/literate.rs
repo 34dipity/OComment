@@ -154,7 +154,7 @@ fn opening(line: &[u8], dialect: Dialect) -> Option<(FenceEnd, bool)> {
             token.eq_ignore_ascii_case(MARKER)
                 && line
                     .get(at + MARKER.len())
-                    .is_none_or(u8::is_ascii_whitespace)
+                    .is_none_or(|byte| agda_markup_space(*byte))
         });
         return opens.then_some((FenceEnd::AgdaOrg, true));
     }

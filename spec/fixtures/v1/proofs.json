@@ -3954,6 +3954,30 @@
       }
     },
     {
+      "id": "agda-org-vtab-arguments",
+      "language": "agda",
+      "operation": "transform",
+      "note": "A vertical tab separates the language from Org arguments.",
+      "options": {
+        "layout": "lines",
+        "dialect": "agda-org"
+      },
+      "source_utf8": "#+begin_src agda2\u000b:exports code\nx = 1 -- drop\n#+end_src\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 38,
+            "end": 45,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "#+begin_src agda2\u000b:exports code\nx = 1 \n#+end_src\n"
+      }
+    },
+    {
       "id": "agda-org-end-notes",
       "language": "agda",
       "operation": "transform",
