@@ -111,7 +111,8 @@ An [exclusion](https://git-scm.com/docs/gitglossary#def_pathspec) alone leaves t
 With `GIT_LITERAL_PATHSPECS=1`, Git treats the filter as a literal path.
 
 For files with comments or edits, OComment asks Git which lines the staged change added.
-OComment uses each selected filename literally, so brackets in a filename cannot select lines from another file.
+OComment treats each selected filename literally.
+For example, the diff for `p[1].rs` excludes changes to `p1.rs`.
 When [Git detects a rename or copy](https://git-scm.com/docs/diff-format#_raw_output_format), OComment compares the original and staged blobs even if you name only the destination.
 A rename with no content change leaves every comment intact.
 If Git reports an addition, every line counts as new.
