@@ -205,9 +205,11 @@ impl Backend {
                 .expect("profiles were validated while loading configuration");
         }
         if let Some(plugin) = plugin {
-            if !configuration.language_is_enabled(document.language) {
-                return unchanged_result(document.text.as_bytes(), document.language);
-            }
+            let options = match plugin_document_options(&path, document, configuration) {
+                Ok(Some(options)) => options,
+                Ok(None) => return unchanged_result(document.text.as_bytes(), document.language),
+                Err(error) => return plugin_failure(document.text.as_bytes(), error),
+            };
             return context
                 .plugins
                 .transform(
@@ -1410,6 +1412,41 @@ fn document_options(
         (document.language, document.dialect)
     };
     configuration.for_path(path, language, dialect)
+}
+
+fn plugin_document_options(
+    path: &Path,
+    document: &Document,
+    configuration: &ResolvedConfig,
+) -> AnyResult<Option<ocomment_core::TransformOptions>> {
+    let detected = detect_language(Some(path), document.text.as_bytes());
+    let (language, dialect) = detected.map_or((document.language, document.dialect), |found| {
+        (found.language, found.dialect)
+    });
+    if !configuration.language_is_enabled(language)
+        || !configuration.language_is_enabled(document.language)
+    {
+        return Ok(None);
+    }
+    let (_, options) = configuration.for_path(path, language, dialect)?;
+    if document.language != Language::Unknown
+        && document.language != language
+        && (configuration
+            .config
+            .languages
+            .contains_key(language.as_str())
+            || configuration
+                .config
+                .languages
+                .contains_key(document.language.as_str()))
+        && configuration
+            .for_path(path, document.language, document.dialect)?
+            .1
+            != options
+    {
+        return Ok(None);
+    }
+    Ok(Some(options))
 }
 
 fn incremental_for_document(

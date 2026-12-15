@@ -870,6 +870,13 @@ fn a_plugin_route_cannot_enable_diagnostics_or_edits_for_a_disabled_language() {
     assert_plugin_respects_rust_rules(workspace.path());
 }
 
+#[test]
+fn routed_plugins_keep_patterns_from_filenames_and_editor_languages() {
+    let workspace = tempfile::tempdir().unwrap();
+    plugin_route::install(workspace.path());
+    assert_plugin_respects_rust_rules(workspace.path());
+}
+
 fn assert_plugin_respects_rust_rules(root: &Path) {
     let mut client = LspClient::start(root);
     client.initialize(root, &["utf-8"]);
