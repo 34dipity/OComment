@@ -423,10 +423,12 @@ impl ResolvedConfig {
         if let Some(value) = enabled(language) {
             return value;
         }
-        let names = match language {
-            Language::Dockerfile => ["Dockerfile", "Containerfile"],
-            Language::Makefile => ["Makefile", "GNUmakefile"],
-            _ => return true,
+        let names = if language == Language::Dockerfile {
+            ["Dockerfile", "Containerfile"]
+        } else if language == Language::Makefile {
+            ["Makefile", "GNUmakefile"]
+        } else {
+            return true;
         };
         enabled(Language::Shell) != Some(false)
             || !path
