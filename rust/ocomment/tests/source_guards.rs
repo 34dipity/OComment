@@ -2,7 +2,7 @@
 
 use std::{collections::BTreeSet, fs, path::PathBuf};
 
-const SOURCES: [(&str, &str); 21] = [
+const SOURCES: &[(&str, &str)] = &[
     ("advice.rs", include_str!("../src/advice.rs")),
     ("atomic.rs", include_str!("../src/atomic.rs")),
     ("cli.rs", include_str!("../src/cli.rs")),
@@ -46,7 +46,7 @@ struct StdoutWrite {
 fn every_write_to_standard_output_goes_through_wrote() {
     let mut wrapped = 0;
     let mut bare = Vec::new();
-    for (name, source) in SOURCES {
+    for &(name, source) in SOURCES {
         for call in stdout_writes(source) {
             if call.wrapped {
                 wrapped += 1;
@@ -72,7 +72,7 @@ fn every_write_to_standard_output_goes_through_wrote() {
 #[test]
 fn standard_output_is_locked_in_exactly_one_place() {
     let mut offenders = Vec::new();
-    for (name, source) in SOURCES {
+    for &(name, source) in SOURCES {
         if name == "output.rs" {
             continue;
         }
@@ -313,7 +313,7 @@ fn the_command_line_is_read_as_bytes() {
 fn what_was_skipped_is_never_counted_as_scanned() {
     const ADDITION: &str = "files.len() + skipped.len()";
     let mut offenders = Vec::new();
-    for (name, source) in SOURCES {
+    for &(name, source) in SOURCES {
         for (number, line) in source.lines().enumerate() {
             if line.contains(ADDITION) && !line.contains("fn scanned_clause") {
                 offenders.push(format!("{name}:{}: {}", number + 1, line.trim()));
