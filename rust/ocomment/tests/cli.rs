@@ -1077,6 +1077,76 @@ fn path_language_override_uses_its_language_policy_and_cli_stays_final() {
 }
 
 #[test]
+fn shell_exclusions_still_cover_build_files_that_used_the_shell_scanner() {
+    let directory = repository();
+    let root = directory.path();
+    let config = root.join(".ocomment.toml");
+    fs::write(&config, "version = 1\n[languages.shell]\nenabled = false\n").unwrap();
+    let former = ["Dockerfile", "Containerfile", "Makefile", "GNUmakefile"];
+    let source = b"# remove\n";
+    for name in former {
+        fs::write(root.join(name), source).unwrap();
+        git(root, &["add", "--", name]);
+    }
+    let staged = run(root, &["fix", "--staged", "--index-only"]);
+    for name in former {
+        assert_eq!(
+            git(root, &["show", &format!(":{name}")]),
+            source,
+            "{name}: {staged:?}"
+        );
+        let fixed = run(root, &["fix", name]);
+        assert!(fixed.status.success(), "{fixed:?}");
+        assert_eq!(fs::read(root.join(name)).unwrap(), source, "{name}");
+        let buffer = run_stdin(root, &["check", "--stdin-filename", name, "-"], source);
+        assert!(buffer.status.success(), "{buffer:?}");
+        assert!(
+            String::from_utf8_lossy(&buffer.stdout).contains("language disabled"),
+            "{name}"
+        );
+    }
+    assert!(staged.status.success(), "{staged:?}");
+}
+
+#[test]
+fn only_former_shell_filenames_inherit_the_shell_exclusion() {
+    let directory = repository();
+    let root = directory.path();
+    let config = root.join(".ocomment.toml");
+    let settings = "version = 1\n[languages.shell]\nenabled = false\n";
+    fs::write(&config, settings).unwrap();
+    let check = |name: &str, options: &[&str]| {
+        let mut args = vec!["check", "--stdin-filename", name, "-"];
+        args.extend_from_slice(options);
+        let output = run_stdin(root, &args, b"# remove\n");
+        output.status.code()
+    };
+    for name in [
+        "base.mk",
+        "BSDmakefile",
+        "Makefile.am",
+        "Makefile.ci",
+        "Dockerfile.prod",
+        "app.containerfile",
+    ] {
+        assert_eq!(check(name, &[]), Some(1), "{name}");
+    }
+    assert_eq!(check("makefile", &["--language", "makefile"]), Some(1));
+    for (language, enabled, excluded) in [
+        ("dockerfile", "dockerfile", "MAKEFILE"),
+        ("makefile", "GNUMakefile", "containerfile"),
+    ] {
+        fs::write(
+            &config,
+            format!("{settings}[languages.{language}]\nenabled = true\n"),
+        )
+        .unwrap();
+        assert_eq!(check(enabled, &[]), Some(1), "{enabled}");
+        assert_eq!(check(excluded, &[]), Some(0), "{excluded}");
+    }
+}
+
+#[test]
 fn disabled_path_language_is_skipped_but_explicit_cli_language_wins() {
     let directory = tempfile::tempdir().unwrap();
     fs::write(

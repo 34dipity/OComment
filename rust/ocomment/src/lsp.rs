@@ -208,7 +208,7 @@ impl Backend {
                 );
             }
         };
-        if !configuration.language_is_enabled(language) {
+        if !configuration.language_is_enabled(&path, language) {
             return unchanged_result(document.text.as_bytes(), language);
         }
         let profile = (language == Language::Unknown)
@@ -1416,8 +1416,8 @@ fn plugin_document_options(
     let (language, dialect) = detected.map_or((document.language, document.dialect), |found| {
         (found.language, found.dialect)
     });
-    if !configuration.language_is_enabled(language)
-        || !configuration.language_is_enabled(document.language)
+    if !configuration.language_is_enabled(path, language)
+        || !configuration.language_is_enabled(path, document.language)
     {
         return Ok(None);
     }
@@ -1454,14 +1454,16 @@ fn incremental_for_document(
         return None;
     }
     let (language, options) = document_options(&path, document, configuration).ok()?;
-    (language != Language::Unknown && configuration.language_is_enabled(language)).then(|| {
-        IncrementalDocument::new(
-            document.text.as_bytes().to_vec(),
-            language,
-            options.scan,
-            i64::from(document.version),
-        )
-    })
+    (language != Language::Unknown && configuration.language_is_enabled(&path, language)).then(
+        || {
+            IncrementalDocument::new(
+                document.text.as_bytes().to_vec(),
+                language,
+                options.scan,
+                i64::from(document.version),
+            )
+        },
+    )
 }
 
 fn annotated_workspace_edit(

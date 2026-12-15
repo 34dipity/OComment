@@ -121,7 +121,7 @@ pub fn run_staged(request: StagedRequest<'_>) -> Result<u8> {
             plugin: routed_plugin,
             ..
         } = crate::files::route_source(&path, source, resolved, detection)?;
-        if !resolved.language_is_enabled(policy_language) {
+        if !resolved.language_is_enabled(&path, policy_language) {
             skipped.push(skipped_blob(
                 path,
                 "language disabled by configuration".to_owned(),

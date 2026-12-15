@@ -410,14 +410,29 @@ impl ResolvedConfig {
             })
     }
 
-    pub fn language_is_enabled(&self, language: Language) -> bool {
-        self.cli_overrides.language.is_some()
-            || self
-                .config
+    pub fn language_is_enabled(&self, path: &Path, language: Language) -> bool {
+        if self.cli_overrides.language.is_some() {
+            return true;
+        }
+        let enabled = |key: Language| {
+            self.config
                 .languages
-                .get(language.as_str())
+                .get(key.as_str())
                 .and_then(|item| item.enabled)
-                != Some(false)
+        };
+        if let Some(value) = enabled(language) {
+            return value;
+        }
+        let names = match language {
+            Language::Dockerfile => ["Dockerfile", "Containerfile"],
+            Language::Makefile => ["Makefile", "GNUmakefile"],
+            _ => return true,
+        };
+        enabled(Language::Shell) != Some(false)
+            || !path
+                .file_name()
+                .and_then(|name| name.to_str())
+                .is_some_and(|name| names.iter().any(|former| name.eq_ignore_ascii_case(former)))
     }
 
     pub fn for_path(

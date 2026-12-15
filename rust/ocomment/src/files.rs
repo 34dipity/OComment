@@ -149,7 +149,7 @@ pub fn stdin_source(
     if !file.has_reader() {
         return Err(skipped(STDIN_LANGUAGE_HELP, true));
     }
-    if (filter || filename.is_some()) && !resolved.language_is_enabled(file.policy_language) {
+    if (filter || filename.is_some()) && !resolved.language_is_enabled(path, file.policy_language) {
         return Err(skipped("language disabled by configuration", false));
     }
     file.origin = Origin::Stdin(filename.map(Path::to_path_buf));
@@ -470,7 +470,7 @@ fn classify(
         Ok(value) => value,
         Err(error) => return Looked::Fatal(error),
     };
-    let reason = if !resolved.language_is_enabled(file.policy_language) {
+    let reason = if !resolved.language_is_enabled(path, file.policy_language) {
         "language disabled by configuration"
     } else if !file.has_reader() {
         NO_LANGUAGE

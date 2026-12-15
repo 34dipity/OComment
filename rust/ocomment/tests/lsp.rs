@@ -864,6 +864,49 @@ fn explicit_language_and_dialect_precede_profiles_on_save() {
 }
 
 #[test]
+fn shell_exclusions_protect_build_files_from_editor_changes() {
+    let workspace = tempfile::tempdir().unwrap();
+    std::fs::write(
+        workspace.path().join(".ocomment.toml"),
+        "version = 1\n[lsp]\non_save = true\n[languages.shell]\nenabled = false\n",
+    )
+    .unwrap();
+    let mut client = LspClient::start(workspace.path());
+    client.initialize(workspace.path(), &["utf-8"]);
+    for (file, language, count) in [
+        ("Dockerfile", "dockerfile", 0),
+        ("containerfile", "plaintext", 0),
+        ("Makefile", "makefile", 0),
+        ("GNUmakefile", "plaintext", 0),
+        ("rules.mk", "makefile", 1),
+        ("Dockerfile.test", "dockerfile", 1),
+    ] {
+        let uri = Url::from_file_path(workspace.path().join(file)).unwrap();
+        client.send(json!({
+            "jsonrpc": "2.0", "method": "textDocument/didOpen",
+            "params": { "textDocument": {
+                "uri": uri, "languageId": language, "version": 1,
+                "text": "# remove\n"
+            }}
+        }));
+        let pushed = client.notification("textDocument/publishDiagnostics");
+        let diagnostics = pushed["params"]["diagnostics"].as_array().unwrap();
+        assert_eq!(diagnostics.len(), count, "{file}: {pushed}");
+        client.send(json!({
+            "jsonrpc": "2.0", "id": 8, "method": "textDocument/willSaveWaitUntil",
+            "params": { "textDocument": { "uri": uri }, "reason": 1 }
+        }));
+        let response = client.response(8);
+        assert_eq!(
+            response["result"].as_array().unwrap().len(),
+            count,
+            "{file}: {response}"
+        );
+    }
+    client.stop();
+}
+
+#[test]
 fn a_plugin_route_cannot_enable_diagnostics_or_edits_for_a_disabled_language() {
     let workspace = tempfile::tempdir().unwrap();
     plugin_route::route_disabled_rust(workspace.path());
