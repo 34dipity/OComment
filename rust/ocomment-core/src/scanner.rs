@@ -6440,14 +6440,30 @@ fn bracket_comment_body(raw: &[u8]) -> Option<&[u8]> {
     (closed && end == token.len()).then(|| &token[width..end - width])
 }
 
+fn documentation_text<'a>(raw: &'a [u8], body: &'a [u8]) -> &'a [u8] {
+    if let Some(text) = raw.strip_prefix(b"|||") {
+        return text;
+    }
+    if raw.starts_with(b"(*&") || raw.starts_with(b"(*^") {
+        return body.get(1..).unwrap_or_default();
+    }
+    if (raw.starts_with(b"{-") || raw.starts_with(b"--"))
+        && let [b'|' | b'^', text @ ..] = body.trim_ascii_start()
+    {
+        return text;
+    }
+    body
+}
+
 impl Comment {
     /// Return the text used for tag matching, or `None` if the span is outside `source`.
     pub fn text<'a>(&self, source: &'a [u8]) -> Option<&'a [u8]> {
         let raw = source.get(self.span.start..self.span.end)?;
         Some(match self.kind {
-            CommentKind::Block | CommentKind::DocBlock => comment_text(raw),
+            CommentKind::Block => comment_text(raw),
+            CommentKind::DocBlock => documentation_text(raw, comment_text(raw)),
+            CommentKind::DocLine => documentation_text(raw, strip_comment_markers(raw)),
             CommentKind::Line
-            | CommentKind::DocLine
             | CommentKind::Directive
             | CommentKind::License
             | CommentKind::HtmlComment

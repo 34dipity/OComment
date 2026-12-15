@@ -516,6 +516,321 @@
       }
     },
     {
+      "id": "idris-doc-line-tag",
+      "language": "idris",
+      "operation": "transform",
+      "options": {
+        "policy": "all",
+        "layout": "lines",
+        "allow": {
+          "tags": [
+            "NOTE"
+          ]
+        }
+      },
+      "source_utf8": "||| NOTE: keep\n\n||| NOTED: remove\n",
+      "note": "The allowed word follows the documentation marker.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 14,
+            "kind": "doc-line",
+            "action": "keep"
+          },
+          {
+            "start": 16,
+            "end": 33,
+            "kind": "doc-line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "||| NOTE: keep\n\n\n"
+      }
+    },
+    {
+      "id": "easycrypt-ampersand-doc-block-tag",
+      "language": "easycrypt",
+      "operation": "transform",
+      "options": {
+        "policy": "all",
+        "layout": "lines",
+        "allow": {
+          "tags": [
+            "NOTE"
+          ]
+        }
+      },
+      "source_utf8": "(*& NOTE: keep *)\n\n(*& NOTED: remove *)\n",
+      "note": "The allowed word follows the documentation marker.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 17,
+            "kind": "doc-block",
+            "action": "keep"
+          },
+          {
+            "start": 19,
+            "end": 39,
+            "kind": "doc-block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "(*& NOTE: keep *)\n\n\n"
+      }
+    },
+    {
+      "id": "easycrypt-caret-doc-block-tag",
+      "language": "easycrypt",
+      "operation": "transform",
+      "options": {
+        "policy": "all",
+        "layout": "lines",
+        "allow": {
+          "tags": [
+            "NOTE"
+          ]
+        }
+      },
+      "source_utf8": "(*^ NOTE: keep *)\n\n(*^ NOTED: remove *)\n",
+      "note": "The allowed word follows the documentation marker.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 17,
+            "kind": "doc-block",
+            "action": "keep"
+          },
+          {
+            "start": 19,
+            "end": 39,
+            "kind": "doc-block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "(*^ NOTE: keep *)\n\n\n"
+      }
+    },
+    {
+      "id": "agda-doc-block-tag",
+      "language": "agda",
+      "operation": "transform",
+      "options": {
+        "policy": "all",
+        "layout": "lines",
+        "allow": {
+          "tags": [
+            "NOTE"
+          ]
+        }
+      },
+      "source_utf8": "{- | NOTE: keep -}\n\n{- | NOTED: remove -}\n",
+      "note": "The allowed word follows the documentation marker.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 18,
+            "kind": "doc-block",
+            "action": "keep"
+          },
+          {
+            "start": 20,
+            "end": 41,
+            "kind": "doc-block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "{- | NOTE: keep -}\n\n                     \n"
+      }
+    },
+    {
+      "id": "haddock-before-doc-block-tag",
+      "language": "haskell",
+      "operation": "transform",
+      "options": {
+        "policy": "all",
+        "layout": "lines",
+        "allow": {
+          "tags": [
+            "NOTE"
+          ]
+        }
+      },
+      "source_utf8": "{-| NOTE: keep -}\n\n{-| NOTED: remove -}\n",
+      "note": "The allowed word follows the documentation marker.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 17,
+            "kind": "doc-block",
+            "action": "keep"
+          },
+          {
+            "start": 19,
+            "end": 39,
+            "kind": "doc-block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "{-| NOTE: keep -}\n\n                    \n"
+      }
+    },
+    {
+      "id": "haddock-after-doc-block-tag",
+      "language": "haskell",
+      "operation": "transform",
+      "options": {
+        "policy": "all",
+        "layout": "lines",
+        "allow": {
+          "tags": [
+            "NOTE"
+          ]
+        }
+      },
+      "source_utf8": "{- ^ NOTE: keep -}\n\n{- ^ NOTED: remove -}\n",
+      "note": "The allowed word follows the documentation marker.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 18,
+            "kind": "doc-block",
+            "action": "keep"
+          },
+          {
+            "start": 20,
+            "end": 41,
+            "kind": "doc-block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "{- ^ NOTE: keep -}\n\n                     \n"
+      }
+    },
+    {
+      "id": "haddock-before-doc-line-tag",
+      "language": "haskell",
+      "operation": "transform",
+      "options": {
+        "policy": "all",
+        "layout": "lines",
+        "allow": {
+          "tags": [
+            "NOTE"
+          ]
+        }
+      },
+      "source_utf8": "-- | NOTE: keep\n\n-- | NOTED: remove\n",
+      "note": "The allowed word follows the documentation marker.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 15,
+            "kind": "doc-line",
+            "action": "keep"
+          },
+          {
+            "start": 17,
+            "end": 35,
+            "kind": "doc-line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "-- | NOTE: keep\n\n\n"
+      }
+    },
+    {
+      "id": "haddock-after-doc-line-tag",
+      "language": "haskell",
+      "operation": "transform",
+      "options": {
+        "policy": "all",
+        "layout": "lines",
+        "allow": {
+          "tags": [
+            "NOTE"
+          ]
+        }
+      },
+      "source_utf8": "-- ^ NOTE: keep\n\n-- ^ NOTED: remove\n",
+      "note": "The allowed word follows the documentation marker.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 15,
+            "kind": "doc-line",
+            "action": "keep"
+          },
+          {
+            "start": 17,
+            "end": 35,
+            "kind": "doc-line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "-- ^ NOTE: keep\n\n\n"
+      }
+    },
+    {
+      "id": "ocaml-ampersand-is-content",
+      "language": "ocaml",
+      "operation": "transform",
+      "options": {
+        "policy": "all",
+        "layout": "lines",
+        "allow": {
+          "tags": [
+            "NOTE"
+          ]
+        }
+      },
+      "source_utf8": "(*& NOTE: keep *)\n\n(*& NOTED: remove *)\n",
+      "note": "An ampersand in an ordinary OCaml comment is part of the text.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 17,
+            "kind": "block",
+            "action": "remove"
+          },
+          {
+            "start": 19,
+            "end": 39,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "\n\n\n"
+      }
+    },
+    {
       "id": "wrap-isolated-dash",
       "language": "html",
       "operation": "transform",

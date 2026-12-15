@@ -6278,11 +6278,24 @@ let block_text raw =
     | Some text -> text
     | None -> strip_comment_markers raw
 
+let documentation_text raw text =
+  let begins prefix = String.starts_with ~prefix raw in
+  let skip s count = String.sub s count (String.length s - count) in
+  if begins "|||" then skip raw 3
+  else if (begins "(*&" || begins "(*^") && text <> "" then skip text 1
+  else if begins "{-" || begins "--" then
+    let trimmed = String.trim text in
+    if trimmed <> "" && (trimmed.[0] = '|' || trimmed.[0] = '^') then skip trimmed 1
+    else text
+  else text
+
 let matching_tag source (comment : comment) tags =
   let span = comment.span in
   let raw = Bytes.sub_string source span.start (span.finish - span.start) in
   let text = match comment.kind with
-    | Block | DocBlock -> block_text raw
+    | Block -> block_text raw
+    | DocBlock -> documentation_text raw (block_text raw)
+    | DocLine -> documentation_text raw (strip_comment_markers raw)
     | _ -> strip_comment_markers raw in
   let rec skip index =
     if index >= String.length text then index

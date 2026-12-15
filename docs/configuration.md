@@ -190,12 +190,15 @@ An `[[overrides]]` entry may carry its own `[style]`, which replaces the global 
 
 Almost the mirror of the rules above, and the one place they disagree is the point.
 
-| Kind | `[policy.allow]` | `[style]` |
+| Kind | `max_lines` and `trailing` | `[style]` |
 | --- | --- | --- |
 | `line`, `block`, `html-comment` | yes | yes |
 | `doc-line`, `doc-block` | no | **yes** |
 | `license` | no | no |
 | `directive`, `shebang`, `encoding`, `load-bearing`, `optimizer-hint`, `version-comment` | no | no |
+
+An allowed tag can keep a documentation comment when the active policy would remove it.
+For example, `||| NOTE: public API` in Idris starts with the tag `NOTE`.
 
 A documentation comment is exempt from the length rule *because* it is documentation — it is as long as its content requires.
 That same fact is why it is the first thing the style rules should reach: it is the prose in a repository that most readers actually read, and it is the prose nobody has a tool for.
