@@ -3078,6 +3078,23 @@ fn staged_line_selection_excludes_context_between_hunks() {
 }
 
 #[test]
+fn staged_rename_leaves_unchanged_lines_alone() {
+    let directory = repository();
+    let root = directory.path();
+    let source = b"let value = 1; // already committed\n";
+    fs::write(root.join("before.rs"), source).unwrap();
+    git(root, &["config", "diff.renames", "true"]);
+    git(root, &["add", "before.rs"]);
+    git(root, &["commit", "-qm", "base"]);
+    git(root, &["mv", "before.rs", "after.rs"]);
+    assert!(git(root, &["diff", "--cached", "--name-status"]).starts_with(b"R100"));
+    let fixed = run(root, &["fix", "--staged", "--policy", "all"]);
+    assert_eq!(fixed.status.code(), Some(0), "{fixed:?}");
+    assert_eq!(git(root, &["show", ":after.rs"]), source);
+    assert_eq!(fs::read(root.join("after.rs")).unwrap(), source);
+}
+
+#[test]
 fn staged_line_selection_ignores_git_diff_opts() {
     let directory = repository();
     let root = directory.path();
