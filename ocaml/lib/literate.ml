@@ -117,7 +117,11 @@ let project source dialect =
             let keep = if dialect = AgdaOrg then first_word label = "agda2"
               else label = "idris" || label = "idris2" in
             let close = if command = "#+begin_src" then "#+end_src" else "#+end_comment" in
-            fence := Some (pos, keep, fun s -> String.lowercase_ascii s = close)
+            let ends s =
+              let line = String.lowercase_ascii s in
+              if dialect = AgdaOrg then String.starts_with ~prefix:close line
+              else line = close in
+            fence := Some (pos, keep, ends)
           end
         end else if dialect = IdrisTypst && text = "/* idris" then fence := Some (pos, true, (=) "*/")
         else if dialect = IdrisMarkdown && text = "<!-- idris" then fence := Some (pos, true, (=) "-->")

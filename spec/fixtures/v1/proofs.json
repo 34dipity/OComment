@@ -2235,6 +2235,78 @@
       }
     },
     {
+      "id": "agda-org-end-notes",
+      "language": "agda",
+      "operation": "transform",
+      "note": "Agda recognizes an end directive at the start of the trimmed line.",
+      "options": {
+        "layout": "lines",
+        "dialect": "agda-org"
+      },
+      "source_utf8": "#+begin_src agda2\nx = 1 -- drop\n#+end_src notes\n-- prose\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 24,
+            "end": 31,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "#+begin_src agda2\nx = 1 \n#+end_src notes\n-- prose\n"
+      }
+    },
+    {
+      "id": "agda-org-end-case",
+      "language": "agda",
+      "operation": "transform",
+      "note": "Agda recognizes an end directive at the start of the trimmed line.",
+      "options": {
+        "layout": "lines",
+        "dialect": "agda-org"
+      },
+      "source_utf8": "#+begin_src agda2\nx = 1 -- drop\n  #+END_SRC\tmore\n-- prose\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 24,
+            "end": 31,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "#+begin_src agda2\nx = 1 \n  #+END_SRC\tmore\n-- prose\n"
+      }
+    },
+    {
+      "id": "agda-org-end-suffix",
+      "language": "agda",
+      "operation": "transform",
+      "note": "Agda recognizes an end directive at the start of the trimmed line.",
+      "options": {
+        "layout": "lines",
+        "dialect": "agda-org"
+      },
+      "source_utf8": "#+begin_src agda2\nx = 1 -- drop\n#+end_src_extra\n-- prose\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 24,
+            "end": 31,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "#+begin_src agda2\nx = 1 \n#+end_src_extra\n-- prose\n"
+      }
+    },
+    {
       "id": "agda-org-source",
       "language": "agda",
       "operation": "transform",
