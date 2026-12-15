@@ -1911,6 +1911,54 @@
       }
     },
     {
+      "id": "agda-markdown-unrecognized-header",
+      "language": "agda",
+      "operation": "transform",
+      "note": "An invalid label leaves the next Agda opening marker visible.",
+      "options": {
+        "layout": "lines",
+        "dialect": "agda-markdown"
+      },
+      "source_utf8": "```rust-1 \n-- example\n```\n```agda title\n```a_b\n```agda\nmodule Probe where\nx = 1 -- drop\n```\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 80,
+            "end": 87,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "```rust-1 \n-- example\n```\n```agda title\n```a_b\n```agda\nmodule Probe where\nx = 1 \n```\n"
+      }
+    },
+    {
+      "id": "agda-typst-unrecognized-header",
+      "language": "agda",
+      "operation": "transform",
+      "note": "An invalid label leaves the next Agda opening marker visible.",
+      "options": {
+        "layout": "lines",
+        "dialect": "agda-typst"
+      },
+      "source_utf8": "```rust-1 \n-- example\n```\n```agda title\n```a_b\n```agda\nmodule Probe where\nx = 1 -- drop\n```\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 80,
+            "end": 87,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "```rust-1 \n-- example\n```\n```agda title\n```a_b\n```agda\nmodule Probe where\nx = 1 \n```\n"
+      }
+    },
+    {
       "id": "agda-whole-markdown-label",
       "language": "agda",
       "operation": "transform",
@@ -1919,25 +1967,25 @@
         "layout": "lines",
         "dialect": "agda-markdown"
       },
-      "source_utf8": "```agda title\n-- prose\n```\n``` agda\n-- example\n```\n```agda  \nx = 1 -- drop\n```\n```\ny = 2 -- drop\n```\n",
+      "source_utf8": "```agda title\n-- prose\n``` agda\n-- example\n```agda  \nx = 1 -- drop\n```\n```\ny = 2 -- drop\n```\n",
       "expect": {
         "valid": true,
         "comments": [
           {
-            "start": 67,
-            "end": 74,
+            "start": 59,
+            "end": 66,
             "kind": "line",
             "action": "remove"
           },
           {
-            "start": 89,
-            "end": 96,
+            "start": 81,
+            "end": 88,
             "kind": "line",
             "action": "remove"
           }
         ],
         "diagnostics": [],
-        "output_utf8": "```agda title\n-- prose\n```\n``` agda\n-- example\n```\n```agda  \nx = 1 \n```\n```\ny = 2 \n```\n"
+        "output_utf8": "```agda title\n-- prose\n``` agda\n-- example\n```agda  \nx = 1 \n```\n```\ny = 2 \n```\n"
       }
     },
     {
@@ -1949,25 +1997,25 @@
         "layout": "lines",
         "dialect": "agda-typst"
       },
-      "source_utf8": "```agda title\n-- prose\n```\n``` agda\n-- example\n```\n```agda  \nx = 1 -- drop\n```\n```\ny = 2 -- drop\n```\n",
+      "source_utf8": "```agda title\n-- prose\n``` agda\n-- example\n```agda  \nx = 1 -- drop\n```\n```\ny = 2 -- drop\n```\n",
       "expect": {
         "valid": true,
         "comments": [
           {
-            "start": 67,
-            "end": 74,
+            "start": 59,
+            "end": 66,
             "kind": "line",
             "action": "remove"
           },
           {
-            "start": 89,
-            "end": 96,
+            "start": 81,
+            "end": 88,
             "kind": "line",
             "action": "remove"
           }
         ],
         "diagnostics": [],
-        "output_utf8": "```agda title\n-- prose\n```\n``` agda\n-- example\n```\n```agda  \nx = 1 \n```\n```\ny = 2 \n```\n"
+        "output_utf8": "```agda title\n-- prose\n``` agda\n-- example\n```agda  \nx = 1 \n```\n```\ny = 2 \n```\n"
       }
     },
     {

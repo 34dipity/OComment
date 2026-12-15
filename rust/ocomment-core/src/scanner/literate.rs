@@ -145,7 +145,10 @@ fn opening(line: &[u8], dialect: Dialect) -> Option<(FenceEnd, bool)> {
     }
     if matches!(dialect, Dialect::AgdaMarkdown | Dialect::AgdaTypst) {
         let code = line.ends_with(b"```") || line.ends_with(b"```agda");
-        return (code || line.starts_with(b"```")).then_some((FenceEnd::AgdaBackticks, code));
+        let foreign = line
+            .strip_prefix(b"```")
+            .is_some_and(|tag| tag.iter().all(|b| b.is_ascii_alphanumeric() || *b == b'-'));
+        return (code || foreign).then_some((FenceEnd::AgdaBackticks, code));
     }
     const IDRIS_FENCES: &[(Dialect, &[u8], &[u8])] = &[
         (Dialect::IdrisMarkdown, b"```idris", b"```"),

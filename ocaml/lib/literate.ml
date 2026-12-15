@@ -132,7 +132,11 @@ let project source dialect =
           end
         end else begin
           let code = String.ends_with ~suffix:"```agda" text || String.ends_with ~suffix:"```" text in
-          if code || String.starts_with ~prefix:"```" text then
+          let foreign =
+            String.starts_with ~prefix:"```" text &&
+            String.for_all (fun c -> alnum c || c = '-')
+              (String.sub text 3 (String.length text - 3)) in
+          if code || foreign then
             fence := Some (pos, code, (=) "```")
         end;
         hide pos finish in
