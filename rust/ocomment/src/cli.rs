@@ -712,9 +712,6 @@ fn run_target(
     if operation.writes() && !staged && args.paths.is_empty() {
         note_fix_scope(&resolved, common)?;
     }
-    if staged && let Some(repository) = config::locate_repository(&resolved.cwd) {
-        resolved.cwd = repository;
-    }
     let rewrites = operation.writes() || flags.dry_run;
     let (paths, stdin) = target_paths(&args.paths, rewrites, staged)?;
     ensure!(
@@ -731,9 +728,9 @@ fn run_target(
         return git::run_staged(git::StagedRequest {
             operation,
             paths: &paths,
-            resolved: &resolved,
             format: common.output.format,
             index_only: args.git.index_only || resolved.config.git.index_only,
+            resolved: &mut resolved,
             plugin_host: &plugin_host,
             forced_language: common.language(),
             forced_dialect: common.dialect(),

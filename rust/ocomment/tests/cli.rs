@@ -5639,6 +5639,45 @@ line_comments = [{ start = "@@" }]
 }
 
 #[test]
+fn staged_profiles_use_the_git_work_tree_with_an_external_git_directory() {
+    let directory = repository();
+    let root = directory.path();
+    let cwd = root.join("sub");
+    fs::create_dir(&cwd).unwrap();
+    fs::write(
+        root.join(".ocomment.toml"),
+        r##"version = 1
+[profiles.base]
+filenames = ["Example.custom"]
+line_comments = [{ start = ";;" }]
+[profiles.nested]
+filenames = ["sub/Example.custom"]
+line_comments = [{ start = "#" }]
+"##,
+    )
+    .unwrap();
+    let source = b"x # value ;; note\n";
+    fs::write(root.join("Example.custom"), source).unwrap();
+    fs::write(cwd.join("Example.custom"), source).unwrap();
+    git(root, &["add", "Example.custom", "sub/Example.custom"]);
+    fs::rename(root.join(".git"), root.join("metadata")).unwrap();
+    let fixed = command()
+        .current_dir(&cwd)
+        .env("PATH", test_path())
+        .env("GIT_DIR", root.join("metadata"))
+        .env("GIT_WORK_TREE", root)
+        .args(["fix", "--staged", "--index-only"])
+        .output()
+        .unwrap();
+    assert_eq!(fixed.status.code(), Some(1), "{fixed:?}");
+    let staged = |path| git(root, &["--git-dir=metadata", "show", path]);
+    assert_eq!(staged(":Example.custom"), b"x # value \n");
+    assert_eq!(staged(":sub/Example.custom"), b"x \n");
+    assert_eq!(fs::read(root.join("Example.custom")).unwrap(), source);
+    assert_eq!(fs::read(cwd.join("Example.custom")).unwrap(), source);
+}
+
+#[test]
 fn profile_filenames_match_the_longest_component_suffix() {
     let directory = tempfile::tempdir().unwrap();
     let root = directory.path();

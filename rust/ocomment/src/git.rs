@@ -33,7 +33,7 @@ struct IndexEntry {
 pub struct StagedRequest<'a> {
     pub operation: Operation,
     pub paths: &'a [PathBuf],
-    pub resolved: &'a ResolvedConfig,
+    pub resolved: &'a mut ResolvedConfig,
     pub format: OutputFormat,
     pub index_only: bool,
     pub plugin_host: &'a PluginHost,
@@ -67,6 +67,7 @@ pub fn run_staged(request: StagedRequest<'_>) -> Result<u8> {
         dry_run,
     } = request;
     let root = repository_root()?;
+    resolved.cwd.clone_from(&root);
     let generated = crate::generated::Generated::load()?;
     let (blobs, mut skipped) = configured_paths(&root, staged_paths(&root, paths)?, resolved)?;
     if blobs.is_empty() && skipped.is_empty() {
