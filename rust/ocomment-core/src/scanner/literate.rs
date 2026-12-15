@@ -104,28 +104,6 @@ fn agda_opens(line: &[u8], marker: &[u8]) -> bool {
 }
 
 fn opening(line: &[u8], dialect: Dialect) -> Option<(&'static [u8], bool)> {
-    if dialect == Dialect::IdrisTex {
-        return match line {
-            b"\\begin{code}" => Some((b"\\end{code}", true)),
-            b"\\begin{hidden}" => Some((b"\\end{hidden}", true)),
-            _ => None,
-        };
-    }
-    if dialect == Dialect::IdrisOrg {
-        let command = super::regions::first_word(line);
-        let close: &[u8] = if command.eq_ignore_ascii_case(b"#+begin_src") {
-            b"#+end_src"
-        } else if command.eq_ignore_ascii_case(b"#+begin_comment") {
-            b"#+end_comment"
-        } else {
-            return None;
-        };
-        let label = line[command.len()..].trim_ascii();
-        return Some((
-            close,
-            label.eq_ignore_ascii_case(b"idris") || label.eq_ignore_ascii_case(b"idris2"),
-        ));
-    }
     if dialect == Dialect::AgdaOrg {
         let directive = super::regions::first_word(line);
         if !directive.eq_ignore_ascii_case(b"#+begin_src") {
@@ -134,29 +112,33 @@ fn opening(line: &[u8], dialect: Dialect) -> Option<(&'static [u8], bool)> {
         let label = super::regions::first_word(&line[directive.len()..]);
         return Some((b"#+end_src", label.eq_ignore_ascii_case(b"agda2")));
     }
-    if dialect == Dialect::IdrisMarkdown && line == b"<!-- idris" {
-        return Some((b"-->", true));
+    if matches!(dialect, Dialect::AgdaMarkdown | Dialect::AgdaTypst) {
+        let width = line.iter().take_while(|&&b| b == b'`').count();
+        let tag = &line[width..];
+        return (width >= 3).then_some((b"```", tag.is_empty() || tag == b"agda"));
     }
-    if dialect == Dialect::IdrisTypst && line == b"/* idris" {
-        return Some((b"*/", true));
-    }
-    let mark = *line.first()?;
-    let close: &[u8] = match mark {
-        b'`' => b"```",
-        b'~' if dialect == Dialect::IdrisMarkdown => b"~~~",
+    let markers: &[(&[u8], &[u8])] = match dialect {
+        Dialect::IdrisMarkdown => &[
+            (b"```idris", b"```"),
+            (b"~~~idris", b"~~~"),
+            (b"<!-- idris", b"-->"),
+        ],
+        Dialect::IdrisTypst => &[(b"```idris", b"```"), (b"/* idris", b"*/")],
+        Dialect::IdrisTex => &[
+            (b"\\begin{code}", b"\\end{code}"),
+            (b"\\begin{hidden}", b"\\end{hidden}"),
+        ],
+        Dialect::IdrisOrg => &[
+            (b"#+BEGIN_SRC idris", b"#+END_SRC"),
+            (b"#+begin_src idris", b"#+end_src"),
+            (b"#+BEGIN_COMMENT idris", b"#+END_COMMENT"),
+            (b"#+begin_comment idris", b"#+end_comment"),
+        ],
         _ => return None,
     };
-    let width = line.iter().take_while(|&&b| b == mark).count();
-    if width < 3 {
-        return None;
-    }
-    let tag = &line[width..];
-    let code = if matches!(dialect, Dialect::IdrisMarkdown | Dialect::IdrisTypst) {
-        matches!(super::regions::first_word(tag), b"idris" | b"idris2")
-    } else {
-        tag.is_empty() || tag == b"agda"
-    };
-    Some((close, code))
+    markers
+        .iter()
+        .find_map(|&(start, close)| line.starts_with(start).then_some((close, true)))
 }
 
 #[derive(Default)]
@@ -325,15 +307,12 @@ pub(super) fn unlit(source: &[u8], dialect: Dialect) -> Result<Literate, usize> 
                     end
                 }
             } else {
-                let indented = line.len() != line.trim_ascii_start().len();
-                if !indented
-                    || matches!(
-                        dialect,
-                        Dialect::AgdaMarkdown | Dialect::AgdaTypst | Dialect::AgdaOrg
-                    )
-                {
-                    fence = opening(text, dialect).map(|(close, code)| (close, code, pos));
-                }
+                let header = if host_language(dialect) == Some(Language::Idris) {
+                    line
+                } else {
+                    text
+                };
+                fence = opening(header, dialect).map(|(close, code)| (close, code, pos));
                 end
             }
         } else if matches!(dialect, Dialect::LiterateAgda | Dialect::AgdaForester) {

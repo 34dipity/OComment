@@ -2091,6 +2091,214 @@
       }
     },
     {
+      "id": "idris-head-spacing",
+      "language": "idris",
+      "operation": "transform",
+      "note": "Idris reads the exact opening prefix and permits trailing arguments.",
+      "options": {
+        "layout": "lines",
+        "dialect": "idris-markdown"
+      },
+      "source_utf8": "``` idris\n-- prose\n```\n```idris2\nx -- drop\n```\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 35,
+            "end": 42,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "``` idris\n-- prose\n```\n```idris2\nx \n```\n"
+      }
+    },
+    {
+      "id": "idris-head-width",
+      "language": "idris",
+      "operation": "transform",
+      "note": "Idris reads the exact opening prefix and permits trailing arguments.",
+      "options": {
+        "layout": "lines",
+        "dialect": "idris-typst"
+      },
+      "source_utf8": "````idris\n-- prose\n````\n```idris title\nx -- drop\n```\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 41,
+            "end": 48,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "````idris\n-- prose\n````\n```idris title\nx \n```\n"
+      }
+    },
+    {
+      "id": "idris-hidden-title",
+      "language": "idris",
+      "operation": "transform",
+      "note": "Idris reads the exact opening prefix and permits trailing arguments.",
+      "options": {
+        "layout": "lines",
+        "dialect": "idris-markdown"
+      },
+      "source_utf8": "<!-- idris code\nx -- drop\n-->\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 18,
+            "end": 25,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "<!-- idris code\nx \n-->\n"
+      }
+    },
+    {
+      "id": "idris-hidden-header",
+      "language": "idris",
+      "operation": "transform",
+      "note": "Idris reads the exact opening prefix and permits trailing arguments.",
+      "options": {
+        "layout": "lines",
+        "dialect": "idris-typst"
+      },
+      "source_utf8": "/* idris2\nx -- drop\n*/\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 12,
+            "end": 19,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "/* idris2\nx \n*/\n"
+      }
+    },
+    {
+      "id": "idris-tag-prefix",
+      "language": "idris",
+      "operation": "transform",
+      "note": "Idris reads the exact opening prefix and permits trailing arguments.",
+      "options": {
+        "layout": "lines",
+        "dialect": "idris-markdown"
+      },
+      "source_utf8": "~~~idris-extra title\nx -- drop\n~~~\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 23,
+            "end": 30,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "~~~idris-extra title\nx \n~~~\n"
+      }
+    },
+    {
+      "id": "idris-tex-header",
+      "language": "idris",
+      "operation": "transform",
+      "note": "Idris reads the exact opening prefix and permits trailing arguments.",
+      "options": {
+        "layout": "lines",
+        "dialect": "idris-tex"
+      },
+      "source_utf8": "\\begin{code} chapter\nx -- drop\n\\end{code}\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 23,
+            "end": 30,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "\\begin{code} chapter\nx \n\\end{code}\n"
+      }
+    },
+    {
+      "id": "idris-org-case",
+      "language": "idris",
+      "operation": "transform",
+      "note": "Idris reads the exact opening prefix and permits trailing arguments.",
+      "options": {
+        "layout": "lines",
+        "dialect": "idris-org"
+      },
+      "source_utf8": "#+Begin_src idris\n-- prose\n#+end_src\n#+BEGIN_SRC IDRIS\n-- prose\n#+END_SRC\n",
+      "expect": {
+        "valid": true,
+        "comments": [],
+        "diagnostics": [],
+        "output_utf8": "#+Begin_src idris\n-- prose\n#+end_src\n#+BEGIN_SRC IDRIS\n-- prose\n#+END_SRC\n"
+      }
+    },
+    {
+      "id": "idris-org-args",
+      "language": "idris",
+      "operation": "transform",
+      "note": "Idris reads the exact opening prefix and permits trailing arguments.",
+      "options": {
+        "layout": "lines",
+        "dialect": "idris-org"
+      },
+      "source_utf8": "#+begin_src idris2 :tangle yes\nx -- drop\n#+end_src\n#+BEGIN_COMMENT idris hidden\ny -- drop\n#+END_COMMENT\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 33,
+            "end": 40,
+            "kind": "line",
+            "action": "remove"
+          },
+          {
+            "start": 82,
+            "end": 89,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "#+begin_src idris2 :tangle yes\nx \n#+end_src\n#+BEGIN_COMMENT idris hidden\ny \n#+END_COMMENT\n"
+      }
+    },
+    {
+      "id": "idris-org-spacing",
+      "language": "idris",
+      "operation": "transform",
+      "note": "Idris reads the exact opening prefix and permits trailing arguments.",
+      "options": {
+        "layout": "lines",
+        "dialect": "idris-org"
+      },
+      "source_utf8": "#+BEGIN_SRC  idris\n-- prose\n#+END_SRC\n",
+      "expect": {
+        "valid": true,
+        "comments": [],
+        "diagnostics": [],
+        "output_utf8": "#+BEGIN_SRC  idris\n-- prose\n#+END_SRC\n"
+      }
+    },
+    {
       "id": "idris-markdown-fences",
       "language": "idris",
       "operation": "transform",

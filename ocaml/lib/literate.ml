@@ -88,49 +88,45 @@ let project source dialect =
       | None ->
         markdown := (if String.trim (normalize_space line) = "" then `Blank else `Text);
         hide pos finish in
+    let idris_markers = match dialect with
+      | IdrisTex -> ["\\begin{code}", "\\end{code}"; "\\begin{hidden}", "\\end{hidden}"]
+      | IdrisOrg -> [
+          "#+BEGIN_SRC idris", "#+END_SRC"; "#+begin_src idris", "#+end_src";
+          "#+BEGIN_COMMENT idris", "#+END_COMMENT"; "#+begin_comment idris", "#+end_comment"]
+      | IdrisMarkdown -> ["```idris", "```"; "~~~idris", "~~~"; "<!-- idris", "-->"]
+      | IdrisTypst -> ["```idris", "```"; "/* idris", "*/"]
+      | _ -> [] in
     let markup pos finish =
       let text = String.trim (slice source pos finish) in
-      let n = String.length text in
-      let idris = dialect = IdrisMarkdown || dialect = IdrisTypst in
-      let rec count i = if i < n && text.[i] = text.[0] then count (i + 1) else i in
-      let width = count 0 in
-      let ticks = width >= 3 && (text.[0] = '`' || (dialect = IdrisMarkdown && text.[0] = '~')) in
       match !fence with
       | Some (_, _, ends) when ends text ->
         fence := None; hide pos finish
       | Some (_, keep, _) -> if not keep then hide pos finish
-      | None when (idris || dialect = IdrisTex || dialect = IdrisOrg) &&
-                  not (starts source pos text) -> hide pos finish
       | None ->
-        if dialect = IdrisTex then begin
-          match text with
-          | "\\begin{code}" -> fence := Some (pos, true, (=) "\\end{code}")
-          | "\\begin{hidden}" -> fence := Some (pos, true, (=) "\\end{hidden}")
-          | _ -> ()
-        end else if dialect = AgdaOrg || dialect = IdrisOrg then begin
+        if idris_markers <> [] then begin
+          let matches (prefix, _) = starts source pos prefix in
+          Option.iter (fun (_, close) ->
+            let ends line = if dialect = IdrisOrg then
+              String.lowercase_ascii line = String.lowercase_ascii close
+              else line = close in
+            fence := Some (pos, true, ends)
+          ) (List.find_opt matches idris_markers)
+        end else if dialect = AgdaOrg then begin
           let header = String.lowercase_ascii text in
           let command = first_word header in
-          if command = "#+begin_src" || (dialect = IdrisOrg && command = "#+begin_comment")
-          then begin
+          if command = "#+begin_src" then begin
             let at = String.length command in
-            let label = String.trim (String.sub header at (n - at)) in
-            let keep = if dialect = AgdaOrg then first_word label = "agda2"
-              else label = "idris" || label = "idris2" in
-            let close = if command = "#+begin_src" then "#+end_src" else "#+end_comment" in
-            let ends s =
-              let line = String.lowercase_ascii s in
-              if dialect = AgdaOrg then String.starts_with ~prefix:close line
-              else line = close in
-            fence := Some (pos, keep, ends)
+            let label = first_word (String.sub header at (String.length header - at)) in
+            let ends line = String.starts_with ~prefix:"#+end_src" (String.lowercase_ascii line) in
+            fence := Some (pos, label = "agda2", ends)
           end
-        end else if dialect = IdrisTypst && text = "/* idris" then fence := Some (pos, true, (=) "*/")
-        else if dialect = IdrisMarkdown && text = "<!-- idris" then fence := Some (pos, true, (=) "-->")
-        else if ticks then begin
+        end else if String.starts_with ~prefix:"```" text then begin
+          let n = String.length text in
+          let rec ticks i = if i < n && text.[i] = '`' then ticks (i + 1) else i in
+          let width = ticks 3 in
           let label = String.sub text width (n - width) in
-          let keep = if idris then List.mem (first_word label) ["idris"; "idris2"]
-            else label = "" || label = "agda" in
-          let ends line = String.length line >= 3 && String.for_all ((=) text.[0]) line in
-          fence := Some (pos, keep, ends)
+          let ends line = String.length line >= 3 && String.for_all ((=) '`') line in
+          fence := Some (pos, label = "" || label = "agda", ends)
         end;
         hide pos finish in
     let include_rst = cryptol_rst () in
