@@ -243,6 +243,9 @@ Isabelle cartouches keep their contents.
 OComment edits the code in literate sources and preserves the surrounding prose and delimiters.
 [Literate Agda](https://agda.readthedocs.io/en/latest/tools/literate-programming.html) supports TeX, Markdown, Org, reStructuredText, Typst, and Forester.
 The [Agda reader](https://github.com/agda/agda/blob/v2.9.0/src/full/Agda/Utils/IO/UTF8.hs#L20-L36) treats form feeds, carriage returns, U+0085, U+2028, and U+2029 as line breaks.
+The [Agda parser](https://github.com/agda/agda/blob/v2.9.0/src/full/Agda/Syntax/Parser/Literate.hs#L191-L294) accepts vertical tabs around Markdown and Typst fences, Org markers and reStructuredText literal block markers.
+A line containing only Unicode whitespace leaves a pending reStructuredText literal block open.
+By default, OComment leaves a literate Agda file unchanged if a fence has no closing marker.
 The [Idris package lexer](https://github.com/idris-lang/Idris2/blob/v0.8.0/src/Parser/Lexer/Package.idr#L99-L119) allows consecutive dashes in names such as `base--extra`.
 OComment selects `idris-package` for `.ipkg` files and preserves package and dependency names.
 In Idris source, `<--` is an operator and `%cg` passes its arguments to a code generator.
