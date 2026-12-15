@@ -124,9 +124,8 @@ fn opening(line: &[u8], dialect: Dialect) -> Option<(&'static [u8], bool)> {
         return opens.then_some((b"#+end_src", true));
     }
     if matches!(dialect, Dialect::AgdaMarkdown | Dialect::AgdaTypst) {
-        let width = line.iter().take_while(|&&b| b == b'`').count();
-        let tag = &line[width..];
-        return (width >= 3).then_some((b"```", tag.is_empty() || tag == b"agda"));
+        let code = line.ends_with(b"```") || line.ends_with(b"```agda");
+        return (code || line.starts_with(b"```")).then_some((b"```", code));
     }
     let markers: &[(&[u8], &[u8])] = match dialect {
         Dialect::IdrisMarkdown => &[

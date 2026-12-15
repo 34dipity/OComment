@@ -130,12 +130,10 @@ let project source dialect =
             let ends line = String.starts_with ~prefix:"#+end_src" (String.lowercase_ascii line) in
             fence := Some (pos, true, ends)
           end
-        end else if String.starts_with ~prefix:"```" text then begin
-          let n = String.length text in
-          let rec ticks i = if i < n && text.[i] = '`' then ticks (i + 1) else i in
-          let width = ticks 3 in
-          let label = String.sub text width (n - width) in
-          fence := Some (pos, label = "" || label = "agda", (=) "```")
+        end else begin
+          let code = String.ends_with ~suffix:"```agda" text || String.ends_with ~suffix:"```" text in
+          if code || String.starts_with ~prefix:"```" text then
+            fence := Some (pos, code, (=) "```")
         end;
         hide pos finish in
     let include_rst = cryptol_rst () in

@@ -2019,6 +2019,54 @@
       }
     },
     {
+      "id": "agda-markdown-opening-text",
+      "language": "agda",
+      "operation": "transform",
+      "note": "The Agda opening marker can follow text on its own line.",
+      "options": {
+        "layout": "lines",
+        "dialect": "agda-markdown"
+      },
+      "source_utf8": "Proof ```agda\nx -- drop\n```\nProse -- keep\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 16,
+            "end": 23,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "Proof ```agda\nx \n```\nProse -- keep\n"
+      }
+    },
+    {
+      "id": "agda-typst-opening-text",
+      "language": "agda",
+      "operation": "transform",
+      "note": "The Agda opening marker can follow text on its own line.",
+      "options": {
+        "layout": "lines",
+        "dialect": "agda-typst"
+      },
+      "source_utf8": "Proof ```agda\nx -- drop\n```\nProse -- keep\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 16,
+            "end": 23,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "Proof ```agda\nx \n```\nProse -- keep\n"
+      }
+    },
+    {
       "id": "agda-anonymous-code",
       "language": "agda",
       "operation": "transform",
