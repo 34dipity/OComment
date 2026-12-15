@@ -58,7 +58,7 @@ pub fn block(root: &Path, span: std::ops::Range<usize>) {
 on_save = true
 [plugins]
 enabled = ["one"]
-routes = { hs = "one", rs = "one", custom = "one" }
+routes = { hs = "one", lhs = "one", rs = "one", custom = "one" }
 "#,
     )
     .unwrap();

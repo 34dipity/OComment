@@ -1561,6 +1561,23 @@ fn plugin_routes_precede_bundled_profiles() {
 }
 
 #[test]
+fn routed_plugins_leave_literate_prose_outside_the_edit_plan() {
+    let directory = repository();
+    let root = directory.path();
+    let source = b"{- prose -}\n\n> answer = 42\n";
+    plugin_route::block(root, 0..11);
+    fs::write(root.join("A.lhs"), source).unwrap();
+    let stripped = run_stdin(root, &["strip", "--stdin-filename", "A.lhs"], source);
+    assert!(stripped.status.success(), "{stripped:?}");
+    assert_eq!(stripped.stdout, source);
+    let checked = run(root, &["check", "A.lhs"]);
+    assert!(checked.status.success(), "{checked:?}");
+    let control = run_stdin(root, &["strip", "--stdin-filename", "A.hs"], source);
+    assert!(control.status.success(), "{control:?}");
+    assert_ne!(control.stdout, source);
+}
+
+#[test]
 fn routed_plugins_preserve_haskell_binding_columns() {
     let directory = repository();
     let root = directory.path();

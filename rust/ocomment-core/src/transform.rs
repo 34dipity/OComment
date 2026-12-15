@@ -102,6 +102,7 @@ impl PreparedScanner {
     /// Check plugin spans against the detected language and set the report language to [`Language::Unknown`].
     /// Spans that match native comments retain their layout rules.
     /// Protected syntax also covers partial overlaps.
+    /// Only matching spans can cross a gap in literate code.
     pub fn scan_plugin_spans(
         &self,
         source: &[u8],
@@ -111,6 +112,9 @@ impl PreparedScanner {
         let native = (language != Language::Unknown && !spans.is_empty())
             .then(|| self.scan(source, language));
         let mut report = external_report(source, language, spans, self, native.as_ref())?;
+        report
+            .comments
+            .retain(|comment| comment.literate_gaps.is_none() || comment.embedded_layout.is_some());
         report.language = Language::Unknown;
         Ok(report)
     }
