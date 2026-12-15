@@ -3825,6 +3825,34 @@ fn staged_symlinks_and_gitlinks_are_skipped_by_index_mode() {
 }
 
 #[test]
+fn staged_tidy_does_not_treat_unplanned_removals_as_write_conflicts() {
+    let directory = tracked_source_for_move(b"/* old\nunchanged\n*/\n", "true");
+    let root = directory.path();
+    fs::write(
+        root.join(".ocomment.toml"),
+        "version = 1\n[style]\nspace_after_marker = true\n",
+    )
+    .unwrap();
+    let file = root.join("before.rs");
+    let staged = b"/* edited\nunchanged\n*/\n///Public interface\n";
+    fs::write(&file, staged).unwrap();
+    git(root, &["add", "before.rs"]);
+    let preview = run(root, &["diff", "--staged", "--tidy"]);
+    assert_eq!(preview.status.code(), Some(1), "{preview:?}");
+    assert!(String::from_utf8_lossy(&preview.stdout).contains("+/// Public interface"));
+    let fix = run(root, &["fix", "--staged", "--tidy", "--index-only"]);
+    assert_eq!(fix.status.code(), Some(1), "{fix:?}");
+    assert_eq!(
+        git(root, &["show", ":before.rs"]),
+        b"/* edited\nunchanged\n*/\n/// Public interface\n"
+    );
+    assert_eq!(fs::read(&file).unwrap(), staged);
+    let clean = run(root, &["diff", "--staged", "--tidy"]);
+    assert!(clean.status.success(), "{clean:?}");
+    assert!(clean.stdout.is_empty(), "{clean:?}");
+}
+
+#[test]
 fn staged_fix_refuses_to_remove_an_unchanged_block_suffix() {
     for (name, open, close) in [("example.c", "/*", "*/"), ("example.html", "<!--", "-->")] {
         let directory = repository();
