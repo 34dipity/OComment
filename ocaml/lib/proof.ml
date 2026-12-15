@@ -375,7 +375,7 @@ let scan source lang emit =
       emit DocBlock i stop;
       stop
     | _ when begins_line i ->
-      let last = line_end source i in
+      let last = if lang = Lean then lf_line_end source i else line_end source i in
       let kind = if lang = Vhdl && psl i last then LoadBearing
         else line_kind lang (slice source i last) in
       emit kind i last;

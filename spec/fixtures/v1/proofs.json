@@ -207,6 +207,52 @@
       }
     },
     {
+      "id": "lean-comment-before-line-feed",
+      "language": "lean",
+      "operation": "transform",
+      "note": "Lean keeps reading a line comment through a bare carriage return.",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "def x := 1 -- x\ry\r\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 11,
+            "end": 17,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "def x := 1 \r\n"
+      }
+    },
+    {
+      "id": "lean-comment-with-carriage-return",
+      "language": "lean",
+      "operation": "transform",
+      "note": "Column padding replaces a bare carriage return inside a Lean line comment.",
+      "options": {
+        "layout": "columns"
+      },
+      "source_utf8": "def x := 1 -- x\ry\r\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 11,
+            "end": 17,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "def x := 1       \r\n"
+      }
+    },
+    {
       "id": "lean-incomplete-block",
       "language": "lean",
       "operation": "transform",

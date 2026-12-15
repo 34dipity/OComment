@@ -91,7 +91,11 @@ impl Scanner<'_> {
                 continue;
             }
             if line_body(lang, rest).is_some() {
-                i = line_end(bytes, i);
+                i = if lang == Language::Lean {
+                    super::lf_line_end(bytes, i)
+                } else {
+                    line_end(bytes, i)
+                };
                 let raw = &bytes[start..i];
                 let kind = if (lang == Language::Idris && raw.starts_with(b"|||"))
                     || (matches!(lang, Language::Fstar | Language::Dafny | Language::Quint)
