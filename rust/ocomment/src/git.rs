@@ -480,14 +480,19 @@ fn staged_paths(root: &Path, filters: &[PathBuf]) -> Result<StagedPaths> {
     if !filters.is_empty() {
         let selected = list_staged(&base, filters)?;
         paths.retain(|path, _| selected.contains_key(path));
-        let explicit: Vec<_> = filters
+        let mut explicit: Vec<_> = filters
             .iter()
             .filter(|path| !names_whole_tree(path, &base, root))
             .cloned()
             .collect();
-        if explicit.len() == filters.len() {
+        let has_plain_path = explicit
+            .iter()
+            .any(|path| !path.as_os_str().as_encoded_bytes().starts_with(b":"));
+        if has_plain_path && explicit.len() == filters.len() {
             named.extend(selected.into_keys());
         } else if !explicit.is_empty() {
+            let untrackable_path = PathBuf::from(".git");
+            explicit.push(untrackable_path);
             named.extend(list_staged(&base, &explicit)?.into_keys());
         }
     }

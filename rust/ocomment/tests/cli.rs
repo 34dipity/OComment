@@ -3702,6 +3702,27 @@ fn staged_fixes_apply_exclusions_to_the_requested_paths() {
 }
 
 #[test]
+fn staged_exclusions_do_not_name_the_remaining_files() {
+    let directory = repository_with_limits();
+    let root = directory.path();
+    let bare = run(root, &["check", "--staged"]);
+    assert_eq!(bare.status.code(), Some(1));
+    for filters in [
+        &["check", "--staged", ":!absent.rs"][..],
+        &["check", "--staged", ".", ":(exclude)absent.rs"],
+    ] {
+        let checked = run(root, filters);
+        assert_eq!(checked.status.code(), bare.status.code(), "{filters:?}");
+        assert_eq!(
+            String::from_utf8(checked.stdout).unwrap(),
+            String::from_utf8_lossy(&bare.stdout),
+            "{filters:?}"
+        );
+        assert_eq!(checked.stderr, bare.stderr);
+    }
+}
+
+#[test]
 fn a_staged_pathspec_is_resolved_where_it_was_typed() {
     let directory = repository_with_limits();
 
