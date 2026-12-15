@@ -472,6 +472,108 @@
       }
     },
     {
+      "id": "dockerfile-inactive-escape",
+      "language": "dockerfile",
+      "operation": "transform",
+      "note": "The line break before a retained Dockerfile comment keeps the directive header closed.",
+      "options": {
+        "layout": "compact",
+        "allow": {
+          "tags": [
+            "escape"
+          ]
+        }
+      },
+      "source_utf8": "# note\n# escape=`\nFROM scratch\nRUN echo hello \\\n    world\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 6,
+            "kind": "line",
+            "action": "remove"
+          },
+          {
+            "start": 7,
+            "end": 17,
+            "kind": "line",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "\n# escape=`\nFROM scratch\nRUN echo hello \\\n    world\n"
+      }
+    },
+    {
+      "id": "dockerfile-inactive-syntax",
+      "language": "dockerfile",
+      "operation": "transform",
+      "note": "The line break before a retained Dockerfile comment keeps the directive header closed.",
+      "options": {
+        "layout": "compact",
+        "allow": {
+          "tags": [
+            "syntax"
+          ]
+        }
+      },
+      "source_utf8": "# note\n# syntax=docker/dockerfile:1\nFROM scratch\nRUN echo hello \\\n    world\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 6,
+            "kind": "line",
+            "action": "remove"
+          },
+          {
+            "start": 7,
+            "end": 35,
+            "kind": "line",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "\n# syntax=docker/dockerfile:1\nFROM scratch\nRUN echo hello \\\n    world\n"
+      }
+    },
+    {
+      "id": "dockerfile-inactive-check",
+      "language": "dockerfile",
+      "operation": "transform",
+      "note": "The line break before a retained Dockerfile comment keeps the directive header closed.",
+      "options": {
+        "layout": "compact",
+        "allow": {
+          "tags": [
+            "check"
+          ]
+        }
+      },
+      "source_utf8": "# note\n# check=error=true\nFROM scratch\nRUN echo hello \\\n    world\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 6,
+            "kind": "line",
+            "action": "remove"
+          },
+          {
+            "start": 7,
+            "end": 25,
+            "kind": "line",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "\n# check=error=true\nFROM scratch\nRUN echo hello \\\n    world\n"
+      }
+    },
+    {
       "id": "dockerfile-blank",
       "language": "dockerfile",
       "operation": "scan",
