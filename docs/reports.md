@@ -217,7 +217,8 @@ Match the file and byte span to `files[].edits` for the complete replacement.
 The `origin` field distinguishes adjacent comments (`comments`) from Markdown prose (`document`).
 The report omits `runs` when no paragraph rules apply.
 
-`--format jsonl` is the same content one object per line.
+`--format jsonl` writes one object per file or skipped path.
+JSON Lines omits the top-level `decisions` array.
 `--format sarif` and `--format github` are for the tools that read them; see [CI and hooks](ci.md).
 Both carry rewrites as well as removals — a SARIF result for a rewrite carries the replacement as its `fixes[]`, so an editor or a review bot can apply it — and both name a rewrite as a rewrite: a format that called it a removal would be telling a reader their documentation is about to be deleted.
 
@@ -226,6 +227,10 @@ Both carry rewrites as well as removals — a SARIF result for a rewrite carries
 `ocomment diff --tidy` and `ocomment fix --tidy --dry-run` select the edits that `ocomment fix --tidy` would apply.
 In the `human` and `review` formats, standard output contains only the patch.
 File and parse errors go to standard error, even with `--quiet`.
+
+Exit status 1 means the preview has style edits.
+With no style edits, valid input returns 0 even if the file contains removal candidates.
+Invalid input or a file error returns 2.
 
 In JSON, `files[].edits` and `decisions` describe only the selected style edits.
 The scan report still includes comments marked for removal so callers can inspect every decision.
