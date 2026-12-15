@@ -6446,7 +6446,16 @@ impl Comment {
         let raw = source.get(self.span.start..self.span.end)?;
         Some(match self.kind {
             CommentKind::Block | CommentKind::DocBlock => comment_text(raw),
-            _ => strip_comment_markers(raw),
+            CommentKind::Line
+            | CommentKind::DocLine
+            | CommentKind::Directive
+            | CommentKind::License
+            | CommentKind::HtmlComment
+            | CommentKind::Shebang
+            | CommentKind::Encoding
+            | CommentKind::OptimizerHint
+            | CommentKind::VersionComment
+            | CommentKind::LoadBearing => strip_comment_markers(raw),
         })
     }
 }
