@@ -212,13 +212,15 @@ Both carry rewrites as well as removals — a SARIF result for a rewrite carries
 
 `ocomment diff --tidy` and `ocomment fix --tidy --dry-run` select the edits that `ocomment fix --tidy` would apply.
 In the `human` and `review` formats, standard output contains only the patch.
-Parse errors go to standard error, even with `--quiet`.
+File and parse errors go to standard error, even with `--quiet`.
 
 In JSON, `files[].edits` and `decisions` describe only the selected style edits.
 The scan report still includes comments marked for removal so callers can inspect every decision.
 JSON Lines keeps the same distinction between the report and edits in each file.
 SARIF and GitHub annotations cover planned edits and diagnostics.
-The agent format gives the replacement at each location.
+The agent format and the `old` and `new` lines in JSON decisions show excerpts for review.
+Use the full patch from `--format human` to check whitespace and long lines.
+In JSON, match the file and byte span to `files[].edits` for the complete replacement.
 
 ## After a fix
 

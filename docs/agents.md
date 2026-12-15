@@ -90,7 +90,9 @@ For a valid input, exit status 1 means the preview has edits and 0 means it has 
 A removal candidate alone leaves the status at 0.
 Invalid input or a read error returns 2.
 
-With `--format agent`, the preview lists each proposed replacement under `TIDY`.
+With `--format agent`, `TIDY` shows excerpts that can omit text or expand tabs.
+Use the excerpts only for review.
+For the full patch, repeat the preview with `--format human` and the same inputs and options.
 It omits `TIDY-ALL` and `REMOVE-ALL` because a command without the original selection can change unrelated files.
 
 ## Editing hooks
