@@ -112,13 +112,14 @@ pub fn run_staged(request: StagedRequest<'_>) -> Result<u8> {
                 reason: "command-line",
             })
             .or_else(|| crate::files::detect_for_path(&path, &source, resolved));
-        let detected_language = detection
-            .as_ref()
-            .map_or(ocomment_core::Language::Unknown, |value| value.language);
-        let detected_dialect = detection
-            .as_ref()
-            .map_or(ocomment_core::Dialect::Standard, |value| value.dialect);
-        let (language, options) = resolved.for_path(&path, detected_language, detected_dialect)?;
+        let crate::files::SourceFile {
+            language,
+            options,
+            source,
+            profile,
+            plugin: routed_plugin,
+            ..
+        } = crate::files::route_source(&path, source, resolved, detection)?;
         if !resolved.language_is_enabled(language) {
             skipped.push(skipped_blob(
                 path,
@@ -137,12 +138,6 @@ pub fn run_staged(request: StagedRequest<'_>) -> Result<u8> {
             scanners.insert(options.scan.clone(), Arc::clone(&scanner));
             scanner
         };
-        let profile = (language == ocomment_core::Language::Unknown)
-            .then(|| crate::files::profile_for_path(&path, resolved))
-            .flatten();
-        let routed_plugin = (language == ocomment_core::Language::Unknown && profile.is_none())
-            .then(|| crate::files::plugin_for_path(&path, resolved))
-            .flatten();
         if language == ocomment_core::Language::Unknown
             && profile.is_none()
             && routed_plugin.is_none()

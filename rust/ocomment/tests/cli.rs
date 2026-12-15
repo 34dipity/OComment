@@ -1415,6 +1415,22 @@ fn plugin_routes_precede_bundled_profiles() {
 }
 
 #[test]
+fn routed_plugins_keep_language_patterns_in_the_index() {
+    let directory = repository();
+    let root = directory.path();
+    plugin_route::install(root);
+    let source = b"a##b // keep\n";
+    let path = root.join("a.rs");
+    fs::write(&path, source).unwrap();
+    git(root, &["add", "a.rs"]);
+    fs::write(&path, b"unstaged\n").unwrap();
+    let fixed = run(root, &["fix", "--staged", "--index-only"]);
+    assert_eq!(git(root, &["show", ":a.rs"]), source, "{fixed:?}");
+    assert!(fixed.status.success(), "{fixed:?}");
+    assert_eq!(fs::read(path).unwrap(), b"unstaged\n");
+}
+
+#[test]
 fn plugin_routes_precede_detected_languages_in_the_index() {
     let directory = repository();
     let root = directory.path();

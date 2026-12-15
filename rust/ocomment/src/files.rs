@@ -485,7 +485,7 @@ fn classify(
     })
 }
 
-fn route_source(
+pub fn route_source(
     path: &Path,
     source: Vec<u8>,
     resolved: &ResolvedConfig,
