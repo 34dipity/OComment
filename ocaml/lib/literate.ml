@@ -88,6 +88,13 @@ let project source dialect =
       | None ->
         markdown := (if String.trim (normalize_space line) = "" then `Blank else `Text);
         hide pos finish in
+    let idris_line pos finish prefix =
+      let after = pos + String.length prefix in
+      if after >= finish || not (starts source pos prefix) then hide pos finish
+      else if starts source after "\xc2\xa0" then hide pos (after + 2)
+      else match Bytes.get source after with
+        | ' ' | '\t' | '\011' | '\012' -> hide pos (after + 1)
+        | _ -> hide pos finish in
     let idris_markers = match dialect with
       | IdrisTex -> ["\\begin{code}", "\\end{code}"; "\\begin{hidden}", "\\end{hidden}"]
       | IdrisOrg -> [
@@ -102,6 +109,8 @@ let project source dialect =
       | Some (_, _, ends) when ends text ->
         fence := None; hide pos finish
       | Some (_, keep, _) -> if not keep then hide pos finish
+      | None when dialect = IdrisOrg && starts source pos "#+IDRIS:" ->
+        idris_line pos finish "#+IDRIS:"
       | None ->
         if idris_markers <> [] then begin
           let matches (prefix, _) = starts source pos prefix in

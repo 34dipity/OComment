@@ -238,6 +238,8 @@ The [Idris package lexer](https://github.com/idris-lang/Idris2/blob/v0.8.0/src/P
 OComment selects `idris-package` for `.ipkg` files and preserves package and dependency names.
 In Idris source, `<--` is an operator and `%cg` passes its arguments to a code generator.
 [Literate Idris](https://idris2.readthedocs.io/en/latest/reference/literate.html) supports visible and hidden Bird tracks, Markdown, Djot, Org, Typst, and TeX.
+[Idris block openers](https://github.com/idris-lang/Idris2/blob/v0.8.0/src/Parser/Unlit.idr) start in the first column.
+In Org files a single line of code can follow `#+IDRIS:` and a space.
 Literate Cryptol supports Markdown, reStructuredText, and TeX.
 
 In TLA+, OComment protects [PlusCal](https://lamport.azurewebsites.net/tla/p-manual.pdf) algorithms, translation markers, and type annotations.

@@ -2683,6 +2683,126 @@
       }
     },
     {
+      "id": "idris-org-line-lines",
+      "language": "idris",
+      "operation": "transform",
+      "note": "A single Org line exposes only the Idris code after the marker.",
+      "options": {
+        "layout": "lines",
+        "dialect": "idris-org"
+      },
+      "source_utf8": "#+IDRIS: -- drop\n#+IDRIS:\tx = 1 -- drop\n#+idris: -- prose\n #+IDRIS: -- prose\n#+IDRIS:-- prose\n#+IDRIS: -- prose\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 9,
+            "end": 16,
+            "kind": "line",
+            "action": "remove"
+          },
+          {
+            "start": 32,
+            "end": 39,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "#+IDRIS: \n#+IDRIS:\tx = 1 \n#+idris: -- prose\n #+IDRIS: -- prose\n#+IDRIS:-- prose\n#+IDRIS: -- prose\n"
+      }
+    },
+    {
+      "id": "idris-org-line-columns",
+      "language": "idris",
+      "operation": "transform",
+      "note": "A single Org line exposes only the Idris code after the marker.",
+      "options": {
+        "layout": "columns",
+        "dialect": "idris-org"
+      },
+      "source_utf8": "#+IDRIS: -- drop\n#+IDRIS:\tx = 1 -- drop\n#+idris: -- prose\n #+IDRIS: -- prose\n#+IDRIS:-- prose\n#+IDRIS: -- prose\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 9,
+            "end": 16,
+            "kind": "line",
+            "action": "remove"
+          },
+          {
+            "start": 32,
+            "end": 39,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "#+IDRIS:        \n#+IDRIS:\tx = 1        \n#+idris: -- prose\n #+IDRIS: -- prose\n#+IDRIS:-- prose\n#+IDRIS: -- prose\n"
+      }
+    },
+    {
+      "id": "idris-org-line-compact",
+      "language": "idris",
+      "operation": "transform",
+      "note": "A single Org line exposes only the Idris code after the marker.",
+      "options": {
+        "layout": "compact",
+        "dialect": "idris-org"
+      },
+      "source_utf8": "#+IDRIS: -- drop\n#+IDRIS:\tx = 1 -- drop\n#+idris: -- prose\n #+IDRIS: -- prose\n#+IDRIS:-- prose\n#+IDRIS: -- prose\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 9,
+            "end": 16,
+            "kind": "line",
+            "action": "remove"
+          },
+          {
+            "start": 32,
+            "end": 39,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "#+IDRIS: \n#+IDRIS:\tx = 1 \n#+idris: -- prose\n #+IDRIS: -- prose\n#+IDRIS:-- prose\n#+IDRIS: -- prose\n"
+      }
+    },
+    {
+      "id": "idris-org-nonbreaking",
+      "language": "idris",
+      "operation": "transform",
+      "note": "The Idris lexer accepts a nonbreaking space or a vertical tab after the marker.",
+      "options": {
+        "layout": "lines",
+        "dialect": "idris-org"
+      },
+      "source_utf8": "#+IDRIS: -- drop\n#+IDRIS:\u000b-- drop\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 10,
+            "end": 17,
+            "kind": "line",
+            "action": "remove"
+          },
+          {
+            "start": 27,
+            "end": 34,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "#+IDRIS: \n#+IDRIS:\u000b\n"
+      }
+    },
+    {
       "id": "idris-org-source",
       "language": "idris",
       "operation": "transform",

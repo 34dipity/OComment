@@ -103,6 +103,15 @@ fn agda_opens(line: &[u8], marker: &[u8]) -> bool {
     false
 }
 
+fn idris_separator(suffix: &[u8]) -> Option<usize> {
+    const NO_BREAK_SPACE: &[u8] = "\u{00a0}".as_bytes();
+    match suffix {
+        [b' ' | b'\t' | b'\x0b' | b'\x0c', ..] => Some(1),
+        _ if suffix.starts_with(NO_BREAK_SPACE) => Some(NO_BREAK_SPACE.len()),
+        _ => None,
+    }
+}
+
 fn opening(line: &[u8], dialect: Dialect) -> Option<(&'static [u8], bool)> {
     if dialect == Dialect::AgdaOrg {
         let directive = super::regions::first_word(line);
@@ -306,6 +315,10 @@ pub(super) fn unlit(source: &[u8], dialect: Dialect) -> Result<Literate, usize> 
                 } else {
                     end
                 }
+            } else if dialect == Dialect::IdrisOrg
+                && let Some(space) = line.strip_prefix(b"#+IDRIS:").and_then(idris_separator)
+            {
+                pos + b"#+IDRIS:".len() + space
             } else {
                 let header = if host_language(dialect) == Some(Language::Idris) {
                     line
