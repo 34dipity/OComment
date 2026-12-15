@@ -371,9 +371,14 @@ def main(argv):
         help="single-token removals the shrinker may try per signature (default: 400)",
     )
     arguments = parser.parse_args(argv)
-    for executable in (RUST, OCAML):
-        if not executable.exists():
-            parser.error(f"{executable.relative_to(ROOT)} is not built; see the module docstring")
+    if not RUST.exists():
+        parser.error(
+            f"{RUST.relative_to(ROOT)} is missing.\n"
+            "Run `cargo build --manifest-path rust/Cargo.toml -p ocomment-core --example ref_driver --locked` "
+            "from the repository root."
+        )
+    if not OCAML.exists():
+        parser.error(f"{OCAML.relative_to(ROOT)} is not built; see the module docstring")
     seeds = arguments.seed or [1]
     languages = built_in_languages()
 
