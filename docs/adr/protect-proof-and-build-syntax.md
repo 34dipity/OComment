@@ -18,16 +18,16 @@ A shell scan can truncate an instruction.
 ## Decision
 
 Write independent Rust and OCaml scanners.
-Share delimiter rules within each scanner.
-Apply language exclusions before plugins and language policies to plugin spans.
+Check language exclusions before plugins.
+Apply language policies to plugin spans.
 Preserve shell exclusions for [existing build filenames](../languages.md#layout-and-migration).
-Keep semantic directives under load-bearing protection.
-Preserve columns where layout determines the parse and protect text outside literate code.
+Protect required directives, including partial overlaps with plugin spans.
+Use native layout for matching spans and preserve prose outside literate code.
 Refuse edits when a literal or region has no established end.
 
 ## Alternatives
 
-Reuse existing scanners for equivalent syntax, including YAML workflows.
+Reuse scanners for equivalent syntax.
 Delimiter profiles lack recipe state and computed terminators.
 Compiler subprocesses require I/O and installed toolchains.
 
@@ -35,7 +35,8 @@ Compiler subprocesses require I/O and installed toolchains.
 
 Explicit language settings, project profiles and configured plugin routes precede detection in that order.
 Language variants affect exhaustive Rust matches and generated command help.
-Stateful scans may restart from the beginning.
+Stateful scans may restart.
+Checking plugin spans can require a second scan.
 Revisit the design if tokenization needs project context.
 
 ## Confirmation
