@@ -548,6 +548,9 @@ fn parse_staged_paths(output: &[u8]) -> Result<BTreeMap<PathBuf, StagedObject>> 
                 if !score.is_empty() && score.iter().all(u8::is_ascii_digit) =>
             {
                 if *kind != b'M' {
+                    if *source == ":000000" || previous.bytes().all(|b| b == b'0') {
+                        bail!("missing staged rename or copy source");
+                    }
                     next_path()?;
                 }
             }
@@ -895,6 +898,20 @@ mod tests {
         let copy = format!("{header} C075\0source.rs\0copy.rs\0");
         let paths = parse_staged_paths(copy.as_bytes()).unwrap();
         assert_eq!(paths.keys().collect::<Vec<_>>(), [Path::new("copy.rs")]);
+    }
+
+    #[test]
+    fn staged_renames_and_copies_need_a_source_object() {
+        let id = "1".repeat(40);
+        let absent = "0".repeat(40);
+        for status in ["R100", "C085"] {
+            for (mode, previous) in [("100644", &absent), ("000000", &id)] {
+                let entry = format!(":{mode} 100644 {previous} {id} {status}\0source\0target\0");
+                assert!(parse_staged_paths(entry.as_bytes()).is_err(), "{entry:?}");
+            }
+        }
+        let addition = format!(":000000 100644 {absent} {id} A\0target\0");
+        assert!(parse_staged_paths(addition.as_bytes()).is_ok());
     }
 
     #[test]
