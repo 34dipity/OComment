@@ -58,7 +58,7 @@ let lean_guard_follows source last =
   let rec command from =
     let i = advance source ascii_whitespace from in
     let has marker = starts source i marker in
-    if has "--" then command (line_end source (i + 2))
+    if has "--" then command (lf_line_end source (i + 2))
     else if has "/-" && not (has "/--" || has "/-!") then
       command (block source i "/-" "-/")
     else

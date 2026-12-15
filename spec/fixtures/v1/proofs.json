@@ -388,6 +388,36 @@
       }
     },
     {
+      "id": "lean-guard-after-carriage-return",
+      "language": "lean",
+      "operation": "transform",
+      "note": "The expected message crosses a line comment that contains a bare carriage return.",
+      "options": {
+        "layout": "lines",
+        "policy": "all"
+      },
+      "source_utf8": "/-- info: 2 -/\n-- note\rstill hidden\n#guard_msgs in\n#eval 1 + 1\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 14,
+            "kind": "load-bearing",
+            "action": "keep"
+          },
+          {
+            "start": 15,
+            "end": 35,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "/-- info: 2 -/\n\n#guard_msgs in\n#eval 1 + 1\n"
+      }
+    },
+    {
       "id": "lean-guard-messages-word-boundary",
       "language": "lean",
       "operation": "transform",

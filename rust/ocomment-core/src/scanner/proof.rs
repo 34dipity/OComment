@@ -206,7 +206,7 @@ fn lean_guard_follows(mut after: &[u8]) -> bool {
                 || tail.starts_with(b"/-");
         }
         if after.starts_with(b"--") {
-            after = &after[line_end(after, 2)..];
+            after = &after[super::lf_line_end(after, 2)..];
         } else if after.starts_with(b"/-") && !matches!(after.get(2), Some(b'-' | b'!')) {
             let Ok(end) = block(after, 0, b"/-", b"-/", true) else {
                 return false;
