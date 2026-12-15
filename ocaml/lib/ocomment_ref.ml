@@ -8046,7 +8046,8 @@ let transform_report source report options =
     else if preserves_layout report.language then layout_edits source report.language options planned
     else
     let embedded, planned =
-      if report.language = Markdown then List.partition (fun c -> Option.is_some c.embedded_layout) planned
+      if report.language = Markdown || report.language = Unknown then
+        List.partition (fun c -> Option.is_some c.embedded_layout) planned
       else [], planned in
     let swallow = lines_a_removal_must_swallow source report.language planned in
     let swallowed index = if index < Array.length swallow then swallow.(index) else None in

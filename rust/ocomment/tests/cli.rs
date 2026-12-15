@@ -1561,6 +1561,26 @@ fn plugin_routes_precede_bundled_profiles() {
 }
 
 #[test]
+fn routed_plugins_preserve_haskell_binding_columns() {
+    let directory = repository();
+    let root = directory.path();
+    let source = b"f = let {- x -} a = 1\n                b = 2\n    in a + b\n";
+    plugin_route::block(root, 8..15);
+    for layout in ["lines", "compact", "columns"] {
+        let routed = run_stdin(
+            root,
+            &["strip", "--stdin-filename", "A.hs", "--layout", layout],
+            source,
+        );
+        assert!(routed.status.success(), "{routed:?}");
+        assert_eq!(
+            routed.stdout, b"f = let         a = 1\n                b = 2\n    in a + b\n",
+            "{layout}"
+        );
+    }
+}
+
+#[test]
 fn routed_plugins_cannot_remove_all_or_part_of_a_pragma_without_force() {
     let source = b"{-# LANGUAGE LambdaCase #-}\n";
     for span in [0..source.len() - 1, 4..12] {

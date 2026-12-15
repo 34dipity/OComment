@@ -96,7 +96,23 @@ impl PreparedScanner {
         language: Language,
         spans: &[(ByteSpan, CommentKind)],
     ) -> Result<ScanReport, ExternalSpanError> {
-        external_report(source, language, spans, self)
+        external_report(source, language, spans, self, None)
+    }
+
+    /// Check plugin spans against the detected language and set the report language to [`Language::Unknown`].
+    /// Spans that match native comments retain their layout rules.
+    /// Protected syntax also covers partial overlaps.
+    pub fn scan_plugin_spans(
+        &self,
+        source: &[u8],
+        language: Language,
+        spans: &[(ByteSpan, CommentKind)],
+    ) -> Result<ScanReport, ExternalSpanError> {
+        let native = (language != Language::Unknown && !spans.is_empty())
+            .then(|| self.scan(source, language));
+        let mut report = external_report(source, language, spans, self, native.as_ref())?;
+        report.language = Language::Unknown;
+        Ok(report)
     }
 }
 
@@ -161,7 +177,9 @@ fn external_report(
     language: Language,
     spans: &[(ByteSpan, CommentKind)],
     prepared: &PreparedScanner,
+    native: Option<&ScanReport>,
 ) -> Result<ScanReport, ExternalSpanError> {
+    let mut candidates = native.map_or(&[][..], |report| report.comments.as_slice());
     let mut cursor = 0;
     let mut comments = Vec::with_capacity(spans.len());
     for (index, (span, kind)) in spans.iter().copied().enumerate() {
@@ -179,7 +197,7 @@ fn external_report(
         }
         cursor = span.end;
         let raw = &source[span.start..span.end];
-        let kind = if crate::scanner::dune_script_marker(language, span.start, raw)
+        let mut kind = if crate::scanner::dune_script_marker(language, span.start, raw)
             || (language == Language::Haskell
                 && (crate::scanner::haskell::guards_line_splice(source, span.start, span.end)
                     || (raw.starts_with(b"{-")
@@ -189,11 +207,35 @@ fn external_report(
         } else {
             kind
         };
-        comments.push(Comment::new(
+        while candidates
+            .first()
+            .is_some_and(|item| item.span.end <= span.start)
+        {
+            candidates = &candidates[1..];
+        }
+        let mut layout = None;
+        for item in candidates
+            .iter()
+            .take_while(|item| item.span.start < span.end)
+        {
+            if item.span == span {
+                layout = item
+                    .embedded_layout
+                    .or_else(|| language.preserves_layout().then_some(language));
+            }
+            if item.kind.protection() != crate::Protection::None
+                && kind.protection() == crate::Protection::None
+            {
+                kind = item.kind;
+            }
+        }
+        let mut comment = Comment::new(
             span,
             kind,
             disposition(kind, prepared.options(), raw, &prepared.patterns),
-        ));
+        );
+        comment.embedded_layout = layout;
+        comments.push(comment);
     }
     if crate::scanner::literate::applies(language, prepared.options().dialect) {
         crate::scanner::literate::project_literate_spans(
@@ -278,7 +320,7 @@ fn plan_edits(
                 layout_edits(source, report.language, &considered, layout)
             }
             Edits::All(layout)
-                if report.language == Language::Markdown
+                if matches!(report.language, Language::Markdown | Language::Unknown)
                     && considered.iter().any(|c| c.embedded_layout.is_some()) =>
             {
                 let (code, other): (Vec<_>, Vec<_>) = considered
