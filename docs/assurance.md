@@ -175,7 +175,7 @@ The `fuzz` suite checks 4,096 inputs with cargo-fuzz and AddressSanitizer.
 Both suites compare incremental and full scans for every built-in language and every declared dialect.
 The workspace tests compare `lexical_pool::language_dialects()` with `spec/languages.toml` and reject missing or duplicate pairs.
 
-The `mutants` suite uses cargo-mutants 27.1.0 to change selected functions for edits, protection, incremental scanning, and writeback.
+The `mutants` suite uses cargo-mutants 27.1.0 to change selected functions for edits, protection, incremental scanning, line breaks, and writeback.
 The mutation check requires a successful baseline for each group and a test failure for every planned mutation.
 Missing functions, skipped or duplicate results, build failures, and timeouts fail verification.
 The `proofs` suite runs the same Kani harnesses as the release gate.

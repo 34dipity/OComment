@@ -436,6 +436,8 @@ Run the project's verifier on the edited source before accepting a change.
 
 The [Lean](https://lean-lang.org/doc/reference/latest/Source-Files-and-Modules/) scanner recognizes nested `/- … -/` comments, escaped identifiers, raw strings, and documentation.
 A documentation comment supplying the expected output of `#guard_msgs` stays in place under `--policy all`.
+The [Lean lexer](https://github.com/leanprover/lean4/blob/v4.35.0/src/Lean/Parser/Basic.lean#L515-L539) ends a line comment at a line feed.
+OComment replaces tabs, form feeds, and isolated carriage returns in removed Lean blocks with spaces and preserves CRLF pairs.
 The [Rocq](https://rocq-prover.org/doc/V9.3.0/refman/language/core/basic.html) scanner handles nested comments and quoted delimiters.
 OComment keeps visibility and printing commands for [rocq doc](https://rocq-prover.org/doc/V9.3.0/refman/using/tools/coqdoc.html) under every policy.
 The formatter leaves Rocq documentation blocks intact so that command examples and verbatim text keep their layout.
@@ -443,9 +445,12 @@ Isabelle cartouches keep their contents.
 
 OComment edits the code in literate sources and preserves the surrounding prose and delimiters.
 [Literate Agda](https://agda.readthedocs.io/en/latest/tools/literate-programming.html) supports TeX, Markdown, Org, reStructuredText, Typst, and Forester.
+The [Agda reader](https://github.com/agda/agda/blob/v2.9.0/src/full/Agda/Utils/IO/UTF8.hs#L20-L36) treats form feeds, carriage returns, U+0085, U+2028, and U+2029 as line breaks.
 The [Idris package lexer](https://github.com/idris-lang/Idris2/blob/v0.8.0/src/Parser/Lexer/Package.idr#L99-L119) allows consecutive dashes in names such as `base--extra`.
 OComment selects `idris-package` for `.ipkg` files and preserves package and dependency names.
 In Idris source, `<--` is an operator and `%cg` passes its arguments to a code generator.
+The [Idris lexer](https://github.com/idris-lang/Idris2/blob/v0.8.0/src/Parser/Lexer/Common.idr#L10-L14) reads past a bare carriage return inside a line comment.
+Literate Idris processes line breaks before tokenization.
 [Literate Idris](https://idris2.readthedocs.io/en/latest/reference/literate.html) supports visible and hidden Bird tracks, Markdown, Djot, Org, Typst, and TeX.
 Literate Cryptol supports Markdown, reStructuredText, and TeX.
 
