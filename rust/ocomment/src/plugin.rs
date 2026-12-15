@@ -1146,7 +1146,7 @@ mod scanner_fixture;
 
 #[cfg(test)]
 mod tests {
-    use super::scanner_fixture::{one_comment_component, scanner_component};
+    use super::scanner_fixture::{comment_component, scanner_component};
     use super::*;
     use std::path::Path;
 
@@ -1296,7 +1296,7 @@ mod tests {
 
     #[test]
     fn component_spans_flow_through_the_core_transformer() {
-        let bytes = one_comment_component();
+        let bytes = comment_component("i32.const 1");
         let temporary = tempfile::tempdir().unwrap();
         let artifact_dir = temporary.path().join(".ocomment/plugins");
         fs::create_dir_all(&artifact_dir).unwrap();

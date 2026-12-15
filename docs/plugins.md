@@ -34,7 +34,10 @@ ocomment plugin verify
 `.ocomment.lock` pins the source, version, SHA-256, signature identity, API, and capabilities.
 `plugin update` accepts a new digest only after verifying the artifact against the identity already pinned in that lock.
 Artifacts live below `.ocomment/plugins/`.
-Route a locked and enabled plugin by extension:
+An explicit language setting or a project profile takes precedence over a plugin route.
+An extension route takes precedence over automatic language detection, even when an upgrade adds a built-in scanner for the extension.
+
+Route a locked and enabled plugin by extension.
 
 ```toml
 [plugins]

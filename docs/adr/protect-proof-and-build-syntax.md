@@ -31,7 +31,7 @@ Compiler subprocesses require I/O and installed toolchains.
 
 ## Consequences
 
-Explicit language settings and project profiles override detection.
+Explicit language settings, project profiles and configured plugin routes precede detection in that order.
 Language variants affect exhaustive Rust matches and generated command help.
 Stateful scans may restart from the beginning.
 Revisit the design if tokenization needs project context.

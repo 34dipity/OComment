@@ -46,16 +46,16 @@ pub(crate) fn scanner_component(scan_body: &str, memory_pages: u32) -> Vec<u8> {
         .unwrap()
 }
 
-pub(crate) fn one_comment_component() -> Vec<u8> {
+pub(crate) fn comment_component(count: &str) -> Vec<u8> {
     scanner_component(
-        r#"i32.const 512
+        &r#"i32.const 512
             i32.const 0
             i32.store8
             i32.const 516
             i32.const 600
             i32.store
             i32.const 520
-            i32.const 1
+            COUNT
             i32.store
             i32.const 600
             i64.const 1
@@ -66,7 +66,8 @@ pub(crate) fn one_comment_component() -> Vec<u8> {
             i32.const 616
             i32.const 0
             i32.store8
-            i32.const 512"#,
+            i32.const 512"#
+            .replace("COUNT", count),
         1,
     )
 }

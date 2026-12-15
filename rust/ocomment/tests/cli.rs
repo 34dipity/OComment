@@ -3,6 +3,8 @@
 mod common;
 #[path = "common/language_inputs.rs"]
 mod language_inputs;
+#[path = "common/plugin_route.rs"]
+mod plugin_route;
 
 use std::{
     collections::BTreeSet,
@@ -1310,6 +1312,61 @@ fn haskell_tidy_preserves_haddock_and_literate_structure() {
         );
         assert!(run(root, &["fix", "--tidy", name]).status.success());
     }
+}
+
+#[test]
+fn plugin_routes_precede_detected_languages_on_disk() {
+    let directory = repository();
+    let root = directory.path();
+    plugin_route::install(root);
+    let source = b"a##b ;; scan -- keep\n";
+    for (name, args, expected) in [
+        ("Explicit.lean", &[][..], &b"a##b ;; scan \n"[..]),
+        ("Profile.lean", &[][..], b"a##b \n"),
+        (
+            "Forced.lean",
+            &["--language", "lean"][..],
+            b"a##b ;; scan \n",
+        ),
+        ("Project.LEAN", &[][..], b"a b ;; scan -- keep\n"),
+    ] {
+        let file = root.join(name);
+        fs::write(&file, source).unwrap();
+        let mut command = vec!["fix", name];
+        command.extend_from_slice(args);
+        let result = run(root, &command);
+        assert!(result.status.success(), "{result:?}");
+        assert_eq!(fs::read(file).unwrap(), expected, "{name}");
+    }
+}
+
+#[test]
+fn plugin_routes_precede_detected_languages_in_named_buffers() {
+    let directory = repository();
+    let root = directory.path();
+    plugin_route::install(root);
+    let result = run_stdin(
+        root,
+        &["strip", "--stdin-filename", "Proof.lean"],
+        b"a##b -- keep\n",
+    );
+    assert!(result.status.success(), "{result:?}");
+    assert_eq!(result.stdout, b"a b -- keep\n");
+}
+
+#[test]
+fn plugin_routes_precede_detected_languages_in_the_index() {
+    let directory = repository();
+    let root = directory.path();
+    plugin_route::install(root);
+    let path = root.join("Proof.lean");
+    fs::write(&path, b"a##b -- keep\n").unwrap();
+    git(root, &["add", "Proof.lean"]);
+    fs::write(&path, b"a##b -- unstaged\n").unwrap();
+    let result = run(root, &["fix", "--staged", "--index-only"]);
+    assert_eq!(result.status.code(), Some(1), "{result:?}");
+    assert_eq!(git(root, &["show", ":Proof.lean"]), b"a b -- keep\n");
+    assert_eq!(fs::read(path).unwrap(), b"a##b -- unstaged\n");
 }
 
 #[test]

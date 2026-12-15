@@ -1,0 +1,36 @@
+#[path = "../../src/plugin_fixture.rs"]
+mod plugin_fixture;
+
+use std::{fs, path::Path};
+
+pub fn install(root: &Path) {
+    fs::write(
+        root.join("one.wasm"),
+        plugin_fixture::comment_component(
+            "local.get 0 i32.load16_u offset=1 i32.const 0x2323 i32.eq",
+        ),
+    )
+    .unwrap();
+    let added = crate::common::isolated(env!("CARGO_BIN_EXE_ocomment"))
+        .current_dir(root)
+        .env("XDG_CONFIG_HOME", root)
+        .args(["plugin", "add", "one.wasm", "--name", "one"])
+        .output()
+        .unwrap();
+    assert!(added.status.success(), "{added:?}");
+    fs::write(
+        root.join(".ocomment.toml"),
+        r#"version = 1
+[plugins]
+enabled = ["one"]
+routes = { lean = "one", wit = "one" }
+[profiles.project]
+filenames = ["Profile.lean"]
+line_comments = [{ start = ";;" }]
+[[overrides]]
+paths = ["Explicit.lean"]
+language = "lean"
+"#,
+    )
+    .unwrap();
+}

@@ -511,16 +511,26 @@ fn route_source(
 }
 
 pub fn plugin_for_path(path: &Path, resolved: &ResolvedConfig) -> Option<String> {
+    plugin_route(path, resolved).map(str::to_owned)
+}
+
+fn plugin_route<'a>(path: &Path, resolved: &'a ResolvedConfig) -> Option<&'a str> {
+    if resolved.config.plugins.routes.is_empty() {
+        return None;
+    }
     let extension = path.extension()?.to_str()?.trim_start_matches('.');
     resolved
         .config
         .plugins
         .routes
         .get(&extension.to_ascii_lowercase())
-        .cloned()
+        .map(String::as_str)
 }
 
 pub fn detect_for_path(path: &Path, source: &[u8], resolved: &ResolvedConfig) -> Option<Detection> {
+    if plugin_route(path, resolved).is_some() {
+        return None;
+    }
     detect_language(Some(path), source).filter(|found| {
         profile_claim(path, resolved).is_none_or(|(name, _)| {
             !resolved.configured_profiles.contains(name) && !found.from_markup_markers()
