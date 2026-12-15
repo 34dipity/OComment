@@ -1497,6 +1497,29 @@
       }
     },
     {
+      "id": "idris-expression-through-return",
+      "language": "idris",
+      "operation": "transform",
+      "note": "A brace after a bare carriage return remains inside the Idris expression comment.",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "example = \"\\{f -- x\r}\"\n  x}\" -- drop\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 29,
+            "end": 36,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "example = \"\\{f -- x\r}\"\n  x}\" \n"
+      }
+    },
+    {
       "id": "idris-interpolated-line",
       "language": "idris",
       "operation": "transform",

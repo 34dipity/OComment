@@ -754,7 +754,7 @@ fn idris_expression(bytes: &[u8], start: usize, depth: usize) -> End {
             }
             b'"' | b'#' => i = idris_string(bytes, i, depth + 1)?,
             b'\'' => i = super::haskell::character_end(bytes, i).unwrap_or(i + 1),
-            b'-' if starts(bytes, i, b"--") => i = line_end(bytes, i),
+            b'-' if starts(bytes, i, b"--") => i = super::lf_line_end(bytes, i),
             _ => i = idris_symbol_end(bytes, i),
         }
     }

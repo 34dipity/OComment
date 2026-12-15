@@ -212,7 +212,7 @@ and idris_expression source depth first =
       | '}' -> if level = 1 then i + 1 else step (i + 1) (level - 1)
       | '"' | '#' -> step (idris_string source (depth + 1) i) level
       | '\'' -> step (Option.value (character source i) ~default:(i + 1)) level
-      | '-' when starts source i "--" -> step (line_end source i) level
+      | '-' when starts source i "--" -> step (lf_line_end source i) level
       | _ -> step (idris_symbol_end source i) level
   in step (first + 1) 1
 
