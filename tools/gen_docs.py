@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Regenerate the documentation pages that are derived rather than written."""
 
 from __future__ import annotations
