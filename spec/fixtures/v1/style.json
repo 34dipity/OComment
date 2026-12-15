@@ -176,6 +176,278 @@
       }
     },
     {
+      "id": "shell-preserves-line-tag-boundaries",
+      "language": "shell",
+      "operation": "transform",
+      "options": {
+        "allow": {
+          "tags": [
+            "NOTE"
+          ]
+        },
+        "layout": "lines"
+      },
+      "source_utf8": "#| NOTE: separate |#\n# NOTE: allowed\n",
+      "note": "Matching punctuation in a shell line does not turn it into a block.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 20,
+            "kind": "line",
+            "action": "remove"
+          },
+          {
+            "start": 21,
+            "end": 36,
+            "kind": "line",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "\n# NOTE: allowed\n"
+      }
+    },
+    {
+      "id": "acl2-block-tag",
+      "language": "acl2",
+      "operation": "transform",
+      "options": {
+        "allow": {
+          "tags": [
+            "NOTE"
+          ]
+        },
+        "layout": "lines"
+      },
+      "source_utf8": "#| NOTE: protect |#\n#| NOTED: strip |#\n",
+      "note": "The allowed tag starts inside the complete block delimiter.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 19,
+            "kind": "block",
+            "action": "keep"
+          },
+          {
+            "start": 20,
+            "end": 38,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "#| NOTE: protect |#\n\n"
+      }
+    },
+    {
+      "id": "twelf-block-tag",
+      "language": "twelf",
+      "operation": "transform",
+      "options": {
+        "allow": {
+          "tags": [
+            "NOTE"
+          ]
+        },
+        "layout": "lines"
+      },
+      "source_utf8": "%{ NOTE: protect }%\n%{ NOTED: strip }%\n",
+      "note": "The allowed tag starts inside the complete block delimiter.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 19,
+            "kind": "block",
+            "action": "keep"
+          },
+          {
+            "start": 20,
+            "end": 38,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "%{ NOTE: protect }%\n\n"
+      }
+    },
+    {
+      "id": "beluga-block-tag",
+      "language": "beluga",
+      "operation": "transform",
+      "options": {
+        "allow": {
+          "tags": [
+            "NOTE"
+          ]
+        },
+        "layout": "lines"
+      },
+      "source_utf8": "%{ NOTE: protect }%\n%{ NOTED: strip }%\n",
+      "note": "The allowed tag starts inside the complete block delimiter.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 19,
+            "kind": "block",
+            "action": "keep"
+          },
+          {
+            "start": 20,
+            "end": 38,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "%{ NOTE: protect }%\n\n"
+      }
+    },
+    {
+      "id": "metamath-block-tag",
+      "language": "metamath",
+      "operation": "transform",
+      "options": {
+        "allow": {
+          "tags": [
+            "NOTE"
+          ]
+        },
+        "layout": "lines"
+      },
+      "source_utf8": "$( NOTE: protect $)\n$( NOTED: strip $)\n",
+      "note": "The allowed tag starts inside the complete block delimiter.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 19,
+            "kind": "block",
+            "action": "keep"
+          },
+          {
+            "start": 20,
+            "end": 38,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "$( NOTE: protect $)\n\n"
+      }
+    },
+    {
+      "id": "dedukti-block-tag",
+      "language": "dedukti",
+      "operation": "transform",
+      "options": {
+        "allow": {
+          "tags": [
+            "NOTE"
+          ]
+        },
+        "layout": "lines"
+      },
+      "source_utf8": "(; NOTE: protect ;)\n(; NOTED: strip ;)\n",
+      "note": "The allowed tag starts inside the complete block delimiter.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 19,
+            "kind": "block",
+            "action": "keep"
+          },
+          {
+            "start": 20,
+            "end": 38,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "(; NOTE: protect ;)\n\n"
+      }
+    },
+    {
+      "id": "powershell-block-tag",
+      "language": "powershell",
+      "operation": "transform",
+      "options": {
+        "allow": {
+          "tags": [
+            "NOTE"
+          ]
+        },
+        "layout": "lines"
+      },
+      "source_utf8": "<# NOTE: protect #>\n<# NOTED: strip #>\n",
+      "note": "The allowed tag starts inside the complete block delimiter.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 19,
+            "kind": "block",
+            "action": "keep"
+          },
+          {
+            "start": 20,
+            "end": 38,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "<# NOTE: protect #>\n                  \n"
+      }
+    },
+    {
+      "id": "gotemplate-block-tag",
+      "language": "gotemplate",
+      "operation": "transform",
+      "options": {
+        "allow": {
+          "tags": [
+            "NOTE"
+          ]
+        },
+        "layout": "lines"
+      },
+      "source_utf8": "{{/* NOTE: protect */}}\n{{/* NOTED: strip */}}\n",
+      "note": "The allowed tag starts inside the complete block delimiter.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 23,
+            "kind": "block",
+            "action": "keep"
+          },
+          {
+            "start": 24,
+            "end": 46,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "{{/* NOTE: protect */}}\n\n"
+      }
+    },
+    {
       "id": "wrap-isolated-dash",
       "language": "html",
       "operation": "transform",

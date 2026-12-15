@@ -558,8 +558,7 @@ fn covered_by(runs: &[crate::ProseRun], span: ByteSpan) -> bool {
 }
 
 fn matching_tag<'a>(source: &[u8], comment: &Comment, tags: &[&'a str]) -> Option<&'a str> {
-    let raw = source.get(comment.span.start..comment.span.end)?;
-    let text = String::from_utf8_lossy(strip_comment_markers(raw));
+    let text = String::from_utf8_lossy(comment.text(source)?);
     let body = text
         .trim_start_matches(|character: char| {
             character.is_whitespace() || matches!(character, '*' | '!' | '-' | '/' | '#')
@@ -6416,7 +6415,31 @@ fn is_encoding_declaration(source: &[u8], start: usize, raw: &[u8]) -> bool {
 ///
 /// The same reading `[policy.allow] tags` matches against, so a caller that wants to know what a comment *says* asks the same question the tag rule asks rather than writing a second answer to it.
 pub fn comment_text(raw: &[u8]) -> &[u8] {
-    strip_comment_markers(raw)
+    const PAIRS: &[(&[u8], &[u8])] = &[
+        (b"#|", b"|#"),
+        (b"%{{", b"}}%"),
+        (b"%{", b"}%"),
+        (b"(;", b";)"),
+        (b"$(", b"$)"),
+        (b"<#", b"#>"),
+        (b"{{/*", b"*/}}"),
+        (b"{#", b"#}"),
+    ];
+    PAIRS
+        .iter()
+        .find_map(|&(left, right)| raw.strip_prefix(left)?.strip_suffix(right))
+        .unwrap_or_else(|| strip_comment_markers(raw))
+}
+
+impl Comment {
+    /// Return the text used for tag matching, or `None` if the span is outside `source`.
+    pub fn text<'a>(&self, source: &'a [u8]) -> Option<&'a [u8]> {
+        let raw = source.get(self.span.start..self.span.end)?;
+        Some(match self.kind {
+            CommentKind::Block | CommentKind::DocBlock => comment_text(raw),
+            _ => strip_comment_markers(raw),
+        })
+    }
 }
 
 pub(crate) fn strip_comment_markers(raw: &[u8]) -> &[u8] {

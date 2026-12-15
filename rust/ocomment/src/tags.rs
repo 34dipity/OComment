@@ -31,9 +31,7 @@ impl Inventory {
             if !is_commentary(comment.kind) {
                 continue;
             }
-            let start = comment.span.start.min(file.source.len());
-            let end = comment.span.end.clamp(start, file.source.len());
-            if let Some(tag) = opening_tag(&file.source[start..end]) {
+            if let Some(tag) = comment.text(&file.source).and_then(opening_tag) {
                 *self.counts.entry(tag).or_default() += 1;
             }
         }
@@ -64,7 +62,7 @@ const fn is_commentary(kind: CommentKind) -> bool {
 }
 
 fn opening_tag(raw: &[u8]) -> Option<String> {
-    let text = String::from_utf8_lossy(ocomment_core::comment_text(raw));
+    let text = String::from_utf8_lossy(raw);
     let body = text.trim_start_matches(|character: char| {
         character.is_whitespace() || matches!(character, '*' | '!' | '-' | '/' | '#')
     });

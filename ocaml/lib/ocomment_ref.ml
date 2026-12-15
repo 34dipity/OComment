@@ -6248,9 +6248,24 @@ let line_span source start finish =
     else loop (index + 1) (if Bytes.get source index = '\n' then total + 1 else total)
   in loop (min start limit) 1
 
-let matching_tag source (span : byte_span) tags =
+let block_text raw =
+  let pairs = ["#|", "|#"; "%{{", "}}%"; "%{", "}%"; "(;", ";)";
+               "$(", "$)"; "<#", "#>"; "{{/*", "*/}}"; "{#", "#}"] in
+  let body (prefix, suffix) =
+    let start = String.length prefix in
+    let length = String.length raw - start - String.length suffix in
+    if length >= 0 && String.starts_with ~prefix raw && String.ends_with ~suffix raw
+    then Some (String.sub raw start length) else None in
+  match List.find_map body pairs with
+  | Some text -> text
+  | None -> strip_comment_markers raw
+
+let matching_tag source (comment : comment) tags =
+  let span = comment.span in
   let raw = Bytes.sub_string source span.start (span.finish - span.start) in
-  let text = strip_comment_markers raw in
+  let text = match comment.kind with
+    | Block | DocBlock -> block_text raw
+    | _ -> strip_comment_markers raw in
   let rec skip index =
     if index >= String.length text then index
     else match text.[index] with
@@ -6771,7 +6786,7 @@ let apply_allow_rules source options (comments : comment list) : comment list =
   else
     let tagged comment =
       if comment.disposition <> Remove then comment
-      else match matching_tag source comment.span tags with
+      else match matching_tag source comment tags with
         | Some tag -> decide comment (Tagged tag)
         | None -> comment
     in
