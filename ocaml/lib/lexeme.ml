@@ -172,7 +172,7 @@ let block ?(nested=true) ?lang source first left right =
     else if nested && starts source i left then skip (level + 1) (i + String.length left)
     else if idris && starts source i "--" then
       let after = advance source ((=) '-') i in
-      skip level (if starts source after "}" then after - 1 else line_end source after)
+      skip level (if starts source after "}" then after - 1 else lf_line_end source after)
     else if idris && Bytes.get source i = '\'' then
       skip level (Option.value (character source i) ~default:(i + 1))
     else if (lang = Some Syntax.Rocq || idris) && Bytes.get source i = '"' then

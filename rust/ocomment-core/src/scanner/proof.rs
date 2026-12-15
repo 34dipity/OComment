@@ -796,7 +796,7 @@ fn nested_comment(bytes: &[u8], start: usize, lang: Language) -> End {
             if bytes.get(i) == Some(&b'}') {
                 i -= 1;
             } else {
-                i = line_end(bytes, i);
+                i = super::lf_line_end(bytes, i);
             }
         } else {
             i += 1;

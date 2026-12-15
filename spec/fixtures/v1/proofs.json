@@ -2119,6 +2119,29 @@
       }
     },
     {
+      "id": "idris-block-through-return",
+      "language": "idris",
+      "operation": "transform",
+      "note": "An Idris line comment hides a block closer until the next line feed.",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "{- -- x\r-} hidden\n-}\na = Type\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 20,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "       \r         \n  \na = Type\n"
+      }
+    },
+    {
       "id": "idris-literal-and-comment",
       "language": "idris",
       "operation": "transform",
