@@ -414,27 +414,22 @@ fn layout_edits(
             || [b"{-", b"/-", b"(*", b"/*", b"<#"]
                 .iter()
                 .any(|opener| raw.starts_with(*opener));
-        let mut from = span.start;
-        for gap in comment.literate_gaps.as_deref().unwrap_or_default() {
-            let to = span.start + gap.start;
+        let mut push_segment = |start, end| {
             push_layout_edit(
                 source,
                 selected,
-                ByteSpan::new(from, to),
+                ByteSpan::new(start, end),
                 pad,
                 lf_only,
                 &mut edits,
             );
+        };
+        let mut from = span.start;
+        for gap in comment.literate_gaps.as_deref().unwrap_or_default() {
+            push_segment(from, span.start + gap.start);
             from = span.start + gap.end;
         }
-        push_layout_edit(
-            source,
-            selected,
-            ByteSpan::new(from, span.end),
-            pad,
-            lf_only,
-            &mut edits,
-        );
+        push_segment(from, span.end);
     }
     edits
 }
