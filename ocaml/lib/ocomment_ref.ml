@@ -164,8 +164,8 @@ let language_of_string value =
   match String.to_seq key |> Seq.filter (function '_' | '-' -> false | _ -> true)
         |> String.of_seq with
   | "rust" | "rs" -> Ok Rust | "ocaml" | "ml" -> Ok Ocaml | "c" -> Ok C
-  | "cpp" | "c++" | "cxx" -> Ok Cpp | "go" -> Ok Go | "java" -> Ok Java
-  | "javascript" | "js" | "jsx" -> Ok JavaScript
+  | "cpp" | "c++" | "cxx" -> Ok Cpp | "go" | "golang" -> Ok Go | "java" -> Ok Java
+  | "javascript" | "js" | "jsx" | "ecmascript" -> Ok JavaScript
   | "typescript" | "ts" | "tsx" -> Ok TypeScript | "python" | "py" -> Ok Python
   | "shell" | "sh" | "bash" | "zsh" -> Ok Shell | "html" | "htm" -> Ok Html
   | "css" -> Ok Css | "jsonc" | "json5" -> Ok Jsonc | "sql" -> Ok Sql
