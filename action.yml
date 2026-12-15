@@ -362,6 +362,13 @@ runs:
         arguments+=(${INPUT_ARGS})
         set +f
 
+        for argument in "${arguments[@]}"; do
+          if [ "${argument}" = "--tidy" ]; then
+            echo "::error::Run ocomment diff --tidy directly because the action checks for removable comments."
+            exit 2
+          fi
+        done
+
         summary_file="${RUNNER_TEMP}/ocomment-summary-${RANDOM}-$$.json"
         arguments+=(--summary "${summary_file}")
 
