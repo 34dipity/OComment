@@ -8655,6 +8655,63 @@
       }
     },
     {
+      "id": "profile-line-feed-terminator",
+      "language": "c",
+      "operation": "transform-profile",
+      "options": {
+        "layout": "lines"
+      },
+      "profile": {
+        "name": "project",
+        "extensions": [
+          "test"
+        ],
+        "line_comments": [
+          {
+            "start": "#",
+            "ends_at_lf": true,
+            "kind": "line"
+          }
+        ],
+        "block_comments": [],
+        "strings": [],
+        "protected_patterns": []
+      },
+      "source_utf8": "# note\rExtra.v\nMain.v# trim\r\n# more\n# EOF\rLast.v",
+      "note": "A bare carriage return inside a Rocq project comment does not introduce an active entry.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 14,
+            "kind": "line",
+            "action": "remove"
+          },
+          {
+            "start": 21,
+            "end": 27,
+            "kind": "line",
+            "action": "remove"
+          },
+          {
+            "start": 29,
+            "end": 35,
+            "kind": "line",
+            "action": "remove"
+          },
+          {
+            "start": 36,
+            "end": 48,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "\r\nMain.v\r\n\n\r"
+      }
+    },
+    {
       "id": "profile-carriage-return-with-data",
       "language": "c",
       "operation": "transform-profile",

@@ -119,6 +119,7 @@ type line_delimiter = {
   requires_line_start : bool;
   (** Only spaces and tabs may precede the token on its line. *)
   requires_first_nonblank : bool;
+  ends_at_lf : bool;
   (** Characters that, coming directly after the token, mean it does not open a comment after all.
      The mirror of [requires_boundary], which looks at the byte before.
      The token's final character may repeat before the test:

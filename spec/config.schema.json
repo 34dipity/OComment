@@ -546,6 +546,11 @@
           "type": "boolean",
           "default": false
         },
+        "ends_at_lf": {
+          "description": "Treat a bare carriage return as comment text and end the comment at LF or CRLF.",
+          "type": "boolean",
+          "default": false
+        },
         "requires_first_nonblank": {
           "description": "Only spaces and tabs may precede the token on its line.",
           "type": "boolean",

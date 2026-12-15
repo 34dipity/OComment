@@ -40,7 +40,7 @@ line_comments = [{ start = "#", requires_boundary = true, kind = "line" }]
 [profiles.rocq-project]
 name = "rocq-project"
 filenames = ["_CoqProject", "_RocqProject"]
-line_comments = [{ start = "#", kind = "line" }]
+line_comments = [{ start = "#", ends_at_lf = true, kind = "line" }]
 strings = [{ start = '"', end = '"', multiline = true }]
 
 [profiles.wit]

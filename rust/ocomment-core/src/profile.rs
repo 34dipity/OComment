@@ -122,6 +122,9 @@ pub struct LineDelimiter {
     /// Only spaces and tabs may precede the token on its line.
     #[serde(default)]
     pub requires_first_nonblank: bool,
+    /// End at LF or CRLF, treating a lone carriage return as comment text.
+    #[serde(default)]
+    pub ends_at_lf: bool,
     /// Characters that, coming directly after the token, mean it does not open a comment after all.
     ///
     /// The mirror of [`Self::requires_boundary`], which looks at the byte before.
@@ -568,7 +571,13 @@ fn scan_profile_with(
         match opener_at(source, index, profile) {
             Some(Opener::Line(delimiter)) => {
                 let mut end = index + delimiter.start.len();
-                while end < source.len() && !matches!(source[end], b'\r' | b'\n') {
+                while let Some(&byte) = source.get(end) {
+                    if byte == b'\n'
+                        || (byte == b'\r'
+                            && (!delimiter.ends_at_lf || source.get(end + 1) == Some(&b'\n')))
+                    {
+                        break;
+                    }
                     end += 1;
                 }
                 if (delimiter.requires_line_start || delimiter.requires_first_nonblank)

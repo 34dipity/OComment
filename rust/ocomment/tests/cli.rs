@@ -7771,6 +7771,27 @@ fn bazelignore_only_skips_hashes_in_column_one() {
 }
 
 #[test]
+fn rocq_project_comments_hide_entries_until_line_feed() {
+    let root = tempfile::tempdir().unwrap();
+    let input = b"# note\rExtra.v\nMain.v# hide\rGhost.v\r\n# normal\r\nKeep.v\n# final\rLast.v";
+    for name in ["_CoqProject", "_RocqProject"] {
+        for layout in ["lines", "columns", "compact"] {
+            let args = ["strip", "--stdin-filename", name, "--layout", layout];
+            let result = run_stdin(root.path(), &args, input);
+            assert!(result.status.success(), "{result:?}");
+            let output = String::from_utf8(result.stdout).unwrap();
+            let entries: Vec<_> = output.split_ascii_whitespace().collect();
+            assert_eq!(entries, ["Main.v", "Keep.v"], "{name} {layout}");
+            let file = root.path().join(name);
+            fs::write(&file, input).unwrap();
+            let edit = run(root.path(), &["fix", "--layout", layout, name]);
+            assert!(edit.status.success(), "{edit:?}");
+            assert_eq!(fs::read(file).unwrap(), output.as_bytes());
+        }
+    }
+}
+
+#[test]
 fn rocq_projects_keep_hashes_in_quoted_arguments() {
     let root = tempfile::tempdir().unwrap();
     let input = b"# remove\n-arg \"name\n# data\" # note\nProof.v# drop\n";

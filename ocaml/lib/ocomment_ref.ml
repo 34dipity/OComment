@@ -118,6 +118,7 @@ type line_delimiter = {
   requires_boundary : bool;
   requires_line_start : bool;
   requires_first_nonblank : bool;
+  ends_at_lf : bool;
   forbidden_after : string;
   line_kind : comment_kind;
 }
@@ -7486,7 +7487,13 @@ let scan_profile source profile options =
           match line with
           | None -> loop (index + 1)
           | Some (delimiter, _) ->
-            let finish = line_end source (index + String.length delimiter.line_start) in
+            let start = index + String.length delimiter.line_start in
+            let finish =
+              if not delimiter.ends_at_lf then line_end source start
+              else match Bytes.index_from_opt source start '\n' with
+                | None -> Bytes.length source
+                | Some stop when stop > start && Bytes.get source (stop - 1) = '\r' -> stop - 1
+                | Some stop -> stop in
             let ambiguous =
               (delimiter.requires_line_start || delimiter.requires_first_nonblank) &&
               finish + 1 < Bytes.length source &&

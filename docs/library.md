@@ -245,6 +245,8 @@ Use `requires_boundary` for a marker that can follow ASCII whitespace anywhere o
 Use `requires_line_start` for a marker in the first column, as in `.gitignore`.
 Use `requires_first_nonblank` to allow spaces and tabs before a marker at the start of a line.
 The last two rules leave the line unchanged if a carriage return separates the comment from more text without a line feed.
+Set `ends_at_lf = true` for formats such as Rocq project files where only LF or CRLF ends a line comment.
+A bare carriage return and the text after it then belong to the comment.
 
 ```rust
 use ocomment_core::{
@@ -317,8 +319,8 @@ so the saving is measurable rather than assumed.
 
 ## Versioning
 
-Rust struct literals for `LineDelimiter` now need `requires_first_nonblank: false` or `..Default::default()` to preserve the previous behavior.
-The configuration reader defaults the field to `false`.
+Rust struct literals for `LineDelimiter` now need both `requires_first_nonblank: false` and `ends_at_lf: false` or `..Default::default()` to preserve the previous behavior.
+Both fields default to `false` in configuration files.
 
 When updating exhaustive matches, check the [language and dialect table](languages.md) against `Language::ALL` and `Dialect::ALL`.
 Use `Language::dialects()` to list the dialects available for a single language.
