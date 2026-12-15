@@ -990,6 +990,110 @@
       }
     },
     {
+      "id": "dockerfile-adjacent-quoted-word",
+      "language": "dockerfile",
+      "operation": "transform",
+      "note": "A quoted prefix prevents the word from opening a Dockerfile here-document.",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "FROM scratch\nRUN echo \"a\"<<EOF\n# payload\nEOF\n# outside\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 31,
+            "end": 40,
+            "kind": "line",
+            "action": "remove"
+          },
+          {
+            "start": 45,
+            "end": 54,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "FROM scratch\nRUN echo \"a\"<<EOF\n\nEOF\n\n"
+      }
+    },
+    {
+      "id": "dockerfile-adjacent-empty-word",
+      "language": "dockerfile",
+      "operation": "transform",
+      "note": "A quoted prefix prevents the word from opening a Dockerfile here-document.",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "FROM scratch\nRUN echo ''<<EOF\n# payload\nEOF\n# outside\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 30,
+            "end": 39,
+            "kind": "line",
+            "action": "remove"
+          },
+          {
+            "start": 44,
+            "end": 53,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "FROM scratch\nRUN echo ''<<EOF\n\nEOF\n\n"
+      }
+    },
+    {
+      "id": "dockerfile-separate-after-quotes",
+      "language": "dockerfile",
+      "operation": "transform",
+      "note": "The here-document has its own word and keeps the payload.",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "FROM scratch\nRUN echo \"a\" <<EOF\n# payload\nEOF\n# outside\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 46,
+            "end": 55,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "FROM scratch\nRUN echo \"a\" <<EOF\n# payload\nEOF\n\n"
+      }
+    },
+    {
+      "id": "dockerfile-heredoc-input-number",
+      "language": "dockerfile",
+      "operation": "transform",
+      "note": "The here-document has its own word and keeps the payload.",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "FROM scratch\nRUN echo 2<<EOF\n# payload\nEOF\n# outside\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 43,
+            "end": 52,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "FROM scratch\nRUN echo 2<<EOF\n# payload\nEOF\n\n"
+      }
+    },
+    {
       "id": "dockerfile-word",
       "language": "dockerfile",
       "operation": "scan",
