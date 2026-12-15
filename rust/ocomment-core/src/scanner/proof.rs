@@ -557,6 +557,7 @@ fn opaque(bytes: &[u8], i: usize, lang: Language) -> Option<End> {
         (Fstar, _) if s.starts_with(b"#lang-") => Some(Ok(bytes.len())),
         (Fstar, _) if s.starts_with(b"```") => Some(super::regions::raw(bytes, i, i + 3, b"```")),
         (Lean, b'"') => Some(lean_string(bytes, i, 0)),
+        (Idris, b'%') if s.starts_with(b"%cg") => Some(idris_backend_end(bytes, i)),
         (Idris, b'"' | b'#') => Some(idris_string(bytes, i, 0)),
         (Tamarin, _) if s.starts_with(b"{*") => {
             Some(super::regions::escaped_region(bytes, i, b"*}"))
@@ -588,6 +589,28 @@ fn opaque(bytes: &[u8], i: usize, lang: Language) -> Option<End> {
         (Rocq | Smtlib | Ada | Vhdl, b'"') | (Vhdl, b'\\') => Some(repeated_quote(bytes, i)),
         _ => None,
     }
+}
+
+fn idris_backend_end(bytes: &[u8], start: usize) -> End {
+    let space = |mut pos| loop {
+        if matches!(bytes.get(pos), Some(b' ' | b'\t'..=b'\r')) {
+            pos += 1;
+        } else if starts(bytes, pos, b"\xc2\xa0") {
+            pos += 2;
+        } else {
+            break pos;
+        }
+    };
+    let name = space(start + 3);
+    let mut end = name;
+    while bytes.get(end).is_some_and(u8::is_ascii_alphanumeric) {
+        end += 1;
+    }
+    let open = space(end);
+    if name == start + 3 || end == name || bytes.get(open) != Some(&b'{') {
+        return Ok(line_end(bytes, start));
+    }
+    super::regions::raw(bytes, start, open + 1, b"}").map_err(|_| Unclosed::Region(start))
 }
 
 fn idris_symbol_end(bytes: &[u8], start: usize) -> usize {

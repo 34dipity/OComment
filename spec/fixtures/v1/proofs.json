@@ -1003,6 +1003,171 @@
       }
     },
     {
+      "id": "idris-backend-line",
+      "language": "idris",
+      "operation": "transform",
+      "options": {
+        "layout": "compact",
+        "policy": "all"
+      },
+      "source_utf8": "%cg chez --info\nx = 1 -- remove\n",
+      "note": "A code generator consumes the full directive line, including command options.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 22,
+            "end": 31,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "%cg chez --info\nx = 1 \n"
+      }
+    },
+    {
+      "id": "idris-backend-javascript",
+      "language": "idris",
+      "operation": "transform",
+      "options": {
+        "layout": "compact",
+        "policy": "all"
+      },
+      "source_utf8": "%cg javascript {--flag} -- remove\n",
+      "note": "A comment can follow the closing brace of a backend directive.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 24,
+            "end": 33,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "%cg javascript {--flag} \n"
+      }
+    },
+    {
+      "id": "idris-backend-multiline",
+      "language": "idris",
+      "operation": "transform",
+      "options": {
+        "layout": "compact",
+        "policy": "all"
+      },
+      "source_utf8": "%cg racket {\n  -- flags\n  flag = on\n}\n-- remove\n",
+      "note": "The directive body can span lines of backend input.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 38,
+            "end": 47,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "%cg racket {\n  -- flags\n  flag = on\n}\n\n"
+      }
+    },
+    {
+      "id": "idris-backend-spacing",
+      "language": "idris",
+      "operation": "transform",
+      "options": {
+        "layout": "compact",
+        "policy": "all"
+      },
+      "source_utf8": "%cg\tchez\t{\r\n--one\r\n--two\r\n}\r\n-- remove\r\n",
+      "note": "Tabs separate the generator name from its block.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 29,
+            "end": 38,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "%cg\tchez\t{\r\n--one\r\n--two\r\n}\r\n\r\n"
+      }
+    },
+    {
+      "id": "idris-backend-unicode-space",
+      "language": "idris",
+      "operation": "transform",
+      "options": {
+        "layout": "compact",
+        "policy": "all"
+      },
+      "source_utf8": "%cg node2 {\n-- option\n} -- remove\n",
+      "note": "The lexer also accepts a nonbreaking space around a generator name.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 26,
+            "end": 35,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "%cg node2 {\n-- option\n} \n"
+      }
+    },
+    {
+      "id": "idris-backend-other-pragma",
+      "language": "idris",
+      "operation": "transform",
+      "options": {
+        "layout": "compact",
+        "policy": "all"
+      },
+      "source_utf8": "%default total -- remove\n",
+      "note": "A normal pragma still allows a trailing comment.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 15,
+            "end": 24,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "%default total \n"
+      }
+    },
+    {
+      "id": "idris-backend-uncertain",
+      "language": "idris",
+      "operation": "scan",
+      "options": {
+        "layout": "lines"
+      },
+      "note": "An unclosed directive block has no safe edit boundary.",
+      "source_utf8": "%cg chez {\n-- data\n",
+      "expect": {
+        "valid": false,
+        "comments": [],
+        "diagnostics": [
+          {
+            "code": "lexical-ambiguity",
+            "start": 0,
+            "end": 19
+          }
+        ]
+      }
+    },
+    {
       "id": "idris-literal-and-comment",
       "language": "idris",
       "operation": "transform",

@@ -127,6 +127,20 @@ let agda_name_end source first =
       else consume last in
   max (first + 1) (consume first)
 
+let idris_backend_end source first =
+  let rec spaces i =
+    if starts source i "\194\160" then spaces (i + 2)
+    else if i < Bytes.length source &&
+      (match Bytes.get source i with ' ' | '\t'..'\r' -> true | _ -> false)
+    then spaces (i + 1)
+    else i in
+  let name = spaces (first + 3) in
+  let finish = advance source alnum name in
+  let opening = spaces finish in
+  if name > first + 3 && finish > name && starts source opening "{" then
+    through ~error:Uncertain source first (opening + 1) "}"
+  else line_end source first
+
 let idris_symbol_end source first =
   if List.exists (starts source first) ["[<"; "[>"; "[|"; "@{"; "`{"] then first + 2
   else
@@ -298,6 +312,7 @@ let scan source lang emit =
     | Fstar, _ when has i "#lang-" -> size
     | Fstar, _ when has i "```" -> through source i (i + 3) "```"
     | Lean, '"' -> lean_string source i
+    | Idris, '%' when has i "%cg" -> idris_backend_end source i
     | Idris, ('"' | '#') -> idris_string source 0 i
     | Sml, _ when has i "“" -> through source i (i + String.length "“") "”"
     | Sml, _ when has i "‘" -> through source i (i + String.length "‘") "’"
