@@ -5,6 +5,14 @@ use super::{
     starts,
 };
 
+pub(super) fn batch_marker(text: &[u8]) -> Option<usize> {
+    if !matches!(text.first(), Some(b'r' | b'R' | b'@')) {
+        return None;
+    }
+    let word = first_word(text);
+    (word.eq_ignore_ascii_case(b"rem") || word.eq_ignore_ascii_case(b"@rem")).then_some(word.len())
+}
+
 fn continued(line: &[u8], escape: u8) -> bool {
     line.iter()
         .rev()
@@ -55,9 +63,7 @@ impl Scanner<'_> {
                 .count();
             let text = &bytes[start..end];
             let comment = if lang == Language::Batch {
-                let word = first_word(text);
-                (word.eq_ignore_ascii_case(b"rem") || word.eq_ignore_ascii_case(b"@rem"))
-                    && !text.iter().any(|b| b"&|<>()^".contains(b))
+                batch_marker(text).is_some() && !text.iter().any(|b| b"&|<>()^".contains(b))
             } else if lang == Language::Cabal {
                 text.starts_with(b"--")
             } else {

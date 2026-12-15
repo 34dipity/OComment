@@ -13,6 +13,11 @@ let rec logical_end source escape first last =
     logical_end source escape next (line_end source next)
   else last
 
+let batch_marker text =
+  match String.lowercase_ascii (first_word text) with
+  | ("rem" | "@rem") as word -> Some (String.length word)
+  | _ -> None
+
 let records source lang emit =
   let space = function
     | ' ' -> true
@@ -25,7 +30,7 @@ let records source lang emit =
       let comment = match lang with
         | Batch ->
           let text = slice source start finish in
-          List.mem (String.lowercase_ascii (first_word text)) ["@rem"; "rem"] &&
+          Option.is_some (batch_marker text) &&
           not (String.exists (String.contains "^()<>|&") text)
         | Cabal -> starts source start "--"
         | Ini -> starts source start ";" || starts source start "#"

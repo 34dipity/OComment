@@ -6431,6 +6431,9 @@ pub(crate) const BUILTIN_OPENERS: &[&[u8]] = &[
 pub(crate) const BUILTIN_CLOSERS: &[&[u8]] = &[b"-->", b"*/", b"*)", b"-}", b"-/"];
 
 pub(crate) fn comment_marker_bounds(raw: &[u8]) -> (usize, usize) {
+    if let Some(prefix) = manifests::batch_marker(raw) {
+        return (prefix, raw.len());
+    }
     marker_bounds_with(raw, BUILTIN_OPENERS, BUILTIN_CLOSERS)
 }
 

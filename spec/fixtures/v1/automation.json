@@ -205,6 +205,58 @@
       }
     },
     {
+      "id": "batch-allowed-command-tags",
+      "language": "batch",
+      "operation": "transform",
+      "options": {
+        "allow": {
+          "tags": [
+            "NOTE"
+          ]
+        },
+        "layout": "lines"
+      },
+      "source_utf8": "REM NOTE: retained\n@REM NOTE: retain this\n  @rEm\tnote: retained\r\nrem NOTED: remove\n@REM prose NOTE\nREMEMBER NOTE\n@REM:NOTE\n",
+      "note": "Only a complete REM command followed by an allowed tag protects a Batch comment.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 18,
+            "kind": "line",
+            "action": "keep"
+          },
+          {
+            "start": 19,
+            "end": 41,
+            "kind": "line",
+            "action": "keep"
+          },
+          {
+            "start": 44,
+            "end": 63,
+            "kind": "line",
+            "action": "keep"
+          },
+          {
+            "start": 65,
+            "end": 82,
+            "kind": "line",
+            "action": "remove"
+          },
+          {
+            "start": 83,
+            "end": 98,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "REM NOTE: retained\n@REM NOTE: retain this\n  @rEm\tnote: retained\r\n\n\nREMEMBER NOTE\n@REM:NOTE\n"
+      }
+    },
+    {
       "id": "batch-literal-and-comment",
       "language": "batch",
       "operation": "transform",

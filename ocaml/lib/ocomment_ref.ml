@@ -6199,6 +6199,9 @@ and scan_vue_template source language options accumulator context mode text cont
   loop content_start 1
 
 let strip_comment_markers raw =
+  match Manifest.batch_marker raw with
+  | Some start -> String.sub raw start (String.length raw - start)
+  | None ->
   let openers = comment_openers in
   let closers = comment_closers in
   let start = match List.find_opt (fun marker -> String.starts_with ~prefix:marker raw) openers with
