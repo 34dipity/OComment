@@ -577,6 +577,13 @@ impl RunFlags {
     };
 }
 
+fn removal_action_diff() -> bool {
+    std::env::var_os("OCOMMENT_BIN").is_some_and(|binary| !binary.is_empty())
+        && std::env::var_os("INPUT_COMMAND").is_some_and(|command| command == "diff")
+        && std::env::var_os("INPUT_UPLOAD_SARIF")
+            .is_some_and(|upload| upload == "true" || upload == "false")
+}
+
 pub fn run() -> Result<u8> {
     let cli = Cli::parse();
     let common = cli.common;
@@ -654,6 +661,11 @@ pub fn run() -> Result<u8> {
         Some(Command::Fix(args)) => {
             let operation = Operation::Fix(selected_writes(args.tidy));
             run_target(operation, args.target(), &common, RunFlags::NONE)
+        }
+        Some(Command::Diff { tidy: true, .. }) if removal_action_diff() => {
+            bail!(
+                "run `ocomment diff --tidy` directly because the action checks for removable comments"
+            );
         }
         Some(Command::Diff { target, tidy }) => run_target(
             Operation::Diff(selected_writes(tidy)),

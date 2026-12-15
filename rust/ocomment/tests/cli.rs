@@ -399,6 +399,51 @@ fn tidy_previews_offer_no_removal_commands_to_agents() {
 }
 
 #[test]
+fn diff_tidy_rejects_style_results_for_the_removal_action() {
+    let directory = tidy_preview_inputs();
+    let root = directory.path();
+    for (file, status) in [("other.rs", 0), ("sample.rs", 1)] {
+        for (format, upload) in [("github", "false"), ("sarif", "true")] {
+            let summary = root.join("counts.json");
+            let action = [
+                ("OCOMMENT_BIN", binary()),
+                ("INPUT_COMMAND", "diff"),
+                ("INPUT_UPLOAD_SARIF", upload),
+            ];
+            let mut preview = command();
+            preview
+                .current_dir(root)
+                .env("GITHUB_ACTIONS", "true")
+                .envs(action)
+                .args(["diff", file, "--format", format, "--tidy"]);
+            if format == "sarif" {
+                preview.arg("--summary").arg(&summary);
+            }
+            let result = preview.output().unwrap();
+            assert_eq!(result.status.code(), Some(2), "{file} {format}");
+            assert!(result.stdout.is_empty());
+            assert!(!summary.exists());
+            let message = String::from_utf8(result.stderr).unwrap();
+            assert!(
+                message.contains("--tidy") && message.contains("action"),
+                "{message}"
+            );
+
+            for (key, value) in action {
+                let direct = preview.env_remove(key).output().unwrap();
+                assert_eq!(direct.status.code(), Some(status), "{file} {format} {key}");
+                if format == "sarif" {
+                    let sarif: serde_json::Value = serde_json::from_slice(&direct.stdout).unwrap();
+                    assert!(sarif["runs"].is_array());
+                    fs::remove_file(&summary).unwrap();
+                }
+                preview.env(key, value);
+            }
+        }
+    }
+}
+
+#[test]
 fn sarif_tidy_previews_offer_only_planned_fixes() {
     let directory = tidy_preview_inputs();
     let root = directory.path();
