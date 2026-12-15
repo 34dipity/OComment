@@ -764,6 +764,35 @@ mod tests {
     }
 
     #[test]
+    fn a_perl_hash_key_keeps_its_opening_brace_across_edits() {
+        let mut doc = IncrementalDocument::new(
+            b"my %h;\nmy $v = $h{\n  'key'\n} // 7; # drop\n".to_vec(),
+            Language::Perl,
+            ScanOptions::default(),
+            1,
+        );
+        let key = memchr::memmem::find(doc.source(), b"key").unwrap();
+        assert!(
+            !doc.safe_checkpoints()
+                .iter()
+                .any(|&at| at > b"my %h;\n".len() && at <= key)
+        );
+        doc.apply_changes(
+            &[DocumentChange {
+                span: ByteSpan::new(key, key + b"key".len()),
+                replacement: b"other".to_vec(),
+            }],
+            2,
+        )
+        .unwrap();
+        let (expected, checkpoints) =
+            scan_with_checkpoints(doc.source(), Language::Perl, ScanOptions::default(), 0);
+        assert!(expected.valid);
+        assert_eq!(doc.report(), &expected);
+        assert_eq!(doc.safe_checkpoints(), checkpoints);
+    }
+
+    #[test]
     fn a_ruby_line_start_inside_an_opaque_construct_is_no_restart_point() {
         let heredoc = IncrementalDocument::new(
             b"a = <<~EOS\n  # opaque\n  EOS\nb = 2\n".to_vec(),

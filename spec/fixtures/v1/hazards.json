@@ -22964,6 +22964,162 @@
       }
     },
     {
+      "id": "perl-defined-or-after-hash-key",
+      "language": "perl",
+      "operation": "transform",
+      "note": "A closing hash subscript leaves the defined-or operator and fallback intact.",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "my %h;\nmy $v = $h{key} // 7; # drop\n$h{key} //= q{# literal}; # drop\nprint \"$v:$h{key}\\n\";\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 29,
+            "end": 35,
+            "kind": "line",
+            "action": "remove"
+          },
+          {
+            "start": 62,
+            "end": 68,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "my %h;\nmy $v = $h{key} // 7; \n$h{key} //= q{# literal}; \nprint \"$v:$h{key}\\n\";\n"
+      }
+    },
+    {
+      "id": "perl-defined-or-after-hash-reference",
+      "language": "perl",
+      "operation": "transform",
+      "note": "A closing hash subscript leaves the defined-or operator and fallback intact.",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "my $h = {};\nmy $v = $h->{missing} // \"# literal\"; # drop\nprint \"$v\\n\";\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 50,
+            "end": 56,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "my $h = {};\nmy $v = $h->{missing} // \"# literal\"; \nprint \"$v\\n\";\n"
+      }
+    },
+    {
+      "id": "perl-defined-or-after-nested-hash",
+      "language": "perl",
+      "operation": "transform",
+      "note": "A closing hash subscript leaves the defined-or operator and fallback intact.",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "my %h;\nmy $x = $h{a}{b} // q{# missing}; # drop\nmy $v = $h{$h{key} // q{test}} // 9; # drop\nprint \"$x:$v\\n\";\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 41,
+            "end": 47,
+            "kind": "line",
+            "action": "remove"
+          },
+          {
+            "start": 85,
+            "end": 91,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "my %h;\nmy $x = $h{a}{b} // q{# missing}; \nmy $v = $h{$h{key} // q{test}} // 9; \nprint \"$x:$v\\n\";\n"
+      }
+    },
+    {
+      "id": "perl-defined-or-after-multiline-hash",
+      "language": "perl",
+      "operation": "transform",
+      "note": "A closing hash subscript leaves the defined-or operator and fallback intact.",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "my %h;\nmy $v = $h{\n    \"field\"\n} // q{# missing}; # drop\nprint \"$v\\n\";\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 50,
+            "end": 56,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "my %h;\nmy $v = $h{\n    \"field\"\n} // q{# missing}; \nprint \"$v\\n\";\n"
+      }
+    },
+    {
+      "id": "perl-defined-or-after-hash-regex",
+      "language": "perl",
+      "operation": "transform",
+      "note": "A closing hash subscript leaves the defined-or operator and fallback intact.",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "my %h;\n$_ = \"a#b\";\nmy $v = $h{key} // /a#b/; # drop\nprint \"$v\\n\";\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 45,
+            "end": 51,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "my %h;\n$_ = \"a#b\";\nmy $v = $h{key} // /a#b/; \nprint \"$v\\n\";\n"
+      }
+    },
+    {
+      "id": "perl-block-before-empty-regex",
+      "language": "perl",
+      "operation": "transform",
+      "note": "A statement block does not establish a hash lookup before an ambiguous slash.",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "if (1) { 1 } //; # after\n",
+      "expect": {
+        "valid": false,
+        "comments": [
+          {
+            "start": 17,
+            "end": 24,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [
+          {
+            "code": "lexical-ambiguity",
+            "start": 13,
+            "end": 15
+          }
+        ],
+        "output_utf8": "if (1) { 1 } //; # after\n"
+      }
+    },
+    {
       "id": "perl-defined-or-and-assignment",
       "language": "perl",
       "operation": "transform",

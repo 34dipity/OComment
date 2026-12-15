@@ -5232,6 +5232,12 @@ let scan_perl source language options accumulator =
         modifiers (index + 1)
       end else loop (index + 1) in
     loop (start + 1) in
+  let braces = Stack.create () in
+  let subscript_at = ref None in
+  let mark pos = subscript_at := Some (Lexeme.advance source horizontal pos) in
+  let rec arrow pos =
+    if pos > 0 && horizontal (Bytes.get source (pos - 1)) then arrow (pos - 1)
+    else starts source (pos - 2) "->" in
   let rec loop index regex_allowed =
     if index >= length then ()
     else if at_line_start index
@@ -5278,10 +5284,22 @@ let scan_perl source language options accumulator =
          add_error accumulator "lexical-ambiguity"
            "ambiguous `/` after a closing delimiter: a regex or a division" index finish;
          loop finish (Some false))
-    else if List.mem (Bytes.get source index) [')'; ']'; '}'] then loop (index + 1) None
-    else if List.mem (Bytes.get source index) ['('; '['; '{'] then loop (index + 1) (Some true)
-    else if List.mem (Bytes.get source index) ['$'; '@'; '%'] then
-      loop (variable_end index) (Some false)
+    else if Bytes.get source index = '}' then begin
+      match Stack.pop_opt braces with
+      | Some true -> mark (index + 1); loop (index + 1) (Some false)
+      | _ -> loop (index + 1) None
+    end else if List.mem (Bytes.get source index) [')'; ']'] then begin
+      if Bytes.get source index = ']' then mark (index + 1);
+      loop (index + 1) None
+    end else if List.mem (Bytes.get source index) ['('; '['; '{'] then begin
+      if Bytes.get source index = '{' then
+        Stack.push (!subscript_at = Some index || arrow index) braces;
+      loop (index + 1) (Some true)
+    end else if List.mem (Bytes.get source index) ['$'; '@'; '%'] then begin
+      let finish = variable_end index in
+      mark finish;
+      loop finish (Some false)
+    end
     else if alphabetic (Bytes.get source index) || Bytes.get source index = '_' then begin
       let start = index in
       let rec ident cursor =

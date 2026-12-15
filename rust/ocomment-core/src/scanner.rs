@@ -4710,6 +4710,8 @@ impl<'a> Scanner<'a> {
         let bytes = self.source;
         let mut index = 0;
         let mut regex_allowed: Option<bool> = Some(true);
+        let mut hash_braces = Vec::new();
+        let mut indexable_end = None;
         while index < bytes.len() && !self.stopped {
             if perl_at_line_start(bytes, index)
                 && (perl_marker_line(bytes, index, b"__DATA__")
@@ -4791,17 +4793,29 @@ impl<'a> Scanner<'a> {
                 continue;
             }
             if bytes[index] == b')' || bytes[index] == b']' || bytes[index] == b'}' {
+                let subscript = bytes[index] == b'}' && hash_braces.pop().unwrap_or(false);
+                if subscript || bytes[index] == b']' {
+                    indexable_end = Some(index + 1);
+                }
                 index += 1;
-                regex_allowed = None;
+                regex_allowed = subscript.then_some(false);
                 continue;
             }
             if bytes[index] == b'(' || bytes[index] == b'[' || bytes[index] == b'{' {
+                if bytes[index] == b'{' {
+                    let mut end = index;
+                    while end > 0 && matches!(bytes[end - 1], b' ' | b'\t' | b'\x0b' | b'\x0c') {
+                        end -= 1;
+                    }
+                    hash_braces.push(indexable_end == Some(end) || bytes[..end].ends_with(b"->"));
+                }
                 index += 1;
                 regex_allowed = Some(true);
                 continue;
             }
             if matches!(bytes[index], b'$' | b'@' | b'%') {
                 index = perl_variable_end(bytes, index);
+                indexable_end = Some(index);
                 regex_allowed = Some(false);
                 continue;
             }
@@ -4842,7 +4856,9 @@ impl<'a> Scanner<'a> {
                 }
                 b'\r' | b'\n' => {
                     index = consume_newline(bytes, index);
-                    self.add_safe_checkpoint(index);
+                    if hash_braces.is_empty() {
+                        self.add_safe_checkpoint(index);
+                    }
                     regex_allowed = Some(true);
                 }
                 _ => index += 1,
