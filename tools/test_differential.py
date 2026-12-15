@@ -58,6 +58,9 @@ class Protocol(unittest.TestCase):
         self.assertEqual(batches, [["lean"] * 3, ["rocq"] * 3])
         self.assertEqual(count, 6)
         self.assertEqual(set(sources), {"lean-7-1", "rocq-7-1"})
+        self.assertEqual(
+            [item["id"] for item, _, _ in differences], ["lean-7-1", "rocq-7-1"]
+        )
         for item, _, _ in differences:
             replay = fuzz_differential.request(
                 item["id"],
