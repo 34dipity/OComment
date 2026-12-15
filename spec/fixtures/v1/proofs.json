@@ -4664,6 +4664,40 @@
       }
     },
     {
+      "id": "agda-rst-vtab-directive",
+      "language": "agda",
+      "operation": "transform",
+      "note": "A vertical tab terminates the directive prefix.",
+      "options": {
+        "layout": "lines",
+        "dialect": "agda-rst"
+      },
+      "source_utf8": "..\u000bnote::\n  -- prose\n",
+      "expect": {
+        "valid": true,
+        "comments": [],
+        "diagnostics": [],
+        "output_utf8": "..\u000bnote::\n  -- prose\n"
+      }
+    },
+    {
+      "id": "agda-rst-vtab-before-directive",
+      "language": "agda",
+      "operation": "transform",
+      "note": "A vertical tab can precede a directive.",
+      "options": {
+        "layout": "lines",
+        "dialect": "agda-rst"
+      },
+      "source_utf8": "\u000b.. note::\n  -- prose\n",
+      "expect": {
+        "valid": true,
+        "comments": [],
+        "diagnostics": [],
+        "output_utf8": "\u000b.. note::\n  -- prose\n"
+      }
+    },
+    {
       "id": "agda-rst-literal",
       "language": "agda",
       "operation": "transform",

@@ -157,7 +157,7 @@ let project source dialect =
       | Some prefix when margin > 0 && String.starts_with ~prefix raw ->
         if prefix = "" then rst_prefix := Some (String.sub raw 0 margin)
       | _ ->
-        rst_prefix := (if first_word text <> ".." && String.ends_with ~suffix:"::" text
+        rst_prefix := (if first_word (agda_markup text) <> ".." && String.ends_with ~suffix:"::" text
           then Some "" else None);
         hide pos finish in
     let agda = applies Agda dialect in

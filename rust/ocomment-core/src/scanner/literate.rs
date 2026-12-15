@@ -327,7 +327,9 @@ pub(super) fn unlit(source: &[u8], dialect: Dialect) -> Result<Literate, usize> 
                 }
                 pos
             } else {
-                let directive = super::regions::first_word(text) == b"..";
+                let directive = trim_agda_markup(text)
+                    .strip_prefix(b"..")
+                    .is_some_and(|tail| tail.first().is_none_or(|byte| agda_markup_space(*byte)));
                 rst_prefix = (!directive && text.ends_with(b"::")).then_some(&[][..]);
                 end
             }
