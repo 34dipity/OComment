@@ -47,27 +47,34 @@ pub(crate) fn scanner_component(scan_body: &str, memory_pages: u32) -> Vec<u8> {
 }
 
 pub(crate) fn comment_component(count: &str) -> Vec<u8> {
+    span_component(count, 1..3, 0)
+}
+
+pub(crate) fn span_component(count: &str, span: std::ops::Range<usize>, kind: u8) -> Vec<u8> {
+    let start = span.start;
+    let end = span.end;
     scanner_component(
-        &r#"i32.const 512
+        &format!(
+            r#"i32.const 512
             i32.const 0
             i32.store8
             i32.const 516
             i32.const 600
             i32.store
             i32.const 520
-            COUNT
+            {count}
             i32.store
             i32.const 600
-            i64.const 1
+            i64.const {start}
             i64.store
             i32.const 608
-            i64.const 3
+            i64.const {end}
             i64.store
             i32.const 616
-            i32.const 0
+            i32.const {kind}
             i32.store8
             i32.const 512"#
-            .replace("COUNT", count),
+        ),
         1,
     )
 }

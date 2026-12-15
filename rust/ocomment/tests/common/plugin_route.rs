@@ -3,14 +3,8 @@ mod plugin_fixture;
 
 use std::{fs, path::Path};
 
-pub fn install(root: &Path) {
-    fs::write(
-        root.join("one.wasm"),
-        plugin_fixture::comment_component(
-            "local.get 0 i32.load16_u offset=1 i32.const 0x2323 i32.eq",
-        ),
-    )
-    .unwrap();
+fn add(root: &Path, bytes: Vec<u8>) {
+    fs::write(root.join("one.wasm"), bytes).unwrap();
     let added = crate::common::isolated(env!("CARGO_BIN_EXE_ocomment"))
         .current_dir(root)
         .env("XDG_CONFIG_HOME", root)
@@ -18,6 +12,15 @@ pub fn install(root: &Path) {
         .output()
         .unwrap();
     assert!(added.status.success(), "{added:?}");
+}
+
+pub fn install(root: &Path) {
+    add(
+        root,
+        plugin_fixture::comment_component(
+            "local.get 0 i32.load16_u offset=1 i32.const 0x2323 i32.eq",
+        ),
+    );
     fs::write(
         root.join(".ocomment.toml"),
         r#"version = 1
