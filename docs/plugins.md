@@ -35,7 +35,8 @@ ocomment plugin verify
 `plugin update` accepts a new digest only after verifying the artifact against the identity already pinned in that lock.
 Artifacts live below `.ocomment/plugins/`.
 An explicit language setting or a project profile takes precedence over a plugin route.
-An extension route takes precedence over automatic language detection, even when an upgrade adds a built-in scanner for the extension.
+An extension route takes precedence over bundled profiles, editor language identifiers and automatic language detection.
+Adding a built-in scanner for the extension preserves the route.
 
 Route a locked and enabled plugin by extension.
 

@@ -1355,6 +1355,20 @@ fn plugin_routes_precede_detected_languages_in_named_buffers() {
 }
 
 #[test]
+fn plugin_routes_precede_bundled_profiles() {
+    let directory = repository();
+    let root = directory.path();
+    plugin_route::install(root);
+    let result = run_stdin(
+        root,
+        &["strip", "--stdin-filename", "iface.wit"],
+        b"a##b // keep\n",
+    );
+    assert!(result.status.success(), "{result:?}");
+    assert_eq!(result.stdout, b"a b // keep\n");
+}
+
+#[test]
 fn plugin_routes_precede_detected_languages_in_the_index() {
     let directory = repository();
     let root = directory.path();

@@ -539,7 +539,11 @@ pub fn detect_for_path(path: &Path, source: &[u8], resolved: &ResolvedConfig) ->
 }
 
 pub fn profile_for_path(path: &Path, resolved: &ResolvedConfig) -> Option<DeclarativeProfile> {
-    profile_claim(path, resolved).map(|(_, profile)| profile.clone())
+    profile_claim(path, resolved)
+        .filter(|(name, _)| {
+            resolved.configured_profiles.contains(*name) || plugin_route(path, resolved).is_none()
+        })
+        .map(|(_, profile)| profile.clone())
 }
 
 pub fn has_configured_reader(path: &Path, resolved: &ResolvedConfig) -> bool {
