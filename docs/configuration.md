@@ -197,6 +197,9 @@ Almost the mirror of the rules above, and the one place they disagree is the poi
 | `license` | no | no |
 | `directive`, `shebang`, `encoding`, `load-bearing`, `optimizer-hint`, `version-comment` | no | no |
 
+The formatter preserves Rocq and EasyCrypt documentation blocks, including the EasyCrypt delimiters `(*& … &*)` and `(*^ … ^*)`.
+In Rust, wrapping keeps `/*!` for inner documentation and leaves `/***` on ordinary blocks.
+
 An allowed tag can keep a documentation comment when the active policy would remove it.
 For example, `||| NOTE: public API` in Idris starts with the tag `NOTE`.
 
