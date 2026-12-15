@@ -871,39 +871,18 @@ fn shell_exclusions_protect_build_files_from_editor_changes() {
         "version = 1\n[lsp]\non_save = true\n[languages.shell]\nenabled = false\n",
     )
     .unwrap();
-    let mut client = LspClient::start(workspace.path());
-    client.initialize(workspace.path(), &["utf-8"]);
-    for (file, language, count) in [
-        ("Dockerfile", "dockerfile", 0),
-        ("containerfile", "plaintext", 0),
-        ("Makefile", "makefile", 0),
-        ("GNUmakefile", "plaintext", 0),
-        ("rules.mk", "makefile", 1),
-        ("Dockerfile.test", "dockerfile", 1),
-    ] {
-        let uri = Url::from_file_path(workspace.path().join(file)).unwrap();
-        client.send(json!({
-            "jsonrpc": "2.0", "method": "textDocument/didOpen",
-            "params": { "textDocument": {
-                "uri": uri, "languageId": language, "version": 1,
-                "text": "# remove\n"
-            }}
-        }));
-        let pushed = client.notification("textDocument/publishDiagnostics");
-        let diagnostics = pushed["params"]["diagnostics"].as_array().unwrap();
-        assert_eq!(diagnostics.len(), count, "{file}: {pushed}");
-        client.send(json!({
-            "jsonrpc": "2.0", "id": 8, "method": "textDocument/willSaveWaitUntil",
-            "params": { "textDocument": { "uri": uri }, "reason": 1 }
-        }));
-        let response = client.response(8);
-        assert_eq!(
-            response["result"].as_array().unwrap().len(),
-            count,
-            "{file}: {response}"
-        );
-    }
-    client.stop();
+    assert_diagnostics_and_save_edits(
+        workspace.path(),
+        "# remove\n",
+        &[
+            ("Dockerfile", "dockerfile", 0),
+            ("containerfile", "plaintext", 0),
+            ("Makefile", "makefile", 0),
+            ("GNUmakefile", "plaintext", 0),
+            ("rules.mk", "makefile", 1),
+            ("Dockerfile.test", "dockerfile", 1),
+        ],
+    );
 }
 
 #[test]
@@ -921,22 +900,30 @@ fn routed_plugins_keep_patterns_from_filenames_and_editor_languages() {
 }
 
 fn assert_plugin_respects_rust_rules(root: &Path) {
+    assert_diagnostics_and_save_edits(
+        root,
+        "a##b\n",
+        &[
+            ("a.rs", "plaintext", 0),
+            ("b.lean", "plaintext", 1),
+            ("c.custom", "rust", 0),
+            ("d.custom", "lean4", 1),
+            ("e.lean", "rust", 0),
+            ("f.rs", "lean4", 0),
+        ],
+    );
+}
+
+fn assert_diagnostics_and_save_edits(root: &Path, text: &str, cases: &[(&str, &str, usize)]) {
     let mut client = LspClient::start(root);
     client.initialize(root, &["utf-8"]);
-    for (file, language, count) in [
-        ("a.rs", "plaintext", 0),
-        ("b.lean", "plaintext", 1),
-        ("c.custom", "rust", 0),
-        ("d.custom", "lean4", 1),
-        ("e.lean", "rust", 0),
-        ("f.rs", "lean4", 0),
-    ] {
+    for &(file, language, count) in cases {
         let uri = Url::from_file_path(root.join(file)).unwrap();
         client.send(json!({
             "jsonrpc": "2.0", "method": "textDocument/didOpen",
             "params": { "textDocument": {
                 "uri": uri, "languageId": language, "version": 1,
-                "text": "a##b\n"
+                "text": text
             }}
         }));
         let pushed = client.notification("textDocument/publishDiagnostics");
