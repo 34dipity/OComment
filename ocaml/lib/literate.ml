@@ -47,12 +47,6 @@ let cryptol_rst () =
         | _ -> `Prose);
       false
 
-let ghc_line_end code start =
-  match Bytes.index_from_opt code start '\n' with
-  | Some i when i > start && Bytes.get code (i - 1) = '\r' -> i - 1
-  | Some i -> i
-  | None -> Bytes.length code
-
 let project source dialect =
   if not (applies Haskell dialect || applies Agda dialect || applies Idris dialect
           || applies Cryptol dialect)
@@ -167,7 +161,7 @@ let project source dialect =
         | Some start, _ | _, Some (start,_,_) -> Error start
       else
         let finish =
-          if dialect = LiterateHaskell then ghc_line_end source pos
+          if dialect = LiterateHaskell then lf_line_end source pos
           else line_end source pos in
         let next = consume_newline source finish in
         if dialect = CryptolMarkdown then (cryptol_markdown pos finish; lines next None)

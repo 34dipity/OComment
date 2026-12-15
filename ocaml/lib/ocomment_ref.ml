@@ -4886,7 +4886,7 @@ let scan_haskell_mode source language options ending ambiguous multiline_strings
         if dashes && after >= pos + 2 then begin
           let finish = match ending with
             | `Report -> skip (function '\n' | '\r' | '\012' -> false | _ -> true) after
-            | `Ghc -> Literate.ghc_line_end code after in
+            | `Ghc -> Lexeme.lf_line_end code after in
           let token = kind false header continuing pos after finish in
           add token pos finish;
           if token = DocLine && finish < size then

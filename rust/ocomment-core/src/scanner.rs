@@ -7800,6 +7800,14 @@ fn is_line_terminator(byte: u8) -> bool {
     matches!(byte, b'\r' | b'\n')
 }
 
+fn lf_line_end(bytes: &[u8], start: usize) -> usize {
+    let body = &bytes[start..];
+    memchr::memchr(b'\n', body).map_or(bytes.len(), |n| {
+        let cr = usize::from(body[..n].ends_with(b"\r"));
+        start + n - cr
+    })
+}
+
 fn line_end(bytes: &[u8], mut index: usize) -> usize {
     while index < bytes.len() && !matches!(bytes[index], b'\r' | b'\n') {
         index += 1;

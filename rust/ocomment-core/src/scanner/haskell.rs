@@ -15,18 +15,12 @@ enum LineEnding {
 
 impl LineEnding {
     fn end(self, bytes: &[u8], start: usize) -> usize {
-        let body = &bytes[start..];
-        let width = match self {
-            Self::Report => memchr::memchr3(b'\r', b'\n', 12, body),
-            Self::Ghc => memchr::memchr(b'\n', body)
-                .map(|n| if body[..n].ends_with(b"\r") { n - 1 } else { n }),
-        };
-        width.map_or(bytes.len(), |n| start + n)
+        match self {
+            Self::Report => memchr::memchr3(b'\r', b'\n', 12, &bytes[start..])
+                .map_or(bytes.len(), |offset| start + offset),
+            Self::Ghc => super::lf_line_end(bytes, start),
+        }
     }
-}
-
-pub(super) fn ghc_line_end(source: &[u8], start: usize) -> usize {
-    LineEnding::Ghc.end(source, start)
 }
 
 impl Scanner<'_> {

@@ -282,7 +282,7 @@ pub(super) fn unlit(source: &[u8], dialect: Dialect) -> Result<Literate, usize> 
     let mut pos = byte_order_mark_width(source);
     while pos < source.len() {
         let end = if dialect == Dialect::LiterateHaskell {
-            super::haskell::ghc_line_end(source, pos)
+            super::lf_line_end(source, pos)
         } else {
             line_end(source, pos)
         };

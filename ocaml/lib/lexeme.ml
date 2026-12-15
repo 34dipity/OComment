@@ -5,6 +5,12 @@ let starts source index token =
     (Bytes.get source (index + offset) = String.get token offset && loop (offset + 1)) in
   loop 0
 
+let lf_line_end code start =
+  match Bytes.index_from_opt code start '\n' with
+  | Some i when i > start && Bytes.get code (i - 1) = '\r' -> i - 1
+  | Some i -> i
+  | None -> Bytes.length code
+
 let line_end source index =
   let rec loop cursor =
     if cursor >= Bytes.length source then cursor else
