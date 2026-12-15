@@ -2038,6 +2038,33 @@ fn init_help_documents_force_and_stdout() {
 }
 
 #[test]
+fn staged_line_selection_ignores_display_conversions() {
+    let directory = repository();
+    let root = directory.path();
+    let path = root.join("value.rs");
+    fs::write(root.join(".gitattributes"), b"*.rs diff=summary\n").unwrap();
+    git(
+        root,
+        &["config", "diff.summary.textconv", "git hash-object"],
+    );
+    fs::write(&path, b"let old = 1; // existing\n").unwrap();
+    git(root, &["add", "value.rs"]);
+    git(root, &["commit", "-qm", "base"]);
+    fs::write(
+        &path,
+        b"let old = 1; // existing\nlet added = 2; // remove\n",
+    )
+    .unwrap();
+    git(root, &["add", "value.rs"]);
+    let fixed = run(root, &["fix", "--staged", "--index-only"]);
+    assert_eq!(fixed.status.code(), Some(1), "{fixed:?}");
+    assert_eq!(
+        git(root, &["show", ":value.rs"]),
+        b"let old = 1; // existing\nlet added = 2; \n"
+    );
+}
+
+#[test]
 fn staged_fix_does_not_stage_unrelated_working_tree_changes() {
     let directory = repository();
     let path = directory.path().join("partial stage.rs");

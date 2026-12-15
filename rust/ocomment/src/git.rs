@@ -577,7 +577,14 @@ fn added_line_ranges(root: &Path, path: &Path) -> Result<Vec<std::ops::Range<usi
     let output = command_output(
         Command::new("git")
             .current_dir(root)
-            .args(["diff", "--cached", "--unified=0", "--no-color", "--"])
+            .args([
+                "diff",
+                "--cached",
+                "--unified=0",
+                "--no-color",
+                "--no-textconv",
+                "--",
+            ])
             .arg(path_for_git(path)),
         "cannot read staged diff",
     )?;
