@@ -3119,6 +3119,42 @@ fn staged_rename_only_edits_added_lines() {
 }
 
 #[test]
+fn staged_path_filters_preserve_the_source_of_a_rename() {
+    let directory = repository();
+    let root = directory.path();
+    let original = "let value = 1; // keep\nlet other = value + 2;\n";
+    fs::write(root.join("before.rs"), original).unwrap();
+    git(root, &["config", "diff.renames", "true"]);
+    git(root, &["add", "before.rs"]);
+    git(root, &["commit", "-qm", "base"]);
+    git(root, &["mv", "before.rs", "after[1].rs"]);
+    let staged = format!("{original}let added = 3; // remove\n");
+    let unrelated = b"let new = 4; // outside\n";
+    fs::write(root.join("after[1].rs"), &staged).unwrap();
+    fs::write(root.join("after1.rs"), unrelated).unwrap();
+    git(root, &["add", "."]);
+    let fixed = run(
+        root,
+        &[
+            "fix",
+            "--staged",
+            "--index-only",
+            "--policy",
+            "all",
+            ":(literal)after[1].rs",
+        ],
+    );
+    assert_eq!(fixed.status.code(), Some(1), "{fixed:?}");
+    let updated = String::from_utf8(git(root, &["show", ":after[1].rs"])).unwrap();
+    assert_eq!(updated, format!("{original}let added = 3; \n"));
+    assert_eq!(git(root, &["show", ":after1.rs"]), unrelated);
+    assert_eq!(
+        fs::read_to_string(root.join("after[1].rs")).unwrap(),
+        staged
+    );
+}
+
+#[test]
 fn staged_line_selection_ignores_git_diff_opts() {
     let directory = repository();
     let root = directory.path();

@@ -475,18 +475,18 @@ struct StagedBlob {
 
 fn staged_paths(root: &Path, filters: &[PathBuf]) -> Result<StagedPaths> {
     let base = pathspec_base(root);
-    let mut paths = BTreeMap::new();
+    let mut paths = list_staged(&base, None)?;
     let mut named = BTreeSet::new();
-    if filters.is_empty() {
-        paths = list_staged(&base, None)?;
-    } else {
+    if !filters.is_empty() {
+        let mut selected = BTreeSet::new();
         for pathspec in filters {
             let listed = list_staged(&base, Some(pathspec))?;
             if !names_whole_tree(pathspec, &base, root) {
                 named.extend(listed.keys().cloned());
             }
-            paths.extend(listed);
+            selected.extend(listed.into_keys());
         }
+        paths.retain(|path, _| selected.contains(path));
     }
     Ok(StagedPaths { paths, named })
 }
