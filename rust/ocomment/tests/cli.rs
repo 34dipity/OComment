@@ -510,6 +510,27 @@ fn tidy_preview_guidance_stays_within_the_selected_files() {
 }
 
 #[test]
+fn quiet_tidy_previews_report_only_the_skipped_files_with_errors() {
+    let directory = tidy_preview_inputs();
+    let root = directory.path();
+    fs::write(root.join("notes.unknownext"), b"text").unwrap();
+    for args in [&["diff", "--tidy"][..], &["fix", "--dry-run", "--tidy"]] {
+        for format in ["human", "review"] {
+            let target = ["-q", "--format", format, "notes.unknownext", "missing.rs"];
+            let preview = run(root, &[args, &target].concat());
+            assert_eq!(preview.status.code(), Some(2));
+            assert!(preview.stdout.is_empty());
+            let errors = String::from_utf8(preview.stderr).unwrap();
+            assert!(
+                errors.contains("missing.rs: error: path does not exist"),
+                "{args:?} {format}: {errors:?}"
+            );
+            assert_eq!(errors.lines().count(), 1, "{errors}");
+        }
+    }
+}
+
+#[test]
 fn tidy_preview_keeps_parse_errors_out_of_unified_diffs() {
     let directory = tidy_preview_inputs();
     let root = directory.path();

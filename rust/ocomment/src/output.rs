@@ -1794,8 +1794,9 @@ fn write_commentary(
     let stderr = io::stderr();
     let mut report = stderr.lock();
     if operation.is_tidy_preview() || (matches!(operation, Operation::Diff(_)) && options.dry_run) {
+        let visibility = options.verbosity.at_least_normal();
         for line in &skips {
-            note(&mut report, options.verbosity, Detail::Normal, line)?;
+            note(&mut report, visibility, Detail::Normal, line)?;
         }
     }
     let summary = Summary::compute(files, skipped, operation);
