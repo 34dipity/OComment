@@ -181,6 +181,23 @@ impl Backend {
             );
         };
         let configuration = &context.configuration;
+        if let Some(plugin) = files::plugin_for_path(&path, configuration) {
+            let options = match plugin_document_options(&path, document, configuration) {
+                Ok(Some(options)) => options,
+                Ok(None) => return unchanged_result(document.text.as_bytes(), document.language),
+                Err(error) => return plugin_failure(document.text.as_bytes(), error),
+            };
+            return context
+                .plugins
+                .transform(
+                    plugin,
+                    document.text.as_bytes(),
+                    &document.language_name,
+                    &path,
+                    options,
+                )
+                .unwrap_or_else(|error| plugin_failure(document.text.as_bytes(), error));
+        }
         let (language, options) = match document_options(&path, document, configuration) {
             Ok(value) => value,
             Err(error) => {
@@ -197,29 +214,9 @@ impl Backend {
         let profile = (language == Language::Unknown)
             .then(|| files::profile_for_path(&path, configuration))
             .flatten();
-        let plugin = (language == Language::Unknown && profile.is_none())
-            .then(|| files::plugin_for_path(&path, configuration))
-            .flatten();
         if let Some(profile) = profile {
             return ocomment_core::transform_profile(document.text.as_bytes(), &profile, options)
                 .expect("profiles were validated while loading configuration");
-        }
-        if let Some(plugin) = plugin {
-            let options = match plugin_document_options(&path, document, configuration) {
-                Ok(Some(options)) => options,
-                Ok(None) => return unchanged_result(document.text.as_bytes(), document.language),
-                Err(error) => return plugin_failure(document.text.as_bytes(), error),
-            };
-            return context
-                .plugins
-                .transform(
-                    &plugin,
-                    document.text.as_bytes(),
-                    &document.language_name,
-                    &path,
-                    options,
-                )
-                .unwrap_or_else(|error| plugin_failure(document.text.as_bytes(), error));
         }
         if let Some(incremental) = &document.incremental
             && incremental.language() == language
@@ -1401,17 +1398,13 @@ fn document_options(
     document: &Document,
     configuration: &ResolvedConfig,
 ) -> AnyResult<(Language, ocomment_core::TransformOptions)> {
-    let (language, dialect) = if configuration.cli_overrides.language.is_none()
-        && files::has_configured_reader(path, configuration)
+    if configuration.cli_overrides.language.is_none()
+        && files::has_configured_profile(path, configuration)
     {
-        files::detect_for_path(path, document.text.as_bytes(), configuration)
-            .map_or((Language::Unknown, Dialect::Standard), |found| {
-                (found.language, found.dialect)
-            })
+        configuration.for_path(path, Language::Unknown, Dialect::Standard)
     } else {
-        (document.language, document.dialect)
-    };
-    configuration.for_path(path, language, dialect)
+        configuration.for_path(path, document.language, document.dialect)
+    }
 }
 
 fn plugin_document_options(
@@ -1457,6 +1450,9 @@ fn incremental_for_document(
     let path = uri
         .to_file_path()
         .unwrap_or_else(|_| PathBuf::from(uri.path()));
+    if files::plugin_for_path(&path, configuration).is_some() {
+        return None;
+    }
     let (language, options) = document_options(&path, document, configuration).ok()?;
     (language != Language::Unknown && configuration.language_is_enabled(language)).then(|| {
         IncrementalDocument::new(

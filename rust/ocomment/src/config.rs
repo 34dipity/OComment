@@ -398,6 +398,18 @@ impl ResolvedConfig {
             .collect()
     }
 
+    pub fn has_language_override(&self, path: &Path) -> bool {
+        let normalized = self.relative_to_root(path);
+        self.cli_overrides.language.is_some()
+            || self.overrides.iter().any(|rule| {
+                rule.value.language.is_some()
+                    && rule
+                        .matchers
+                        .iter()
+                        .any(|matcher| matcher.is_match(&normalized))
+            })
+    }
+
     pub fn language_is_enabled(&self, language: Language) -> bool {
         self.cli_overrides.language.is_some()
             || self

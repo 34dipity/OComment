@@ -27,13 +27,16 @@ on_save = true
 keep_regex = ['^##$']
 [plugins]
 enabled = ["one"]
-routes = { lean = "one", wit = "one", rs = "one", custom = "one" }
+routes = { lean = "one", wit = "one", sql = "one", rs = "one", custom = "one" }
 [profiles.project]
 filenames = ["Profile.lean"]
 line_comments = [{ start = ";;" }]
 [[overrides]]
 paths = ["Explicit.lean"]
 language = "lean"
+[[overrides]]
+paths = ["*.sql"]
+dialect = "postgresql"
 "#,
     )
     .unwrap();

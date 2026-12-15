@@ -924,6 +924,7 @@ fn plugin_routes_precede_editor_language_ids_and_file_detection() {
         ("Explicit.lean", "lean4", 13),
         ("Proof.lean", "lean4", 1),
         ("Path.lean", "plaintext", 1),
+        ("view.sql", "sql", 1),
     ] {
         let uri = Url::from_file_path(workspace.path().join(file)).unwrap();
         client.send(json!({

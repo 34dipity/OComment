@@ -149,7 +149,7 @@ pub fn stdin_source(
     if !file.has_reader() {
         return Err(skipped(STDIN_LANGUAGE_HELP, true));
     }
-    if (filter || filename.is_some()) && !resolved.language_is_enabled(file.language) {
+    if (filter || filename.is_some()) && !resolved.language_is_enabled(file.policy_language) {
         return Err(skipped("language disabled by configuration", false));
     }
     file.origin = Origin::Stdin(filename.map(Path::to_path_buf));
@@ -470,7 +470,7 @@ fn classify(
         Ok(value) => value,
         Err(error) => return Looked::Fatal(error),
     };
-    let reason = if !resolved.language_is_enabled(file.language) {
+    let reason = if !resolved.language_is_enabled(file.policy_language) {
         "language disabled by configuration"
     } else if !file.has_reader() {
         NO_LANGUAGE
@@ -500,24 +500,17 @@ pub fn route_source(
         dialect: Dialect::Standard,
         reason: "configuration-routing",
     });
-    let (language, options) = resolved.for_path(path, detected_language, detected_dialect)?;
-    let profile = if language == Language::Unknown {
-        profile_for_path(path, resolved)
+    let (policy_language, options) =
+        resolved.for_path(path, detected_language, detected_dialect)?;
+    let plugin = plugin_for_path(path, resolved).map(str::to_owned);
+    let language = if plugin.is_some() {
+        Language::Unknown
     } else {
-        None
+        policy_language
     };
-    let plugin = if language == Language::Unknown && profile.is_none() {
-        plugin_for_path(path, resolved)
-    } else {
-        None
-    };
-    let (policy_language, options) = if plugin.is_some()
-        && let Some(found) = detect_language(Some(path), &source)
-    {
-        resolved.for_path(path, found.language, found.dialect)?
-    } else {
-        (language, options)
-    };
+    let profile = (language == Language::Unknown && plugin.is_none())
+        .then(|| profile_for_path(path, resolved))
+        .flatten();
     Ok(SourceFile {
         path: path.to_path_buf(),
         origin: Origin::File,
@@ -532,8 +525,10 @@ pub fn route_source(
     })
 }
 
-pub fn plugin_for_path(path: &Path, resolved: &ResolvedConfig) -> Option<String> {
-    plugin_route(path, resolved).map(str::to_owned)
+pub fn plugin_for_path<'a>(path: &Path, resolved: &'a ResolvedConfig) -> Option<&'a str> {
+    let name = plugin_route(path, resolved)?;
+    (!resolved.has_language_override(path) && !has_configured_profile(path, resolved))
+        .then_some(name)
 }
 
 fn plugin_route<'a>(path: &Path, resolved: &'a ResolvedConfig) -> Option<&'a str> {
@@ -551,12 +546,10 @@ fn plugin_route<'a>(path: &Path, resolved: &'a ResolvedConfig) -> Option<&'a str
 
 pub fn detect_for_path(path: &Path, source: &[u8], resolved: &ResolvedConfig) -> Option<Detection> {
     detect_language(Some(path), source).filter(|found| {
-        let profile = profile_claim(path, resolved).is_some_and(|(name, _)| {
-            resolved.configured_profiles.contains(name) || found.from_markup_markers()
-        });
-        !profile
-            && (plugin_route(path, resolved).is_none()
-                || !resolved.language_is_enabled(found.language))
+        !profile_claim(path, resolved).is_some_and(|(name, _)| {
+            resolved.configured_profiles.contains(name)
+                || (found.from_markup_markers() && plugin_route(path, resolved).is_none())
+        })
     })
 }
 
@@ -568,10 +561,9 @@ pub fn profile_for_path(path: &Path, resolved: &ResolvedConfig) -> Option<Declar
         .map(|(_, profile)| profile.clone())
 }
 
-pub fn has_configured_reader(path: &Path, resolved: &ResolvedConfig) -> bool {
-    plugin_route(path, resolved).is_some()
-        || profile_claim(path, resolved)
-            .is_some_and(|(name, _)| resolved.configured_profiles.contains(name))
+pub fn has_configured_profile(path: &Path, resolved: &ResolvedConfig) -> bool {
+    profile_claim(path, resolved)
+        .is_some_and(|(name, _)| resolved.configured_profiles.contains(name))
 }
 
 fn profile_claim<'a>(

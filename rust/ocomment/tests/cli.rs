@@ -1459,6 +1459,24 @@ fn plugin_routes_precede_detected_languages_in_named_buffers() {
 }
 
 #[test]
+fn plugin_routes_validate_path_dialects_against_the_detected_language() {
+    let directory = repository();
+    let root = directory.path();
+    plugin_route::install(root);
+    let source = b"a##b -- keep\n";
+    let path = root.join("view.sql");
+    fs::write(&path, source).unwrap();
+    git(root, &["add", "view.sql"]);
+    let stripped = run_stdin(root, &["strip", "--stdin-filename", "view.sql"], source);
+    assert!(stripped.status.success(), "{stripped:?}");
+    assert_eq!(stripped.stdout, b"a b -- keep\n");
+    let fixed = run(root, &["fix", "--staged"]);
+    assert_eq!(fixed.status.code(), Some(1), "{fixed:?}");
+    assert_eq!(fs::read(&path).unwrap(), stripped.stdout);
+    assert_eq!(git(root, &["show", ":view.sql"]), stripped.stdout);
+}
+
+#[test]
 fn plugin_routes_precede_bundled_profiles() {
     let directory = repository();
     let root = directory.path();
