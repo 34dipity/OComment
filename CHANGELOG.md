@@ -15,6 +15,8 @@ All notable changes to OComment will be documented here. The project follows
   The `idris-package` dialect preserves dashes in package and dependency names in `.ipkg` files.
   Rust callers can list supported dialects with `Language::dialects()`.
   [Plugin routes](docs/plugins.md) preserve the comment rules for the detected language.
+  Rust callers can use `PreparedScanner::scan_plugin_spans` to protect directives and preserve layout for matching comments.
+  Staged fixes stop when a comment edit would cross an unchanged line.
   The `ratchet` command counts comments from the selected plugin.
 - OComment recognizes `.ignore`, `.rgignore`, `.helmignore`, and Dockerfile-specific ignore files.
 - The VS Code extension recognizes 154 language identifiers.
