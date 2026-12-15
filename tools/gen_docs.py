@@ -536,9 +536,11 @@ def languages_page() -> str:
         BANNER,
         "",
         LANGUAGES_INTRO,
-        f"OComment has {count(len(entries), 'built-in language')} covering "
-        f"{count(len(extensions), 'file extension')} and"
-        f" {count(len(dialects), 'named dialect')}.",
+        (
+            f"OComment has {count(len(entries), 'built-in language')} covering "
+            f"{count(len(extensions), 'file extension')} and"
+            f" {count(len(dialects), 'named dialect')}."
+        ),
         "",
         "| Language | Extensions | Dialects |",
         "| --- | --- | --- |",
@@ -1354,8 +1356,10 @@ def why_kept_page(cli: Cli, workspace: pathlib.Path) -> str:
             "",
             "```text",
             "k.yaml:3:1: kept line comment: # ends the block",
-            "    kept: it separates a `yaml` block scalar from the kept comment"
-            " below it; the comment under it has to go first",
+            (
+                "    kept: it separates a `yaml` block scalar from the kept comment"
+                " below it; the comment under it has to go first"
+            ),
             "```",
             "",
             "`--policy all` is not a way out: it removes the directive as well, and",
@@ -1396,11 +1400,15 @@ def why_kept_page(cli: Cli, workspace: pathlib.Path) -> str:
             "",
             "```console",
             "$ ocomment check",
-            "keep_regex #0 `^\\s*rustfmt::` matched none of the 2 comments this "
-            "run scanned; it is set in [policy] in .ocomment.toml",
-            "A pattern is matched against the whole comment token, so `^` is the "
-            "comment's own first byte — the `//`, `#` or `/*` — and not the text "
-            "after it.",
+            (
+                "keep_regex #0 `^\\s*rustfmt::` matched none of the 2 comments this "
+                "run scanned; it is set in [policy] in .ocomment.toml"
+            ),
+            (
+                "A pattern is matched against the whole comment token, so `^` is the "
+                "comment's own first byte — the `//`, `#` or `/*` — and not the text "
+                "after it."
+            ),
             "```",
             "",
             "The report goes to standard error beside the summary, so a",
@@ -1422,8 +1430,10 @@ def why_kept_page(cli: Cli, workspace: pathlib.Path) -> str:
             "",
             "```console",
             "$ ocomment check",
-            "[[overrides]] #0 (`.gitignor`) matched none of the 3 files this run "
-            "reached, so everything it sets was left unapplied",
+            (
+                "[[overrides]] #0 (`.gitignor`) matched none of the 3 files this run "
+                "reached, so everything it sets was left unapplied"
+            ),
             "```",
             "",
             "## Keeping less",
@@ -1471,8 +1481,10 @@ def why_kept_page(cli: Cli, workspace: pathlib.Path) -> str:
             "$ ocomment check --quiet --trace json 2>trace.jsonl >/dev/null",
             "$ head -2 trace.jsonl",
             '{"event":"config-resolved","root":"/repo","sources":["built-in defaults"]}',
-            '{"event":"file-detected","path":"src/main.rs","language":"rust",'
-            '"dialect":"standard","how":"extension","bytes":18}',
+            (
+                '{"event":"file-detected","path":"src/main.rs","language":"rust",'
+                '"dialect":"standard","how":"extension","bytes":18}'
+            ),
             "```",
             "",
             "The stream is described by `spec/trace.schema.json`. What it does not",
