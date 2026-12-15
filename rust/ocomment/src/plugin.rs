@@ -1146,7 +1146,7 @@ mod scanner_fixture;
 
 #[cfg(test)]
 mod tests {
-    use super::scanner_fixture::{empty_scanner_component, scanner_component};
+    use super::scanner_fixture::{one_comment_component, scanner_component};
     use super::*;
     use std::path::Path;
 
@@ -1181,26 +1181,17 @@ mod tests {
         }
     }
 
-    fn one_comment_component() -> Vec<u8> {
+    fn empty_scanner_component() -> Vec<u8> {
         scanner_component(
             r#"i32.const 512
                 i32.const 0
                 i32.store8
                 i32.const 516
-                i32.const 600
+                i32.const 0
                 i32.store
                 i32.const 520
-                i32.const 1
-                i32.store
-                i32.const 600
-                i64.const 1
-                i64.store
-                i32.const 608
-                i64.const 3
-                i64.store
-                i32.const 616
                 i32.const 0
-                i32.store8
+                i32.store
                 i32.const 512"#,
             1,
         )
