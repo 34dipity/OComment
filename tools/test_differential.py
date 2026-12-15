@@ -72,7 +72,13 @@ class Protocol(unittest.TestCase):
 
     def test_fuzz_reports_the_build_command_for_each_missing_driver(self) -> None:
         for missing, command in (
-            ("ref_driver", "cargo build --manifest-path rust/Cargo.toml -p ocomment-core --example ref_driver --locked"),
+            (
+                "ref_driver",
+                (
+                    "cargo build --manifest-path rust/Cargo.toml "
+                    "-p ocomment-core --example ref_driver --locked"
+                ),
+            ),
             ("main.exe", "opam exec -- dune build --root ocaml bin/main.exe"),
         ):
             with self.subTest(missing=missing), TemporaryDirectory() as directory:
@@ -82,7 +88,12 @@ class Protocol(unittest.TestCase):
                     if driver.name != missing:
                         driver.touch()
                 with (
-                    patch.multiple(fuzz_differential, ROOT=root, RUST=rust, OCAML=ocaml),
+                    patch.multiple(
+                        fuzz_differential,
+                        ROOT=root,
+                        RUST=rust,
+                        OCAML=ocaml,
+                    ),
                     patch("sys.stderr", new_callable=StringIO) as error,
                     patch("sys.stdout", new_callable=StringIO) as output,
                     self.assertRaises(SystemExit) as exit_status,
