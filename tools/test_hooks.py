@@ -122,10 +122,12 @@ class PublishedAction(unittest.TestCase):
         action = yaml.safe_load((ROOT / "action.yml").read_text(encoding="utf-8"))
         steps = action["runs"]["steps"]
         script = next(step["run"] for step in steps if step.get("id") == "run")
-        for paths, args, upload in (
-            ("src", "--tidy", False),
-            ("src", "-q\t--tidy --staged", True),
-            ("src --tidy", "", True),
+        for paths, args, upload, expected in (
+            ("src", "--tidy", False, 2),
+            ("src", "-q\t--tidy --staged", True, 2),
+            ("src --tidy", "", True, 2),
+            ("./--tidy", "-q", False, 0),
+            ("src", "-- --tidy", False, 0),
         ):
             with (
                 self.subTest(paths=paths, args=args),
@@ -156,8 +158,11 @@ class PublishedAction(unittest.TestCase):
                     text=True,
                     check=False,
                 )
-                self.assertEqual(result.returncode, 2, result.stdout + result.stderr)
-                self.assertIn("::error::", result.stdout)
-                self.assertIn("--tidy", result.stdout)
-                self.assertFalse((root / "outputs").exists())
+                self.assertEqual(
+                    result.returncode, expected, result.stdout + result.stderr
+                )
+                if expected:
+                    self.assertIn("::error::", result.stdout)
+                    self.assertIn("--tidy", result.stdout)
+                self.assertEqual((root / "outputs").exists(), expected == 0)
                 self.assertEqual(report.read_bytes(), b"previous report")

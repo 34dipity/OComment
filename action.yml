@@ -363,10 +363,13 @@ runs:
         set +f
 
         for argument in "${arguments[@]}"; do
-          if [ "${argument}" = "--tidy" ]; then
-            echo "::error::Run ocomment diff --tidy directly because the action checks for removable comments."
-            exit 2
-          fi
+          case "${argument}" in
+            --) break ;;
+            --tidy)
+              echo "::error::Run ocomment diff --tidy directly because the action checks for removable comments."
+              exit 2
+              ;;
+          esac
         done
 
         summary_file="${RUNNER_TEMP}/ocomment-summary-${RANDOM}-$$.json"
