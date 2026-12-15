@@ -2,6 +2,36 @@
   "version": 1,
   "cases": [
     {
+      "id": "rust-inner-doc-agda-fence",
+      "language": "rust",
+      "operation": "transform",
+      "options": {
+        "policy": "none",
+        "layout": "lines",
+        "style": {
+          "wrap": "sentence",
+          "space_after_marker": true,
+          "trailing_whitespace": false
+        }
+      },
+      "source_utf8": "{{/*!```agda\n'*/}}",
+      "note": "An opening fence in an inner documentation block starts after the exclamation mark.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 2,
+            "end": 16,
+            "kind": "doc-block",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "{{/*!```agda\n'*/}}",
+        "runs": []
+      }
+    },
+    {
       "id": "wrap-twelf-delimiters",
       "language": "twelf",
       "operation": "transform",

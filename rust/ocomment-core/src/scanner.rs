@@ -6501,8 +6501,8 @@ pub(crate) fn strip_comment_markers(raw: &[u8]) -> &[u8] {
 }
 
 pub(crate) const BUILTIN_OPENERS: &[&[u8]] = &[
-    b"<!--", b"///", b"//!", b"//", b"/**", b"/*", b"(**", b"(*", b"{-", b"/-", b";;", b";", b"--",
-    b"%", b"#",
+    b"<!--", b"///", b"//!", b"//", b"/**", b"/*!", b"/*", b"(**", b"(*", b"{-", b"/-", b";;",
+    b";", b"--", b"%", b"#",
 ];
 
 pub(crate) const BUILTIN_CLOSERS: &[&[u8]] = &[b"-->", b"*/", b"*)", b"-}", b"-/"];
