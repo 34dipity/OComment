@@ -407,6 +407,12 @@ pub(super) fn unlit(source: &[u8], dialect: Dialect) -> Result<Literate, usize> 
             bytes[pos..until].fill(b' ');
             gaps.push(ByteSpan::new(pos, until));
         }
+        if host_language(dialect) == Some(Language::Idris)
+            && source.get(end) == Some(&b'\r')
+            && source.get(end + 1) != Some(&b'\n')
+        {
+            bytes[end] = b'\n';
+        }
         pos = if agda && let Some(width) = super::non_ascii_line_break_width(source, end) {
             end + width
         } else {

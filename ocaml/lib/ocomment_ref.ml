@@ -7972,7 +7972,7 @@ let established_everything report =
     report.diagnostics
 
 let layout_edits source language options comments =
-  let blank selected pad start finish =
+  let blank selected lf_only pad start finish =
     let result = Buffer.create (finish - start) in
     let rec write i =
       if i < finish then begin
@@ -7982,8 +7982,8 @@ let layout_edits source language options comments =
          | _ when selected = Agda && Lexeme.non_ascii_line_break_width source i = Some width ->
             Buffer.add_subbytes result source i width
          | '\n' -> Buffer.add_char result '\n'
-         | '\r' when selected <> Lean || starts source i "\r\n" -> Buffer.add_char result '\r'
-         | '\012' when selected <> Lean -> Buffer.add_char result '\012'
+         | '\r' when not lf_only || starts source i "\r\n" -> Buffer.add_char result '\r'
+         | '\012' when not lf_only -> Buffer.add_char result '\012'
          | '\t' when pad && selected <> Lean && selected <> Agda -> Buffer.add_char result '\t'
          | _ when pad -> Buffer.add_char result ' '
          | _ -> ());
@@ -7996,6 +7996,8 @@ let layout_edits source language options comments =
     | Rewrite (_, replacement) -> { span = comment.span; replacement } :: edits
     | Remove ->
       let selected = Option.value comment.embedded_layout ~default:language in
+      let lf_only = selected = Lean ||
+        (selected = Idris && List.exists (starts source comment.span.start) ["--"; "|||"]) in
       let pad = options.layout = Columns ||
         List.exists (starts source comment.span.start) ["{-"; "/-"; "(*"; "/*"; "<#"] in
       let segment edits start finish =
@@ -8013,7 +8015,7 @@ let layout_edits source language options comments =
                 | _ -> ()
               done;
               Buffer.to_bytes lines
-            end else blank selected pad start finish in
+            end else blank selected lf_only pad start finish in
           { span = { start; finish }; replacement } :: edits in
       let base = comment.span.start in
       let edits, last = List.fold_left (fun (edits, first) (gap : byte_span) ->

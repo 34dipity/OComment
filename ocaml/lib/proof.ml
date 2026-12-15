@@ -376,7 +376,7 @@ let scan source lang emit =
       stop
     | _ when begins_line i ->
       let last = match lang with
-        | Lean -> lf_line_end source i
+        | Lean | Idris -> lf_line_end source i
         | Agda -> agda_line_end source i
         | _ -> line_end source i in
       let kind = if lang = Vhdl && psl i last then LoadBearing

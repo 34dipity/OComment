@@ -1931,6 +1931,147 @@
       }
     },
     {
+      "id": "idris-comment-through-return",
+      "language": "idris",
+      "operation": "transform",
+      "note": "An Idris line comment ends at the line feed.",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "a = Type -- x\ry\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 9,
+            "end": 15,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "a = Type \n"
+      }
+    },
+    {
+      "id": "idris-comment-padding-return",
+      "language": "idris",
+      "operation": "transform",
+      "note": "A bare carriage return inside a comment does not add a line to Idris code.",
+      "options": {
+        "layout": "columns"
+      },
+      "source_utf8": "a = Type -- x\ry\r\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 9,
+            "end": 15,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "a = Type       \r\n"
+      }
+    },
+    {
+      "id": "idris-docs-through-return",
+      "language": "idris",
+      "operation": "transform",
+      "note": "Idris keeps reading documentation through a bare carriage return.",
+      "options": {
+        "layout": "lines",
+        "policy": "all"
+      },
+      "source_utf8": "||| x\ry\na : Type\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 7,
+            "kind": "doc-line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "\na : Type\n"
+      }
+    },
+    {
+      "id": "idris-comment-form-feed",
+      "language": "idris",
+      "operation": "transform",
+      "note": "A form feed in an Idris line comment belongs to the comment.",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "a = Type -- x\fy\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 9,
+            "end": 15,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "a = Type \n"
+      }
+    },
+    {
+      "id": "idris-literate-return",
+      "language": "idris",
+      "operation": "transform",
+      "note": "The literate reader splits Idris code at isolated carriage returns.",
+      "options": {
+        "layout": "lines",
+        "dialect": "idris-markdown"
+      },
+      "source_utf8": "```idris\ra = Type -- drop\rb = Type\r```\r",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 18,
+            "end": 25,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "```idris\ra = Type \rb = Type\r```\r"
+      }
+    },
+    {
+      "id": "idris-bird-return",
+      "language": "idris",
+      "operation": "transform",
+      "note": "A bare carriage return ends an Idris Bird track before the next line of prose.",
+      "options": {
+        "layout": "lines",
+        "dialect": "literate-idris"
+      },
+      "source_utf8": "> a = Type -- drop\rA note -- text\r> b = Type\r",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 11,
+            "end": 18,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "> a = Type \rA note -- text\r> b = Type\r"
+      }
+    },
+    {
       "id": "idris-literal-and-comment",
       "language": "idris",
       "operation": "transform",

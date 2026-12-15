@@ -92,7 +92,7 @@ impl Scanner<'_> {
             }
             if line_body(lang, rest).is_some() {
                 i = match lang {
-                    Language::Lean => super::lf_line_end(bytes, i),
+                    Language::Lean | Language::Idris => super::lf_line_end(bytes, i),
                     Language::Agda => super::agda_line_end(bytes, i),
                     _ => line_end(bytes, i),
                 };

@@ -165,6 +165,8 @@ let project source dialect =
           if agda then agda_line_end source pos
           else if dialect = LiterateHaskell then lf_line_end source pos
           else line_end source pos in
+        if applies Idris dialect && starts source finish "\r" && not (starts source finish "\r\n")
+        then Bytes.set code finish '\n';
         let next = match non_ascii_line_break_width source finish with
           | Some width when agda -> finish + width
           | _ -> consume_newline source finish in

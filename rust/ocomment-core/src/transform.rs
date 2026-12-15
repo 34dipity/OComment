@@ -408,6 +408,8 @@ fn layout_edits(
             });
             continue;
         }
+        let lf_only = selected == Language::Lean
+            || (selected == Language::Idris && (raw.starts_with(b"--") || raw.starts_with(b"|||")));
         let pad = layout == Layout::Columns
             || [b"{-", b"/-", b"(*", b"/*", b"<#"]
                 .iter()
@@ -415,10 +417,24 @@ fn layout_edits(
         let mut from = span.start;
         for gap in comment.literate_gaps.as_deref().unwrap_or_default() {
             let to = span.start + gap.start;
-            push_layout_edit(source, selected, from, to, pad, &mut edits);
+            push_layout_edit(
+                source,
+                selected,
+                ByteSpan::new(from, to),
+                pad,
+                lf_only,
+                &mut edits,
+            );
             from = span.start + gap.end;
         }
-        push_layout_edit(source, selected, from, span.end, pad, &mut edits);
+        push_layout_edit(
+            source,
+            selected,
+            ByteSpan::new(from, span.end),
+            pad,
+            lf_only,
+            &mut edits,
+        );
     }
     edits
 }
@@ -426,11 +442,12 @@ fn layout_edits(
 fn push_layout_edit(
     source: &[u8],
     language: Language,
-    start: usize,
-    end: usize,
+    span: ByteSpan,
     pad: bool,
+    lf_only: bool,
     edits: &mut Vec<Edit>,
 ) {
+    let ByteSpan { start, end } = span;
     if start >= end {
         return;
     }
@@ -447,14 +464,14 @@ fn push_layout_edit(
             }
             replacement.push(match source[pos] {
                 b'\t' if matches!(language, Language::Lean | Language::Agda) => b' ',
-                12 if language == Language::Lean => b' ',
-                b'\r' if language == Language::Lean && source.get(pos + 1) != Some(&b'\n') => b' ',
+                12 if lf_only => b' ',
+                b'\r' if lf_only && source.get(pos + 1) != Some(&b'\n') => b' ',
                 byte @ (b'\r' | b'\n' | b'\t' | 12) => byte,
                 _ => b' ',
             });
             pos += utf8_character(source, pos, end).map_or(1, |(_, width)| width);
         }
-    } else if language != Language::Lean {
+    } else if !lf_only {
         replacement.extend(
             source[start..end]
                 .iter()
@@ -462,10 +479,7 @@ fn push_layout_edit(
                 .filter(|b| matches!(b, b'\r' | b'\n' | 12)),
         );
     }
-    edits.push(Edit {
-        span: ByteSpan::new(start, end),
-        replacement,
-    });
+    edits.push(Edit { span, replacement });
 }
 
 fn line_edits(source: &[u8], comments: &[Comment], swallow: &[Option<ByteSpan>]) -> Vec<Edit> {
