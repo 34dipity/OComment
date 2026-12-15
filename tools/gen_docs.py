@@ -265,6 +265,7 @@ class Cli:
             cwd=None if cwd is None else str(cwd),
             capture_output=True,
             env=self.environment,
+            check=False,
         )
         if completed.returncode not in expected:
             raise SystemExit(
