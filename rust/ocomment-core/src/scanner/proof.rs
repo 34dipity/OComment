@@ -98,6 +98,8 @@ impl Scanner<'_> {
             } else {
                 i = if lang == Language::Agda {
                     agda_name_end(bytes, i)
+                } else if lang == Language::Idris {
+                    idris_symbol_end(bytes, i)
                 } else {
                     i + 1
                 };
@@ -588,6 +590,23 @@ fn opaque(bytes: &[u8], i: usize, lang: Language) -> Option<End> {
     }
 }
 
+fn idris_symbol_end(bytes: &[u8], start: usize) -> usize {
+    if matches!(
+        bytes.get(start..start + 2),
+        Some(b"[<" | b"[>" | b"[|" | b"@{" | b"`{")
+    ) {
+        return start + 2;
+    }
+    let mut end = start;
+    while bytes
+        .get(end)
+        .is_some_and(|b| b":!#$%&*+./<=>?@\\^|-~".contains(b))
+    {
+        end += 1;
+    }
+    end.max(start + 1)
+}
+
 fn idris_string(bytes: &[u8], start: usize, depth: usize) -> End {
     if depth > 48 {
         return Err(Unclosed::Region(start));
@@ -595,7 +614,7 @@ fn idris_string(bytes: &[u8], start: usize, depth: usize) -> End {
     let n = bytes[start..].iter().take_while(|&&b| b == b'#').count();
     let at = start + n;
     if bytes.get(at) != Some(&b'"') {
-        return Ok(at);
+        return Ok(idris_symbol_end(bytes, start));
     }
     let width = if starts(bytes, at, b"\"\"\"")
         && bytes[at + 3..line_end(bytes, at + 3)]

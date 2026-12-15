@@ -127,10 +127,16 @@ let agda_name_end source first =
       else consume last in
   max (first + 1) (consume first)
 
+let idris_symbol_end source first =
+  if List.exists (starts source first) ["[<"; "[>"; "[|"; "@{"; "`{"] then first + 2
+  else
+    let symbol = String.contains ":!#$%&*+./<=>?@\\^|-~" in
+    max (first + 1) (advance source symbol first)
+
 let rec idris_string source depth first =
   if depth > 48 then fail Uncertain first;
   let at = advance source ((=) '#') first in
-  if not (starts source at "\"") then at
+  if not (starts source at "\"") then idris_symbol_end source first
   else
     let multiple = starts source at "\"\"\"" &&
       String.trim (slice source (at + 3) (line_end source (at + 3))) = "" in
@@ -332,6 +338,7 @@ let scan source lang emit =
         last
       | _ when lang = Lean -> lean_word source i
       | _ when lang = Agda -> agda_name_end source i
+      | _ when lang = Idris -> idris_symbol_end source i
       | _ -> i + 1 in
   let rec walk i = if i < size then walk (token i) in
   match lang with

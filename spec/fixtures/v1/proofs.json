@@ -679,6 +679,215 @@
       }
     },
     {
+      "id": "idris-operator-dashes",
+      "language": "idris",
+      "operation": "transform",
+      "options": {
+        "layout": "compact"
+      },
+      "source_utf8": "infixl 5 <--\n(<--) : Type -> Type -> Type\nx <-- y = x -- remove\n",
+      "note": "A left angle bracket starts an operator that includes both dashes.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 54,
+            "end": 63,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "infixl 5 <--\n(<--) : Type -> Type -> Type\nx <-- y = x \n"
+      }
+    },
+    {
+      "id": "idris-operator-pipes",
+      "language": "idris",
+      "operation": "transform",
+      "options": {
+        "layout": "compact",
+        "policy": "all"
+      },
+      "source_utf8": "infixl 5 +|||\n(+|||) : Type -> Type -> Type\nx +||| y = x -- remove\n",
+      "note": "Three bars within an operator do not start a documentation line.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 57,
+            "end": 66,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "infixl 5 +|||\n(+|||) : Type -> Type -> Type\nx +||| y = x \n"
+      }
+    },
+    {
+      "id": "idris-operator-hash",
+      "language": "idris",
+      "operation": "transform",
+      "options": {
+        "layout": "compact"
+      },
+      "source_utf8": "infixl 5 #--\n(#--) : Type -> Type -> Type\nx #-- y = x -- remove\n",
+      "note": "A hash can start an operator when no quote follows the hashes.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 54,
+            "end": 63,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "infixl 5 #--\n(#--) : Type -> Type -> Type\nx #-- y = x \n"
+      }
+    },
+    {
+      "id": "idris-operator-internal",
+      "language": "idris",
+      "operation": "transform",
+      "options": {
+        "layout": "compact"
+      },
+      "source_utf8": "x <|||--> y = x -- remove\n",
+      "note": "An operator can contain both comment markers.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 16,
+            "end": 25,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "x <|||--> y = x \n"
+      }
+    },
+    {
+      "id": "idris-operator-prefixes",
+      "language": "idris",
+      "operation": "transform",
+      "options": {
+        "layout": "compact"
+      },
+      "source_utf8": "--> still a comment\n||| Public\nx = 2 -- remove\n",
+      "note": "A comment marker at the start of a token still introduces a comment.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 19,
+            "kind": "line",
+            "action": "remove"
+          },
+          {
+            "start": 20,
+            "end": 30,
+            "kind": "doc-line",
+            "action": "keep"
+          },
+          {
+            "start": 37,
+            "end": 46,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "\n||| Public\nx = 2 \n"
+      }
+    },
+    {
+      "id": "idris-operator-string",
+      "language": "idris",
+      "operation": "transform",
+      "options": {
+        "layout": "compact"
+      },
+      "source_utf8": "x = ##\"-- data\"## -- remove\n",
+      "note": "Consecutive hashes before a quote start a raw string.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 18,
+            "end": 27,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "x = ##\"-- data\"## \n"
+      }
+    },
+    {
+      "id": "idris-operator-brackets",
+      "language": "idris",
+      "operation": "transform",
+      "options": {
+        "layout": "compact"
+      },
+      "source_utf8": "xs = [<-- first\n  1, 2]\ny = [|-- second\n  f x |]\n",
+      "note": "Bracket openers leave a following line comment at the start of a token.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 7,
+            "end": 15,
+            "kind": "line",
+            "action": "remove"
+          },
+          {
+            "start": 30,
+            "end": 39,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "xs = [<\n  1, 2]\ny = [|\n  f x |]\n"
+      }
+    },
+    {
+      "id": "idris-operator-implicit",
+      "language": "idris",
+      "operation": "transform",
+      "options": {
+        "layout": "compact"
+      },
+      "source_utf8": "x = f @{-- note\n  instance} -- remove\n",
+      "note": "The opening of an explicit instance argument consumes the brace before a line comment.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 8,
+            "end": 15,
+            "kind": "line",
+            "action": "remove"
+          },
+          {
+            "start": 28,
+            "end": 37,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "x = f @{\n  instance} \n"
+      }
+    },
+    {
       "id": "idris-literal-and-comment",
       "language": "idris",
       "operation": "transform",
