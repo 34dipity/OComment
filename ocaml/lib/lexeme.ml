@@ -23,6 +23,16 @@ let ascii_whitespace = function
 
 let byte_order_mark_width source = if starts source 0 "\xef\xbb\xbf" then 3 else 0
 
+let non_ascii_line_break_width source index =
+  let length = Bytes.length source in
+  if index + 1 < length && Bytes.get source index = '\xc2'
+     && Bytes.get source (index + 1) = '\x85' then Some 2
+  else if index + 2 < length && Bytes.get source index = '\xe2'
+          && Bytes.get source (index + 1) = '\x80'
+          && (Bytes.get source (index + 2) = '\xa8'
+              || Bytes.get source (index + 2) = '\xa9') then Some 3
+  else None
+
 let consume_newline source index =
   if starts source index "\r\n" then index + 2 else index + 1
 

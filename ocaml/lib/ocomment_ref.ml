@@ -2761,19 +2761,9 @@ type heredoc = Lexeme.heredoc = { operator : int; delimiter : bytes; strip_tabs 
 
 let consume_newline = Lexeme.consume_newline
 
-let csharp_unicode_line_terminator_width source index =
-  let length = Bytes.length source in
-  if index + 1 < length && Bytes.get source index = '\xc2'
-     && Bytes.get source (index + 1) = '\x85' then Some 2
-  else if index + 2 < length && Bytes.get source index = '\xe2'
-          && Bytes.get source (index + 1) = '\x80'
-          && (Bytes.get source (index + 2) = '\xa8'
-              || Bytes.get source (index + 2) = '\xa9') then Some 3
-  else None
-
 let csharp_line_terminator_width source index =
   if index >= Bytes.length source then None
-  else match csharp_unicode_line_terminator_width source index with
+  else match Lexeme.non_ascii_line_break_width source index with
     | Some width -> Some width
     | None ->
       if starts source index "\r\n" then Some 2
@@ -3097,7 +3087,7 @@ let scan_csharp source language options accumulator =
       | None ->
         if is_line_terminator (Bytes.get source index) then
           loop (consume_newline source index) true
-        else match csharp_unicode_line_terminator_width source index with
+        else match Lexeme.non_ascii_line_break_width source index with
           | Some width -> loop (index + width) true
           | None ->
             loop (index + 1) (blank_line && is_csharp_blank (Bytes.get source index))

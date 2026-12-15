@@ -3187,7 +3187,7 @@ impl<'a> Scanner<'a> {
                 blank_line = true;
                 continue;
             }
-            if let Some(width) = csharp_unicode_line_terminator_width(bytes, index) {
+            if let Some(width) = non_ascii_line_break_width(bytes, index) {
                 index += width;
                 blank_line = true;
                 continue;
@@ -7089,11 +7089,10 @@ fn csharp_hole_close(bytes: &[u8], index: usize, braces: usize) -> (usize, bool)
 }
 
 fn csharp_line_terminator_width(bytes: &[u8], index: usize) -> Option<usize> {
-    csharp_unicode_line_terminator_width(bytes, index)
-        .or_else(|| unicode_line_terminator_width(bytes, index))
+    non_ascii_line_break_width(bytes, index).or_else(|| unicode_line_terminator_width(bytes, index))
 }
 
-fn csharp_unicode_line_terminator_width(bytes: &[u8], index: usize) -> Option<usize> {
+pub(crate) fn non_ascii_line_break_width(bytes: &[u8], index: usize) -> Option<usize> {
     match bytes.get(index) {
         Some(0xc2) if bytes.get(index + 1) == Some(&0x85) => Some(2),
         Some(0xe2)
