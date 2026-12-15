@@ -448,6 +448,74 @@
       }
     },
     {
+      "id": "cmake-block-tag",
+      "language": "cmake",
+      "operation": "transform",
+      "options": {
+        "allow": {
+          "tags": [
+            "NOTE"
+          ]
+        },
+        "layout": "lines"
+      },
+      "source_utf8": "#[==[ NOTE: protect ]==]\n#[==[ NOTED: strip ]==]\n",
+      "note": "The allowed tag starts inside the complete block delimiter.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 24,
+            "kind": "block",
+            "action": "keep"
+          },
+          {
+            "start": 25,
+            "end": 48,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "#[==[ NOTE: protect ]==]\n\n"
+      }
+    },
+    {
+      "id": "lua-block-tag",
+      "language": "lua",
+      "operation": "transform",
+      "options": {
+        "allow": {
+          "tags": [
+            "NOTE"
+          ]
+        },
+        "layout": "lines"
+      },
+      "source_utf8": "--[=[ NOTE: protect ]=]\n--[=[ NOTED: strip ]=]\n",
+      "note": "The allowed tag starts inside the complete block delimiter.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 23,
+            "kind": "block",
+            "action": "keep"
+          },
+          {
+            "start": 24,
+            "end": 46,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "--[=[ NOTE: protect ]=]\n\n"
+      }
+    },
+    {
       "id": "wrap-isolated-dash",
       "language": "html",
       "operation": "transform",

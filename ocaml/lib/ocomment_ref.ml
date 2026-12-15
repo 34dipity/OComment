@@ -6248,6 +6248,20 @@ let line_span source start finish =
     else loop (index + 1) (if Bytes.get source index = '\n' then total + 1 else total)
   in loop (min start limit) 1
 
+let bracket_comment_body raw =
+  let start = if String.starts_with ~prefix:"#" raw then 1
+    else if String.starts_with ~prefix:"--" raw then 2 else 0 in
+  if start = 0 then None else
+    let source = Bytes.of_string raw in
+    match long_bracket_level source start with
+    | None -> None
+    | Some level ->
+      let content = start + level + 2 in
+      let finish, closed = long_bracket_end source content level in
+      if closed && finish = String.length raw
+      then Some (String.sub raw content (finish - content - level - 2))
+      else None
+
 let block_text raw =
   let pairs = ["#|", "|#"; "%{{", "}}%"; "%{", "}%"; "(;", ";)";
                "$(", "$)"; "<#", "#>"; "{{/*", "*/}}"; "{#", "#}"] in
@@ -6258,7 +6272,10 @@ let block_text raw =
     then Some (String.sub raw start length) else None in
   match List.find_map body pairs with
   | Some text -> text
-  | None -> strip_comment_markers raw
+  | None ->
+    match bracket_comment_body raw with
+    | Some text -> text
+    | None -> strip_comment_markers raw
 
 let matching_tag source (comment : comment) tags =
   let span = comment.span in

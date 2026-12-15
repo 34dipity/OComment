@@ -6428,7 +6428,16 @@ pub fn comment_text(raw: &[u8]) -> &[u8] {
     PAIRS
         .iter()
         .find_map(|&(left, right)| raw.strip_prefix(left)?.strip_suffix(right))
+        .or_else(|| bracket_comment_body(raw))
         .unwrap_or_else(|| strip_comment_markers(raw))
+}
+
+fn bracket_comment_body(raw: &[u8]) -> Option<&[u8]> {
+    let token = raw.strip_prefix(b"#").or_else(|| raw.strip_prefix(b"--"))?;
+    let level = long_bracket_level(token, 0)?;
+    let width = level + 2;
+    let (end, closed) = long_bracket_end(token, width, level);
+    (closed && end == token.len()).then(|| &token[width..end - width])
 }
 
 impl Comment {
