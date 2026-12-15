@@ -179,7 +179,7 @@ pub fn run_staged(request: StagedRequest<'_>) -> Result<u8> {
         {
             Vec::new()
         } else {
-            added_line_ranges(&root, &path)?
+            added_line_ranges(&root, &path, &object)?
         };
         let lines = LineNumberIndex::new(&source);
         let fully_added = |span: ByteSpan| {
@@ -648,25 +648,28 @@ fn has_hidden_component(path: &Path) -> bool {
     })
 }
 
-fn added_line_ranges(root: &Path, path: &Path) -> Result<Vec<std::ops::Range<usize>>> {
-    let output = command_output(
-        Command::new("git")
-            .env_remove("GIT_DIFF_OPTS")
-            .arg("--literal-pathspecs")
-            .args([
-                "diff",
-                "--cached",
-                "--no-relative",
-                "--unified=0",
-                "--inter-hunk-context=0",
-                "--no-color",
-                "--no-textconv",
-                "--no-ext-diff",
-                "--",
-            ])
-            .arg(root.join(path)),
-        "cannot read staged diff",
-    )?;
+fn added_line_ranges(
+    root: &Path,
+    path: &Path,
+    object: &StagedObject,
+) -> Result<Vec<std::ops::Range<usize>>> {
+    let mut diff = Command::new("git");
+    diff.env_remove("GIT_DIFF_OPTS").args([
+        "--literal-pathspecs",
+        "diff",
+        "--no-relative",
+        "--unified=0",
+        "--inter-hunk-context=0",
+        "--no-color",
+        "--no-textconv",
+        "--no-ext-diff",
+    ]);
+    if let Some(previous) = &object.rename_source {
+        diff.arg(previous).arg(&object.id).arg("--");
+    } else {
+        diff.args(["--cached", "--"]).arg(root.join(path));
+    }
+    let output = command_output(&mut diff, "cannot read staged diff")?;
     let text = String::from_utf8_lossy(&output);
     let mut ranges = Vec::new();
     for line in text.lines().filter(|line| line.starts_with("@@ ")) {

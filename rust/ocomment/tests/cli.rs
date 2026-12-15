@@ -3095,6 +3095,30 @@ fn staged_rename_leaves_unchanged_lines_alone() {
 }
 
 #[test]
+fn staged_rename_only_edits_added_lines() {
+    let directory = repository();
+    let root = directory.path();
+    let original = "let value = 1; // existing\nlet other = value + 2;\n";
+    let staged = format!("{original}let added = 3; // remove\n");
+    fs::write(root.join("before.rs"), original).unwrap();
+    git(root, &["config", "diff.renames", "true"]);
+    git(root, &["add", "before.rs"]);
+    git(root, &["commit", "-qm", "base"]);
+    git(root, &["mv", "before.rs", "after.rs"]);
+    fs::write(root.join("after.rs"), &staged).unwrap();
+    git(root, &["add", "after.rs"]);
+    assert!(git(root, &["diff", "--cached", "--name-status"]).starts_with(b"R"));
+    let fixed = run(
+        root,
+        &["fix", "--staged", "--index-only", "--policy", "all"],
+    );
+    assert_eq!(fixed.status.code(), Some(1), "{fixed:?}");
+    let updated = String::from_utf8(git(root, &["show", ":after.rs"])).unwrap();
+    assert_eq!(updated, format!("{original}let added = 3; \n"));
+    assert_eq!(fs::read_to_string(root.join("after.rs")).unwrap(), staged);
+}
+
+#[test]
 fn staged_line_selection_ignores_git_diff_opts() {
     let directory = repository();
     let root = directory.path();
