@@ -7976,15 +7976,17 @@ let layout_edits source language options comments =
     let result = Buffer.create (finish - start) in
     let rec write i =
       if i < finish then begin
+        let width = match utf8_character source i finish with
+          | Some (_, width) -> width | None -> 1 in
         (match Bytes.get source i with
+         | _ when selected = Agda && Lexeme.non_ascii_line_break_width source i = Some width ->
+            Buffer.add_subbytes result source i width
          | '\n' -> Buffer.add_char result '\n'
          | '\r' when selected <> Lean || starts source i "\r\n" -> Buffer.add_char result '\r'
          | '\012' when selected <> Lean -> Buffer.add_char result '\012'
          | '\t' when pad && selected <> Lean && selected <> Agda -> Buffer.add_char result '\t'
          | _ when pad -> Buffer.add_char result ' '
          | _ -> ());
-        let width = match utf8_character source i finish with
-          | Some (_, width) -> width | None -> 1 in
         write (i + width)
       end in
     write start;

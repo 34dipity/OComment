@@ -911,6 +911,75 @@
       }
     },
     {
+      "id": "agda-block-break-nel",
+      "language": "agda",
+      "operation": "transform",
+      "note": "The Agda lexer counts a line break inside an aligned block.",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "a = let {- xy -} b = Set\n     c = Set\n     in b\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 8,
+            "end": 18,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "a = let          b = Set\n     c = Set\n     in b\n"
+      }
+    },
+    {
+      "id": "agda-block-break-ls",
+      "language": "agda",
+      "operation": "transform",
+      "note": "The Agda lexer counts a line break inside an aligned block.",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "a = let {- x y -} b = Set\n     c = Set\n     in b\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 8,
+            "end": 19,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "a = let           b = Set\n     c = Set\n     in b\n"
+      }
+    },
+    {
+      "id": "agda-block-break-ps",
+      "language": "agda",
+      "operation": "transform",
+      "note": "The Agda lexer counts a line break inside an aligned block.",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "a = let {- x y -} b = Set\n     c = Set\n     in b\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 8,
+            "end": 19,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "a = let           b = Set\n     c = Set\n     in b\n"
+      }
+    },
+    {
       "id": "agda-literal-and-comment",
       "language": "agda",
       "operation": "transform",

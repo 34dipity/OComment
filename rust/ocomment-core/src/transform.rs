@@ -438,6 +438,13 @@ fn push_layout_edit(
     if pad {
         let mut pos = start;
         while pos < end {
+            if language == Language::Agda
+                && let Some(width) = crate::scanner::non_ascii_line_break_width(&source[..end], pos)
+            {
+                replacement.extend_from_slice(&source[pos..pos + width]);
+                pos += width;
+                continue;
+            }
             replacement.push(match source[pos] {
                 b'\t' if matches!(language, Language::Lean | Language::Agda) => b' ',
                 12 if language == Language::Lean => b' ',
