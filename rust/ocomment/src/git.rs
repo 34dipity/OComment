@@ -545,7 +545,9 @@ fn parse_staged_paths(output: &[u8]) -> Result<BTreeMap<PathBuf, StagedObject>> 
         match status.as_bytes() {
             b"A" | b"M" => {}
             [kind @ (b'C' | b'R' | b'M'), score @ ..]
-                if !score.is_empty() && score.iter().all(u8::is_ascii_digit) =>
+                if score.len() <= 3
+                    && score.iter().all(u8::is_ascii_digit)
+                    && status[1..].parse::<u8>().is_ok_and(|value| value <= 100) =>
             {
                 if *kind != b'M' {
                     if *source == ":000000" || previous.bytes().all(|b| b == b'0') {
@@ -912,6 +914,18 @@ mod tests {
         }
         let addition = format!(":000000 100644 {absent} {id} A\0target\0");
         assert!(parse_staged_paths(addition.as_bytes()).is_ok());
+    }
+
+    #[test]
+    fn staged_similarity_scores_must_be_percentages() {
+        let id = "2".repeat(40);
+        for status in ["R101", "C999", "M101", "R+50", "C0100"] {
+            let names = if status.starts_with('M') { "a" } else { "a\0b" };
+            let entry = format!(":100644 100644 {id} {id} {status}\0{names}\0");
+            assert!(parse_staged_paths(entry.as_bytes()).is_err(), "{status}");
+        }
+        let rewrite = format!(":100644 100644 {id} {id} M100\0file.rs\0");
+        assert!(parse_staged_paths(rewrite.as_bytes()).is_ok());
     }
 
     #[test]
