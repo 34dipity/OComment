@@ -2,11 +2,27 @@ import json
 import unittest
 from unittest.mock import patch
 
-from tools import differential, fuzz_differential
+from tools import check_directives, differential, fuzz_differential, gen_docs
 from tools.directive_samples import sample_keys
 
 
 class DirectiveSamples(unittest.TestCase):
+    def test_shared_lint_marker_runs_both_language_examples(self) -> None:
+        table = {
+            "protected": ["lint:ignore"],
+            "protected_by_language": {"go": ["lint:ignore"], "puppet": ["lint:ignore"]},
+        }
+        for name, samples in (
+            ("checks", check_directives.SAMPLES),
+            ("guide", gen_docs.PROTECTED_SAMPLES),
+        ):
+            with self.subTest(name=name):
+                keys = sample_keys(table, "protected", samples)
+                self.assertCountEqual(
+                    keys, [("lint:ignore", "puppet"), ("lint:ignore", "go")]
+                )
+                self.assertTrue(all(key in samples for key in keys))
+
     def test_each_marker_appears_once_in_a_tier(self) -> None:
         table = {
             "protected": ["lint:ignore", "lint:ignore"],
