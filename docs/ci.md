@@ -227,6 +227,12 @@ The action checks for removable comments and rejects `--tidy` before it runs the
 Run `ocomment diff --tidy` directly to preview style edits.
 A clean style preview can still contain comments that the removal policy rejects.
 
+Older releases of the action can pass `--tidy` through to the CLI.
+For example, [the action at v0.1.0](https://github.com/P4suta/OComment/blob/20655a95658732851f2177d52ada74f6e28b7085/action.yml#L272-L280) sets `OCOMMENT_BIN` to the binary path, `INPUT_COMMAND` to `diff` for a diff run, and `INPUT_UPLOAD_SARIF` to `true` or `false`.
+With all three settings, the CLI rejects `diff --tidy` with exit status 2.
+The action can truncate the target file before calling the CLI, but the failed run produces no report and skips the upload.
+Use a separate workflow step for style previews and leave the action variables unset in that step.
+
 ### Outputs
 
 | Output | Meaning |
