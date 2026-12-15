@@ -43,7 +43,7 @@ impl SourceFile {
         }
     }
 
-    fn has_reader(&self) -> bool {
+    pub fn has_reader(&self) -> bool {
         self.language != Language::Unknown || self.profile.is_some() || self.plugin.is_some()
     }
 

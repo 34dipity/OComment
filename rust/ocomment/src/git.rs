@@ -4,7 +4,7 @@ use crate::{
     files::SkippedFile,
     output::{
         self, AnnotationLevel, Operation, OutputFormat, Presentation, ProcessedFile,
-        ProcessedResult, ReadBy, RenderOptions, Verbosity, Writes,
+        ProcessedResult, RenderOptions, Verbosity, Writes,
     },
     plugin::PluginHost,
 };
@@ -112,16 +112,8 @@ pub fn run_staged(request: StagedRequest<'_>) -> Result<u8> {
                 reason: "command-line",
             })
             .or_else(|| crate::files::detect_for_path(&path, &source, resolved));
-        let crate::files::SourceFile {
-            language,
-            policy_language,
-            options,
-            source,
-            profile,
-            plugin: routed_plugin,
-            ..
-        } = crate::files::route_source(&path, source, resolved, detection)?;
-        if !resolved.language_is_enabled(&path, policy_language) {
+        let file = crate::files::route_source(&path, source, resolved, detection)?;
+        if !resolved.language_is_enabled(&path, file.policy_language) {
             skipped.push(skipped_blob(
                 path,
                 "language disabled by configuration".to_owned(),
@@ -129,6 +121,7 @@ pub fn run_staged(request: StagedRequest<'_>) -> Result<u8> {
             ));
             continue;
         }
+        let options = &file.options;
         let scanner = if let Some(scanner) = scanners.get(&options.scan) {
             Arc::clone(scanner)
         } else {
@@ -139,10 +132,7 @@ pub fn run_staged(request: StagedRequest<'_>) -> Result<u8> {
             scanners.insert(options.scan.clone(), Arc::clone(&scanner));
             scanner
         };
-        if language == ocomment_core::Language::Unknown
-            && profile.is_none()
-            && routed_plugin.is_none()
-        {
+        if !file.has_reader() {
             skipped.push(skipped_blob(
                 path,
                 crate::files::NO_LANGUAGE.to_owned(),
@@ -150,20 +140,10 @@ pub fn run_staged(request: StagedRequest<'_>) -> Result<u8> {
             ));
             continue;
         }
-        let report = if let Some(profile) = &profile {
-            scanner
-                .scan_profile(&source, profile)
-                .expect("profiles were validated while loading configuration")
-        } else if let Some(name) = &routed_plugin {
-            let language_name = path
-                .extension()
-                .and_then(|value| value.to_str())
-                .unwrap_or("unknown")
-                .to_ascii_lowercase();
-            plugin_host.scan_report(name, &source, &language_name, &path, &options, &scanner)?
-        } else {
-            scanner.scan(&source, language)
-        };
+        let report = crate::cli::scan_bytes(&file.source, &file, &scanner, plugin_host)?;
+        let read_by = file.read_by();
+        let source = file.source;
+        let language = file.language;
         let full = match operation.half() {
             Some(Writes::RewritesOnly) => {
                 ocomment_core::plan_rewrites(&source, report, options.scan.force_invalid)
@@ -239,11 +219,6 @@ pub fn run_staged(request: StagedRequest<'_>) -> Result<u8> {
             materialize_output,
             materialize_source_map,
         );
-        let read_by = match (&profile, &routed_plugin) {
-            (Some(profile), _) => ReadBy::Profile(profile.name.clone()),
-            (None, Some(plugin)) => ReadBy::Plugin(plugin.clone()),
-            (None, None) => ReadBy::Language,
-        };
         let processed = ProcessedFile {
             path: path.clone(),
             source,
