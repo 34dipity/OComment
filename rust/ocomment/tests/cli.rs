@@ -3116,6 +3116,59 @@ fn man_page_keeps_the_shipped_title_manual_and_see_also() {
     }
 }
 
+#[cfg(unix)]
+#[test]
+fn bash_completions_preserve_literal_path_candidates() {
+    let root = tempfile::tempdir().unwrap();
+    let script = run(root.path(), &["completions", "bash"]);
+    assert!(script.status.success(), "{script:?}");
+    fs::write(root.path().join("complete.bash"), script.stdout).unwrap();
+    let cases = [
+        ("--stdin-filename", "Proof", "Proof Notes.lean"),
+        ("--stdin-filename", "Spec", "Spec[ab].v"),
+        ("--config", "Build", "Build\tconfig.toml"),
+        ("--config", "New", "New\\file.toml"),
+    ];
+    fs::write(root.path().join("Speca.v"), b"").unwrap();
+    for (option, prefix, path) in cases {
+        fs::write(root.path().join(path), b"").unwrap();
+        let output = common::isolated("/bin/bash")
+            .current_dir(root.path())
+            .env_clear()
+            .env("PATH", test_path())
+            .args([
+                "--noprofile",
+                "--norc",
+                "-c",
+                r#"
+source ./complete.bash
+COMP_WORDS=(ocomment check "$1" "$2")
+COMP_CWORD=3
+_ocomment ocomment "$2" "$1"
+printf '%s\0' "${COMPREPLY[@]}"
+"#,
+                "test",
+                option,
+                prefix,
+            ])
+            .output()
+            .unwrap();
+        assert!(output.status.success(), "{output:?}");
+        let mut candidates: Vec<_> = output
+            .stdout
+            .strip_suffix(&[0])
+            .unwrap()
+            .split(|&b| b == 0)
+            .collect();
+        candidates.sort();
+        let mut expected = vec![path.as_bytes()];
+        if prefix == "Spec" {
+            expected.push(b"Speca.v");
+        }
+        assert_eq!(candidates, expected, "{option} {prefix}");
+    }
+}
+
 #[test]
 fn bash_completions_carry_the_policy_values() {
     let directory = tempfile::tempdir().unwrap();

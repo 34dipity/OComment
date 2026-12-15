@@ -1,3 +1,10 @@
+_ocomment_files() {
+    local candidate
+    while IFS= read -r candidate; do
+        COMPREPLY+=("$candidate")
+    done < <(compgen -f -- "$1")
+}
+
 _ocomment() {
     local i cur prev opts cmd
     COMPREPLY=()
@@ -210,7 +217,7 @@ _ocomment() {
             fi
             case "${prev}" in
                 --config)
-                    COMPREPLY=($(compgen -f "${cur}"))
+                    _ocomment_files "${cur}"
                     return 0
                     ;;
                 --policy)
@@ -226,7 +233,7 @@ _ocomment() {
                     return 0
                     ;;
                 --stdin-filename)
-                    COMPREPLY=($(compgen -f "${cur}"))
+                    _ocomment_files "${cur}"
                     return 0
                     ;;
                 --dialect)
@@ -270,15 +277,15 @@ _ocomment() {
                     return 0
                     ;;
                 --jobs)
-                    COMPREPLY=($(compgen -f "${cur}"))
+                    _ocomment_files "${cur}"
                     return 0
                     ;;
                 -j)
-                    COMPREPLY=($(compgen -f "${cur}"))
+                    _ocomment_files "${cur}"
                     return 0
                     ;;
                 --summary)
-                    COMPREPLY=($(compgen -f "${cur}"))
+                    _ocomment_files "${cur}"
                     return 0
                     ;;
                 *)
@@ -296,11 +303,11 @@ _ocomment() {
             fi
             case "${prev}" in
                 --base)
-                    COMPREPLY=($(compgen -f "${cur}"))
+                    _ocomment_files "${cur}"
                     return 0
                     ;;
                 --config)
-                    COMPREPLY=($(compgen -f "${cur}"))
+                    _ocomment_files "${cur}"
                     return 0
                     ;;
                 --policy)
@@ -316,7 +323,7 @@ _ocomment() {
                     return 0
                     ;;
                 --stdin-filename)
-                    COMPREPLY=($(compgen -f "${cur}"))
+                    _ocomment_files "${cur}"
                     return 0
                     ;;
                 --dialect)
@@ -360,15 +367,15 @@ _ocomment() {
                     return 0
                     ;;
                 --jobs)
-                    COMPREPLY=($(compgen -f "${cur}"))
+                    _ocomment_files "${cur}"
                     return 0
                     ;;
                 -j)
-                    COMPREPLY=($(compgen -f "${cur}"))
+                    _ocomment_files "${cur}"
                     return 0
                     ;;
                 --summary)
-                    COMPREPLY=($(compgen -f "${cur}"))
+                    _ocomment_files "${cur}"
                     return 0
                     ;;
                 *)
@@ -386,7 +393,7 @@ _ocomment() {
             fi
             case "${prev}" in
                 --config)
-                    COMPREPLY=($(compgen -f "${cur}"))
+                    _ocomment_files "${cur}"
                     return 0
                     ;;
                 --policy)
@@ -402,7 +409,7 @@ _ocomment() {
                     return 0
                     ;;
                 --stdin-filename)
-                    COMPREPLY=($(compgen -f "${cur}"))
+                    _ocomment_files "${cur}"
                     return 0
                     ;;
                 --dialect)
@@ -446,15 +453,15 @@ _ocomment() {
                     return 0
                     ;;
                 --jobs)
-                    COMPREPLY=($(compgen -f "${cur}"))
+                    _ocomment_files "${cur}"
                     return 0
                     ;;
                 -j)
-                    COMPREPLY=($(compgen -f "${cur}"))
+                    _ocomment_files "${cur}"
                     return 0
                     ;;
                 --summary)
-                    COMPREPLY=($(compgen -f "${cur}"))
+                    _ocomment_files "${cur}"
                     return 0
                     ;;
                 *)
@@ -472,7 +479,7 @@ _ocomment() {
             fi
             case "${prev}" in
                 --config)
-                    COMPREPLY=($(compgen -f "${cur}"))
+                    _ocomment_files "${cur}"
                     return 0
                     ;;
                 --policy)
@@ -488,7 +495,7 @@ _ocomment() {
                     return 0
                     ;;
                 --stdin-filename)
-                    COMPREPLY=($(compgen -f "${cur}"))
+                    _ocomment_files "${cur}"
                     return 0
                     ;;
                 --dialect)
@@ -532,15 +539,15 @@ _ocomment() {
                     return 0
                     ;;
                 --jobs)
-                    COMPREPLY=($(compgen -f "${cur}"))
+                    _ocomment_files "${cur}"
                     return 0
                     ;;
                 -j)
-                    COMPREPLY=($(compgen -f "${cur}"))
+                    _ocomment_files "${cur}"
                     return 0
                     ;;
                 --summary)
-                    COMPREPLY=($(compgen -f "${cur}"))
+                    _ocomment_files "${cur}"
                     return 0
                     ;;
                 *)
@@ -558,11 +565,11 @@ _ocomment() {
             fi
             case "${prev}" in
                 --base)
-                    COMPREPLY=($(compgen -f "${cur}"))
+                    _ocomment_files "${cur}"
                     return 0
                     ;;
                 --config)
-                    COMPREPLY=($(compgen -f "${cur}"))
+                    _ocomment_files "${cur}"
                     return 0
                     ;;
                 --policy)
@@ -578,7 +585,7 @@ _ocomment() {
                     return 0
                     ;;
                 --stdin-filename)
-                    COMPREPLY=($(compgen -f "${cur}"))
+                    _ocomment_files "${cur}"
                     return 0
                     ;;
                 --dialect)
@@ -622,15 +629,15 @@ _ocomment() {
                     return 0
                     ;;
                 --jobs)
-                    COMPREPLY=($(compgen -f "${cur}"))
+                    _ocomment_files "${cur}"
                     return 0
                     ;;
                 -j)
-                    COMPREPLY=($(compgen -f "${cur}"))
+                    _ocomment_files "${cur}"
                     return 0
                     ;;
                 --summary)
-                    COMPREPLY=($(compgen -f "${cur}"))
+                    _ocomment_files "${cur}"
                     return 0
                     ;;
                 *)
@@ -648,11 +655,11 @@ _ocomment() {
             fi
             case "${prev}" in
                 --base)
-                    COMPREPLY=($(compgen -f "${cur}"))
+                    _ocomment_files "${cur}"
                     return 0
                     ;;
                 --config)
-                    COMPREPLY=($(compgen -f "${cur}"))
+                    _ocomment_files "${cur}"
                     return 0
                     ;;
                 --policy)
@@ -668,7 +675,7 @@ _ocomment() {
                     return 0
                     ;;
                 --stdin-filename)
-                    COMPREPLY=($(compgen -f "${cur}"))
+                    _ocomment_files "${cur}"
                     return 0
                     ;;
                 --dialect)
@@ -712,15 +719,15 @@ _ocomment() {
                     return 0
                     ;;
                 --jobs)
-                    COMPREPLY=($(compgen -f "${cur}"))
+                    _ocomment_files "${cur}"
                     return 0
                     ;;
                 -j)
-                    COMPREPLY=($(compgen -f "${cur}"))
+                    _ocomment_files "${cur}"
                     return 0
                     ;;
                 --summary)
-                    COMPREPLY=($(compgen -f "${cur}"))
+                    _ocomment_files "${cur}"
                     return 0
                     ;;
                 *)
@@ -738,7 +745,7 @@ _ocomment() {
             fi
             case "${prev}" in
                 --config)
-                    COMPREPLY=($(compgen -f "${cur}"))
+                    _ocomment_files "${cur}"
                     return 0
                     ;;
                 --policy)
@@ -754,7 +761,7 @@ _ocomment() {
                     return 0
                     ;;
                 --stdin-filename)
-                    COMPREPLY=($(compgen -f "${cur}"))
+                    _ocomment_files "${cur}"
                     return 0
                     ;;
                 --dialect)
@@ -798,15 +805,15 @@ _ocomment() {
                     return 0
                     ;;
                 --jobs)
-                    COMPREPLY=($(compgen -f "${cur}"))
+                    _ocomment_files "${cur}"
                     return 0
                     ;;
                 -j)
-                    COMPREPLY=($(compgen -f "${cur}"))
+                    _ocomment_files "${cur}"
                     return 0
                     ;;
                 --summary)
-                    COMPREPLY=($(compgen -f "${cur}"))
+                    _ocomment_files "${cur}"
                     return 0
                     ;;
                 *)
@@ -824,11 +831,11 @@ _ocomment() {
             fi
             case "${prev}" in
                 --base)
-                    COMPREPLY=($(compgen -f "${cur}"))
+                    _ocomment_files "${cur}"
                     return 0
                     ;;
                 --config)
-                    COMPREPLY=($(compgen -f "${cur}"))
+                    _ocomment_files "${cur}"
                     return 0
                     ;;
                 --policy)
@@ -844,7 +851,7 @@ _ocomment() {
                     return 0
                     ;;
                 --stdin-filename)
-                    COMPREPLY=($(compgen -f "${cur}"))
+                    _ocomment_files "${cur}"
                     return 0
                     ;;
                 --dialect)
@@ -888,15 +895,15 @@ _ocomment() {
                     return 0
                     ;;
                 --jobs)
-                    COMPREPLY=($(compgen -f "${cur}"))
+                    _ocomment_files "${cur}"
                     return 0
                     ;;
                 -j)
-                    COMPREPLY=($(compgen -f "${cur}"))
+                    _ocomment_files "${cur}"
                     return 0
                     ;;
                 --summary)
-                    COMPREPLY=($(compgen -f "${cur}"))
+                    _ocomment_files "${cur}"
                     return 0
                     ;;
                 *)
@@ -1292,7 +1299,7 @@ _ocomment() {
             fi
             case "${prev}" in
                 --config)
-                    COMPREPLY=($(compgen -f "${cur}"))
+                    _ocomment_files "${cur}"
                     return 0
                     ;;
                 --policy)
@@ -1308,7 +1315,7 @@ _ocomment() {
                     return 0
                     ;;
                 --stdin-filename)
-                    COMPREPLY=($(compgen -f "${cur}"))
+                    _ocomment_files "${cur}"
                     return 0
                     ;;
                 --dialect)
@@ -1352,15 +1359,15 @@ _ocomment() {
                     return 0
                     ;;
                 --jobs)
-                    COMPREPLY=($(compgen -f "${cur}"))
+                    _ocomment_files "${cur}"
                     return 0
                     ;;
                 -j)
-                    COMPREPLY=($(compgen -f "${cur}"))
+                    _ocomment_files "${cur}"
                     return 0
                     ;;
                 --summary)
-                    COMPREPLY=($(compgen -f "${cur}"))
+                    _ocomment_files "${cur}"
                     return 0
                     ;;
                 *)
@@ -1378,7 +1385,7 @@ _ocomment() {
             fi
             case "${prev}" in
                 --config)
-                    COMPREPLY=($(compgen -f "${cur}"))
+                    _ocomment_files "${cur}"
                     return 0
                     ;;
                 --policy)
@@ -1394,7 +1401,7 @@ _ocomment() {
                     return 0
                     ;;
                 --stdin-filename)
-                    COMPREPLY=($(compgen -f "${cur}"))
+                    _ocomment_files "${cur}"
                     return 0
                     ;;
                 --dialect)
@@ -1438,15 +1445,15 @@ _ocomment() {
                     return 0
                     ;;
                 --jobs)
-                    COMPREPLY=($(compgen -f "${cur}"))
+                    _ocomment_files "${cur}"
                     return 0
                     ;;
                 -j)
-                    COMPREPLY=($(compgen -f "${cur}"))
+                    _ocomment_files "${cur}"
                     return 0
                     ;;
                 --summary)
-                    COMPREPLY=($(compgen -f "${cur}"))
+                    _ocomment_files "${cur}"
                     return 0
                     ;;
                 *)
@@ -1464,7 +1471,7 @@ _ocomment() {
             fi
             case "${prev}" in
                 --config)
-                    COMPREPLY=($(compgen -f "${cur}"))
+                    _ocomment_files "${cur}"
                     return 0
                     ;;
                 --policy)
@@ -1480,7 +1487,7 @@ _ocomment() {
                     return 0
                     ;;
                 --stdin-filename)
-                    COMPREPLY=($(compgen -f "${cur}"))
+                    _ocomment_files "${cur}"
                     return 0
                     ;;
                 --dialect)
@@ -1524,15 +1531,15 @@ _ocomment() {
                     return 0
                     ;;
                 --jobs)
-                    COMPREPLY=($(compgen -f "${cur}"))
+                    _ocomment_files "${cur}"
                     return 0
                     ;;
                 -j)
-                    COMPREPLY=($(compgen -f "${cur}"))
+                    _ocomment_files "${cur}"
                     return 0
                     ;;
                 --summary)
-                    COMPREPLY=($(compgen -f "${cur}"))
+                    _ocomment_files "${cur}"
                     return 0
                     ;;
                 *)
@@ -1550,7 +1557,7 @@ _ocomment() {
             fi
             case "${prev}" in
                 --config)
-                    COMPREPLY=($(compgen -f "${cur}"))
+                    _ocomment_files "${cur}"
                     return 0
                     ;;
                 --policy)
@@ -1566,7 +1573,7 @@ _ocomment() {
                     return 0
                     ;;
                 --stdin-filename)
-                    COMPREPLY=($(compgen -f "${cur}"))
+                    _ocomment_files "${cur}"
                     return 0
                     ;;
                 --dialect)
@@ -1610,15 +1617,15 @@ _ocomment() {
                     return 0
                     ;;
                 --jobs)
-                    COMPREPLY=($(compgen -f "${cur}"))
+                    _ocomment_files "${cur}"
                     return 0
                     ;;
                 -j)
-                    COMPREPLY=($(compgen -f "${cur}"))
+                    _ocomment_files "${cur}"
                     return 0
                     ;;
                 --summary)
-                    COMPREPLY=($(compgen -f "${cur}"))
+                    _ocomment_files "${cur}"
                     return 0
                     ;;
                 *)
@@ -1636,7 +1643,7 @@ _ocomment() {
             fi
             case "${prev}" in
                 --config)
-                    COMPREPLY=($(compgen -f "${cur}"))
+                    _ocomment_files "${cur}"
                     return 0
                     ;;
                 --policy)
@@ -1652,7 +1659,7 @@ _ocomment() {
                     return 0
                     ;;
                 --stdin-filename)
-                    COMPREPLY=($(compgen -f "${cur}"))
+                    _ocomment_files "${cur}"
                     return 0
                     ;;
                 --dialect)
@@ -1696,15 +1703,15 @@ _ocomment() {
                     return 0
                     ;;
                 --jobs)
-                    COMPREPLY=($(compgen -f "${cur}"))
+                    _ocomment_files "${cur}"
                     return 0
                     ;;
                 -j)
-                    COMPREPLY=($(compgen -f "${cur}"))
+                    _ocomment_files "${cur}"
                     return 0
                     ;;
                 --summary)
-                    COMPREPLY=($(compgen -f "${cur}"))
+                    _ocomment_files "${cur}"
                     return 0
                     ;;
                 *)
@@ -1722,7 +1729,7 @@ _ocomment() {
             fi
             case "${prev}" in
                 --config)
-                    COMPREPLY=($(compgen -f "${cur}"))
+                    _ocomment_files "${cur}"
                     return 0
                     ;;
                 --policy)
@@ -1738,7 +1745,7 @@ _ocomment() {
                     return 0
                     ;;
                 --stdin-filename)
-                    COMPREPLY=($(compgen -f "${cur}"))
+                    _ocomment_files "${cur}"
                     return 0
                     ;;
                 --dialect)
@@ -1782,15 +1789,15 @@ _ocomment() {
                     return 0
                     ;;
                 --jobs)
-                    COMPREPLY=($(compgen -f "${cur}"))
+                    _ocomment_files "${cur}"
                     return 0
                     ;;
                 -j)
-                    COMPREPLY=($(compgen -f "${cur}"))
+                    _ocomment_files "${cur}"
                     return 0
                     ;;
                 --summary)
-                    COMPREPLY=($(compgen -f "${cur}"))
+                    _ocomment_files "${cur}"
                     return 0
                     ;;
                 *)
@@ -1808,19 +1815,19 @@ _ocomment() {
             fi
             case "${prev}" in
                 --name)
-                    COMPREPLY=($(compgen -f "${cur}"))
+                    _ocomment_files "${cur}"
                     return 0
                     ;;
                 --sha256)
-                    COMPREPLY=($(compgen -f "${cur}"))
+                    _ocomment_files "${cur}"
                     return 0
                     ;;
                 --identity)
-                    COMPREPLY=($(compgen -f "${cur}"))
+                    _ocomment_files "${cur}"
                     return 0
                     ;;
                 --config)
-                    COMPREPLY=($(compgen -f "${cur}"))
+                    _ocomment_files "${cur}"
                     return 0
                     ;;
                 --policy)
@@ -1836,7 +1843,7 @@ _ocomment() {
                     return 0
                     ;;
                 --stdin-filename)
-                    COMPREPLY=($(compgen -f "${cur}"))
+                    _ocomment_files "${cur}"
                     return 0
                     ;;
                 --dialect)
@@ -1880,15 +1887,15 @@ _ocomment() {
                     return 0
                     ;;
                 --jobs)
-                    COMPREPLY=($(compgen -f "${cur}"))
+                    _ocomment_files "${cur}"
                     return 0
                     ;;
                 -j)
-                    COMPREPLY=($(compgen -f "${cur}"))
+                    _ocomment_files "${cur}"
                     return 0
                     ;;
                 --summary)
-                    COMPREPLY=($(compgen -f "${cur}"))
+                    _ocomment_files "${cur}"
                     return 0
                     ;;
                 *)
@@ -2018,7 +2025,7 @@ _ocomment() {
             fi
             case "${prev}" in
                 --config)
-                    COMPREPLY=($(compgen -f "${cur}"))
+                    _ocomment_files "${cur}"
                     return 0
                     ;;
                 --policy)
@@ -2034,7 +2041,7 @@ _ocomment() {
                     return 0
                     ;;
                 --stdin-filename)
-                    COMPREPLY=($(compgen -f "${cur}"))
+                    _ocomment_files "${cur}"
                     return 0
                     ;;
                 --dialect)
@@ -2078,15 +2085,15 @@ _ocomment() {
                     return 0
                     ;;
                 --jobs)
-                    COMPREPLY=($(compgen -f "${cur}"))
+                    _ocomment_files "${cur}"
                     return 0
                     ;;
                 -j)
-                    COMPREPLY=($(compgen -f "${cur}"))
+                    _ocomment_files "${cur}"
                     return 0
                     ;;
                 --summary)
-                    COMPREPLY=($(compgen -f "${cur}"))
+                    _ocomment_files "${cur}"
                     return 0
                     ;;
                 *)
@@ -2104,7 +2111,7 @@ _ocomment() {
             fi
             case "${prev}" in
                 --config)
-                    COMPREPLY=($(compgen -f "${cur}"))
+                    _ocomment_files "${cur}"
                     return 0
                     ;;
                 --policy)
@@ -2120,7 +2127,7 @@ _ocomment() {
                     return 0
                     ;;
                 --stdin-filename)
-                    COMPREPLY=($(compgen -f "${cur}"))
+                    _ocomment_files "${cur}"
                     return 0
                     ;;
                 --dialect)
@@ -2164,15 +2171,15 @@ _ocomment() {
                     return 0
                     ;;
                 --jobs)
-                    COMPREPLY=($(compgen -f "${cur}"))
+                    _ocomment_files "${cur}"
                     return 0
                     ;;
                 -j)
-                    COMPREPLY=($(compgen -f "${cur}"))
+                    _ocomment_files "${cur}"
                     return 0
                     ;;
                 --summary)
-                    COMPREPLY=($(compgen -f "${cur}"))
+                    _ocomment_files "${cur}"
                     return 0
                     ;;
                 *)
@@ -2190,7 +2197,7 @@ _ocomment() {
             fi
             case "${prev}" in
                 --config)
-                    COMPREPLY=($(compgen -f "${cur}"))
+                    _ocomment_files "${cur}"
                     return 0
                     ;;
                 --policy)
@@ -2206,7 +2213,7 @@ _ocomment() {
                     return 0
                     ;;
                 --stdin-filename)
-                    COMPREPLY=($(compgen -f "${cur}"))
+                    _ocomment_files "${cur}"
                     return 0
                     ;;
                 --dialect)
@@ -2250,15 +2257,15 @@ _ocomment() {
                     return 0
                     ;;
                 --jobs)
-                    COMPREPLY=($(compgen -f "${cur}"))
+                    _ocomment_files "${cur}"
                     return 0
                     ;;
                 -j)
-                    COMPREPLY=($(compgen -f "${cur}"))
+                    _ocomment_files "${cur}"
                     return 0
                     ;;
                 --summary)
-                    COMPREPLY=($(compgen -f "${cur}"))
+                    _ocomment_files "${cur}"
                     return 0
                     ;;
                 *)
@@ -2276,7 +2283,7 @@ _ocomment() {
             fi
             case "${prev}" in
                 --config)
-                    COMPREPLY=($(compgen -f "${cur}"))
+                    _ocomment_files "${cur}"
                     return 0
                     ;;
                 --policy)
@@ -2292,7 +2299,7 @@ _ocomment() {
                     return 0
                     ;;
                 --stdin-filename)
-                    COMPREPLY=($(compgen -f "${cur}"))
+                    _ocomment_files "${cur}"
                     return 0
                     ;;
                 --dialect)
@@ -2336,15 +2343,15 @@ _ocomment() {
                     return 0
                     ;;
                 --jobs)
-                    COMPREPLY=($(compgen -f "${cur}"))
+                    _ocomment_files "${cur}"
                     return 0
                     ;;
                 -j)
-                    COMPREPLY=($(compgen -f "${cur}"))
+                    _ocomment_files "${cur}"
                     return 0
                     ;;
                 --summary)
-                    COMPREPLY=($(compgen -f "${cur}"))
+                    _ocomment_files "${cur}"
                     return 0
                     ;;
                 *)
@@ -2362,7 +2369,7 @@ _ocomment() {
             fi
             case "${prev}" in
                 --config)
-                    COMPREPLY=($(compgen -f "${cur}"))
+                    _ocomment_files "${cur}"
                     return 0
                     ;;
                 --policy)
@@ -2378,7 +2385,7 @@ _ocomment() {
                     return 0
                     ;;
                 --stdin-filename)
-                    COMPREPLY=($(compgen -f "${cur}"))
+                    _ocomment_files "${cur}"
                     return 0
                     ;;
                 --dialect)
@@ -2422,15 +2429,15 @@ _ocomment() {
                     return 0
                     ;;
                 --jobs)
-                    COMPREPLY=($(compgen -f "${cur}"))
+                    _ocomment_files "${cur}"
                     return 0
                     ;;
                 -j)
-                    COMPREPLY=($(compgen -f "${cur}"))
+                    _ocomment_files "${cur}"
                     return 0
                     ;;
                 --summary)
-                    COMPREPLY=($(compgen -f "${cur}"))
+                    _ocomment_files "${cur}"
                     return 0
                     ;;
                 *)
@@ -2448,7 +2455,7 @@ _ocomment() {
             fi
             case "${prev}" in
                 --config)
-                    COMPREPLY=($(compgen -f "${cur}"))
+                    _ocomment_files "${cur}"
                     return 0
                     ;;
                 --policy)
@@ -2464,7 +2471,7 @@ _ocomment() {
                     return 0
                     ;;
                 --stdin-filename)
-                    COMPREPLY=($(compgen -f "${cur}"))
+                    _ocomment_files "${cur}"
                     return 0
                     ;;
                 --dialect)
@@ -2508,15 +2515,15 @@ _ocomment() {
                     return 0
                     ;;
                 --jobs)
-                    COMPREPLY=($(compgen -f "${cur}"))
+                    _ocomment_files "${cur}"
                     return 0
                     ;;
                 -j)
-                    COMPREPLY=($(compgen -f "${cur}"))
+                    _ocomment_files "${cur}"
                     return 0
                     ;;
                 --summary)
-                    COMPREPLY=($(compgen -f "${cur}"))
+                    _ocomment_files "${cur}"
                     return 0
                     ;;
                 *)
@@ -2534,11 +2541,11 @@ _ocomment() {
             fi
             case "${prev}" in
                 --base)
-                    COMPREPLY=($(compgen -f "${cur}"))
+                    _ocomment_files "${cur}"
                     return 0
                     ;;
                 --config)
-                    COMPREPLY=($(compgen -f "${cur}"))
+                    _ocomment_files "${cur}"
                     return 0
                     ;;
                 --policy)
@@ -2554,7 +2561,7 @@ _ocomment() {
                     return 0
                     ;;
                 --stdin-filename)
-                    COMPREPLY=($(compgen -f "${cur}"))
+                    _ocomment_files "${cur}"
                     return 0
                     ;;
                 --dialect)
@@ -2598,15 +2605,15 @@ _ocomment() {
                     return 0
                     ;;
                 --jobs)
-                    COMPREPLY=($(compgen -f "${cur}"))
+                    _ocomment_files "${cur}"
                     return 0
                     ;;
                 -j)
-                    COMPREPLY=($(compgen -f "${cur}"))
+                    _ocomment_files "${cur}"
                     return 0
                     ;;
                 --summary)
-                    COMPREPLY=($(compgen -f "${cur}"))
+                    _ocomment_files "${cur}"
                     return 0
                     ;;
                 *)
@@ -2624,11 +2631,11 @@ _ocomment() {
             fi
             case "${prev}" in
                 --base)
-                    COMPREPLY=($(compgen -f "${cur}"))
+                    _ocomment_files "${cur}"
                     return 0
                     ;;
                 --config)
-                    COMPREPLY=($(compgen -f "${cur}"))
+                    _ocomment_files "${cur}"
                     return 0
                     ;;
                 --policy)
@@ -2644,7 +2651,7 @@ _ocomment() {
                     return 0
                     ;;
                 --stdin-filename)
-                    COMPREPLY=($(compgen -f "${cur}"))
+                    _ocomment_files "${cur}"
                     return 0
                     ;;
                 --dialect)
@@ -2688,15 +2695,15 @@ _ocomment() {
                     return 0
                     ;;
                 --jobs)
-                    COMPREPLY=($(compgen -f "${cur}"))
+                    _ocomment_files "${cur}"
                     return 0
                     ;;
                 -j)
-                    COMPREPLY=($(compgen -f "${cur}"))
+                    _ocomment_files "${cur}"
                     return 0
                     ;;
                 --summary)
-                    COMPREPLY=($(compgen -f "${cur}"))
+                    _ocomment_files "${cur}"
                     return 0
                     ;;
                 *)
@@ -2714,7 +2721,7 @@ _ocomment() {
             fi
             case "${prev}" in
                 --config)
-                    COMPREPLY=($(compgen -f "${cur}"))
+                    _ocomment_files "${cur}"
                     return 0
                     ;;
                 --policy)
@@ -2730,7 +2737,7 @@ _ocomment() {
                     return 0
                     ;;
                 --stdin-filename)
-                    COMPREPLY=($(compgen -f "${cur}"))
+                    _ocomment_files "${cur}"
                     return 0
                     ;;
                 --dialect)
@@ -2774,15 +2781,15 @@ _ocomment() {
                     return 0
                     ;;
                 --jobs)
-                    COMPREPLY=($(compgen -f "${cur}"))
+                    _ocomment_files "${cur}"
                     return 0
                     ;;
                 -j)
-                    COMPREPLY=($(compgen -f "${cur}"))
+                    _ocomment_files "${cur}"
                     return 0
                     ;;
                 --summary)
-                    COMPREPLY=($(compgen -f "${cur}"))
+                    _ocomment_files "${cur}"
                     return 0
                     ;;
                 *)
@@ -2800,7 +2807,7 @@ _ocomment() {
             fi
             case "${prev}" in
                 --config)
-                    COMPREPLY=($(compgen -f "${cur}"))
+                    _ocomment_files "${cur}"
                     return 0
                     ;;
                 --policy)
@@ -2816,7 +2823,7 @@ _ocomment() {
                     return 0
                     ;;
                 --stdin-filename)
-                    COMPREPLY=($(compgen -f "${cur}"))
+                    _ocomment_files "${cur}"
                     return 0
                     ;;
                 --dialect)
@@ -2860,15 +2867,15 @@ _ocomment() {
                     return 0
                     ;;
                 --jobs)
-                    COMPREPLY=($(compgen -f "${cur}"))
+                    _ocomment_files "${cur}"
                     return 0
                     ;;
                 -j)
-                    COMPREPLY=($(compgen -f "${cur}"))
+                    _ocomment_files "${cur}"
                     return 0
                     ;;
                 --summary)
-                    COMPREPLY=($(compgen -f "${cur}"))
+                    _ocomment_files "${cur}"
                     return 0
                     ;;
                 *)
@@ -2886,11 +2893,11 @@ _ocomment() {
             fi
             case "${prev}" in
                 --base)
-                    COMPREPLY=($(compgen -f "${cur}"))
+                    _ocomment_files "${cur}"
                     return 0
                     ;;
                 --config)
-                    COMPREPLY=($(compgen -f "${cur}"))
+                    _ocomment_files "${cur}"
                     return 0
                     ;;
                 --policy)
@@ -2906,7 +2913,7 @@ _ocomment() {
                     return 0
                     ;;
                 --stdin-filename)
-                    COMPREPLY=($(compgen -f "${cur}"))
+                    _ocomment_files "${cur}"
                     return 0
                     ;;
                 --dialect)
@@ -2950,15 +2957,15 @@ _ocomment() {
                     return 0
                     ;;
                 --jobs)
-                    COMPREPLY=($(compgen -f "${cur}"))
+                    _ocomment_files "${cur}"
                     return 0
                     ;;
                 -j)
-                    COMPREPLY=($(compgen -f "${cur}"))
+                    _ocomment_files "${cur}"
                     return 0
                     ;;
                 --summary)
-                    COMPREPLY=($(compgen -f "${cur}"))
+                    _ocomment_files "${cur}"
                     return 0
                     ;;
                 *)

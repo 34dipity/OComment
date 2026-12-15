@@ -1359,6 +1359,22 @@ fn run_man() -> Result<u8> {
 fn run_completions(shell: Shell) -> Result<u8> {
     let mut script = Vec::new();
     generate(shell, &mut Cli::command(), "ocomment", &mut script);
+    if shell == Shell::Bash {
+        const FILES: &str = r#"_ocomment_files() {
+    local candidate
+    while IFS= read -r candidate; do
+        COMPREPLY+=("$candidate")
+    done < <(compgen -f -- "$1")
+}
+
+"#;
+        let generated = std::str::from_utf8(&script).context("invalid Bash completion script")?;
+        let body = generated.replace(
+            r#"COMPREPLY=($(compgen -f "${cur}"))"#,
+            r#"_ocomment_files "${cur}""#,
+        );
+        script = [FILES, &body].concat().into_bytes();
+    }
     let mut stdout = output::stdout();
     output::wrote(stdout.write_all(&script))?;
     output::finish(&mut stdout)?;
