@@ -1693,9 +1693,13 @@ mod layout_fields {
         deserializer: D,
     ) -> Result<Option<Language>, D::Error> {
         let fields = Fields::deserialize(deserializer)?;
-        Ok(fields
-            .embedded_layout
-            .or_else(|| (fields.embedded_haskell == Some(true)).then_some(Language::Haskell)))
+        match (fields.embedded_layout, fields.embedded_haskell) {
+            (None, Some(true)) => Ok(Some(Language::Haskell)),
+            (Some(language), Some(flag)) if flag != (language == Language::Haskell) => Err(
+                serde::de::Error::custom("embedded_layout contradicts embedded_haskell"),
+            ),
+            (layout, _) => Ok(layout),
+        }
     }
 }
 

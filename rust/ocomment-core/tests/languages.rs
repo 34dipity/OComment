@@ -5802,6 +5802,21 @@ fn markdown_reports_the_layout_language_of_each_fenced_comment() {
 }
 
 #[test]
+fn markdown_reports_reject_conflicting_layouts() {
+    let report = scan(
+        b"```haskell\nx = 1 -- pad\n```\n",
+        Language::Markdown,
+        ScanOptions::default(),
+    );
+    for (name, flag) in [("lean", true), ("haskell", false)] {
+        let mut fields = serde_json::to_value(&report).unwrap();
+        fields["comments"][0]["embedded_layout"] = name.into();
+        fields["comments"][0]["embedded_haskell"] = flag.into();
+        assert!(serde_json::from_value::<ocomment_core::ScanReport>(fields).is_err());
+    }
+}
+
+#[test]
 fn markdown_unknown_fences_are_opaque() {
     let source = b"```nope\n// not\n```\n```\n/* not */\n```\n";
     let report = scan(source, Language::Markdown, ScanOptions::default());
