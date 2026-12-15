@@ -3874,7 +3874,7 @@ fn write_agent(
 
 const TIDY_PREVIEW_SCHEMA: [&str; 4] = [
     "TIDY groups style edits by rule. FINDING names the path and line range.",
-    "Each `-` line shows the original text. Each `+` line shows its replacement.",
+    "The `-` and `+` lines show excerpts that can omit text or expand tabs.",
     "KEEP names the file where the setting below would disable the rewrite.",
     "BROKEN marks a parse error. UNREADABLE marks a file the scan could not read.",
 ];

@@ -505,6 +505,10 @@ fn tidy_preview_marks_shortened_advice_as_excerpts() {
     assert!(excerpt.ends_with('…'));
     let agent = preview("agent");
     assert!(agent.contains(&format!("+ {excerpt}\n")));
+    assert!(
+        agent.contains("# The `-` and `+` lines show excerpts"),
+        "{agent}"
+    );
     let instruction = decision["instruction"].as_str().unwrap();
     assert!(agent.contains(&format!("TIDY {instruction}")));
     assert!(instruction.contains("excerpts only"), "{instruction}");
