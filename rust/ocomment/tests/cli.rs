@@ -3213,6 +3213,40 @@ fn staged_line_selection_ignores_git_diff_opts() {
 }
 
 #[test]
+fn staged_tidy_leaves_paragraphs_crossing_unchanged_lines_intact() {
+    let original = "/// Original sentence. Existing note.\n";
+    let new = "/// Added sentence. Added note.\n";
+    let separator = "fn documented() {}\n";
+    let old = format!("{original}{separator}");
+    for (first, second) in [(new, original), (original, new)] {
+        let directory = tracked_source_for_move(old.as_bytes(), "true");
+        let root = directory.path();
+        let file = root.join("before.rs");
+        fs::write(
+            root.join(".ocomment.toml"),
+            "version = 1\n[style]\nwrap = 'sentence'\n",
+        )
+        .unwrap();
+        let staged = format!("{first}{second}{separator}/// One. Two.\n");
+        let expected = format!("{first}{second}{separator}/// One.\n/// Two.\n");
+        fs::write(&file, &staged).unwrap();
+        git(root, &["add", "before.rs"]);
+        let preview = run(root, &["diff", "--tidy", "--staged"]);
+        assert_eq!(preview.status.code(), Some(1), "{preview:?}");
+        let diff = String::from_utf8(preview.stdout).unwrap();
+        assert!(diff.contains("+/// Two."), "{diff}");
+        assert!(!diff.contains("-/// Original"), "{diff}");
+        let fixed = run(root, &["fix", "--tidy", "--staged", "--index-only"]);
+        assert_eq!(fixed.status.code(), Some(1), "{fixed:?}");
+        assert_eq!(git(root, &["show", ":before.rs"]), expected.as_bytes());
+        assert_eq!(fs::read(&file).unwrap(), staged.as_bytes());
+        let clean = run(root, &["diff", "--tidy", "--staged"]);
+        assert!(clean.status.success(), "{clean:?}");
+        assert!(clean.stdout.is_empty(), "{clean:?}");
+    }
+}
+
+#[test]
 fn staged_fix_does_not_stage_unrelated_working_tree_changes() {
     let directory = repository();
     let path = directory.path().join("partial stage.rs");
