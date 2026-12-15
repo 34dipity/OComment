@@ -679,7 +679,10 @@ pub(crate) fn scan_bytes(
         return plugin_host.scan_report(
             name,
             bytes,
-            &extension,
+            plugin::PluginLanguage {
+                id: &extension,
+                policy: file.policy_language,
+            },
             file.selection_path(),
             &file.options,
             scanner,

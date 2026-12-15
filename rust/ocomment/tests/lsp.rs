@@ -893,6 +893,22 @@ fn a_plugin_route_cannot_enable_diagnostics_or_edits_for_a_disabled_language() {
 }
 
 #[test]
+fn routed_plugins_keep_haskell_line_markers_in_open_documents() {
+    let workspace = tempfile::tempdir().unwrap();
+    let source = "{-\n#line 7\n-}\n";
+    plugin_route::block(workspace.path(), 0..source.len() - 1);
+    assert_diagnostics_and_save_edits(
+        workspace.path(),
+        source,
+        &[
+            ("A.hs", "plaintext", 0),
+            ("B.custom", "haskell", 0),
+            ("C.custom", "plaintext", 1),
+        ],
+    );
+}
+
+#[test]
 fn routed_plugins_keep_patterns_from_filenames_and_editor_languages() {
     let workspace = tempfile::tempdir().unwrap();
     plugin_route::install(workspace.path());

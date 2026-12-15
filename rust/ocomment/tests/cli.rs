@@ -1561,6 +1561,36 @@ fn plugin_routes_precede_bundled_profiles() {
 }
 
 #[test]
+fn routed_plugins_keep_haskell_line_markers_in_files_buffers_and_the_index() {
+    let directory = repository();
+    let root = directory.path();
+    let source = b"{-\n#line 7\n-}\n";
+    plugin_route::block(root, 0..source.len() - 1);
+    fs::write(root.join("A.hs"), source).unwrap();
+    git(root, &["add", "A.hs"]);
+    for args in [
+        &["check", "--format", "json", "A.hs"][..],
+        &["check", "--format", "json", "--staged"],
+    ] {
+        let result = run(root, args);
+        let report: serde_json::Value = serde_json::from_slice(&result.stdout).unwrap();
+        let file = &report["files"][0];
+        assert_eq!(file["language"], "unknown");
+        assert_eq!(file["report"]["language"], "unknown");
+        assert_eq!(file["read_by"]["kind"], "plugin");
+        assert_eq!(file["report"]["comments"][0]["kind"], "load-bearing");
+        assert!(result.status.success(), "{result:?}");
+    }
+    let buffer = run_stdin(root, &["strip", "--stdin-filename", "A.hs"], source);
+    assert!(buffer.status.success(), "{buffer:?}");
+    assert_eq!(buffer.stdout, source);
+    let fixed = run(root, &["fix", "--staged"]);
+    assert!(fixed.status.success(), "{fixed:?}");
+    assert_eq!(git(root, &["show", ":A.hs"]), source);
+    assert_eq!(fs::read(root.join("A.hs")).unwrap(), source);
+}
+
+#[test]
 fn routed_plugins_keep_language_patterns_in_the_index() {
     let directory = repository();
     let root = directory.path();

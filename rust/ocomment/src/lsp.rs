@@ -2,7 +2,7 @@ use crate::{
     config::{self, ResolvedConfig},
     files,
     output::{kept_label, removable_label, rewritten_label},
-    plugin::PluginHost,
+    plugin::{PluginHost, PluginLanguage},
 };
 use anyhow::Result as AnyResult;
 use ocomment_core::{
@@ -182,7 +182,7 @@ impl Backend {
         };
         let configuration = &context.configuration;
         if let Some(plugin) = files::plugin_for_path(&path, configuration) {
-            let options = match plugin_document_options(&path, document, configuration) {
+            let (policy, options) = match plugin_document_options(&path, document, configuration) {
                 Ok(Some(options)) => options,
                 Ok(None) => return unchanged_result(document.text.as_bytes(), document.language),
                 Err(error) => return plugin_failure(document.text.as_bytes(), error),
@@ -192,7 +192,10 @@ impl Backend {
                 .transform(
                     plugin,
                     document.text.as_bytes(),
-                    &document.language_name,
+                    PluginLanguage {
+                        id: &document.language_name,
+                        policy,
+                    },
                     &path,
                     options,
                 )
@@ -1411,7 +1414,7 @@ fn plugin_document_options(
     path: &Path,
     document: &Document,
     configuration: &ResolvedConfig,
-) -> AnyResult<Option<ocomment_core::TransformOptions>> {
+) -> AnyResult<Option<(Language, ocomment_core::TransformOptions)>> {
     let detected = detect_language(Some(path), document.text.as_bytes());
     let (language, dialect) = detected.map_or((document.language, document.dialect), |found| {
         (found.language, found.dialect)
@@ -1439,7 +1442,7 @@ fn plugin_document_options(
     {
         return Ok(None);
     }
-    Ok(Some(options))
+    Ok(Some((language, options)))
 }
 
 fn incremental_for_document(

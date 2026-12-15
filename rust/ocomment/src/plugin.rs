@@ -7,8 +7,7 @@ use crate::runtime::{
 use crate::{config::PluginsConfig, output::wrote};
 use anyhow::{Context, Result, anyhow, bail, ensure};
 use ocomment_core::{
-    ByteSpan, CommentKind, Language, PreparedScanner, ScanReport, TransformOptions, TransformPlan,
-    TransformResult,
+    ByteSpan, CommentKind, Language, PreparedScanner, ScanReport, TransformOptions, TransformResult,
 };
 use ocomment_plugin_sdk::{API_VERSION, PluginComment, validate_comments};
 use serde::{Deserialize, Serialize};
@@ -76,6 +75,11 @@ impl Drop for TemporaryPath {
 #[derive(Default)]
 pub struct PluginHost {
     runtime: Option<PluginRuntime>,
+}
+
+pub struct PluginLanguage<'a> {
+    pub id: &'a str,
+    pub policy: Language,
 }
 
 struct PluginRuntime {
@@ -198,47 +202,35 @@ impl PluginHost {
         &self,
         name: &str,
         source: &[u8],
-        language: &str,
+        language: PluginLanguage<'_>,
         path: &Path,
         options: TransformOptions,
     ) -> Result<TransformResult> {
         let prepared = PreparedScanner::new(options.scan.clone())
             .context("cannot prepare plugin comment policy")?;
-        Ok(self
-            .transform_plan(name, source, language, path, &options, &prepared)?
-            .finish(source))
-    }
-
-    pub fn transform_plan(
-        &self,
-        name: &str,
-        source: &[u8],
-        language: &str,
-        path: &Path,
-        options: &TransformOptions,
-        prepared: &PreparedScanner,
-    ) -> Result<TransformPlan> {
-        debug_assert_eq!(prepared.options(), &options.scan);
-        let spans = self.scan_plugin_spans(name, source, language, path, options)?;
-        prepared
-            .transform_spans_plan(source, Language::Unknown, &spans, options.layout)
-            .with_context(|| format!("plugin `{name}` spans failed host validation"))
+        let report = self.scan_report(name, source, language, path, &options, &prepared)?;
+        Ok(
+            ocomment_core::plan_report(source, report, options.layout, options.scan.force_invalid)
+                .finish(source),
+        )
     }
 
     pub fn scan_report(
         &self,
         name: &str,
         source: &[u8],
-        language: &str,
+        language: PluginLanguage<'_>,
         path: &Path,
         options: &TransformOptions,
         prepared: &PreparedScanner,
     ) -> Result<ScanReport> {
         debug_assert_eq!(prepared.options(), &options.scan);
-        let spans = self.scan_plugin_spans(name, source, language, path, options)?;
-        prepared
-            .scan_spans(source, Language::Unknown, &spans)
-            .with_context(|| format!("plugin `{name}` spans failed host validation"))
+        let spans = self.scan_plugin_spans(name, source, language.id, path, options)?;
+        let mut report = prepared
+            .scan_spans(source, language.policy, &spans)
+            .with_context(|| format!("plugin `{name}` spans failed host validation"))?;
+        report.language = Language::Unknown;
+        Ok(report)
     }
 
     fn scan_plugin_spans(
@@ -1150,6 +1142,11 @@ mod tests {
     use super::*;
     use std::path::Path;
 
+    const FIXTURE: PluginLanguage<'static> = PluginLanguage {
+        id: "fixture",
+        policy: Language::Unknown,
+    };
+
     #[test]
     fn sha256_uses_standard_lowercase_hex_values() {
         assert_eq!(
@@ -1255,7 +1252,7 @@ mod tests {
             .transform(
                 "empty",
                 source,
-                "fixture",
+                FIXTURE,
                 Path::new("sample.fixture"),
                 TransformOptions::default(),
             )
@@ -1329,7 +1326,7 @@ mod tests {
             .transform(
                 "one",
                 b"a##b",
-                "fixture",
+                FIXTURE,
                 Path::new("sample.fixture"),
                 TransformOptions::default(),
             )
@@ -1341,7 +1338,7 @@ mod tests {
             .transform(
                 "one",
                 b"x",
-                "fixture",
+                FIXTURE,
                 Path::new("sample.fixture"),
                 TransformOptions::default(),
             )
@@ -1391,7 +1388,7 @@ mod tests {
             .transform(
                 "limit",
                 b"x",
-                "fixture",
+                FIXTURE,
                 Path::new("x.fixture"),
                 TransformOptions::default(),
             )
@@ -1416,7 +1413,7 @@ mod tests {
             .transform(
                 "limit",
                 b"x",
-                "fixture",
+                FIXTURE,
                 Path::new("x.fixture"),
                 TransformOptions::default(),
             )

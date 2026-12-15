@@ -45,6 +45,25 @@ dialect = "postgresql"
     .unwrap();
 }
 
+pub fn block(root: &Path, span: std::ops::Range<usize>) {
+    let count = format!(
+        "local.get 1 i32.const {} i32.ge_u local.get 0 i32.load8_u offset={} i32.const 32 i32.ne i32.and",
+        span.end, span.start
+    );
+    add(root, plugin_fixture::span_component(&count, span, 1));
+    fs::write(
+        root.join(".ocomment.toml"),
+        r#"version = 1
+[lsp]
+on_save = true
+[plugins]
+enabled = ["one"]
+routes = { hs = "one", rs = "one", custom = "one" }
+"#,
+    )
+    .unwrap();
+}
+
 pub fn route_disabled_rust(root: &Path) {
     install(root);
     fs::write(
