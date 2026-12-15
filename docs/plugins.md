@@ -39,6 +39,8 @@ An extension route takes precedence over bundled profiles, editor language ident
 Adding a built-in scanner for the extension preserves the route.
 When the configuration excludes the detected language, OComment skips the file before invoking the plugin.
 For example, setting `enabled = false` under `[languages.rust]` excludes `.rs` files even if a plugin claims `rs`.
+The language server checks both file detection and the editor language identifier before invoking a plugin.
+With Rust disabled, the language server also leaves a buffer marked as Rust unchanged when its filename has a custom extension.
 An explicit `--language rust` selects the Rust scanner for the invocation.
 
 Route a locked and enabled plugin by extension.
