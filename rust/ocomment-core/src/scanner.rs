@@ -7799,6 +7799,16 @@ fn is_line_terminator(byte: u8) -> bool {
     matches!(byte, b'\r' | b'\n')
 }
 
+fn agda_line_end(bytes: &[u8], mut index: usize) -> usize {
+    while index < bytes.len()
+        && !matches!(bytes[index], b'\r' | b'\n' | 12)
+        && non_ascii_line_break_width(bytes, index).is_none()
+    {
+        index += 1;
+    }
+    index
+}
+
 fn lf_line_end(bytes: &[u8], start: usize) -> usize {
     let body = &bytes[start..];
     memchr::memchr(b'\n', body).map_or(bytes.len(), |n| {

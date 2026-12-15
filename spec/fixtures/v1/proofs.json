@@ -819,6 +819,98 @@
       }
     },
     {
+      "id": "agda-line-break-feed",
+      "language": "agda",
+      "operation": "transform",
+      "note": "Agda reads the definition after the line separator.",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "a : Set1 -- drop\fa = Set\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 9,
+            "end": 16,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "a : Set1 \fa = Set\n"
+      }
+    },
+    {
+      "id": "agda-line-break-nel",
+      "language": "agda",
+      "operation": "transform",
+      "note": "Agda reads the definition after the line separator.",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "a : Set1 -- dropa = Set\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 9,
+            "end": 16,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "a : Set1 a = Set\n"
+      }
+    },
+    {
+      "id": "agda-line-break-ls",
+      "language": "agda",
+      "operation": "transform",
+      "note": "Agda reads the definition after the line separator.",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "a : Set1 -- drop a = Set\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 9,
+            "end": 16,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "a : Set1  a = Set\n"
+      }
+    },
+    {
+      "id": "agda-line-break-ps",
+      "language": "agda",
+      "operation": "transform",
+      "note": "Agda reads the definition after the line separator.",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "a : Set1 -- drop a = Set\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 9,
+            "end": 16,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "a : Set1  a = Set\n"
+      }
+    },
+    {
       "id": "agda-literal-and-comment",
       "language": "agda",
       "operation": "transform",

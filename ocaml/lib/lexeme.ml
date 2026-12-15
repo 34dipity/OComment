@@ -33,6 +33,15 @@ let non_ascii_line_break_width source index =
               || Bytes.get source (index + 2) = '\xa9') then Some 3
   else None
 
+let agda_line_end source index =
+  let rec loop i =
+    if i >= Bytes.length source then i
+    else match Bytes.get source i with
+      | '\r' | '\n' | '\012' -> i
+      | _ when Option.is_some (non_ascii_line_break_width source i) -> i
+      | _ -> loop (i + 1)
+  in loop index
+
 let consume_newline source index =
   if starts source index "\r\n" then index + 2 else index + 1
 
