@@ -3675,6 +3675,33 @@ fn repository_with_limits() -> TempDir {
 }
 
 #[test]
+fn staged_fixes_apply_exclusions_to_the_requested_paths() {
+    let directory = repository_with_limits();
+    let root = directory.path();
+    let fixed = run(
+        root,
+        &[
+            "fix",
+            "--staged",
+            "--index-only",
+            "--policy",
+            "all",
+            "src",
+            ":(exclude)src/tall.rs",
+        ],
+    );
+    assert_eq!(fixed.status.code(), Some(1), "{fixed:?}");
+    assert_eq!(git(root, &["show", ":src/y.rs"]), b"let b = 2; \n");
+    for path in ["src/tall.rs", ".hidden/x.rs", "wide.rs"] {
+        assert_eq!(
+            git(root, &["show", &format!(":{path}")]),
+            fs::read(root.join(path)).unwrap(),
+            "{path}"
+        );
+    }
+}
+
+#[test]
 fn a_staged_pathspec_is_resolved_where_it_was_typed() {
     let directory = repository_with_limits();
 

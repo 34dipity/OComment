@@ -475,23 +475,26 @@ struct StagedBlob {
 
 fn staged_paths(root: &Path, filters: &[PathBuf]) -> Result<StagedPaths> {
     let base = pathspec_base(root);
-    let mut paths = list_staged(&base, None)?;
+    let mut paths = list_staged(&base, &[])?;
     let mut named = BTreeSet::new();
     if !filters.is_empty() {
-        let mut selected = BTreeSet::new();
-        for pathspec in filters {
-            let listed = list_staged(&base, Some(pathspec))?;
-            if !names_whole_tree(pathspec, &base, root) {
-                named.extend(listed.keys().cloned());
-            }
-            selected.extend(listed.into_keys());
+        let selected = list_staged(&base, filters)?;
+        paths.retain(|path, _| selected.contains_key(path));
+        let explicit: Vec<_> = filters
+            .iter()
+            .filter(|path| !names_whole_tree(path, &base, root))
+            .cloned()
+            .collect();
+        if explicit.len() == filters.len() {
+            named.extend(selected.into_keys());
+        } else if !explicit.is_empty() {
+            named.extend(list_staged(&base, &explicit)?.into_keys());
         }
-        paths.retain(|path, _| selected.contains(path));
     }
     Ok(StagedPaths { paths, named })
 }
 
-fn list_staged(base: &Path, pathspec: Option<&Path>) -> Result<BTreeMap<PathBuf, StagedObject>> {
+fn list_staged(base: &Path, filters: &[PathBuf]) -> Result<BTreeMap<PathBuf, StagedObject>> {
     let mut command = Command::new("git");
     command.current_dir(base).args([
         "diff",
@@ -503,9 +506,7 @@ fn list_staged(base: &Path, pathspec: Option<&Path>) -> Result<BTreeMap<PathBuf,
         "--diff-filter=ACMR",
         "--",
     ]);
-    if let Some(pathspec) = pathspec {
-        command.arg(pathspec);
-    }
+    command.args(filters);
     let output = command_output(&mut command, "cannot list staged paths")?;
     parse_staged_paths(&output)
 }
