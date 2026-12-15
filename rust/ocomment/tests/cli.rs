@@ -3702,7 +3702,7 @@ fn staged_fixes_apply_exclusions_to_the_requested_paths() {
 }
 
 #[test]
-fn staged_exclusions_do_not_name_the_remaining_files() {
+fn staged_root_and_exclusion_filters_preserve_implicit_limits() {
     let directory = repository_with_limits();
     let root = directory.path();
     let bare = run(root, &["check", "--staged"]);
@@ -3710,33 +3710,12 @@ fn staged_exclusions_do_not_name_the_remaining_files() {
     for filters in [
         &["check", "--staged", ":!absent.rs"][..],
         &["check", "--staged", ".", ":(exclude)absent.rs"],
+        &["check", "--staged", ":"],
+        &["check", "--staged", ":/"],
+        &["check", "--staged", ":(top)"],
+        &["check", "--staged", ":."],
     ] {
-        let checked = run(root, filters);
-        assert_eq!(checked.status.code(), bare.status.code(), "{filters:?}");
-        assert_eq!(
-            String::from_utf8(checked.stdout).unwrap(),
-            String::from_utf8_lossy(&bare.stdout),
-            "{filters:?}"
-        );
-        assert_eq!(checked.stderr, bare.stderr);
-    }
-}
-
-#[test]
-fn staged_root_pathspecs_preserve_the_implicit_file_limits() {
-    let directory = repository_with_limits();
-    let root = directory.path();
-    let bare = run(root, &["check", "--staged"]);
-    assert_eq!(bare.status.code(), Some(1));
-    for filter in [":", ":/", ":(top)", ":."] {
-        let checked = run(root, &["check", "--staged", filter]);
-        assert_eq!(checked.status.code(), bare.status.code(), "{filter}");
-        assert_eq!(
-            String::from_utf8(checked.stdout).unwrap(),
-            String::from_utf8_lossy(&bare.stdout),
-            "{filter}"
-        );
-        assert_eq!(checked.stderr, bare.stderr);
+        assert_eq!(run(root, filters), bare, "{filters:?}");
     }
 }
 
