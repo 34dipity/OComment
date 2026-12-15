@@ -2100,6 +2100,32 @@ fn staged_line_selection_excludes_context_between_hunks() {
 }
 
 #[test]
+fn staged_line_selection_ignores_git_diff_opts() {
+    let directory = repository();
+    let root = directory.path();
+    let path = root.join("value.rs");
+    fs::write(&path, "let value = 1; // existing\n").unwrap();
+    git(root, &["add", "value.rs"]);
+    git(root, &["commit", "-qm", "base"]);
+    fs::write(
+        &path,
+        "let value = 1; // existing\nlet added = 2; // drop\n",
+    )
+    .unwrap();
+    git(root, &["add", "value.rs"]);
+    let fixed = command()
+        .current_dir(root)
+        .env("PATH", test_path())
+        .env("GIT_DIFF_OPTS", "--unified=10")
+        .args(["fix", "--staged", "--index-only", "--policy", "all"])
+        .output()
+        .unwrap();
+    assert_eq!(fixed.status.code(), Some(1), "{fixed:?}");
+    let updated = String::from_utf8(git(root, &["show", ":value.rs"])).unwrap();
+    assert_eq!(updated, "let value = 1; // existing\nlet added = 2; \n");
+}
+
+#[test]
 fn staged_fix_does_not_stage_unrelated_working_tree_changes() {
     let directory = repository();
     let path = directory.path().join("partial stage.rs");
