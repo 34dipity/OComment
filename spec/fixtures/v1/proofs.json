@@ -2868,6 +2868,206 @@
       }
     },
     {
+      "id": "tla-line-tag",
+      "language": "tla",
+      "operation": "transform",
+      "options": {
+        "allow": {
+          "tags": [
+            "NOTE"
+          ]
+        },
+        "layout": "lines"
+      },
+      "source_utf8": "\\* NOTE: protect\n\\* NOTED: strip\n\\* ordinary\n",
+      "note": "The allowed tag starts after the complete line delimiter.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 16,
+            "kind": "line",
+            "action": "keep"
+          },
+          {
+            "start": 17,
+            "end": 32,
+            "kind": "line",
+            "action": "remove"
+          },
+          {
+            "start": 33,
+            "end": 44,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "\\* NOTE: protect\n\n\n"
+      }
+    },
+    {
+      "id": "mizar-line-tag",
+      "language": "mizar",
+      "operation": "transform",
+      "options": {
+        "allow": {
+          "tags": [
+            "NOTE"
+          ]
+        },
+        "layout": "lines"
+      },
+      "source_utf8": ":: NOTE: protect\n:: NOTED: strip\n:: ordinary\n",
+      "note": "The allowed tag starts after the complete line delimiter.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 16,
+            "kind": "line",
+            "action": "keep"
+          },
+          {
+            "start": 17,
+            "end": 32,
+            "kind": "line",
+            "action": "remove"
+          },
+          {
+            "start": 33,
+            "end": 44,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": ":: NOTE: protect\n\n\n"
+      }
+    },
+    {
+      "id": "twelf-line-tag",
+      "language": "twelf",
+      "operation": "transform",
+      "options": {
+        "allow": {
+          "tags": [
+            "NOTE"
+          ]
+        },
+        "layout": "lines"
+      },
+      "source_utf8": "%% NOTE: protect\n%% NOTED: strip\n%% ordinary\n",
+      "note": "The allowed tag starts after the complete line delimiter.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 16,
+            "kind": "line",
+            "action": "keep"
+          },
+          {
+            "start": 17,
+            "end": 32,
+            "kind": "line",
+            "action": "remove"
+          },
+          {
+            "start": 33,
+            "end": 44,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "%% NOTE: protect\n\n\n"
+      }
+    },
+    {
+      "id": "dimacs-line-tag",
+      "language": "dimacs",
+      "operation": "transform",
+      "options": {
+        "allow": {
+          "tags": [
+            "NOTE"
+          ]
+        },
+        "layout": "lines"
+      },
+      "source_utf8": "c NOTE: protect\nc NOTED: strip\nc ordinary\n",
+      "note": "The allowed tag starts after the complete line delimiter.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 15,
+            "kind": "line",
+            "action": "keep"
+          },
+          {
+            "start": 16,
+            "end": 30,
+            "kind": "line",
+            "action": "remove"
+          },
+          {
+            "start": 31,
+            "end": 41,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "c NOTE: protect\n\n\n"
+      }
+    },
+    {
+      "id": "acl2-line-tag",
+      "language": "acl2",
+      "operation": "transform",
+      "options": {
+        "allow": {
+          "tags": [
+            "NOTE"
+          ]
+        },
+        "layout": "lines"
+      },
+      "source_utf8": ";;; NOTE: protect\n;;; NOTED: strip\n;;; ordinary\n",
+      "note": "The allowed tag starts after the complete line delimiter.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 17,
+            "kind": "line",
+            "action": "keep"
+          },
+          {
+            "start": 18,
+            "end": 34,
+            "kind": "line",
+            "action": "remove"
+          },
+          {
+            "start": 35,
+            "end": 47,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": ";;; NOTE: protect\n\n\n"
+      }
+    },
+    {
       "id": "agda-org-source",
       "language": "agda",
       "operation": "transform",
