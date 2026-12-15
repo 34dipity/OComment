@@ -119,13 +119,16 @@ let project source dialect =
             fence := Some (pos, true, ends)
           ) (List.find_opt matches idris_markers)
         end else if dialect = AgdaOrg then begin
-          let header = String.lowercase_ascii text in
-          let command = first_word header in
-          if command = "#+begin_src" then begin
-            let at = String.length command in
-            let label = first_word (String.sub header at (String.length header - at)) in
+          let header = Bytes.of_string (String.lowercase_ascii text) in
+          let marker = "#+begin_src agda2" in
+          let rec opens start = match seek header marker start with
+            | None -> false
+            | Some at ->
+              let after = at + String.length marker in
+              after = Bytes.length header || ascii_whitespace (Bytes.get header after) || opens after in
+          if opens 0 then begin
             let ends line = String.starts_with ~prefix:"#+end_src" (String.lowercase_ascii line) in
-            fence := Some (pos, label = "agda2", ends)
+            fence := Some (pos, true, ends)
           end
         end else if String.starts_with ~prefix:"```" text then begin
           let n = String.length text in

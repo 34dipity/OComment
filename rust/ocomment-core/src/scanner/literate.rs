@@ -114,12 +114,14 @@ fn idris_separator(suffix: &[u8]) -> Option<usize> {
 
 fn opening(line: &[u8], dialect: Dialect) -> Option<(&'static [u8], bool)> {
     if dialect == Dialect::AgdaOrg {
-        let directive = super::regions::first_word(line);
-        if !directive.eq_ignore_ascii_case(b"#+begin_src") {
-            return None;
-        }
-        let label = super::regions::first_word(&line[directive.len()..]);
-        return Some((b"#+end_src", label.eq_ignore_ascii_case(b"agda2")));
+        const MARKER: &[u8] = b"#+begin_src agda2";
+        let opens = line.windows(MARKER.len()).enumerate().any(|(at, token)| {
+            token.eq_ignore_ascii_case(MARKER)
+                && line
+                    .get(at + MARKER.len())
+                    .is_none_or(u8::is_ascii_whitespace)
+        });
+        return opens.then_some((b"#+end_src", true));
     }
     if matches!(dialect, Dialect::AgdaMarkdown | Dialect::AgdaTypst) {
         let width = line.iter().take_while(|&&b| b == b'`').count();
