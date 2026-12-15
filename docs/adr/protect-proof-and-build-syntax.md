@@ -18,8 +18,9 @@ A shell scan can truncate an instruction.
 ## Decision
 
 Write independent Rust and OCaml scanners.
-Share quote and delimiter rules within each implementation.
-Check language exclusions before invoking plugins so an extension route cannot restore edits to excluded files.
+Share delimiter rules within each scanner.
+Apply language exclusions before plugins and language policies to plugin spans.
+Preserve shell exclusions for [existing build filenames](../languages.md#layout-and-migration).
 Keep semantic directives under load-bearing protection.
 Preserve columns where layout determines the parse and protect text outside literate code.
 Refuse edits when a literal or region has no established end.
@@ -39,6 +40,6 @@ Revisit the design if tokenization needs project context.
 
 ## Confirmation
 
-Compare scanners with recorded expectations and incremental scans with full scans.
-Exercise detection and edits through the CLI, Git index, and language server.
-Validate representative edited files with the corresponding compilers and build tools.
+Check recorded outputs and compare full and incremental scans.
+Test the CLI, Git index, and language server.
+Check edits with compilers and build tools.
