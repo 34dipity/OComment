@@ -21,9 +21,13 @@ pub fn install(root: &Path) {
     fs::write(
         root.join(".ocomment.toml"),
         r#"version = 1
+[lsp]
+on_save = true
+[languages.rust]
+keep_regex = ['^##$']
 [plugins]
 enabled = ["one"]
-routes = { lean = "one", wit = "one" }
+routes = { lean = "one", wit = "one", rs = "one", custom = "one" }
 [profiles.project]
 filenames = ["Profile.lean"]
 line_comments = [{ start = ";;" }]

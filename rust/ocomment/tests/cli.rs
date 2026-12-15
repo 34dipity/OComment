@@ -1315,6 +1315,29 @@ fn haskell_tidy_preserves_haddock_and_literate_structure() {
 }
 
 #[test]
+fn routed_plugins_keep_language_patterns_on_disk_and_in_buffers() {
+    let directory = repository();
+    let root = directory.path();
+    plugin_route::install(root);
+    let source = b"a##b // keep\n";
+    let path = root.join("a.rs");
+    fs::write(&path, source).unwrap();
+    let fixed = run(root, &["fix", "a.rs"]);
+    assert!(fixed.status.success(), "{fixed:?}");
+    assert_eq!(fs::read(&path).unwrap(), source);
+    let buffer = run_stdin(root, &["strip", "--stdin-filename", "a.rs"], source);
+    assert!(buffer.status.success(), "{buffer:?}");
+    assert_eq!(buffer.stdout, source);
+    let check = run(root, &["check", "--explain", "a.rs"]);
+    assert!(check.status.success(), "{check:?}");
+    let report = String::from_utf8(check.stdout).unwrap();
+    assert!(
+        report.contains("matched keep_regex #0 `^##$` ([languages.rust])"),
+        "{report}"
+    );
+}
+
+#[test]
 fn a_plugin_route_cannot_enable_edits_to_a_disabled_language() {
     let directory = repository();
     let root = directory.path();

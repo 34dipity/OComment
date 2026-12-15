@@ -798,9 +798,12 @@ fn run_target(
         .into_par_iter()
         .map(|file| {
             let trace = if needs_explanations {
-                let (traced_language, traced_options, trace) =
-                    resolved.for_path_traced(file.selection_path(), file.language, file.dialect)?;
-                debug_assert_eq!(traced_language, file.language);
+                let (traced_language, traced_options, trace) = resolved.for_path_traced(
+                    file.selection_path(),
+                    file.policy_language,
+                    file.dialect,
+                )?;
+                debug_assert_eq!(traced_language, file.policy_language);
                 debug_assert_eq!(traced_options, file.options);
                 Some(trace)
             } else {

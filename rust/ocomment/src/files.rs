@@ -23,6 +23,7 @@ pub struct SourceFile {
     pub path: PathBuf,
     pub source: Vec<u8>,
     pub language: Language,
+    pub policy_language: Language,
     pub dialect: Dialect,
     pub options: TransformOptions,
     pub profile: Option<DeclarativeProfile>,
@@ -510,11 +511,19 @@ fn route_source(
     } else {
         None
     };
+    let (policy_language, options) = if plugin.is_some()
+        && let Some(found) = detect_language(Some(path), &source)
+    {
+        resolved.for_path(path, found.language, found.dialect)?
+    } else {
+        (language, options)
+    };
     Ok(SourceFile {
         path: path.to_path_buf(),
         origin: Origin::File,
         source,
         language,
+        policy_language,
         dialect: options.scan.dialect,
         options,
         profile,
