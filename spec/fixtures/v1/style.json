@@ -32,6 +32,44 @@
       }
     },
     {
+      "id": "wrap-inner-doc-exclamation",
+      "language": "rust",
+      "operation": "transform",
+      "options": {
+        "policy": "none",
+        "layout": "lines",
+        "style": {
+          "wrap": "sentence",
+          "space_after_marker": true,
+          "trailing_whitespace": false
+        }
+      },
+      "source_utf8": "/*! Alpha\n !beta. */\n",
+      "note": "A leading exclamation mark on a continuation line belongs to the prose.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 20,
+            "kind": "doc-block",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "/*! Alpha !beta. */\n",
+        "runs": [
+          {
+            "start": 0,
+            "end": 20,
+            "origin": "comments",
+            "rule": "wrap",
+            "replacement": "/*! Alpha !beta. */"
+          }
+        ]
+      }
+    },
+    {
       "id": "wrap-twelf-delimiters",
       "language": "twelf",
       "operation": "transform",

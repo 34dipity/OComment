@@ -6992,7 +6992,7 @@ let reflow_block source (comment : comment) rules openers closers =
     match longest openers (fun m -> String.starts_with ~prefix:m raw),
           longest closers (fun m -> String.ends_with ~suffix:m raw) with
     | Some opener, Some closer ->
-      let star = opener.[String.length opener - 1] in
+      let star = if opener = "/*!" then '*' else opener.[String.length opener - 1] in
       let inner = String.sub raw (String.length opener)
           (String.length raw - String.length opener - String.length closer) in
       let rows = String.split_on_char '\n' inner

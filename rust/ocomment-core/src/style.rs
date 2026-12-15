@@ -150,7 +150,10 @@ fn reflow_block(
     if interior.is_empty() {
         return None;
     }
-    let star = opener.chars().next_back()?;
+    let star = match opener {
+        "/*!" => '*',
+        _ => opener.chars().next_back()?,
+    };
     let closer_alone = interior
         .last()?
         .trim()
@@ -162,7 +165,7 @@ fn reflow_block(
     } else {
         interior
     };
-    let prefix = continuation_prefix(carrying, opener)?;
+    let prefix = continuation_prefix(carrying, star)?;
     let mut bodies = Vec::with_capacity(rows.len());
     bodies.push(first.strip_prefix(' ').unwrap_or(first).trim_end());
     for row in carrying {
@@ -206,8 +209,7 @@ fn reflow_block(
     (out.as_bytes() != raw).then(|| out.into_bytes())
 }
 
-fn continuation_prefix<'a>(interior: &[&'a str], opener: &str) -> Option<&'a str> {
-    let star = opener.chars().next_back()?;
+fn continuation_prefix<'a>(interior: &[&'a str], star: char) -> Option<&'a str> {
     let carrying: Vec<&'a str> = interior
         .iter()
         .copied()
