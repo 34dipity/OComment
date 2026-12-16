@@ -92,6 +92,13 @@ class DriverOptions(unittest.TestCase):
         self.assert_refused({"allow": {"tags": None}})
         self.assert_refused({"allow": {"expiry": []}})
 
+    def test_reject_invalid_style(self) -> None:
+        self.assert_refused({"style": {"warp": "sentence"}})
+        self.assert_refused({"style": {"wrap": "sentences"}})
+        self.assert_refused({"style": {"wrap": None}})
+        self.assert_refused({"style": {"space_after_marker": 1}})
+        self.assert_refused({"style": {"trailing_whitespace": "false"}})
+
 
 class BinaryFields(unittest.TestCase):
     def test_binary_payloads(self) -> None:

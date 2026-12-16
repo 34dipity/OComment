@@ -197,6 +197,17 @@ let allow_rules json = read_fields "allow" json (fun get ->
     trailing = get "trailing" `Null |> to_bool_option;
     expiring_tags = get "expiry" (`Assoc []) |> to_assoc |> List.map fst })
 
+let style_rules json = read_fields "style" json (fun get ->
+  let open Yojson.Safe.Util in
+  let wrap = match get "wrap" (`String "preserve") with
+    | `String "sentence" -> Sentence
+    | `String "unwrap" -> Unwrap
+    | `String "preserve" -> Preserve
+    | _ -> failwith "invalid wrap" in
+  { wrap;
+    space_after_marker = get "space_after_marker" `Null |> to_bool_option;
+    trailing_whitespace = get "trailing_whitespace" `Null |> to_bool_option })
+
 let options json = read_fields "options" json (fun get ->
   let open Yojson.Safe.Util in
   let policy = match get "policy" (`String "conservative") with
@@ -221,17 +232,7 @@ let options json = read_fields "options" json (fun get ->
   ({ scan = { policy; dialect; force_invalid; force_protected; keep_kinds;
       remove_kinds; keep_regex; remove_regex;
       allow = allow_rules (get "allow" (`Assoc []));
-      style = (match get "style" (`Assoc []) with
-        | `Assoc _ as style ->
-          { wrap = (match Yojson.Safe.Util.member "wrap" style with
-              | `String "sentence" -> Sentence
-              | `String "unwrap" -> Unwrap
-              | _ -> Preserve);
-            space_after_marker = (match Yojson.Safe.Util.member "space_after_marker" style with
-              | `Bool value -> Some value | _ -> None);
-            trailing_whitespace = (match Yojson.Safe.Util.member "trailing_whitespace" style with
-              | `Bool value -> Some value | _ -> None) }
-        | _ -> failwith "invalid style");
+      style = style_rules (get "style" (`Assoc []));
       protected = get "protected" (`List []) |> to_list |> List.map (fun item ->
         ({ pattern = member_string "contains" item; reason = member_string "reason" item;
            tier = (match Yojson.Safe.Util.member "tier" item with
