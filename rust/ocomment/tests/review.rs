@@ -190,6 +190,49 @@ fn summary_decisions_stop_checks_without_changing_source() {
 }
 
 #[test]
+fn a_summary_warning_asks_for_a_decision_without_offering_a_deletion() {
+    let directory = long_summary();
+    for args in [
+        &["check", "--format", "agent", "summary.rs"][..],
+        &["check", "--format", "review", "summary.rs"],
+        &["fix", "--tidy", "summary.rs"],
+    ] {
+        let output = run(directory.path(), args);
+        let text = String::from_utf8_lossy(&output.stdout);
+        assert_eq!(output.status.code(), Some(1));
+        assert!(
+            text.lines()
+                .any(|line| line.trim_start().starts_with("DECIDE ")
+                    && line.contains("Rust summary")),
+            "{text}"
+        );
+        assert!(text.contains("summary.rs:1"), "{text}");
+        assert!(!text.contains("BROKEN summary.rs"), "{text}");
+        assert!(!text.contains("  OK  "), "{text}");
+        assert!(
+            !text.lines().any(|line| line.starts_with("REMOVE-ALL ")),
+            "{text}"
+        );
+    }
+}
+
+#[test]
+fn the_summary_decision_has_no_replacement_or_removal_route() {
+    let directory = long_summary();
+    let output = run(
+        directory.path(),
+        &["check", "--format", "json", "summary.rs"],
+    );
+    let report: serde_json::Value = serde_json::from_slice(&output.stdout).unwrap();
+    let decision = &report["decisions"][0];
+    assert_eq!(decision["decision"], "rust-summary", "{report}");
+    assert_eq!(decision["comments"], 1);
+    assert_eq!(decision["findings"][0]["line"], 1);
+    assert!(decision.get("keep_instead").is_none());
+    assert!(decision["findings"][0].get("new").is_none());
+}
+
+#[test]
 fn the_review_report_is_the_one_recorded_here() {
     let directory = project();
     let output = run(

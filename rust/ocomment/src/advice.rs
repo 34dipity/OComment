@@ -7,6 +7,7 @@ use std::path::PathBuf;
 
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub enum Decision {
+    RustSummary,
     Promise,
     BesideCode,
     CommentedOutCode,
@@ -21,9 +22,26 @@ pub enum Decision {
 }
 
 impl Decision {
+    pub(crate) const fn removes(&self) -> bool {
+        match self {
+            Self::RustSummary | Self::Restyle { .. } => false,
+            Self::Promise
+            | Self::BesideCode
+            | Self::CommentedOutCode
+            | Self::ExplainsTheItemBelow
+            | Self::AtTheTopOfTheFile
+            | Self::AmongStatements
+            | Self::Expired { .. }
+            | Self::TooLong { .. }
+            | Self::DocumentationTooLong { .. }
+            | Self::StricterThanTheKind { .. } => true,
+        }
+    }
+
     #[must_use]
     pub fn instruction(&self, operation: Operation) -> String {
         match self {
+            Self::RustSummary => "choose where the Rust summary ends".to_owned(),
             Self::Promise => "do what it promises, or delete it".to_owned(),
             Self::BesideCode => "move it above the code, or drop it".to_owned(),
             Self::CommentedOutCode => "delete it — the history has the code".to_owned(),
@@ -56,6 +74,7 @@ impl Decision {
     #[must_use]
     pub const fn name(&self) -> &'static str {
         match self {
+            Self::RustSummary => "rust-summary",
             Self::Promise => "promise",
             Self::BesideCode => "beside-code",
             Self::CommentedOutCode => "commented-out-code",
@@ -99,7 +118,7 @@ impl Decision {
                 StyleRule::SpaceAfterMarker => "[style]\nspace_after_marker = false".to_owned(),
                 StyleRule::TrailingWhitespace => "[style]\ntrailing_whitespace = true".to_owned(),
             }),
-            Self::CommentedOutCode => None,
+            Self::CommentedOutCode | Self::RustSummary => None,
         }
     }
 }
@@ -232,19 +251,40 @@ fn file_items(file: &ProcessedFile, policy: Policy) -> Vec<(Decision, Item)> {
         .filter(|run| run.comments > 0)
         .filter_map(|run| item_of(file, &lines, run, policy))
         .collect();
-    items.extend(restyled(file, &lines, &index));
+    items.extend(style_decisions(file, &lines, &index));
     items
 }
 
-fn restyled(
+fn style_decisions(
     file: &ProcessedFile,
     lines: &[String],
     index: &crate::output::LineIndex,
 ) -> Vec<(Decision, Item)> {
     let report = &file.result.report;
     let mut items: Vec<(usize, (Decision, Item))> = Vec::new();
+    for diagnostic in &report.diagnostics {
+        if diagnostic.is_rust_summary()
+            && let Some(item) = style_item(
+                file,
+                lines,
+                index,
+                diagnostic.span,
+                Decision::RustSummary,
+                None,
+            )
+        {
+            items.push((diagnostic.span.start, item));
+        }
+    }
     for run in &report.runs {
-        if let Some(item) = rewrite_item(file, lines, index, run.span, run.rule, &run.replacement) {
+        if let Some(item) = style_item(
+            file,
+            lines,
+            index,
+            run.span,
+            Decision::Restyle { rule: run.rule },
+            Some(&run.replacement),
+        ) {
             items.push((run.span.start, item));
         }
     }
@@ -259,7 +299,14 @@ fn restyled(
         {
             continue;
         }
-        if let Some(item) = rewrite_item(file, lines, index, comment.span, *rule, replacement) {
+        if let Some(item) = style_item(
+            file,
+            lines,
+            index,
+            comment.span,
+            Decision::Restyle { rule: *rule },
+            Some(replacement),
+        ) {
             items.push((comment.span.start, item));
         }
     }
@@ -267,13 +314,13 @@ fn restyled(
     items.into_iter().map(|(_, item)| item).collect()
 }
 
-fn rewrite_item(
+fn style_item(
     file: &ProcessedFile,
     lines: &[String],
     index: &crate::output::LineIndex,
     span: ocomment_core::ByteSpan,
-    rule: StyleRule,
-    replacement: &[u8],
+    decision: Decision,
+    replacement: Option<&[u8]>,
 ) -> Option<(Decision, Item)> {
     let (first, column) = index.line_column(span.start);
     let (last_line, last_column) = index.line_column(span.end);
@@ -287,13 +334,15 @@ fn rewrite_item(
     }
     let old: Vec<String> = lines.get(first - 1..last)?.to_vec();
     let head = lines.get(first - 1)?.get(..column.saturating_sub(1))?;
-    let text = String::from_utf8_lossy(replacement);
-    let new: Vec<String> = format!("{head}{text}")
-        .lines()
-        .map(sanitize_source_line)
-        .collect();
+    let new = replacement.map_or_else(Vec::new, |bytes| {
+        let text = String::from_utf8_lossy(bytes);
+        format!("{head}{text}")
+            .lines()
+            .map(sanitize_source_line)
+            .collect()
+    });
     Some((
-        Decision::Restyle { rule },
+        decision,
         Item {
             path: file.path.clone(),
             start: span.start,

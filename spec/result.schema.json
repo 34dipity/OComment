@@ -590,6 +590,7 @@
             "among-statements",
             "expired",
             "too-long",
+            "rust-summary",
             "stricter-than-the-kind",
             "wrap",
             "space-after-marker",
@@ -613,7 +614,7 @@
         },
         "keep_instead": {
           "$ref": "#/$defs/keepInstead",
-          "description": "The setting that would stop the question being asked. Absent for the one decision with nothing worth keeping."
+          "description": "The setting that would stop the question being asked, when a keep rule applies."
         }
       }
     },

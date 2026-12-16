@@ -291,6 +291,13 @@ fn reported(comment: &Comment) -> bool {
     comment.disposition().action().changes_bytes()
 }
 
+fn has_summary_decision(report: &ScanReport, comment: &Comment) -> bool {
+    report
+        .diagnostics
+        .iter()
+        .any(|diagnostic| diagnostic.is_rust_summary() && diagnostic.span == comment.span)
+}
+
 fn rewritable_comments(file: &ProcessedFile) -> usize {
     file.result
         .report
@@ -1317,10 +1324,23 @@ fn render_fixed(
             "in",
         )
     };
-    let status = if options.denied_skips == 0 {
-        format!("{green}OK{reset}")
-    } else {
+    let summaries: Vec<_> = files
+        .iter()
+        .flat_map(|file| {
+            file.result
+                .report
+                .diagnostics
+                .iter()
+                .filter(|diagnostic| diagnostic.is_rust_summary())
+                .map(move |diagnostic| (file, diagnostic.span))
+        })
+        .collect();
+    let status = if !summaries.is_empty() {
+        format!("{yellow}REVIEW{reset}")
+    } else if options.denied_skips > 0 {
         format!("{yellow}INCOMPLETE{reset}")
+    } else {
+        format!("{green}OK{reset}")
     };
     wrote(writeln!(output))?;
     wrote(writeln!(
@@ -1329,6 +1349,23 @@ fn render_fixed(
         plural(changed, "file"),
         scanned_clause(files.len(), skipped.len()),
     ))?;
+    if !summaries.is_empty() {
+        wrote(writeln!(output))?;
+        let instruction = crate::advice::Decision::RustSummary.instruction(options.operation);
+        wrote(writeln!(
+            output,
+            "  {bold}{yellow}DECIDE{reset}  {instruction}"
+        ))?;
+        for (file, span) in summaries {
+            let (line, _) = LineIndex::new(&file.source).line_column(span.start);
+            wrote(writeln!(
+                output,
+                "    {blue}{}:{line}{reset}  {dim}{}{reset}",
+                display_path(&file.path, options.presentation.hyperlinks),
+                preview(&file.source, span, PREVIEW_COLUMNS)
+            ))?;
+        }
+    }
     if !options.operation.removes() {
         let left: Vec<(&ProcessedFile, &Comment)> = files
             .iter()
@@ -1367,7 +1404,11 @@ fn render_fixed(
             report
                 .comments
                 .iter()
-                .filter(|comment| !reported(comment) && !covered_by_a_run(report, comment))
+                .filter(|comment| {
+                    !reported(comment)
+                        && !covered_by_a_run(report, comment)
+                        && !has_summary_decision(report, comment)
+                })
                 .map(move |comment| (file, comment))
         })
         .collect();
@@ -1422,9 +1463,13 @@ fn render_review(
     let groups = crate::advice::plan(files, options.policy, options.operation);
     let removable: usize = groups
         .iter()
-        .filter(|group| !matches!(group.decision, crate::advice::Decision::Restyle { .. }))
+        .filter(|group| group.decision.removes())
         .map(crate::advice::Group::comments)
         .sum();
+    let summaries = groups
+        .iter()
+        .find(|group| matches!(group.decision, crate::advice::Decision::RustSummary))
+        .map_or(0, crate::advice::Group::comments);
     let kept: usize = files
         .iter()
         .map(|file| {
@@ -1432,7 +1477,9 @@ fn render_review(
                 .report
                 .comments
                 .iter()
-                .filter(|comment| !reported(comment))
+                .filter(|comment| {
+                    !reported(comment) && !has_summary_decision(&file.result.report, comment)
+                })
                 .count()
         })
         .sum();
@@ -1451,6 +1498,8 @@ fn render_review(
     };
     let mark = if removable > 0 {
         format!("{red}NO{reset}")
+    } else if summaries > 0 {
+        format!("{yellow}REVIEW{reset}")
     } else if restyled > 0 {
         format!("{blue}TIDY{reset}")
     } else if options.denied_skips > 0 {
@@ -1462,7 +1511,11 @@ fn render_review(
     wrote(writeln!(
         output,
         "  {mark}  {bold}{}{reset}{dim} in {} · {} · policy {}{reset}",
-        headline_count(removable, restyled, restyled_noun),
+        if summaries == 0 {
+            headline_count(removable, restyled, restyled_noun)
+        } else {
+            plural(removable + summaries + restyled, "finding")
+        },
         plural(
             touched.max(
                 files
@@ -1595,13 +1648,9 @@ fn render_review(
             for file in files {
                 let explainer = explanations.get(&file.path).map(Explainer::new);
                 let index = LineIndex::new(&file.source);
-                for comment in file
-                    .result
-                    .report
-                    .comments
-                    .iter()
-                    .filter(|comment| !reported(comment))
-                {
+                for comment in file.result.report.comments.iter().filter(|comment| {
+                    !reported(comment) && !has_summary_decision(&file.result.report, comment)
+                }) {
                     let (line, _) = index.line_column(comment.span.start);
                     wrote(writeln!(
                         output,
@@ -3753,12 +3802,17 @@ fn write_agent(
     subject: Subject,
 ) -> Result<()> {
     let groups = crate::advice::plan(files, options.policy, options.operation);
-    let (tidy, removable): (Vec<_>, Vec<_>) = groups
+    let findings: usize = groups.iter().map(crate::advice::Group::comments).sum();
+    let removable: usize = groups
         .iter()
-        .partition(|group| matches!(group.decision, crate::advice::Decision::Restyle { .. }));
-    let to_tidy: usize = tidy.iter().map(|group| group.comments()).sum();
-    let removable: usize = removable.iter().map(|group| group.comments()).sum();
-    let findings = to_tidy + removable;
+        .filter(|group| group.decision.removes())
+        .map(crate::advice::Group::comments)
+        .sum();
+    let to_tidy: usize = groups
+        .iter()
+        .filter(|group| matches!(group.decision, crate::advice::Decision::Restyle { .. }))
+        .map(crate::advice::Group::comments)
+        .sum();
     let broken: Vec<String> = files
         .iter()
         .flat_map(|file| {
@@ -3768,6 +3822,7 @@ fn write_agent(
                 .report
                 .diagnostics
                 .iter()
+                .filter(|diagnostic| diagnostic.severity.is_failure())
                 .map(move |diagnostic| {
                     let (line, _) = index.line_column(diagnostic.span.start);
                     format!(
@@ -3818,7 +3873,7 @@ fn write_agent(
     wrote(writeln!(
         output,
         "# ocomment: {} to answer for{tidy_clause} in {} of {} scanned{unread}, policy {}.",
-        comments(removable, ""),
+        comments(findings - to_tidy, ""),
         touched.len(),
         plural(files.len(), "file"),
         options.policy
