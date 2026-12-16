@@ -239,7 +239,7 @@ The SARIF is uploaded under the `ocomment` category, so it does not collide with
 | `policy` | `""` | Value for `--policy`. Empty leaves the configured policy alone. |
 | `format` | `github` | Value for `--format`. |
 | `args` | `""` | Extra arguments, split on whitespace. |
-| `fail-on-findings` | `"true"` | Fail the step on exit 1. Exit 2 always fails. |
+| `fail-on-findings` | `"true"` | Fail the step on findings or a diff. |
 | `upload-sarif` | `"false"` | Upload the SARIF file to code scanning. |
 | `sarif-file` | `ocomment.sarif` | Where SARIF output is written. |
 | `verify-attestation` | `"true"` | Run `gh attestation verify`; the action fails closed when `gh` is unavailable. Set `false` only as an explicit opt-out. |
@@ -263,11 +263,14 @@ Use a separate workflow step for style previews and leave the action variables u
 
 | Output | Meaning |
 | --- | --- |
-| `exit-code` | `0` clean, `1` removable comments, `2` failure. |
+| `exit-code` | `0` for success, `1` for findings, a diff or denied skips, `2` for failure. |
 | `version` | Release tag downloaded, or the version the supplied binary reported. |
 | `sarif-file` | Absolute path of the SARIF file, empty when `format` is not `sarif`. |
 
-`fail-on-findings: "false"` keeps the step green on exit 1 so a later step can branch on `exit-code`:
+Use `fail-on-findings: "false"` to let a later step handle findings.
+A denied skip still fails the step.
+Use a binary that reports `denied_skips` when passing `--deny-skipped` to the action.
+The action fails if the binary omits a requested coverage result.
 
 ```yaml
       - id: comments
@@ -485,7 +488,14 @@ $ jq .removable_comments counts.json
 `spec/summary.schema.json` is the schema.
 The counts are the ones the run already made, so there is no second scan to pay for and no parsing of the product to get at them — and `comments_removed` is non-zero only for a `fix` that reached the disk.
 
-The GitHub Action uses it for its own outputs.
+With `--deny-skipped`, the summary includes `denied_skips` for working and staged files.
+The count includes only skips that match the selected reasons.
+Interactive fixes report denied skips after applying the edits you accept.
+They leave skipped files untouched.
+
+The GitHub Action exposes the count as `denied-skips`.
+A denied skip leaves `findings-count` and `files-with-findings` empty.
+The summary file still includes counts for the files the scanner read.
 `findings-count`,
 `files-with-findings`, `files-scanned`, `removed-count` and `summary-file` are available to later steps, and the job summary carries a table of the same numbers unless `step-summary: false`:
 

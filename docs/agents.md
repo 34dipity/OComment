@@ -128,6 +128,11 @@ In `.claude/settings.json` for a project, or `~/.claude/settings.json` for every
 A clean edit gets no answer at all, and the edit proceeds under whatever permission rules its user set.
 The hook never answers `allow`: waving an edit past those rules is not what it was asked about.
 
+Add `--deny-skipped=generated-file` to the hook command to reject a generated file skip.
+The agent report marks the check as `INCOMPLETE`.
+The hook denies the proposed edit before a write and reports the missed check after a write.
+Use `--include-generated` to inspect the content.
+
 An unclean edit is denied, with the `--format agent` report as the reason.
 The agent sees it, rewrites, and tries again.
 
