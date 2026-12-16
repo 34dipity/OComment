@@ -38,9 +38,12 @@ import urllib.request
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 OSV = "https://api.osv.dev/v1/querybatch"
 
-ACCEPTED: dict[str, tuple[str, str]] = {
+Package = tuple[str, str]
+Affected = dict[str, set[Package]]
+
+ACCEPTED: dict[str, tuple[Package, str]] = {
     "RUSTSEC-2025-0141": (
-        "bincode",
+        ("crates.io", "bincode"),
         (
             "Unmaintained, not a vulnerability. Reached through `wasmtime-environ`, "
             "which this crate uses to read component-model metadata and never to "
@@ -49,7 +52,7 @@ ACCEPTED: dict[str, tuple[str, str]] = {
         ),
     ),
     "RUSTSEC-2025-0057": (
-        "fxhash",
+        ("crates.io", "fxhash"),
         (
             "Unmaintained, not a vulnerability. Used only by the vendored "
             "`wasm_component_layer` and `wasm_runtime_layer` under "
@@ -59,7 +62,7 @@ ACCEPTED: dict[str, tuple[str, str]] = {
         ),
     ),
     "RUSTSEC-2024-0436": (
-        "paste",
+        ("crates.io", "paste"),
         (
             "Unmaintained, not a vulnerability. A proc-macro reached through "
             "`wasmi_core`, so it runs at build time and ships nothing."
@@ -93,7 +96,7 @@ def npm_packages() -> list[tuple[str, str, str]]:
     return found
 
 
-def advisories(packages: list[tuple[str, str, str]]) -> dict[str, set[str]]:
+def advisories(packages: list[tuple[str, str, str]]) -> Affected:
     queries = [
         {"package": {"name": name, "ecosystem": ecosystem}, "version": version}
         for ecosystem, name, version in packages
@@ -108,32 +111,33 @@ def advisories(packages: list[tuple[str, str, str]]) -> dict[str, set[str]]:
             results = json.load(response)["results"]
     except (urllib.error.URLError, TimeoutError, KeyError) as error:
         raise Unreadable(str(error)) from error
-    found: dict[str, set[str]] = {}
+    found: Affected = {}
     for query, result in zip(packages, results, strict=True):
         for vulnerability in result.get("vulns", []):
-            found.setdefault(vulnerability["id"], set()).add(query[1])
+            found.setdefault(vulnerability["id"], set()).add((query[0], query[1]))
     return found
 
 
-def judge(found: dict[str, set[str]]) -> list[str]:
+def judge(found: Affected) -> list[str]:
     failures = []
-    for identifier, names in sorted(found.items()):
+    for identifier, packages in sorted(found.items()):
+        names = ", ".join(f"{system}:{name}" for system, name in sorted(packages))
         if identifier not in ACCEPTED:
             failures.append(
-                f"{identifier} is reported against {', '.join(sorted(names))} and "
+                f"{identifier} is reported against {names} and "
                 f"is not in the ledger. Fix it, or write down why it is accepted."
             )
             continue
         package, _ = ACCEPTED[identifier]
-        if names != {package}:
+        if packages != {package}:
             failures.append(
-                f"{identifier} is accepted here for `{package}` and OSV now "
-                f"reports it against {', '.join(sorted(names))}"
+                f"{identifier} is accepted here for `{package[0]}:{package[1]}` and OSV now "
+                f"reports it against {names}"
             )
     for identifier, (package, _) in sorted(ACCEPTED.items()):
         if identifier not in found:
             failures.append(
-                f"{identifier} ({package}) is in the ledger and OSV no longer "
+                f"{identifier} ({package[0]}:{package[1]}) is in the ledger and OSV no longer "
                 f"reports it. Remove the entry: an exemption kept past its reason "
                 f"is one nobody is reading."
             )
@@ -141,7 +145,7 @@ def judge(found: dict[str, set[str]]) -> list[str]:
 
 
 def self_test() -> int:
-    unknown = judge({"GHSA-nobody-wrote-this": {"somewhere"}})
+    unknown = judge({"GHSA-nobody-wrote-this": {("npm", "somewhere")}})
     if not any("not in the ledger" in failure for failure in unknown):
         print("self-test: an unrecorded advisory was accepted", file=sys.stderr)
         return 1
@@ -149,7 +153,7 @@ def self_test() -> int:
     if len(stale) != len(ACCEPTED):
         print("self-test: a ledger entry OSV no longer reports was kept", file=sys.stderr)
         return 1
-    moved = judge({next(iter(ACCEPTED)): {"a-different-crate"}})
+    moved = judge({next(iter(ACCEPTED)): {("crates.io", "a-different-crate")}})
     if not any("now reports it against" in failure for failure in moved):
         print("self-test: an entry excused a package it is not about", file=sys.stderr)
         return 1
