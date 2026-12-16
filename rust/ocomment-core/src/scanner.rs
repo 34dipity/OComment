@@ -445,17 +445,29 @@ pub(crate) fn apply_style_rules(
     )
 }
 
-fn splits_rust_summary(source: &[u8], run: &[Comment], replacement: &[u8]) -> bool {
-    let [first] = run else {
-        return false;
-    };
-    first.kind == CommentKind::DocLine
-        && replacement.contains(&b'\n')
-        && source
-            .get(first.span.start..first.span.end)
+fn splits_rust_summary(
+    source: &[u8],
+    run: &[Comment],
+    options: &ScanOptions,
+    markers: crate::Markers<'_>,
+) -> bool {
+    let body = |comment: &Comment| {
+        source
+            .get(comment.span.start..comment.span.end)
             .and_then(|raw| raw.get(3..))
-            .and_then(|raw| std::str::from_utf8(raw).ok())
-            .is_some_and(|text| text.trim().chars().nth(200).is_some())
+            .map(<[u8]>::trim_ascii)
+    };
+    let first = &run[0];
+    first.kind == CommentKind::DocLine
+        && options.style.wrap == crate::Wrap::Sentence
+        && run.get(1).is_none_or(|next| {
+            next.kind == CommentKind::DocLine && body(next).is_some_and(<[u8]>::is_empty)
+        })
+        && body(first)
+            .and_then(|text| std::str::from_utf8(text).ok())
+            .is_some_and(|text| text.chars().nth(200).is_some())
+        && crate::style::reflow_run(source, &run[..1], &options.style, markers, &[])
+            .is_some_and(|replacement| replacement.contains(&b'\n'))
 }
 
 #[must_use]
@@ -482,6 +494,17 @@ pub(crate) fn apply_style_rules_with(
             if !safe_to_reflow(source, language, run) {
                 continue;
             }
+            let run = if language == Language::Rust
+                && splits_rust_summary(source, run, options, markers)
+            {
+                diagnostics.push(Diagnostic::rust_summary(run[0].span));
+                let Some(body) = run.get(2..).filter(|body| !body.is_empty()) else {
+                    continue;
+                };
+                body
+            } else {
+                run
+            };
             let judged = subject_to_shape(run[0].kind);
             let tags = if judged {
                 options.allow.every_tag()
@@ -491,13 +514,6 @@ pub(crate) fn apply_style_rules_with(
             if let Some(replacement) =
                 crate::style::reflow_run(source, run, &options.style, markers, &tags)
             {
-                if language == Language::Rust
-                    && options.style.wrap == crate::Wrap::Sentence
-                    && splits_rust_summary(source, run, &replacement)
-                {
-                    diagnostics.push(Diagnostic::rust_summary(run[0].span));
-                    continue;
-                }
                 runs.push(crate::ProseRun {
                     span: crate::ByteSpan::new(run[0].span.start, run[run.len() - 1].span.end),
                     origin: crate::ProseOrigin::Comments,

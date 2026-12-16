@@ -7273,9 +7273,14 @@ let safe_to_reflow source language (run : comment list) =
       comment.disposition = Keep yaml_structural_trail) run)
     && (not (reads_a_preamble language) || line_span source 0 first.span.start > 2)
 
-let splits_rust_summary source (run : comment list) replacement =
+let splits_rust_summary source (run : comment list) rules openers closers =
+  let separator (comment : comment) =
+    let span = comment.span in
+    comment.kind = DocLine && span.finish - span.start >= 3 &&
+    String.trim (Bytes.sub_string source (span.start + 3) (span.finish - span.start - 3)) = "" in
   match run with
-  | [first] when first.kind = DocLine && Bytes.contains replacement '\n' ->
+  | first :: tail when first.kind = DocLine && first.span.finish - first.span.start >= 3 &&
+      (match tail with [] -> true | next :: _ -> separator next) ->
     let start = first.span.start + 3 in
     let length = max 0 (first.span.finish - start) in
     let text = String.trim (Bytes.sub_string source start length) in
@@ -7286,7 +7291,10 @@ let splits_rust_summary source (run : comment list) replacement =
         let decoded = String.get_utf_8_uchar text offset in
         Uchar.utf_decode_is_valid decoded &&
         exceeds (offset + Uchar.utf_decode_length decoded) (left - 1)
-    in is_utf8 text && exceeds 0 200
+    in is_utf8 text && exceeds 0 200 &&
+      (match reflow_run source [first] rules openers closers [] with
+       | Some replacement -> Bytes.contains replacement '\n'
+       | None -> false)
   | _ -> false
 
 let apply_style_rules_with ?(warn = fun _ -> ()) source language options openers closers (comments : comment list)
@@ -7312,12 +7320,15 @@ let apply_style_rules_with ?(warn = fun _ -> ()) source language options openers
       else
         let tags = if subject_to_shape (List.hd run).kind
           then options.allow.tags @ options.allow.expiring_tags else [] in
+        let run = if language = Rust && options.style.wrap = Sentence &&
+            splits_rust_summary source run options.style openers closers
+          then begin
+            warn { code = "rust-summary"; message = "Choose where the Rust summary ends before wrapping the first paragraph.";
+              severity = Warning; span = (List.hd run).span };
+            match run with _ :: _ :: body -> body | _ -> []
+          end else run in
+        if run = [] then None else
         match reflow_run source run options.style openers closers tags with
-        | Some replacement when language = Rust && options.style.wrap = Sentence &&
-            splits_rust_summary source run replacement ->
-          warn { code = "rust-summary"; message = "Choose where the Rust summary ends before wrapping the first paragraph.";
-            severity = Warning; span = (List.hd run).span };
-          None
         | None -> None
         | Some replacement ->
           let first = List.hd run and last = List.nth run (List.length run - 1) in

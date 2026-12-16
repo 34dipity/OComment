@@ -2,6 +2,60 @@
   "version": 1,
   "cases": [
     {
+      "id": "wrap-rust-summary-before-body",
+      "language": "rust",
+      "operation": "transform",
+      "options": {
+        "policy": "conservative",
+        "layout": "lines",
+        "style": {
+          "wrap": "sentence"
+        }
+      },
+      "source_utf8": "/// A short summary sentence. And a second sentence that makes this first paragraph considerably longer than the threshold clippy uses. The remaining text explains the unusual behavior of the example and the options available for handling it.\n///\n/// The body starts here. It can wrap.\npub fn example() {}\n",
+      "note": "A summary decision leaves a later paragraph available for wrapping.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 242,
+            "kind": "doc-line",
+            "action": "keep"
+          },
+          {
+            "start": 243,
+            "end": 246,
+            "kind": "doc-line",
+            "action": "keep"
+          },
+          {
+            "start": 247,
+            "end": 285,
+            "kind": "doc-line",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": [
+          {
+            "code": "rust-summary",
+            "start": 0,
+            "end": 242
+          }
+        ],
+        "output_utf8": "/// A short summary sentence. And a second sentence that makes this first paragraph considerably longer than the threshold clippy uses. The remaining text explains the unusual behavior of the example and the options available for handling it.\n///\n/// The body starts here.\n/// It can wrap.\npub fn example() {}\n",
+        "runs": [
+          {
+            "start": 247,
+            "end": 285,
+            "origin": "comments",
+            "rule": "wrap",
+            "replacement": "/// The body starts here.\n/// It can wrap."
+          }
+        ]
+      }
+    },
+    {
       "id": "wrap-rust-summary-decision",
       "language": "rust",
       "operation": "transform",
