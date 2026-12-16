@@ -3762,6 +3762,20 @@ fn write_agent(
         })
         .collect();
     let unreadable: Vec<&SkippedFile> = skipped.iter().filter(|item| item.error).collect();
+    if options.denied_skips > 0 {
+        let summary = match skipped {
+            [item] => format!(
+                "{} ({})",
+                sanitize_path(&item.path.to_string_lossy()),
+                sanitize_message(&item.reason)
+            ),
+            _ => plural(options.denied_skips, "file"),
+        };
+        wrote(writeln!(
+            output,
+            "# INCOMPLETE: --deny-skipped rejected {summary}."
+        ))?;
+    }
     if findings == 0 && broken.is_empty() && unreadable.is_empty() {
         return Ok(());
     }
