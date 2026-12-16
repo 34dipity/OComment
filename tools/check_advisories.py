@@ -146,6 +146,7 @@ def advisories(packages: list[tuple[str, str, str]]) -> Affected:
         for ecosystem, name, version in packages
     ]
     pending = list(range(len(packages)))
+    seen: set[tuple[int, str]] = set()
     found: Affected = {}
     while pending:
         results = fetch_page([queries[index] for index in pending])
@@ -155,6 +156,9 @@ def advisories(packages: list[tuple[str, str, str]]) -> Affected:
             for identifier in identifiers:
                 found.setdefault(identifier, set()).add((ecosystem, name))
             if token:
+                if (index, token) in seen:
+                    raise InvalidResponseError("OSV repeated a continuation token")
+                seen.add((index, token))
                 queries[index]["page_token"] = token
                 following.append(index)
         pending = following

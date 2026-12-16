@@ -7,6 +7,28 @@ from tools import check_advisories
 
 
 class BatchReplies(unittest.TestCase):
+    def test_a_cycle_of_continuation_tokens_fails(self) -> None:
+        pages = [
+            BytesIO(b'{"results":[{"next_page_token":"a"}]}'),
+            BytesIO(b'{"results":[{"next_page_token":"b"}]}'),
+            BytesIO(b'{"results":[{"next_page_token":"a"}]}'),
+            BytesIO(b'{"results":[{}]}'),
+        ]
+        with (
+            patch("urllib.request.urlopen", side_effect=pages),
+            self.assertRaisesRegex(ValueError, "OSV"),
+        ):
+            check_advisories.advisories([("npm", "one", "1")])
+
+    def test_identical_tokens_on_separate_queries_are_independent(self) -> None:
+        pages = [
+            BytesIO(b'{"results":[{"next_page_token":"a"},{"next_page_token":"a"}]}'),
+            BytesIO(b'{"results":[{},{"vulns":[{"id":"third"}]}]}'),
+        ]
+        with patch("urllib.request.urlopen", side_effect=pages):
+            found = check_advisories.advisories([("npm", "one", "1"), ("npm", "two", "1")])
+        self.assertEqual(found, {"third": {("npm", "two")}})
+
     def test_pages_stay_with_each_package_version(self) -> None:
         packages = [("npm", "a", "1"), ("crates.io", "b", "1"), ("npm", "a", "2")]
         pages = [
