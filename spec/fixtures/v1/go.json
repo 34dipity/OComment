@@ -2,6 +2,75 @@
   "version": 1,
   "cases": [
     {
+      "id": "go-trailing-after-cr",
+      "language": "go",
+      "operation": "scan",
+      "options": {
+        "policy": "conservative",
+        "layout": "lines"
+      },
+      "source_utf8": "package p\r// a note on the package name\nfunc F() {}\n",
+      "note": "Go treats a carriage return before a trailing comment as horizontal space.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 10,
+            "end": 39,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "go-same-line-after-block",
+      "language": "go",
+      "operation": "scan",
+      "options": {
+        "policy": "conservative",
+        "layout": "lines"
+      },
+      "source_utf8": "package p\n/* Test */\rfunc F() {}\n",
+      "note": "A declaration on the same line as a block comment does not acquire documentation.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 10,
+            "end": 20,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "go-doc-cr-indentation",
+      "language": "go",
+      "operation": "scan",
+      "options": {
+        "policy": "conservative",
+        "layout": "lines"
+      },
+      "source_utf8": "package p\n// Test\r\n\r\rfunc F() {}\n",
+      "note": "Carriage returns after a CRLF pair do not insert a blank line before a declaration.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 10,
+            "end": 17,
+            "kind": "doc-line",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
       "id": "go-doc-embedded-carriage-return",
       "language": "go",
       "operation": "transform",

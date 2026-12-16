@@ -1586,10 +1586,10 @@ let scan_go source options accumulator =
   let rec read scope depth boundary line pending i =
     if i >= size then flush false pending else
     match Bytes.get source i with
-    | ' ' | '\t' -> read scope depth boundary line pending (i + 1)
-    | '\r' | '\n' ->
+    | ' ' | '\t' | '\r' -> read scope depth boundary line pending (i + 1)
+    | '\n' ->
       let pending = if line = `Empty then (flush false pending; []) else pending in
-      read scope depth boundary `Empty pending (Lexeme.consume_newline source i)
+      read scope depth boundary `Empty pending (i + 1)
     | '/' when starts source i "//" || starts source i "/*" ->
       let block = Bytes.get source (i + 1) = '*' in
       let finish, closed = if block then block_end source i false

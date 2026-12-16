@@ -1,4 +1,4 @@
-use super::{Scanner, block_end, byte_order_mark_width, consume_newline, lf_line_end, starts};
+use super::{Scanner, block_end, byte_order_mark_width, lf_line_end, starts};
 use crate::{ByteSpan, CommentKind};
 
 fn name_start(byte: u8) -> bool {
@@ -33,9 +33,9 @@ impl Scanner<'_> {
         let mut after_code = false;
         while pos < bytes.len() && !self.stopped {
             match bytes[pos] {
-                b' ' | b'\t' => pos += 1,
-                b'\r' | b'\n' => {
-                    pos = consume_newline(bytes, pos);
+                b' ' | b'\t' | b'\r' => pos += 1,
+                b'\n' => {
+                    pos += 1;
                     if line_start {
                         leading = None;
                     }
