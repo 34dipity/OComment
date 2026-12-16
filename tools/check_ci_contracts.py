@@ -416,12 +416,13 @@ def check_ci_selection(workflow: str) -> list[str]:
     selectors = sorted(set(CI_CHECKS.values()))
     states = ("success", "failure", "cancelled", "skipped")
     query = ". as $case | ($case.input | (" + match.group(1) + ")) == $case.expected"
+    inputs: list[str] = []
+
+    def add(needs: dict[str, object], expected: bool) -> None:
+        inputs.append(json.dumps({"input": needs, "expected": expected}))
+
     for full in (False, True):
-        inputs: list[str] = []
-
-        def add(needs: dict[str, object], expected: bool) -> None:
-            inputs.append(json.dumps({"input": needs, "expected": expected}))
-
+        inputs.clear()
         for flags in itertools.product((False, True), repeat=len(selectors)):
             selection = dict(zip(selectors, flags, strict=True))
             outputs = {key: str(value).lower() for key, value in selection.items()}
