@@ -1,7 +1,7 @@
 //! Check the verification boundary of the core edit pipeline.
 
 use std::collections::BTreeSet;
-use syn::{ImplItem, Item, Type};
+use syn::visit::Visit;
 
 const MODULES: &[(&str, &str)] = &[
     ("edits", include_str!("../../ocomment-core/src/edits.rs")),
@@ -163,26 +163,65 @@ const ROUTES: &[(Route, &[&str])] = &[
     (Route::ExternalSpans, &["transform::external_report"]),
 ];
 
-fn functions(module: &str, source: &str) -> BTreeSet<String> {
-    let mut names = BTreeSet::new();
-    for item in syn::parse_file(source).unwrap().items {
-        if let Item::Fn(function) = item {
-            assert!(names.insert(format!("{module}::{}", function.sig.ident)));
-        } else if let Item::Impl(block) = item {
-            let Type::Path(receiver) = *block.self_ty else {
-                panic!("unnamed receiver in {module}");
-            };
-            let ty = &receiver.path.segments.last().unwrap().ident;
-            for member in block.items {
-                if let ImplItem::Fn(method) = member {
-                    assert!(names.insert(format!("{module}::{ty}::{}", method.sig.ident)));
-                }
-            }
-        } else if let Item::Mod(child) = item {
-            assert_eq!(child.ident, "tests");
-        }
+struct Functions {
+    path: String,
+    names: BTreeSet<String>,
+}
+
+impl Functions {
+    fn record(&mut self, name: &syn::Ident, body: &syn::Block) {
+        let parent = self.path.len();
+        self.path.push_str(&format!("::{name}"));
+        assert!(
+            self.names.insert(self.path.clone()),
+            "duplicate {}",
+            self.path
+        );
+        self.visit_block(body);
+        self.path.truncate(parent);
     }
-    names
+}
+
+impl Visit<'_> for Functions {
+    fn visit_item_fn(&mut self, function: &syn::ItemFn) {
+        self.record(&function.sig.ident, &function.block);
+    }
+
+    fn visit_item_impl(&mut self, block: &syn::ItemImpl) {
+        let syn::Type::Path(receiver) = &*block.self_ty else {
+            panic!("unnamed receiver in {}", self.path);
+        };
+        let parent = self.path.len();
+        self.path.push_str(&format!(
+            "::{}",
+            receiver.path.segments.last().unwrap().ident
+        ));
+        syn::visit::visit_item_impl(self, block);
+        self.path.truncate(parent);
+    }
+
+    fn visit_impl_item_fn(&mut self, method: &syn::ImplItemFn) {
+        self.record(&method.sig.ident, &method.block);
+    }
+
+    fn visit_item_mod(&mut self, child: &syn::ItemMod) {
+        assert_eq!(child.ident, "tests");
+        assert!(child.attrs.iter().any(|attr| {
+            attr.path().is_ident("cfg")
+                && attr
+                    .parse_args::<syn::Ident>()
+                    .is_ok_and(|name| name == "test")
+        }));
+    }
+}
+
+fn functions(module: &str, source: &str) -> BTreeSet<String> {
+    let mut functions = Functions {
+        path: module.into(),
+        names: BTreeSet::new(),
+    };
+    functions.visit_file(&syn::parse_file(source).unwrap());
+    functions.names
 }
 
 fn missing_proofs(inventory: &str) -> BTreeSet<&'static str> {
@@ -210,6 +249,18 @@ fn bounded_routes_require_a_current_proof() {
     assert_eq!(missing_proofs(&changed), BTreeSet::from([stale]));
     let probes = inventory.replace("kind = \"proof\"", "kind = \"counterexample\"");
     assert_eq!(missing_proofs(&probes).len(), 3);
+}
+
+#[test]
+fn nested_decisions_need_their_own_route() {
+    let source = "struct Plan; impl Plan { fn run() { fn change() {} } }";
+    assert_eq!(
+        functions("sample", source),
+        BTreeSet::from([
+            "sample::Plan::run".into(),
+            "sample::Plan::run::change".into()
+        ])
+    );
 }
 
 #[test]
