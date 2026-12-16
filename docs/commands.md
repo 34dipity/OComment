@@ -14,6 +14,7 @@ to standard output; the run summary and every note go to standard error, so
 `check` exits with status `1` for removals, rewrites, or Rust summaries that need a decision.
 `diff` exits with status `1` when it prints a patch.
 `fix` exits with status `1` for a Rust summary warning, a removal left by `--tidy`, or a change to the index.
+With `--deny-skipped`, a matching skip also sets the exit status to `1`.
 Each command exits with status `2` for invalid source, configuration, plugin, or I/O errors.
 Other successful runs return `0`.
 
@@ -391,9 +392,13 @@ Output:
           Trace what is scanned and summarize every comment kind and skipped file
 
 EXIT STATUS
-  0  Nothing removable was found and every requested change was applied.
-  1  Removable comments were reported, a diff was printed, `--tidy` left a
-     removal for you, or a staged fix rewrote the index.
+  0  The command succeeded.
+  1  At least one of the following conditions applies.
+     `check` found a removal or rewrite, or `diff` found a change.
+     `check` or `fix` needs a decision on a Rust summary.
+     `fix --tidy` left a removal, or a staged fix rewrote the index.
+     `--deny-skipped` rejected a skipped file.
+     `ratchet` found a difference from its ledger.
   2  Invalid source, configuration, plugin, or I/O failure.
 
 FILES

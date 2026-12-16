@@ -5345,6 +5345,7 @@ fn help_documents_exit_status_files_and_examples() {
     let help = String::from_utf8(output.stdout).unwrap();
     for needle in [
         "EXIT STATUS",
+        "`check` or `fix` needs a decision on a Rust summary.",
         "FILES",
         "EXAMPLES",
         ".ocomment.toml",
@@ -7468,6 +7469,7 @@ fn man_page_renders_real_sections_instead_of_one_extra_blob() {
     let page = String::from_utf8(output.stdout).unwrap();
     for needle in [
         ".SH EXIT STATUS",
+        r"\fBcheck\fR or \fBfix\fR needs a decision on a Rust summary.",
         ".SH FILES",
         ".SH EXAMPLES",
         ".SH SEE ALSO",

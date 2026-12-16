@@ -334,6 +334,7 @@ to standard output; the run summary and every note go to standard error, so
 `check` exits with status `1` for removals, rewrites, or Rust summaries that need a decision.
 `diff` exits with status `1` when it prints a patch.
 `fix` exits with status `1` for a Rust summary warning, a removal left by `--tidy`, or a change to the index.
+With `--deny-skipped`, a matching skip also sets the exit status to `1`.
 Each command exits with status `2` for invalid source, configuration, plugin, or I/O errors.
 Other successful runs return `0`.
 
