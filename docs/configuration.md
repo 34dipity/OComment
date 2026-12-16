@@ -198,7 +198,8 @@ A formatter that starts reformatting a repository because it was installed is a 
   `"unwrap"` undoes a break that only exists to keep a line short.
   `"sentence"` undoes those and puts one back after every sentence, so a diff reviews one sentence at a time and a line break means something.
 
-  With `wrap = "sentence"`, OComment leaves a single-line Rust documentation summary intact if splitting the line could trigger [Clippy's `too_long_first_doc_paragraph`](https://github.com/rust-lang/rust/blob/1.100.1/src/tools/clippy/clippy_lints/src/doc/too_long_first_doc_paragraph.rs).
+  With `wrap = "sentence"`, OComment keeps a Rust documentation summary on one line if splitting the line could trigger [Clippy's `too_long_first_doc_paragraph`](https://github.com/rust-lang/rust/blob/1.100.1/src/tools/clippy/clippy_lints/src/doc/too_long_first_doc_paragraph.rs).
+  The `space_after_marker` and `trailing_whitespace` rules can still change spacing on the summary line.
   The check counts Unicode characters in the source after the comment marker.
   A proposed split in a summary longer than 200 characters produces a `rust-summary` warning.
   Choose a shorter summary or start a separate paragraph.
