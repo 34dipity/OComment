@@ -33,6 +33,12 @@ def run_step(
         stub = """
 docker() {
     printf '%s\\n' "$*" >&2
+    case "$1" in
+        create) echo container; return 0 ;;
+        cp) : > "$3"; return 0 ;;
+        rm) return 0 ;;
+        buildx) if [[ $2 == build ]]; then return 53; fi ;;
+    esac
     [[ $1 == buildx && $2 == imagetools && $3 == inspect ]] || return 1
     [[ $4 != "${DENIED:-}" && $4 != "${MISSING:-}" ]]
 }
@@ -107,3 +113,30 @@ class DockerBuild(unittest.TestCase):
                     self.assertNotEqual(result.returncode, 0)
                     self.assertNotIn("imagetools inspect", result.stderr)
                     self.assertEqual(output, "")
+
+    def test_builds_use_pinned_inputs_and_propagate_failures(self) -> None:
+        result, outputs = run_step(
+            SELECT,
+            DENIED=f"docker.io/{FRONTEND}",
+            MISSING=f"docker.io/library/{BUILDER}",
+        )
+        self.assertEqual(result.returncode, 0, result.stderr)
+        settings = dict(line.split("=", 1) for line in outputs.splitlines())
+        for step, context in (
+            (
+                "Build the image from source",
+                f"{BUILDER}=docker-image://mirror.gcr.io/library/{BUILDER}",
+            ),
+            (
+                "Build the image again through the release path",
+                "builder=release/binaries",
+            ),
+        ):
+            with self.subTest(step=step):
+                result, _ = run_step(step, **settings)
+                self.assertEqual(result.returncode, 53, result.stderr)
+                self.assertIn(
+                    f"BUILDKIT_SYNTAX=mirror.gcr.io/{FRONTEND}", result.stderr
+                )
+                self.assertIn(f"--build-context {context}", result.stderr)
+                self.assertIn("--load", result.stderr)
