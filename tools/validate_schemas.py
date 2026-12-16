@@ -11,15 +11,8 @@ import tempfile
 import tomllib
 
 
-def _isolated_environment() -> dict[str, str]:
-    environment = dict(os.environ)
-    empty = tempfile.mkdtemp(prefix="ocomment-no-user-config-")
-    environment.update({"HOME": empty, "XDG_CONFIG_HOME": empty})
-    return environment
-
-
-ISOLATED = _isolated_environment()
-
+def _isolated_environment(home: str) -> dict[str, str]:
+    return {**os.environ, "HOME": home, "XDG_CONFIG_HOME": home}
 
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
@@ -349,7 +342,7 @@ def main() -> int:
                 cwd=directory,
                 check=False,
                 capture_output=True,
-                env=ISOLATED,
+                env=_isolated_environment(raw),
             )
             document = json.loads(completed.stdout)
             jsonschema.validate(document, result_schema)
@@ -363,7 +356,7 @@ def main() -> int:
             cwd=directory,
             check=False,
             capture_output=True,
-            env=ISOLATED,
+            env=_isolated_environment(raw),
         )
     seen: set[str] = set()
     for line in completed.stderr.decode().splitlines():

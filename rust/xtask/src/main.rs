@@ -344,6 +344,7 @@ fn preflight(arguments: &[String]) -> Result<()> {
             "tools/test_publish_crates.py",
             "tools/test_docker_build.py",
             "tools/test_sync_release_docs.py",
+            "tools/test_validate_schemas.py",
             "tools/test_yaml_roundtrip.py",
         ],
     )?;
