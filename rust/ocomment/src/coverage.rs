@@ -230,7 +230,13 @@ pub fn render(coverage: &Coverage, format: OutputFormat) -> Result<()> {
     crate::output::finish(&mut out)
 }
 
-pub fn denied(skipped: &[SkippedFile], reasons: &[&str]) -> Vec<PathBuf> {
+pub fn denied<'a>(
+    skipped: &'a [SkippedFile],
+    reasons: Option<&[SkipReason]>,
+) -> Vec<&'a SkippedFile> {
+    let Some(reasons) = reasons else {
+        return Vec::new();
+    };
     skipped
         .iter()
         .filter(|item| {
@@ -239,8 +245,7 @@ pub fn denied(skipped: &[SkippedFile], reasons: &[&str]) -> Vec<PathBuf> {
             } else {
                 skip_label(&item.reason)
             };
-            reasons.contains(&label)
+            reasons.iter().any(|reason| reason.label() == label)
         })
-        .map(|item| item.path.clone())
         .collect()
 }

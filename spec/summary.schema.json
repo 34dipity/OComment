@@ -25,6 +25,10 @@
     },
     "invalid_files": { "type": "integer", "minimum": 0 },
     "skipped_files": { "type": "integer", "minimum": 0 },
+    "denied_skips": {
+      "description": "Number of skipped files that match --deny-skipped. Present when the caller selects the check.",
+      "type": "integer", "minimum": 0
+    },
     "skipped_by_reason": {
       "description": "Walked skips under a short stable label. A path named on the command line is counted in `skipped_files` and absent here, because it had its own line on standard output.",
       "type": "object",

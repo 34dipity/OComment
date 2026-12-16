@@ -152,6 +152,7 @@ impl Verbosity {
 
 #[derive(Clone, Copy, Debug)]
 pub struct RenderOptions {
+    pub denied_skips: usize,
     pub format: OutputFormat,
     pub operation: Operation,
     pub presentation: Presentation,
@@ -486,6 +487,8 @@ pub enum SkipReason {
     Binary,
     /// Turned off by `[languages.<name>] enabled = false`.
     LanguageDisabled,
+    /// The filename or header marks the file as generated.
+    GeneratedFile,
 }
 
 impl SkipReason {
@@ -497,6 +500,7 @@ impl SkipReason {
             Self::TooLarge => "too large",
             Self::Binary => "binary",
             Self::LanguageDisabled => "language disabled",
+            Self::GeneratedFile => crate::generated::REASON,
         }
     }
 }
@@ -1313,10 +1317,15 @@ fn render_fixed(
             "in",
         )
     };
+    let status = if options.denied_skips == 0 {
+        format!("{green}OK{reset}")
+    } else {
+        format!("{yellow}INCOMPLETE{reset}")
+    };
     wrote(writeln!(output))?;
     wrote(writeln!(
         output,
-        "  {green}OK{reset}  {bold}{headline}{reset}{dim} {preposition} {} · {}{reset}",
+        "  {status}  {bold}{headline}{reset}{dim} {preposition} {} · {}{reset}",
         plural(changed, "file"),
         scanned_clause(files.len(), skipped.len()),
     ))?;
@@ -1444,6 +1453,8 @@ fn render_review(
         format!("{red}NO{reset}")
     } else if restyled > 0 {
         format!("{blue}TIDY{reset}")
+    } else if options.denied_skips > 0 {
+        format!("{yellow}INCOMPLETE{reset}")
     } else {
         format!("{green}OK{reset}")
     };
@@ -3126,6 +3137,7 @@ mod tests {
             (SkipReason::UnknownLanguage, crate::files::NO_LANGUAGE),
             (SkipReason::TooLarge, "larger than 1048576 bytes"),
             (SkipReason::Binary, "binary file (NUL byte)"),
+            (SkipReason::GeneratedFile, crate::generated::REASON),
             (
                 SkipReason::LanguageDisabled,
                 "language disabled by configuration",
@@ -3750,6 +3762,20 @@ fn write_agent(
         })
         .collect();
     let unreadable: Vec<&SkippedFile> = skipped.iter().filter(|item| item.error).collect();
+    if options.denied_skips > 0 {
+        let summary = match skipped {
+            [item] => format!(
+                "{} ({})",
+                sanitize_path(&item.path.to_string_lossy()),
+                sanitize_message(&item.reason)
+            ),
+            _ => plural(options.denied_skips, "file"),
+        };
+        wrote(writeln!(
+            output,
+            "# INCOMPLETE: --deny-skipped rejected {summary}."
+        ))?;
+    }
     if findings == 0 && broken.is_empty() && unreadable.is_empty() {
         return Ok(());
     }
@@ -3904,6 +3930,7 @@ pub fn write_summary(
     files: &[ProcessedFile],
     skipped: &[SkippedFile],
     operation: Operation,
+    denied_skips: Option<usize>,
 ) -> Result<()> {
     let summary = Summary::compute(files, skipped, operation);
     let mut kinds: BTreeMap<&str, usize> = BTreeMap::new();
@@ -3922,7 +3949,7 @@ pub fn write_summary(
     }
     per_file.sort_by(|left, right| right.1.cmp(&left.1).then(left.0.cmp(&right.0)));
     per_file.truncate(TOP_FILES);
-    let document = json!({
+    let mut document = json!({
         "version": 1,
         "operation": match operation {
             Operation::Check => "check",
@@ -3947,6 +3974,9 @@ pub fn write_summary(
             .map(|(path, removable)| json!({ "path": path, "removable": removable }))
             .collect::<Vec<_>>(),
     });
+    if let Some(count) = denied_skips {
+        document["denied_skips"] = json!(count);
+    }
     let rendered =
         serde_json::to_string_pretty(&document).map_err(|error| output_failure(error.into()))?;
     std::fs::write(path, format!("{rendered}\n"))

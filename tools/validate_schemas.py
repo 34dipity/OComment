@@ -374,8 +374,10 @@ def main() -> int:
         directory = pathlib.Path(raw)
         (directory / "schema.rs").write_bytes(b"let value = 1; // removable\n")
         (directory / "opaque.unknownext").write_bytes(b"not a language\n")
+        (directory / "mise.lock").write_bytes(b"version = 1\n")
         runs = (
             (["check"], "check"),
+            (["check", "--deny-skipped=generated-file"], "check"),
             (["scan"], "scan"),
             (["diff"], "diff"),
             (["fix"], "fix"),
@@ -391,6 +393,9 @@ def main() -> int:
             )
             document = json.loads(summary_file.read_text())
             jsonschema.validate(document, summary_schema)
+            if "--deny-skipped=generated-file" in argv and document.get("denied_skips") != 1:
+                print("the summary omitted the denied generated file")
+                return 1
             if document["operation"] != operation:
                 print(f"the summary of a {operation} run says {document['operation']!r}")
                 return 1

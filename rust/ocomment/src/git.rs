@@ -47,6 +47,7 @@ pub struct StagedRequest<'a> {
     pub json: crate::output::JsonOptions,
     pub annotation_level: Option<AnnotationLevel>,
     pub deny_skipped: Option<&'a [output::SkipReason]>,
+    pub summary: Option<&'a Path>,
     pub dry_run: bool,
 }
 
@@ -66,6 +67,7 @@ pub fn run_staged(request: StagedRequest<'_>) -> Result<u8> {
         json,
         annotation_level,
         deny_skipped,
+        summary,
         dry_run,
     } = request;
     let root = repository_root()?;
@@ -279,10 +281,12 @@ pub fn run_staged(request: StagedRequest<'_>) -> Result<u8> {
         fix_index(&root, &entries, index_only, snapshot)?;
     }
     let files: Vec<_> = entries.into_iter().map(|entry| entry.processed).collect();
+    let denied = crate::coverage::denied(&skipped, deny_skipped);
     output::render(
         &files,
         &skipped,
         &RenderOptions {
+            denied_skips: denied.len(),
             format,
             operation,
             presentation,
@@ -297,10 +301,19 @@ pub fn run_staged(request: StagedRequest<'_>) -> Result<u8> {
             policy: resolved.config.policy.mode,
         },
     )?;
+    if let Some(path) = summary {
+        output::write_summary(
+            path,
+            &files,
+            &skipped,
+            operation,
+            deny_skipped.map(|_| denied.len()),
+        )?;
+    }
     if invalid {
         return Ok(2);
     }
-    let denied = crate::cli::deny_exit_code(&skipped, deny_skipped, verbosity)?;
+    let denied = crate::cli::deny_exit_code(&denied, verbosity, true)?;
     Ok(output::exit_code(operation, &files, applied && output::changed(&files)).max(denied))
 }
 

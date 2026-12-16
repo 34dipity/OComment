@@ -308,6 +308,7 @@ Policy:
           - too-large:         Past `[files] max_size`
           - binary:            A NUL byte in the first bytes read
           - language-disabled: Turned off by `[languages.<name>] enabled = false`
+          - generated-file:    The filename or header marks the file as generated
 
       --force-invalid
           Edit a file that failed to scan, outside the bytes the failure covers. What the scanner calls a comment inside them is a guess: the code under an unterminated block opener is reported as part of it and is not a comment
@@ -657,6 +658,7 @@ Policy:
           - too-large:         Past `[files] max_size`
           - binary:            A NUL byte in the first bytes read
           - language-disabled: Turned off by `[languages.<name>] enabled = false`
+          - generated-file:    The filename or header marks the file as generated
 
       --force-invalid
           Edit a file that failed to scan, outside the bytes the failure covers. What the scanner calls a comment inside them is a guess: the code under an unterminated block opener is reported as part of it and is not a comment
@@ -995,6 +997,7 @@ Policy:
           - too-large:         Past `[files] max_size`
           - binary:            A NUL byte in the first bytes read
           - language-disabled: Turned off by `[languages.<name>] enabled = false`
+          - generated-file:    The filename or header marks the file as generated
 
       --force-invalid
           Edit a file that failed to scan, outside the bytes the failure covers. What the scanner calls a comment inside them is a guess: the code under an unterminated block opener is reported as part of it and is not a comment
@@ -1321,6 +1324,7 @@ Policy:
           - too-large:         Past `[files] max_size`
           - binary:            A NUL byte in the first bytes read
           - language-disabled: Turned off by `[languages.<name>] enabled = false`
+          - generated-file:    The filename or header marks the file as generated
 
       --force-invalid
           Edit a file that failed to scan, outside the bytes the failure covers. What the scanner calls a comment inside them is a guess: the code under an unterminated block opener is reported as part of it and is not a comment
@@ -1644,6 +1648,7 @@ Policy:
           - too-large:         Past `[files] max_size`
           - binary:            A NUL byte in the first bytes read
           - language-disabled: Turned off by `[languages.<name>] enabled = false`
+          - generated-file:    The filename or header marks the file as generated
 
       --force-invalid
           Edit a file that failed to scan, outside the bytes the failure covers. What the scanner calls a comment inside them is a guess: the code under an unterminated block opener is reported as part of it and is not a comment
@@ -1954,6 +1959,7 @@ Policy:
           - too-large:         Past `[files] max_size`
           - binary:            A NUL byte in the first bytes read
           - language-disabled: Turned off by `[languages.<name>] enabled = false`
+          - generated-file:    The filename or header marks the file as generated
 
       --force-invalid
           Edit a file that failed to scan, outside the bytes the failure covers. What the scanner calls a comment inside them is a guess: the code under an unterminated block opener is reported as part of it and is not a comment
@@ -2264,6 +2270,7 @@ Policy:
           - too-large:         Past `[files] max_size`
           - binary:            A NUL byte in the first bytes read
           - language-disabled: Turned off by `[languages.<name>] enabled = false`
+          - generated-file:    The filename or header marks the file as generated
 
       --force-invalid
           Edit a file that failed to scan, outside the bytes the failure covers. What the scanner calls a comment inside them is a guess: the code under an unterminated block opener is reported as part of it and is not a comment
@@ -2597,6 +2604,7 @@ Policy:
           - too-large:         Past `[files] max_size`
           - binary:            A NUL byte in the first bytes read
           - language-disabled: Turned off by `[languages.<name>] enabled = false`
+          - generated-file:    The filename or header marks the file as generated
 
       --force-invalid
           Edit a file that failed to scan, outside the bytes the failure covers. What the scanner calls a comment inside them is a guess: the code under an unterminated block opener is reported as part of it and is not a comment
@@ -2914,6 +2922,7 @@ Policy:
           - too-large:         Past `[files] max_size`
           - binary:            A NUL byte in the first bytes read
           - language-disabled: Turned off by `[languages.<name>] enabled = false`
+          - generated-file:    The filename or header marks the file as generated
 
       --force-invalid
           Edit a file that failed to scan, outside the bytes the failure covers. What the scanner calls a comment inside them is a guess: the code under an unterminated block opener is reported as part of it and is not a comment
@@ -3224,6 +3233,7 @@ Policy:
           - too-large:         Past `[files] max_size`
           - binary:            A NUL byte in the first bytes read
           - language-disabled: Turned off by `[languages.<name>] enabled = false`
+          - generated-file:    The filename or header marks the file as generated
 
       --force-invalid
           Edit a file that failed to scan, outside the bytes the failure covers. What the scanner calls a comment inside them is a guess: the code under an unterminated block opener is reported as part of it and is not a comment
@@ -3534,6 +3544,7 @@ Policy:
           - too-large:         Past `[files] max_size`
           - binary:            A NUL byte in the first bytes read
           - language-disabled: Turned off by `[languages.<name>] enabled = false`
+          - generated-file:    The filename or header marks the file as generated
 
       --force-invalid
           Edit a file that failed to scan, outside the bytes the failure covers. What the scanner calls a comment inside them is a guess: the code under an unterminated block opener is reported as part of it and is not a comment
@@ -3853,6 +3864,7 @@ Policy:
           - too-large:         Past `[files] max_size`
           - binary:            A NUL byte in the first bytes read
           - language-disabled: Turned off by `[languages.<name>] enabled = false`
+          - generated-file:    The filename or header marks the file as generated
 
       --force-invalid
           Edit a file that failed to scan, outside the bytes the failure covers. What the scanner calls a comment inside them is a guess: the code under an unterminated block opener is reported as part of it and is not a comment
@@ -4176,6 +4188,7 @@ Policy:
           - too-large:         Past `[files] max_size`
           - binary:            A NUL byte in the first bytes read
           - language-disabled: Turned off by `[languages.<name>] enabled = false`
+          - generated-file:    The filename or header marks the file as generated
 
       --force-invalid
           Edit a file that failed to scan, outside the bytes the failure covers. What the scanner calls a comment inside them is a guess: the code under an unterminated block opener is reported as part of it and is not a comment
@@ -4490,6 +4503,7 @@ Policy:
           - too-large:         Past `[files] max_size`
           - binary:            A NUL byte in the first bytes read
           - language-disabled: Turned off by `[languages.<name>] enabled = false`
+          - generated-file:    The filename or header marks the file as generated
 
       --force-invalid
           Edit a file that failed to scan, outside the bytes the failure covers. What the scanner calls a comment inside them is a guess: the code under an unterminated block opener is reported as part of it and is not a comment
@@ -4800,6 +4814,7 @@ Policy:
           - too-large:         Past `[files] max_size`
           - binary:            A NUL byte in the first bytes read
           - language-disabled: Turned off by `[languages.<name>] enabled = false`
+          - generated-file:    The filename or header marks the file as generated
 
       --force-invalid
           Edit a file that failed to scan, outside the bytes the failure covers. What the scanner calls a comment inside them is a guess: the code under an unterminated block opener is reported as part of it and is not a comment
@@ -5114,6 +5129,7 @@ Policy:
           - too-large:         Past `[files] max_size`
           - binary:            A NUL byte in the first bytes read
           - language-disabled: Turned off by `[languages.<name>] enabled = false`
+          - generated-file:    The filename or header marks the file as generated
 
       --force-invalid
           Edit a file that failed to scan, outside the bytes the failure covers. What the scanner calls a comment inside them is a guess: the code under an unterminated block opener is reported as part of it and is not a comment
@@ -5428,6 +5444,7 @@ Policy:
           - too-large:         Past `[files] max_size`
           - binary:            A NUL byte in the first bytes read
           - language-disabled: Turned off by `[languages.<name>] enabled = false`
+          - generated-file:    The filename or header marks the file as generated
 
       --force-invalid
           Edit a file that failed to scan, outside the bytes the failure covers. What the scanner calls a comment inside them is a guess: the code under an unterminated block opener is reported as part of it and is not a comment
@@ -5742,6 +5759,7 @@ Policy:
           - too-large:         Past `[files] max_size`
           - binary:            A NUL byte in the first bytes read
           - language-disabled: Turned off by `[languages.<name>] enabled = false`
+          - generated-file:    The filename or header marks the file as generated
 
       --force-invalid
           Edit a file that failed to scan, outside the bytes the failure covers. What the scanner calls a comment inside them is a guess: the code under an unterminated block opener is reported as part of it and is not a comment
@@ -6058,6 +6076,7 @@ Policy:
           - too-large:         Past `[files] max_size`
           - binary:            A NUL byte in the first bytes read
           - language-disabled: Turned off by `[languages.<name>] enabled = false`
+          - generated-file:    The filename or header marks the file as generated
 
       --force-invalid
           Edit a file that failed to scan, outside the bytes the failure covers. What the scanner calls a comment inside them is a guess: the code under an unterminated block opener is reported as part of it and is not a comment
@@ -6381,6 +6400,7 @@ Policy:
           - too-large:         Past `[files] max_size`
           - binary:            A NUL byte in the first bytes read
           - language-disabled: Turned off by `[languages.<name>] enabled = false`
+          - generated-file:    The filename or header marks the file as generated
 
       --force-invalid
           Edit a file that failed to scan, outside the bytes the failure covers. What the scanner calls a comment inside them is a guess: the code under an unterminated block opener is reported as part of it and is not a comment
@@ -6704,6 +6724,7 @@ Policy:
           - too-large:         Past `[files] max_size`
           - binary:            A NUL byte in the first bytes read
           - language-disabled: Turned off by `[languages.<name>] enabled = false`
+          - generated-file:    The filename or header marks the file as generated
 
       --force-invalid
           Edit a file that failed to scan, outside the bytes the failure covers. What the scanner calls a comment inside them is a guess: the code under an unterminated block opener is reported as part of it and is not a comment
@@ -7030,6 +7051,7 @@ Policy:
           - too-large:         Past `[files] max_size`
           - binary:            A NUL byte in the first bytes read
           - language-disabled: Turned off by `[languages.<name>] enabled = false`
+          - generated-file:    The filename or header marks the file as generated
 
       --force-invalid
           Edit a file that failed to scan, outside the bytes the failure covers. What the scanner calls a comment inside them is a guess: the code under an unterminated block opener is reported as part of it and is not a comment
@@ -7347,6 +7369,7 @@ Policy:
           - too-large:         Past `[files] max_size`
           - binary:            A NUL byte in the first bytes read
           - language-disabled: Turned off by `[languages.<name>] enabled = false`
+          - generated-file:    The filename or header marks the file as generated
 
       --force-invalid
           Edit a file that failed to scan, outside the bytes the failure covers. What the scanner calls a comment inside them is a guess: the code under an unterminated block opener is reported as part of it and is not a comment
@@ -7657,6 +7680,7 @@ Policy:
           - too-large:         Past `[files] max_size`
           - binary:            A NUL byte in the first bytes read
           - language-disabled: Turned off by `[languages.<name>] enabled = false`
+          - generated-file:    The filename or header marks the file as generated
 
       --force-invalid
           Edit a file that failed to scan, outside the bytes the failure covers. What the scanner calls a comment inside them is a guess: the code under an unterminated block opener is reported as part of it and is not a comment
@@ -7967,6 +7991,7 @@ Policy:
           - too-large:         Past `[files] max_size`
           - binary:            A NUL byte in the first bytes read
           - language-disabled: Turned off by `[languages.<name>] enabled = false`
+          - generated-file:    The filename or header marks the file as generated
 
       --force-invalid
           Edit a file that failed to scan, outside the bytes the failure covers. What the scanner calls a comment inside them is a guess: the code under an unterminated block opener is reported as part of it and is not a comment
@@ -8277,6 +8302,7 @@ Policy:
           - too-large:         Past `[files] max_size`
           - binary:            A NUL byte in the first bytes read
           - language-disabled: Turned off by `[languages.<name>] enabled = false`
+          - generated-file:    The filename or header marks the file as generated
 
       --force-invalid
           Edit a file that failed to scan, outside the bytes the failure covers. What the scanner calls a comment inside them is a guess: the code under an unterminated block opener is reported as part of it and is not a comment

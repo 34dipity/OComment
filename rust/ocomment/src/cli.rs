@@ -279,6 +279,10 @@ impl CommonArgs {
         self.config.as_deref()
     }
 
+    pub(crate) fn deny_skipped(&self) -> Option<&[output::SkipReason]> {
+        self.policy.deny_skipped.as_deref()
+    }
+
     pub(crate) fn preview(&self) -> bool {
         !self.output.no_preview
     }
@@ -771,7 +775,8 @@ fn run_target(
             preview: !common.output.no_preview,
             json: common.json_options(),
             annotation_level: common.output.annotation_level.map(AnnotationLevel::from),
-            deny_skipped: common.policy.deny_skipped.as_deref(),
+            deny_skipped: common.deny_skipped(),
+            summary: common.output.summary.as_deref(),
             dry_run: flags.dry_run,
         });
     }
@@ -930,8 +935,16 @@ fn run_target(
     let io_invalid = discovery.skipped.iter().any(|item| item.error);
     let invalid = report_invalid || io_invalid;
     let may_fix = !io_invalid && (!report_invalid || resolved.config.policy.force_invalid);
+    let denied = coverage::denied(&discovery.skipped, common.deny_skipped());
     if flags.interactive && may_fix {
-        return run_interactive(&files, &discovery.skipped, invalid, presentation, verbosity);
+        return run_interactive(
+            &files,
+            &discovery.skipped,
+            &denied,
+            invalid,
+            presentation,
+            verbosity,
+        );
     }
     let applied = operation.writes() && may_fix;
     if applied {
@@ -955,6 +968,7 @@ fn run_target(
         &files,
         &discovery.skipped,
         &RenderOptions {
+            denied_skips: denied.len(),
             format: common.output.format,
             operation,
             presentation,
@@ -971,7 +985,13 @@ fn run_target(
         &explanations,
     )?;
     if let Some(path) = &common.output.summary {
-        output::write_summary(path, &files, &discovery.skipped, operation)?;
+        output::write_summary(
+            path,
+            &files,
+            &discovery.skipped,
+            operation,
+            common.deny_skipped().map(|_| denied.len()),
+        )?;
     }
     if common.output.format.for_a_person()
         && let Some(line) = overdue.note()
@@ -1004,11 +1024,7 @@ fn run_target(
     if invalid {
         return Ok(2);
     }
-    let denied = deny_exit_code(
-        &discovery.skipped,
-        common.policy.deny_skipped.as_deref(),
-        verbosity,
-    )?;
+    let denied = deny_exit_code(&denied, verbosity, false)?;
     Ok(output::exit_code(operation, &files, false).max(denied))
 }
 
@@ -1052,6 +1068,7 @@ fn verify_rewrite(
 fn run_interactive(
     files: &[ProcessedFile],
     skipped: &[files::SkippedFile],
+    denied: &[&files::SkippedFile],
     invalid: bool,
     presentation: Presentation,
     verbosity: Verbosity,
@@ -1096,7 +1113,10 @@ fn run_interactive(
         Detail::Normal,
         &output::interactive_summary(outcome),
     )?;
-    if invalid { Ok(2) } else { Ok(0) }
+    if invalid {
+        return Ok(2);
+    }
+    deny_exit_code(denied, verbosity, false)
 }
 
 const STDIN_ARGUMENT: &str = "-";
@@ -1978,11 +1998,8 @@ fn run_coverage(target: &TargetArgs, common: &CommonArgs) -> Result<u8> {
     let not_walked = files::not_walked(&paths, &resolved, &reached)?;
     let coverage = coverage::Coverage::compute(&discovery.files, &discovery.skipped, &not_walked);
     coverage::render(&coverage, common.output.format)?;
-    deny_exit_code(
-        &discovery.skipped,
-        common.policy.deny_skipped.as_deref(),
-        common.verbosity(),
-    )
+    let denied = coverage::denied(&discovery.skipped, common.deny_skipped());
+    deny_exit_code(&denied, common.verbosity(), false)
 }
 
 fn run_tags(target: &TargetArgs, common: &CommonArgs) -> Result<u8> {
@@ -2014,37 +2031,44 @@ fn run_tags(target: &TargetArgs, common: &CommonArgs) -> Result<u8> {
 }
 
 pub(crate) fn deny_exit_code(
-    skipped: &[files::SkippedFile],
-    reasons: Option<&[output::SkipReason]>,
+    denied: &[&files::SkippedFile],
     verbosity: Verbosity,
+    staged: bool,
 ) -> Result<u8> {
-    let Some(reasons) = reasons else {
-        return Ok(0);
-    };
-    let labels: Vec<&str> = reasons.iter().map(|reason| reason.label()).collect();
-    let denied = coverage::denied(skipped, &labels);
     if denied.is_empty() {
         return Ok(0);
     }
     let stderr = io::stderr();
     let mut report = stderr.lock();
-    for path in &denied {
+    for item in denied {
         output::note(
             &mut report,
             verbosity,
             Detail::Normal,
             &format!(
                 "{}: passed over, and --deny-skipped refuses that",
-                output::sanitize_path(&path.to_string_lossy())
+                output::sanitize_path(&item.path.to_string_lossy())
             ),
         )?;
     }
+    let advice = if denied
+        .iter()
+        .any(|item| !item.error && item.reason == crate::generated::REASON)
+    {
+        if staged {
+            "Run ocomment check --include-generated --staged to inspect the index."
+        } else {
+            "Run ocomment check --include-generated with the same targets."
+        }
+    } else {
+        "Teach the language, exclude the path, or drop the reason from --deny-skipped."
+    };
     output::note(
         &mut report,
         verbosity,
         Detail::Normal,
         &format!(
-            "{} {} not covered; teach the language, exclude the path, or drop the reason from --deny-skipped.",
+            "{} {} not covered. {advice}",
             output::plural(denied.len(), "file"),
             if denied.len() == 1 { "was" } else { "were" }
         ),

@@ -239,7 +239,7 @@ The SARIF is uploaded under the `ocomment` category, so it does not collide with
 | `policy` | `""` | Value for `--policy`. Empty leaves the configured policy alone. |
 | `format` | `github` | Value for `--format`. |
 | `args` | `""` | Extra arguments, split on whitespace. |
-| `fail-on-findings` | `"true"` | Fail the step on exit 1. Exit 2 always fails. |
+| `fail-on-findings` | `"true"` | Fail the step on findings or a diff. |
 | `upload-sarif` | `"false"` | Upload the SARIF file to code scanning. |
 | `sarif-file` | `ocomment.sarif` | Where SARIF output is written. |
 | `verify-attestation` | `"true"` | Run `gh attestation verify`; the action fails closed when `gh` is unavailable. Set `false` only as an explicit opt-out. |
@@ -263,11 +263,14 @@ Use a separate workflow step for style previews and leave the action variables u
 
 | Output | Meaning |
 | --- | --- |
-| `exit-code` | `0` clean, `1` removable comments, `2` failure. |
+| `exit-code` | `0` for success, `1` for findings, a diff or denied skips, `2` for failure. |
 | `version` | Release tag downloaded, or the version the supplied binary reported. |
 | `sarif-file` | Absolute path of the SARIF file, empty when `format` is not `sarif`. |
 
-`fail-on-findings: "false"` keeps the step green on exit 1 so a later step can branch on `exit-code`:
+Use `fail-on-findings: "false"` to let a later step handle findings.
+A denied skip still fails the step.
+Use a binary that reports `denied_skips` when passing `--deny-skipped` to the action.
+The action fails if the binary omits a requested coverage result.
 
 ```yaml
       - id: comments
@@ -446,7 +449,18 @@ The merge base and not the branch tip: on a branch several commits behind its tr
 A deleted file is dropped rather than reported — there is nothing left to read, and failing on one would refuse the change that cleaned it up.
 
 A path named beside it narrows it further: `--base main src` is the files under `src` that the branch changed.
-`--base` applies the ordinary walk limits, so a generated file the branch touched is still passed over; a path typed on the command line without `--base` is you saying *this one* and lifts them.
+Use `--deny-skipped=generated-file` to report generated files that a branch would skip.
+A contributor can add a header to an ordinary source file.
+Run a check before rewriting files when every changed file needs review.
+
+```sh
+ocomment check --base main --deny-skipped=unknown-language,unreadable,generated-file
+ocomment check --staged --deny-skipped=generated-file
+```
+
+The default `--deny-skipped` checks only unknown languages and unreadable files.
+An explicit list replaces the default reasons.
+Use `--include-generated` to scan generated files in the same run.
 
 ### A gate that examined nothing says so
 
@@ -474,7 +488,14 @@ $ jq .removable_comments counts.json
 `spec/summary.schema.json` is the schema.
 The counts are the ones the run already made, so there is no second scan to pay for and no parsing of the product to get at them — and `comments_removed` is non-zero only for a `fix` that reached the disk.
 
-The GitHub Action uses it for its own outputs.
+With `--deny-skipped`, the summary includes `denied_skips` for working and staged files.
+The count includes only skips that match the selected reasons.
+Interactive fixes report denied skips after applying the edits you accept.
+They leave skipped files untouched.
+
+The GitHub Action exposes the count as `denied-skips`.
+A denied skip leaves `findings-count` and `files-with-findings` empty.
+The summary file still includes counts for the files the scanner read.
 `findings-count`,
 `files-with-findings`, `files-scanned`, `removed-count` and `summary-file` are available to later steps, and the job summary carries a table of the same numbers unless `step-summary: false`:
 

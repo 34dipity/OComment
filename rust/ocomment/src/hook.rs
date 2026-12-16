@@ -213,6 +213,7 @@ fn judge(
         });
     }
     let options = RenderOptions {
+        denied_skips: crate::coverage::denied(&discovery.skipped, common.deny_skipped()).len(),
         format: OutputFormat::Agent,
         operation: Operation::Check,
         presentation: output::Presentation::default(),

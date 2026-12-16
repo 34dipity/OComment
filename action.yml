@@ -34,7 +34,7 @@ inputs:
     required: false
     default: check
   fail-on-findings:
-    description: Fail the step when OComment exits 1 because removable comments exist. Exit 2 always fails.
+    description: Fail the step on findings or a diff. Denied skips and command failures always fail the step.
     required: false
     default: "true"
   upload-sarif:
@@ -68,7 +68,7 @@ inputs:
 
 outputs:
   exit-code:
-    description: Exit code of the OComment run; 0 clean, 1 removable comments, 2 failure.
+    description: OComment returns 0 for success, 1 for findings, a diff or denied skips, and 2 for failure.
     value: ${{ steps.run.outputs.exit-code }}
   version:
     description: Release tag that was downloaded, or the version the supplied binary reported.
@@ -76,11 +76,14 @@ outputs:
   sarif-file:
     description: Absolute path of the SARIF file in the runner's own spelling, empty when format is not sarif.
     value: ${{ steps.run.outputs.sarif-file }}
+  denied-skips:
+    description: Number of files denied by --deny-skipped, empty when the summary omits the check.
+    value: ${{ steps.run.outputs.denied-skips }}
   findings-count:
-    description: How many removable comments the run reported.
+    description: Number of removable comments, empty when the run denies a skip.
     value: ${{ steps.run.outputs.findings-count }}
   files-with-findings:
-    description: How many files held at least one of them.
+    description: Number of files with findings, empty when the run denies a skip.
     value: ${{ steps.run.outputs.files-with-findings }}
   files-scanned:
     description: How many files the run read.
@@ -353,29 +356,27 @@ runs:
         fi
         cd "${INPUT_WORKING_DIRECTORY}"
 
+        summary_file="${RUNNER_TEMP}/ocomment-summary-${RANDOM}-$$.json"
         set -f
-        # shellcheck disable=SC2206
-        arguments=("${INPUT_COMMAND}" ${INPUT_PATHS})
-        arguments+=(--format "${INPUT_FORMAT}")
+        arguments=("${INPUT_COMMAND}" --format "${INPUT_FORMAT}" --summary "${summary_file}")
         if [ -n "${INPUT_POLICY}" ]; then
           arguments+=(--policy "${INPUT_POLICY}")
         fi
         # shellcheck disable=SC2206
-        arguments+=(${INPUT_ARGS})
+        arguments+=(${INPUT_PATHS} ${INPUT_ARGS})
         set +f
 
+        coverage_requested=false
         for argument in "${arguments[@]}"; do
           case "${argument}" in
             --) break ;;
+            --deny-skipped|--deny-skipped=*) coverage_requested=true ;;
             --tidy)
               echo "::error::Run ocomment diff --tidy directly because the action checks for removable comments."
               exit 2
               ;;
           esac
         done
-
-        summary_file="${RUNNER_TEMP}/ocomment-summary-${RANDOM}-$$.json"
-        arguments+=(--summary "${summary_file}")
 
         sarif_file=""
         if [ "${INPUT_FORMAT}" = "sarif" ]; then
@@ -410,19 +411,25 @@ runs:
         files_with=""
         scanned=""
         removed=""
+        denied_skips=""
         summary_output=""
         if [ -f "${summary_file}" ]; then
           summary_output="${summary_file}"
           if command -v cygpath >/dev/null 2>&1; then
             summary_output="$(cygpath -w "${summary_file}")"
           fi
-          read -r findings files_with scanned removed < <(node -e '
+          read -r findings files_with scanned removed denied_skips < <(node -e '
             const summary = JSON.parse(require("node:fs").readFileSync(process.argv[1], "utf8"));
+            if (summary.denied_skips !== undefined &&
+                (!Number.isSafeInteger(summary.denied_skips) || summary.denied_skips < 0)) {
+              throw new Error("invalid denied skip count");
+            }
             process.stdout.write([
               summary.removable_comments,
               summary.files_with_findings,
               summary.files_scanned,
               summary.comments_removed,
+              summary.denied_skips ?? "",
             ].join(" ") + "\n");
           ' "${summary_file}")
 
@@ -438,6 +445,9 @@ runs:
                 ["Files that would not scan", summary.invalid_files],
                 ["Files passed over", summary.skipped_files],
               ];
+              if (summary.denied_skips !== undefined) {
+                rows.push(["Denied skips", summary.denied_skips]);
+              }
               const lines = [
                 `## OComment \`${summary.operation}\``,
                 "",
@@ -459,6 +469,12 @@ runs:
             ' "${summary_file}" "${GITHUB_STEP_SUMMARY}"
           fi
         fi
+        if [ -n "${denied_skips}" ] && [ "${denied_skips}" != "0" ]; then
+          findings=""
+          files_with=""
+        fi
+        write_output coverage-requested "${coverage_requested}"
+        write_output denied-skips "${denied_skips}"
         write_output findings-count "${findings}"
         write_output files-with-findings "${files_with}"
         write_output files-scanned "${scanned}"
@@ -514,6 +530,8 @@ runs:
       env:
         EXIT_CODE: ${{ steps.run.outputs.exit-code }}
         FAIL_ON_FINDINGS: ${{ inputs.fail-on-findings }}
+        DENIED_SKIPS: ${{ steps.run.outputs.denied-skips }}
+        COVERAGE_REQUESTED: ${{ steps.run.outputs.coverage-requested }}
       run: |
         set -euo pipefail
 
@@ -525,11 +543,19 @@ runs:
             exit 2
             ;;
         esac
+        if [ "${COVERAGE_REQUESTED:-false}" = "true" ] && [ -z "${DENIED_SKIPS:-}" ]; then
+          echo "::error::OComment did not report the --deny-skipped result. Use a compatible binary."
+          exit 2
+        fi
         case "${code}" in
           0)
             echo "OComment found no removable comments."
             ;;
           1)
+            if [ -n "${DENIED_SKIPS:-}" ] && [ "${DENIED_SKIPS}" != "0" ]; then
+              echo "::error::OComment rejected ${DENIED_SKIPS} skipped file(s) under --deny-skipped."
+              exit 1
+            fi
             if [ "${FAIL_ON_FINDINGS}" = "true" ]; then
               echo "::error::OComment reported removable comments (exit 1)."
               exit 1

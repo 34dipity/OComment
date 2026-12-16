@@ -190,7 +190,8 @@ load-bearing\:"A directive the language or its build reads as part of the progra
 unreadable\:"The file could not be read at all"
 too-large\:"Past \`\[files\] max_size\`"
 binary\:"A NUL byte in the first bytes read"
-language-disabled\:"Turned off by \`\[languages.<name>\] enabled = false\`"))' \
+language-disabled\:"Turned off by \`\[languages.<name>\] enabled = false\`"
+generated-file\:"The filename or header marks the file as generated"))' \
 '--format=[Output encoding]:FORMAT:((human\:"Every finding on one line, in the \`path\:line\:column\:\` stream a pipeline greps. Kept because a pipeline written against it should not have to be rewritten, and because one line per finding is the right shape for counting even when it is the wrong shape for deciding"
 review\:"The findings grouped by the decision each one asks for, with the edit beside it. The default everywhere, terminal or pipe"
 json\:""
@@ -412,7 +413,8 @@ load-bearing\:"A directive the language or its build reads as part of the progra
 unreadable\:"The file could not be read at all"
 too-large\:"Past \`\[files\] max_size\`"
 binary\:"A NUL byte in the first bytes read"
-language-disabled\:"Turned off by \`\[languages.<name>\] enabled = false\`"))' \
+language-disabled\:"Turned off by \`\[languages.<name>\] enabled = false\`"
+generated-file\:"The filename or header marks the file as generated"))' \
 '--format=[Output encoding]:FORMAT:((human\:"Every finding on one line, in the \`path\:line\:column\:\` stream a pipeline greps. Kept because a pipeline written against it should not have to be rewritten, and because one line per finding is the right shape for counting even when it is the wrong shape for deciding"
 review\:"The findings grouped by the decision each one asks for, with the edit beside it. The default everywhere, terminal or pipe"
 json\:""
@@ -627,7 +629,8 @@ load-bearing\:"A directive the language or its build reads as part of the progra
 unreadable\:"The file could not be read at all"
 too-large\:"Past \`\[files\] max_size\`"
 binary\:"A NUL byte in the first bytes read"
-language-disabled\:"Turned off by \`\[languages.<name>\] enabled = false\`"))' \
+language-disabled\:"Turned off by \`\[languages.<name>\] enabled = false\`"
+generated-file\:"The filename or header marks the file as generated"))' \
 '--format=[Output encoding]:FORMAT:((human\:"Every finding on one line, in the \`path\:line\:column\:\` stream a pipeline greps. Kept because a pipeline written against it should not have to be rewritten, and because one line per finding is the right shape for counting even when it is the wrong shape for deciding"
 review\:"The findings grouped by the decision each one asks for, with the edit beside it. The default everywhere, terminal or pipe"
 json\:""
@@ -846,7 +849,8 @@ load-bearing\:"A directive the language or its build reads as part of the progra
 unreadable\:"The file could not be read at all"
 too-large\:"Past \`\[files\] max_size\`"
 binary\:"A NUL byte in the first bytes read"
-language-disabled\:"Turned off by \`\[languages.<name>\] enabled = false\`"))' \
+language-disabled\:"Turned off by \`\[languages.<name>\] enabled = false\`"
+generated-file\:"The filename or header marks the file as generated"))' \
 '--format=[Output encoding]:FORMAT:((human\:"Every finding on one line, in the \`path\:line\:column\:\` stream a pipeline greps. Kept because a pipeline written against it should not have to be rewritten, and because one line per finding is the right shape for counting even when it is the wrong shape for deciding"
 review\:"The findings grouped by the decision each one asks for, with the edit beside it. The default everywhere, terminal or pipe"
 json\:""
@@ -1062,7 +1066,8 @@ load-bearing\:"A directive the language or its build reads as part of the progra
 unreadable\:"The file could not be read at all"
 too-large\:"Past \`\[files\] max_size\`"
 binary\:"A NUL byte in the first bytes read"
-language-disabled\:"Turned off by \`\[languages.<name>\] enabled = false\`"))' \
+language-disabled\:"Turned off by \`\[languages.<name>\] enabled = false\`"
+generated-file\:"The filename or header marks the file as generated"))' \
 '--format=[Output encoding]:FORMAT:((human\:"Every finding on one line, in the \`path\:line\:column\:\` stream a pipeline greps. Kept because a pipeline written against it should not have to be rewritten, and because one line per finding is the right shape for counting even when it is the wrong shape for deciding"
 review\:"The findings grouped by the decision each one asks for, with the edit beside it. The default everywhere, terminal or pipe"
 json\:""
@@ -1276,7 +1281,8 @@ load-bearing\:"A directive the language or its build reads as part of the progra
 unreadable\:"The file could not be read at all"
 too-large\:"Past \`\[files\] max_size\`"
 binary\:"A NUL byte in the first bytes read"
-language-disabled\:"Turned off by \`\[languages.<name>\] enabled = false\`"))' \
+language-disabled\:"Turned off by \`\[languages.<name>\] enabled = false\`"
+generated-file\:"The filename or header marks the file as generated"))' \
 '--format=[Output encoding]:FORMAT:((human\:"Every finding on one line, in the \`path\:line\:column\:\` stream a pipeline greps. Kept because a pipeline written against it should not have to be rewritten, and because one line per finding is the right shape for counting even when it is the wrong shape for deciding"
 review\:"The findings grouped by the decision each one asks for, with the edit beside it. The default everywhere, terminal or pipe"
 json\:""
@@ -1487,7 +1493,8 @@ load-bearing\:"A directive the language or its build reads as part of the progra
 unreadable\:"The file could not be read at all"
 too-large\:"Past \`\[files\] max_size\`"
 binary\:"A NUL byte in the first bytes read"
-language-disabled\:"Turned off by \`\[languages.<name>\] enabled = false\`"))' \
+language-disabled\:"Turned off by \`\[languages.<name>\] enabled = false\`"
+generated-file\:"The filename or header marks the file as generated"))' \
 '--format=[Output encoding]:FORMAT:((human\:"Every finding on one line, in the \`path\:line\:column\:\` stream a pipeline greps. Kept because a pipeline written against it should not have to be rewritten, and because one line per finding is the right shape for counting even when it is the wrong shape for deciding"
 review\:"The findings grouped by the decision each one asks for, with the edit beside it. The default everywhere, terminal or pipe"
 json\:""
@@ -1698,7 +1705,8 @@ load-bearing\:"A directive the language or its build reads as part of the progra
 unreadable\:"The file could not be read at all"
 too-large\:"Past \`\[files\] max_size\`"
 binary\:"A NUL byte in the first bytes read"
-language-disabled\:"Turned off by \`\[languages.<name>\] enabled = false\`"))' \
+language-disabled\:"Turned off by \`\[languages.<name>\] enabled = false\`"
+generated-file\:"The filename or header marks the file as generated"))' \
 '--format=[Output encoding]:FORMAT:((human\:"Every finding on one line, in the \`path\:line\:column\:\` stream a pipeline greps. Kept because a pipeline written against it should not have to be rewritten, and because one line per finding is the right shape for counting even when it is the wrong shape for deciding"
 review\:"The findings grouped by the decision each one asks for, with the edit beside it. The default everywhere, terminal or pipe"
 json\:""
@@ -1914,7 +1922,8 @@ load-bearing\:"A directive the language or its build reads as part of the progra
 unreadable\:"The file could not be read at all"
 too-large\:"Past \`\[files\] max_size\`"
 binary\:"A NUL byte in the first bytes read"
-language-disabled\:"Turned off by \`\[languages.<name>\] enabled = false\`"))' \
+language-disabled\:"Turned off by \`\[languages.<name>\] enabled = false\`"
+generated-file\:"The filename or header marks the file as generated"))' \
 '--format=[Output encoding]:FORMAT:((human\:"Every finding on one line, in the \`path\:line\:column\:\` stream a pipeline greps. Kept because a pipeline written against it should not have to be rewritten, and because one line per finding is the right shape for counting even when it is the wrong shape for deciding"
 review\:"The findings grouped by the decision each one asks for, with the edit beside it. The default everywhere, terminal or pipe"
 json\:""
@@ -2126,7 +2135,8 @@ load-bearing\:"A directive the language or its build reads as part of the progra
 unreadable\:"The file could not be read at all"
 too-large\:"Past \`\[files\] max_size\`"
 binary\:"A NUL byte in the first bytes read"
-language-disabled\:"Turned off by \`\[languages.<name>\] enabled = false\`"))' \
+language-disabled\:"Turned off by \`\[languages.<name>\] enabled = false\`"
+generated-file\:"The filename or header marks the file as generated"))' \
 '--format=[Output encoding]:FORMAT:((human\:"Every finding on one line, in the \`path\:line\:column\:\` stream a pipeline greps. Kept because a pipeline written against it should not have to be rewritten, and because one line per finding is the right shape for counting even when it is the wrong shape for deciding"
 review\:"The findings grouped by the decision each one asks for, with the edit beside it. The default everywhere, terminal or pipe"
 json\:""
@@ -2337,7 +2347,8 @@ load-bearing\:"A directive the language or its build reads as part of the progra
 unreadable\:"The file could not be read at all"
 too-large\:"Past \`\[files\] max_size\`"
 binary\:"A NUL byte in the first bytes read"
-language-disabled\:"Turned off by \`\[languages.<name>\] enabled = false\`"))' \
+language-disabled\:"Turned off by \`\[languages.<name>\] enabled = false\`"
+generated-file\:"The filename or header marks the file as generated"))' \
 '--format=[Output encoding]:FORMAT:((human\:"Every finding on one line, in the \`path\:line\:column\:\` stream a pipeline greps. Kept because a pipeline written against it should not have to be rewritten, and because one line per finding is the right shape for counting even when it is the wrong shape for deciding"
 review\:"The findings grouped by the decision each one asks for, with the edit beside it. The default everywhere, terminal or pipe"
 json\:""
@@ -2548,7 +2559,8 @@ load-bearing\:"A directive the language or its build reads as part of the progra
 unreadable\:"The file could not be read at all"
 too-large\:"Past \`\[files\] max_size\`"
 binary\:"A NUL byte in the first bytes read"
-language-disabled\:"Turned off by \`\[languages.<name>\] enabled = false\`"))' \
+language-disabled\:"Turned off by \`\[languages.<name>\] enabled = false\`"
+generated-file\:"The filename or header marks the file as generated"))' \
 '--format=[Output encoding]:FORMAT:((human\:"Every finding on one line, in the \`path\:line\:column\:\` stream a pipeline greps. Kept because a pipeline written against it should not have to be rewritten, and because one line per finding is the right shape for counting even when it is the wrong shape for deciding"
 review\:"The findings grouped by the decision each one asks for, with the edit beside it. The default everywhere, terminal or pipe"
 json\:""
@@ -2770,7 +2782,8 @@ load-bearing\:"A directive the language or its build reads as part of the progra
 unreadable\:"The file could not be read at all"
 too-large\:"Past \`\[files\] max_size\`"
 binary\:"A NUL byte in the first bytes read"
-language-disabled\:"Turned off by \`\[languages.<name>\] enabled = false\`"))' \
+language-disabled\:"Turned off by \`\[languages.<name>\] enabled = false\`"
+generated-file\:"The filename or header marks the file as generated"))' \
 '--format=[Output encoding]:FORMAT:((human\:"Every finding on one line, in the \`path\:line\:column\:\` stream a pipeline greps. Kept because a pipeline written against it should not have to be rewritten, and because one line per finding is the right shape for counting even when it is the wrong shape for deciding"
 review\:"The findings grouped by the decision each one asks for, with the edit beside it. The default everywhere, terminal or pipe"
 json\:""
@@ -2982,7 +2995,8 @@ load-bearing\:"A directive the language or its build reads as part of the progra
 unreadable\:"The file could not be read at all"
 too-large\:"Past \`\[files\] max_size\`"
 binary\:"A NUL byte in the first bytes read"
-language-disabled\:"Turned off by \`\[languages.<name>\] enabled = false\`"))' \
+language-disabled\:"Turned off by \`\[languages.<name>\] enabled = false\`"
+generated-file\:"The filename or header marks the file as generated"))' \
 '--format=[Output encoding]:FORMAT:((human\:"Every finding on one line, in the \`path\:line\:column\:\` stream a pipeline greps. Kept because a pipeline written against it should not have to be rewritten, and because one line per finding is the right shape for counting even when it is the wrong shape for deciding"
 review\:"The findings grouped by the decision each one asks for, with the edit beside it. The default everywhere, terminal or pipe"
 json\:""
@@ -3194,7 +3208,8 @@ load-bearing\:"A directive the language or its build reads as part of the progra
 unreadable\:"The file could not be read at all"
 too-large\:"Past \`\[files\] max_size\`"
 binary\:"A NUL byte in the first bytes read"
-language-disabled\:"Turned off by \`\[languages.<name>\] enabled = false\`"))' \
+language-disabled\:"Turned off by \`\[languages.<name>\] enabled = false\`"
+generated-file\:"The filename or header marks the file as generated"))' \
 '--format=[Output encoding]:FORMAT:((human\:"Every finding on one line, in the \`path\:line\:column\:\` stream a pipeline greps. Kept because a pipeline written against it should not have to be rewritten, and because one line per finding is the right shape for counting even when it is the wrong shape for deciding"
 review\:"The findings grouped by the decision each one asks for, with the edit beside it. The default everywhere, terminal or pipe"
 json\:""
@@ -3405,7 +3420,8 @@ load-bearing\:"A directive the language or its build reads as part of the progra
 unreadable\:"The file could not be read at all"
 too-large\:"Past \`\[files\] max_size\`"
 binary\:"A NUL byte in the first bytes read"
-language-disabled\:"Turned off by \`\[languages.<name>\] enabled = false\`"))' \
+language-disabled\:"Turned off by \`\[languages.<name>\] enabled = false\`"
+generated-file\:"The filename or header marks the file as generated"))' \
 '--format=[Output encoding]:FORMAT:((human\:"Every finding on one line, in the \`path\:line\:column\:\` stream a pipeline greps. Kept because a pipeline written against it should not have to be rewritten, and because one line per finding is the right shape for counting even when it is the wrong shape for deciding"
 review\:"The findings grouped by the decision each one asks for, with the edit beside it. The default everywhere, terminal or pipe"
 json\:""
@@ -3617,7 +3633,8 @@ load-bearing\:"A directive the language or its build reads as part of the progra
 unreadable\:"The file could not be read at all"
 too-large\:"Past \`\[files\] max_size\`"
 binary\:"A NUL byte in the first bytes read"
-language-disabled\:"Turned off by \`\[languages.<name>\] enabled = false\`"))' \
+language-disabled\:"Turned off by \`\[languages.<name>\] enabled = false\`"
+generated-file\:"The filename or header marks the file as generated"))' \
 '--format=[Output encoding]:FORMAT:((human\:"Every finding on one line, in the \`path\:line\:column\:\` stream a pipeline greps. Kept because a pipeline written against it should not have to be rewritten, and because one line per finding is the right shape for counting even when it is the wrong shape for deciding"
 review\:"The findings grouped by the decision each one asks for, with the edit beside it. The default everywhere, terminal or pipe"
 json\:""
@@ -3829,7 +3846,8 @@ load-bearing\:"A directive the language or its build reads as part of the progra
 unreadable\:"The file could not be read at all"
 too-large\:"Past \`\[files\] max_size\`"
 binary\:"A NUL byte in the first bytes read"
-language-disabled\:"Turned off by \`\[languages.<name>\] enabled = false\`"))' \
+language-disabled\:"Turned off by \`\[languages.<name>\] enabled = false\`"
+generated-file\:"The filename or header marks the file as generated"))' \
 '--format=[Output encoding]:FORMAT:((human\:"Every finding on one line, in the \`path\:line\:column\:\` stream a pipeline greps. Kept because a pipeline written against it should not have to be rewritten, and because one line per finding is the right shape for counting even when it is the wrong shape for deciding"
 review\:"The findings grouped by the decision each one asks for, with the edit beside it. The default everywhere, terminal or pipe"
 json\:""
@@ -4089,7 +4107,8 @@ load-bearing\:"A directive the language or its build reads as part of the progra
 unreadable\:"The file could not be read at all"
 too-large\:"Past \`\[files\] max_size\`"
 binary\:"A NUL byte in the first bytes read"
-language-disabled\:"Turned off by \`\[languages.<name>\] enabled = false\`"))' \
+language-disabled\:"Turned off by \`\[languages.<name>\] enabled = false\`"
+generated-file\:"The filename or header marks the file as generated"))' \
 '--format=[Output encoding]:FORMAT:((human\:"Every finding on one line, in the \`path\:line\:column\:\` stream a pipeline greps. Kept because a pipeline written against it should not have to be rewritten, and because one line per finding is the right shape for counting even when it is the wrong shape for deciding"
 review\:"The findings grouped by the decision each one asks for, with the edit beside it. The default everywhere, terminal or pipe"
 json\:""
@@ -4302,7 +4321,8 @@ load-bearing\:"A directive the language or its build reads as part of the progra
 unreadable\:"The file could not be read at all"
 too-large\:"Past \`\[files\] max_size\`"
 binary\:"A NUL byte in the first bytes read"
-language-disabled\:"Turned off by \`\[languages.<name>\] enabled = false\`"))' \
+language-disabled\:"Turned off by \`\[languages.<name>\] enabled = false\`"
+generated-file\:"The filename or header marks the file as generated"))' \
 '--format=[Output encoding]:FORMAT:((human\:"Every finding on one line, in the \`path\:line\:column\:\` stream a pipeline greps. Kept because a pipeline written against it should not have to be rewritten, and because one line per finding is the right shape for counting even when it is the wrong shape for deciding"
 review\:"The findings grouped by the decision each one asks for, with the edit beside it. The default everywhere, terminal or pipe"
 json\:""
@@ -4517,7 +4537,8 @@ load-bearing\:"A directive the language or its build reads as part of the progra
 unreadable\:"The file could not be read at all"
 too-large\:"Past \`\[files\] max_size\`"
 binary\:"A NUL byte in the first bytes read"
-language-disabled\:"Turned off by \`\[languages.<name>\] enabled = false\`"))' \
+language-disabled\:"Turned off by \`\[languages.<name>\] enabled = false\`"
+generated-file\:"The filename or header marks the file as generated"))' \
 '--format=[Output encoding]:FORMAT:((human\:"Every finding on one line, in the \`path\:line\:column\:\` stream a pipeline greps. Kept because a pipeline written against it should not have to be rewritten, and because one line per finding is the right shape for counting even when it is the wrong shape for deciding"
 review\:"The findings grouped by the decision each one asks for, with the edit beside it. The default everywhere, terminal or pipe"
 json\:""
@@ -4732,7 +4753,8 @@ load-bearing\:"A directive the language or its build reads as part of the progra
 unreadable\:"The file could not be read at all"
 too-large\:"Past \`\[files\] max_size\`"
 binary\:"A NUL byte in the first bytes read"
-language-disabled\:"Turned off by \`\[languages.<name>\] enabled = false\`"))' \
+language-disabled\:"Turned off by \`\[languages.<name>\] enabled = false\`"
+generated-file\:"The filename or header marks the file as generated"))' \
 '--format=[Output encoding]:FORMAT:((human\:"Every finding on one line, in the \`path\:line\:column\:\` stream a pipeline greps. Kept because a pipeline written against it should not have to be rewritten, and because one line per finding is the right shape for counting even when it is the wrong shape for deciding"
 review\:"The findings grouped by the decision each one asks for, with the edit beside it. The default everywhere, terminal or pipe"
 json\:""
@@ -4947,7 +4969,8 @@ load-bearing\:"A directive the language or its build reads as part of the progra
 unreadable\:"The file could not be read at all"
 too-large\:"Past \`\[files\] max_size\`"
 binary\:"A NUL byte in the first bytes read"
-language-disabled\:"Turned off by \`\[languages.<name>\] enabled = false\`"))' \
+language-disabled\:"Turned off by \`\[languages.<name>\] enabled = false\`"
+generated-file\:"The filename or header marks the file as generated"))' \
 '--format=[Output encoding]:FORMAT:((human\:"Every finding on one line, in the \`path\:line\:column\:\` stream a pipeline greps. Kept because a pipeline written against it should not have to be rewritten, and because one line per finding is the right shape for counting even when it is the wrong shape for deciding"
 review\:"The findings grouped by the decision each one asks for, with the edit beside it. The default everywhere, terminal or pipe"
 json\:""
@@ -5159,7 +5182,8 @@ load-bearing\:"A directive the language or its build reads as part of the progra
 unreadable\:"The file could not be read at all"
 too-large\:"Past \`\[files\] max_size\`"
 binary\:"A NUL byte in the first bytes read"
-language-disabled\:"Turned off by \`\[languages.<name>\] enabled = false\`"))' \
+language-disabled\:"Turned off by \`\[languages.<name>\] enabled = false\`"
+generated-file\:"The filename or header marks the file as generated"))' \
 '--format=[Output encoding]:FORMAT:((human\:"Every finding on one line, in the \`path\:line\:column\:\` stream a pipeline greps. Kept because a pipeline written against it should not have to be rewritten, and because one line per finding is the right shape for counting even when it is the wrong shape for deciding"
 review\:"The findings grouped by the decision each one asks for, with the edit beside it. The default everywhere, terminal or pipe"
 json\:""
@@ -5370,7 +5394,8 @@ load-bearing\:"A directive the language or its build reads as part of the progra
 unreadable\:"The file could not be read at all"
 too-large\:"Past \`\[files\] max_size\`"
 binary\:"A NUL byte in the first bytes read"
-language-disabled\:"Turned off by \`\[languages.<name>\] enabled = false\`"))' \
+language-disabled\:"Turned off by \`\[languages.<name>\] enabled = false\`"
+generated-file\:"The filename or header marks the file as generated"))' \
 '--format=[Output encoding]:FORMAT:((human\:"Every finding on one line, in the \`path\:line\:column\:\` stream a pipeline greps. Kept because a pipeline written against it should not have to be rewritten, and because one line per finding is the right shape for counting even when it is the wrong shape for deciding"
 review\:"The findings grouped by the decision each one asks for, with the edit beside it. The default everywhere, terminal or pipe"
 json\:""
@@ -5581,7 +5606,8 @@ load-bearing\:"A directive the language or its build reads as part of the progra
 unreadable\:"The file could not be read at all"
 too-large\:"Past \`\[files\] max_size\`"
 binary\:"A NUL byte in the first bytes read"
-language-disabled\:"Turned off by \`\[languages.<name>\] enabled = false\`"))' \
+language-disabled\:"Turned off by \`\[languages.<name>\] enabled = false\`"
+generated-file\:"The filename or header marks the file as generated"))' \
 '--format=[Output encoding]:FORMAT:((human\:"Every finding on one line, in the \`path\:line\:column\:\` stream a pipeline greps. Kept because a pipeline written against it should not have to be rewritten, and because one line per finding is the right shape for counting even when it is the wrong shape for deciding"
 review\:"The findings grouped by the decision each one asks for, with the edit beside it. The default everywhere, terminal or pipe"
 json\:""
