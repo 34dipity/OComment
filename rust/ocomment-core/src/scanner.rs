@@ -8,6 +8,7 @@ use std::cmp::Ordering;
 use std::sync::LazyLock;
 
 mod automation;
+mod go;
 pub(crate) mod haskell;
 pub(crate) mod literate;
 mod manifests;
@@ -914,6 +915,10 @@ impl<'a> Scanner<'a> {
     }
 
     fn scan_c_family(&mut self) {
+        if self.language == Language::Go {
+            self.scan_go();
+            return;
+        }
         if !self.restart_rules.splicing_permits_restarts {
             let mapped = MappedBytes::without_c_line_splices(self.source);
             let mut child = Scanner::child(

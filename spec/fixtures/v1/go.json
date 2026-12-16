@@ -1,0 +1,41 @@
+{
+  "version": 1,
+  "cases": [
+    {
+      "id": "go-attached-line-run",
+      "language": "go",
+      "operation": "transform",
+      "options": {
+        "policy": "conservative",
+        "layout": "lines"
+      },
+      "source_utf8": "package demo\n\n// Demo is a doc comment on an item.\n// Second line of the same doc comment.\nfunc Demo() {}\n\n// an ordinary comment\nfunc other() {}\n",
+      "note": "Go doc comments attach to the following function even when the function name starts with a lowercase letter.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 14,
+            "end": 50,
+            "kind": "doc-line",
+            "action": "keep"
+          },
+          {
+            "start": 51,
+            "end": 90,
+            "kind": "doc-line",
+            "action": "keep"
+          },
+          {
+            "start": 107,
+            "end": 129,
+            "kind": "doc-line",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "package demo\n\n// Demo is a doc comment on an item.\n// Second line of the same doc comment.\nfunc Demo() {}\n\n// an ordinary comment\nfunc other() {}\n"
+      }
+    }
+  ]
+}

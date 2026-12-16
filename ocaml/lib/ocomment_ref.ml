@@ -1547,13 +1547,6 @@ let scan_slash_unmapped source language options accumulator =
           | Some quote ->
             loop (quoted_or_error source accumulator quote false "string or character literal")
           | None -> loop (index + 1)))
-      | Go when character = '`' ->
-        (match find_from source (index + 1) "`" with
-        | Some finish -> loop (finish + 1)
-        | None -> add_error accumulator "unterminated-string" "unterminated raw string"
-            index (Bytes.length source))
-      | Go when character = '"' || character = '\'' ->
-        loop (quoted_or_error source accumulator index false "string or rune literal")
       | Kotlin when starts source index "\"\"\"" ->
         loop (scan_kotlin_string source options accumulator index true 0)
       | Kotlin when character = '"' ->
@@ -1575,7 +1568,55 @@ let scan_slash_unmapped source language options accumulator =
       | _ -> loop (index + 1)
   in loop 0
 
+let scan_go source options accumulator =
+  let size = Bytes.length source in
+  let emit doc (start, finish, block) =
+    let kind = match block, doc with
+      | false, false -> Line | false, true -> DocLine
+      | true, false -> Block | true, true -> DocBlock in
+    add_comment accumulator source Go options kind start finish in
+  let flush doc pending = List.iter (emit doc) (List.rev pending) in
+  let declaration i =
+    starts source i "func" && i + 4 < size &&
+    match Bytes.get source (i + 4) with
+    | ' ' | '\t' | '(' | '\n' | '\r' | '/' -> true
+    | _ -> false in
+  let rec read depth line pending i =
+    if i >= size then flush false pending else
+    match Bytes.get source i with
+    | ' ' | '\t' -> read depth line pending (i + 1)
+    | '\r' | '\n' ->
+      let pending = if line = `Empty then (flush false pending; []) else pending in
+      read depth `Empty pending (Lexeme.consume_newline source i)
+    | '/' when starts source i "//" || starts source i "/*" ->
+      let block = Bytes.get source (i + 1) = '*' in
+      let finish, closed = if block then block_end source i false
+        else (line_end source (i + 2), true) in
+      if not closed then add_error accumulator "unterminated-comment"
+        "unterminated block comment" i finish;
+      let span = (i, finish, block) in
+      if depth = 0 && line <> `Code then read depth `Comment (span :: pending) finish
+      else (emit false span; read depth `Code [] finish)
+    | ch ->
+      flush (line = `Empty && declaration i) pending;
+      let next = match ch with
+        | '"' | '\'' -> quoted_or_error source accumulator i false "string or rune literal"
+        | '`' ->
+          (match find_from source (i + 1) "`" with
+           | Some last -> last + 1
+           | None ->
+             add_error accumulator "unterminated-string" "unterminated raw string" i size;
+             size)
+        | _ -> i + 1 in
+      let depth = match ch with
+        | '(' | '[' | '{' -> depth + 1
+        | ')' | ']' | '}' -> max 0 (depth - 1)
+        | _ -> depth in
+      read depth `Code [] next
+  in read 0 `Empty [] (byte_order_mark_width source)
+
 let scan_slash source language options accumulator =
+  if language = Go then scan_go source options accumulator else
   if (language = C || language = Cpp) &&
     (find_from source 0 "\\\n" <> None || find_from source 0 "\\\r\n" <> None)
   then begin
