@@ -2980,7 +2980,12 @@ fn render_github(
             let (line, column) = lines.line_column(diagnostic.span.start);
             wrote(writeln!(
                 output,
-                "::error file={},line={line},col={column},title={}::{}",
+                "::{} file={},line={line},col={column},title={}::{}",
+                match diagnostic.severity {
+                    Severity::Error => "error",
+                    Severity::Warning => "warning",
+                    Severity::Info | Severity::Hint => "notice",
+                },
                 github_path(&file.path),
                 github_escape(&diagnostic.code),
                 github_escape(&diagnostic.message)

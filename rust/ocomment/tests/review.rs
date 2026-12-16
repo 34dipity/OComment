@@ -233,6 +233,36 @@ fn the_summary_decision_has_no_replacement_or_removal_route() {
 }
 
 #[test]
+fn rust_summary_annotations_distinguish_warnings_from_parse_errors() {
+    let directory = long_summary();
+    let github = run(
+        directory.path(),
+        &["check", "--format", "github", "summary.rs"],
+    );
+    let output = String::from_utf8_lossy(&github.stdout);
+    assert!(
+        output.contains("::warning file=summary.rs,line=1,col=1,title=rust-summary::"),
+        "{output}"
+    );
+    let sarif = run(
+        directory.path(),
+        &["check", "--format", "sarif", "summary.rs"],
+    );
+    let log: serde_json::Value = serde_json::from_slice(&sarif.stdout).unwrap();
+    let results = log["runs"][0]["results"].as_array().unwrap();
+    assert_eq!(results.len(), 1);
+    assert_eq!(results[0]["level"], "warning");
+    assert_eq!(results[0]["ruleId"], "rust-summary");
+    std::fs::write(directory.path().join("broken.rs"), b"/*").unwrap();
+    let github = run(
+        directory.path(),
+        &["check", "--format", "github", "broken.rs"],
+    );
+    let output = String::from_utf8_lossy(&github.stdout);
+    assert!(output.contains("::error file=broken.rs,"), "{output}");
+}
+
+#[test]
 fn the_review_report_is_the_one_recorded_here() {
     let directory = project();
     let output = run(
