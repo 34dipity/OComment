@@ -43,6 +43,40 @@ fn main() {
     }
 }
 
+fn check_option_shapes(options: &Value) -> Result<(), String> {
+    for name in ["policy", "layout", "dialect"] {
+        if options.get(name).is_some_and(|value| !value.is_string()) {
+            return Err(format!("{name} must be a string"));
+        }
+    }
+    for name in ["style", "allow"] {
+        if options.get(name).is_some_and(|value| !value.is_object()) {
+            return Err(format!("{name} must be an object"));
+        }
+    }
+    if options["style"]
+        .get("wrap")
+        .is_some_and(|value| !value.is_string())
+    {
+        return Err("wrap must be a string".into());
+    }
+    for name in ["keep_kinds", "remove_kinds"] {
+        if let Some(kinds) = options[name].as_array()
+            && !kinds.iter().all(Value::is_string)
+        {
+            return Err(format!("{name} must contain strings"));
+        }
+    }
+    if let Some(patterns) = options["protected"].as_array() {
+        for pattern in patterns {
+            if !pattern.is_object() || pattern.get("tier").is_some_and(|tier| !tier.is_string()) {
+                return Err("expected a protected pattern with an optional tier string".into());
+            }
+        }
+    }
+    Ok(())
+}
+
 fn handle(request: &Value) -> Result<Value, String> {
     let operation = request
         .get("operation")
@@ -61,6 +95,7 @@ fn handle(request: &Value) -> Result<Value, String> {
             .ok_or("missing source_base64")?,
     )?;
     let mut options = request.get("options").cloned().unwrap_or_else(|| json!({}));
+    check_option_shapes(&options)?;
     let fields = options.as_object_mut().ok_or("options must be an object")?;
     fields
         .entry("policy")

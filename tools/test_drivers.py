@@ -106,6 +106,20 @@ class DriverOptions(unittest.TestCase):
         self.assert_refused({"protected": [{"reason": "A"}]})
         self.assert_refused({"protected": [{"contains": "A"}]})
 
+    def test_reject_invalid_option_records(self) -> None:
+        self.assert_refused({"allow": []})
+        self.assert_refused({"style": []})
+        self.assert_refused({"protected": [["A", "reason"]]})
+
+    def test_reject_invalid_enum_forms(self) -> None:
+        self.assert_refused({"policy": {"standard": None}})
+        self.assert_refused({"layout": {"lines": None}})
+        self.assert_refused({"dialect": {"standard": None}})
+        self.assert_refused({"keep_kinds": [{"line": None}]})
+        self.assert_refused({"remove_kinds": [{"line": None}]})
+        self.assert_refused({"style": {"wrap": {"preserve": None}}})
+        self.assert_refused({"protected": [{"contains": "A", "reason": "A", "tier": {"tool": None}}]})
+
 
 class BinaryFields(unittest.TestCase):
     def test_binary_payloads(self) -> None:
