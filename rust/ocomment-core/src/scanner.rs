@@ -6121,7 +6121,11 @@ fn explain_kept_or_removed(
                 } else {
                     directive_name_of(raw, language).or_else(|| {
                         if language == Language::Go {
-                            Some("cgo preamble")
+                            Some(if go::cgo_export(raw) {
+                                "cgo export"
+                            } else {
+                                "cgo attachment"
+                            })
                         } else if language == Language::Powershell {
                             Some("PowerShell signature")
                         } else {

@@ -189,6 +189,43 @@ fn go_rechecks_the_preamble_when_the_import_path_changes() {
 }
 
 #[test]
+fn go_rechecks_export_markers_when_the_function_loses_its_comment_group() {
+    use ocomment_core::{DocumentChange, IncrementalDocument};
+
+    let prefix = "package p\nimport \"C\"\n//export F\n// Details.\n";
+    let full = |gap: &str, version| {
+        IncrementalDocument::new(
+            format!("{prefix}{gap}func F() {{}}\n").into_bytes(),
+            Language::Go,
+            ScanOptions::default(),
+            version,
+        )
+    };
+    let mut document = full("\n", 1);
+    for (version, old, gap, kind) in [
+        (2, "\n", "", CommentKind::LoadBearing),
+        (3, "", "\n", CommentKind::Line),
+    ] {
+        document
+            .apply_changes(
+                &[DocumentChange {
+                    span: ByteSpan::new(prefix.len(), prefix.len() + old.len()),
+                    replacement: gap.as_bytes().to_vec(),
+                }],
+                version,
+            )
+            .unwrap();
+        let expected = full(gap, version);
+        assert_eq!(expected.report().comments.len(), 2);
+        for comment in &expected.report().comments {
+            assert_eq!(comment.kind, kind);
+        }
+        assert_eq!(document.report(), expected.report());
+        assert_eq!(document.safe_checkpoints(), expected.safe_checkpoints());
+    }
+}
+
+#[test]
 fn go_build_and_compiler_directives_are_protected() {
     let source = b"//go:build linux\n// +build linux\n//line generated.go:1\n// ordinary\n";
     let report = scan(source, Language::Go, ScanOptions::default());

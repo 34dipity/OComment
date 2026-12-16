@@ -167,7 +167,8 @@ is the only way to give one up.
 | `ACSL` | `c` | `//@ requires n > 0;` | `load-bearing` | required by the language or its build |
 | `go:` | `go` | `//go:build linux` | `load-bearing` | required by the language or its build |
 | `+build` | `go` | `// +build linux` | `load-bearing` | required by the language or its build |
-| `cgo preamble` | `go` | `// int f(void);` | `load-bearing` | required by the language or its build |
+| `cgo attachment` | `go` | `// int f(void);` | `load-bearing` | required by the language or its build |
+| `cgo export` | `go` | `//export F` | `load-bearing` | required by the language or its build |
 | `triple-slash-reference` | `typescript` | `/// <reference path="types.d.ts" />` | `load-bearing` | required by the language or its build |
 | `syntax=` | `shell` | `# syntax=docker/dockerfile:1` | `load-bearing` | required by the language or its build |
 | `frozen_string_literal:` | `ruby` | `# frozen_string_literal: true` | `load-bearing` | required by the language or its build |

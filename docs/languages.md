@@ -200,6 +200,12 @@ License notices and tool directives keep their own classifications.
 OComment protects a [cgo preamble](https://pkg.go.dev/cmd/cgo) as `load-bearing` because `import "C"` uses the preceding comment as C source.
 For grouped imports, a comment on the `"C"` specification takes precedence over the group header.
 The header can serve as a preamble only when `"C"` is the sole import in the group.
+The [cgo export directive](https://pkg.go.dev/cmd/cgo#hdr-C_references_to_Go) starts with `//export` followed by a space.
+OComment protects the directive and any comments between the directive and its function.
+Removing an intervening comment can leave a blank line that breaks the export.
+The rule uses the declaration position without checking the import path or the function name.
+The policy still applies to prose before the directive.
+The `cgo attachment` label covers import preambles and comments that keep an export attached.
 The `conservative` policy now keeps attached Go comments.
 Set [`max_doc_lines`](configuration.md#limiting-documentation) to limit their length.
 

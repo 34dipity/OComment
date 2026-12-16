@@ -511,7 +511,15 @@ SAMPLES: dict[SampleKey, Sample] = {
         "# -*- codingish: utf-8 -*-",
         KEPT_AS_PREAMBLE,
     ),
-    "cgo preamble": Sample(
+    "cgo export": Sample(
+        "go",
+        None,
+        f'package p\nimport "C"\n{SLOT}\n// control\n',
+        "//export F\nfunc F() {}",
+        "//export F\n\nfunc F() {}",
+        KEPT_AS_LOAD_BEARING,
+    ),
+    "cgo attachment": Sample(
         "go",
         None,
         f"package p\n{SLOT}\n// control\n",

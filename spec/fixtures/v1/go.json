@@ -2,6 +2,226 @@
   "version": 1,
   "cases": [
     {
+      "id": "go-cgo-export-carriage-return",
+      "language": "go",
+      "operation": "transform",
+      "options": {
+        "policy": "all",
+        "layout": "lines"
+      },
+      "source_utf8": "package p\n\nimport \"C\"\n\n//export Value\nvar Value int\n\n//export Other\n\n// export Answer\n//export\tAnswer\n/*export Answer*/\n//exported Answer\n//exp\rort Answer\nfunc Answer() C.int { return 42 }\n",
+      "note": "Go ignores carriage returns within the export marker and requires a space after the keyword.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 23,
+            "end": 37,
+            "kind": "doc-line",
+            "action": "remove"
+          },
+          {
+            "start": 53,
+            "end": 67,
+            "kind": "line",
+            "action": "remove"
+          },
+          {
+            "start": 69,
+            "end": 85,
+            "kind": "doc-line",
+            "action": "remove"
+          },
+          {
+            "start": 86,
+            "end": 101,
+            "kind": "doc-line",
+            "action": "remove"
+          },
+          {
+            "start": 102,
+            "end": 119,
+            "kind": "doc-block",
+            "action": "remove"
+          },
+          {
+            "start": 120,
+            "end": 137,
+            "kind": "doc-line",
+            "action": "remove"
+          },
+          {
+            "start": 138,
+            "end": 154,
+            "kind": "load-bearing",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "package p\n\nimport \"C\"\n\n\nvar Value int\n\n\n\n\n\n\n\n//exp\rort Answer\nfunc Answer() C.int { return 42 }\n"
+      }
+    },
+    {
+      "id": "go-cgo-export-successor",
+      "language": "go",
+      "operation": "transform",
+      "options": {
+        "policy": "all",
+        "layout": "lines"
+      },
+      "source_utf8": "package p\n\nimport \"C\"\n\n//export Answer\n// Still attached.\nfunc Answer() C.int { return 42 }\n",
+      "note": "An intervening line keeps the marker attached to the function.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 23,
+            "end": 38,
+            "kind": "load-bearing",
+            "action": "keep"
+          },
+          {
+            "start": 39,
+            "end": 57,
+            "kind": "load-bearing",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "package p\n\nimport \"C\"\n\n//export Answer\n// Still attached.\nfunc Answer() C.int { return 42 }\n"
+      }
+    },
+    {
+      "id": "go-cgo-export-block",
+      "language": "go",
+      "operation": "transform",
+      "options": {
+        "policy": "all",
+        "layout": "columns"
+      },
+      "source_utf8": "package p\n\nimport \"C\"\n\n//export Answer\n/* Also\n   attached. */\nfunc Answer() C.int { return 42 }\n",
+      "note": "A block after the export keeps the function in the same group.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 23,
+            "end": 38,
+            "kind": "load-bearing",
+            "action": "keep"
+          },
+          {
+            "start": 39,
+            "end": 62,
+            "kind": "load-bearing",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "package p\n\nimport \"C\"\n\n//export Answer\n/* Also\n   attached. */\nfunc Answer() C.int { return 42 }\n"
+      }
+    },
+    {
+      "id": "go-cgo-export-function",
+      "language": "go",
+      "operation": "transform",
+      "options": {
+        "policy": "all",
+        "layout": "lines"
+      },
+      "source_utf8": "package main\n\n// extern int Answer(void);\nimport \"C\"\n\n// Answer returns the expected value.\n//export Answer\nfunc Answer() C.int { return 42 }\n\nfunc main() { if C.Answer() != 42 { panic(\"wrong answer\") } }\n",
+      "note": "The export keeps the C symbol available after a policy removes the summary.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 14,
+            "end": 41,
+            "kind": "load-bearing",
+            "action": "keep"
+          },
+          {
+            "start": 54,
+            "end": 91,
+            "kind": "doc-line",
+            "action": "remove"
+          },
+          {
+            "start": 92,
+            "end": 107,
+            "kind": "load-bearing",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "package main\n\n// extern int Answer(void);\nimport \"C\"\n\n\n//export Answer\nfunc Answer() C.int { return 42 }\n\nfunc main() { if C.Answer() != 42 { panic(\"wrong answer\") } }\n"
+      }
+    },
+    {
+      "id": "go-cgo-export-docs",
+      "language": "go",
+      "operation": "transform",
+      "options": {
+        "policy": "conservative",
+        "layout": "lines",
+        "allow": {
+          "max_doc_lines": 1
+        }
+      },
+      "source_utf8": "package main\n\n// extern int Answer(void);\nimport \"C\"\n\n// Answer returns the expected value.\n//export Answer\nfunc Answer() C.int { return 42 }\n\nfunc main() { if C.Answer() != 42 { panic(\"wrong answer\") } }\n",
+      "note": "The export leaves room for one line of documentation.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 14,
+            "end": 41,
+            "kind": "load-bearing",
+            "action": "keep"
+          },
+          {
+            "start": 54,
+            "end": 91,
+            "kind": "doc-line",
+            "action": "keep"
+          },
+          {
+            "start": 92,
+            "end": 107,
+            "kind": "load-bearing",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "package main\n\n// extern int Answer(void);\nimport \"C\"\n\n// Answer returns the expected value.\n//export Answer\nfunc Answer() C.int { return 42 }\n\nfunc main() { if C.Answer() != 42 { panic(\"wrong answer\") } }\n"
+      }
+    },
+    {
+      "id": "go-cgo-export-force",
+      "language": "go",
+      "operation": "transform",
+      "options": {
+        "policy": "all",
+        "layout": "lines",
+        "force_protected": true
+      },
+      "source_utf8": "package p\n\nimport \"C\"\n\n//export Answer\nfunc Answer() C.int { return 42 }\n",
+      "note": "An explicit override permits removal of the export.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 23,
+            "end": 38,
+            "kind": "load-bearing",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "package p\n\nimport \"C\"\n\n\nfunc Answer() C.int { return 42 }\n"
+      }
+    },
+    {
       "id": "go-cgo-detached",
       "language": "go",
       "operation": "transform",

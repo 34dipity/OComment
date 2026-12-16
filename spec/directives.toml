@@ -73,7 +73,7 @@ load_bearing = [
   "{-@",
   "JML",
   "ACSL",
-  "go:", "+build", "cgo preamble", "triple-slash-reference", "syntax=",
+  "go:", "+build", "cgo attachment", "cgo export", "triple-slash-reference", "syntax=",
   "frozen_string_literal:", "warn_indent:", "shareable_constant_value:",
   "@dart", "swift-tools-version:", "//> using",
   "Dune OCaml script",
@@ -85,7 +85,7 @@ load_bearing = [
 ]
 
 [load_bearing_by_language]
-go = ["go:", "+build", "cgo preamble"]
+go = ["go:", "+build", "cgo attachment", "cgo export"]
 swift = ["swift-tools-version:"]
 ruby = ["frozen_string_literal:", "warn_indent:", "shareable_constant_value:", "nix-shell"]
 shell = ["syntax=", "nix-shell"]
