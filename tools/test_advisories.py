@@ -7,6 +7,22 @@ from tools import check_advisories
 
 
 class LockedPackages(unittest.TestCase):
+    def test_invalid_crate_queries_fail_before_the_batch_is_sent(self) -> None:
+        locks = (
+            "version = 4",
+            'package = ["a"]',
+            '[[package]]\nsource = "registry"\nname = "a"',
+            '[[package]]\nsource = "registry"\nname = ""\nversion = "1.0.0"',
+            '[[package]]\nsource = "registry"\nname = "a"\nversion = true',
+        )
+        for lock in locks:
+            with (
+                self.subTest(lock=lock),
+                patch("pathlib.Path.read_text", return_value=lock),
+                self.assertRaisesRegex(ValueError, "Cargo.lock"),
+            ):
+                check_advisories.crates()
+
     def test_an_incomplete_npm_lockfile_cannot_drop_queries(self) -> None:
         locks: tuple[object, ...] = (
             {},

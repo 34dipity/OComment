@@ -87,11 +87,23 @@ class UnavailableError(Exception):
 
 def crates() -> list[tuple[str, str, str]]:
     lock = tomllib.loads((ROOT / "rust/Cargo.lock").read_text(encoding="utf-8"))
-    return [
-        ("crates.io", package["name"], package["version"])
-        for package in lock["package"]
-        if "source" in package
-    ]
+    packages = lock.get("package")
+    if not isinstance(packages, list):
+        raise InvalidLockError("Cargo.lock has no package list")
+    found = []
+    for package in packages:
+        if not isinstance(package, dict):
+            raise InvalidLockError("Cargo.lock has an invalid package")
+        if "source" not in package:
+            continue
+        name = package.get("name")
+        version = package.get("version")
+        if not isinstance(name, str) or not name.strip():
+            raise InvalidLockError("Cargo.lock has an invalid crate name")
+        if not isinstance(version, str) or not version.strip():
+            raise InvalidLockError(f"Cargo.lock has an invalid version for {name}")
+        found.append(("crates.io", name, version))
+    return found
 
 
 def npm_packages() -> list[tuple[str, str, str]]:
