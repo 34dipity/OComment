@@ -123,8 +123,9 @@ fn subject(hook: &ClaudeCodeHook, when: When) -> Result<Subject> {
     let Some(path) = hook.tool_input.file_path.as_deref().map(PathBuf::from) else {
         return Ok(None);
     };
+    let disk_path = Path::new(hook.cwd.as_deref().unwrap_or_default()).join(&path);
     if when == When::After {
-        return Ok(std::fs::read(&path).ok().map(|bytes| (path, bytes)));
+        return Ok(std::fs::read(disk_path).ok().map(|bytes| (path, bytes)));
     }
     let input = &hook.tool_input;
     if let Some(content) = &input.content {
@@ -147,7 +148,7 @@ fn subject(hook: &ClaudeCodeHook, when: When) -> Result<Subject> {
             .collect(),
         _ => return Ok(None),
     };
-    let Ok(current) = std::fs::read_to_string(&path) else {
+    let Ok(current) = std::fs::read_to_string(disk_path) else {
         return Ok(None);
     };
     let mut proposed = current;

@@ -368,6 +368,35 @@ fn a_working_file_hook_never_suggests_editing_the_index() {
 }
 
 #[test]
+fn hooks_read_relative_edits_from_the_reported_directory() {
+    let directory = project();
+    let root = directory.path();
+    let process = project();
+    let file = "sample.rs";
+    let target = root.join(file);
+    let other = process.path().join(file);
+    let contents = "// edited\n// line\nfn a() {}\n";
+    std::fs::write(&target, contents).unwrap();
+    std::fs::write(&other, "fn b() {}\n").unwrap();
+    let args = ["hook", "claude-code", "--layout", "compact"];
+    let edit = json!({"file_path":file,"old_string":"fn a() {}","new_string":"fn c() {}"});
+    let before = hook_payload("PreToolUse", "Edit", edit.clone(), root);
+    let (out, errors, status) = run(process.path(), &args, &before);
+    assert_eq!(status, 0, "{errors}");
+    assert!(out.contains("edited"), "{out}");
+    let after = hook_payload("PostToolUse", "Edit", edit, root);
+    let (_, report, status) = run(process.path(), &args, &after);
+    assert_eq!(status, 2, "{report}");
+    let fix = hook_command(&report, "REMOVE-ALL ");
+    let replay: Vec<_> = fix[1..].iter().map(String::as_str).collect();
+    assert_eq!(std::fs::read_to_string(&target).unwrap(), contents);
+    let (_, errors, status) = run(root, &replay, "");
+    assert_eq!(status, 0, "{errors}");
+    assert_eq!(std::fs::read(&target).unwrap(), b"fn a() {}\n");
+    assert_eq!(std::fs::read(&other).unwrap(), b"fn b() {}\n");
+}
+
+#[test]
 fn the_hook_is_silent_about_everything_that_is_not_an_edit() {
     let directory = project();
     let path = directory.path().join("sample.rs");
