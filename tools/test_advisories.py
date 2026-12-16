@@ -6,6 +6,22 @@ from unittest.mock import patch
 from tools import check_advisories
 
 
+class LockedPackages(unittest.TestCase):
+    def test_aliases_resolve_to_the_published_name(self) -> None:
+        lock = {
+            "packages": {
+                "": {"version": "1.0.0"},
+                "node_modules/other-name": {"name": "semver", "version": "7.8.6"},
+                "node_modules/other-name/node_modules/@scope/pkg": {"version": "2.0.0"},
+            },
+        }
+        with patch("pathlib.Path.read_text", return_value=json.dumps(lock)):
+            self.assertEqual(
+                check_advisories.npm_packages(),
+                [("npm", "semver", "7.8.6"), ("npm", "@scope/pkg", "2.0.0")],
+            )
+
+
 class BatchReplies(unittest.TestCase):
     def test_best_effort_still_reports_known_failures_when_the_next_page_times_out(self) -> None:
         first = BytesIO(b'{"results":[{"vulns":[{"id":"advisory"}],"next_page_token":"a"}]}')

@@ -98,7 +98,8 @@ def npm_packages() -> list[tuple[str, str, str]]:
     for path, meta in lock.get("packages", {}).items():
         if not path or "version" not in meta:
             continue
-        found.append(("npm", path.split("node_modules/")[-1], meta["version"]))
+        name = meta.get("name", path.rsplit("node_modules/", 1)[-1])
+        found.append(("npm", name, meta["version"]))
     return found
 
 
