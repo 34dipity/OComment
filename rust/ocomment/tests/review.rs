@@ -190,6 +190,25 @@ fn summary_decisions_stop_checks_without_changing_source() {
 }
 
 #[test]
+fn summary_review_keeps_automatic_marker_spacing_independent() {
+    let directory = long_summary();
+    let path = directory.path();
+    std::fs::write(
+        path.join(".ocomment.toml"),
+        b"version = 1\n[style]\nwrap = \"sentence\"\nspace_after_marker = true\n",
+    )
+    .unwrap();
+    let file = path.join("summary.rs");
+    let expected = std::fs::read_to_string(&file).unwrap();
+    std::fs::write(&file, expected.replacen("/// ", "///", 1)).unwrap();
+    for _ in 0..2 {
+        let result = run(path, &["fix", "--tidy", "summary.rs"]);
+        assert_eq!(result.status.code(), Some(1), "{result:?}");
+        assert_eq!(std::fs::read_to_string(&file).unwrap(), expected);
+    }
+}
+
+#[test]
 fn a_summary_warning_asks_for_a_decision_without_offering_a_deletion() {
     let directory = long_summary();
     for args in [
