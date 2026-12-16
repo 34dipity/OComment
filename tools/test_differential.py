@@ -194,6 +194,18 @@ class Protocol(unittest.TestCase):
                 driver.return_value.stdout = line
                 differential.run("driver", [{"id": "a"}])
 
+    def test_nonfinite_numbers_cannot_compare_equal(self) -> None:
+        with patch("subprocess.run") as driver:
+            for number in ("NaN", "Infinity", "-Infinity", "1e999"):
+                driver.return_value.stdout = '{"id":"a","ok":{"offset":' + number + "}}"
+                with self.subTest(number=number), self.assertRaisesRegex(
+                    SystemExit, "driver.*finite"
+                ):
+                    differential.run("driver", [{"id": "a"}])
+            valid = {"id": 1.25, "ok": {}}
+            driver.return_value.stdout = json.dumps(valid)
+            self.assertEqual(differential.run("driver", [{"id": 1.25}]), [valid])
+
     def test_exactly_one_outcome_per_reply(self) -> None:
         with patch("subprocess.run") as driver:
             for reply in [{"id": "a"}, {"id": "a", "ok": {}, "error": "failure"}]:

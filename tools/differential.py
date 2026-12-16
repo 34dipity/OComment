@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 import base64
 import json
+import math
 import pathlib
 import subprocess
 import sys
@@ -221,7 +222,13 @@ def parse_object(text: str, origin: str) -> JsonObject:
             fields[key] = value
         return fields
 
-    result = json.loads(text, object_pairs_hook=unique)
+    def finite(token: str) -> float:
+        number = float(token)
+        if not math.isfinite(number):
+            raise SystemExit(f"{origin}: expected a finite number, got {token!r}")
+        return number
+
+    result = json.loads(text, object_pairs_hook=unique, parse_float=finite, parse_constant=finite)
     if not isinstance(result, dict):
         raise SystemExit(f"{origin}: expected a JSON object")
     return result
