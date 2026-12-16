@@ -120,6 +120,14 @@ class DriverOptions(unittest.TestCase):
         self.assert_refused({"style": {"wrap": {"preserve": None}}})
         self.assert_refused({"protected": [{"contains": "A", "reason": "A", "tier": {"tool": None}}]})
 
+    def test_load_bearing_kind(self) -> None:
+        for key in ("keep_kinds", "remove_kinds"):
+            options = {key: ["load-bearing"]}
+            for driver in (RUST, OCAML):
+                with self.subTest(driver=driver, options=options):
+                    reply, = run(driver, [{**self.request, "options": options}])
+                    self.assertIn("ok", reply)
+
 
 class BinaryFields(unittest.TestCase):
     def test_binary_payloads(self) -> None:

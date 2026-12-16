@@ -66,6 +66,7 @@ let comment_kind_of_string = function
   | "doc-block" -> DocBlock | "directive" -> Directive | "license" -> License
   | "html-comment" -> HtmlComment | "shebang" -> Shebang | "encoding" -> Encoding
   | "optimizer-hint" -> OptimizerHint | "version-comment" -> VersionComment
+  | "load-bearing" -> LoadBearing
   | value -> failwith ("unknown comment kind `" ^ value ^ "`")
 
 let dialect_of_string = function
