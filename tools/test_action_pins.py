@@ -1,6 +1,8 @@
 import unittest
+from email.message import Message
 from io import StringIO
 from unittest.mock import patch
+from urllib.error import HTTPError
 
 from tools import check_action_pins
 
@@ -9,6 +11,21 @@ TAG = "b" * 40
 
 
 class TagResolution(unittest.TestCase):
+    def test_fetch_closes_missing_and_refused_responses(self) -> None:
+        for code in (404, 503):
+            error = HTTPError(check_action_pins.API, code, "refused", Message(), None)
+            with (
+                self.subTest(code=code),
+                patch.object(check_action_pins, "github_token", return_value=None),
+                patch("urllib.request.urlopen", side_effect=error),
+            ):
+                if code == 404:
+                    self.assertIsNone(check_action_pins.fetch("/missing"))
+                else:
+                    with self.assertRaisesRegex(check_action_pins.Refused, "503 refused"):
+                        check_action_pins.fetch("/unavailable")
+                self.assertTrue(error.closed)
+
     def test_unavailable_refs_do_not_hide_mismatches(self) -> None:
         pins = dict.fromkeys(("a/x", "b/y"), (COMMIT, "v1.2.3"))
         mismatch = {"object": {"type": "commit", "sha": TAG}}

@@ -75,6 +75,7 @@ def fetch(path: str) -> object:
         with urllib.request.urlopen(request, timeout=30) as response:
             return json.load(response)
     except urllib.error.HTTPError as error:
+        error.close()
         if error.code == 404:
             return None
         raise Refused(f"{error.code} {error.reason}") from error
