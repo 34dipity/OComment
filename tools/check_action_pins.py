@@ -157,8 +157,7 @@ def main() -> int:
     parser.add_argument(
         "--best-effort",
         action="store_true",
-        help="report and pass when the API cannot be read, whatever the reason; "
-        "for a laptop, never for CI",
+        help="skip unavailable API responses locally and still fail on mismatched pins",
     )
     arguments = parser.parse_args()
 
@@ -166,13 +165,15 @@ def main() -> int:
         return 1
 
     failures: list[str] = []
+    incomplete = False
     for name, (digest, label) in sorted(PINS.items()):
         try:
             failures.extend(check(name, digest, label))
         except (Refused, urllib.error.URLError, TimeoutError) as error:
             if arguments.best_effort:
                 print(f"not checked: {name} could not be read ({error})")
-                return 0
+                incomplete = True
+                continue
             print(
                 f"{name}: could not read the GitHub API ({error}). This is the "
                 f"only check that can see an untrue pin, so it fails rather than "
@@ -185,6 +186,8 @@ def main() -> int:
         for failure in failures:
             print(failure, file=sys.stderr)
         return 1
+    if incomplete:
+        return 0
     exact = sum(1 for _, label in PINS.values() if EXACT_VERSION.match(label))
     print(
         f"{exact} action pins are the commit their version tag names upstream, "

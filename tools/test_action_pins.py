@@ -1,4 +1,5 @@
 import unittest
+from io import StringIO
 from unittest.mock import patch
 
 from tools import check_action_pins
@@ -8,6 +9,24 @@ TAG = "b" * 40
 
 
 class TagResolution(unittest.TestCase):
+    def test_unavailable_refs_do_not_hide_mismatches(self) -> None:
+        pins = dict.fromkeys(("a/x", "b/y"), (COMMIT, "v1.2.3"))
+        mismatch = {"object": {"type": "commit", "sha": TAG}}
+        offline = TimeoutError("offline")
+        for replies in ([offline, mismatch], [mismatch, offline], [offline, offline]):
+            with (
+                self.subTest(replies=replies),
+                patch.object(check_action_pins, "PINS", pins),
+                patch.object(check_action_pins, "fetch", side_effect=replies),
+                patch("sys.argv", ["check_action_pins.py", "--best-effort"]),
+                patch("sys.stdout", new_callable=StringIO) as report,
+                patch("sys.stderr", new_callable=StringIO) as errors,
+            ):
+                self.assertEqual(check_action_pins.main(), int(mismatch in replies))
+                self.assertEqual(TAG in errors.getvalue(), mismatch in replies)
+                self.assertEqual(report.getvalue().count("not checked"), replies.count(offline))
+                self.assertNotIn("action pins are", report.getvalue())
+
     def test_an_untagged_action_must_match_the_commit_response(self) -> None:
         name = "dtolnay/rust-toolchain"
         for reply in (None, {}, {"sha": TAG}, {"sha": COMMIT}):
