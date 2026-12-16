@@ -207,18 +207,14 @@ let expiring_tag (tag, age) =
 
 let allow_rules json = read_fields "allow" json (fun get ->
   let open Yojson.Safe.Util in
-  let max_lines = match get "max_lines" `Null with
+  let line_limit name minimum = match get name `Null with
     | `Null -> None
-    | `Int value when value >= 0 -> Some value
-    | _ -> failwith "invalid max_lines" in
+    | `Int value when value >= minimum -> Some value
+    | `Intlit digits when Option.is_some (Nativeint.of_string_opt ("0u" ^ digits)) -> Some max_int
+    | _ -> failwith ("invalid " ^ name) in
   { tags = get "tags" (`List []) |> to_list |> List.map to_string;
-    max_lines;
-    max_doc_lines = (match get "max_doc_lines" `Null with
-      | `Null -> None
-      | `Int value when value > 0 -> Some value
-      | `Intlit digits when Option.is_some (Nativeint.of_string_opt ("0u" ^ digits)) ->
-        Some max_int
-      | _ -> failwith "max_doc_lines must be a positive integer");
+    max_lines = line_limit "max_lines" 0;
+    max_doc_lines = line_limit "max_doc_lines" 1;
     trailing = get "trailing" `Null |> to_bool_option;
     expiring_tags = get "expiry" (`Assoc []) |> to_assoc |> List.map expiring_tag })
 

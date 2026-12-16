@@ -138,6 +138,15 @@ class DriverOptions(unittest.TestCase):
                     reply, = run(driver, [{**self.request, "options": options}])
                     self.assertIn("ok", reply)
 
+    def test_line_limit_boundaries(self) -> None:
+        self.assert_refused({"allow": {"max_lines": 2**64}})
+        for limit in (None, 0, 2**62, 2**64 - 1):
+            options = {"allow": {"max_lines": limit}}
+            for driver in (RUST, OCAML):
+                with self.subTest(driver=driver, limit=limit):
+                    reply, = run(driver, [{**self.request, "options": options}])
+                    self.assertIn("ok", reply)
+
 
 class BinaryFields(unittest.TestCase):
     def test_binary_payloads(self) -> None:
