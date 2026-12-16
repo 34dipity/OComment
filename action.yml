@@ -356,15 +356,14 @@ runs:
         fi
         cd "${INPUT_WORKING_DIRECTORY}"
 
+        summary_file="${RUNNER_TEMP}/ocomment-summary-${RANDOM}-$$.json"
         set -f
-        # shellcheck disable=SC2206
-        arguments=("${INPUT_COMMAND}" ${INPUT_PATHS})
-        arguments+=(--format "${INPUT_FORMAT}")
+        arguments=("${INPUT_COMMAND}" --format "${INPUT_FORMAT}" --summary "${summary_file}")
         if [ -n "${INPUT_POLICY}" ]; then
           arguments+=(--policy "${INPUT_POLICY}")
         fi
         # shellcheck disable=SC2206
-        arguments+=(${INPUT_ARGS})
+        arguments+=(${INPUT_PATHS} ${INPUT_ARGS})
         set +f
 
         coverage_requested=false
@@ -378,9 +377,6 @@ runs:
               ;;
           esac
         done
-
-        summary_file="${RUNNER_TEMP}/ocomment-summary-${RANDOM}-$$.json"
-        arguments+=(--summary "${summary_file}")
 
         sarif_file=""
         if [ "${INPUT_FORMAT}" = "sarif" ]; then
