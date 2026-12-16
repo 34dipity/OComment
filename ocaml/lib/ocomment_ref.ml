@@ -6591,24 +6591,6 @@ let written_without_spaces value =
   || (value >= 0xac00 && value <= 0xd7af) || (value >= 0xf900 && value <= 0xfaff)
   || (value >= 0xff00 && value <= 0xffef)
 
-let ends_a_word text offset =
-  let rec back index =
-    if index <= 0 then None
-    else match code_point text (index - 1) with
-      | Some (value, width) when index - 1 + width = offset -> Some value
-      | _ -> back (index - 1) in
-  match back offset with
-  | None -> false
-  | Some value ->
-    (value >= 0x30 && value <= 0x39) || (value >= 0x41 && value <= 0x5a)
-    || (value >= 0x61 && value <= 0x7a)
-    || (value >= 0x80 && not (is_clause_ender value))
-    || is_closer value || is_sentence_ender value || value = 0x60
-
-let abbreviations = [
-  "e.g"; "i.e"; "etc"; "cf"; "vs"; "al"; "mr"; "mrs"; "ms"; "dr"; "prof";
-  "fig"; "no"; "vol"; "ch"; "pp"; "st"; "approx" ]
-
 let rec previous_scalar text index =
   if index <= 0 then None
   else
@@ -6616,22 +6598,37 @@ let rec previous_scalar text index =
     if Char.code text.[start] land 0xc0 = 0x80 then previous_scalar text start
     else Some (start, fst (utf8_decode text start))
 
+let alphanumeric scalar =
+  let character = Uchar.of_int scalar in
+  Uucp.Alpha.is_alphabetic character ||
+  match Uucp.Gc.general_category character with
+  | `Nd | `Nl | `No -> true
+  | _ -> false
+
+let ends_a_word text offset =
+  match previous_scalar text offset with
+  | None -> false
+  | Some (_, value) ->
+    alphanumeric value || is_closer value || is_sentence_ender value
+    || written_without_spaces value || value = 0x60
+
+let abbreviations = [
+  "e.g"; "i.e"; "etc"; "cf"; "vs"; "al"; "mr"; "mrs"; "ms"; "dr"; "prof";
+  "fig"; "no"; "vol"; "ch"; "pp"; "st"; "approx" ]
+
 let abbreviation_before text offset =
   let rec boundary index =
     match previous_scalar text index with
     | Some (start, scalar) when not (unicode_whitespace scalar) -> boundary start
     | _ -> index in
-  let at = boundary offset in
-  let word = String.sub text at (offset - at) in
-  let start = ref 0 in
-  while !start < String.length word
-        && not ((word.[!start] >= 'a' && word.[!start] <= 'z')
-                || (word.[!start] >= 'A' && word.[!start] <= 'Z')
-                || (word.[!start] >= '0' && word.[!start] <= '9')) do
-    incr start done;
-  let word = String.sub word !start (String.length word - !start) in
-  let folded = String.lowercase_ascii word in
-  String.length word = 1 || List.mem folded abbreviations
+  let rec check index =
+    if index >= offset then false
+    else
+      let scalar, width = utf8_decode text index in
+      if not (alphanumeric scalar) then check (index + width)
+      else index + width = offset ||
+        List.mem (String.lowercase_ascii (String.sub text index (offset - index))) abbreviations in
+  check (boundary offset)
 
 let in_code_span text offset =
   let rec count index total =

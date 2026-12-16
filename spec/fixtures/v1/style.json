@@ -2,6 +2,126 @@
   "version": 1,
   "cases": [
     {
+      "id": "wrap-rust-greek-initial",
+      "language": "rust",
+      "operation": "transform",
+      "options": {
+        "policy": "conservative",
+        "layout": "lines",
+        "style": {
+          "wrap": "sentence"
+        }
+      },
+      "source_utf8": "/// Use α. Continue.\npub fn example() {}\n",
+      "note": "Count a single Greek letter as an initial.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 21,
+            "kind": "doc-line",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "/// Use α. Continue.\npub fn example() {}\n",
+        "runs": []
+      }
+    },
+    {
+      "id": "wrap-rust-arabic-digit",
+      "language": "rust",
+      "operation": "transform",
+      "options": {
+        "policy": "conservative",
+        "layout": "lines",
+        "style": {
+          "wrap": "sentence"
+        }
+      },
+      "source_base64": "Ly8vIFVzZSDZoS4gQ29udGludWUuCnB1YiBmbiBleGFtcGxlKCkge30K",
+      "note": "Count a single Arabic digit as one character.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 21,
+            "kind": "doc-line",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": [],
+        "output_base64": "Ly8vIFVzZSDZoS4gQ29udGludWUuCnB1YiBmbiBleGFtcGxlKCkge30K",
+        "runs": []
+      }
+    },
+    {
+      "id": "wrap-rust-word-with-stroke",
+      "language": "rust",
+      "operation": "transform",
+      "options": {
+        "policy": "conservative",
+        "layout": "lines",
+        "style": {
+          "wrap": "sentence"
+        }
+      },
+      "source_utf8": "/// Use Ła. Continue.\npub fn example() {}\n",
+      "note": "Count both letters of a word that starts with a multibyte character.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 22,
+            "kind": "doc-line",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "/// Use Ła.\n/// Continue.\npub fn example() {}\n",
+        "runs": [
+          {
+            "start": 0,
+            "end": 22,
+            "origin": "comments",
+            "rule": "wrap",
+            "replacement": "/// Use Ła.\n/// Continue."
+          }
+        ]
+      }
+    },
+    {
+      "id": "wrap-rust-nonword-symbol",
+      "language": "rust",
+      "operation": "transform",
+      "options": {
+        "policy": "conservative",
+        "layout": "lines",
+        "style": {
+          "wrap": "sentence"
+        }
+      },
+      "source_utf8": "/// The final state is 🧭. Continue.\npub fn example() {}\n",
+      "note": "A compass symbol does not end a word before a period.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 38,
+            "kind": "doc-line",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "/// The final state is 🧭. Continue.\npub fn example() {}\n",
+        "runs": []
+      }
+    },
+    {
       "id": "wrap-rust-abbreviation-after-tab",
       "language": "rust",
       "operation": "transform",
