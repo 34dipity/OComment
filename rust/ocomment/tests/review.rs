@@ -550,6 +550,50 @@ fn agent_commands_keep_the_original_file_selection() {
     assert!(repeat_command(root, &check).status.success());
 }
 
+fn git(root: &Path, arguments: &[&str]) -> Vec<u8> {
+    let output = common::isolated("git")
+        .current_dir(root)
+        .args(arguments)
+        .output()
+        .expect("Git runs");
+    assert!(output.status.success(), "{arguments:?}: {output:?}");
+    output.stdout
+}
+
+#[test]
+fn agent_commands_respect_the_index_and_unstaged_edits() {
+    let directory = project();
+    let root = directory.path();
+    git(root, &["init", "-q", "-b", "main"]);
+    let path = root.join("selected file.rs");
+    let working = b"fn a() {} // staged\nfn b() {} // unstaged\n";
+    let other = std::fs::read(root.join("src/budget.rs")).unwrap();
+    std::fs::write(&path, "fn a() {} // staged\n").unwrap();
+    git(root, &["add", "--", "selected file.rs", "src/budget.rs"]);
+    std::fs::write(&path, working).unwrap();
+    let output = run(
+        root,
+        &[
+            "check",
+            "--format",
+            "agent",
+            "--staged",
+            "--index-only",
+            "selected file.rs",
+        ],
+    );
+    assert_eq!(output.status.code(), Some(1), "{output:?}");
+    let report = String::from_utf8(output.stdout).unwrap();
+    let result = repeat_command(root, &suggested_command(&report, "REMOVE-ALL "));
+    assert_eq!(result.status.code(), Some(1), "{result:?}");
+    assert_eq!(std::fs::read(&path).unwrap(), working);
+    assert_eq!(git(root, &["show", ":selected file.rs"]), b"fn a() {} \n");
+    assert_eq!(git(root, &["show", ":src/budget.rs"]), other);
+    assert_eq!(std::fs::read(root.join("src/budget.rs")).unwrap(), other);
+    let check = suggested_command(&report, "RECHECK ");
+    assert!(repeat_command(root, &check).status.success());
+}
+
 #[test]
 fn the_agent_report_is_the_one_recorded_here() {
     let directory = project();

@@ -33,6 +33,7 @@ struct IndexEntry {
 }
 
 pub struct StagedRequest<'a> {
+    pub agent_args: Option<Vec<String>>,
     pub operation: Operation,
     pub paths: &'a [PathBuf],
     pub resolved: &'a mut ResolvedConfig,
@@ -161,6 +162,7 @@ pub fn discover_staged(
 
 pub fn run_staged(request: StagedRequest<'_>) -> Result<u8> {
     let StagedRequest {
+        agent_args,
         operation,
         paths,
         resolved,
@@ -339,7 +341,7 @@ pub fn run_staged(request: StagedRequest<'_>) -> Result<u8> {
         &files,
         &skipped,
         &RenderOptions {
-            agent_args: Some(Vec::new()),
+            agent_args,
             denied_skips: denied.len(),
             format,
             operation,

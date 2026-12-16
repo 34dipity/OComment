@@ -738,8 +738,14 @@ pub(crate) fn scan_bytes(
     })
 }
 
-fn agent_paths(paths: &[PathBuf]) -> Option<Vec<String>> {
+fn agent_arguments(git: &GitArgs, paths: &[PathBuf]) -> Option<Vec<String>> {
     let mut arguments = Vec::new();
+    if git.staged {
+        arguments.push("--staged".to_owned());
+        if git.index_only {
+            arguments.push("--index-only".to_owned());
+        }
+    }
     if !paths.is_empty() {
         arguments.push("--".to_owned());
         for path in paths {
@@ -764,17 +770,24 @@ fn run_target(
         trace_run(&resolved, &args.paths, verbosity)?;
     }
     let progress = progress_enabled(common);
-    let staged = args.git.staged || resolved.config.git.staged;
-    if operation.writes() && !staged && args.paths.is_empty() {
+    let mut git = args.git;
+    git.staged |= resolved.config.git.staged;
+    git.index_only |= resolved.config.git.index_only;
+    if operation.writes() && !git.staged && args.paths.is_empty() {
         note_fix_scope(&resolved, common)?;
     }
     let rewrites = operation.writes() || flags.dry_run;
-    let (paths, stdin) = target_paths(&args.paths, rewrites, staged)?;
+    let (paths, stdin) = target_paths(&args.paths, rewrites, git.staged)?;
     ensure!(
-        !stdin || args.git.base.is_none(),
+        !stdin || git.base.is_none(),
         "cannot read standard input with --base"
     );
-    if staged {
+    let agent_args = if common.output.format == OutputFormat::Agent && !stdin {
+        agent_arguments(&git, &paths)
+    } else {
+        None
+    };
+    if git.staged {
         if common.output.explain {
             bail!(
                 "--explain is not available with --staged; explain the working tree with \
@@ -785,7 +798,8 @@ fn run_target(
             operation,
             paths: &paths,
             format: common.output.format,
-            index_only: args.git.index_only || resolved.config.git.index_only,
+            agent_args,
+            index_only: git.index_only,
             resolved: &mut resolved,
             plugin_host: &plugin_host,
             forced_language: common.language(),
@@ -800,7 +814,7 @@ fn run_target(
             dry_run: flags.dry_run,
         });
     }
-    let discovery = match &args.git.base {
+    let discovery = match &git.base {
         Some(base) => base_targets(base, &paths, &mut resolved, common, verbosity)?,
         None => read_targets(&paths, stdin, &resolved, common)?,
     };
@@ -988,11 +1002,7 @@ fn run_target(
         &files,
         &discovery.skipped,
         &RenderOptions {
-            agent_args: if common.output.format == OutputFormat::Agent && !stdin {
-                agent_paths(&paths)
-            } else {
-                None
-            },
+            agent_args,
             denied_skips: denied.len(),
             format: common.output.format,
             operation,
@@ -1026,7 +1036,7 @@ fn run_target(
         output::note(&mut sink, verbosity, Detail::Normal, &line)?;
     }
     let walked = !stdin
-        && args.git.base.is_none()
+        && git.base.is_none()
         && (paths.is_empty() || paths.iter().any(|path| path.is_dir()));
     if walked {
         let (_, root_options, root_trace) = resolved.for_path_traced(
