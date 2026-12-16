@@ -96,6 +96,54 @@
         "diagnostics": [],
         "output_utf8": "//go:build linux\n\n// Package p holds values.\npackage p\n\n/* N is a number. */\ntype N int\n// Limit caps the value.\nconst Limit N = 4\n// Value is shared.\nvar Value N\n\n// Read returns n.\n//go:noinline\nfunc (n N) Read() N { return n }\n"
       }
+    },
+    {
+      "id": "go-group-members",
+      "language": "go",
+      "operation": "transform",
+      "options": {
+        "policy": "conservative",
+        "layout": "lines"
+      },
+      "source_utf8": "package p\n// Limits for the buffer.\nconst (\n\t// Min is zero.\n\tMin = iota\n\t// Max bounds the buffer.\n\tMax\n)\nvar (\n/* N counts items. */\nN, M int\n)\ntype (\n// 値 stores an integer.\n値 int\n)\n",
+      "note": "Each specification in a declaration group can have its own documentation.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 10,
+            "end": 35,
+            "kind": "doc-line",
+            "action": "keep"
+          },
+          {
+            "start": 45,
+            "end": 60,
+            "kind": "doc-line",
+            "action": "keep"
+          },
+          {
+            "start": 74,
+            "end": 99,
+            "kind": "doc-line",
+            "action": "keep"
+          },
+          {
+            "start": 113,
+            "end": 134,
+            "kind": "doc-block",
+            "action": "keep"
+          },
+          {
+            "start": 153,
+            "end": 178,
+            "kind": "doc-line",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "package p\n// Limits for the buffer.\nconst (\n\t// Min is zero.\n\tMin = iota\n\t// Max bounds the buffer.\n\tMax\n)\nvar (\n/* N counts items. */\nN, M int\n)\ntype (\n// 値 stores an integer.\n値 int\n)\n"
+      }
     }
   ]
 }

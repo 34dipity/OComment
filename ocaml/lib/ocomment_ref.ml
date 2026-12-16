@@ -1576,20 +1576,19 @@ let scan_go source options accumulator =
       | true, false -> Block | true, true -> DocBlock in
     add_comment accumulator source Go options kind start finish in
   let flush doc pending = List.iter (emit doc) (List.rev pending) in
-  let declaration i =
-    List.exists (fun keyword ->
-      let last = i + String.length keyword in
-      last < size && starts source i keyword &&
-      match Bytes.get source last with
-      | ' ' | '\t' | '(' | '\n' | '\r' | '/' -> true
-      | _ -> false) ["package"; "var"; "const"; "type"; "func"] in
-  let rec read depth line pending i =
+  let letter = function
+    | 'a'..'z' | 'A'..'Z' | '_' | '\128'..'\255' -> true
+    | _ -> false in
+  let rec word_end pos =
+    if pos < size && (match Bytes.get source pos with '0'..'9' -> true | c -> letter c)
+    then word_end (pos + 1) else pos in
+  let rec read scope depth line pending i =
     if i >= size then flush false pending else
     match Bytes.get source i with
-    | ' ' | '\t' -> read depth line pending (i + 1)
+    | ' ' | '\t' -> read scope depth line pending (i + 1)
     | '\r' | '\n' ->
       let pending = if line = `Empty then (flush false pending; []) else pending in
-      read depth `Empty pending (Lexeme.consume_newline source i)
+      read scope depth `Empty pending (Lexeme.consume_newline source i)
     | '/' when starts source i "//" || starts source i "/*" ->
       let block = Bytes.get source (i + 1) = '*' in
       let finish, closed = if block then block_end source i false
@@ -1597,10 +1596,15 @@ let scan_go source options accumulator =
       if not closed then add_error accumulator "unterminated-comment"
         "unterminated block comment" i finish;
       let span = (i, finish, block) in
-      if depth = 0 && line <> `Code then read depth `Comment (span :: pending) finish
-      else (emit false span; read depth `Code [] finish)
+      if depth = (if scope = `Group then 1 else 0) && line <> `Code then read scope depth `Comment (span :: pending) finish
+      else (emit false span; read scope depth `Code [] finish)
     | ch ->
-      flush (line = `Empty && declaration i) pending;
+      let limit = word_end i in
+      let token s = limit - i = String.length s && starts source i s in
+      let spec = token "var" || token "const" || token "type" in
+      let attached = if scope = `Group then letter ch
+        else spec || token "func" || token "package" in
+      flush (line = `Empty && attached) pending;
       let next = match ch with
         | '"' | '\'' -> quoted_or_error source accumulator i false "string or rune literal"
         | '`' ->
@@ -1609,13 +1613,16 @@ let scan_go source options accumulator =
            | None ->
              add_error accumulator "unterminated-string" "unterminated raw string" i size;
              size)
-        | _ -> i + 1 in
+        | _ -> max (i + 1) limit in
+      let scope = if depth > 0 then scope else if spec then `Keyword
+        else if scope = `Keyword && ch = '(' then `Group else `File in
       let depth = match ch with
         | '(' | '[' | '{' -> depth + 1
         | ')' | ']' | '}' -> max 0 (depth - 1)
         | _ -> depth in
-      read depth `Code [] next
-  in read 0 `Empty [] (byte_order_mark_width source)
+      let scope = if depth = 0 && scope = `Group then `File else scope in
+      read scope depth `Code [] next
+  in read `File 0 `Empty [] (byte_order_mark_width source)
 
 let scan_slash source language options accumulator =
   if language = Go then scan_go source options accumulator else

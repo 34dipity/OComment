@@ -1,16 +1,16 @@
 use super::{Scanner, block_end, byte_order_mark_width, consume_newline, line_end, starts};
 use crate::{ByteSpan, CommentKind};
 
-fn declaration(bytes: &[u8], pos: usize) -> bool {
-    [b"func".as_slice(), b"type", b"var", b"const", b"package"]
-        .iter()
-        .any(|word| {
-            starts(bytes, pos, word)
-                && matches!(
-                    bytes.get(pos + word.len()),
-                    Some(b' ' | b'\t' | b'(' | b'\r' | b'\n' | b'/')
-                )
-        })
+fn name_start(byte: u8) -> bool {
+    byte.is_ascii_alphabetic() || byte == b'_' || !byte.is_ascii()
+}
+
+fn word_at(bytes: &[u8], pos: usize) -> &[u8] {
+    let mut end = pos;
+    while end < bytes.len() && (name_start(bytes[end]) || bytes[end].is_ascii_digit()) {
+        end += 1;
+    }
+    &bytes[pos..end]
 }
 
 impl Scanner<'_> {
@@ -18,6 +18,8 @@ impl Scanner<'_> {
         let bytes = self.source;
         let mut pos = byte_order_mark_width(bytes);
         let mut depth = 0usize;
+        let mut group = false;
+        let mut grouping_keyword = false;
         let mut leading = None;
         let mut line_start = true;
         let mut after_code = false;
@@ -29,14 +31,14 @@ impl Scanner<'_> {
                     if line_start {
                         leading = None;
                     }
-                    if depth == 0 && leading.is_none() {
+                    if depth == 0 && !grouping_keyword && leading.is_none() {
                         self.add_safe_checkpoint(pos);
                     }
                     line_start = true;
                     after_code = false;
                 }
                 b'/' if starts(bytes, pos, b"//") || starts(bytes, pos, b"/*") => {
-                    if depth == 0 && !after_code {
+                    if depth == usize::from(group) && !after_code {
                         leading.get_or_insert(self.comments.len());
                     }
                     line_start = false;
@@ -58,22 +60,35 @@ impl Scanner<'_> {
                     }
                 }
                 byte => {
+                    let word = word_at(bytes, pos);
+                    let grouped = matches!(word, b"type" | b"const" | b"var");
                     if let Some(first) = leading.take()
                         && line_start
-                        && declaration(bytes, pos)
+                        && if group {
+                            name_start(byte)
+                        } else {
+                            grouped || matches!(word, b"func" | b"package")
+                        }
                     {
                         self.attach_go_docs(first);
                     }
                     after_code = true;
                     line_start = false;
+                    if depth == 0 {
+                        group = grouping_keyword && byte == b'(';
+                    }
+                    grouping_keyword = depth == 0 && grouped;
                     match byte {
                         b'{' | b'(' | b'[' => depth += 1,
                         b'}' | b')' | b']' => depth = depth.saturating_sub(1),
                         _ => {}
                     }
+                    if depth == 0 {
+                        group = false;
+                    }
                     pos = match byte {
                         b'`' | b'"' | b'\'' => self.special_c_string(pos).unwrap_or(pos + 1),
-                        _ => pos + 1,
+                        _ => pos + word.len().max(1),
                     };
                 }
             }
