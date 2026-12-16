@@ -1070,6 +1070,7 @@ fn run_target(
         &files,
         &discovery.skipped,
         &RenderOptions {
+            settings_file: resolved.settings_file.clone(),
             agent_args,
             denied_skips: denied.len(),
             format: common.output.format,

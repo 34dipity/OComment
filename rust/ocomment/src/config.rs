@@ -354,6 +354,7 @@ pub struct ResolvedConfig {
     pub config: Config,
     pub configured_profiles: BTreeSet<String>,
     pub trace: ConfigTrace,
+    pub settings_file: PathBuf,
     pub root: PathBuf,
     pub cwd: PathBuf,
     pub cli_overrides: CliOverrides,
@@ -733,6 +734,9 @@ pub fn load_from(cwd: &Path, explicit: Option<&Path>) -> Result<ResolvedConfig> 
         config,
         configured_profiles,
         trace,
+        settings_file: explicit
+            .unwrap_or_else(|| Path::new(CONFIG_FILE))
+            .to_path_buf(),
         root,
         cwd,
         cli_overrides: CliOverrides::default(),
@@ -1062,6 +1066,7 @@ mod tests {
             config,
             configured_profiles: BTreeSet::new(),
             trace: ConfigTrace::default(),
+            settings_file: CONFIG_FILE.into(),
             root: root.clone(),
             cwd: root.clone(),
             cli_overrides: CliOverrides {

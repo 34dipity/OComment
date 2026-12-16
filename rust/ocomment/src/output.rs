@@ -152,6 +152,7 @@ impl Verbosity {
 
 #[derive(Clone, Debug)]
 pub struct RenderOptions {
+    pub settings_file: PathBuf,
     pub agent_args: Option<Vec<String>>,
     pub denied_skips: usize,
     pub format: OutputFormat,
@@ -2399,7 +2400,7 @@ struct JsonFinding {
 
 #[derive(Serialize)]
 struct JsonKeep {
-    file: &'static str,
+    file: String,
     add: String,
 }
 
@@ -2410,9 +2411,11 @@ fn json_decisions(files: &[ProcessedFile], options: &RenderOptions) -> Vec<JsonD
             decision: group.decision.name(),
             instruction: group.decision.instruction(options.operation),
             comments: group.comments(),
-            keep_instead: group.keep_route().map(|add| JsonKeep {
-                file: ".ocomment.toml",
-                add,
+            keep_instead: group.keep_route().and_then(|add| {
+                Some(JsonKeep {
+                    file: options.settings_file.to_str()?.to_owned(),
+                    add,
+                })
             }),
             findings: group
                 .items
@@ -3982,8 +3985,10 @@ fn write_agent(
                 wrote(writeln!(output, "= {}", code.trim_end()))?;
             }
         }
-        if let Some(route) = group.keep_route() {
-            wrote(writeln!(output, "KEEP .ocomment.toml"))?;
+        if let Some(route) = group.keep_route()
+            && let Some(file) = options.settings_file.to_str()
+        {
+            wrote(writeln!(output, "KEEP {file}"))?;
             for row in route.lines() {
                 wrote(writeln!(output, "| {row}"))?;
             }

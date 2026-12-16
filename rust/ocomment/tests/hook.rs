@@ -450,6 +450,28 @@ fn hooks_read_relative_edits_from_the_reported_directory() {
 }
 
 #[test]
+fn hook_keep_hints_name_the_configuration_read_from_the_event_directory() {
+    let directory = project();
+    let process = project();
+    let root = directory.path();
+    let file = "my policy.toml";
+    std::fs::write(root.join(file), "version = 1\n").unwrap();
+    let path = root.join("sample.rs");
+    std::fs::write(&path, "fn f() {} // remove\n").unwrap();
+    let payload = hook_payload("PostToolUse", "Write", json!({"file_path": path}), root);
+    let (_, report, status) = run(
+        process.path(),
+        &["hook", "claude-code", "--config", file],
+        &payload,
+    );
+    assert_eq!(status, 2, "{report}");
+    assert!(
+        report.lines().any(|line| line == "KEEP my policy.toml"),
+        "{report}"
+    );
+}
+
+#[test]
 fn the_hook_is_silent_about_everything_that_is_not_an_edit() {
     let directory = project();
     let path = directory.path().join("sample.rs");

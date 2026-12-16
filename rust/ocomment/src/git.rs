@@ -341,6 +341,7 @@ pub fn run_staged(request: StagedRequest<'_>) -> Result<u8> {
         &files,
         &skipped,
         &RenderOptions {
+            settings_file: resolved.settings_file.clone(),
             agent_args,
             denied_skips: denied.len(),
             format,

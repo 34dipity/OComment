@@ -6696,6 +6696,47 @@ fn tidy_keeps_the_same_selection_for_remaining_removals() {
     );
 }
 
+fn keep_hints(root: &Path, selection: &[&str]) -> Vec<String> {
+    let mut files = Vec::new();
+    for format in ["agent", "json"] {
+        let mut arguments = vec!["check", "--format", format];
+        arguments.extend(selection);
+        let output = run(root, &arguments);
+        assert_eq!(output.status.code(), Some(1), "{arguments:?}: {output:?}");
+        let text = String::from_utf8(output.stdout).unwrap();
+        if format == "agent" {
+            files.extend(
+                text.lines()
+                    .filter_map(|line| line.strip_prefix("KEEP ").map(String::from)),
+            );
+        } else {
+            let document: serde_json::Value = serde_json::from_str(&text).unwrap();
+            let groups = document["decisions"].as_array().unwrap();
+            assert_eq!(groups.len(), 1, "{text}");
+            if let Some(hint) = groups[0].get("keep_instead") {
+                files.push(hint["file"].as_str().unwrap().to_owned());
+            }
+        }
+    }
+    files
+}
+
+#[test]
+fn keep_hints_name_the_explicit_configuration() {
+    let directory = repository();
+    let root = directory.path();
+    let file = "my policy.toml";
+    fs::write(root.join(file), "version = 1\n").unwrap();
+    fs::write(root.join("sample.rs"), "fn f() {} // remove\n").unwrap();
+    git(root, &["add", "sample.rs"]);
+    for selection in [
+        ["--config", file, "sample.rs"],
+        ["--config", file, "--staged"],
+    ] {
+        assert_eq!(keep_hints(root, &selection), [file, file], "{selection:?}");
+    }
+}
+
 #[test]
 fn check_writes_its_summary_to_standard_error() {
     let directory = tempfile::tempdir().unwrap();
