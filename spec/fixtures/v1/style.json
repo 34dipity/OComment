@@ -2,6 +2,39 @@
   "version": 1,
   "cases": [
     {
+      "id": "rust-compact-removal-after-rewrite",
+      "language": "rust",
+      "operation": "transform",
+      "options": {
+        "layout": "compact",
+        "policy": "conservative",
+        "style": {
+          "space_after_marker": true
+        }
+      },
+      "source_utf8": "///Alpha.\n\n// remove\n\nfn f() {}\n",
+      "note": "A spacing rewrite keeps the next removal aligned with its blank lines.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 9,
+            "kind": "doc-line",
+            "action": "rewrite"
+          },
+          {
+            "start": 11,
+            "end": 20,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "/// Alpha.\n\nfn f() {}\n"
+      }
+    },
+    {
       "id": "wrap-rust-indented-example",
       "language": "rust",
       "operation": "transform",
