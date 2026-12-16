@@ -83,7 +83,7 @@ outputs:
     description: Number of removable comments, empty when the run denies a skip.
     value: ${{ steps.run.outputs.findings-count }}
   files-with-findings:
-    description: Number of files with findings, empty when the run denies a skip.
+    description: Number of files with a removal, a rewrite, or a Rust summary warning, empty when the run denies a skip.
     value: ${{ steps.run.outputs.files-with-findings }}
   files-scanned:
     description: How many files the run read.
@@ -549,7 +549,7 @@ runs:
         fi
         case "${code}" in
           0)
-            echo "OComment found no removable comments."
+            echo "OComment exited with status 0."
             ;;
           1)
             if [ -n "${DENIED_SKIPS:-}" ] && [ "${DENIED_SKIPS}" != "0" ]; then
@@ -557,10 +557,10 @@ runs:
               exit 1
             fi
             if [ "${FAIL_ON_FINDINGS}" = "true" ]; then
-              echo "::error::OComment reported removable comments (exit 1)."
+              echo "::error::OComment reported findings or a diff (exit 1)."
               exit 1
             fi
-            echo "::notice::OComment reported removable comments (exit 1); fail-on-findings is false."
+            echo "::notice::OComment reported findings or a diff (exit 1)."
             ;;
           *)
             echo "::error::OComment failed with exit code ${code}."

@@ -261,6 +261,29 @@ class PublishedAction(unittest.TestCase):
         self.assertEqual(allowed["denied-skips"], "0")
         self.assertEqual(allowed["findings-count"], "0")
 
+    def test_verdict_does_not_assume_every_finding_is_a_removal(self) -> None:
+        for code, fail, expected, message in [
+            ("0", "true", 0, "exit"),
+            ("1", "true", 1, "::error::"),
+            ("1", "false", 0, "::notice::"),
+            ("2", "false", 2, "::error::"),
+            ("0", "invalid", 2, "fail-on-findings"),
+        ]:
+            with self.subTest(code=code, fail=fail):
+                outputs = {
+                    "exit-code": code,
+                    "coverage-requested": "false",
+                    "denied-skips": "",
+                }
+                result = self.verdict(outputs, fail)
+                self.assertEqual(
+                    result.returncode, expected, result.stdout + result.stderr
+                )
+                self.assertIn(message, result.stdout)
+                self.assertNotIn("removable", result.stdout)
+                if code == "1":
+                    self.assertIn("findings", result.stdout)
+
     def test_tidy_cannot_supply_a_removal_verdict_or_sarif_upload(self) -> None:
         action = yaml.safe_load((ROOT / "action.yml").read_text(encoding="utf-8"))
         steps = action["runs"]["steps"]
