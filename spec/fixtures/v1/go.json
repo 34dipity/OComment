@@ -2,6 +2,66 @@
   "version": 1,
   "cases": [
     {
+      "id": "go-cgo-export-carriage-return",
+      "language": "go",
+      "operation": "transform",
+      "options": {
+        "policy": "all",
+        "layout": "lines"
+      },
+      "source_utf8": "package p\n\nimport \"C\"\n\n//export Value\nvar Value int\n\n//export Other\n\n// export Answer\n//export\tAnswer\n/*export Answer*/\n//exported Answer\n//exp\rort Answer\nfunc Answer() C.int { return 42 }\n",
+      "note": "Go ignores carriage returns within the export marker and requires a space after the keyword.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 23,
+            "end": 37,
+            "kind": "doc-line",
+            "action": "remove"
+          },
+          {
+            "start": 53,
+            "end": 67,
+            "kind": "line",
+            "action": "remove"
+          },
+          {
+            "start": 69,
+            "end": 85,
+            "kind": "doc-line",
+            "action": "remove"
+          },
+          {
+            "start": 86,
+            "end": 101,
+            "kind": "doc-line",
+            "action": "remove"
+          },
+          {
+            "start": 102,
+            "end": 119,
+            "kind": "doc-block",
+            "action": "remove"
+          },
+          {
+            "start": 120,
+            "end": 137,
+            "kind": "doc-line",
+            "action": "remove"
+          },
+          {
+            "start": 138,
+            "end": 154,
+            "kind": "load-bearing",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "package p\n\nimport \"C\"\n\n\nvar Value int\n\n\n\n\n\n\n\n//exp\rort Answer\nfunc Answer() C.int { return 42 }\n"
+      }
+    },
+    {
       "id": "go-cgo-export-successor",
       "language": "go",
       "operation": "transform",

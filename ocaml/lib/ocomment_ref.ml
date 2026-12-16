@@ -1579,11 +1579,19 @@ let scan_go source options accumulator =
       | (`Doc | `Function), false -> DocLine
       | (`Doc | `Function), true -> DocBlock in
     add_comment accumulator source Go options kind start finish in
+  let export_marker start finish =
+    let prefix = "//export " in
+    let rec matches pos index =
+      index = String.length prefix ||
+      (pos < finish && match Bytes.get source pos with
+        | '\r' -> matches (pos + 1) index
+        | c -> c = prefix.[index] && matches (pos + 1) (index + 1)) in
+    matches start 0 in
   let flush doc pending =
     let rec write doc = function
       | [] -> ()
-      | ((start, _, _) as span) :: rest ->
-        let doc = if doc = `Function && starts source start "//export " then `Cgo else doc in
+      | ((start, finish, _) as span) :: rest ->
+        let doc = if doc = `Function && export_marker start finish then `Cgo else doc in
         emit doc span;
         write doc rest in
     write doc (List.rev pending) in

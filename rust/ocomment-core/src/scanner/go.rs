@@ -1,6 +1,11 @@
 use super::{Scanner, block_end, byte_order_mark_width, lf_line_end, starts};
 use crate::{ByteSpan, CommentKind};
 
+fn cgo_export(raw: &[u8]) -> bool {
+    let mut bytes = raw.iter().copied().filter(|byte| *byte != b'\r');
+    b"//export ".iter().all(|&byte| bytes.next() == Some(byte))
+}
+
 fn name_start(byte: u8) -> bool {
     byte.is_ascii_alphabetic() || byte == b'_' || !byte.is_ascii()
 }
@@ -182,7 +187,9 @@ impl Scanner<'_> {
     fn attach_go_docs(&mut self, first: usize, function: bool) {
         for index in first..self.comments.len() {
             let comment = &self.comments[index];
-            if function && starts(self.source, comment.span.start - self.offset, b"//export ") {
+            let start = comment.span.start - self.offset;
+            let end = comment.span.end - self.offset;
+            if function && cgo_export(&self.source[start..end]) {
                 self.protect_cgo(index..self.comments.len());
                 break;
             }
@@ -200,8 +207,6 @@ impl Scanner<'_> {
                 | CommentKind::VersionComment
                 | CommentKind::LoadBearing => continue,
             };
-            let start = comment.span.start - self.offset;
-            let end = comment.span.end - self.offset;
             self.comments[index] = self.comment_at(start, end, kind);
         }
     }
