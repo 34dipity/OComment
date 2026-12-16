@@ -8637,18 +8637,74 @@ fn an_unknown_language_skip_says_how_to_force_one() {
     );
 }
 
+fn reports_path(report: &str, prefix: &str, suffix: &str, expected: &Path) -> bool {
+    let expected = expected.canonicalize().unwrap();
+    report.lines().any(|line| {
+        let Some(value) = line
+            .strip_prefix(prefix)
+            .and_then(|s| s.strip_suffix(suffix))
+        else {
+            return false;
+        };
+        let path = Path::new(value);
+        path.is_absolute() && path.canonicalize().is_ok_and(|actual| actual == expected)
+    })
+}
+
 #[test]
-fn a_missing_path_says_where_it_was_looked_for() {
-    let directory = tempfile::tempdir().unwrap();
-    let cwd = dunce::canonicalize(directory.path()).unwrap();
-    let output = run(&cwd, &["check", "missing.rs"]);
+fn diagnostic_paths_match_an_absolute_path_and_a_complete_line() {
+    let root = tempfile::tempdir().unwrap();
+    let actual = root.path().join("crate");
+    let sibling = root.path().join("crate-backup");
+    fs::create_dir(&actual).unwrap();
+    fs::create_dir(&sibling).unwrap();
+    let line = format!("cwd: {}", actual.display());
+    assert!(reports_path(&line, "cwd: ", "", &actual));
+    for wrong in [
+        format!("cwd: {}", sibling.display()),
+        format!("cwd: {} extra", actual.display()),
+        format!("ignored: {line}"),
+    ] {
+        assert!(!reports_path(&wrong, "cwd: ", "", &actual), "{wrong}");
+    }
+    assert!(!reports_path("cwd: .", "cwd: ", "", Path::new(".")));
+}
+
+#[cfg(unix)]
+#[test]
+fn diagnostic_paths_recognize_a_temporary_directory_through_a_symlink() {
+    let root = tempfile::tempdir().unwrap();
+    let alias = root.path().join("workspace");
+    let target = root.path().join("source files");
+    fs::create_dir(&target).unwrap();
+    std::os::unix::fs::symlink(&target, &alias).unwrap();
+    let output = run(&alias, &["check", "missing.rs"]);
     assert_eq!(output.status.code(), Some(2));
     let stdout = String::from_utf8(output.stdout).unwrap();
     assert!(
-        stdout.contains(&format!(
-            "missing.rs: error: path does not exist (checked relative to {})",
-            cwd.display()
-        )),
+        reports_path(
+            &stdout,
+            "missing.rs: error: path does not exist (checked relative to ",
+            ")",
+            &alias
+        ),
+        "{stdout}"
+    );
+}
+
+#[test]
+fn a_missing_path_says_where_it_was_looked_for() {
+    let directory = tempfile::tempdir().unwrap();
+    let output = run(directory.path(), &["check", "missing.rs"]);
+    assert_eq!(output.status.code(), Some(2));
+    let stdout = String::from_utf8(output.stdout).unwrap();
+    assert!(
+        reports_path(
+            &stdout,
+            "missing.rs: error: path does not exist (checked relative to ",
+            ")",
+            directory.path(),
+        ),
         "check output is:\n{stdout}"
     );
 }
