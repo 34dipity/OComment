@@ -18,7 +18,9 @@ ocomment check --format agent src/budget.rs
 In the following excerpt, `DECIDE` asks you to review a task on line 9.
 The minus sign introduces the current text.
 The `KEEP` section shows the file and setting to consider if you want to keep the comment.
-It names the file you passed to `--config` or the project file relative to the directory where you ran the check.
+It names the configuration file selected by `--config` or the project file relative to the directory where you ran the check.
+For example, `--config subdir/../settings.toml` reads and suggests `settings.toml`.
+When the hook's working directory passes through a symbolic link, `KEEP` uses an absolute path.
 A filename with control characters or invalid UTF-8 has no `KEEP` section.
 In JSON, the optional `keep_instead.file` uses the same path.
 

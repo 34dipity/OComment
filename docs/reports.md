@@ -78,6 +78,8 @@ REMOVE-ALL ["ocomment","fix","--","src/budget.rs"] removes 5 comments, including
 
 Run the commands from the original directory.
 `KEEP` names the file selected by `--config` or the project configuration relative to that directory.
+The hint removes `directory/..` pairs in `--config` paths just as the configuration loader does.
+A hook uses an absolute path if the working directory includes a symbolic link.
 A path with control characters or invalid UTF-8 has no file hint.
 A clean check writes nothing.
 See [Agents](agents.md) for examples with buffers and staged files.
