@@ -512,6 +512,14 @@ def self_test_pin_label() -> int:
 
 
 def main() -> int:
+    lint = subprocess.run(
+        [sys.executable, "-I", "-m", "ruff", "check", "--isolated", "tools"],
+        cwd=ROOT,
+        check=False,
+    )
+    if lint.returncode:
+        return 1
+
     self_tests = (
         self_test_shell_rule,
         self_test_lint_rule,
