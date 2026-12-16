@@ -28,7 +28,7 @@ PINS = {
         "9000827ccba6bdab643e8b6fd33ac0654aef8333",
         "v8.0.2",
     ),
-    "actions/setup-node": ("949feb2413d6458794dcd2491c4babbbce0c15c1", "v7.1.0"),
+    "actions/setup-node": ("8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce", "v7.2.0"),
     "actions/upload-artifact": (
         "cf430e030ddbb5b0abf93d22962f4752f3646cd9",
         "v7.0.2",
@@ -37,8 +37,8 @@ PINS = {
         "fc324d3547104276b827a68afc52ff2a11cc49c9",
         "v5.0.0",
     ),
-    "anchore/sbom-action": ("66cbf4bc1f1c0d2edc94016e65bc221b6bb0ad6c",
-        "v0.24.3"),
+    "anchore/sbom-action": ("dfcb83b97731532d72be422cbc51ee64adb6fd56",
+        "v0.24.4"),
     "docker/build-push-action": (
         "c3c9e263c25d99ce0380d002d59b67737d91b0dc",
         "v7.4.0",
@@ -55,16 +55,16 @@ PINS = {
     ),
     "dtolnay/rust-toolchain": ("4360b52568e2003a75bf9bc1d59f33a8e3fc893c", "stable"),
     "dorny/paths-filter": ("ceb8a2b8f2d89434be7ff52d3de7ec3738c5cc9d", "v4.0.3"),
-    "jdx/mise-action": ("90f833d396d0cc3674b631d2d225e306476c303a", "v5.2.10"),
-    "github/codeql-action": ("33d7b85da1a04171e211befe2c739303b9a4c066",
-        "v4.39.3"),
+    "jdx/mise-action": ("138657d3802327733c2c415677eb495ff96a46ca", "v5.6.0"),
+    "github/codeql-action": ("819595899d1cfe1cc8699600736abce75d59edb3",
+        "v4.39.6"),
     "ocaml/setup-ocaml": ("ff66428f72b64472e749b22e0ad4dded4b2ddca6",
         "v3.9.1"),
     "rust-lang/crates-io-auth-action": (
         "3268eb413133e2960fa4ae0e963ca76380c54cd9",
         "v1.0.6",
     ),
-    "sigstore/cosign-installer": ("756fe2d284c7292c4e9b62c8a28f1e5629c59532", "v4.1.3"),
+    "sigstore/cosign-installer": ("881c63bd87e38389154debd8331404ce7ca8a3ab", "v4.1.4"),
     "taiki-e/upload-rust-binary-action": (
         "f0d45ae91ee7b8ee928de7a9d04d893a08bcbec6",
         "v1.30.2",
@@ -364,6 +364,29 @@ CI_CHECKS: dict[str, str] = {
 }
 
 
+def self_test_smoke_runner() -> int:
+    runner = "    runs-on: ubuntu-26.04\n"
+    if not single_smoke_runner(runner):
+        print("the smoke test rejected the selected Ubuntu runner", file=sys.stderr)
+        return 1
+    for job in (
+        "    runs-on: windows-latest\n",
+        "    runs-on: ubuntu-latest\n",
+        "    runs-on: ubuntu-26.04-arm\n",
+        "    runs-on: macos-26\n    name: 'runs-on: ubuntu-26.04'\n",
+        runner + "    strategy:\n      matrix: {}\n",
+    ):
+        if single_smoke_runner(job):
+            print(f"the smoke test accepted {job!r}", file=sys.stderr)
+            return 1
+    return 0
+
+
+def single_smoke_runner(job: str) -> bool:
+    runners = re.findall(r"(?m)^    runs-on: (.+)$", job)
+    return runners == ["ubuntu-26.04"] and "matrix:" not in job
+
+
 def check_ci_selection(workflow: str) -> list[str]:
     match = re.search(
         r'''(?s)jq -e --argjson full "\$\{FULL\}" '(.*?)' <<< "\$\{RESULTS\}"''',
@@ -387,7 +410,7 @@ def check_ci_selection(workflow: str) -> list[str]:
             return [f"{job} must use its {selector} selection and full manual dispatch"]
     if any("continue-on-error" in jobs[job] for job in CI_CHECKS):
         return ["selected check failures must block the required check"]
-    if "runs-on: ubuntu-24.04" not in jobs["action-smoke"] or "matrix:" in jobs["action-smoke"]:
+    if not single_smoke_runner(jobs["action-smoke"]):
         return ["pull request action tests must use one Linux runner"]
     if re.search(r"(?m)^  (push|schedule):", workflow):
         return ["CI must not repeat pull request checks on main or on a schedule"]
@@ -491,6 +514,7 @@ def main() -> int:
         self_test_pipefail_rule,
         self_test_run_comments,
         self_test_pin_label,
+        self_test_smoke_runner,
         self_test_docstrings,
         self_test_shell_name_rule,
     )

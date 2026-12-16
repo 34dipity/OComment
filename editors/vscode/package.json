@@ -428,17 +428,17 @@
     "vscode:prepublish": "npm run bundle -- --production"
   },
   "dependencies": {
-    "vscode-languageclient": "^10.1.1"
+    "vscode-languageclient": "^12.0.0"
   },
   "overrides": {
-    "minimatch": "11.0.10",
+    "minimatch": "11.0.13",
     "@azure/identity": {
-      "@azure/msal-node": "7.2.3"
+      "@azure/msal-node": "7.2.4"
     }
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
-    "@types/node": "^24.19.2",
+    "@types/node": "^26.0.0",
     "@types/vscode": "^1.96.0",
     "@vscode/test-electron": "^3.1.0",
     "@vscode/vsce": "^4.0.0",

@@ -432,7 +432,7 @@ json\:"One JSON object per line, against \`spec/trace.schema.json\`"))' \
 '-j+[How many threads the run uses to walk, read and scan; 0 chooses one per core]:N:_default' \
 '--jobs=[How many threads the run uses to walk, read and scan; 0 chooses one per core]:N:_default' \
 '--summary=[Also write the end-of-run counts to this file, as one JSON object]:FILE:_files' \
-'--staged[Read and update Git index blobs rather than treating the working tree as the source]' \
+'--staged[Read staged files from the Git index, which only \`fix\` can update]' \
 '--index-only[With \`--staged\`, do not attempt a uniquely mappable working-tree update]' \
 '--include-generated[Scan files another tool writes\: lock files, recorded seeds, generated output]' \
 '--force-invalid[Edit a file that failed to scan, outside the bytes the failure covers. What the scanner calls a comment inside them is a guess\: the code under an unterminated block opener is reported as part of it and is not a comment]' \
@@ -647,10 +647,10 @@ json\:"One JSON object per line, against \`spec/trace.schema.json\`"))' \
 '-j+[How many threads the run uses to walk, read and scan; 0 chooses one per core]:N:_default' \
 '--jobs=[How many threads the run uses to walk, read and scan; 0 chooses one per core]:N:_default' \
 '--summary=[Also write the end-of-run counts to this file, as one JSON object]:FILE:_files' \
-'--staged[Read and update Git index blobs rather than treating the working tree as the source]' \
+'--staged[Read staged files from the Git index, which only \`fix\` can update]' \
 '--index-only[With \`--staged\`, do not attempt a uniquely mappable working-tree update]' \
 '--dry-run[Print the patch \`fix\` would apply and write nothing]' \
-'(-i --interactive)--tidy[Apply what the style rules rewrote and leave every removal to you]' \
+'(-i --interactive)--tidy[Apply style edits and leave removal candidates in place]' \
 '(--staged --dry-run -q --quiet)-i[Ask about each comment in turn and remove only the accepted ones]' \
 '(--staged --dry-run -q --quiet)--interactive[Ask about each comment in turn and remove only the accepted ones]' \
 '--include-generated[Scan files another tool writes\: lock files, recorded seeds, generated output]' \
@@ -866,8 +866,9 @@ json\:"One JSON object per line, against \`spec/trace.schema.json\`"))' \
 '-j+[How many threads the run uses to walk, read and scan; 0 chooses one per core]:N:_default' \
 '--jobs=[How many threads the run uses to walk, read and scan; 0 chooses one per core]:N:_default' \
 '--summary=[Also write the end-of-run counts to this file, as one JSON object]:FILE:_files' \
-'--staged[Read and update Git index blobs rather than treating the working tree as the source]' \
+'--staged[Read staged files from the Git index, which only \`fix\` can update]' \
 '--index-only[With \`--staged\`, do not attempt a uniquely mappable working-tree update]' \
+'--tidy[Preview only the style changes that \`fix --tidy\` would make]' \
 '--include-generated[Scan files another tool writes\: lock files, recorded seeds, generated output]' \
 '--force-invalid[Edit a file that failed to scan, outside the bytes the failure covers. What the scanner calls a comment inside them is a guess\: the code under an unterminated block opener is reported as part of it and is not a comment]' \
 '--force-protected[Remove protected comments\: shebangs, encoding lines, and the directives the language or its build reads]' \
@@ -1081,7 +1082,7 @@ json\:"One JSON object per line, against \`spec/trace.schema.json\`"))' \
 '-j+[How many threads the run uses to walk, read and scan; 0 chooses one per core]:N:_default' \
 '--jobs=[How many threads the run uses to walk, read and scan; 0 chooses one per core]:N:_default' \
 '--summary=[Also write the end-of-run counts to this file, as one JSON object]:FILE:_files' \
-'--staged[Read and update Git index blobs rather than treating the working tree as the source]' \
+'--staged[Read staged files from the Git index, which only \`fix\` can update]' \
 '--index-only[With \`--staged\`, do not attempt a uniquely mappable working-tree update]' \
 '--include-generated[Scan files another tool writes\: lock files, recorded seeds, generated output]' \
 '--force-invalid[Edit a file that failed to scan, outside the bytes the failure covers. What the scanner calls a comment inside them is a guess\: the code under an unterminated block opener is reported as part of it and is not a comment]' \
@@ -4321,7 +4322,7 @@ json\:"One JSON object per line, against \`spec/trace.schema.json\`"))' \
 '-j+[How many threads the run uses to walk, read and scan; 0 chooses one per core]:N:_default' \
 '--jobs=[How many threads the run uses to walk, read and scan; 0 chooses one per core]:N:_default' \
 '--summary=[Also write the end-of-run counts to this file, as one JSON object]:FILE:_files' \
-'--staged[Read and update Git index blobs rather than treating the working tree as the source]' \
+'--staged[Read staged files from the Git index, which only \`fix\` can update]' \
 '--index-only[With \`--staged\`, do not attempt a uniquely mappable working-tree update]' \
 '--include-generated[Scan files another tool writes\: lock files, recorded seeds, generated output]' \
 '--force-invalid[Edit a file that failed to scan, outside the bytes the failure covers. What the scanner calls a comment inside them is a guess\: the code under an unterminated block opener is reported as part of it and is not a comment]' \
@@ -4536,7 +4537,7 @@ json\:"One JSON object per line, against \`spec/trace.schema.json\`"))' \
 '-j+[How many threads the run uses to walk, read and scan; 0 chooses one per core]:N:_default' \
 '--jobs=[How many threads the run uses to walk, read and scan; 0 chooses one per core]:N:_default' \
 '--summary=[Also write the end-of-run counts to this file, as one JSON object]:FILE:_files' \
-'--staged[Read and update Git index blobs rather than treating the working tree as the source]' \
+'--staged[Read staged files from the Git index, which only \`fix\` can update]' \
 '--index-only[With \`--staged\`, do not attempt a uniquely mappable working-tree update]' \
 '--include-generated[Scan files another tool writes\: lock files, recorded seeds, generated output]' \
 '--force-invalid[Edit a file that failed to scan, outside the bytes the failure covers. What the scanner calls a comment inside them is a guess\: the code under an unterminated block opener is reported as part of it and is not a comment]' \
@@ -4752,7 +4753,7 @@ json\:"One JSON object per line, against \`spec/trace.schema.json\`"))' \
 '--jobs=[How many threads the run uses to walk, read and scan; 0 chooses one per core]:N:_default' \
 '--summary=[Also write the end-of-run counts to this file, as one JSON object]:FILE:_files' \
 '--update[Rewrite the ledger to match the tree, rather than checking against it]' \
-'--staged[Read and update Git index blobs rather than treating the working tree as the source]' \
+'--staged[Read staged files from the Git index, which only \`fix\` can update]' \
 '--index-only[With \`--staged\`, do not attempt a uniquely mappable working-tree update]' \
 '--include-generated[Scan files another tool writes\: lock files, recorded seeds, generated output]' \
 '--force-invalid[Edit a file that failed to scan, outside the bytes the failure covers. What the scanner calls a comment inside them is a guess\: the code under an unterminated block opener is reported as part of it and is not a comment]' \

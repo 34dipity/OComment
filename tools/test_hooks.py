@@ -115,3 +115,54 @@ class PublishedHooks(unittest.TestCase):
                 self.assertEqual(
                     path.read_bytes(), header + comment + body, result.stdout
                 )
+
+
+class PublishedAction(unittest.TestCase):
+    def test_tidy_cannot_supply_a_removal_verdict_or_sarif_upload(self) -> None:
+        action = yaml.safe_load((ROOT / "action.yml").read_text(encoding="utf-8"))
+        steps = action["runs"]["steps"]
+        script = next(step["run"] for step in steps if step.get("id") == "run")
+        for paths, args, upload, expected in (
+            ("src", "--tidy", False, 2),
+            ("src", "-q\t--tidy --staged", True, 2),
+            ("src --tidy", "", True, 2),
+            ("./--tidy", "-q", False, 0),
+            ("src", "-- --tidy", False, 0),
+        ):
+            with (
+                self.subTest(paths=paths, args=args),
+                tempfile.TemporaryDirectory() as directory,
+            ):
+                root = Path(directory)
+                report = root / "result.sarif"
+                report.write_bytes(b"previous report")
+                result = subprocess.run(
+                    ["bash", "-c", script],
+                    cwd=root,
+                    env={
+                        "PATH": os.environ["PATH"],
+                        "GITHUB_OUTPUT": "outputs",
+                        "RUNNER_TEMP": ".",
+                        "OCOMMENT_BIN": "true",
+                        "INPUT_COMMAND": "diff",
+                        "INPUT_FORMAT": "sarif" if upload else "github",
+                        "INPUT_POLICY": "",
+                        "INPUT_PATHS": paths,
+                        "INPUT_ARGS": args,
+                        "INPUT_SARIF_FILE": report.name,
+                        "INPUT_UPLOAD_SARIF": "true" if upload else "false",
+                        "INPUT_WORKING_DIRECTORY": ".",
+                        "INPUT_STEP_SUMMARY": "false",
+                    },
+                    capture_output=True,
+                    text=True,
+                    check=False,
+                )
+                self.assertEqual(
+                    result.returncode, expected, result.stdout + result.stderr
+                )
+                if expected:
+                    self.assertIn("::error::", result.stdout)
+                    self.assertIn("--tidy", result.stdout)
+                self.assertEqual((root / "outputs").exists(), expected == 0)
+                self.assertEqual(report.read_bytes(), b"previous report")

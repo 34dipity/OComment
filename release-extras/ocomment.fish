@@ -455,7 +455,7 @@ always\t''
 never\t''"
 complete -c ocomment -n "__fish_ocomment_using_subcommand check" -s j -l jobs -d 'How many threads the run uses to walk, read and scan; 0 chooses one per core' -r
 complete -c ocomment -n "__fish_ocomment_using_subcommand check" -l summary -d 'Also write the end-of-run counts to this file, as one JSON object' -r -F
-complete -c ocomment -n "__fish_ocomment_using_subcommand check" -l staged -d 'Read and update Git index blobs rather than treating the working tree as the source'
+complete -c ocomment -n "__fish_ocomment_using_subcommand check" -l staged -d 'Read staged files from the Git index, which only `fix` can update'
 complete -c ocomment -n "__fish_ocomment_using_subcommand check" -l index-only -d 'With `--staged`, do not attempt a uniquely mappable working-tree update'
 complete -c ocomment -n "__fish_ocomment_using_subcommand check" -l include-generated -d 'Scan files another tool writes: lock files, recorded seeds, generated output'
 complete -c ocomment -n "__fish_ocomment_using_subcommand check" -l force-invalid -d 'Edit a file that failed to scan, outside the bytes the failure covers. What the scanner calls a comment inside them is a guess: the code under an unterminated block opener is reported as part of it and is not a comment'
@@ -667,10 +667,10 @@ always\t''
 never\t''"
 complete -c ocomment -n "__fish_ocomment_using_subcommand fix" -s j -l jobs -d 'How many threads the run uses to walk, read and scan; 0 chooses one per core' -r
 complete -c ocomment -n "__fish_ocomment_using_subcommand fix" -l summary -d 'Also write the end-of-run counts to this file, as one JSON object' -r -F
-complete -c ocomment -n "__fish_ocomment_using_subcommand fix" -l staged -d 'Read and update Git index blobs rather than treating the working tree as the source'
+complete -c ocomment -n "__fish_ocomment_using_subcommand fix" -l staged -d 'Read staged files from the Git index, which only `fix` can update'
 complete -c ocomment -n "__fish_ocomment_using_subcommand fix" -l index-only -d 'With `--staged`, do not attempt a uniquely mappable working-tree update'
 complete -c ocomment -n "__fish_ocomment_using_subcommand fix" -l dry-run -d 'Print the patch `fix` would apply and write nothing'
-complete -c ocomment -n "__fish_ocomment_using_subcommand fix" -l tidy -d 'Apply what the style rules rewrote and leave every removal to you'
+complete -c ocomment -n "__fish_ocomment_using_subcommand fix" -l tidy -d 'Apply style edits and leave removal candidates in place'
 complete -c ocomment -n "__fish_ocomment_using_subcommand fix" -s i -l interactive -d 'Ask about each comment in turn and remove only the accepted ones'
 complete -c ocomment -n "__fish_ocomment_using_subcommand fix" -l include-generated -d 'Scan files another tool writes: lock files, recorded seeds, generated output'
 complete -c ocomment -n "__fish_ocomment_using_subcommand fix" -l force-invalid -d 'Edit a file that failed to scan, outside the bytes the failure covers. What the scanner calls a comment inside them is a guess: the code under an unterminated block opener is reported as part of it and is not a comment'
@@ -882,8 +882,9 @@ always\t''
 never\t''"
 complete -c ocomment -n "__fish_ocomment_using_subcommand diff" -s j -l jobs -d 'How many threads the run uses to walk, read and scan; 0 chooses one per core' -r
 complete -c ocomment -n "__fish_ocomment_using_subcommand diff" -l summary -d 'Also write the end-of-run counts to this file, as one JSON object' -r -F
-complete -c ocomment -n "__fish_ocomment_using_subcommand diff" -l staged -d 'Read and update Git index blobs rather than treating the working tree as the source'
+complete -c ocomment -n "__fish_ocomment_using_subcommand diff" -l staged -d 'Read staged files from the Git index, which only `fix` can update'
 complete -c ocomment -n "__fish_ocomment_using_subcommand diff" -l index-only -d 'With `--staged`, do not attempt a uniquely mappable working-tree update'
+complete -c ocomment -n "__fish_ocomment_using_subcommand diff" -l tidy -d 'Preview only the style changes that `fix --tidy` would make'
 complete -c ocomment -n "__fish_ocomment_using_subcommand diff" -l include-generated -d 'Scan files another tool writes: lock files, recorded seeds, generated output'
 complete -c ocomment -n "__fish_ocomment_using_subcommand diff" -l force-invalid -d 'Edit a file that failed to scan, outside the bytes the failure covers. What the scanner calls a comment inside them is a guess: the code under an unterminated block opener is reported as part of it and is not a comment'
 complete -c ocomment -n "__fish_ocomment_using_subcommand diff" -l force-protected -d 'Remove protected comments: shebangs, encoding lines, and the directives the language or its build reads'
@@ -1094,7 +1095,7 @@ always\t''
 never\t''"
 complete -c ocomment -n "__fish_ocomment_using_subcommand scan" -s j -l jobs -d 'How many threads the run uses to walk, read and scan; 0 chooses one per core' -r
 complete -c ocomment -n "__fish_ocomment_using_subcommand scan" -l summary -d 'Also write the end-of-run counts to this file, as one JSON object' -r -F
-complete -c ocomment -n "__fish_ocomment_using_subcommand scan" -l staged -d 'Read and update Git index blobs rather than treating the working tree as the source'
+complete -c ocomment -n "__fish_ocomment_using_subcommand scan" -l staged -d 'Read staged files from the Git index, which only `fix` can update'
 complete -c ocomment -n "__fish_ocomment_using_subcommand scan" -l index-only -d 'With `--staged`, do not attempt a uniquely mappable working-tree update'
 complete -c ocomment -n "__fish_ocomment_using_subcommand scan" -l include-generated -d 'Scan files another tool writes: lock files, recorded seeds, generated output'
 complete -c ocomment -n "__fish_ocomment_using_subcommand scan" -l force-invalid -d 'Edit a file that failed to scan, outside the bytes the failure covers. What the scanner calls a comment inside them is a guess: the code under an unterminated block opener is reported as part of it and is not a comment'
@@ -4253,7 +4254,7 @@ always\t''
 never\t''"
 complete -c ocomment -n "__fish_ocomment_using_subcommand coverage" -s j -l jobs -d 'How many threads the run uses to walk, read and scan; 0 chooses one per core' -r
 complete -c ocomment -n "__fish_ocomment_using_subcommand coverage" -l summary -d 'Also write the end-of-run counts to this file, as one JSON object' -r -F
-complete -c ocomment -n "__fish_ocomment_using_subcommand coverage" -l staged -d 'Read and update Git index blobs rather than treating the working tree as the source'
+complete -c ocomment -n "__fish_ocomment_using_subcommand coverage" -l staged -d 'Read staged files from the Git index, which only `fix` can update'
 complete -c ocomment -n "__fish_ocomment_using_subcommand coverage" -l index-only -d 'With `--staged`, do not attempt a uniquely mappable working-tree update'
 complete -c ocomment -n "__fish_ocomment_using_subcommand coverage" -l include-generated -d 'Scan files another tool writes: lock files, recorded seeds, generated output'
 complete -c ocomment -n "__fish_ocomment_using_subcommand coverage" -l force-invalid -d 'Edit a file that failed to scan, outside the bytes the failure covers. What the scanner calls a comment inside them is a guess: the code under an unterminated block opener is reported as part of it and is not a comment'
@@ -4465,7 +4466,7 @@ always\t''
 never\t''"
 complete -c ocomment -n "__fish_ocomment_using_subcommand tags" -s j -l jobs -d 'How many threads the run uses to walk, read and scan; 0 chooses one per core' -r
 complete -c ocomment -n "__fish_ocomment_using_subcommand tags" -l summary -d 'Also write the end-of-run counts to this file, as one JSON object' -r -F
-complete -c ocomment -n "__fish_ocomment_using_subcommand tags" -l staged -d 'Read and update Git index blobs rather than treating the working tree as the source'
+complete -c ocomment -n "__fish_ocomment_using_subcommand tags" -l staged -d 'Read staged files from the Git index, which only `fix` can update'
 complete -c ocomment -n "__fish_ocomment_using_subcommand tags" -l index-only -d 'With `--staged`, do not attempt a uniquely mappable working-tree update'
 complete -c ocomment -n "__fish_ocomment_using_subcommand tags" -l include-generated -d 'Scan files another tool writes: lock files, recorded seeds, generated output'
 complete -c ocomment -n "__fish_ocomment_using_subcommand tags" -l force-invalid -d 'Edit a file that failed to scan, outside the bytes the failure covers. What the scanner calls a comment inside them is a guess: the code under an unterminated block opener is reported as part of it and is not a comment'
@@ -4678,7 +4679,7 @@ never\t''"
 complete -c ocomment -n "__fish_ocomment_using_subcommand ratchet" -s j -l jobs -d 'How many threads the run uses to walk, read and scan; 0 chooses one per core' -r
 complete -c ocomment -n "__fish_ocomment_using_subcommand ratchet" -l summary -d 'Also write the end-of-run counts to this file, as one JSON object' -r -F
 complete -c ocomment -n "__fish_ocomment_using_subcommand ratchet" -l update -d 'Rewrite the ledger to match the tree, rather than checking against it'
-complete -c ocomment -n "__fish_ocomment_using_subcommand ratchet" -l staged -d 'Read and update Git index blobs rather than treating the working tree as the source'
+complete -c ocomment -n "__fish_ocomment_using_subcommand ratchet" -l staged -d 'Read staged files from the Git index, which only `fix` can update'
 complete -c ocomment -n "__fish_ocomment_using_subcommand ratchet" -l index-only -d 'With `--staged`, do not attempt a uniquely mappable working-tree update'
 complete -c ocomment -n "__fish_ocomment_using_subcommand ratchet" -l include-generated -d 'Scan files another tool writes: lock files, recorded seeds, generated output'
 complete -c ocomment -n "__fish_ocomment_using_subcommand ratchet" -l force-invalid -d 'Edit a file that failed to scan, outside the bytes the failure covers. What the scanner calls a comment inside them is a guess: the code under an unterminated block opener is reported as part of it and is not a comment'

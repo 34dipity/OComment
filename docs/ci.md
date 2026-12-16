@@ -102,6 +102,32 @@ a.rs:2:16: removable line comment: // staged comment
 Found 1 removable comment in 1 file (1 file scanned). Run `ocomment fix` to remove it.
 ```
 
+OComment reads staged blobs by object ID and checks size limits before loading file contents.
+It uses one batch for sizes and another for contents.
+Git resolves relative [`GIT_DIR` and `GIT_WORK_TREE` paths](https://git-scm.com/docs/git) from the directory where you run OComment.
+Git applies [pathspec settings](https://git-scm.com/docs/git) such as `GIT_GLOB_PATHSPECS` and `GIT_ICASE_PATHSPECS` to all the filters together.
+For example, `ocomment check --staged src ':(exclude)src/generated'` checks staged files in `src` and skips `src/generated`.
+An [exclusion](https://git-scm.com/docs/gitglossary#def_pathspec) alone leaves the limits on hidden files and file size in place.
+With `GIT_LITERAL_PATHSPECS=1`, Git treats the filter as a literal path.
+
+For files with comments or edits, OComment asks Git which lines the staged change added.
+OComment treats each selected filename literally.
+For example, the diff for `p[1].rs` excludes changes to `p1.rs`.
+When [Git detects a rename or copy](https://git-scm.com/docs/diff-format#_raw_output_format), OComment compares the original and staged blobs even if you name only the destination.
+A rename with no content change leaves every comment intact.
+If Git reports an addition, every line counts as new.
+OComment ignores [`GIT_DIFF_OPTS`](https://git-scm.com/docs/git#_git_diffs), `diff.interHunkContext`, text conversion, and external diff tools when selecting lines.
+
+OComment leaves a paragraph unchanged when reflow would rewrite lines outside the staged addition.
+Separate paragraphs that lie entirely on added lines remain eligible for reflow.
+If a comment spans both added and unchanged lines, a request to remove it fails with `staged-existing-block-comment` and exit status 2.
+The index and working tree stay unchanged even with `--force-invalid`.
+Use `diff --tidy --staged` to preview style edits alone.
+
+A staged fix locks the selected Git index while it prepares and writes the changes.
+If the index has changed since the scan began, inspect `git diff --cached` and retry the fix.
+If another Git process holds the lock, wait for it to finish.
+
 Two caveats come with `--staged`, and both are worth knowing before you enable it.
 
 **pre-commit cannot see that `fix --staged` changed anything, so the exit code is what stops the commit.** pre-commit decides that "files were modified by this hook" by comparing the unstaged diff before and after the hook.
@@ -222,6 +248,16 @@ The SARIF is uploaded under the `ocomment` category, so it does not collide with
 | `token` | `${{ github.token }}` | Used to resolve the latest release and verify attestations. |
 
 `paths` and `args` are split on whitespace with globbing disabled; quoting inside them is not interpreted, so a path containing a space needs a separate run or a `--config` file.
+
+The action checks for removable comments and rejects `--tidy` before it runs the scan or writes a SARIF file.
+Run `ocomment diff --tidy` directly to preview style edits.
+A clean style preview can still contain comments that the removal policy rejects.
+
+Older releases of the action can pass `--tidy` through to the CLI.
+For example, [the action at v0.1.0](https://github.com/P4suta/OComment/blob/20655a95658732851f2177d52ada74f6e28b7085/action.yml#L272-L280) sets `OCOMMENT_BIN` to the binary path, `INPUT_COMMAND` to `diff` for a diff run, and `INPUT_UPLOAD_SARIF` to `true` or `false`.
+With all three settings, the CLI rejects `diff --tidy` with exit status 2.
+The action can truncate the SARIF file before calling the CLI, but the failed run produces no report and skips the upload.
+Use a separate workflow step for style previews and leave the action variables unset in that step.
 
 ### Outputs
 

@@ -1,5 +1,8 @@
 import json
 import unittest
+from io import StringIO
+from pathlib import Path
+from tempfile import TemporaryDirectory
 from unittest.mock import patch
 
 from tools import check_directives, differential, fuzz_differential, gen_docs
@@ -66,6 +69,40 @@ class Protocol(unittest.TestCase):
             driver.return_value.stdout = json.dumps({"id": "a"})
             with self.assertRaisesRegex(SystemExit, "one outcome"):
                 fuzz_differential.compare([{"id": "a"}])
+
+    def test_fuzz_reports_the_build_command_for_each_missing_driver(self) -> None:
+        for missing, command in (
+            (
+                "ref_driver",
+                (
+                    "cargo build --manifest-path rust/Cargo.toml "
+                    "-p ocomment-core --example ref_driver --locked"
+                ),
+            ),
+            ("main.exe", "opam exec -- dune build --root ocaml bin/main.exe"),
+        ):
+            with self.subTest(missing=missing), TemporaryDirectory() as directory:
+                root = Path(directory)
+                rust, ocaml = root / "ref_driver", root / "main.exe"
+                for driver in (rust, ocaml):
+                    if driver.name != missing:
+                        driver.touch()
+                with (
+                    patch.multiple(
+                        fuzz_differential,
+                        ROOT=root,
+                        RUST=rust,
+                        OCAML=ocaml,
+                    ),
+                    patch("sys.stderr", new_callable=StringIO) as error,
+                    patch("sys.stdout", new_callable=StringIO) as output,
+                    self.assertRaises(SystemExit) as exit_status,
+                ):
+                    fuzz_differential.main([])
+                self.assertEqual(exit_status.exception.code, 2)
+                self.assertEqual(output.getvalue(), "")
+                self.assertIn(f"{missing} is missing.", error.getvalue())
+                self.assertIn(command, error.getvalue())
 
     def test_fuzz_exercises_the_removal_policies(self) -> None:
         self.assertCountEqual(

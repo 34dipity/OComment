@@ -12,7 +12,9 @@ inputs:
     required: false
     default: ""
   args:
-    description: Extra arguments appended to the command, split on whitespace. Quoting is not interpreted.
+    description: >-
+      Extra arguments split on whitespace without quote processing.
+      The action rejects --tidy.
     required: false
     default: ""
   policy:
@@ -362,6 +364,16 @@ runs:
         arguments+=(${INPUT_ARGS})
         set +f
 
+        for argument in "${arguments[@]}"; do
+          case "${argument}" in
+            --) break ;;
+            --tidy)
+              echo "::error::Run ocomment diff --tidy directly because the action checks for removable comments."
+              exit 2
+              ;;
+          esac
+        done
+
         summary_file="${RUNNER_TEMP}/ocomment-summary-${RANDOM}-$$.json"
         arguments+=(--summary "${summary_file}")
 
@@ -492,7 +504,7 @@ runs:
 
     - name: Upload SARIF results
       if: ${{ inputs.upload-sarif == 'true' && steps.run.outputs.sarif-file != '' && (steps.run.outputs.exit-code == '0' || steps.run.outputs.exit-code == '1') }}
-      uses: github/codeql-action/upload-sarif@33d7b85da1a04171e211befe2c739303b9a4c066 # v4.39.3
+      uses: github/codeql-action/upload-sarif@819595899d1cfe1cc8699600736abce75d59edb3 # v4.39.6
       with:
         sarif_file: ${{ steps.run.outputs.sarif-file }}
         category: ocomment

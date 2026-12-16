@@ -66,6 +66,21 @@ pub enum Writes {
 }
 
 impl Operation {
+    pub(crate) const fn is_tidy_preview(self) -> bool {
+        matches!(self, Self::Diff(Writes::RewritesOnly))
+    }
+
+    pub(crate) fn reports_span(self, file: &ProcessedFile, span: ByteSpan) -> bool {
+        !self.is_tidy_preview()
+            || file
+                .result
+                .edits
+                .binary_search_by_key(&(span.start, span.end), |edit| {
+                    (edit.span.start, edit.span.end)
+                })
+                .is_ok()
+    }
+
     #[must_use]
     pub const fn writes(self) -> bool {
         matches!(self, Self::Fix(_))
@@ -1199,18 +1214,11 @@ pub fn render_explained(
     match options.format {
         OutputFormat::Human => render_human(&mut output, files, skipped, options, explanations),
         OutputFormat::Review => render_review(&mut output, files, skipped, options, explanations),
-        OutputFormat::Json => render_json(
-            &mut output,
-            files,
-            skipped,
-            options.json,
-            explanations,
-            options.policy,
-        ),
+        OutputFormat::Json => render_json(&mut output, files, skipped, options, explanations),
         OutputFormat::Jsonl => {
             render_jsonl(&mut output, files, skipped, options.json, explanations)
         }
-        OutputFormat::Sarif => render_sarif(&mut output, files, skipped),
+        OutputFormat::Sarif => render_sarif(&mut output, files, skipped, options.operation),
         OutputFormat::Github => render_github(&mut output, files, skipped, options),
         OutputFormat::Agent => render_agent(&mut output, files, skipped, options, explanations),
     }?;
@@ -1402,7 +1410,7 @@ fn render_review(
         color("\x1b[38;5;75m", paint),
         color("\x1b[38;5;80m", paint),
     );
-    let groups = crate::advice::plan(files, options.policy);
+    let groups = crate::advice::plan(files, options.policy, options.operation);
     let removable: usize = groups
         .iter()
         .filter(|group| !matches!(group.decision, crate::advice::Decision::Restyle { .. }))
@@ -1460,7 +1468,7 @@ fn render_review(
     let findings: usize = groups.iter().map(|group| group.items.len()).sum();
     let summarise = findings > FINDINGS_SHOWN_IN_FULL;
     for group in &groups {
-        let instruction = group.decision.instruction();
+        let instruction = group.decision.instruction(options.operation);
         let restyle = matches!(group.decision, crate::advice::Decision::Restyle { .. });
         let count = if restyle {
             plural(group.comments(), restyled_noun)
@@ -1642,11 +1650,13 @@ fn render_human(
                 &file.source,
                 file.result.output(),
             )))?;
-            continue;
+            if !operation.is_tidy_preview() || file.result.report.diagnostics.is_empty() {
+                continue;
+            }
         }
         let reports_comments = match operation {
             Operation::Scan => !file.result.report.comments.is_empty(),
-            Operation::Fix(_) => false,
+            Operation::Fix(_) | Operation::Diff(Writes::RewritesOnly) => false,
             Operation::Check | Operation::Diff(_) if options.explain => {
                 !file.result.report.comments.is_empty()
             }
@@ -1662,8 +1672,7 @@ fn render_human(
                 .as_ref()
                 .expect("a diagnostic requested a line index")
                 .line_column(diagnostic.span.start);
-            wrote(writeln!(
-                output,
+            let message = format!(
                 "{}:{line}:{column}: {}{}[{}]{}: {}",
                 display_path(&file.path, presentation.hyperlinks),
                 color("\x1b[31m", presentation.color),
@@ -1671,7 +1680,12 @@ fn render_human(
                 sanitize_message(&diagnostic.code),
                 color("\x1b[0m", presentation.color),
                 sanitize_message(&diagnostic.message)
-            ))?;
+            );
+            if operation.is_tidy_preview() {
+                writeln!(io::stderr().lock(), "{message}")?;
+            } else {
+                wrote(writeln!(output, "{message}"))?;
+            }
         }
         let explainer = options
             .explain
@@ -1710,7 +1724,7 @@ fn render_human(
                     display_path(&file.path, presentation.hyperlinks),
                 ))?;
             }
-        } else {
+        } else if reports_comments {
             for comment in &file.result.report.comments {
                 let action = comment.disposition().action();
                 if !options.explain && !reported(comment) {
@@ -1779,14 +1793,17 @@ fn write_commentary(
     finish(output)?;
     let stderr = io::stderr();
     let mut report = stderr.lock();
-    if matches!(operation, Operation::Diff(_)) && options.dry_run {
+    if operation.is_tidy_preview() || (matches!(operation, Operation::Diff(_)) && options.dry_run) {
+        let visibility = options.verbosity.at_least_normal();
         for line in &skips {
-            note(&mut report, options.verbosity, Detail::Normal, line)?;
+            note(&mut report, visibility, Detail::Normal, line)?;
         }
     }
     let summary = Summary::compute(files, skipped, operation);
     let folded = !verbose && skipped.iter().any(|item| !item.error && !item.explicit);
-    if let Some(line) = kind_breakdown(files, options) {
+    if !operation.is_tidy_preview()
+        && let Some(line) = kind_breakdown(files, options)
+    {
         note(&mut report, options.verbosity, Detail::Verbose, &line)?;
     }
     note(
@@ -1795,10 +1812,12 @@ fn write_commentary(
         Detail::Normal,
         &summary_report(&summary, options, folded),
     )?;
-    for line in concentration(files, options) {
-        note(&mut report, options.verbosity, Detail::Normal, &line)?;
+    if !operation.is_tidy_preview() {
+        for line in concentration(files, options) {
+            note(&mut report, options.verbosity, Detail::Normal, &line)?;
+        }
     }
-    if options.policy == Policy::All {
+    if !operation.is_tidy_preview() && options.policy == Policy::All {
         for (protection, adjective) in [
             (PROTECTED_PREAMBLE, "protected preamble"),
             (LOAD_BEARING, "load-bearing"),
@@ -1986,7 +2005,7 @@ fn nothing_to(options: &RenderOptions) -> &'static str {
         Operation::Fix(Writes::Everything) => "fix",
         Operation::Fix(Writes::RewritesOnly) => "tidy",
         Operation::Diff(Writes::Everything) if options.dry_run => "fix",
-        Operation::Diff(Writes::RewritesOnly) if options.dry_run => "tidy",
+        Operation::Diff(Writes::RewritesOnly) => "tidy",
         Operation::Diff(_) => "diff",
         Operation::Scan => "scan",
     }
@@ -2026,7 +2045,16 @@ fn summary_line(summary: &Summary, options: &RenderOptions) -> String {
         )
     };
     match options.operation {
-        Operation::Diff(_) if options.dry_run => {
+        Operation::Diff(Writes::RewritesOnly) => {
+            if summary.files_changed == 0 {
+                return format!("Nothing to tidy in {scanned}.");
+            }
+            format!(
+                "Would rewrite comments in {}.",
+                plural(summary.files_changed, "file")
+            )
+        }
+        Operation::Diff(Writes::Everything) if options.dry_run => {
             if summary.findings() == 0 {
                 return format!("Nothing to fix in {scanned}.");
             }
@@ -2195,9 +2223,8 @@ fn render_json(
     output: &mut impl Write,
     files: &[ProcessedFile],
     skipped: &[SkippedFile],
-    json: JsonOptions,
+    options: &RenderOptions,
     explanations: &Explanations,
-    policy: Policy,
 ) -> Result<()> {
     #[derive(Serialize)]
     struct Document<'a> {
@@ -2211,9 +2238,9 @@ fn render_json(
         &mut *output,
         &Document {
             version: 1,
-            files: JsonFiles(files, json, explanations),
+            files: JsonFiles(files, options.json, explanations),
             skipped: JsonSkipped(skipped),
-            decisions: json_decisions(files, policy),
+            decisions: json_decisions(files, options),
         },
     )
     .map_err(write_error)?;
@@ -2251,12 +2278,12 @@ struct JsonKeep {
     add: String,
 }
 
-fn json_decisions(files: &[ProcessedFile], policy: Policy) -> Vec<JsonDecision> {
-    crate::advice::plan(files, policy)
+fn json_decisions(files: &[ProcessedFile], options: &RenderOptions) -> Vec<JsonDecision> {
+    crate::advice::plan(files, options.policy, options.operation)
         .into_iter()
         .map(|group| JsonDecision {
             decision: group.decision.name(),
-            instruction: group.decision.instruction(),
+            instruction: group.decision.instruction(options.operation),
             comments: group.comments(),
             keep_instead: group.keep_route().map(|add| JsonKeep {
                 file: ".ocomment.toml",
@@ -2607,6 +2634,7 @@ fn sarif_level(severity: ocomment_core::Severity) -> &'static str {
 }
 
 struct SarifResults<'a> {
+    operation: Operation,
     files: &'a [ProcessedFile],
     skipped: &'a [SkippedFile],
     rules: &'a SarifRules,
@@ -2628,6 +2656,9 @@ impl Serialize for SarifResults<'_> {
             let location = artifact_location(&file.path);
             let lines = LineIndex::new(&file.source);
             for comment in file.result.report.comments.iter().filter(|c| reported(c)) {
+                if !self.operation.reports_span(file, comment.span) {
+                    continue;
+                }
                 let (line, column) = lines.line_column(comment.span.start);
                 let (end_line, end_column) = lines.line_column(comment.span.end);
                 let (fix_span, replacement) = fix_for_span(file, comment.span);
@@ -2661,6 +2692,9 @@ impl Serialize for SarifResults<'_> {
                 }))?;
             }
             for run in &file.result.report.runs {
+                if !self.operation.reports_span(file, run.span) {
+                    continue;
+                }
                 let (line, column) = lines.line_column(run.span.start);
                 let (end_line, end_column) = lines.line_column(run.span.end);
                 let id = run_rule_id(run);
@@ -2729,6 +2763,7 @@ fn render_sarif(
     output: &mut impl Write,
     files: &[ProcessedFile],
     skipped: &[SkippedFile],
+    operation: Operation,
 ) -> Result<()> {
     let mut rules = SarifRules::new();
     for file in files {
@@ -2796,6 +2831,7 @@ fn render_sarif(
             },
         },
         results: SarifResults {
+            operation,
             files,
             skipped,
             rules: &rules,
@@ -2857,6 +2893,9 @@ fn render_github(
         }
         let lines = LineIndex::new(&file.source);
         for comment in file.result.report.comments.iter().filter(|c| reported(c)) {
+            if !options.operation.reports_span(file, comment.span) {
+                continue;
+            }
             let (line, column) = lines.line_column(comment.span.start);
             wrote(writeln!(
                 output,
@@ -2866,6 +2905,9 @@ fn render_github(
             ))?;
         }
         for run in &file.result.report.runs {
+            if !options.operation.reports_span(file, run.span) {
+                continue;
+            }
             let (line, column) = lines.line_column(run.span.start);
             wrote(writeln!(
                 output,
@@ -3681,7 +3723,7 @@ fn write_agent(
     explanations: &Explanations,
     subject: Subject,
 ) -> Result<()> {
-    let groups = crate::advice::plan(files, options.policy);
+    let groups = crate::advice::plan(files, options.policy, options.operation);
     let (tidy, removable): (Vec<_>, Vec<_>) = groups
         .iter()
         .partition(|group| matches!(group.decision, crate::advice::Decision::Restyle { .. }));
@@ -3738,7 +3780,12 @@ fn write_agent(
         plural(files.len(), "file"),
         options.policy
     ))?;
-    for line in AGENT_SCHEMA {
+    let schema = if options.operation.is_tidy_preview() {
+        TIDY_PREVIEW_SCHEMA.as_slice()
+    } else {
+        AGENT_SCHEMA.as_slice()
+    };
+    for line in schema {
         wrote(writeln!(output, "# {line}"))?;
     }
 
@@ -3752,7 +3799,7 @@ fn write_agent(
         wrote(writeln!(
             output,
             "{marker} {} | {}",
-            group.decision.instruction(),
+            group.decision.instruction(options.operation),
             comments(group.comments(), "")
         ))?;
         for item in &group.items {
@@ -3803,7 +3850,7 @@ fn write_agent(
             "# these bytes are not on disk yet: write it without them."
         ))?;
     }
-    if on_disk && !options.operation.removes() {
+    if on_disk && !options.operation.removes() && !options.operation.is_tidy_preview() {
         wrote(writeln!(output, "RECHECK {}", argv(&["ocomment", "check"])))?;
         if to_tidy > 0 {
             wrote(writeln!(
@@ -3824,6 +3871,13 @@ fn write_agent(
     }
     Ok(())
 }
+
+const TIDY_PREVIEW_SCHEMA: [&str; 4] = [
+    "TIDY groups style edits by rule. FINDING names the path and line range.",
+    "The `-` and `+` lines show excerpts that can omit text or expand tabs.",
+    "KEEP names the file where the setting below would disable the rewrite.",
+    "BROKEN marks a parse error. UNREADABLE marks a file the scan could not read.",
+];
 
 const AGENT_SCHEMA: [&str; 9] = [
     "Every line starts with a marker. DECIDE opens one question, asked of each",
