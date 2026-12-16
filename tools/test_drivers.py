@@ -269,6 +269,20 @@ class RequestStream(unittest.TestCase):
                     self.assertEqual(refusal["id"], value)
                     self.assertIsInstance(refusal["error"], str)
 
+    def test_id_whitespace_does_not_split_a_reply(self) -> None:
+        scan = '"operation":"scan","language":"rust","source_base64":""}'
+        valid = '{"id":[1,\r2,"\\r"],' + scan
+        self.assert_malformed_lines('{"id":"x\ry",' + scan)
+        for driver in (RUST, OCAML):
+            with self.subTest(driver=driver):
+                completed = subprocess.run(
+                    [str(driver)], input=valid + "\r\n", text=True, capture_output=True, check=True
+                )
+                self.assertEqual(len(completed.stdout.splitlines()), 1)
+                reply = json.loads(completed.stdout)
+                self.assertEqual(reply["id"], [1, 2, "\r"])
+                self.assertTrue(reply["ok"]["valid"])
+
     def test_invalid_utf8_has_its_own_error_reply(self) -> None:
         valid = b'{"id":"ok","operation":"scan","language":"rust","source_base64":""}'
         invalid = valid.replace(b'":""', b'":"\xff"')

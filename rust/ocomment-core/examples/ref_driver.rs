@@ -93,9 +93,14 @@ enum Outcome {
     Error(String),
 }
 
-fn reply(line: &[u8]) -> serde_json::Result<Reply<'_>> {
+fn reply(line: &mut [u8]) -> serde_json::Result<Reply<'_>> {
     let RequestValue(request) = serde_json::from_slice(line)?;
     let id = if request.get("id").is_some() {
+        for byte in &mut *line {
+            if *byte == b'\r' {
+                *byte = b' ';
+            }
+        }
         Some(serde_json::from_slice::<RequestId>(line)?.id)
     } else {
         None
@@ -110,11 +115,11 @@ fn main() -> io::Result<()> {
     let stdin = io::stdin();
     let mut stdout = io::stdout().lock();
     for line in stdin.lock().split(b'\n') {
-        let line = line?;
+        let mut line = line?;
         if line.trim_ascii().is_empty() {
             continue;
         }
-        let response = reply(&line).unwrap_or_else(|error| Reply {
+        let response = reply(&mut line).unwrap_or_else(|error| Reply {
             id: None,
             outcome: Outcome::Error(error.to_string()),
         });
