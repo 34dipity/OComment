@@ -8709,10 +8709,35 @@ fn a_missing_path_says_where_it_was_looked_for() {
     );
 }
 
+fn reports_missing_version(report: &str, config: &Path) -> bool {
+    let Some((path, hint)) = report
+        .trim_end()
+        .split_once(" must contain `version = 1` (add `version = 1` at the top of ")
+    else {
+        return false;
+    };
+    reports_path(path, "ocomment: ", "", config) && reports_path(hint, "", ")", config)
+}
+
+#[test]
+fn diagnostic_paths_identify_the_same_configuration_in_both_places() {
+    let directory = tempfile::tempdir().unwrap();
+    let config = directory.path().join(".ocomment.toml");
+    fs::write(&config, "").unwrap();
+    let other = directory.path().join("other.toml");
+    fs::write(&other, "").unwrap();
+    let report = format!(
+        "ocomment: {} must contain `version = 1` (add `version = 1` at the top of {})",
+        other.display(),
+        config.display()
+    );
+    assert!(!reports_missing_version(&report, &config));
+}
+
 #[test]
 fn a_configuration_without_a_version_says_how_to_add_one() {
     let directory = tempfile::tempdir().unwrap();
-    let root = dunce::canonicalize(directory.path()).unwrap();
+    let root = directory.path();
     let config = root.join(".ocomment.toml");
     fs::write(&config, b"[policy]\nmode = \"all\"\n").unwrap();
     fs::write(
@@ -8720,14 +8745,11 @@ fn a_configuration_without_a_version_says_how_to_add_one() {
         b"let x = 1; // remove\n",
     )
     .unwrap();
-    let output = run(&root, &["check", "sample.rs"]);
+    let output = run(root, &["check", "sample.rs"]);
     assert_eq!(output.status.code(), Some(2));
     let stderr = String::from_utf8(output.stderr).unwrap();
     assert!(
-        stderr.contains(&format!(
-            "must contain `version = 1` (add `version = 1` at the top of {})",
-            config.display()
-        )),
+        reports_missing_version(&stderr, &config),
         "the version error never said what to write:\n{stderr}"
     );
 }
