@@ -1598,9 +1598,15 @@ let scan_go source options accumulator =
       if not closed then add_error accumulator "unterminated-comment"
         "unterminated block comment" i finish;
       let span = (i, finish, block) in
-      if boundary && depth = (if scope = `Group then 1 else 0) && line <> `Code
+      if boundary && depth = (if scope = `Group then 1 else 0) &&
+         (line = `Empty || line = `Comment)
       then read scope depth boundary `Comment (span :: pending) finish
-      else (emit false span; read scope depth boundary `Code [] finish)
+      else (
+        emit false span;
+        let rec crosses_line j =
+          j < finish && (Bytes.get source j = '\n' || crosses_line (j + 1)) in
+        let line = if line = `Value && block && crosses_line i then `Comment else line in
+        read scope depth boundary line [] finish)
     | ch ->
       let limit = word_end i in
       let limit = match ch with
@@ -1632,7 +1638,8 @@ let scan_go source options accumulator =
         | ')' | ']' | '}' -> max 0 (depth - 1)
         | _ -> depth in
       let scope = if depth = 0 && scope = `Group then `File else scope in
-      read scope depth boundary `Code [] next
+      let line = if boundary && ch <> ';' && ch <> '(' then `Value else `Code in
+      read scope depth boundary line [] next
   in read `File 0 true `Empty [] (byte_order_mark_width source)
 
 let scan_slash source language options accumulator =

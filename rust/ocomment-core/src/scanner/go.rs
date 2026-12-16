@@ -30,7 +30,7 @@ impl Scanner<'_> {
         let mut boundary = true;
         let mut leading = None;
         let mut line_start = true;
-        let mut after_code = false;
+        let mut last_token = None;
         while pos < bytes.len() && !self.stopped {
             match bytes[pos] {
                 b' ' | b'\t' | b'\r' => pos += 1,
@@ -43,10 +43,10 @@ impl Scanner<'_> {
                         self.add_safe_checkpoint(pos);
                     }
                     line_start = true;
-                    after_code = false;
+                    last_token = None;
                 }
                 b'/' if starts(bytes, pos, b"//") || starts(bytes, pos, b"/*") => {
-                    if boundary && depth == usize::from(group) && !after_code {
+                    if boundary && depth == usize::from(group) && last_token.is_none() {
                         leading.get_or_insert(self.comments.len());
                     }
                     line_start = false;
@@ -57,6 +57,12 @@ impl Scanner<'_> {
                     } else {
                         let (end, closed) = block_end(bytes, pos, b"/*", b"*/", false);
                         self.add_comment(pos, end, CommentKind::Block);
+                        if boundary
+                            && last_token.is_some_and(|token| !matches!(token, b';' | b'('))
+                            && bytes[pos..end].contains(&b'\n')
+                        {
+                            last_token = None;
+                        }
                         if !closed {
                             self.error(
                                 "unterminated-comment",
@@ -80,7 +86,7 @@ impl Scanner<'_> {
                     {
                         self.attach_go_docs(first);
                     }
-                    after_code = true;
+                    last_token = Some(byte);
                     line_start = false;
                     if depth == 0 {
                         group = grouping_keyword && byte == b'(';

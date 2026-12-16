@@ -2,6 +2,122 @@
   "version": 1,
   "cases": [
     {
+      "id": "go-doc-after-multiline-tail",
+      "language": "go",
+      "operation": "scan",
+      "options": {
+        "policy": "conservative",
+        "layout": "lines"
+      },
+      "source_utf8": "package p /* first\n  part */ // F starts here.\nfunc F() {}\n",
+      "note": "A newline in a trailing block comment ends the Go statement before the next comment.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 10,
+            "end": 28,
+            "kind": "block",
+            "action": "remove"
+          },
+          {
+            "start": 29,
+            "end": 46,
+            "kind": "doc-line",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "go-doc-after-group-value",
+      "language": "go",
+      "operation": "scan",
+      "options": {
+        "policy": "conservative",
+        "layout": "lines"
+      },
+      "source_utf8": "package p\nvar (X int /* first\n  part */ // Y starts here.\nY int\n)\n",
+      "note": "A trailing block that ends a variable specification allows documentation on the next one.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 21,
+            "end": 39,
+            "kind": "block",
+            "action": "remove"
+          },
+          {
+            "start": 40,
+            "end": 57,
+            "kind": "doc-line",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "go-no-doc-after-explicit-semicolon",
+      "language": "go",
+      "operation": "scan",
+      "options": {
+        "policy": "conservative",
+        "layout": "lines"
+      },
+      "source_utf8": "package p; /* first\n  part */ // Same group.\nfunc F() {}\n",
+      "note": "After an explicit semicolon the comments still form one trailing group.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 11,
+            "end": 29,
+            "kind": "block",
+            "action": "remove"
+          },
+          {
+            "start": 30,
+            "end": 44,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "go-no-doc-after-opening-parenthesis",
+      "language": "go",
+      "operation": "scan",
+      "options": {
+        "policy": "conservative",
+        "layout": "lines"
+      },
+      "source_utf8": "package p\nvar ( /* first\n  part */ // Same group.\nX int\n)\n",
+      "note": "An opening parenthesis keeps both trailing comments in one group.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 16,
+            "end": 34,
+            "kind": "block",
+            "action": "remove"
+          },
+          {
+            "start": 35,
+            "end": 49,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
       "id": "go-doc-after-carriage-return-literals",
       "language": "go",
       "operation": "transform",
