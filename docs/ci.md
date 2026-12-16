@@ -181,7 +181,7 @@ mise x -- uv run --with-requirements tools/requirements-ci.txt python -m unittes
 ## GitHub Action
 
 `action.yml` at the repository root is a composite action.
-It resolves a release, downloads the archive for the runner, verifies its SHA-256 and its build provenance, runs `ocomment check` or `ocomment diff`, and turns the exit code into a verdict.
+It resolves a release, downloads the archive for the runner, verifies its SHA-256 and its build provenance, runs `ocomment check` or `ocomment diff`, and publishes the CLI result.
 
 ### Annotate a pull request
 
@@ -267,6 +267,11 @@ Use a separate workflow step for style previews and leave the action variables u
 | `exit-code` | `0` for success, `1` for findings, a diff or denied skips, `2` for failure. |
 | `version` | Release tag downloaded, or the version the supplied binary reported. |
 | `sarif-file` | Absolute path of the SARIF file, empty when `format` is not `sarif`. |
+
+The action checks both the CLI exit status and the number of files with findings.
+A `diff` run can return `0` with a pending Rust summary and no patch.
+The action still fails the step when `fail-on-findings` is `"true"`.
+The `exit-code` output always records the CLI status.
 
 Use `fail-on-findings: "false"` to let a later step handle findings.
 A denied skip still fails the step.
@@ -512,6 +517,20 @@ Use `exit-code` to decide whether `check` passed.
 ```
 
 A run that failed before it finished reports those outputs as **empty** rather than as zero: "none found" and "never looked" are different answers, and a gate downstream must not read the second as the first.
+
+### Counting Rust summary decisions
+
+Earlier versions counted files with removals or rewrites in the JSON field `files_with_findings`.
+The count now includes files with a pending `rust-summary` decision.
+A file with both a warning and an edit counts once.
+To count only files with removals or rewrites, run `ocomment check --format json` with the same targets.
+Count each file where `report.runs` contains a paragraph or a comment in `report.comments` has a `disposition.action` of `remove` or `rewrite`.
+
+When sentence wrapping would split a long Rust summary, earlier versions proposed a rewrite.
+For a file with only that change, `check` returned `1`, `diff` returned `1`, and `fix` returned `0` after writing the split.
+Now `check` and `fix` return `1` until you resolve the warning.
+Without a patch, `diff` returns `0`.
+Use `ocomment check` in CI to require a decision even when no patch remains.
 
 ## Threads
 

@@ -12,11 +12,14 @@ to standard output; the run summary and every note go to standard error, so
 `ocomment diff src > fix.patch` keeps the patch clean.
 
 `check` exits with status `1` for removals, rewrites, or Rust summaries that need a decision.
-`diff` exits with status `1` when it prints a patch.
+When `diff` prints a patch, it exits with status `1`.
 `fix` exits with status `1` for a Rust summary warning, a removal left by `--tidy`, or a change to the index.
 With `--deny-skipped`, a matching skip also sets the exit status to `1`.
 Each command exits with status `2` for invalid source, configuration, plugin, or I/O errors.
 Other successful runs return `0`.
+
+At the end of an interactive session, `fix -i` reports pending Rust summaries with line numbers that reflect the edits you accepted.
+Aborting with `x` leaves files unchanged and returns `0`.
 
 The `Policy` and `Output` option groups are global. Every command that can act
 on them accepts them, which is why the same two groups appear under most of the
