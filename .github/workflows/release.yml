@@ -327,8 +327,14 @@ jobs:
             echo "::error::Pin the Dockerfile frontend by digest"
             exit 1
           fi
-          docker buildx imagetools inspect "docker.io/${frontend}" >/dev/null
-          echo "image=docker.io/${frontend}" >>"${GITHUB_OUTPUT:?}"
+          for registry in docker.io mirror.gcr.io; do
+            if docker buildx imagetools inspect "${registry}/${frontend}" >/dev/null; then
+              echo "image=${registry}/${frontend}" >>"${GITHUB_OUTPUT:?}"
+              exit 0
+            fi
+          done
+          echo "::error::Neither registry serves the pinned Dockerfile frontend"
+          exit 1
       - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
         with:
           registry: ghcr.io

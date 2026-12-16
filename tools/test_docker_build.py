@@ -75,6 +75,7 @@ class DockerBuild(unittest.TestCase):
         self.assertIn(TAGGED, COMMANDS)
         result, output = run_step(TAGGED)
         self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn(f"imagetools inspect docker.io/{FRONTEND}", result.stderr)
         self.assertEqual(output, f"image=docker.io/{FRONTEND}\n")
         self.assertNotIn("mirror.gcr.io", result.stderr)
         self.assertNotIn("library/rust", result.stderr)
@@ -102,7 +103,14 @@ class DockerBuild(unittest.TestCase):
             MISSING=f"mirror.gcr.io/{FRONTEND}",
         )
         self.assertNotEqual(result.returncode, 0)
+        self.assertIn(f"imagetools inspect mirror.gcr.io/{FRONTEND}", result.stderr)
         self.assertEqual(output, "")
+
+    def test_tagged_build_can_use_the_same_digest_from_the_cache(self) -> None:
+        result, output = run_step(TAGGED, DENIED=f"docker.io/{FRONTEND}")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(output, f"image=mirror.gcr.io/{FRONTEND}\n")
+        self.assertNotIn("library/rust", result.stderr)
 
     def test_docker_hub_serves_both_images(self) -> None:
         self.assertIn(SELECT, COMMANDS)
