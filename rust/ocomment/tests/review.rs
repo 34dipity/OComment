@@ -728,6 +728,55 @@ fn agent_commands_escape_control_characters_without_changing_the_path() {
     assert_eq!(std::fs::read(path).unwrap(), b"fn f() {} \n");
 }
 
+fn assert_findings_without_commands(output: &Output) {
+    assert_eq!(output.status.code(), Some(1), "{output:?}");
+    let report = std::str::from_utf8(&output.stdout).unwrap();
+    assert!(report.contains("FINDING "), "{report}");
+    for marker in ["RECHECK ", "TIDY-ALL ", "REMOVE-ALL "] {
+        assert!(
+            !report.lines().any(|line| line.starts_with(marker)),
+            "{report}"
+        );
+    }
+}
+
+#[test]
+fn agent_commands_require_disk_input_even_when_a_buffer_is_clean() {
+    let directory = project();
+    let output = run(
+        directory.path(),
+        &[
+            "check",
+            "--format",
+            "agent",
+            "--language",
+            "rust",
+            "src/budget.rs",
+            "-",
+        ],
+    );
+    assert_findings_without_commands(&output);
+}
+
+#[cfg(unix)]
+#[test]
+fn agent_commands_require_lossless_path_arguments() {
+    use std::os::unix::ffi::OsStrExt;
+    let directory = project();
+    let root = directory.path();
+    git(root, &["init", "-q", "-b", "main"]);
+    git(root, &["add", "src"]);
+    let output = common::isolated(binary())
+        .env("XDG_CONFIG_HOME", no_user_config())
+        .env("PATH", test_path())
+        .current_dir(root)
+        .args(["check", "--staged", "--format", "agent", "src/budget.rs"])
+        .arg(std::ffi::OsStr::from_bytes(b"invalid\xff.rs"))
+        .output()
+        .expect("the binary runs");
+    assert_findings_without_commands(&output);
+}
+
 #[test]
 fn the_agent_report_is_the_one_recorded_here() {
     let directory = project();
