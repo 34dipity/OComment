@@ -6677,7 +6677,7 @@ let sentences text =
 let join held =
   let buffer = Buffer.create 128 in
   List.iter (fun piece ->
-    let piece = String.trim piece in
+    let piece = unicode_trim piece in
     if piece <> "" then begin
       if Buffer.length buffer > 0 then begin
         let so_far = Buffer.contents buffer in

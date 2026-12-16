@@ -2,6 +2,42 @@
   "version": 1,
   "cases": [
     {
+      "id": "wrap-rust-trim-joined-whitespace",
+      "language": "rust",
+      "operation": "transform",
+      "options": {
+        "policy": "conservative",
+        "layout": "lines",
+        "style": {
+          "wrap": "unwrap"
+        }
+      },
+      "source_utf8": "//! \u000bFirst. Second.\npub fn example() {}\n",
+      "note": "Trim a vertical tab at the start of a paragraph.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 19,
+            "kind": "doc-line",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "//! First. Second.\npub fn example() {}\n",
+        "runs": [
+          {
+            "start": 0,
+            "end": 19,
+            "origin": "comments",
+            "rule": "wrap",
+            "replacement": "//! First. Second."
+          }
+        ]
+      }
+    },
+    {
       "id": "wrap-rust-greek-initial",
       "language": "rust",
       "operation": "transform",
