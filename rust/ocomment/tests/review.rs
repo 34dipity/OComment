@@ -185,6 +185,10 @@ fn the_agent_distinguishes_documentation_limits_from_ordinary_limits() {
     assert_eq!(output.status.code(), Some(1));
     let report = String::from_utf8_lossy(&output.stdout);
     assert!(report.contains("max_doc_lines = 2"), "{report}");
+    assert!(
+        report.contains("at most 1 line of documentation"),
+        "{report}"
+    );
     assert!(report.contains("max_lines = 3"), "{report}");
     assert!(
         report.contains("shorten the documentation to 1 line"),
