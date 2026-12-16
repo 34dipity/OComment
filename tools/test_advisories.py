@@ -1,7 +1,9 @@
 import json
 import unittest
+from email.message import Message
 from io import BytesIO, StringIO
 from unittest.mock import patch
+from urllib.error import HTTPError
 
 from tools import check_advisories
 
@@ -88,6 +90,18 @@ class LockedPackages(unittest.TestCase):
 
 
 class BatchReplies(unittest.TestCase):
+    def test_best_effort_does_not_waive_an_invalid_query(self) -> None:
+        for code, status in ((400, 1), (422, 1), (429, 0), (503, 0)):
+            error = HTTPError(check_advisories.OSV, code, "rejected", Message(), None)
+            with (
+                self.subTest(code=code),
+                patch("sys.argv", ["check_advisories.py", "--best-effort"]),
+                patch("urllib.request.urlopen", side_effect=error),
+                patch("sys.stderr", new_callable=StringIO),
+                patch("sys.stdout", new_callable=StringIO),
+            ):
+                self.assertEqual(check_advisories.main(), status)
+
     def test_best_effort_still_reports_known_failures_when_the_next_page_times_out(self) -> None:
         first = BytesIO(b'{"results":[{"vulns":[{"id":"advisory"}],"next_page_token":"a"}]}')
         with (

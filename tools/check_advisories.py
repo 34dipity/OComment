@@ -34,6 +34,7 @@ import sys
 import tomllib
 import urllib.error
 import urllib.request
+from http import HTTPStatus
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 OSV = "https://api.osv.dev/v1/querybatch"
@@ -83,6 +84,11 @@ class UnavailableError(Exception):
     def __init__(self, error: OSError, found: Affected) -> None:
         super().__init__(str(error))
         self.found = found
+        self.temporary = (
+            not isinstance(error, urllib.error.HTTPError)
+            or error.code in {HTTPStatus.REQUEST_TIMEOUT, HTTPStatus.TOO_MANY_REQUESTS}
+            or error.code >= HTTPStatus.INTERNAL_SERVER_ERROR
+        )
 
 
 def crates() -> list[tuple[str, str, str]]:
@@ -252,7 +258,7 @@ def main() -> int:
     parser.add_argument(
         "--best-effort",
         action="store_true",
-        help="report and pass when OSV cannot be read; for a laptop, never for CI",
+        help="allow temporary outages when no failure is known (local checks only)",
     )
     arguments = parser.parse_args()
 
@@ -279,7 +285,7 @@ def main() -> int:
         failures = reported_failures(error.found)
         for failure in failures:
             print(failure, file=sys.stderr)
-        if arguments.best_effort and not failures:
+        if arguments.best_effort and error.temporary and not failures:
             print(f"not checked: OSV could not be read ({error})")
             return 0
         print(
