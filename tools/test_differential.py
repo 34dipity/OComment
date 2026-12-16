@@ -42,6 +42,19 @@ class DirectiveSamples(unittest.TestCase):
                     [("lint", "go")],
                 )
 
+    def test_directive_samples_require_one_valid_report(self) -> None:
+        sample = check_directives.SAMPLES["fish line continuation"]
+        item = {"report": {"valid": True, "comments": []}}
+        cli = gen_docs.Cli(Path("ocomment"), Path.cwd())
+        for files in ([], [item, item], [{"report": {"valid": False, "comments": []}}]):
+            with self.subTest(files=files), patch("subprocess.run") as scan:
+                scan.return_value.stdout = json.dumps({"files": files}).encode()
+                scan.return_value.returncode = 0
+                with self.assertRaisesRegex(ValueError, "report"):
+                    check_directives.scan(cli.binary, sample, sample.marker)
+                with self.assertRaisesRegex(ValueError, "report"):
+                    gen_docs.scan_comments(cli, "go", None, b"// Doc", Path.cwd())
+
     def test_each_marker_appears_once_in_a_tier(self) -> None:
         table = {
             "protected": ["lint:ignore", "lint:ignore"],

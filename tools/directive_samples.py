@@ -1,4 +1,6 @@
+import json
 from collections.abc import Iterable, Mapping
+from typing import Any
 
 SampleKey = str | tuple[str, str]
 
@@ -12,6 +14,15 @@ NIX_SHELL_INTERPRETERS = {
     "nushell": "nu",
     "powershell": "pwsh",
 }
+
+
+def scan_report(data: str | bytes) -> list[dict[str, Any]]:
+    match json.loads(data):
+        case {"files": [{"report": {"valid": True, "comments": list() as comments}}]}:
+            if all(isinstance(item, dict) for item in comments):
+                return comments
+    message = "Expected one valid scan report for a directive sample"
+    raise ValueError(message)
 
 
 def marker_names(value: object, where: str) -> list[str]:

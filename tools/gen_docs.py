@@ -5,18 +5,28 @@ from __future__ import annotations
 import argparse
 import difflib
 import itertools
-import json
 import os
 import pathlib
 import re
 import subprocess
 import tempfile
 import tomllib
+from typing import TYPE_CHECKING, Any
 
-if __package__:
-    from .directive_samples import NIX_SHELL_INTERPRETERS, SampleKey, sample_keys
+if TYPE_CHECKING or __package__:
+    from .directive_samples import (
+        NIX_SHELL_INTERPRETERS,
+        SampleKey,
+        sample_keys,
+        scan_report,
+    )
 else:
-    from directive_samples import NIX_SHELL_INTERPRETERS, SampleKey, sample_keys
+    from directive_samples import (
+        NIX_SHELL_INTERPRETERS,
+        SampleKey,
+        sample_keys,
+        scan_report,
+    )
 
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
@@ -1225,12 +1235,11 @@ would overrule the built-in rule instead."""
 
 def scan_comments(
     cli: Cli, language: str, dialect: str | None, source: bytes, cwd: pathlib.Path
-) -> list[dict]:
+) -> list[dict[str, Any]]:
     arguments = ["scan", "--format", "json", "--language", language]
     if dialect is not None:
         arguments += ["--dialect", dialect]
-    document = json.loads(cli.text(arguments + ["-"], source=source, cwd=cwd))
-    return document["files"][0]["report"]["comments"]
+    return scan_report(cli.text(arguments + ["-"], source=source, cwd=cwd))
 
 
 def policy_matrix() -> list[str]:

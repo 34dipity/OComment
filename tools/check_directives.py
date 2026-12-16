@@ -2,18 +2,28 @@ from __future__ import annotations
 
 import argparse
 import dataclasses
-import json
 import os
 import pathlib
 import re
 import subprocess
 import tempfile
 import tomllib
+from typing import TYPE_CHECKING, Any
 
-if __package__:
-    from .directive_samples import NIX_SHELL_INTERPRETERS, SampleKey, sample_keys
+if TYPE_CHECKING or __package__:
+    from .directive_samples import (
+        NIX_SHELL_INTERPRETERS,
+        SampleKey,
+        sample_keys,
+        scan_report,
+    )
 else:
-    from directive_samples import NIX_SHELL_INTERPRETERS, SampleKey, sample_keys
+    from directive_samples import (
+        NIX_SHELL_INTERPRETERS,
+        SampleKey,
+        sample_keys,
+        scan_report,
+    )
 
 def _isolated_environment() -> dict[str, str]:
     environment = dict(os.environ)
@@ -1246,7 +1256,7 @@ def marker_word(marker: str) -> str:
 
 def scan(
     binary: pathlib.Path, sample: Sample, comment: str, policy: str | None = None
-) -> list[dict]:
+) -> list[dict[str, Any]]:
     arguments = [str(binary), "scan", "--format", "json", "--language", sample.language]
     if policy is not None:
         arguments += ["--policy", policy]
@@ -1260,8 +1270,7 @@ def scan(
         cwd=ISOLATED["HOME"],
         env=ISOLATED,
     )
-    document = json.loads(completed.stdout)
-    return document["files"][0]["report"]["comments"]
+    return scan_report(completed.stdout)
 
 
 def check_sample(binary: pathlib.Path, key: SampleKey, failures: list[str]) -> None:
