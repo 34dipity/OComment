@@ -159,21 +159,11 @@ fn handle(request: &Value) -> Result<Value, String> {
                 .ok_or("missing spans")?
                 .iter()
                 .map(|item| {
-                    let start = item
-                        .get("start")
-                        .and_then(Value::as_u64)
-                        .ok_or("span start")?;
-                    let end = item.get("end").and_then(Value::as_u64).ok_or("span end")?;
+                    require_fields(item, &["start", "end", "kind"])?;
+                    let kind = item["kind"].as_str().ok_or("span kind")?;
                     let kind: CommentKind =
-                        serde_json::from_value(item.get("kind").cloned().ok_or("span kind")?)
-                            .map_err(|error| error.to_string())?;
-                    Ok((
-                        ByteSpan::new(
-                            usize::try_from(start).map_err(|error| error.to_string())?,
-                            usize::try_from(end).map_err(|error| error.to_string())?,
-                        ),
-                        kind,
-                    ))
+                        serde_json::from_value(json!(kind)).map_err(|error| error.to_string())?;
+                    Ok((parse_span(item)?, kind))
                 })
                 .collect::<Result<Vec<_>, String>>()?;
             let result = transform_spans(
@@ -212,24 +202,29 @@ fn handle(request: &Value) -> Result<Value, String> {
     }
 }
 
+fn require_fields(value: &Value, names: &[&str]) -> Result<(), String> {
+    let fields = value.as_object().ok_or("expected an object")?;
+    if fields.len() != names.len() || !names.iter().all(|name| fields.contains_key(*name)) {
+        return Err(format!("expected fields {}", names.join(", ")));
+    }
+    Ok(())
+}
+
+fn parse_span(value: &Value) -> Result<ByteSpan, String> {
+    serde_json::from_value(value.clone()).map_err(|error| error.to_string())
+}
+
 fn parse_edit(value: &Value) -> Result<Edit, String> {
-    let span = value.get("span").ok_or("edit span")?;
-    let start = span
-        .get("start")
-        .and_then(Value::as_u64)
-        .ok_or("edit start")?;
-    let end = span.get("end").and_then(Value::as_u64).ok_or("edit end")?;
+    require_fields(value, &["span", "replacement_base64"])?;
+    let span = &value["span"];
+    require_fields(span, &["start", "end"])?;
     let replacement = decode(
-        value
-            .get("replacement_base64")
-            .and_then(Value::as_str)
+        value["replacement_base64"]
+            .as_str()
             .ok_or("edit replacement_base64")?,
     )?;
     Ok(Edit {
-        span: ByteSpan::new(
-            usize::try_from(start).map_err(|error| error.to_string())?,
-            usize::try_from(end).map_err(|error| error.to_string())?,
-        ),
+        span: parse_span(span)?,
         replacement,
     })
 }

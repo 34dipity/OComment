@@ -188,6 +188,28 @@ class ProfileFields(unittest.TestCase):
                     self.assertEqual(reply["ok"]["comments"][0]["kind"], "line")
 
 
+class EditFields(unittest.TestCase):
+    def test_edit_and_span_records(self) -> None:
+        span = {"start": 0, "end": 2}
+        edit = {"span": span, "replacement_base64": ""}
+        invalid: tuple[dict[str, object], ...] = (
+            {"operation": "transform-spans"},
+            {"operation": "transform-spans", "spans": None},
+            {"operation": "transform-spans", "spans": [{**span, "kind": {"line": None}}]},
+            {"operation": "transform-spans", "spans": [{**span, "kind": "line", "offset": 1}]},
+            {"operation": "apply_edits", "edits": [{**edit, "extra": True}]},
+            {"operation": "apply_edits", "edits": [{**edit, "span": {**span, "offset": 1}}]},
+        )
+        common = {"language": "rust", "source_base64": "Ly8K"}
+        positive = {**common, "id": "ok", "operation": "apply_edits", "edits": [edit]}
+        for driver in (RUST, OCAML):
+            for case in invalid:
+                with self.subTest(driver=driver, case=case):
+                    refusal, reply = run(driver, [{**common, "id": "bad", **case}, positive])
+                    self.assertIn("error", refusal)
+                    self.assertEqual(reply["ok"], {"output_base64": "Cg=="})
+
+
 class BinaryFields(unittest.TestCase):
     def test_binary_payloads(self) -> None:
         for driver in (RUST, OCAML):

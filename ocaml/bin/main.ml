@@ -94,34 +94,6 @@ let dialect_of_string = function
   | "cryptol-markdown" -> CryptolMarkdown
   | value -> failwith ("unknown dialect `" ^ value ^ "`")
 
-let external_spans json =
-  match Yojson.Safe.Util.member "spans" json with
-  | `Null -> []
-  | value -> Yojson.Safe.Util.to_list value |> List.map (fun item ->
-      let start = Yojson.Safe.Util.member "start" item |> Yojson.Safe.Util.to_int in
-      let finish = Yojson.Safe.Util.member "end" item |> Yojson.Safe.Util.to_int in
-      let kind = Yojson.Safe.Util.member "kind" item |> Yojson.Safe.Util.to_string |>
-        comment_kind_of_string in
-      ({ start; finish }, kind))
-
-let edits_of_json source_length json =
-  let edits = match Yojson.Safe.Util.member "edits" json with
-    | `Null -> failwith "missing edits"
-    | value -> Yojson.Safe.Util.to_list value |> List.map (fun item ->
-      let span = Yojson.Safe.Util.member "span" item in
-      let start = Yojson.Safe.Util.member "start" span |> Yojson.Safe.Util.to_int in
-      let finish = Yojson.Safe.Util.member "end" span |> Yojson.Safe.Util.to_int in
-      let replacement = member_string "replacement_base64" item |> base64_decode in
-      ({ span = { start; finish }; replacement } : edit)) in
-  let rec validate cursor index = function
-    | [] -> edits
-    | edit :: tail ->
-      if edit.span.start < cursor || edit.span.finish < edit.span.start ||
-        edit.span.finish > source_length
-      then failwith (Printf.sprintf "invalid edit contract at edit %d" index)
-      else validate edit.span.finish (index + 1) tail in
-  validate 0 0 edits
-
 let read_fields label json read =
   let remaining = ref (Yojson.Safe.Util.to_assoc json) in
   let get name fallback =
@@ -134,6 +106,33 @@ let read_fields label json read =
   match !remaining with
   | [] -> result
   | (name, _) :: _ -> failwith ("unknown " ^ label ^ " field " ^ name)
+
+let byte_span get =
+  let open Yojson.Safe.Util in
+  { start = get "start" `Null |> to_int; finish = get "end" `Null |> to_int }
+
+let external_spans json =
+  let open Yojson.Safe.Util in
+  member "spans" json |> to_list |> List.map (fun item ->
+    read_fields "span" item (fun get ->
+      let kind = get "kind" `Null |> to_string |> comment_kind_of_string in
+      byte_span get, kind))
+
+let edits_of_json source_length json =
+  let open Yojson.Safe.Util in
+  let edits = member "edits" json |> to_list |> List.map (fun item ->
+    read_fields "edit" item (fun get ->
+      let span = read_fields "edit span" (get "span" `Null) byte_span in
+      let replacement = get "replacement_base64" `Null |> to_string |> base64_decode in
+      ({ span; replacement } : edit))) in
+  let rec validate cursor index = function
+    | [] -> edits
+    | edit :: tail ->
+      if edit.span.start < cursor || edit.span.finish < edit.span.start ||
+        edit.span.finish > source_length
+      then failwith (Printf.sprintf "invalid edit contract at edit %d" index)
+      else validate edit.span.finish (index + 1) tail in
+  validate 0 0 edits
 
 let expiring_tag (tag, age) =
   let invalid () = failwith ("invalid expiry for " ^ tag) in
