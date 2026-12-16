@@ -20,6 +20,7 @@ impl Scanner<'_> {
         let mut depth = 0usize;
         let mut group = false;
         let mut grouping_keyword = false;
+        let mut boundary = true;
         let mut leading = None;
         let mut line_start = true;
         let mut after_code = false;
@@ -31,14 +32,14 @@ impl Scanner<'_> {
                     if line_start {
                         leading = None;
                     }
-                    if depth == 0 && !grouping_keyword && leading.is_none() {
+                    if depth == 0 && boundary && leading.is_none() {
                         self.add_safe_checkpoint(pos);
                     }
                     line_start = true;
                     after_code = false;
                 }
                 b'/' if starts(bytes, pos, b"//") || starts(bytes, pos, b"/*") => {
-                    if depth == usize::from(group) && !after_code {
+                    if boundary && depth == usize::from(group) && !after_code {
                         leading.get_or_insert(self.comments.len());
                     }
                     line_start = false;
@@ -77,6 +78,20 @@ impl Scanner<'_> {
                     if depth == 0 {
                         group = grouping_keyword && byte == b'(';
                     }
+                    boundary = (depth == 0 && group)
+                        || (!word.is_empty()
+                            && !grouped
+                            && !matches!(
+                                word,
+                                b"func"
+                                    | b"package"
+                                    | b"import"
+                                    | b"struct"
+                                    | b"interface"
+                                    | b"map"
+                                    | b"chan"
+                            ))
+                        || matches!(byte, b';' | b')' | b']' | b'}' | b'"' | b'\'' | b'`');
                     grouping_keyword = depth == 0 && grouped;
                     match byte {
                         b'{' | b'(' | b'[' => depth += 1,

@@ -144,6 +144,48 @@
         "diagnostics": [],
         "output_utf8": "package p\n// Limits for the buffer.\nconst (\n\t// Min is zero.\n\tMin = iota\n\t// Max bounds the buffer.\n\tMax\n)\nvar (\n/* N counts items. */\nN, M int\n)\ntype (\n// 値 stores an integer.\n値 int\n)\n"
       }
+    },
+    {
+      "id": "go-exclude-expressions",
+      "language": "go",
+      "operation": "transform",
+      "options": {
+        "policy": "conservative",
+        "layout": "lines"
+      },
+      "source_utf8": "package p\nvar F =\n// closure\nfunc() int { return 2 }\nvar (\n X =\n // initializer\n F()\n)\nvar index = `// brace }\nfunc fake()`\n// gap\n\nfunc Example() {\n // local\n var z int\n _ = z\n}\n",
+      "note": "A literal, a local variable, and a continued expression do not start file declarations.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 18,
+            "end": 28,
+            "kind": "line",
+            "action": "remove"
+          },
+          {
+            "start": 65,
+            "end": 79,
+            "kind": "line",
+            "action": "remove"
+          },
+          {
+            "start": 124,
+            "end": 130,
+            "kind": "line",
+            "action": "remove"
+          },
+          {
+            "start": 150,
+            "end": 158,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "package p\nvar F =\n\nfunc() int { return 2 }\nvar (\n X =\n \n F()\n)\nvar index = `// brace }\nfunc fake()`\n\n\nfunc Example() {\n \n var z int\n _ = z\n}\n"
+      }
     }
   ]
 }

@@ -1582,13 +1582,13 @@ let scan_go source options accumulator =
   let rec word_end pos =
     if pos < size && (match Bytes.get source pos with '0'..'9' -> true | c -> letter c)
     then word_end (pos + 1) else pos in
-  let rec read scope depth line pending i =
+  let rec read scope depth boundary line pending i =
     if i >= size then flush false pending else
     match Bytes.get source i with
-    | ' ' | '\t' -> read scope depth line pending (i + 1)
+    | ' ' | '\t' -> read scope depth boundary line pending (i + 1)
     | '\r' | '\n' ->
       let pending = if line = `Empty then (flush false pending; []) else pending in
-      read scope depth `Empty pending (Lexeme.consume_newline source i)
+      read scope depth boundary `Empty pending (Lexeme.consume_newline source i)
     | '/' when starts source i "//" || starts source i "/*" ->
       let block = Bytes.get source (i + 1) = '*' in
       let finish, closed = if block then block_end source i false
@@ -1596,8 +1596,9 @@ let scan_go source options accumulator =
       if not closed then add_error accumulator "unterminated-comment"
         "unterminated block comment" i finish;
       let span = (i, finish, block) in
-      if depth = (if scope = `Group then 1 else 0) && line <> `Code then read scope depth `Comment (span :: pending) finish
-      else (emit false span; read scope depth `Code [] finish)
+      if boundary && depth = (if scope = `Group then 1 else 0) && line <> `Code
+      then read scope depth boundary `Comment (span :: pending) finish
+      else (emit false span; read scope depth boundary `Code [] finish)
     | ch ->
       let limit = word_end i in
       let token s = limit - i = String.length s && starts source i s in
@@ -1616,13 +1617,18 @@ let scan_go source options accumulator =
         | _ -> max (i + 1) limit in
       let scope = if depth > 0 then scope else if spec then `Keyword
         else if scope = `Keyword && ch = '(' then `Group else `File in
+      let boundary = match ch with
+        | '(' when scope = `Group && depth = 0 -> true
+        | ';' | '}' | ']' | ')' | '"' | '\'' | '`' -> true
+        | _ -> limit > i && not spec && not (List.exists token
+          ["func"; "import"; "package"; "map"; "chan"; "struct"; "interface"]) in
       let depth = match ch with
         | '(' | '[' | '{' -> depth + 1
         | ')' | ']' | '}' -> max 0 (depth - 1)
         | _ -> depth in
       let scope = if depth = 0 && scope = `Group then `File else scope in
-      read scope depth `Code [] next
-  in read `File 0 `Empty [] (byte_order_mark_width source)
+      read scope depth boundary `Code [] next
+  in read `File 0 true `Empty [] (byte_order_mark_width source)
 
 let scan_slash source language options accumulator =
   if language = Go then scan_go source options accumulator else
