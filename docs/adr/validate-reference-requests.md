@@ -25,14 +25,15 @@ Reject a malformed line with a null ID and continue.
 
 Keeping the parser defaults leaves duplicate keys ambiguous.
 [Jsonm](https://erratique.ch/software/jsonm/doc/Jsonm/index.html) checks syntax but reads numbers as floats.
-Keep Yojson for exact integers and check Rust maps during deserialization.
+Keep Yojson for exact integers.
+Rust's `RawValue` rejects a valid ID whose first key is `$serde_json::private::RawValue`.
 
 ## Consequences
 
 Both drivers may read the input twice.
-Rust echoes the validated ID with [RawValue](https://docs.rs/serde_json/latest/serde_json/value/struct.RawValue.html) to preserve large integers.
-Only the OCaml reference executable requires Jsonm.
-Revisit the choice when one decoder can check the syntax and preserve integers.
+[justjson](https://docs.rs/justjson/0.3.0/justjson/) preserves Rust request entries and number text for the ID.
+Only the reference drivers need the extra parsers.
+Revisit when a single decoder can check names and preserve exact IDs.
 
 ## Confirmation
 

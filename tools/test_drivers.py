@@ -298,6 +298,28 @@ class RequestStream(unittest.TestCase):
                     self.assertEqual(reply["id"], value)
                     self.assertTrue(reply["ok"]["valid"])
 
+    def test_id_keys_are_data_even_when_a_decoder_uses_the_same_name(self) -> None:
+        key = "$serde_json::private::RawValue"
+        for driver in (RUST, OCAML):
+            for value in ({key: "text"}, [{key: 2**64 + 1}]):
+                with self.subTest(driver=driver, value=value):
+                    request = {
+                        "id": value,
+                        "operation": "scan",
+                        "language": "rust",
+                        "source_base64": "",
+                    }
+                    reply, = run(driver, [request])
+                    self.assertEqual(reply["id"], value)
+                    self.assertTrue(reply["ok"]["valid"])
+
+    def test_escaped_and_literal_names_share_the_same_scope(self) -> None:
+        scan = '"operation":"scan","language":"rust","source_base64":""}'
+        self.assert_malformed_lines(
+            r'{"id":{"\u0008":1,"\b":2},' + scan,
+            r'{"id":{"\udbff\udfff":1,"' + "\U0010ffff" + '":2},' + scan,
+        )
+
     def test_invalid_utf8_has_its_own_error_reply(self) -> None:
         valid = b'{"id":"ok","operation":"scan","language":"rust","source_base64":""}'
         invalid = valid.replace(b'":""', b'":"\xff"')
