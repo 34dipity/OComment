@@ -76,7 +76,8 @@ repos:
       - id: ocomment-check
 ```
 
-Both hooks accept the full CLI surface through `args`, for example `args: ["--policy", "standard"]` or `args: ["--config", "ci/.ocomment.toml"]`.
+All three hooks pass `args` to the command in their `entry` field.
+Use options supported by the selected command, such as `args: ["--policy", "standard"]` or `args: ["--config", "ci/.ocomment.toml"]`.
 
 ### Judging the commit rather than the disk
 
@@ -100,6 +101,32 @@ $ ocomment check --staged a.rs
 a.rs:2:16: removable line comment: // staged comment
 Found 1 removable comment in 1 file (1 file scanned). Run `ocomment fix` to remove it.
 ```
+
+OComment reads staged blobs by object ID and checks size limits before loading file contents.
+It uses one batch for sizes and another for contents.
+Git resolves relative [`GIT_DIR` and `GIT_WORK_TREE` paths](https://git-scm.com/docs/git) from the directory where you run OComment.
+Git applies [pathspec settings](https://git-scm.com/docs/git) such as `GIT_GLOB_PATHSPECS` and `GIT_ICASE_PATHSPECS` to all the filters together.
+For example, `ocomment check --staged src ':(exclude)src/generated'` checks staged files in `src` and skips `src/generated`.
+An [exclusion](https://git-scm.com/docs/gitglossary#def_pathspec) alone leaves the limits on hidden files and file size in place.
+With `GIT_LITERAL_PATHSPECS=1`, Git treats the filter as a literal path.
+
+For files with comments or edits, OComment asks Git which lines the staged change added.
+OComment treats each selected filename literally.
+For example, the diff for `p[1].rs` excludes changes to `p1.rs`.
+When [Git detects a rename or copy](https://git-scm.com/docs/diff-format#_raw_output_format), OComment compares the original and staged blobs even if you name only the destination.
+A rename with no content change leaves every comment intact.
+If Git reports an addition, every line counts as new.
+OComment ignores [`GIT_DIFF_OPTS`](https://git-scm.com/docs/git#_git_diffs), `diff.interHunkContext`, text conversion, and external diff tools when selecting lines.
+
+OComment leaves a paragraph unchanged when reflow would rewrite lines outside the staged addition.
+Separate paragraphs that lie entirely on added lines remain eligible for reflow.
+If a comment spans both added and unchanged lines, a request to remove it fails with `staged-existing-block-comment` and exit status 2.
+The index and working tree stay unchanged even with `--force-invalid`.
+Use `diff --tidy --staged` to preview style edits alone.
+
+A staged fix locks the selected Git index while it prepares and writes the changes.
+If the index has changed since the scan began, inspect `git diff --cached` and retry the fix.
+If another Git process holds the lock, wait for it to finish.
 
 Two caveats come with `--staged`, and both are worth knowing before you enable it.
 
@@ -136,14 +163,16 @@ Use a separate entry without `--staged` for those stages, or gate the `--staged`
 
 ### Keeping the hook manifest honest
 
-Both published hooks use `types: [text]` and intentionally have no `files:` regex.
+All three published hooks use `types: [text]` without a `files` filter.
 Pre-commit selects the text files and OComment's own detector decides which ones it understands.
 That keeps reserved names such as `Dockerfile` and extensionless shebang scripts on the same path as an ordinary CLI run.
-`tools/check_hooks.py` rejects any manifest-level `files:` filter, an unknown manifest key, or a hook missing `id`, `name`, `entry`, or `language`.
-CI runs it next to `tools/check_embedded_specs.py`.
+`tools/check_hooks.py` runs [pre-commit validate-manifest](https://pre-commit.com/#pre-commit-validate-manifest) and checks the three entries, text selection, and serial writes.
+The hook tests run pre-commit with the debug build in a temporary Git repository.
 
 ```sh
-python3 tools/check_hooks.py
+mise x -- cargo build --manifest-path rust/Cargo.toml --locked -p ocomment
+mise x -- uv run --with-requirements tools/requirements-ci.txt python tools/check_hooks.py
+mise x -- uv run --with-requirements tools/requirements-ci.txt python -m unittest tools/test_hooks.py
 ```
 
 ## GitHub Action
@@ -187,14 +216,14 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: read
-      security-events: write # NOTE: Upload the SARIF file to code scanning.
+      security-events: write
     steps:
       - uses: actions/checkout@v7
       - uses: P4suta/OComment@v0.1.0
         with:
           format: sarif
           upload-sarif: "true"
-          fail-on-findings: "false" # NOTE: Let the code-scanning alerts carry the result.
+          fail-on-findings: "false"
 ```
 
 `upload-sarif: "true"` requires `format: sarif`; any other format is a usage error rather than a silent skip.
@@ -219,6 +248,16 @@ The SARIF is uploaded under the `ocomment` category, so it does not collide with
 | `token` | `${{ github.token }}` | Used to resolve the latest release and verify attestations. |
 
 `paths` and `args` are split on whitespace with globbing disabled; quoting inside them is not interpreted, so a path containing a space needs a separate run or a `--config` file.
+
+The action checks for removable comments and rejects `--tidy` before it runs the scan or writes a SARIF file.
+Run `ocomment diff --tidy` directly to preview style edits.
+A clean style preview can still contain comments that the removal policy rejects.
+
+Older releases of the action can pass `--tidy` through to the CLI.
+For example, [the action at v0.1.0](https://github.com/P4suta/OComment/blob/20655a95658732851f2177d52ada74f6e28b7085/action.yml#L272-L280) sets `OCOMMENT_BIN` to the binary path, `INPUT_COMMAND` to `diff` for a diff run, and `INPUT_UPLOAD_SARIF` to `true` or `false`.
+With all three settings, the CLI rejects `diff --tidy` with exit status 2.
+The action can truncate the SARIF file before calling the CLI, but the failed run produces no report and skips the upload.
+Use a separate workflow step for style previews and leave the action variables unset in that step.
 
 ### Outputs
 
@@ -459,12 +498,10 @@ The candidates a walk finds are sorted before any of them is opened, so two runs
 
 ## The published pre-commit hooks
 
-`.pre-commit-hooks.yaml` is what pre-commit reads when this repository is used as a `repo:` entry.
-Both hooks deliberately receive every text file pre-commit selects: OComment's detector, not a second extension list, decides which files are supported, and that is what lets reserved names and extensionless shebang scripts reach the same detector an ordinary CLI run uses.
-`tools/check_hooks.py` rejects a manifest-level filter that would undo it.
-
-`language: system` requires `ocomment` to already be on `PATH`.
-pre-commit's `language: rust` runs `cargo install --path .` at the checkout root, and this repository's manifest lives in `rust/`, so it cannot build these hooks.
+The [hook manifest](https://github.com/P4suta/OComment/blob/main/.pre-commit-hooks.yaml) defines `ocomment-check`, `ocomment-tidy`, and `ocomment-fix`.
+Each hook accepts text files, including proof sources, build scripts, and CI workflows.
+See [choosing a scanner](languages.md#choosing-a-scanner) for ambiguous names such as `Proof.v`.
+See [manifest checks](#keeping-the-hook-manifest-honest) for the validation commands.
 
 ## The YAML round trip
 

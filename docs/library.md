@@ -30,8 +30,11 @@ cargo run -p ocomment-core --example profile
 `apply_edits` is the last step of `transform`, exposed on its own for a caller that wants to filter or postpone the edits.
 
 ```rust
-use ocomment_core::{CommentKind, Language, ScanOptions, scan};
+use ocomment_core::{CommentKind, Language, Policy, ScanOptions, TransformOptions, scan};
 
+assert_eq!(Policy::default(), Policy::Conservative);
+assert_eq!(ScanOptions::default().policy, Policy::Standard);
+assert_eq!(TransformOptions::default().scan.policy, Policy::Standard);
 let report = scan(b"let x = 1; // note\n", Language::Rust, ScanOptions::default());
 assert_eq!(report.comments.len(), 1);
 assert_eq!(report.comments[0].kind, CommentKind::Line);
@@ -41,7 +44,6 @@ assert!(report.comments[0].action().removes());
 ```rust
 use ocomment_core::{Language, TransformOptions, transform};
 
-// NOTE: A BOM, a CRLF ending, and a comment to take out.
 let source = "\u{feff}fn main() {} // trailing\r\n".as_bytes();
 let result = transform(source, Language::Rust, TransformOptions::default());
 assert_eq!(result.output, "\u{feff}fn main() {} \r\n".as_bytes());
@@ -53,7 +55,6 @@ use ocomment_core::{Language, TransformOptions, apply_edits, transform};
 let source = b"let x = 1; // note\nlet y = 2; // and\n";
 let result = transform(source, Language::Rust, TransformOptions::default());
 
-// NOTE: Sorted and non-overlapping, so one pass applies them.
 assert!(
     result
         .edits
@@ -106,13 +107,15 @@ A caller that reads only `comments` finds every removal and no reflow.
 
 ## What survives
 
-Every comment is classified as a `CommentKind` first — from its delimiters, then from its own text and position — and the `Policy` then decides that kind:
+The CLI and `Policy::default()` use `conservative` and keep documentation and license notices.
+`ScanOptions::default()` and `TransformOptions::default()` use `standard` and remove both.
+Set `ScanOptions::policy` to `Policy::Conservative` to match the CLI.
 
 | Kind | `conservative` | `standard` | `all` |
 | --- | --- | --- | --- |
 | `line`, `block` | remove | remove | remove |
 | `doc-line`, `doc-block` | keep | remove | remove |
-| `license` | remove | keep | remove |
+| `license` | keep | remove | remove |
 | `directive`, `html-comment` | keep | keep | remove |
 | `shebang`, `encoding` | keep | keep | keep unless forced |
 | `load-bearing`, `optimizer-hint`, `version-comment` | keep | keep | keep unless forced |
@@ -161,7 +164,6 @@ let source = b"k: |\n  a\n# ends the block\n  # yamllint disable\nz: 1\n";
 let options = ScanOptions::default();
 let report = scan(source, Language::Yaml, options.clone());
 
-// NOTE: The scan kept the first comment: removing its line would hand the directive under it back to the block scalar above.
 let comment = &report.comments[0];
 let why = explain_comment(
     comment,
@@ -194,9 +196,13 @@ assert_eq!(found.language, Language::TypeScript);
 assert_eq!(found.dialect, Dialect::Tsx);
 assert_eq!(found.reason, "extension");
 
-// NOTE: No name, so the shebang decides.
 let piped = detect_language(None, b"#!/usr/bin/env python3\n").unwrap();
 assert_eq!(piped.language, Language::Python);
+
+let proof = detect_language(Some(Path::new("Proof.lagda.md")), b"").unwrap();
+assert_eq!(proof.language, Language::Agda);
+assert_eq!(proof.dialect, Dialect::AgdaMarkdown);
+assert!(proof.language.dialects().contains(&proof.dialect));
 ```
 
 ## A scanner of your own
@@ -221,7 +227,6 @@ let result = transform_spans(
     TransformOptions::default(),
 )
 .unwrap();
-// NOTE: The same policy the built-in scanners get: the directive is kept.
 assert_eq!(result.output, b"a b/* directive */");
 
 let bad = transform_spans(
@@ -236,9 +241,12 @@ assert!(matches!(bad, Err(ExternalSpanError::OutOfBounds { .. })));
 A `DeclarativeProfile` is the smaller answer: literal comment and string delimiters, read in a single byte-oriented pass.
 It needs no code, and what it cannot express it refuses rather than guesses — `validate_profile` rejects a delimiter that is a prefix of another, a nested block whose tokens overlap, and a delimiter containing a line terminator, because none of those has a single reading.
 
-`requires_boundary` and `requires_line_start` are how a profile says where its token is allowed to open.
-The first keeps a token that also occurs inside an identifier from swallowing the rest of the line; the second is for the formats whose `#` is a comment as the first byte of a line and part of the data anywhere else, which is every pattern list — a `.gitignore` entry may contain one, and `\#literal` is how an entry that starts with one is written.
-Without the second, a removal in such a file writes a shorter pattern back and the file quietly stops matching what the line named.
+Use `requires_boundary` for a marker that can follow ASCII whitespace anywhere on a line.
+Use `requires_line_start` for a marker in the first column, as in `.gitignore`.
+Use `requires_first_nonblank` to allow spaces and tabs before a marker at the start of a line.
+The last two rules leave the line unchanged if a carriage return separates the comment from more text without a line feed.
+Set `ends_at_lf = true` for formats such as Rocq project files where only LF or CRLF ends a line comment.
+A bare carriage return and the text after it then belong to the comment.
 
 ```rust
 use ocomment_core::{
@@ -291,7 +299,6 @@ let mut document = IncrementalDocument::new(
     1,
 );
 
-// NOTE: A span past the end of the document is refused, and nothing moves.
 let outside = ByteSpan::new(0, document.source().len() + 1);
 assert_eq!(
     document.apply_changes(
@@ -311,6 +318,19 @@ assert_eq!(document.report().comments.len(), 1);
 so the saving is measurable rather than assumed.
 
 ## Versioning
+
+Rust struct literals for `LineDelimiter` now need both `requires_first_nonblank: false` and `ends_at_lf: false` or `..Default::default()` to preserve the previous behavior.
+Both fields default to `false` in configuration files.
+
+When updating exhaustive matches, check the [language and dialect table](languages.md) against `Language::ALL` and `Dialect::ALL`.
+Use `Language::dialects()` to list the dialects available for a single language.
+
+When serializing `ScanReport` directly with Serde, a fenced comment can carry an `embedded_layout` language name.
+For Haskell fences the writer also sets `embedded_haskell` to `true` so earlier versions of `plan_report` preserve binding columns.
+The reader accepts reports with the flag alone.
+Use a reader that supports the layout language before replaying other fenced comments.
+Use the same source bytes that produced the report.
+The CLI publishes its own [result schema](https://github.com/P4suta/OComment/blob/main/spec/result.schema.json).
 
 The workspace follows semantic versioning, and every crate in it is released at the same version by the same tag.
 The minimum supported Rust version is 1.88, and a dedicated CI job builds the workspace against exactly that toolchain on every pull request, so a dependency that quietly raises it fails the build rather than a user's install.

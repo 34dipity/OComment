@@ -17,8 +17,6 @@
 //! }];
 //! assert!(validate_comments(source.len(), API_VERSION, &found).is_ok());
 //!
-//! // A guest built against another revision of the contract is refused
-//! // before its spans are even read.
 //! assert!(matches!(
 //!     validate_comments(source.len(), API_VERSION + 1, &found),
 //!     Err(ValidationError::ApiVersion { .. }),

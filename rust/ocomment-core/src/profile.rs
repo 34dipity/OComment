@@ -60,7 +60,7 @@ pub struct DeclarativeProfile {
     /// The scanner never reads this; it is for whoever picks a profile for a path.
     #[serde(default)]
     pub extensions: Vec<String>,
-    /// Whole file names this profile claims, matched case-sensitively.
+    /// Case-sensitive file names or relative path suffixes with `/` between components.
     ///
     /// Some of the files most worth reaching have no extension at all -- `dune`, `CODEOWNERS`, `Doxyfile` -- and a profile that could only be selected by suffix could not describe them.
     /// Case-sensitive because these names are conventions of the tools that read them, and those tools are case-sensitive about them.
@@ -119,6 +119,12 @@ pub struct LineDelimiter {
     /// The rule is the whole line's first byte and not "after whitespace", because leading whitespace in such a file is part of the pattern too.
     #[serde(default)]
     pub requires_line_start: bool,
+    /// Only spaces and tabs may precede the token on its line.
+    #[serde(default)]
+    pub requires_first_nonblank: bool,
+    /// End at LF or CRLF, treating a lone carriage return as comment text.
+    #[serde(default)]
+    pub ends_at_lf: bool,
     /// Characters that, coming directly after the token, mean it does not open a comment after all.
     ///
     /// The mirror of [`Self::requires_boundary`], which looks at the byte before.
@@ -294,9 +300,6 @@ pub fn validate_profile(profile: &DeclarativeProfile) -> Result<(), ProfileError
     }
     for (index, left) in comments.iter().enumerate() {
         for right in comments.iter().skip(index + 1) {
-            /* NOTE: Equal, not "a prefix of".
-             * One comment token being the start of another is how a language spells a documentation comment -- Gleam's `//`, `///` and `////`, Haskell's `--` and `-- |` -- and the scan resolves it by taking the longest token that matches, so the relationship carries no ambiguity.
-             * Two delimiters spelled the same way do: nothing could choose between them, and they would differ only in the kind they record. */
             if left == right {
                 return Err(ProfileError::AmbiguousDelimiter(
                     (*left).into(),
@@ -380,10 +383,6 @@ impl PreparedScanner {
     }
 }
 
-/// Whether what follows the token — past any repetition of its final character — leaves it opening a comment.
-///
-/// See [`LineDelimiter::forbidden_after`].
-/// A delimiter that names no such characters answers yes without reading anything, which is every profile written before the field existed.
 fn opens_past_its_run(source: &[u8], index: usize, delimiter: &LineDelimiter) -> bool {
     if delimiter.forbidden_after.is_empty() {
         return true;
@@ -394,13 +393,11 @@ fn opens_past_its_run(source: &[u8], index: usize, delimiter: &LineDelimiter) ->
             cursor += 1;
         }
     }
-    /* NOTE: The end of the source, and the end of the line, both open a comment: an empty one is still one, and a token with nothing after it is not a token somebody built an operator out of. */
     source
         .get(cursor)
         .is_none_or(|byte| !delimiter.forbidden_after.as_bytes().contains(byte))
 }
 
-/// Every token this profile opens a comment with.
 fn profile_openers(profile: &DeclarativeProfile) -> Vec<&[u8]> {
     profile
         .line_comments
@@ -415,8 +412,6 @@ fn profile_openers(profile: &DeclarativeProfile) -> Vec<&[u8]> {
         .collect()
 }
 
-/// Every token this profile closes one with.
-/// A line comment closes at the end of its line and contributes none.
 fn profile_closers(profile: &DeclarativeProfile) -> Vec<&[u8]> {
     profile
         .block_comments
@@ -425,10 +420,6 @@ fn profile_closers(profile: &DeclarativeProfile) -> Vec<&[u8]> {
         .collect()
 }
 
-/// Carry a documentation kind down the run it opens.
-///
-/// See [`DeclarativeProfile::doc_continuation`].
-/// Applied before any policy or rule reads a kind, so every later question — what the policy keeps, what the shape rules skip, what the style rules reach — is asked about the kind the language actually gives the line.
 fn continue_documentation(
     source: &[u8],
     comments: &mut [Comment],
@@ -442,9 +433,6 @@ fn continue_documentation(
             match comment.kind {
                 CommentKind::DocLine => carrying = true,
                 CommentKind::Line if carrying => {
-                    /* NOTE: Rebuilt rather than relabelled.
-                     * The verdict was read off the kind, so a kind written over the top of it would leave a comment whose disposition answers for the kind it used to be.
-                     * There is one place that knows how to make a comment under a profile, and this is it. */
                     *comment = profile_comment(
                         source,
                         comment.span.start,
@@ -455,9 +443,6 @@ fn continue_documentation(
                         patterns,
                     );
                 }
-                /* NOTE: Anything else ends the carry rather than passing through it.
-                 * A licence notice or a directive between two documentation lines is not documentation, and the line under it is not a continuation of the one above it either.
-                 * A plain line comment reaches here only when nothing was being carried, where ending the carry is what has already happened. */
                 CommentKind::Line
                 | CommentKind::Block
                 | CommentKind::DocBlock
@@ -474,16 +459,10 @@ fn continue_documentation(
     }
 }
 
-/// Whether a block comment that closes with `end` opens again at `index`.
-///
-/// Every declared opener that pairs with the same closer counts, because they all have to be got past before that closer ends anything.
 fn nested_opener(source: &[u8], index: usize, profile: &DeclarativeProfile, end: &str) -> bool {
     nested_opener_len(source, index, profile, end) > 0
 }
 
-/// How long that opener is, or zero when none opens here.
-/// The longest wins,
-/// for the reason [`opener_at`] gives.
 fn nested_opener_len(
     source: &[u8],
     index: usize,
@@ -499,18 +478,19 @@ fn nested_opener_len(
         .unwrap_or(0)
 }
 
-/// Which comment delimiter opens at `index`, and what kind of one it is.
 enum Opener<'a> {
     Line(&'a LineDelimiter),
     Block(&'a BlockDelimiter),
 }
 
-/// The comment delimiter that opens at `index`, taking the longest token that matches.
-///
-/// Longest rather than first-declared, which is the whole of what lets a profile describe a language that spells its documentation comment as a longer form of its ordinary one.
-/// First-declared would work too, for an author who happened to list `////` above `//`; it would silently do something else for one who did not, and an order that has to be right is a way to be wrong.
-///
-/// A tie is impossible rather than broken: two matching tokens of the same length would have to be the same token, and [`validate_profile`] refuses a profile that declares one twice.
+fn first_nonblank(source: &[u8], index: usize) -> bool {
+    source[..index]
+        .iter()
+        .rev()
+        .find(|&&byte| !matches!(byte, b' ' | b'\t'))
+        .is_none_or(|&byte| byte == b'\n')
+}
+
 fn opener_at<'a>(
     source: &[u8],
     index: usize,
@@ -527,9 +507,9 @@ fn opener_at<'a>(
             && (!delimiter.requires_boundary
                 || index == 0
                 || source[index - 1].is_ascii_whitespace())
-            /* NOTE: The byte before is the line feed, which is also true of a CRLF ending: the `\r` belongs to the line before it. */
             && (!delimiter.requires_line_start || index == 0 || source[index - 1] == b'\n')
             && opens_past_its_run(source, index, delimiter)
+            && (!delimiter.requires_first_nonblank || first_nonblank(source, index))
         {
             consider(delimiter.start.len(), Opener::Line(delimiter));
         }
@@ -591,8 +571,20 @@ fn scan_profile_with(
         match opener_at(source, index, profile) {
             Some(Opener::Line(delimiter)) => {
                 let mut end = index + delimiter.start.len();
-                while end < source.len() && !matches!(source[end], b'\r' | b'\n') {
+                while let Some(&byte) = source.get(end) {
+                    if byte == b'\n'
+                        || (byte == b'\r'
+                            && (!delimiter.ends_at_lf || source.get(end + 1) == Some(&b'\n')))
+                    {
+                        break;
+                    }
                     end += 1;
+                }
+                if (delimiter.requires_line_start || delimiter.requires_first_nonblank)
+                    && matches!(&source[end..], [b'\r', next, ..] if *next != b'\n')
+                {
+                    index = end;
+                    continue;
                 }
                 comments.push(profile_comment(
                     source,
@@ -610,9 +602,6 @@ fn scan_profile_with(
                 index += delimiter.start.len();
                 let mut depth = 1usize;
                 while index < source.len() {
-                    /* NOTE: Any opener that closes with this delimiter's `end` counts, not just the one that began the comment.
-                     * Nesting is a property of the pairing: Haskell writes a documentation comment `{-| ... -}` and a remark `{- ... -}`, and a remark nested inside the documentation is still something the `-}` has to get past.
-                     * Counting only the opener that began the comment let the inner `-}` close the outer comment and left the outer one dangling as code. */
                     if delimiter.nested && nested_opener(source, index, profile, &delimiter.end) {
                         depth += 1;
                         index += nested_opener_len(source, index, profile, &delimiter.end);
@@ -651,14 +640,10 @@ fn scan_profile_with(
         }
     }
     let valid = diagnostics.is_empty();
-    /* NOTE: The same rules the built-in scanners apply, for the same reason.
-     * A profile describes a file format rather than a policy, so a project's tag convention and length limit have to reach a `.gitignore` exactly as they reach a `.rs` -- and they did not, which showed up as this repository's own tagged comments surviving in Rust and vanishing in a profile file. */
     if profile.doc_continuation {
         continue_documentation(source, &mut comments, profile, options, patterns);
     }
     crate::scanner::apply_allow_rules(source, &mut comments, options, patterns);
-    /* NOTE: And the other axis, for the same reason: a project's spelling convention reaches a `.gitignore` exactly as it reaches a `.rs`.
-     * The profile's own delimiters are what it is asked about, because they are what the file opens its comments with. */
     let openers = profile_openers(profile);
     let closers = profile_closers(profile);
     let runs = crate::scanner::apply_style_rules_with(
@@ -708,14 +693,6 @@ fn profile_comment(
     options: &ScanOptions,
     patterns: &DispositionPatterns,
 ) -> Comment {
-    /* NOTE: The same classification the built-in scanners run, so that a
-     * licence header or a cross-language tool directive is the kind it is
-     * whichever reader found it. Without this a `# SPDX-License-Identifier:`
-     * was a licence in a Python file and an ordinary comment in a `.gitignore`
-     * -- the same bytes, kept by one reader and removed by the other.
-     * `Language::Unknown` is the truth about a profile: it is not one of the
-     * built-in languages, so the language-specific directives do not apply and
-     * the profile declares its own below. */
     kind = crate::scanner::classify_comment(source, Language::Unknown, kind, start, end, 0);
     let raw = String::from_utf8_lossy(&source[start..end]);
     let protected = profile
@@ -750,8 +727,6 @@ fn validate_token(token: &str, name: &'static str) -> Result<(), ProfileError> {
 mod tests {
     use super::*;
     use crate::Policy;
-    /// Two delimiters spelled the same way: nothing could choose between them,
-    /// and they would differ only in the kind they record.
     #[test]
     fn rejects_a_delimiter_declared_twice() {
         let profile = DeclarativeProfile {
@@ -776,12 +751,8 @@ mod tests {
         ));
     }
 
-    /// One token being the start of another is how a language spells a documentation comment.
-    /// It was refused as ambiguous, which made such a language inexpressible; the scan resolves it by taking the longest token that matches.
     #[test]
     fn a_prefix_is_resolved_by_length_rather_than_refused() {
-        /* NOTE: Declared shortest first, which is the order that used to be wrong.
-         * Nothing about the answer depends on it. */
         let profile = DeclarativeProfile {
             name: "gleam-like".into(),
             line_comments: vec![
@@ -821,7 +792,6 @@ mod tests {
         );
     }
 
-    /// The clause that tells a Haskell comment from a Haskell operator, which is the one thing a delimiter list could not say.
     #[test]
     fn a_forbidden_character_after_the_run_closes_the_opener() {
         let profile = DeclarativeProfile {
@@ -854,9 +824,6 @@ mod tests {
         assert_eq!(text, ["---x is a comment", "-- so is this"]);
     }
 
-    /// A profile says how strongly each protection asks, and `all` honours it.
-    ///
-    /// Both halves are checked, because a tier that is only ever observed keeping has not been shown to be a tier: the tool-tier pattern must be taken by `all`, and the load-bearing one must survive it and then go when `force_protected` says so.
     #[test]
     fn a_profile_protection_states_which_tier_it_claims() {
         let profile = DeclarativeProfile {

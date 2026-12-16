@@ -1,52 +1,51 @@
 version = 1
 
-# NOTE: Declarative profiles OComment ships with, for formats whose comments a delimiter list describes completely.
-# NOTE: What they are for, why none of them is a built-in language, and what each one says: see "The profiles OComment ships with" in docs/configuration.md.
-
-# NOTE: `#` opens a comment only as the first byte of its line.
-# NOTE: These formats are pattern lists, and a `#` anywhere else belongs to the pattern:
-# NOTE: `file#name` names a file with one in it, and `\#literal` is how a pattern that starts with one is written.
-# NOTE: Reading either as a comment wrote a shorter pattern back, so a default `fix` quietly stopped ignoring what the line named.
 [profiles.hash-line]
 name = "hash-line"
+extensions = ["dockerignore"]
 filenames = [
     "CODEOWNERS",
     ".gitignore",
-    ".gitattributes",
+    ".ignore",
+    ".rgignore",
     ".dockerignore",
+    ".bazelignore",
     ".npmignore",
     ".eslintignore",
     ".prettierignore",
     ".vscodeignore",
-    ".editorconfig",
     ".ocommentignore",
-    # NOTE: OComment's own ledger.
     ".ocomment-ledger",
 ]
 line_comments = [{ start = "#", requires_line_start = true, kind = "line" }]
 
-# NOTE: The other half of the `#` family, where a comment may open anywhere on the line.
-# NOTE: Git's configuration syntax says so and so does opam's, and they are separated from the list above rather than sharing its rule because the two rules disagree about the same byte.
-[profiles.hash-anywhere]
-name = "hash-anywhere"
-filenames = [".gitmodules"]
-extensions = ["opam"]
-line_comments = [{ start = "#", kind = "line" }]
+[profiles.indented-hash]
+name = "indented-hash"
+filenames = [".gitattributes", ".helmignore"]
+line_comments = [{ start = "#", requires_first_nonblank = true, kind = "line" }]
 
-# NOTE: Dune, a Lisp.
-[profiles.dune]
-name = "dune"
-filenames = ["dune", "dune-project", "dune-workspace"]
-line_comments = [{ start = ";", kind = "line" }]
-block_comments = [{ start = "#|", end = "|#", nested = true, kind = "block" }]
-strings = [{ start = '"', end = '"', escape = '\' }]
+[profiles.editorconfig]
+name = "editorconfig"
+filenames = [".editorconfig"]
+line_comments = [
+    { start = "#", requires_first_nonblank = true, kind = "line" },
+    { start = ";", requires_first_nonblank = true, kind = "line" },
+]
 
-# NOTE: WIT, the Component Model's interface language.
+[profiles.github-codeowners]
+name = "github-codeowners"
+filenames = [".github/CODEOWNERS"]
+line_comments = [{ start = "#", requires_boundary = true, kind = "line" }]
+
+[profiles.rocq-project]
+name = "rocq-project"
+filenames = ["_CoqProject", "_RocqProject"]
+line_comments = [{ start = "#", ends_at_lf = true, kind = "line" }]
+strings = [{ start = '"', end = '"', multiline = true }]
+
 [profiles.wit]
 name = "wit"
 extensions = ["wit"]
-# NOTE: `///` documents the item below it and sits beside `//` rather than instead of it.
-# NOTE: It could not, before the scan took the longest token that matches, and WIT's documentation was reported as ordinary prose.
 line_comments = [
     { start = "///", kind = "doc-line" },
     { start = "//", kind = "line" },
@@ -54,28 +53,15 @@ line_comments = [
 block_comments = [{ start = "/*", end = "*/", nested = true, kind = "block" }]
 strings = [{ start = '"', end = '"', escape = '\' }]
 
-# NOTE: Go's module files.
-# NOTE: `//` to end of line and nothing else: the grammar has no block comment and no string form a `//` could hide inside, so a delimiter list says everything there is to say about them.
 [profiles.go-module]
 name = "go-module"
 filenames = ["go.mod", "go.work"]
 line_comments = [{ start = "//", kind = "line" }]
-# NOTE: A profile matches a substring, so each of these also claims a comment that merely opens with the same words -- `// indirect dependencies are pinned here` is kept, and told it was kept for a marker it is not.
-# NOTE: That is the cost of the only matcher a profile has, and it is paid differently by the two below.
 protected_patterns = [
-    # NOTE: Addressed to a tool, and the tier says so: `go mod tidy` writes this and puts it back when it is gone, so the default policies keep it and `--policy all` may still take it.
-    # NOTE: That also caps what the substring match costs -- a line of prose caught by it is kept by a gate and is not beyond every policy there is.
     { contains = "// indirect", reason = "go mod tidy writes and reads this marker" },
-    # NOTE: Nothing puts this one back.
-    # NOTE: Before the module declaration it is what `go get` warns with and what a proxy serves to everyone downstream; inside a `retract` block it is the reason `go list -m -retracted` prints.
-    # NOTE: Removed, a published deprecation is gone and the people it was addressed to never hear it -- so this one is out of reach of every policy.
-    # NOTE: Go reserves the spelling for exactly this meaning, in godoc as much as here, so a comment in a module file that contains it is a deprecation notice.
     { contains = "// Deprecated:", reason = "go get and go list read this to warn whoever depends on the module", tier = "load-bearing" },
 ]
 
-# NOTE: Gleam.
-# NOTE: `//` is a remark, `///` documents the item below it and `////` documents the module.
-# NOTE: The three share a prefix; the scan takes the longest token that matches, so the order here carries no meaning.
 [profiles.gleam]
 name = "gleam"
 extensions = ["gleam"]
@@ -85,24 +71,3 @@ line_comments = [
     { start = "//", kind = "line" },
 ]
 strings = [{ start = '"', end = '"', escape = '\', multiline = true }]
-
-# NOTE: Haskell.
-# NOTE: The opener is a run of dashes and what follows the run decides whether it opens a comment at all: `forbidden_after` states Haskell 2010 section 2.2, and `doc_continuation` is what keeps the rest of a Haddock page from being read as a remark.
-# NOTE: Literate Haskell is deliberately absent.
-# NOTE: See docs/configuration.md.
-[profiles.haskell]
-name = "haskell"
-extensions = ["hs"]
-doc_continuation = true
-line_comments = [
-    { start = "-- |", kind = "doc-line" },
-    { start = "-- ^", kind = "doc-line" },
-    { start = "--", forbidden_after = "!#$%&*+./<=>?@\\^|~:-", kind = "line" },
-]
-# NOTE: `{-|` is Haddock and `{-` is a remark.
-# NOTE: Both nest, and the count is kept against the closing token, so one nested in the other is got past.
-block_comments = [
-    { start = "{-|", end = "-}", nested = true, kind = "doc-block" },
-    { start = "{-", end = "-}", nested = true, kind = "block" },
-]
-strings = [{ start = '"', end = '"', escape = '\' }]

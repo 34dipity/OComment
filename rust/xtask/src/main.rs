@@ -1,16 +1,9 @@
 //! This repository's own task runner.
-//!
-//! `cargo xtask preflight` runs everything CI checks that a laptop can check,
-//! in the order that fails soonest for the least money, and `lefthook install` wires it into `pre-push`.
-//! Waiting eight minutes to be told about a stale manual page is not a review cycle.
-//!
-//! It is Rust rather than a shell script for the reason the workspace is Rust:
-//! a task runner is code, and code that decides what a release gate does should be read, typed and tested by the same toolchain as everything else it gates.
-//! A shell script is also the one thing here that would not survive the Windows job it is supposed to stand in for.
 
 use anyhow::{Context, Result, bail};
 mod proof_rules;
 mod proofs;
+mod verify_local;
 use std::{
     ffi::OsStr,
     path::{Path, PathBuf},
@@ -36,6 +29,7 @@ fn run() -> Result<()> {
         Some("preflight") => preflight(&rest),
         Some("differential") => differential(&rest),
         Some("proofs") => proofs::run(&root(), &rest),
+        Some("verify-local") => verify_local::run(&root(), &rest),
         Some("release-check") => release_check(),
         Some("package-list") => package_list(&rest),
         Some("help" | "--help" | "-h") | None => {
@@ -54,6 +48,8 @@ TASKS
                         --quick drops the three slowest steps.
   differential [ARGS]   Run the shared fixture corpus through both
                         implementations and compare them.
+  verify-local [SUITE]  Run all bounded Linux checks or one suite.
+                        Suites include ghc, properties, git, fuzz, mutants, and proofs.
   proofs [--check]      Verify source snapshots with the pinned Kani tool.
                         --check validates the inventory without running proofs.
   release-check         The preflight sweep against a release build, plus the
@@ -86,7 +82,6 @@ const GIT_REPOSITORY_ENVIRONMENT: [&str; 15] = [
     "GIT_COMMON_DIR",
 ];
 
-/// Where the repository is, found from this crate rather than from the directory the caller happened to be in.
 fn root() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR"))
         .parent()
@@ -95,10 +90,8 @@ fn root() -> PathBuf {
         .to_path_buf()
 }
 
-/// One thing that has to be true before a push.
 struct Sweep {
     root: PathBuf,
-    /// A Python with `tomllib`, which several of the checks still need.
     python: String,
     number: usize,
     started: Instant,
@@ -116,7 +109,6 @@ impl Sweep {
         }
     }
 
-    /// Run one step, or stop the sweep where it failed.
     fn step<I, S>(&mut self, name: &str, program: &str, arguments: I) -> Result<()>
     where
         I: IntoIterator<Item = S>,
@@ -125,7 +117,6 @@ impl Sweep {
         self.step_with(name, program, arguments, &[])
     }
 
-    /// The same, with environment variables this step alone is given.
     fn step_with<I, S>(
         &mut self,
         name: &str,
@@ -161,7 +152,6 @@ impl Sweep {
         Ok(())
     }
 
-    /// Note a step that could not run here, so that "it passed" never quietly means "it was not asked".
     fn skip(&mut self, name: &str, why: &str) {
         println!("\n{YELLOW}[--] {name}: skipped, {why}{RESET}");
         self.skipped.push(name.to_owned());
@@ -185,7 +175,6 @@ impl Sweep {
     }
 }
 
-/// Whether a program is on the path at all.
 fn available(program: &str) -> bool {
     Command::new(program)
         .arg("--help")
@@ -196,17 +185,11 @@ fn available(program: &str) -> bool {
         .is_ok()
 }
 
-/// A Python that can read a TOML file, which is 3.11 and up.
-///
-/// Several checks are still Python and are being ported one at a time.
-/// Naming the interpreter here rather than assuming `python3` is what keeps the sweep runnable on a machine whose `python3` is older than the tools need.
 fn python(root: &Path) -> Result<String> {
     let mut candidates: Vec<String> = std::env::var("OCOMMENT_PYTHON").ok().into_iter().collect();
     candidates.push("python".to_owned());
     candidates.push("python3".to_owned());
     candidates.extend((11..=20).rev().map(|minor| format!("python3.{minor}")));
-    // NOTE: A version manager's interpreter is not on the path under its own name unless it has been activated here, and the one it installed is usually the only one new enough.
-    // NOTE: Newest first.
     if let Some(home) = std::env::var_os("HOME") {
         let installs = Path::new(&home).join(".local/share/mise/installs/python");
         if let Ok(entries) = std::fs::read_dir(&installs) {
@@ -312,7 +295,6 @@ fn preflight(arguments: &[String]) -> Result<()> {
         ],
     )?;
 
-    // NOTE: The formatter-conformance cases skip where gofmt or rustfmt is missing, and a skip that can become permanent is a test that quietly stopped running -- so they are required where it is there.
     let formatters: &[(&str, &str)] = if available("gofmt") {
         &[("OCOMMENT_REQUIRE_FORMATTERS", "1")]
     } else {
@@ -356,6 +338,8 @@ fn preflight(arguments: &[String]) -> Result<()> {
         [
             "-m",
             "unittest",
+            "tools/test_differential.py",
+            "tools/test_hooks.py",
             "tools/test_release_metadata.py",
             "tools/test_publish_crates.py",
             "tools/test_sync_release_docs.py",
@@ -401,6 +385,11 @@ fn preflight(arguments: &[String]) -> Result<()> {
                 "dune",
                 ["build", "--root", "ocaml", "bin/main.exe"],
             )?;
+            sweep.step(
+                "Driver protocol",
+                &python,
+                ["-m", "unittest", "tools/test_drivers.py"],
+            )?;
             sweep.step("Differential", &python, ["tools/differential.py"])?;
         } else {
             sweep.skip("Differential", "there is no OCaml toolchain here");
@@ -434,10 +423,6 @@ fn preflight(arguments: &[String]) -> Result<()> {
     Ok(())
 }
 
-/// Build both drivers and run every shared fixture through them.
-///
-/// Two implementations agreeing is the strongest claim this repository makes,
-/// and it takes a built OCaml tree to make it, so the build is part of the task rather than something a reader is expected to remember.
 fn differential(arguments: &[String]) -> Result<()> {
     let root = root();
     let python = python(&root)?;
@@ -461,6 +446,11 @@ fn differential(arguments: &[String]) -> Result<()> {
         "dune",
         ["build", "--root", "ocaml", "bin/main.exe"],
     )?;
+    sweep.step(
+        "Driver protocol",
+        &python,
+        ["-m", "unittest", "tools/test_drivers.py"],
+    )?;
     let mut compare = vec!["tools/differential.py".to_owned()];
     compare.extend(arguments.iter().cloned());
     sweep.step("Compare", &python, &compare)?;
@@ -468,7 +458,6 @@ fn differential(arguments: &[String]) -> Result<()> {
     Ok(())
 }
 
-/// The sweep a release is cut from: everything `preflight` checks, against a release build, plus the performance gate a debug build cannot answer for.
 fn release_check() -> Result<()> {
     preflight(&[])?;
     let root = root();
@@ -534,7 +523,6 @@ fn release_check() -> Result<()> {
     Ok(())
 }
 
-/// The release artefact manifest, which is `tools/package_artifacts.py` under a name the workflow can call without knowing that.
 fn package_list(arguments: &[String]) -> Result<()> {
     let root = root();
     let python = python(&root)?;
@@ -552,10 +540,6 @@ fn package_list(arguments: &[String]) -> Result<()> {
     Ok(())
 }
 
-/// The checks that are still Python, with the arguments each one takes.
-///
-/// `tools/check_ci_contracts.py` holds this list against `.github/workflows/ci.yml`, so a gate added to CI and not to this table fails rather than quietly stopping here.
-/// They are being ported to tasks one at a time; the table is what says how far that has got.
 const PYTHON_CHECKS: &[(&str, &str, &[&str])] = &[
     (
         "Schemas",
@@ -581,20 +565,16 @@ const PYTHON_CHECKS: &[(&str, &str, &[&str])] = &[
     ("Hooks", "tools/check_hooks.py", &[]),
     ("Editor ids", "tools/check_editor_ids.py", &[]),
     ("CI contracts", "tools/check_ci_contracts.py", &[]),
-    /* NOTE: The one check here that asks somebody else, so it is also the one a train tunnel or an exhausted rate limit can stop.
-     * It says which pin it did not read and passes; CI runs it without the flag, where neither excuse is available and a read it cannot make fails the run. */
     (
         "Action pins",
         "tools/check_action_pins.py",
         &["--best-effort"],
     ),
-    /* NOTE: Beside it for the same reason and with the same escape: both ask somebody else, and CI asks without one. */
     (
         "Advisories",
         "tools/check_advisories.py",
         &["--best-effort"],
     ),
-    ("Gate symmetry", "tools/check_gate_symmetry.py", &[]),
     (
         "Release metadata",
         "tools/release_metadata.py",

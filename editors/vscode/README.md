@@ -1,9 +1,10 @@
 # OComment for VS Code
 
-Fast, byte-preserving comment checking and removal for Rust, OCaml, C, C++, Go,
-Java, JavaScript, TypeScript, Python, Shell, HTML, CSS, JSONC, SQL, Kotlin,
-TOML, Lua, YAML, PHP, Ruby, Zig, R, Dart, Swift, C#, Scala, Vue, Svelte,
-Markdown, and Perl — including the JSX/TSX, Objective-C/C++, CUDA, SCSS, and Sass dialects.
+Check and remove comments in the [supported languages](https://github.com/P4suta/OComment/blob/main/docs/languages.md), including Rust, OCaml, and Haskell.
+The extension recognizes `haskell` for plain Haskell and `literate haskell` for literate source.
+It also recognizes proof and workflow identifiers such as `lean4`, `coq`, `github-actions-workflow`, and `gitlab-ci`.
+The language server uses the file name to select a dialect when a client reports a general language identifier.
+It also recognizes `.lagda.md`, `.idr.md`, and `.cry.md` as literate Agda, Idris, and Cryptol when the client reports Markdown.
 
 Removable comments appear as hints.
 Removing them is a code action, never a formatting pass, so nothing happens to a file until you ask for it.
@@ -54,7 +55,7 @@ The status bar shows how many removable comments the open files hold; clicking i
 | `ocomment.enable` | `true` | Run the server at all. |
 | `ocomment.path` | `""` | The `ocomment` executable. Empty means the first one on `PATH`; a relative path is resolved against the workspace, and a leading `~` is expanded. |
 | `ocomment.extraArgs` | `[]` | Extra arguments after `lsp`, such as `["--config", "tools/ocomment.toml"]`. |
-| `ocomment.languages` | the 35 identifiers above | Which language identifiers the server is attached to. |
+| `ocomment.languages` | [154 language identifiers](https://github.com/P4suta/OComment/blob/main/docs/editors.md#vs-code) | Choose which languages the server checks. |
 | `ocomment.trace.server` | `"off"` | Log the traffic to the output channel. |
 
 Everything else — which comments count as removable, which are protected, per directory overrides — is decided by `.ocomment.toml`, not by these settings.

@@ -1,0 +1,2258 @@
+{
+  "version": 1,
+  "cases": [
+    {
+      "id": "abella-named-clause",
+      "language": "abella",
+      "operation": "transform",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "%:step:\nTheorem step : true. /* outer /* inner */ done */ % trim\n",
+      "note": "Clause labels carry names and block comments can nest.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 7,
+            "kind": "load-bearing",
+            "action": "keep"
+          },
+          {
+            "start": 29,
+            "end": 57,
+            "kind": "block",
+            "action": "remove"
+          },
+          {
+            "start": 58,
+            "end": 64,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "%:step:\nTheorem step : true.  \n"
+      }
+    },
+    {
+      "id": "abella-test-driver",
+      "language": "abella",
+      "operation": "scan",
+      "note": "The test driver consumes a command in the comment.",
+      "options": {
+        "policy": "all",
+        "layout": "lines"
+      },
+      "source_utf8": "% RUN: check %s\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 15,
+            "kind": "load-bearing",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "abella-clause-with-body",
+      "language": "abella",
+      "operation": "scan",
+      "note": "Text after a clause label does not cancel the label.",
+      "options": {
+        "policy": "all",
+        "layout": "lines"
+      },
+      "source_utf8": "%:case-1: body\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 14,
+            "kind": "load-bearing",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "abella-prose",
+      "language": "abella",
+      "operation": "scan",
+      "note": "A clause name cannot contain a space.",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "%:a b:\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 6,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "language": "abella",
+      "id": "abella-qstring",
+      "source_utf8": "Specification \"%file/*x*/\".\n",
+      "options": {
+        "layout": "compact",
+        "policy": "all"
+      },
+      "operation": "transform",
+      "note": "Abella accepts quoted file names.",
+      "expect": {
+        "valid": true,
+        "comments": [],
+        "diagnostics": [],
+        "output_utf8": "Specification \"%file/*x*/\".\n"
+      }
+    },
+    {
+      "language": "abella",
+      "id": "abella-name",
+      "source_utf8": "Theorem a/*b*/ : true.\n",
+      "options": {
+        "layout": "compact",
+        "policy": "all"
+      },
+      "operation": "transform",
+      "note": "A slash and an asterisk may occur in a name.",
+      "expect": {
+        "valid": true,
+        "comments": [],
+        "diagnostics": [],
+        "output_utf8": "Theorem a/*b*/ : true.\n"
+      }
+    },
+    {
+      "id": "beluga-documentation-and-name",
+      "language": "beluga",
+      "operation": "transform",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "%{{ docs }}%\n// : type. %{ a %{ b }% c }% % trim\n",
+      "note": "A pair of slashes can be a Beluga identifier.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 12,
+            "kind": "doc-block",
+            "action": "keep"
+          },
+          {
+            "start": 24,
+            "end": 41,
+            "kind": "block",
+            "action": "remove"
+          },
+          {
+            "start": 42,
+            "end": 48,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "%{{ docs }}%\n// : type.  \n"
+      }
+    },
+    {
+      "id": "beluga-test-driver",
+      "language": "beluga",
+      "operation": "scan",
+      "note": "The test driver consumes a command in the comment.",
+      "options": {
+        "policy": "all",
+        "layout": "lines"
+      },
+      "source_utf8": "% RUN: check %s\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 15,
+            "kind": "load-bearing",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "beluga-empty-comment",
+      "language": "beluga",
+      "operation": "scan",
+      "note": "A bare percent sign introduces a line comment.",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "%\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 1,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "language": "beluga",
+      "id": "beluga-module",
+      "source_utf8": "--name Foo f.\n\"file%path.bel\"\n",
+      "options": {
+        "layout": "compact",
+        "policy": "all"
+      },
+      "operation": "transform",
+      "note": "A double dash starts a pragma and a quoted path may contain a percent sign.",
+      "expect": {
+        "valid": true,
+        "comments": [],
+        "diagnostics": [],
+        "output_utf8": "--name Foo f.\n\"file%path.bel\"\n"
+      }
+    },
+    {
+      "id": "beluga-documentation",
+      "language": "beluga",
+      "operation": "scan",
+      "note": "The default policy retains documentation.",
+      "options": {
+        "policy": "conservative",
+        "layout": "lines"
+      },
+      "source_utf8": "%{{ docs }% more %{{ nested }}% end }}%\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 39,
+            "kind": "doc-block",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "beluga-incomplete-doc",
+      "language": "beluga",
+      "operation": "transform",
+      "options": {
+        "layout": "compact"
+      },
+      "source_utf8": "%{{ not a close }%\n",
+      "note": "An unclosed region prevents speculative edits.",
+      "expect": {
+        "valid": false,
+        "comments": [],
+        "diagnostics": [
+          {
+            "code": "unterminated-comment",
+            "start": 0,
+            "end": 19
+          }
+        ],
+        "output_utf8": "%{{ not a close }%\n"
+      }
+    },
+    {
+      "id": "easycrypt-literal-and-comment",
+      "language": "easycrypt",
+      "operation": "transform",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "require import \"(* scope *)\". (* outer (* inner *) *)\n",
+      "note": "Quoted theory names do not open comments.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 30,
+            "end": 53,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "require import \"(* scope *)\". \n"
+      }
+    },
+    {
+      "id": "easycrypt-item-doc",
+      "language": "easycrypt",
+      "operation": "scan",
+      "note": "The default policy retains documentation.",
+      "options": {
+        "policy": "conservative",
+        "layout": "lines"
+      },
+      "source_utf8": "(*& theorem &*)\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 15,
+            "kind": "doc-block",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "easycrypt-global-doc",
+      "language": "easycrypt",
+      "operation": "scan",
+      "note": "The default policy retains documentation.",
+      "options": {
+        "policy": "conservative",
+        "layout": "lines"
+      },
+      "source_utf8": "(*^ section ^*)\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 15,
+            "kind": "doc-block",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "language": "easycrypt",
+      "id": "easycrypt-operator",
+      "source_utf8": "a //~= b\n",
+      "options": {
+        "layout": "compact",
+        "policy": "all"
+      },
+      "operation": "transform",
+      "note": "The operator with two slashes does not start a comment.",
+      "expect": {
+        "valid": true,
+        "comments": [],
+        "diagnostics": [],
+        "output_utf8": "a //~= b\n"
+      }
+    },
+    {
+      "id": "proverif-literal-and-comment",
+      "language": "proverif",
+      "operation": "transform",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "let x = \"(* literal *)\". (* note (* nested *) *)\n",
+      "note": "ProVerif comments can contain another complete comment.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 25,
+            "end": 48,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "let x = \"(* literal *)\". \n"
+      }
+    },
+    {
+      "id": "proverif-open-comment",
+      "language": "proverif",
+      "operation": "transform",
+      "options": {
+        "layout": "compact"
+      },
+      "source_utf8": "(* outer (* inner *)\n",
+      "note": "An unclosed region prevents speculative edits.",
+      "expect": {
+        "valid": false,
+        "comments": [],
+        "diagnostics": [
+          {
+            "code": "unterminated-comment",
+            "start": 0,
+            "end": 21
+          }
+        ],
+        "output_utf8": "(* outer (* inner *)\n"
+      }
+    },
+    {
+      "language": "proverif",
+      "id": "proverif-prime",
+      "source_utf8": "fun term'(bitstring): bitstring.\n",
+      "options": {
+        "layout": "compact",
+        "policy": "all"
+      },
+      "operation": "transform",
+      "note": "A prime may be part of an identifier.",
+      "expect": {
+        "valid": true,
+        "comments": [],
+        "diagnostics": [],
+        "output_utf8": "fun term'(bitstring): bitstring.\n"
+      }
+    },
+    {
+      "id": "tamarin-literal-and-comment",
+      "language": "tamarin",
+      "operation": "transform",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "lemma check: \"Ex #i. P('a') @i\" /* outer /* inner */ done */\n",
+      "note": "Tamarin allows nested blocks outside quoted formulas.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 32,
+            "end": 60,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "lemma check: \"Ex #i. P('a') @i\" \n"
+      }
+    },
+    {
+      "id": "tamarin-formal-text",
+      "language": "tamarin",
+      "operation": "scan",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "text{* // kept *}\n// trim\n",
+      "note": "Formal text is an opaque part of a theory.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 18,
+            "end": 25,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "tamarin-test-driver",
+      "language": "tamarin",
+      "operation": "scan",
+      "note": "The test driver consumes a command in the comment.",
+      "options": {
+        "policy": "all",
+        "layout": "lines"
+      },
+      "source_utf8": "// RUN: check %s\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 16,
+            "kind": "load-bearing",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "tamarin-open-text",
+      "language": "tamarin",
+      "operation": "transform",
+      "options": {
+        "layout": "compact"
+      },
+      "source_utf8": "section{* // data\n",
+      "note": "An unclosed region prevents speculative edits.",
+      "expect": {
+        "valid": false,
+        "comments": [],
+        "diagnostics": [
+          {
+            "code": "unterminated-string",
+            "start": 7,
+            "end": 18
+          }
+        ],
+        "output_utf8": "section{* // data\n"
+      }
+    },
+    {
+      "language": "tamarin",
+      "id": "tamarin-constant",
+      "source_utf8": "rule R: [ In('http://example') ] --> [ Out('yes') ]\n",
+      "options": {
+        "layout": "compact",
+        "policy": "all"
+      },
+      "operation": "transform",
+      "note": "A quoted constant may contain slashes.",
+      "expect": {
+        "valid": true,
+        "comments": [],
+        "diagnostics": [],
+        "output_utf8": "rule R: [ In('http://example') ] --> [ Out('yes') ]\n"
+      }
+    },
+    {
+      "id": "tamarin-escape",
+      "language": "tamarin",
+      "operation": "scan",
+      "note": "An escaped asterisk cannot terminate formal text.",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "section{* \\*} // prose *}\n// trim\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 26,
+            "end": 33,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "prism-literal-and-comment",
+      "language": "prism",
+      "operation": "transform",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "label \"http://node\" = x=0; // trim\n",
+      "note": "A property label can contain slash pairs.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 27,
+            "end": 34,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "label \"http://node\" = x=0; \n"
+      }
+    },
+    {
+      "id": "prism-test-driver",
+      "language": "prism",
+      "operation": "scan",
+      "note": "The test driver consumes a command in the comment.",
+      "options": {
+        "policy": "all",
+        "layout": "lines"
+      },
+      "source_utf8": "// RUN: check %s\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 16,
+            "kind": "load-bearing",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "prism-probability",
+      "language": "prism",
+      "operation": "scan",
+      "note": "A prime marks the updated variable and a slash denotes division.",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "[] value=1 -> 1/2 : (value'=2) + 1/2 : (value'=0); // trim\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 51,
+            "end": 58,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "bmethod-literal-and-comment",
+      "language": "bmethod",
+      "operation": "transform",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "LET s BE s = \"/* data */\" IN skip END /* note */\n",
+      "note": "B strings preserve comment delimiters.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 38,
+            "end": 48,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "LET s BE s = \"/* data */\" IN skip END \n"
+      }
+    },
+    {
+      "id": "bmethod-pragma",
+      "language": "bmethod",
+      "operation": "transform",
+      "options": {
+        "policy": "all",
+        "layout": "lines"
+      },
+      "source_utf8": "/*@symbolic */ POW(X) // trim\n",
+      "note": "ProB uses annotations to control evaluation.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 14,
+            "kind": "load-bearing",
+            "action": "keep"
+          },
+          {
+            "start": 22,
+            "end": 29,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "/*@symbolic */ POW(X) \n"
+      }
+    },
+    {
+      "id": "bmethod-block-comment",
+      "language": "bmethod",
+      "operation": "scan",
+      "note": "The first closing delimiter ends the block.",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "/* a /* b */\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 12,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "bmethod-test-driver",
+      "language": "bmethod",
+      "operation": "scan",
+      "note": "The test driver consumes a command in the comment.",
+      "options": {
+        "policy": "all",
+        "layout": "lines"
+      },
+      "source_utf8": "// RUN: check %s\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 16,
+            "kind": "load-bearing",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "language": "bmethod",
+      "id": "bmethod-backtick",
+      "source_utf8": "VARIABLES `long//name`\n",
+      "options": {
+        "layout": "compact",
+        "policy": "all"
+      },
+      "operation": "transform",
+      "note": "An identifier between backticks may contain slashes.",
+      "expect": {
+        "valid": true,
+        "comments": [],
+        "diagnostics": [],
+        "output_utf8": "VARIABLES `long//name`\n"
+      }
+    },
+    {
+      "id": "bmethod-label",
+      "language": "bmethod",
+      "operation": "scan",
+      "note": "A ProB label identifies a predicate.",
+      "options": {
+        "policy": "all",
+        "layout": "lines"
+      },
+      "source_utf8": "/*@label Refines */\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 19,
+            "kind": "load-bearing",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "bmethod-multiline",
+      "language": "bmethod",
+      "operation": "scan",
+      "note": "An escaped delimiter is part of the multiline content.",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "x = '''a \\'''\n// data\n''' // trim\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 26,
+            "end": 33,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "bmethod-template",
+      "language": "bmethod",
+      "operation": "scan",
+      "note": "An escaped delimiter is part of the multiline content.",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "x = ```a \\```\n// data\n``` // trim\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 26,
+            "end": 33,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "vhdl-literal-and-comment",
+      "language": "vhdl",
+      "operation": "transform",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "report \"a \"\"--\"\" b\"; -- trim\n",
+      "note": "Doubled quotes keep the VHDL string open.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 21,
+            "end": 28,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "report \"a \"\"--\"\" b\"; \n"
+      }
+    },
+    {
+      "id": "vhdl-extended-name",
+      "language": "vhdl",
+      "operation": "scan",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "signal \\x--y\\ : bit; /* trim */\n",
+      "note": "Extended names can include dashes.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 21,
+            "end": 31,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "vhdl-test-driver",
+      "language": "vhdl",
+      "operation": "scan",
+      "note": "The test driver consumes a command in the comment.",
+      "options": {
+        "policy": "all",
+        "layout": "lines"
+      },
+      "source_utf8": "-- RUN: check %s\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 16,
+            "kind": "load-bearing",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "vhdl-backslash-character",
+      "language": "vhdl",
+      "operation": "transform",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "constant slash : character := '\\'; -- trim\n",
+      "note": "A backslash can be a single VHDL character.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 35,
+            "end": 42,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "constant slash : character := '\\'; \n"
+      }
+    },
+    {
+      "id": "vhdl-quote",
+      "language": "vhdl",
+      "operation": "scan",
+      "note": "A character literal can contain a double quote.",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "c <= '\"'; -- trim\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 10,
+            "end": 17,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "vhdl-qualified-slash",
+      "language": "vhdl",
+      "operation": "transform",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "constant value : character := character'('\\'); -- trim\n",
+      "note": "A qualified expression can contain a backslash character.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 47,
+            "end": 54,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "constant value : character := character'('\\'); \n"
+      }
+    },
+    {
+      "id": "vhdl-qualified-quote",
+      "language": "vhdl",
+      "operation": "transform",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "constant value : character := character'('\"'); -- trim\n",
+      "note": "A qualified expression can contain a double quote character.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 47,
+            "end": 54,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "constant value : character := character'('\"'); \n"
+      }
+    },
+    {
+      "id": "vhdl-open-name",
+      "language": "vhdl",
+      "operation": "transform",
+      "options": {
+        "layout": "compact"
+      },
+      "source_utf8": "signal \\x--y : bit;\n",
+      "note": "An unclosed region prevents speculative edits.",
+      "expect": {
+        "valid": false,
+        "comments": [],
+        "diagnostics": [
+          {
+            "code": "unterminated-string",
+            "start": 7,
+            "end": 20
+          }
+        ],
+        "output_utf8": "signal \\x--y : bit;\n"
+      }
+    },
+    {
+      "id": "vhdl-synopsys",
+      "language": "vhdl",
+      "operation": "scan",
+      "note": "A synthesis tool reads the comment.",
+      "options": {
+        "policy": "all",
+        "layout": "lines"
+      },
+      "source_utf8": "-- synopsys translate_on\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 24,
+            "kind": "load-bearing",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "vhdl-synthesis",
+      "language": "vhdl",
+      "operation": "scan",
+      "note": "A synthesis tool reads the comment.",
+      "options": {
+        "policy": "all",
+        "layout": "lines"
+      },
+      "source_utf8": "-- SYNTHESIS translate_off\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 26,
+            "kind": "load-bearing",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "vhdl-block",
+      "language": "vhdl",
+      "operation": "scan",
+      "note": "A synthesis tool reads the comment.",
+      "options": {
+        "policy": "all",
+        "layout": "lines"
+      },
+      "source_utf8": "/* pragma translate on */\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 25,
+            "kind": "load-bearing",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "vhdl-assertion",
+      "language": "vhdl",
+      "operation": "transform",
+      "options": {
+        "policy": "all",
+        "layout": "lines"
+      },
+      "source_utf8": "-- psl assert always\n--   signal_ok;\n-- trim\n",
+      "note": "A property specification can span several comment lines.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 20,
+            "kind": "load-bearing",
+            "action": "keep"
+          },
+          {
+            "start": 21,
+            "end": 36,
+            "kind": "load-bearing",
+            "action": "keep"
+          },
+          {
+            "start": 37,
+            "end": 44,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "-- psl assert always\n--   signal_ok;\n\n"
+      }
+    },
+    {
+      "id": "vhdl-psl-braces",
+      "language": "vhdl",
+      "operation": "transform",
+      "note": "A semicolon inside a sequence does not end the property.",
+      "options": {
+        "layout": "lines",
+        "policy": "all"
+      },
+      "source_utf8": "-- PSL cover {send;\r\n\t-- receive};\r\n-- trim\r\n",
+      "expect": {
+        "comments": [
+          {
+            "start": 0,
+            "end": 19,
+            "kind": "load-bearing",
+            "action": "keep"
+          },
+          {
+            "start": 22,
+            "end": 34,
+            "kind": "load-bearing",
+            "action": "keep"
+          },
+          {
+            "start": 36,
+            "end": 43,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "valid": true,
+        "diagnostics": [],
+        "output_utf8": "-- PSL cover {send;\r\n\t-- receive};\r\n\r\n"
+      }
+    },
+    {
+      "id": "vhdl-psl-quoted",
+      "language": "vhdl",
+      "operation": "transform",
+      "note": "A semicolon inside a string cannot end a property.",
+      "options": {
+        "layout": "lines",
+        "policy": "all"
+      },
+      "source_utf8": "-- psl assert always ready report \"a;b\"\r\n  -- severity error;\r\n-- trim\r\n",
+      "expect": {
+        "comments": [
+          {
+            "start": 0,
+            "end": 39,
+            "kind": "load-bearing",
+            "action": "keep"
+          },
+          {
+            "start": 43,
+            "end": 61,
+            "kind": "load-bearing",
+            "action": "keep"
+          },
+          {
+            "start": 63,
+            "end": 70,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "valid": true,
+        "diagnostics": [],
+        "output_utf8": "-- psl assert always ready report \"a;b\"\r\n  -- severity error;\r\n\r\n"
+      }
+    },
+    {
+      "id": "vhdl-vunit",
+      "language": "vhdl",
+      "operation": "scan",
+      "note": "VUnit reads test attributes from the source.",
+      "options": {
+        "policy": "all",
+        "layout": "lines"
+      },
+      "source_utf8": "-- vunit: run_all_in_same_sim\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 29,
+            "kind": "load-bearing",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "vhdl-legacy-attribute",
+      "language": "vhdl",
+      "operation": "scan",
+      "note": "VUnit reads test attributes from the source.",
+      "options": {
+        "policy": "all",
+        "layout": "lines"
+      },
+      "source_utf8": "-- vunit_pragma fail_on_warning\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 31,
+            "kind": "load-bearing",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "systemverilog-vunit-embedded",
+      "language": "systemverilog",
+      "operation": "scan",
+      "note": "VUnit reads test attributes from the source.",
+      "options": {
+        "policy": "all",
+        "layout": "lines"
+      },
+      "source_utf8": "// -- VUnit: .fast\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 18,
+            "kind": "load-bearing",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "systemverilog-vunit-block",
+      "language": "systemverilog",
+      "operation": "scan",
+      "note": "VUnit reads test attributes from the source.",
+      "options": {
+        "policy": "all",
+        "layout": "lines"
+      },
+      "source_utf8": "/* vunit: .long */\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 18,
+            "kind": "load-bearing",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "vhdl-vunit-note",
+      "language": "vhdl",
+      "operation": "scan",
+      "note": "A tool name without a marker is ordinary text.",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "-- note about VUnit\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 19,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "dimacs-clause-file",
+      "language": "dimacs",
+      "operation": "transform",
+      "options": {
+        "policy": "all",
+        "layout": "compact"
+      },
+      "source_utf8": "c note\np cnf 2 1\n1 -2 0\nc ind 1 0\n",
+      "note": "Independent support is an instruction to the model counter.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 6,
+            "kind": "line",
+            "action": "remove"
+          },
+          {
+            "start": 24,
+            "end": 33,
+            "kind": "load-bearing",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "p cnf 2 1\n1 -2 0\nc ind 1 0\n"
+      }
+    },
+    {
+      "id": "dimacs-prose",
+      "language": "dimacs",
+      "operation": "scan",
+      "note": "A comment can follow indentation.",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "p cnf 3 1\n1 -3 0\n   c indicator\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 20,
+            "end": 31,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "dimacs-tabbed",
+      "language": "dimacs",
+      "operation": "scan",
+      "note": "A tab can separate the independent support from its identifiers.",
+      "options": {
+        "policy": "all",
+        "layout": "lines"
+      },
+      "source_utf8": "c\tind\t2 0\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 9,
+            "kind": "load-bearing",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "language": "dimacs",
+      "id": "dimacs-no-inline",
+      "source_utf8": "p cnf 2 0\np c 1 2\n",
+      "options": {
+        "layout": "compact",
+        "policy": "all"
+      },
+      "operation": "transform",
+      "note": "An inline c does not start a comment.",
+      "expect": {
+        "valid": true,
+        "comments": [],
+        "diagnostics": [],
+        "output_utf8": "p cnf 2 0\np c 1 2\n"
+      }
+    },
+    {
+      "id": "dimacs-projection",
+      "language": "dimacs",
+      "operation": "scan",
+      "note": "The record determines how a solver counts models.",
+      "options": {
+        "policy": "all",
+        "layout": "lines"
+      },
+      "source_utf8": "c p show 1 2 0\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 14,
+            "kind": "load-bearing",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "dimacs-optional-projection",
+      "language": "dimacs",
+      "operation": "scan",
+      "note": "The record determines how a solver counts models.",
+      "options": {
+        "policy": "all",
+        "layout": "lines"
+      },
+      "source_utf8": "c p optshow 1 3 0\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 17,
+            "kind": "load-bearing",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "dimacs-weight",
+      "language": "dimacs",
+      "operation": "scan",
+      "note": "The record determines how a solver counts models.",
+      "options": {
+        "policy": "all",
+        "layout": "lines"
+      },
+      "source_utf8": "c p\tweight -2 0.25 0\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 20,
+            "kind": "load-bearing",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "dimacs-task",
+      "language": "dimacs",
+      "operation": "scan",
+      "note": "The record determines how a solver counts models.",
+      "options": {
+        "policy": "all",
+        "layout": "lines"
+      },
+      "source_utf8": "c t pwmc\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 8,
+            "kind": "load-bearing",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "dimacs-multiplier",
+      "language": "dimacs",
+      "operation": "scan",
+      "note": "The record determines how a solver counts models.",
+      "options": {
+        "policy": "all",
+        "layout": "lines"
+      },
+      "source_utf8": "c MUST MULTIPLY BY 1024 0\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 25,
+            "kind": "load-bearing",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "dimacs-count-note",
+      "language": "dimacs",
+      "operation": "scan",
+      "note": "A longer word is not a counting directive.",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "c p showing an example\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 22,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "cabal-whole-line",
+      "language": "cabal",
+      "operation": "transform",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "name: build\n  -- trim\ndescription: text -- part of the field\n",
+      "note": "A Cabal comment starts at the first nonblank character of a line.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 14,
+            "end": 21,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "name: build\n  \ndescription: text -- part of the field\n"
+      }
+    },
+    {
+      "id": "cabal-in-project",
+      "language": "cabal",
+      "operation": "scan",
+      "note": "An option with a double dash inside a field is part of its value.",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "packages: .\r\n\t-- trim\r\npackage foo\r\n  ghc-options: --make\r\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 14,
+            "end": 21,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "gitconfig-quoted-url",
+      "language": "gitconfig",
+      "operation": "transform",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "[remote \"upstream\"]\n  url = \"https://example.test/#tag;v\" ; trim\n# trim\n",
+      "note": "Git reads both comment markers as data inside quotes.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 58,
+            "end": 64,
+            "kind": "line",
+            "action": "remove"
+          },
+          {
+            "start": 65,
+            "end": 71,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "[remote \"upstream\"]\n  url = \"https://example.test/#tag;v\" \n\n"
+      }
+    },
+    {
+      "id": "gitconfig-escaped",
+      "language": "gitconfig",
+      "operation": "scan",
+      "note": "An escaped quote in an unquoted value stays literal.",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "val = a\\\"b # trim\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 11,
+            "end": 17,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "gitconfig-continuation",
+      "language": "gitconfig",
+      "operation": "scan",
+      "note": "A continued quoted string can contain comment markers.",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "val = \"alpha\\\n# value\" ; trim\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 23,
+            "end": 29,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "gitconfig-unterminated",
+      "language": "gitconfig",
+      "operation": "transform",
+      "options": {
+        "layout": "compact"
+      },
+      "source_utf8": "key = \"abc # data",
+      "note": "An unclosed region prevents speculative edits.",
+      "expect": {
+        "valid": false,
+        "comments": [],
+        "diagnostics": [
+          {
+            "code": "unterminated-string",
+            "start": 6,
+            "end": 17
+          }
+        ],
+        "output_utf8": "key = \"abc # data"
+      }
+    },
+    {
+      "id": "puppet-literal-and-comment",
+      "language": "puppet",
+      "operation": "transform",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "$label = 'data # content' # trim\n",
+      "note": "Puppet strings preserve a hash.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 26,
+            "end": 32,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "$label = 'data # content' \n"
+      }
+    },
+    {
+      "id": "puppet-regex",
+      "language": "puppet",
+      "operation": "transform",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "$value =~ /a#b/ # trim\n",
+      "note": "A regular expression can match a literal hash.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 16,
+            "end": 22,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "$value =~ /a#b/ \n"
+      }
+    },
+    {
+      "id": "puppet-template",
+      "language": "puppet",
+      "operation": "scan",
+      "note": "Only the trailing hash starts a comment.",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "$s = \"${lookup(\"value # text\")}\" # trim\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 33,
+            "end": 39,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "puppet-division",
+      "language": "puppet",
+      "operation": "scan",
+      "note": "Only the trailing hash starts a comment.",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "$v = 24 / 3 # trim\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 12,
+            "end": 18,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "puppet-match",
+      "language": "puppet",
+      "operation": "scan",
+      "note": "Only the trailing hash starts a comment.",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "$str =~ /a\\/#b/ # trim\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 16,
+            "end": 22,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "puppet-block",
+      "language": "puppet",
+      "operation": "scan",
+      "note": "Puppet has block comments as well as regular expressions.",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "$v = /* trim */ 1\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 5,
+            "end": 15,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "puppet-open-regex",
+      "language": "puppet",
+      "operation": "transform",
+      "options": {
+        "layout": "compact"
+      },
+      "source_utf8": "$s =~ /a#b\n",
+      "note": "An unclosed region prevents speculative edits.",
+      "expect": {
+        "valid": false,
+        "comments": [],
+        "diagnostics": [
+          {
+            "code": "unterminated-string",
+            "start": 6,
+            "end": 11
+          }
+        ],
+        "output_utf8": "$s =~ /a#b\n"
+      }
+    },
+    {
+      "id": "puppet-heredoc",
+      "language": "puppet",
+      "operation": "transform",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "$value = @(\"DATA\") # trim\n# content\n  | DATA\n# trim\n",
+      "note": "Puppet strings can end at a named margin marker.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 19,
+            "end": 25,
+            "kind": "line",
+            "action": "remove"
+          },
+          {
+            "start": 45,
+            "end": 51,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "$value = @(\"DATA\") \n# content\n  | DATA\n\n"
+      }
+    },
+    {
+      "id": "puppet-incomplete-literal",
+      "language": "puppet",
+      "operation": "transform",
+      "options": {
+        "layout": "compact"
+      },
+      "source_utf8": "$x = @(EOF)\n# data\n",
+      "note": "An unclosed region prevents speculative edits.",
+      "expect": {
+        "valid": false,
+        "comments": [],
+        "diagnostics": [
+          {
+            "code": "unterminated-heredoc",
+            "start": 5,
+            "end": 19
+          }
+        ],
+        "output_utf8": "$x = @(EOF)\n# data\n"
+      }
+    },
+    {
+      "id": "puppet-multiple-heredocs",
+      "language": "puppet",
+      "operation": "scan",
+      "note": "Bodies follow the declaration order, even with different margin markers.",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "$input = [@(\"ONE\"), @(TWO)]\n  # data\n  | ONE\n  /* still text */\n  |- TWO\n1 # trim\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 75,
+            "end": 81,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "puppet-missing-body",
+      "language": "puppet",
+      "operation": "transform",
+      "options": {
+        "layout": "compact"
+      },
+      "source_utf8": "$x = @(EOS)",
+      "note": "An unclosed region prevents speculative edits.",
+      "expect": {
+        "valid": false,
+        "comments": [],
+        "diagnostics": [
+          {
+            "code": "unterminated-heredoc",
+            "start": 5,
+            "end": 11
+          }
+        ],
+        "output_utf8": "$x = @(EOS)"
+      }
+    },
+    {
+      "id": "puppet-invalid-tag",
+      "language": "puppet",
+      "operation": "transform",
+      "options": {
+        "layout": "compact"
+      },
+      "source_utf8": "$x = @()\n# value\n",
+      "note": "An unclosed region prevents speculative edits.",
+      "expect": {
+        "valid": false,
+        "comments": [],
+        "diagnostics": [
+          {
+            "code": "unterminated-heredoc",
+            "start": 5,
+            "end": 17
+          }
+        ],
+        "output_utf8": "$x = @()\n# value\n"
+      }
+    },
+    {
+      "id": "puppet-string-docs",
+      "language": "puppet",
+      "operation": "scan",
+      "note": "Puppet Strings reads contiguous tagged documentation.",
+      "options": {
+        "policy": "conservative",
+        "layout": "lines"
+      },
+      "source_utf8": "# Manage files.\n# @param path The file.\n#   More text.\nclass files(String $path) {}\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 15,
+            "kind": "doc-line",
+            "action": "keep"
+          },
+          {
+            "start": 16,
+            "end": 39,
+            "kind": "doc-line",
+            "action": "keep"
+          },
+          {
+            "start": 40,
+            "end": 54,
+            "kind": "doc-line",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "puppet-not-tag",
+      "language": "puppet",
+      "operation": "scan",
+      "note": "A trailing note is not attached to a declaration.",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "$x = 1 # @summary text\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 7,
+            "end": 22,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "xml-text-boundary-lines",
+      "language": "xml",
+      "operation": "transform",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "<x>a<!-- note\nmore -->b</x>\n",
+      "note": "Removing a comment must preserve the adjacent text without padding it.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 4,
+            "end": 22,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "<x>ab</x>\n"
+      }
+    },
+    {
+      "id": "xml-text-boundary-compact",
+      "language": "xml",
+      "operation": "transform",
+      "options": {
+        "layout": "compact"
+      },
+      "source_utf8": "<x>a<!-- note\nmore -->b</x>\n",
+      "note": "Removing a comment must preserve the adjacent text without padding it.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 4,
+            "end": 22,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "<x>ab</x>\n"
+      }
+    },
+    {
+      "id": "xml-text-boundary-columns",
+      "language": "xml",
+      "operation": "transform",
+      "options": {
+        "layout": "columns"
+      },
+      "source_utf8": "<x>a<!-- note\nmore -->b</x>\n",
+      "note": "Removing a comment must preserve the adjacent text without padding it.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 4,
+            "end": 22,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "<x>ab</x>\n"
+      }
+    },
+    {
+      "id": "jinja-text-boundary-lines",
+      "language": "jinja",
+      "operation": "transform",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "<x>a{# note\nmore #}b</x>\n",
+      "note": "Removing a comment must preserve the adjacent text without padding it.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 4,
+            "end": 19,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "<x>ab</x>\n"
+      }
+    },
+    {
+      "id": "jinja-text-boundary-compact",
+      "language": "jinja",
+      "operation": "transform",
+      "options": {
+        "layout": "compact"
+      },
+      "source_utf8": "<x>a{# note\nmore #}b</x>\n",
+      "note": "Removing a comment must preserve the adjacent text without padding it.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 4,
+            "end": 19,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "<x>ab</x>\n"
+      }
+    },
+    {
+      "id": "jinja-text-boundary-columns",
+      "language": "jinja",
+      "operation": "transform",
+      "options": {
+        "layout": "columns"
+      },
+      "source_utf8": "<x>a{# note\nmore #}b</x>\n",
+      "note": "Removing a comment must preserve the adjacent text without padding it.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 4,
+            "end": 19,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "<x>ab</x>\n"
+      }
+    },
+    {
+      "id": "gotemplate-text-boundary-lines",
+      "language": "gotemplate",
+      "operation": "transform",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "<x>a{{/* note\nmore */}}b</x>\n",
+      "note": "Removing a comment must preserve the adjacent text without padding it.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 4,
+            "end": 23,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "<x>ab</x>\n"
+      }
+    },
+    {
+      "id": "gotemplate-text-boundary-compact",
+      "language": "gotemplate",
+      "operation": "transform",
+      "options": {
+        "layout": "compact"
+      },
+      "source_utf8": "<x>a{{/* note\nmore */}}b</x>\n",
+      "note": "Removing a comment must preserve the adjacent text without padding it.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 4,
+            "end": 23,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "<x>ab</x>\n"
+      }
+    },
+    {
+      "id": "gotemplate-text-boundary-columns",
+      "language": "gotemplate",
+      "operation": "transform",
+      "options": {
+        "layout": "columns"
+      },
+      "source_utf8": "<x>a{{/* note\nmore */}}b</x>\n",
+      "note": "Removing a comment must preserve the adjacent text without padding it.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 4,
+            "end": 23,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "<x>ab</x>\n"
+      }
+    },
+    {
+      "id": "bazelrc-keep-separator-compact",
+      "language": "bazelrc",
+      "operation": "transform",
+      "note": "Eliding every byte after an escaped backslash would join two commands.",
+      "options": {
+        "layout": "compact"
+      },
+      "source_utf8": "common --tool_tag=A\\\\# discard\ncommon --color=no\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 21,
+            "end": 30,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "common --tool_tag=A\\\\ \ncommon --color=no\n"
+      }
+    },
+    {
+      "id": "bazelrc-keep-separator-lines",
+      "language": "bazelrc",
+      "operation": "transform",
+      "note": "Eliding every byte after an escaped backslash would join two commands.",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "common --tool_tag=A\\\\# discard\ncommon --color=no\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 21,
+            "end": 30,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "common --tool_tag=A\\\\ \ncommon --color=no\n"
+      }
+    },
+    {
+      "id": "bazelrc-keep-separator-columns",
+      "language": "bazelrc",
+      "operation": "transform",
+      "note": "Eliding every byte after an escaped backslash would join two commands.",
+      "options": {
+        "layout": "columns"
+      },
+      "source_utf8": "common --tool_tag=A\\\\# discard\ncommon --color=no\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 21,
+            "end": 30,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "common --tool_tag=A\\\\         \ncommon --color=no\n"
+      }
+    }
+  ]
+}

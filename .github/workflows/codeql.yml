@@ -25,13 +25,9 @@ jobs:
     runs-on: ubuntu-26.04
     timeout-minutes: 30
     permissions:
-      # NOTE: Read workflow metadata used by CodeQL.
       actions: read
-      # NOTE: Check out the repository source.
       contents: read
-      # NOTE: Download CodeQL query packs.
       packages: read
-      # NOTE: Upload code-scanning results.
       security-events: write
     strategy:
       fail-fast: false

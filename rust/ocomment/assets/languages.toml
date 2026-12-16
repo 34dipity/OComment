@@ -1,8 +1,5 @@
 version = 1
 
-# NOTE: The canonical list of the languages OComment has a built-in scanner for, and the only copy of it.
-# NOTE: What each field means, and what checks it: see "Where the table lives" in docs/languages.md.
-
 [[languages]]
 name = "rust"
 editor_ids = ["rust"]
@@ -63,6 +60,7 @@ name = "python"
 editor_ids = ["python"]
 extensions = ["py", "pyw", "pyi"]
 dialects = ["standard"]
+reserved_names = ["SConstruct", "SConscript", "wscript"]
 shebangs = ["python"]
 
 [[languages]]
@@ -72,13 +70,19 @@ extensions = ["sh", "bash", "zsh"]
 dialects = ["standard", "posix-sh", "bash53", "zsh"]
 extension_dialects = { sh = "posix-sh", bash = "bash53", zsh = "zsh" }
 reserved_names = [
-    "Dockerfile",
-    "Containerfile",
-    "Makefile",
-    "GNUmakefile",
     ".profile",
     ".bashrc",
     ".zshrc",
+    ".envrc",
+    ".xprofile",
+    ".bash_profile",
+    ".bash_login",
+    ".bash_logout",
+    ".zprofile",
+    ".zshenv",
+    ".zlogin",
+    ".zlogout",
+    "PKGBUILD",
 ]
 shebangs = ["sh", "bash", "zsh"]
 
@@ -99,8 +103,9 @@ extension_dialects = { scss = "scss", sass = "sass" }
 [[languages]]
 name = "jsonc"
 editor_ids = ["jsonc"]
-extensions = ["jsonc", "json5", "json"]
+extensions = ["jsonc", "json5", "json", "xctestplan"]
 dialects = ["standard"]
+reserved_names = ["MODULE.bazel.lock"]
 
 [[languages]]
 name = "sql"
@@ -138,13 +143,23 @@ notes = "Lua 5.4 lexical forms"
 
 [[languages]]
 name = "yaml"
-editor_ids = ["yaml"]
+editor_ids = [
+    "yaml",
+    "github-actions-workflow",
+    "github-actions",
+    "gitlab-ci",
+    "azure-pipelines",
+    "ansible",
+]
 extensions = ["yml", "yaml"]
 dialects = ["standard"]
 reserved_names = [
     ".clang-format",
     ".clang-tidy",
     ".yamllint",
+  ".ansible-lint",
+  ".clangd",
+  ".yamlfmt",
 ]
 notes = "YAML 1.2.2 lexical forms"
 
@@ -233,7 +248,7 @@ notes = "C# 13 lexical forms; a line opening with `#` is a preprocessor directiv
 [[languages]]
 name = "scala"
 editor_ids = ["scala"]
-extensions = ["scala", "sc"]
+extensions = ["scala", "sc", "sbt"]
 dialects = ["standard"]
 shebangs = ["scala-cli", "scala"]
 notes = "Scala 3.8 lexical forms; block comments nest, an identifier before a quote makes the string interpolate, and an XML literal is opaque text with `{...}` code"
@@ -266,3 +281,527 @@ extensions = ["pl", "pm", "t"]
 dialects = ["standard"]
 shebangs = ["perl"]
 notes = "Perl 5.38 lexical forms; quote words and regexes hide a `#`, POD blocks are opaque, and a `/` the parse context alone settles is reported as lexically ambiguous"
+
+[[languages]]
+name = "haskell"
+editor_ids = ["haskell", "literate haskell"]
+extensions = ["hs", "hs-boot", "hsig", "lhs", "lhs-boot"]
+dialects = ["standard", "literate-haskell"]
+extension_dialects = { lhs = "literate-haskell", lhs-boot = "literate-haskell" }
+shebangs = ["runghc", "runhaskell"]
+notes = "Haskell with nested comments, Haddock, GHC pragmas and layout-sensitive bindings. Literate files retain prose and code delimiters."
+
+[[languages]]
+name = "lean"
+editor_ids = ["lean4", "lean"]
+extensions = ["lean"]
+dialects = ["standard"]
+shebangs = ["lean"]
+
+[[languages]]
+name = "rocq"
+editor_ids = ["coq", "rocq"]
+extensions = ["v", "coq", "rocq"]
+dialects = ["standard"]
+notes = "The .v extension also selects Verilog for recognized hardware source."
+
+[[languages]]
+name = "agda"
+editor_ids = ["agda", "literate agda"]
+extensions = ["agda", "lagda", "lagda.tex", "lagda.md", "lagda.typ", "lagda.org", "lagda.rst", "lagda.tree"]
+dialects = ["standard", "literate-agda", "agda-markdown", "agda-typst", "agda-org", "agda-rst", "agda-forester"]
+extension_dialects = { "lagda" = "literate-agda", "lagda.tex" = "literate-agda", "lagda.md" = "agda-markdown", "lagda.typ" = "agda-typst", "lagda.org" = "agda-org", "lagda.rst" = "agda-rst", "lagda.tree" = "agda-forester" }
+
+[[languages]]
+name = "idris"
+editor_ids = ["idris", "idris2", "literate idris"]
+extensions = ["idr", "ipkg", "lidr", "idr.md", "lidr.md", "idr.markdown", "lidr.markdown", "idr.dj", "lidr.dj", "idr.typ", "lidr.typ", "idr.org", "lidr.org", "idr.tex", "lidr.tex", "idr.ltx", "lidr.ltx"]
+dialects = ["standard", "literate-idris", "idris-markdown", "idris-typst", "idris-org", "idris-tex", "idris-package"]
+extension_dialects = { "ipkg" = "idris-package", "lidr" = "literate-idris", "idr.md" = "idris-markdown", "lidr.md" = "idris-markdown", "idr.markdown" = "idris-markdown", "lidr.markdown" = "idris-markdown", "idr.dj" = "idris-markdown", "lidr.dj" = "idris-markdown", "idr.typ" = "idris-typst", "lidr.typ" = "idris-typst", "idr.org" = "idris-org", "lidr.org" = "idris-org", "idr.tex" = "idris-tex", "lidr.tex" = "idris-tex", "idr.ltx" = "idris-tex", "lidr.ltx" = "idris-tex" }
+shebangs = ["idris2", "idris"]
+
+[[languages]]
+name = "isabelle"
+editor_ids = ["isabelle", "isabelle-theory"]
+extensions = ["thy"]
+dialects = ["standard"]
+reserved_names = ["ROOT"]
+
+[[languages]]
+name = "sml"
+editor_ids = ["sml", "isabelle-ml"]
+extensions = ["sml", "sig", "fun"]
+dialects = ["standard"]
+
+[[languages]]
+name = "fstar"
+editor_ids = ["fstar"]
+extensions = ["fst", "fsti"]
+dialects = ["standard"]
+
+[[languages]]
+name = "whyml"
+editor_ids = ["whyml", "why3"]
+extensions = ["why", "mlw"]
+dialects = ["standard"]
+
+[[languages]]
+name = "dafny"
+editor_ids = ["dafny"]
+extensions = ["dfy"]
+dialects = ["standard"]
+
+[[languages]]
+name = "boogie"
+editor_ids = ["boogie"]
+extensions = ["bpl"]
+dialects = ["standard"]
+
+[[languages]]
+name = "viper"
+editor_ids = ["viper", "silver"]
+extensions = ["vpr"]
+dialects = ["standard"]
+
+[[languages]]
+name = "tla"
+editor_ids = ["tlaplus", "tla"]
+extensions = ["tla"]
+dialects = ["standard"]
+
+[[languages]]
+name = "quint"
+editor_ids = ["quint"]
+extensions = ["qnt"]
+dialects = ["standard"]
+
+[[languages]]
+name = "alloy"
+editor_ids = ["alloy"]
+extensions = ["als"]
+dialects = ["standard"]
+
+[[languages]]
+name = "smtlib"
+editor_ids = ["smtlib", "smt2", "smt-lib"]
+extensions = ["smt2", "smt", "smtlib", "sy"]
+dialects = ["standard"]
+
+[[languages]]
+name = "pvs"
+editor_ids = ["pvs"]
+extensions = ["pvs"]
+dialects = ["standard"]
+
+[[languages]]
+name = "acl2"
+editor_ids = ["acl2", "commonlisp", "lisp"]
+extensions = ["acl2", "lisp", "lsp"]
+dialects = ["standard"]
+
+[[languages]]
+name = "metamath"
+editor_ids = ["metamath"]
+extensions = ["metamath"]
+dialects = ["standard"]
+notes = "A Metamath database opener in an .mm file selects this scanner."
+
+[[languages]]
+name = "mizar"
+editor_ids = ["mizar"]
+extensions = ["miz"]
+dialects = ["standard"]
+
+[[languages]]
+name = "twelf"
+editor_ids = ["twelf"]
+extensions = ["elf", "lf"]
+dialects = ["standard"]
+
+[[languages]]
+name = "tptp"
+editor_ids = ["tptp"]
+extensions = ["p", "ax", "tptp"]
+dialects = ["standard"]
+
+[[languages]]
+name = "nusmv"
+editor_ids = ["nusmv", "smv"]
+extensions = ["smv"]
+dialects = ["standard"]
+
+[[languages]]
+name = "promela"
+editor_ids = ["promela"]
+extensions = ["pml", "prom"]
+dialects = ["standard"]
+
+[[languages]]
+name = "ada"
+editor_ids = ["ada", "gpr"]
+extensions = ["adb", "ads", "ada", "gpr"]
+dialects = ["standard"]
+
+[[languages]]
+name = "systemverilog"
+editor_ids = ["systemverilog", "verilog"]
+extensions = ["sv", "svh", "vh"]
+dialects = ["standard"]
+
+[[languages]]
+name = "cryptol"
+editor_ids = ["cryptol"]
+extensions = ["cry", "cry.tex", "cry.rst", "cry.md", "cry.markdown"]
+dialects = ["standard", "cryptol-tex", "cryptol-rst", "cryptol-markdown"]
+extension_dialects = { "cry.tex" = "cryptol-tex", "cry.rst" = "cryptol-rst", "cry.md" = "cryptol-markdown", "cry.markdown" = "cryptol-markdown" }
+
+[[languages]]
+name = "saw"
+editor_ids = ["saw", "sawscript"]
+extensions = ["saw"]
+dialects = ["standard"]
+
+[[languages]]
+name = "dedukti"
+editor_ids = ["dedukti"]
+extensions = ["dk"]
+dialects = ["standard"]
+
+[[languages]]
+name = "lambdapi"
+editor_ids = ["lambdapi"]
+extensions = ["lp"]
+dialects = ["standard"]
+
+[[languages]]
+name = "abella"
+editor_ids = ["abella"]
+extensions = ["thm"]
+dialects = ["standard"]
+
+[[languages]]
+name = "beluga"
+editor_ids = ["beluga"]
+extensions = ["bel"]
+dialects = ["standard"]
+
+[[languages]]
+name = "easycrypt"
+editor_ids = ["easycrypt"]
+extensions = ["ec", "eca"]
+dialects = ["standard"]
+
+[[languages]]
+name = "proverif"
+editor_ids = ["proverif"]
+extensions = ["pv", "pvl", "pcv"]
+dialects = ["standard"]
+
+[[languages]]
+name = "tamarin"
+editor_ids = ["tamarin", "spthy"]
+extensions = ["spthy"]
+dialects = ["standard"]
+
+[[languages]]
+name = "prism"
+editor_ids = ["prism"]
+extensions = ["prism", "pctl", "csl"]
+dialects = ["standard"]
+
+[[languages]]
+name = "bmethod"
+editor_ids = ["bmethod"]
+extensions = ["mch", "ref", "imp"]
+dialects = ["standard"]
+
+[[languages]]
+name = "vhdl"
+editor_ids = ["vhdl"]
+extensions = ["vhd", "vhdl", "vho"]
+dialects = ["standard"]
+
+[[languages]]
+name = "dimacs"
+editor_ids = ["dimacs", "cnf"]
+extensions = ["dimacs", "qdimacs", "wcnf"]
+dialects = ["standard"]
+notes = "A p cnf or p wcnf header with numeric counts selects DIMACS for .cnf files."
+
+[[languages]]
+name = "cabal"
+editor_ids = ["cabal"]
+extensions = ["cabal"]
+dialects = ["standard"]
+reserved_names = [
+  "cabal.project",
+  "cabal.project.local",
+  "cabal.project.freeze",
+]
+
+[[languages]]
+name = "ninja"
+editor_ids = ["ninja"]
+extensions = ["ninja"]
+dialects = ["standard"]
+
+[[languages]]
+name = "properties"
+editor_ids = ["properties", "java-properties"]
+extensions = ["properties"]
+dialects = ["standard"]
+
+[[languages]]
+name = "ini"
+editor_ids = ["ini"]
+extensions = ["ini"]
+dialects = ["standard"]
+reserved_names = [
+  ".npmrc",
+  ".pylintrc",
+  ".coveragerc",
+  "setup.cfg",
+  "ansible.cfg",
+]
+
+[[languages]]
+name = "batch"
+editor_ids = ["bat"]
+extensions = ["bat", "cmd"]
+dialects = ["standard"]
+
+[[languages]]
+name = "dockerfile"
+editor_ids = ["dockerfile"]
+extensions = ["dockerfile", "containerfile"]
+dialects = ["standard"]
+reserved_names = ["Dockerfile", "Containerfile"]
+notes = "Also recognizes Dockerfile and Containerfile with an unclaimed suffix other than dockerignore."
+
+[[languages]]
+name = "makefile"
+editor_ids = ["makefile"]
+extensions = ["mk", "mak", "make"]
+dialects = ["standard"]
+reserved_names = [
+  "Makefile",
+  "GNUmakefile",
+  "BSDmakefile",
+  "Makefile.am",
+  "Makefile.in",
+]
+notes = "Also recognizes Makefile and GNUmakefile with an unclaimed suffix."
+
+[[languages]]
+name = "cmake"
+editor_ids = ["cmake"]
+extensions = ["cmake"]
+dialects = ["standard"]
+reserved_names = ["CMakeLists.txt"]
+
+[[languages]]
+name = "meson"
+editor_ids = ["meson"]
+extensions = ["meson"]
+dialects = ["standard"]
+reserved_names = ["meson.build", "meson.options", "meson_options.txt"]
+
+[[languages]]
+name = "gn"
+editor_ids = ["gn"]
+extensions = ["gn", "gni"]
+dialects = ["standard"]
+reserved_names = [".gn"]
+
+[[languages]]
+name = "starlark"
+editor_ids = ["starlark", "bazel"]
+extensions = ["bzl", "star", "bazel", "buck"]
+dialects = ["standard"]
+reserved_names = ["BUILD", "WORKSPACE", "BUCK", "TARGETS", "Tiltfile"]
+
+[[languages]]
+name = "just"
+editor_ids = ["just", "justfile"]
+extensions = ["just"]
+dialects = ["standard"]
+reserved_names = ["justfile", ".justfile"]
+shebangs = ["just"]
+notes = "Also recognizes justfile with an unclaimed suffix."
+
+[[languages]]
+name = "gitconfig"
+editor_ids = ["gitconfig"]
+extensions = ["gitconfig"]
+dialects = ["standard"]
+reserved_names = [".gitconfig", ".gitmodules"]
+notes = "The scanner preserves hashes and semicolons in double quotes."
+
+[[languages]]
+name = "opam"
+editor_ids = ["opam"]
+extensions = ["opam", "opam.locked"]
+dialects = ["standard"]
+reserved_names = ["opam", "opam.locked"]
+notes = "Quoted strings and triple-quoted descriptions can contain hashes and comment delimiters."
+
+[[languages]]
+name = "dune"
+editor_ids = ["dune", "dune-project", "dune-workspace"]
+extensions = ["dune"]
+dialects = ["standard"]
+reserved_names = ["dune", "dune-project", "dune-workspace"]
+notes = "Dune atoms can contain hash and pipe characters."
+
+[[languages]]
+name = "dotenv"
+editor_ids = ["dotenv", "env"]
+extensions = ["env"]
+dialects = ["standard"]
+reserved_names = [".env"]
+notes = "Also recognizes .env files with an unclaimed suffix."
+
+[[languages]]
+name = "earthly"
+editor_ids = ["earthfile", "earthly"]
+extensions = ["earthfile"]
+dialects = ["standard"]
+reserved_names = ["Earthfile"]
+
+[[languages]]
+name = "fish"
+editor_ids = ["fish"]
+extensions = ["fish"]
+dialects = ["standard"]
+shebangs = ["fish"]
+
+[[languages]]
+name = "nushell"
+editor_ids = ["nushell", "nu"]
+extensions = ["nu"]
+dialects = ["standard"]
+shebangs = ["nu"]
+
+[[languages]]
+name = "protobuf"
+editor_ids = ["proto3", "proto", "protobuf"]
+extensions = ["proto", "proto3"]
+dialects = ["standard"]
+
+[[languages]]
+name = "rego"
+editor_ids = ["rego"]
+extensions = ["rego"]
+dialects = ["standard"]
+
+[[languages]]
+name = "hcl"
+editor_ids = ["hcl", "terraform", "terraform-vars", "opentofu"]
+extensions = ["hcl", "tf", "tfvars", "tofu"]
+dialects = ["standard"]
+
+[[languages]]
+name = "nix"
+editor_ids = ["nix"]
+extensions = ["nix"]
+dialects = ["standard"]
+
+[[languages]]
+name = "dhall"
+editor_ids = ["dhall"]
+extensions = ["dhall"]
+dialects = ["standard"]
+
+[[languages]]
+name = "jsonnet"
+editor_ids = ["jsonnet"]
+extensions = ["jsonnet", "libsonnet"]
+dialects = ["standard"]
+
+[[languages]]
+name = "cue"
+editor_ids = ["cue"]
+extensions = ["cue"]
+dialects = ["standard"]
+
+[[languages]]
+name = "bicep"
+editor_ids = ["bicep"]
+extensions = ["bicep", "bicepparam"]
+dialects = ["standard"]
+
+[[languages]]
+name = "groovy"
+editor_ids = ["groovy", "jenkinsfile", "gradle"]
+extensions = ["groovy", "gvy", "gy", "gsh", "gradle", "jenkinsfile"]
+dialects = ["standard"]
+reserved_names = ["Jenkinsfile"]
+shebangs = ["groovy"]
+notes = "Also recognizes Jenkinsfile with an unclaimed suffix."
+
+[[languages]]
+name = "powershell"
+editor_ids = ["powershell"]
+extensions = ["ps1", "psm1", "psd1"]
+dialects = ["standard"]
+shebangs = ["pwsh", "powershell"]
+
+[[languages]]
+name = "puppet"
+editor_ids = ["puppet"]
+extensions = ["pp"]
+dialects = ["standard"]
+
+[[languages]]
+name = "xml"
+editor_ids = ["xml", "xsl"]
+extensions = [
+  "xml",
+  "pom",
+  "csproj",
+  "vcxproj",
+  "fsproj",
+  "vbproj",
+  "props",
+  "targets",
+  "xaml",
+  "nuspec",
+  "resx",
+  "runsettings",
+  "wixproj",
+  "xslt",
+  "xsl",
+  "xsd",
+  "plist",
+  "entitlements",
+  "xcprivacy",
+  "xcscheme",
+  "xcworkspacedata",
+]
+dialects = ["standard"]
+reserved_names = ["NuGet.Config", "packages.config", "App.config", "Web.config"]
+
+[[languages]]
+name = "jinja"
+editor_ids = ["jinja", "jinja2"]
+extensions = ["j2", "jinja", "jinja2"]
+dialects = ["standard"]
+
+[[languages]]
+name = "gotemplate"
+editor_ids = ["gotmpl", "go-template", "helm"]
+extensions = ["gotmpl", "gohtml", "tpl"]
+dialects = ["standard"]
+
+[[languages]]
+name = "bazelrc"
+editor_ids = ["bazelrc"]
+extensions = ["bazelrc"]
+dialects = ["standard"]
+reserved_names = [".bazelrc", "bazel.rc"]
+
+[[languages]]
+name = "xcconfig"
+editor_ids = ["xcconfig"]
+extensions = ["xcconfig"]
+dialects = ["standard"]

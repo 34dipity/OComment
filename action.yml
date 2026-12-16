@@ -12,7 +12,9 @@ inputs:
     required: false
     default: ""
   args:
-    description: Extra arguments appended to the command, split on whitespace. Quoting is not interpreted.
+    description: >-
+      Extra arguments split on whitespace without quote processing.
+      The action rejects --tidy.
     required: false
     default: ""
   policy:
@@ -105,11 +107,6 @@ runs:
       run: |
         set -euo pipefail
 
-        # NOTE: This needs `shell: bash`. `$'\n'` is a bash quoting form, and
-        # NOTE: dash -- which is `sh` on Ubuntu -- matches nothing with it, so
-        # NOTE: the check would accept a line break instead of rejecting it,
-        # NOTE: with no error. `tools/check_ci_contracts.py` refuses any other
-        # NOTE: shell here for that reason.
         reject_line_breaks() {
           case "$2" in
             *$'\n'*|*$'\r'*)
@@ -263,9 +260,6 @@ runs:
         fi
 
         if [ "${extension}" = "zip" ]; then
-          # A zip archive is only built for Windows, and a Windows runner is
-          # not guaranteed an unzip -- but it is guaranteed a PowerShell, the
-          # way a macOS runner without sha256sum is guaranteed shasum.
           if command -v unzip >/dev/null 2>&1; then
             unzip -q -o "${archive}"
           else
@@ -306,11 +300,6 @@ runs:
       run: |
         set -euo pipefail
 
-        # NOTE: This needs `shell: bash`. `$'\n'` is a bash quoting form, and
-        # NOTE: dash -- which is `sh` on Ubuntu -- matches nothing with it, so
-        # NOTE: the check would accept a line break instead of rejecting it,
-        # NOTE: with no error. `tools/check_ci_contracts.py` refuses any other
-        # NOTE: shell here for that reason.
         reject_line_breaks() {
           case "$2" in
             *$'\n'*|*$'\r'*)
@@ -365,20 +354,26 @@ runs:
         cd "${INPUT_WORKING_DIRECTORY}"
 
         set -f
-        # shellcheck disable=SC2206 # paths and args are documented as whitespace-separated.
+        # shellcheck disable=SC2206
         arguments=("${INPUT_COMMAND}" ${INPUT_PATHS})
         arguments+=(--format "${INPUT_FORMAT}")
         if [ -n "${INPUT_POLICY}" ]; then
           arguments+=(--policy "${INPUT_POLICY}")
         fi
-        # shellcheck disable=SC2206 # paths and args are documented as whitespace-separated.
+        # shellcheck disable=SC2206
         arguments+=(${INPUT_ARGS})
         set +f
 
-        # The counts come out of the run itself rather than out of its product,
-        # so they are the same numbers whatever --format the caller chose and
-        # there is no second scan to pay for. The file is the run's, not the
-        # caller's: a caller who wants one passes --summary in args.
+        for argument in "${arguments[@]}"; do
+          case "${argument}" in
+            --) break ;;
+            --tidy)
+              echo "::error::Run ocomment diff --tidy directly because the action checks for removable comments."
+              exit 2
+              ;;
+          esac
+        done
+
         summary_file="${RUNNER_TEMP}/ocomment-summary-${RANDOM}-$$.json"
         arguments+=(--summary "${summary_file}")
 
@@ -402,12 +397,6 @@ runs:
         code=$?
         set -e
 
-        # The redirection above was bash's, so the path stays bash's until it
-        # leaves the step. What reads the output is not bash: the upload step
-        # is a Node action, and a caller's own step may be pwsh. On Windows a
-        # `/d/a/repo/ocomment.sarif` names nothing to either of them, so the
-        # value is handed over as `D:\a\repo\ocomment.sarif` wherever cygpath
-        # is there to say so, and unchanged everywhere else.
         sarif_output="${sarif_file}"
         if [ -n "${sarif_output}" ] && command -v cygpath >/dev/null 2>&1; then
           sarif_output="$(cygpath -w "${sarif_file}")"
@@ -417,10 +406,6 @@ runs:
         write_output exit-code "${code}"
         write_output sarif-file "${sarif_output}"
 
-        # A run that failed before it finished writes no summary, and the
-        # counts are reported as empty rather than as zero: "none found" and
-        # "never looked" are different answers and a gate downstream must not
-        # read the second as the first.
         findings=""
         files_with=""
         scanned=""

@@ -1,9 +1,10 @@
 //! The command line, exercised through the built binary.
-//!
-//! Every case here starts a process.
-//! What a test can see is what a caller can see -- the two streams, the exit status, and the bytes on the disk afterwards -- which is the point: a promise the binary makes is a promise about those and not about a function somewhere inside it.
 
 mod common;
+#[path = "common/language_inputs.rs"]
+mod language_inputs;
+#[path = "common/plugin_route.rs"]
+mod plugin_route;
 
 use std::{
     collections::BTreeSet,
@@ -14,10 +15,6 @@ use std::{
 };
 use tempfile::TempDir;
 
-/// The `PATH` a run under test is given.
-///
-/// Fixed on Unix, so the suite reads the system's own tools rather than whatever the machine it runs on puts in front of them -- the author of this one has a `git` shim earlier on PATH that refuses a force push, and a suite that inherited it would be testing that.
-/// Inherited on Windows, which has no such pair of fixed directories: a process needs the system ones on PATH to start at all, and Git is found through PATH or not found.
 fn test_path() -> std::ffi::OsString {
     if cfg!(unix) {
         std::ffi::OsString::from("/usr/bin:/bin")
@@ -30,12 +27,6 @@ fn binary() -> &'static str {
     env!("CARGO_BIN_EXE_ocomment")
 }
 
-/// The binary, with this machine's own configuration out of reach.
-///
-/// `ocomment` reads `$XDG_CONFIG_HOME/ocomment/config.toml`, which is a real setting on a real machine and is meant to reach every run.
-/// A suite that let it through is a suite whose answers depend on whose machine it ran on, and this one found that out the day its author installed one: ninety-nine tests failed because a user file said `mode = "none"`.
-///
-/// A test that wants a user configuration sets its own after this, and the later value wins.
 fn command() -> Command {
     static EMPTY: std::sync::OnceLock<tempfile::TempDir> = std::sync::OnceLock::new();
     let empty = EMPTY.get_or_init(|| tempfile::tempdir().expect("a temporary directory"));
@@ -44,14 +35,6 @@ fn command() -> Command {
     command
 }
 
-/// Create a file whose name is raw bytes, or report that this filesystem will not hold one.
-///
-/// A Unix filename is a byte string, and what OComment does with one that is not UTF-8 is a property worth pinning: a path must reach a report, a patch and the Git index as the bytes the OS gave, never as U+FFFD.
-/// Not every Unix filesystem agrees that a name is bytes.
-/// APFS and HFS+ reject a name that is not well-formed UTF-8 with `EILSEQ`, so on macOS these tests have nothing to run against and used to fail there for a reason that says nothing about OComment.
-///
-/// Skipping is only honest if it cannot quietly become permanent, so the skip is announced and `OCOMMENT_REQUIRE_NON_UTF8_PATHS` turns it into a failure.
-/// CI sets that variable on the platforms whose filesystems do hold such a name, which is what keeps the property observed rather than merely compiled.
 #[cfg(unix)]
 fn write_non_utf8_file(
     directory: &Path,
@@ -64,8 +47,6 @@ fn write_non_utf8_file(
     let Err(error) = fs::write(directory.join(&name), contents) else {
         return Some(name);
     };
-    /* NOTE: Which error a filesystem gives for a name it will not have is not worth encoding: `EILSEQ` is 84 on Linux and 92 on macOS, and a test that hard-codes either is wrong somewhere.
-     * Writing a name nothing can object to separates "this name" from "this directory", which is the distinction that matters and the one that needs no errno at all. */
     let probe = directory.join("probe-utf8-name.rs");
     match fs::write(&probe, contents) {
         Ok(()) => drop(fs::remove_file(&probe)),
@@ -83,12 +64,6 @@ fn write_non_utf8_file(
     None
 }
 
-/// Run the binary, naming `--format human` unless the test names a format.
-///
-/// Almost everything below is about the one-line-per-finding stream: which path it prints, how it sanitises one, what it says about a skip.
-/// That stream is `human`, and it stopped being the default when `review` became it, so the tests that are about it say so.
-/// The ones that are about `review` name it,
-/// and `the_default_format_is_the_one_a_reader_decides_from` is what stops this convenience from hiding a change of default.
 fn run(directory: &Path, arguments: &[&str]) -> Output {
     let mut arguments: Vec<&str> = arguments.to_vec();
     if !arguments
@@ -106,7 +81,19 @@ fn run(directory: &Path, arguments: &[&str]) -> Output {
         .unwrap()
 }
 
-/// Run the binary with `input` piped to its standard input.
+#[test]
+fn early_argument_errors_survive_a_large_stdin_write() {
+    let root = tempfile::tempdir().unwrap();
+    let output = run_stdin(
+        root.path(),
+        &["strip", "--invalid-argument"],
+        &vec![b'x'; 2 * 1024 * 1024],
+    );
+    assert_eq!(output.status.code(), Some(2));
+    assert!(String::from_utf8_lossy(&output.stderr).contains("--invalid-argument"));
+    assert!(output.stdout.is_empty());
+}
+
 fn run_stdin(directory: &Path, arguments: &[&str], input: &[u8]) -> Output {
     let mut arguments: Vec<&str> = arguments.to_vec();
     if !arguments
@@ -125,19 +112,19 @@ fn run_stdin(directory: &Path, arguments: &[&str], input: &[u8]) -> Output {
         .stderr(Stdio::piped())
         .spawn()
         .unwrap();
-    child
+    let write = child
         .stdin
         .take()
         .expect("standard input was piped")
-        .write_all(input)
-        .unwrap();
-    child.wait_with_output().unwrap()
+        .write_all(input);
+    let output = child.wait_with_output().unwrap();
+    if let Err(error) = write {
+        assert_eq!(error.kind(), std::io::ErrorKind::BrokenPipe);
+        assert_eq!(output.status.code(), Some(2), "{error}: {output:?}");
+    }
+    output
 }
 
-/// The Git the suite drives.
-///
-/// Named by absolute path on Unix for the reason [`test_path`] fixes PATH: a shim earlier on the developer's PATH does not get to answer for the suite.
-/// Windows keeps its Git wherever the installer put it, so there it is resolved through PATH like any other program.
 fn git_program() -> &'static str {
     if cfg!(unix) { "/usr/bin/git" } else { "git" }
 }
@@ -174,9 +161,6 @@ fn git_with_path(directory: &Path, arguments: &[&str], path: &std::ffi::OsStr) -
     output.stdout
 }
 
-/// What a file OComment has no built-in scanner for is skipped with.
-/// The sentence is pinned literally by `an_unknown_language_skip_says_how_to_force_one`;
-/// every other test names it through this constant.
 const NO_LANGUAGE: &str =
     "no built-in language for this file (see `ocomment languages`; use --language to force)";
 
@@ -196,6 +180,558 @@ fn repository() -> TempDir {
     git(directory.path(), &["config", "user.name", "OComment Test"]);
     git(directory.path(), &["config", "commit.gpgsign", "false"]);
     directory
+}
+
+fn tidy_preview_inputs() -> TempDir {
+    let directory = tidy_repository();
+    let root = directory.path();
+    fs::write(root.join("other.rs"), b"let y = 1; // remove\n").unwrap();
+    let sample = root.join("sample.rs");
+    let mut broken = fs::read(sample).unwrap();
+    broken.extend_from_slice(b"let broken = \"unclosed\n");
+    fs::write(root.join("broken.rs"), broken).unwrap();
+    directory
+}
+
+#[test]
+fn tidy_dry_run_keeps_removal_findings_out_of_the_patch() {
+    let directory = tempfile::tempdir().unwrap();
+    let path = directory.path().join("sample.rs");
+    let source = b"let x = 1; // remove\n";
+    fs::write(&path, source).unwrap();
+    for format in ["review", "human"] {
+        let preview = run(
+            directory.path(),
+            &[
+                "fix",
+                "--dry-run",
+                "--tidy",
+                "--format",
+                format,
+                "sample.rs",
+            ],
+        );
+        assert_eq!(preview.status.code(), Some(0));
+        assert!(
+            preview.stdout.is_empty(),
+            "{}",
+            String::from_utf8_lossy(&preview.stdout)
+        );
+        assert_eq!(fs::read(&path).unwrap(), source);
+    }
+}
+
+#[test]
+fn tidy_dry_run_counts_only_files_with_style_edits() {
+    let directory = tidy_preview_inputs();
+    let root = directory.path();
+    let mixed = run(
+        root,
+        &["fix", "--tidy", "--dry-run", "sample.rs", "other.rs"],
+    );
+    assert_eq!(mixed.status.code(), Some(1));
+    assert_eq!(
+        String::from_utf8(mixed.stderr).unwrap(),
+        "Would rewrite comments in 1 file.\n"
+    );
+    let no_edits = run(root, &["fix", "--tidy", "--dry-run", "other.rs"]);
+    assert_eq!(no_edits.status.code(), Some(0));
+    assert_eq!(
+        String::from_utf8(no_edits.stderr).unwrap(),
+        "Nothing to tidy in 1 file.\n"
+    );
+}
+
+#[test]
+fn tidy_preview_exit_status_follows_edits_in_every_format() {
+    let directory = tidy_preview_inputs();
+    let root = directory.path();
+    let help = String::from_utf8(run(root, &["diff", "-h"]).stdout).unwrap();
+    let (_, option) = help.split_once("--format <FORMAT>").unwrap();
+    let (_, choices) = option.split_once("[possible values: ").unwrap();
+    let (formats, _) = choices.split_once(']').unwrap();
+    git(root, &["add", "sample.rs", "other.rs", "broken.rs"]);
+    let index = git(root, &["write-tree"]);
+    for format in formats.split(", ") {
+        for (file, expected) in [("other.rs", 0), ("sample.rs", 1), ("broken.rs", 2)] {
+            for source in [&[][..], &["--staged"]] {
+                let target = [source, &["--format", format, file]].concat();
+                let dry = run(
+                    root,
+                    &[&["fix", "--tidy", "--dry-run"][..], &target].concat(),
+                );
+                let preview = run(root, &[&["diff", "--tidy"][..], &target].concat());
+                let case = format!("{format} {file} {source:?}");
+                assert_eq!(dry.status.code(), Some(expected), "{case}");
+                assert_eq!(preview.status.code(), Some(expected), "{case}");
+                assert_eq!(preview.stdout, dry.stdout, "{case}");
+                assert_eq!(preview.stderr, dry.stderr, "{case}");
+            }
+        }
+    }
+    assert_eq!(git(root, &["write-tree"]), index);
+}
+
+#[test]
+fn diff_tidy_previews_only_the_edits_fix_tidy_writes() {
+    let directory = tidy_repository();
+    let root = directory.path();
+    let path = root.join("sample.rs");
+    let before = fs::read(&path).unwrap();
+    let dry = run(root, &["fix", "--tidy", "--dry-run", "sample.rs"]);
+    let preview = run(root, &["diff", "--tidy", "sample.rs"]);
+    assert_eq!(
+        preview.status.code(),
+        Some(1),
+        "{}",
+        String::from_utf8_lossy(&preview.stderr)
+    );
+    assert_eq!(preview.stdout, dry.stdout);
+    assert_eq!(preview.stderr, dry.stderr);
+    assert_eq!(fs::read(&path).unwrap(), before);
+    let patch = String::from_utf8(preview.stdout).unwrap();
+    assert!(patch.contains("+// NOTE: A second sentence.\n"));
+    assert!(patch.contains(" let x = 1; // NOTE: beside the code\n"));
+    let full = run(root, &["diff", "sample.rs"]);
+    assert!(
+        String::from_utf8(full.stdout)
+            .unwrap()
+            .contains("-let x = 1; // NOTE: beside the code\n")
+    );
+    let applied = run(root, &["fix", "--tidy", "sample.rs"]);
+    assert_eq!(applied.status.code(), Some(1));
+    let again = run(root, &["diff", "--tidy", "sample.rs"]);
+    assert!(again.status.success());
+    assert!(again.stdout.is_empty());
+}
+
+#[test]
+fn diff_tidy_uses_the_buffer_instead_of_the_named_file() {
+    let directory = tidy_repository();
+    let root = directory.path();
+    let path = root.join("sample.rs");
+    let source = fs::read(&path).unwrap();
+    fs::write(&path, b"let untouched = 1;\n").unwrap();
+    let preview = run_stdin(
+        root,
+        &["diff", "--tidy", "--stdin-filename", "sample.rs", "-q", "-"],
+        &source,
+    );
+    assert_eq!(
+        preview.status.code(),
+        Some(1),
+        "{}",
+        String::from_utf8_lossy(&preview.stderr)
+    );
+    assert!(preview.stderr.is_empty());
+    let patch = String::from_utf8(preview.stdout).unwrap();
+    assert!(patch.starts_with("--- a/<stdin>\n"));
+    assert!(patch.contains("+// NOTE: A second sentence.\n"));
+    assert!(patch.contains(" let x = 1; // NOTE: beside the code\n"));
+    assert_eq!(fs::read(path).unwrap(), b"let untouched = 1;\n");
+}
+
+#[test]
+fn diff_tidy_reads_the_index_and_leaves_both_copies_untouched() {
+    let directory = tidy_repository();
+    let root = directory.path();
+    let path = root.join("sample.rs");
+    let staged = fs::read(&path).unwrap();
+    git(root, &["add", "sample.rs"]);
+    let working = b"let untouched = 1;\n";
+    fs::write(&path, working).unwrap();
+    let preview = run(root, &["diff", "--tidy", "--staged", "sample.rs"]);
+    assert_eq!(
+        preview.status.code(),
+        Some(1),
+        "{}",
+        String::from_utf8_lossy(&preview.stderr)
+    );
+    let dry = run(
+        root,
+        &["fix", "--tidy", "--dry-run", "--staged", "sample.rs"],
+    );
+    assert_eq!(dry.stdout, preview.stdout);
+    assert!(
+        String::from_utf8(preview.stdout)
+            .unwrap()
+            .contains("+// NOTE: A second sentence.\n")
+    );
+    assert_eq!(git(root, &["show", ":sample.rs"]), staged);
+    assert_eq!(fs::read(path).unwrap(), working);
+}
+
+#[test]
+fn diff_tidy_leaves_check_and_scan_unchanged() {
+    let directory = tempfile::tempdir().unwrap();
+    for command in ["diff", "check", "scan"] {
+        let help = run(directory.path(), &[command, "--help"]);
+        assert_eq!(
+            String::from_utf8(help.stdout).unwrap().contains("--tidy"),
+            command == "diff"
+        );
+        if command != "diff" {
+            let rejected = run(directory.path(), &[command, "--tidy"]);
+            assert_eq!(rejected.status.code(), Some(2));
+        }
+    }
+}
+
+#[test]
+fn tidy_previews_offer_no_removal_commands_to_agents() {
+    let directory = tidy_preview_inputs();
+    let root = directory.path();
+    for args in [&["diff", "--tidy"][..], &["fix", "--dry-run", "--tidy"]] {
+        let mixed = run(root, &[args, &["--format", "agent", "sample.rs"]].concat());
+        assert_eq!(mixed.status.code(), Some(1));
+        let plan = String::from_utf8(mixed.stdout).unwrap();
+        assert!(plan.lines().any(|line| line.starts_with("TIDY ")), "{plan}");
+        assert!(
+            !plan
+                .lines()
+                .any(|line| line.starts_with("REMOVE-ALL ") || line.starts_with("DECIDE ")),
+            "{plan}"
+        );
+        let none = run(root, &[args, &["--format", "agent", "other.rs"]].concat());
+        assert!(none.status.success());
+        assert!(none.stdout.is_empty());
+    }
+}
+
+#[test]
+fn diff_tidy_rejects_style_results_for_the_removal_action() {
+    let directory = tidy_preview_inputs();
+    let root = directory.path();
+    for (file, status) in [("other.rs", 0), ("sample.rs", 1)] {
+        for (format, upload) in [("github", "false"), ("sarif", "true")] {
+            let summary = root.join("counts.json");
+            let action = [
+                ("OCOMMENT_BIN", binary()),
+                ("INPUT_COMMAND", "diff"),
+                ("INPUT_UPLOAD_SARIF", upload),
+            ];
+            let mut preview = command();
+            preview
+                .current_dir(root)
+                .env("GITHUB_ACTIONS", "true")
+                .envs(action)
+                .args(["diff", file, "--format", format, "--tidy"]);
+            if format == "sarif" {
+                preview.arg("--summary").arg(&summary);
+            }
+            let result = preview.output().unwrap();
+            assert_eq!(result.status.code(), Some(2), "{file} {format}");
+            assert!(result.stdout.is_empty());
+            assert!(!summary.exists());
+            let message = String::from_utf8(result.stderr).unwrap();
+            assert!(
+                message.contains("--tidy") && message.contains("action"),
+                "{message}"
+            );
+
+            for (key, value) in action {
+                let direct = preview.env_remove(key).output().unwrap();
+                assert_eq!(direct.status.code(), Some(status), "{file} {format} {key}");
+                if format == "sarif" {
+                    let sarif: serde_json::Value = serde_json::from_slice(&direct.stdout).unwrap();
+                    assert!(sarif["runs"].is_array());
+                    fs::remove_file(&summary).unwrap();
+                }
+                preview.env(key, value);
+            }
+        }
+    }
+}
+
+#[test]
+fn sarif_tidy_previews_offer_only_planned_fixes() {
+    let directory = tidy_preview_inputs();
+    let root = directory.path();
+    for (file, status) in [("sample.rs", 1), ("broken.rs", 2)] {
+        let result = run(root, &["diff", "--tidy", "--format", "sarif", file]);
+        assert_eq!(result.status.code(), Some(status));
+        let report: serde_json::Value = serde_json::from_slice(&result.stdout).unwrap();
+        let results = report["runs"][0]["results"].as_array().unwrap();
+        assert_eq!(results.len(), 1, "{file}");
+        let result = &results[0];
+        if status == 2 {
+            assert_eq!(result["ruleId"], "unterminated-string");
+            assert!(result.get("fixes").is_none());
+        } else {
+            let fix = &result["fixes"][0]["artifactChanges"][0]["replacements"][0];
+            assert_eq!(
+                fix["insertedContent"]["text"],
+                "// NOTE: A first sentence wrapped to a column.\n// NOTE: A second sentence."
+            );
+        }
+    }
+}
+
+#[test]
+fn github_tidy_previews_annotate_only_planned_edits() {
+    let directory = tidy_preview_inputs();
+    let root = directory.path();
+    for (file, status, message) in [
+        ("sample.rs", 1, "reflowed comment paragraph"),
+        ("broken.rs", 2, "unterminated-string"),
+    ] {
+        let result = run(root, &["diff", "--tidy", "--format", "github", file]);
+        assert_eq!(result.status.code(), Some(status));
+        let annotations = String::from_utf8(result.stdout).unwrap();
+        assert!(annotations.contains(message), "{annotations}");
+        assert_eq!(annotations.lines().count(), 1, "{annotations}");
+    }
+}
+
+#[test]
+fn tidy_preview_advice_matches_the_edits_and_keeps_the_scan_report() {
+    let directory = tidy_preview_inputs();
+    let root = directory.path();
+    let mixed = run(root, &["diff", "--tidy", "--format", "json", "sample.rs"]);
+    assert_eq!(mixed.status.code(), Some(1));
+    let report: serde_json::Value = serde_json::from_slice(&mixed.stdout).unwrap();
+    let file = &report["files"][0];
+    assert!(
+        file["report"]["comments"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .any(|comment| comment["disposition"]["action"] == "remove")
+    );
+    let choices = report["decisions"].as_array().unwrap();
+    assert_eq!(choices.len(), 1);
+    assert_eq!(choices[0]["decision"], "wrap");
+    assert_eq!(choices[0]["findings"][0]["span"], file["edits"][0]["span"]);
+    let broken = run(root, &["diff", "--tidy", "--format", "json", "broken.rs"]);
+    assert_eq!(broken.status.code(), Some(2));
+    let report: serde_json::Value = serde_json::from_slice(&broken.stdout).unwrap();
+    assert!(report.get("decisions").is_none());
+    let broken = run(root, &["diff", "--tidy", "--format", "agent", "broken.rs"]);
+    assert_eq!(broken.status.code(), Some(2));
+    let plan = String::from_utf8(broken.stdout).unwrap();
+    assert!(plan.lines().any(|line| line.starts_with("BROKEN ")));
+    assert!(!plan.lines().any(|line| line.starts_with("TIDY")));
+}
+
+#[test]
+fn diff_help_distinguishes_reading_staged_files_from_writing_them() {
+    let directory = tempfile::tempdir().unwrap();
+    let help = run(directory.path(), &["diff", "--help"]);
+    assert!(help.status.success());
+    let text = String::from_utf8(help.stdout).unwrap();
+    assert!(
+        text.contains("Read staged files from the Git index"),
+        "{text}"
+    );
+    assert!(text.contains("Preview only the style changes that `fix --tidy` would make"));
+}
+
+#[test]
+fn style_preview_examples_match_the_json_dry_run() {
+    let directory = tidy_preview_inputs();
+    let preview = run(
+        directory.path(),
+        &[
+            "fix",
+            "--tidy",
+            "--dry-run",
+            "--format",
+            "json",
+            "sample.rs",
+        ],
+    );
+    assert_eq!(preview.status.code(), Some(1));
+    let actual: serde_json::Value = serde_json::from_slice(&preview.stdout).unwrap();
+    let examples: Vec<serde_json::Value> = include_str!("../../../docs/reports.md")
+        .replace("\r\n", "\n")
+        .split("```json\n")
+        .skip(1)
+        .map(|block| serde_json::from_str(block.split_once("\n```").unwrap().0).unwrap())
+        .collect();
+    let decision = examples
+        .iter()
+        .find(|item| item["decision"] == "wrap")
+        .unwrap();
+    let runs = examples.iter().find_map(|item| item.get("runs")).unwrap();
+    assert_eq!(decision, &actual["decisions"][0]);
+    assert_eq!(runs, &actual["files"][0]["report"]["runs"]);
+}
+
+#[test]
+fn tidy_preview_marks_shortened_advice_as_excerpts() {
+    let directory = tidy_repository();
+    let root = directory.path();
+    let source = b"// NOTE: These words should stay together when shown as one sentence even if\n// NOTE: the following fragment extends far beyond the length of one display line.\n";
+    fs::write(root.join("long.rs"), source).unwrap();
+    let preview = |format| {
+        let output = run(root, &["diff", "--tidy", "--format", format, "long.rs"]);
+        assert_eq!(output.status.code(), Some(1));
+        String::from_utf8(output.stdout).unwrap()
+    };
+    let patch = preview("human");
+    let report: serde_json::Value = serde_json::from_str(&preview("json")).unwrap();
+    let edit = &report["files"][0]["edits"][0];
+    let decision = &report["decisions"][0];
+    let finding = &decision["findings"][0];
+    let replacement = edit["replacement"].as_str().unwrap();
+    assert_eq!(edit["span"], finding["span"]);
+    assert!(replacement.ends_with("one display line."));
+    assert!(patch.contains(&format!("+{replacement}\n")));
+    let excerpt = finding["new"][0].as_str().unwrap();
+    assert!(excerpt.ends_with('…'));
+    let agent = preview("agent");
+    assert!(agent.contains(&format!("+ {excerpt}\n")));
+    assert!(
+        agent.contains("# The `-` and `+` lines show excerpts"),
+        "{agent}"
+    );
+    let instruction = decision["instruction"].as_str().unwrap();
+    assert!(agent.contains(&format!("TIDY {instruction}")));
+    assert!(instruction.contains("excerpts only"), "{instruction}");
+    assert!(instruction.contains("full patch"), "{instruction}");
+    assert!(instruction.contains("`--format human`"), "{instruction}");
+}
+
+#[test]
+fn tidy_preview_guidance_stays_within_the_selected_files() {
+    let directory = tidy_preview_inputs();
+    let root = directory.path();
+    git(root, &["add", "sample.rs"]);
+    for format in ["agent", "json"] {
+        let preview = run(
+            root,
+            &[
+                "diff",
+                "--tidy",
+                "--format",
+                format,
+                "--staged",
+                "sample.rs",
+            ],
+        );
+        assert_eq!(preview.status.code(), Some(1));
+        let plan = String::from_utf8(preview.stdout).unwrap();
+        assert!(plan.contains("sample.rs"), "{plan}");
+        assert!(!plan.contains("ocomment fix --tidy"), "{plan}");
+        assert!(
+            !plan.lines().any(|line| line.starts_with("TIDY-ALL ")),
+            "{plan}"
+        );
+    }
+}
+
+#[test]
+fn quiet_tidy_previews_report_only_the_skipped_files_with_errors() {
+    let directory = tidy_preview_inputs();
+    let root = directory.path();
+    fs::write(root.join("notes.unknownext"), b"text").unwrap();
+    for args in [&["diff", "--tidy"][..], &["fix", "--dry-run", "--tidy"]] {
+        for format in ["human", "review"] {
+            let target = ["-q", "--format", format, "notes.unknownext", "missing.rs"];
+            let preview = run(root, &[args, &target].concat());
+            assert_eq!(preview.status.code(), Some(2));
+            assert!(preview.stdout.is_empty());
+            let errors = String::from_utf8(preview.stderr).unwrap();
+            assert!(
+                errors.contains("missing.rs: error: path does not exist"),
+                "{args:?} {format}: {errors:?}"
+            );
+            assert_eq!(errors.lines().count(), 1, "{errors}");
+        }
+    }
+}
+
+#[test]
+fn tidy_preview_keeps_parse_errors_out_of_unified_diffs() {
+    let directory = tidy_preview_inputs();
+    let root = directory.path();
+    let patch = run(root, &["diff", "--tidy", "-q", "sample.rs"]);
+    assert_eq!(patch.status.code(), Some(1));
+    assert!(!patch.stdout.is_empty());
+    for args in [&["diff", "--tidy"][..], &["fix", "--dry-run", "--tidy"]] {
+        let mixed = run(root, &[args, &["-q", "sample.rs", "broken.rs"]].concat());
+        assert_eq!(mixed.status.code(), Some(2));
+        let diagnostic = String::from_utf8(mixed.stderr).unwrap();
+        assert!(diagnostic.contains("broken.rs:"), "{diagnostic}");
+        assert!(
+            diagnostic.contains("error[unterminated-string]"),
+            "{diagnostic}"
+        );
+        assert_eq!(mixed.stdout, patch.stdout);
+    }
+}
+
+#[test]
+fn tidy_preview_skips_removal_statistics_and_force_protected_advice() {
+    let directory = tidy_preview_inputs();
+    let root = directory.path();
+    let source = format!("#!/usr/bin/env python3\n{}", "x = 1 # remove\n".repeat(12));
+    fs::write(root.join("other.py"), source).unwrap();
+    let preview = run(
+        root,
+        &["diff", "--tidy", "--policy", "all", "-v", "other.py"],
+    );
+    assert_eq!(preview.status.code(), Some(0));
+    assert!(preview.stdout.is_empty());
+    let report = String::from_utf8(preview.stderr).unwrap();
+    assert!(report.contains("Nothing to tidy"), "{report}");
+    for text in ["removable", "where they are", "--force-protected"] {
+        assert!(!report.contains(text), "{report}");
+    }
+}
+
+#[test]
+fn tidy_preview_explains_named_skips_on_standard_error() {
+    let directory = tempfile::tempdir().unwrap();
+    let root = directory.path();
+    fs::write(root.join("notes.unknownext"), b"# notes\n").unwrap();
+    let expected = format!("notes.unknownext: skipped: {NO_LANGUAGE}\nNothing to tidy.\n");
+    for args in [&["diff", "--tidy"][..], &["fix", "--dry-run", "--tidy"]] {
+        let preview = run(root, &[args, &["notes.unknownext"]].concat());
+        assert!(preview.status.success());
+        assert!(preview.stdout.is_empty());
+        assert_eq!(String::from_utf8(preview.stderr).unwrap(), expected);
+    }
+}
+
+#[test]
+fn tidy_preview_keeps_diagnostics_when_forced_edits_are_available() {
+    let directory = tidy_preview_inputs();
+    let root = directory.path();
+    let source = fs::read(root.join("broken.rs")).unwrap();
+    for args in [&["diff", "--tidy"][..], &["fix", "--dry-run", "--tidy"]] {
+        let preview = run(
+            root,
+            &[args, &["--force-invalid", "-q", "broken.rs"]].concat(),
+        );
+        assert_eq!(preview.status.code(), Some(2));
+        let patch = String::from_utf8(preview.stdout).unwrap();
+        assert!(patch.contains("+// NOTE: A second sentence."), "{patch}");
+        assert!(!patch.contains("unterminated-string"), "{patch}");
+        let diagnostic = String::from_utf8(preview.stderr).unwrap();
+        assert!(
+            diagnostic.contains("error[unterminated-string]"),
+            "{diagnostic}"
+        );
+        assert_eq!(fs::read(root.join("broken.rs")).unwrap(), source);
+    }
+}
+
+#[test]
+fn fix_help_distinguishes_tidy_previews_from_writes() {
+    let directory = tempfile::tempdir().unwrap();
+    let output = run(directory.path(), &["fix", "--help"]);
+    assert!(output.status.success());
+    let help = String::from_utf8(output.stdout).unwrap();
+    let help = help.split_whitespace().collect::<Vec<_>>().join(" ");
+    assert!(
+        help.contains("With `--dry-run`, preview the same edits as `diff --tidy`."),
+        "{help}"
+    );
+    assert!(
+        help.contains("Removal candidates alone leave the preview status at 0."),
+        "{help}"
+    );
 }
 
 #[test]
@@ -247,14 +783,7 @@ fn a_repository_named_by_the_callers_environment_is_left_alone() {
     assert_eq!(fs::read(&config).unwrap(), before);
 }
 
-/// The two ways a `fix` finishes with something still to answer for.
-///
-/// `--tidy` writes one half of what it found and leaves the other where it was; a staged run writes the bytes the commit is about to carry.
-/// Both exit 1.
-/// The first because the decisions are still in the file and nobody has made them, the second because what the author typed and what Git will record have stopped being the same thing.
-/// A hook that read 0 from either would commit straight past the thing it was installed to catch, which is the failure this contract exists to prevent.
-#[test]
-fn a_tidy_and_a_staged_write_both_exit_one() {
+fn tidy_repository() -> TempDir {
     let directory = repository();
     fs::write(
         directory.path().join(".ocomment.toml"),
@@ -263,7 +792,14 @@ fn a_tidy_and_a_staged_write_both_exit_one() {
     .unwrap();
     let path = directory.path().join("sample.rs");
     let source = b"// NOTE: A first sentence wrapped to a\n// NOTE: column. A second sentence.\nlet x = 1; // NOTE: beside the code\n";
-    fs::write(&path, source).unwrap();
+    fs::write(path, source).unwrap();
+    directory
+}
+
+#[test]
+fn a_tidy_and_a_staged_write_both_exit_one() {
+    let directory = tidy_repository();
+    let path = directory.path().join("sample.rs");
 
     let tidied = run(directory.path(), &["fix", "--tidy", "sample.rs"]);
     assert_eq!(
@@ -278,8 +814,6 @@ fn a_tidy_and_a_staged_write_both_exit_one() {
         b"// NOTE: A first sentence wrapped to a column.\n// NOTE: A second sentence.\nlet x = 1; // NOTE: beside the code\n"
     );
 
-    /* NOTE: Run again over what it just wrote.
-     * The paragraph is settled, the trailing comment is not, and the second run has to keep exiting 1 for the one it was told to leave -- an exit that only fired while there was writing to do would go quiet exactly when a hook stopped noticing. */
     let again = run(directory.path(), &["fix", "--tidy", "sample.rs"]);
     assert_eq!(again.status.code(), Some(1));
     assert_eq!(fs::read(&path).unwrap(), after);
@@ -298,8 +832,6 @@ fn a_tidy_and_a_staged_write_both_exit_one() {
     );
 }
 
-/// A patch is a byte transport, not a Unicode report.
-/// Both invalid source bytes and an OS-native file name must round-trip through Git unchanged.
 #[cfg(unix)]
 #[test]
 fn diff_is_byte_preserving_and_git_applies_quoted_non_utf8_paths() {
@@ -361,16 +893,12 @@ fn diff_is_byte_preserving_and_git_applies_quoted_non_utf8_paths() {
     assert_eq!(fs::read(path).unwrap(), b"let raw = b\"\xff\"; \n");
 }
 
-/// A lock file carries no extension the detector can use, so the whole name has to reach it through the binary for the run to scan the file at all.
-/// `Cargo.lock` is the one every Rust checkout has.
 #[test]
 fn a_toml_lock_file_is_scanned_under_its_reserved_name() {
     let directory = tempfile::tempdir().unwrap();
     let path = directory.path().join("Cargo.lock");
     fs::write(&path, b"# generated\nname = \"# opaque\" # remove\n").unwrap();
 
-    /* NOTE: `--include-generated`, because a lock file is passed over by default now.
-     * The reserved-name detection this pins is still what decides the language once the file is read. */
     let scanned = run(
         directory.path(),
         &[
@@ -405,8 +933,147 @@ fn a_toml_lock_file_is_scanned_under_its_reserved_name() {
     assert_eq!(fs::read(&path).unwrap(), b"\nname = \"# opaque\" \n");
 }
 
-/// A `.clang-format` file is YAML with no extension for the detector to go on and a hidden name besides, so naming it is what gets it scanned at all:
-/// the whole name reaches the detector, and an explicitly named path lifts the hidden-file rule the walk applies on its own.
+#[test]
+fn mise_lockfiles_are_generated_inputs() {
+    let directory = tempfile::tempdir().unwrap();
+    let path = directory.path().join("mise.lock");
+    let source = b"# Tool-owned note.\nversion = 1\n";
+    fs::write(&path, source).unwrap();
+
+    let checked = run(
+        directory.path(),
+        &["check", "--deny-skipped", "--format", "json", "mise.lock"],
+    );
+    assert!(
+        checked.status.success(),
+        "{}",
+        String::from_utf8_lossy(&checked.stderr)
+    );
+    let report: serde_json::Value = serde_json::from_slice(&checked.stdout).unwrap();
+    assert_eq!(report["files"], serde_json::json!([]));
+    assert_eq!(fs::read(&path).unwrap(), source);
+
+    let scanned = run(
+        directory.path(),
+        &[
+            "scan",
+            "--include-generated",
+            "--language",
+            "toml",
+            "--format",
+            "json",
+            "mise.lock",
+        ],
+    );
+    assert!(
+        scanned.status.success(),
+        "{}",
+        String::from_utf8_lossy(&scanned.stderr)
+    );
+    let report: serde_json::Value = serde_json::from_slice(&scanned.stdout).unwrap();
+    assert_eq!(report["files"].as_array().unwrap().len(), 1);
+}
+
+#[test]
+fn staged_generated_lockfiles_preserve_index_and_working_tree() {
+    let directory = repository();
+    let source = b"# Tool-owned note.\nversion = 1\n";
+    for name in ["Cargo.lock", "mise.lock"] {
+        fs::write(directory.path().join(name), source).unwrap();
+        git(directory.path(), &["add", name]);
+    }
+    let fixed = run(
+        directory.path(),
+        &[
+            "fix",
+            "--tidy",
+            "--staged",
+            "--deny-skipped",
+            "--format",
+            "json",
+            "Cargo.lock",
+            "mise.lock",
+        ],
+    );
+    assert!(
+        fixed.status.success(),
+        "{}",
+        String::from_utf8_lossy(&fixed.stderr)
+    );
+    let report: serde_json::Value = serde_json::from_slice(&fixed.stdout).unwrap();
+    assert_eq!(report["files"], serde_json::json!([]));
+    for name in ["Cargo.lock", "mise.lock"] {
+        assert_eq!(fs::read(directory.path().join(name)).unwrap(), source);
+        assert_eq!(
+            git(directory.path(), &["show", &format!(":{name}")]),
+            source
+        );
+    }
+
+    let scanned = run(
+        directory.path(),
+        &[
+            "scan",
+            "--staged",
+            "--include-generated",
+            "--language",
+            "toml",
+            "--format",
+            "json",
+            "mise.lock",
+        ],
+    );
+    assert!(
+        scanned.status.success(),
+        "{}",
+        String::from_utf8_lossy(&scanned.stderr)
+    );
+    let report: serde_json::Value = serde_json::from_slice(&scanned.stdout).unwrap();
+    assert_eq!(report["files"].as_array().unwrap().len(), 1);
+
+    fs::write(
+        directory.path().join("notes.unknownext"),
+        b"# Ordinary notes\n",
+    )
+    .unwrap();
+    git(directory.path(), &["add", "notes.unknownext"]);
+    let checked = run(
+        directory.path(),
+        &["check", "--staged", "--deny-skipped", "notes.unknownext"],
+    );
+    assert_eq!(checked.status.code(), Some(1));
+    assert!(String::from_utf8_lossy(&checked.stdout).contains(NO_LANGUAGE));
+}
+
+#[test]
+fn staged_generated_headers_use_index_bytes() {
+    let generated = b"// Code generated by the test tool. DO NOT EDIT.\nlet n = 1; // note\n";
+    let authored = b"let n = 1; // authored note\n";
+    for (staged, working, scanned_files) in [
+        (generated.as_slice(), authored.as_slice(), 0),
+        (authored.as_slice(), generated.as_slice(), 1),
+    ] {
+        let directory = repository();
+        let path = directory.path().join("api.rs");
+        fs::write(&path, staged).unwrap();
+        git(directory.path(), &["add", "api.rs"]);
+        fs::write(&path, working).unwrap();
+        let scanned = run(
+            directory.path(),
+            &["scan", "--staged", "--format", "json", "api.rs"],
+        );
+        assert!(
+            scanned.status.success(),
+            "{}",
+            String::from_utf8_lossy(&scanned.stderr)
+        );
+        let report: serde_json::Value = serde_json::from_slice(&scanned.stdout).unwrap();
+        assert_eq!(report["files"].as_array().unwrap().len(), scanned_files);
+        assert_eq!(fs::read(&path).unwrap(), working);
+        assert_eq!(git(directory.path(), &["show", ":api.rs"]), staged);
+    }
+}
+
 #[test]
 fn a_yaml_configuration_is_scanned_under_its_reserved_name() {
     let directory = tempfile::tempdir().unwrap();
@@ -445,7 +1112,6 @@ fn a_yaml_configuration_is_scanned_under_its_reserved_name() {
     );
 }
 
-/// A Lua script installed as a command carries no extension at all, so the `#!` line is the only evidence the run has; this is the path from the file name through the detector and out the other side as a Lua scan.
 #[test]
 fn a_lua_script_is_scanned_from_its_shebang_alone() {
     let directory = tempfile::tempdir().unwrap();
@@ -481,7 +1147,6 @@ fn a_lua_script_is_scanned_from_its_shebang_alone() {
     );
 }
 
-/// A PHP template is two languages in one file and only the code half is scanned: the inline HTML around the tags is content, so the `<!-- -->` comment in it survives a run that removes the `//` comment inside them.
 #[test]
 fn a_php_template_is_scanned_only_inside_its_tags() {
     let directory = tempfile::tempdir().unwrap();
@@ -520,8 +1185,6 @@ fn a_php_template_is_scanned_only_inside_its_tags() {
     );
 }
 
-/// Zig is the one built-in language with no block comment, and this is what that costs a run end to end: `// zig fmt: off` is the only instruction the formatter reads out of a comment and is kept, the `//` written on a multiline string literal line is content the way one inside a quoted string is, and only the ordinary comment beside them is removed.
-/// `zig ast-check` (0.16.0) accepts the file below.
 #[test]
 fn a_zig_file_keeps_its_fmt_directive_and_its_multiline_string() {
     let directory = tempfile::tempdir().unwrap();
@@ -560,11 +1223,6 @@ fn a_zig_file_keeps_its_fmt_directive_and_its_multiline_string() {
     );
 }
 
-/// Dart is the one built-in C-family language whose block comment nests, and this is what that plus its interpolation costs a run end to end: the outer opener is closed by the second terminator and not the first, `${ ... }` is code so the comment written inside the string is a comment of its own, and `// dart format off` is one of the four instructions a Dart tool reads and is kept.
-///
-/// Ground truth, Dart SDK 3.13.2 `scanString`: `SINGLE_LINE_COMMENT` at [0,18), a `MULTI_LINE_COMMENT` at [48,57) inside the interpolation,
-/// `SINGLE_LINE_COMMENT` at [61,70), and `MULTI_LINE_COMMENT` at [71,106).
-/// `dart analyze` accepts both the file below and the bytes `fix` leaves.
 #[test]
 fn a_dart_file_keeps_its_format_directive_and_nests_its_block_comment() {
     let directory = tempfile::tempdir().unwrap();
@@ -606,10 +1264,6 @@ fn a_dart_file_keeps_its_format_directive_and_nests_its_block_comment() {
     );
 }
 
-/// Swift is the one built-in language whose regular expression literal can carry a `//` with no quote in front of it, and this is what that costs a run end to end: `#/https://x/#` holds two slashes that are pattern rather than comment, `\( ... )` is code so the block comment written inside the string is a comment of its own, the outer `/*` is closed by the second `*/` and not the first, and `// swift-tools-version:` is kept because SwiftPM reads it before it reads a manifest at all.
-/// Ground truth, the SwiftSyntax parser of the Swift 6.3.3 toolchain: `lineComment` at [0,26), a `regexLiteralPattern` at [39,48),
-/// `lineComment` at [52,61), `blockComment` at [92,101) inside the interpolation, `lineComment` at [105,114), and `blockComment` at [115,150).
-/// `swift-frontend -dump-parse -swift-version 6` accepts both the file below and the bytes `fix` leaves.
 #[test]
 fn a_swift_file_keeps_its_tools_version_and_hides_a_slash_pair_in_a_regex() {
     let directory = tempfile::tempdir().unwrap();
@@ -654,9 +1308,6 @@ fn a_swift_file_keeps_its_tools_version_and_hides_a_slash_pair_in_a_regex() {
         b"// swift-tools-version:5.9\nlet url = #/https://x/#  \nlet greeting = \"hi \\( \"there\"  )\" \n\n"
     );
 
-    /* NOTE: And the run this line is classified `load-bearing` for.
-     * `--policy all` is what a project reaches for when it wants every comment gone, and it is the one policy that says so about directives too -- so until the tools-version line was held back from it, `ocomment fix --policy all` left a manifest SwiftPM reads as one written against the oldest tools version there is, which it no longer supports at all.
-     * The file still parses either way, which is why nothing downstream catches it. */
     let stripped = run(
         directory.path(),
         &["fix", "Package.swift", "--policy", "all"],
@@ -680,13 +1331,6 @@ fn a_swift_file_keeps_its_tools_version_and_hides_a_slash_pair_in_a_regex() {
     );
 }
 
-/// C# is the one built-in language whose *lines* are lexed two ways, and this is what that costs a run end to end: `#region` takes the rest of its line as the label an editor folds under, so the `//` in it is not a comment, while the `//` behind `#endregion` is one; the format clause behind the `:` of an interpolation hole is text, so the `//` in it is not a comment either; a verbatim string carries its `\` and hides the `//` inside it; and a block comment does not nest, so its first closing delimiter ends it and the `//` behind the leftovers opens a comment of its own.
-/// `// <auto-generated/>` is kept because Roslyn exempts a file carrying one from every analyzer that opts out of generated code.
-/// Ground truth, the Roslyn lexer the .NET SDK 10.0.400 ships:
-/// `SingleLineCommentTrivia` at [0,20), `PreprocessingMessageTrivia` at [29,53),
-/// `SingleLineCommentTrivia` at [125,134), `MultiLineCommentTrivia` at [135,155),
-/// and `SingleLineCommentTrivia` at [156,165) and [177,186).
-/// It reports no lexical diagnostic for the file below, nor for the bytes `fix` leaves.
 #[test]
 fn a_csharp_file_keeps_its_generated_marker_and_its_directive_lines() {
     let directory = tempfile::tempdir().unwrap();
@@ -697,8 +1341,6 @@ fn a_csharp_file_keeps_its_generated_marker_and_its_directive_lines() {
     )
     .unwrap();
 
-    /* NOTE: `--include-generated`, because `<auto-generated/>` is now a reason to pass the file over entirely: a generated file's comments belong to the tool that wrote them.
-     * What this test is about is what the scanner does with the file when it is asked to look. */
     let scanned = run(
         directory.path(),
         &[
@@ -744,10 +1386,6 @@ fn a_csharp_file_keeps_its_generated_marker_and_its_directive_lines() {
     );
 }
 
-/// R is the one built-in language whose extension is written in upper case as often as in lower — `analysis.R` and `analysis.r` are the same kind of file — so this is the run that proves the suffix is folded before it is looked up.
-/// It is also what a roxygen comment costs end to end: `#'` is documentation and the default policy takes it, `# nolint` is lintr's instruction and is kept, and the `#` inside the raw string is content.
-/// R 4.3.3 `getParseData` reads the file below as `COMMENT` at [0,19), [20,30),
-/// [60,68) and [116,124), with `STR_CONST` covering [80,104).
 #[test]
 fn an_r_file_keeps_its_lint_directive_and_its_raw_string() {
     let directory = tempfile::tempdir().unwrap();
@@ -784,16 +1422,12 @@ fn an_r_file_keeps_its_lint_directive_and_its_raw_string() {
         "{}",
         String::from_utf8_lossy(&fixed.stderr)
     );
-    /* NOTE: The two `#'` lines survive.
-     * They are roxygen2 documentation, which is what generates this package's NAMESPACE and its `.Rd` pages, so removing them would change what the package exports -- and the default policy keeps documentation for that reason.
-     * Only the untagged remark goes. */
     assert_eq!(
         fs::read(&path).unwrap(),
         b"#' Add two numbers.\n#' @export\nadd <- function(a, b) a + b  # nolint\npattern <- r\"(\\d+ # not a comment)\"\ntotal <- 1 \n"
     );
 }
 
-/// A `Gemfile` carries no extension, so it reaches the Ruby scanner by its whole name alone — and once there, the magic comment at the head of it is a directive the default policy keeps, where the embedded document below it is an ordinary comment the same run removes.
 #[test]
 fn a_gemfile_is_scanned_as_ruby_by_its_name_alone() {
     let directory = tempfile::tempdir().unwrap();
@@ -831,7 +1465,6 @@ fn a_gemfile_is_scanned_as_ruby_by_its_name_alone() {
     );
 }
 
-/// A fence under a list item is read without the item's indentation, as CommonMark reads it, so the heredoc in it ends at its `EOF`, the file is valid, and `fix` removes the comment after the heredoc where it stands on the page.
 #[test]
 fn a_heredoc_in_a_fence_under_a_list_item_is_fixed_in_place() {
     let directory = tempfile::tempdir().unwrap();
@@ -910,8 +1543,6 @@ fn strict_configuration_suggests_unknown_keys() {
     assert!(error.contains("policy"));
 }
 
-/// An explicit configuration is a hermetic replacement for user/project discovery.
-/// Its own directory is also the root against which path overrides are matched.
 #[test]
 fn explicit_config_replaces_discovery_and_roots_its_own_globs() {
     let directory = tempfile::tempdir().unwrap();
@@ -968,8 +1599,6 @@ fn explicit_config_replaces_discovery_and_roots_its_own_globs() {
     );
 }
 
-/// The effective language is selected before its language table is applied,
-/// and a CLI scalar remains the final layer after the matching path override.
 #[test]
 fn path_language_override_uses_its_language_policy_and_cli_stays_final() {
     let directory = tempfile::tempdir().unwrap();
@@ -1005,7 +1634,76 @@ fn path_language_override_uses_its_language_policy_and_cli_stays_final() {
     );
 }
 
-/// Disabled languages apply after path routing, except that an explicit CLI language is a request to scan regardless of the configured default.
+#[test]
+fn shell_exclusions_still_cover_build_files_that_used_the_shell_scanner() {
+    let directory = repository();
+    let root = directory.path();
+    let config = root.join(".ocomment.toml");
+    fs::write(&config, "version = 1\n[languages.shell]\nenabled = false\n").unwrap();
+    let former = ["Dockerfile", "Containerfile", "Makefile", "GNUmakefile"];
+    let source = b"# remove\n";
+    for name in former {
+        fs::write(root.join(name), source).unwrap();
+        git(root, &["add", "--", name]);
+    }
+    let staged = run(root, &["fix", "--staged", "--index-only"]);
+    for name in former {
+        assert_eq!(
+            git(root, &["show", &format!(":{name}")]),
+            source,
+            "{name}: {staged:?}"
+        );
+        let fixed = run(root, &["fix", name]);
+        assert!(fixed.status.success(), "{fixed:?}");
+        assert_eq!(fs::read(root.join(name)).unwrap(), source, "{name}");
+        let buffer = run_stdin(root, &["check", "--stdin-filename", name, "-"], source);
+        assert!(buffer.status.success(), "{buffer:?}");
+        assert!(
+            String::from_utf8_lossy(&buffer.stdout).contains("language disabled"),
+            "{name}"
+        );
+    }
+    assert!(staged.status.success(), "{staged:?}");
+}
+
+#[test]
+fn only_former_shell_filenames_inherit_the_shell_exclusion() {
+    let directory = repository();
+    let root = directory.path();
+    let config = root.join(".ocomment.toml");
+    let settings = "version = 1\n[languages.shell]\nenabled = false\n";
+    fs::write(&config, settings).unwrap();
+    let check = |name: &str, options: &[&str]| {
+        let mut args = vec!["check", "--stdin-filename", name, "-"];
+        args.extend_from_slice(options);
+        let output = run_stdin(root, &args, b"# remove\n");
+        output.status.code()
+    };
+    for name in [
+        "base.mk",
+        "BSDmakefile",
+        "Makefile.am",
+        "Makefile.ci",
+        "Dockerfile.prod",
+        "app.containerfile",
+    ] {
+        assert_eq!(check(name, &[]), Some(1), "{name}");
+    }
+    assert_eq!(check("makefile", &["--language", "makefile"]), Some(1));
+    for (language, enabled, excluded) in [
+        ("dockerfile", "dockerfile", "MAKEFILE"),
+        ("makefile", "GNUMakefile", "containerfile"),
+    ] {
+        fs::write(
+            &config,
+            format!("{settings}[languages.{language}]\nenabled = true\n"),
+        )
+        .unwrap();
+        assert_eq!(check(enabled, &[]), Some(1), "{enabled}");
+        assert_eq!(check(excluded, &[]), Some(0), "{excluded}");
+    }
+}
+
 #[test]
 fn disabled_path_language_is_skipped_but_explicit_cli_language_wins() {
     let directory = tempfile::tempdir().unwrap();
@@ -1042,6 +1740,568 @@ fn disabled_path_language_is_skipped_but_explicit_cli_language_wins() {
 }
 
 #[test]
+fn staged_edits_match_stdin_and_files_for_every_language() {
+    let repository = repository();
+    let root = repository.path();
+    fs::write(
+        root.join(".ocomment.toml"),
+        "version = 1\n[files]\nhidden = true\n",
+    )
+    .unwrap();
+    let mut languages = std::collections::BTreeSet::new();
+    for &(name, _, input, _) in language_inputs::EXAMPLES {
+        let file = root.join(name);
+        fs::create_dir_all(file.parent().unwrap()).unwrap();
+        fs::write(&file, input).unwrap();
+        let found = ocomment_core::detect_language(Some(&file), input.as_bytes())
+            .unwrap_or_else(|| panic!("no language for {name}"));
+        languages.insert(found.language.as_str());
+    }
+    let all = ocomment_core::Language::ALL
+        .into_iter()
+        .map(ocomment_core::Language::as_str)
+        .collect();
+    assert_eq!(languages, all);
+    git(root, &["add", "-f", "--", "."]);
+    let staged = run(root, &["fix", "--staged", "--index-only"]);
+    assert_eq!(staged.status.code(), Some(1), "{staged:?}");
+    for &(name, _, input, _) in language_inputs::EXAMPLES {
+        assert_eq!(
+            fs::read_to_string(root.join(name)).unwrap(),
+            input,
+            "{name}"
+        );
+    }
+    let fixed = run(root, &["fix", "."]);
+    assert!(fixed.status.success(), "{fixed:?}");
+    for &(name, _, input, marker) in language_inputs::EXAMPLES {
+        let expected = if name == "Case.fst" {
+            input.replace(marker, &" ".repeat(marker.len()))
+        } else {
+            input.replace(marker, "")
+        };
+        assert_eq!(
+            git(root, &["show", &format!(":{name}")]),
+            expected.as_bytes(),
+            "{name}"
+        );
+        let stripped = run_stdin(root, &["strip", "--stdin-filename", name], input.as_bytes());
+        assert!(stripped.status.success(), "{name}: {stripped:?}");
+        assert_eq!(stripped.stdout, expected.as_bytes(), "{name}: {stripped:?}");
+        assert_eq!(
+            fs::read_to_string(root.join(name)).unwrap(),
+            expected,
+            "{name}"
+        );
+    }
+}
+
+#[test]
+fn haskell_fix_keeps_ghc_pragmas_and_whole_operators() {
+    let directory = repository();
+    let root = directory.path();
+    let input = "{-# LANGUAGE LambdaCase #-}\n{-# INLINE f #-}\nx <-- y = x + y -- remove\n";
+    let expected = input.replace("-- remove", "");
+    for name in ["Math.hs", "Math.hs-boot", "Math.hsig"] {
+        fs::write(root.join(name), input).unwrap();
+        let fixed = run(root, &["fix", name]);
+        assert!(fixed.status.success(), "{fixed:?}");
+        assert_eq!(fs::read_to_string(root.join(name)).unwrap(), expected);
+    }
+    let stripped = run_stdin(root, &["strip", "--language", "haskell"], input.as_bytes());
+    assert!(stripped.status.success(), "{stripped:?}");
+    assert_eq!(stripped.stdout, expected.as_bytes());
+    fs::write(root.join("Math.hs"), input).unwrap();
+    git(root, &["add", "Math.hs"]);
+    let staged = run(root, &["fix", "--staged", "--index-only", "Math.hs"]);
+    assert_eq!(staged.status.code(), Some(1), "{staged:?}");
+    assert_eq!(git(root, &["show", ":Math.hs"]), expected.as_bytes());
+    assert_eq!(fs::read_to_string(root.join("Math.hs")).unwrap(), input);
+}
+
+#[test]
+fn choosing_a_proof_language_preserves_the_literate_dialect_on_every_input() {
+    let directory = repository();
+    let root = directory.path();
+    for (name, language, marker) in [
+        ("Proof.lagda.md", "agda", "--"),
+        ("Proof.idr.md", "idris", "--"),
+        ("Proof.cry.md", "cryptol", "//"),
+    ] {
+        let input = format!("Text {marker} keep\n\n```{language}\nx = 1 {marker} drop\n```\n");
+        let expected = input.replace(&format!("{marker} drop"), "");
+        let mut args = vec!["strip", "--stdin-filename", name, "--language", language];
+        let stripped = run_stdin(root, &args, input.as_bytes());
+        assert!(stripped.status.success(), "{name}: {stripped:?}");
+        assert_eq!(
+            String::from_utf8(stripped.stdout).unwrap(),
+            expected,
+            "{name}"
+        );
+        args.extend(["--dialect", "standard"]);
+        let plain = run_stdin(root, &args, input.as_bytes());
+        assert!(plain.status.success(), "{name}: {plain:?}");
+        assert_eq!(
+            plain.stdout,
+            expected.replace(&format!("{marker} keep"), "").as_bytes(),
+            "{name}"
+        );
+
+        let path = root.join(name);
+        fs::write(&path, &input).unwrap();
+        git(root, &["add", name]);
+        let mut fix = vec!["fix", "--language", language, name];
+        let edited = run(root, &fix);
+        assert!(edited.status.success(), "{name}: {edited:?}");
+        assert_eq!(fs::read_to_string(&path).unwrap(), expected, "{name}");
+        fix.extend(["--staged", "--index-only"]);
+        let staged = run(root, &fix);
+        assert_eq!(staged.status.code(), Some(1), "{name}: {staged:?}");
+        assert_eq!(
+            git(root, &["show", &format!(":{name}")]),
+            expected.as_bytes()
+        );
+    }
+}
+
+#[test]
+fn selecting_haskell_keeps_the_literate_dialect_unless_the_dialect_is_forced() {
+    let directory = repository();
+    let root = directory.path();
+    fs::write(
+        root.join(".ocomment.toml"),
+        r#"version = 1
+[profiles.project]
+extensions = ["lhs", "lhs-boot"]
+line_comments = [{ start = ";;" }]
+[[overrides]]
+paths = ["Configured.lhs"]
+language = "haskell"
+"#,
+    )
+    .unwrap();
+    let input = b"Title -- prose\n\n> f = 1 -- remove\n";
+    let expected = b"Title -- prose\n\n> f = 1 \n";
+    for (name, selection) in [
+        ("Explicit.lhs", &["--language", "haskell"][..]),
+        ("Boot.lhs-boot", &["--language", "haskell"][..]),
+        ("Configured.lhs", &[][..]),
+    ] {
+        let path = root.join(name);
+        fs::write(&path, input).unwrap();
+        git(root, &["add", name]);
+        let mut args = vec!["fix", name];
+        args.extend_from_slice(selection);
+        let output = run(root, &args);
+        assert!(output.status.success(), "{output:?}");
+        assert_eq!(fs::read(&path).unwrap(), expected, "{name}");
+        args.extend(["--staged", "--index-only"]);
+        let staged = run(root, &args);
+        assert_eq!(staged.status.code(), Some(1), "{staged:?}");
+        assert_eq!(git(root, &["show", &format!(":{name}")]), expected);
+    }
+    let standard = run(
+        root,
+        &[
+            "fix",
+            "--language",
+            "haskell",
+            "--dialect",
+            "standard",
+            "Explicit.lhs",
+        ],
+    );
+    assert!(standard.status.success(), "{standard:?}");
+    assert_eq!(
+        fs::read(root.join("Explicit.lhs")).unwrap(),
+        b"Title \n\n> f = 1 \n"
+    );
+}
+
+#[test]
+fn haskell_tidy_preserves_haddock_and_literate_structure() {
+    let directory = repository();
+    let root = directory.path();
+    fs::write(
+        root.join(".ocomment.toml"),
+        b"version = 1\n[policy]\nmode = 'none'\n[style]\nwrap = 'sentence'\nspace_after_marker = true\ntrailing_whitespace = false\n",
+    ).unwrap();
+    for (name, marker) in [("Doc.hs", ""), ("Doc.lhs", "> "), ("Doc.lhs-boot", "> ")] {
+        let input = format!(
+            "{marker}-- | A long description.\n{marker}--   More text. With a list.\n{marker}--\n{marker}-- > print 1  \n{marker}f = 1\n{marker}--ordinary  \n"
+        );
+        let path = root.join(name);
+        fs::write(&path, &input).unwrap();
+        let fixed = run(root, &["fix", "--tidy", name]);
+        assert!(fixed.status.success(), "{fixed:?}");
+        assert_eq!(
+            fs::read_to_string(&path).unwrap(),
+            input.replace("--ordinary  ", "-- ordinary")
+        );
+        assert!(run(root, &["fix", "--tidy", name]).status.success());
+    }
+}
+
+fn configure_ledger(root: &Path) {
+    let config = root.join(".ocomment.toml");
+    let mut settings = fs::read_to_string(&config).unwrap();
+    settings.push_str("\n[ratchet]\nledger = '.ledger'\n");
+    fs::write(config, settings).unwrap();
+}
+
+fn ledger_counts(root: &Path) -> Vec<String> {
+    fs::read_to_string(root.join(".ledger"))
+        .unwrap()
+        .lines()
+        .filter(|line| !line.starts_with('#') && !line.is_empty())
+        .map(str::to_owned)
+        .collect()
+}
+
+#[test]
+fn ratchet_counts_plugin_spans_under_the_detected_language_policy() {
+    let directory = repository();
+    let root = directory.path();
+    plugin_route::install(root);
+    configure_ledger(root);
+    for name in ["a.rs", "b.lean"] {
+        fs::write(root.join(name), b"a##b\n").unwrap();
+    }
+    let result = run(root, &["ratchet", "--update", "a.rs", "b.lean"]);
+    assert!(result.status.success(), "{result:?}");
+    assert_eq!(ledger_counts(root), ["1 b.lean"]);
+}
+
+#[test]
+fn routed_plugins_keep_language_patterns_on_disk_and_in_buffers() {
+    let directory = repository();
+    let root = directory.path();
+    plugin_route::install(root);
+    let source = b"a##b // keep\n";
+    let path = root.join("a.rs");
+    fs::write(&path, source).unwrap();
+    let fixed = run(root, &["fix", "a.rs"]);
+    assert!(fixed.status.success(), "{fixed:?}");
+    assert_eq!(fs::read(&path).unwrap(), source);
+    let buffer = run_stdin(root, &["strip", "--stdin-filename", "a.rs"], source);
+    assert!(buffer.status.success(), "{buffer:?}");
+    assert_eq!(buffer.stdout, source);
+    let check = run(root, &["check", "--explain", "a.rs"]);
+    assert!(check.status.success(), "{check:?}");
+    let report = String::from_utf8(check.stdout).unwrap();
+    assert!(
+        report.contains("matched keep_regex #0 `^##$` ([languages.rust])"),
+        "{report}"
+    );
+}
+
+#[test]
+fn coverage_honors_an_explicit_language_over_a_disabled_plugin_route() {
+    let directory = repository();
+    let root = directory.path();
+    plugin_route::route_disabled_rust(root);
+    fs::write(root.join("a.rs"), b"a##b // remove\n").unwrap();
+    let coverage = run(
+        root,
+        &["coverage", "--language", "rust", "--format", "json", "a.rs"],
+    );
+    assert!(coverage.status.success(), "{coverage:?}");
+    let report: serde_json::Value = serde_json::from_slice(&coverage.stdout).unwrap();
+    assert_eq!(report["scanned"], 1, "{report}");
+    assert_eq!(report["read_by"][0]["kind"], "language");
+}
+
+#[test]
+fn ratchet_honors_an_explicit_language_over_a_disabled_plugin_route() {
+    let directory = repository();
+    let root = directory.path();
+    plugin_route::route_disabled_rust(root);
+    configure_ledger(root);
+    fs::write(root.join("a.rs"), b"a##b // remove\n").unwrap();
+    let result = run(root, &["ratchet", "--update", "--language", "rust", "a.rs"]);
+    assert!(result.status.success(), "{result:?}");
+    assert_eq!(ledger_counts(root), ["1 a.rs"]);
+}
+
+#[test]
+fn a_plugin_route_cannot_enable_edits_to_a_disabled_language() {
+    let directory = repository();
+    let root = directory.path();
+    plugin_route::route_disabled_rust(root);
+    let source = b"a##b // remove\n";
+    let path = root.join("a.rs");
+    fs::write(&path, source).unwrap();
+    git(root, &["add", "a.rs"]);
+    let staged = run(root, &["fix", "--staged", "--index-only"]);
+    assert_eq!(git(root, &["show", ":a.rs"]), source, "{staged:?}");
+    assert!(staged.status.success(), "{staged:?}");
+    let fixed = run(root, &["fix", "a.rs"]);
+    assert!(fixed.status.success(), "{fixed:?}");
+    assert_eq!(fs::read(&path).unwrap(), source);
+    let check = run_stdin(root, &["check", "--stdin-filename", "a.rs", "-"], source);
+    assert!(check.status.success(), "{check:?}");
+    assert!(String::from_utf8_lossy(&check.stdout).contains("language disabled"));
+    let forced = run(root, &["fix", "a.rs", "--language", "rust"]);
+    assert!(forced.status.success(), "{forced:?}");
+    assert_eq!(fs::read(&path).unwrap(), b"a##b \n");
+}
+
+#[test]
+fn plugin_routes_precede_detected_languages_on_disk() {
+    let directory = repository();
+    let root = directory.path();
+    plugin_route::install(root);
+    let source = b"a##b ;; scan -- keep\n";
+    for (name, args, expected) in [
+        ("Explicit.lean", &[][..], &b"a##b ;; scan \n"[..]),
+        ("Profile.lean", &[][..], b"a##b \n"),
+        (
+            "Forced.lean",
+            &["--language", "lean"][..],
+            b"a##b ;; scan \n",
+        ),
+        ("Project.LEAN", &[][..], b"a b ;; scan -- keep\n"),
+    ] {
+        let file = root.join(name);
+        fs::write(&file, source).unwrap();
+        let mut command = vec!["fix", name];
+        command.extend_from_slice(args);
+        let result = run(root, &command);
+        assert!(result.status.success(), "{result:?}");
+        assert_eq!(fs::read(file).unwrap(), expected, "{name}");
+    }
+}
+
+#[test]
+fn plugin_routes_precede_detected_languages_in_named_buffers() {
+    let directory = repository();
+    let root = directory.path();
+    plugin_route::install(root);
+    let result = run_stdin(
+        root,
+        &["strip", "--stdin-filename", "Proof.lean"],
+        b"a##b -- keep\n",
+    );
+    assert!(result.status.success(), "{result:?}");
+    assert_eq!(result.stdout, b"a b -- keep\n");
+}
+
+#[test]
+fn plugin_routes_validate_path_dialects_against_the_detected_language() {
+    let directory = repository();
+    let root = directory.path();
+    plugin_route::install(root);
+    let source = b"a##b -- keep\n";
+    let path = root.join("view.sql");
+    fs::write(&path, source).unwrap();
+    git(root, &["add", "view.sql"]);
+    let stripped = run_stdin(root, &["strip", "--stdin-filename", "view.sql"], source);
+    assert!(stripped.status.success(), "{stripped:?}");
+    assert_eq!(stripped.stdout, b"a b -- keep\n");
+    let fixed = run(root, &["fix", "--staged"]);
+    assert_eq!(fixed.status.code(), Some(1), "{fixed:?}");
+    assert_eq!(fs::read(&path).unwrap(), stripped.stdout);
+    assert_eq!(git(root, &["show", ":view.sql"]), stripped.stdout);
+}
+
+#[test]
+fn plugin_routes_precede_bundled_profiles() {
+    let directory = repository();
+    let root = directory.path();
+    plugin_route::install(root);
+    let result = run_stdin(
+        root,
+        &["strip", "--stdin-filename", "iface.wit"],
+        b"a##b // keep\n",
+    );
+    assert!(result.status.success(), "{result:?}");
+    assert_eq!(result.stdout, b"a b // keep\n");
+}
+
+#[test]
+fn routed_plugins_leave_literate_prose_outside_the_edit_plan() {
+    let directory = repository();
+    let root = directory.path();
+    let source = b"{- prose -}\n\n> answer = 42\n";
+    plugin_route::block(root, 0..11);
+    fs::write(root.join("A.lhs"), source).unwrap();
+    let stripped = run_stdin(root, &["strip", "--stdin-filename", "A.lhs"], source);
+    assert!(stripped.status.success(), "{stripped:?}");
+    assert_eq!(stripped.stdout, source);
+    let checked = run(root, &["check", "A.lhs"]);
+    assert!(checked.status.success(), "{checked:?}");
+    let control = run_stdin(root, &["strip", "--stdin-filename", "A.hs"], source);
+    assert!(control.status.success(), "{control:?}");
+    assert_ne!(control.stdout, source);
+}
+
+#[test]
+fn routed_plugins_preserve_haskell_binding_columns() {
+    let directory = repository();
+    let root = directory.path();
+    let source = b"f = let {- x -} a = 1\n                b = 2\n    in a + b\n";
+    plugin_route::block(root, 8..15);
+    for layout in ["lines", "compact", "columns"] {
+        let routed = run_stdin(
+            root,
+            &["strip", "--stdin-filename", "A.hs", "--layout", layout],
+            source,
+        );
+        assert!(routed.status.success(), "{routed:?}");
+        assert_eq!(
+            routed.stdout, b"f = let         a = 1\n                b = 2\n    in a + b\n",
+            "{layout}"
+        );
+    }
+}
+
+#[test]
+fn routed_plugins_cannot_remove_all_or_part_of_a_pragma_without_force() {
+    let source = b"{-# LANGUAGE LambdaCase #-}\n";
+    for span in [0..source.len() - 1, 4..12] {
+        let directory = repository();
+        let root = directory.path();
+        plugin_route::block(root, span.clone());
+        let mut args = vec!["strip", "--stdin-filename", "A.hs", "--policy", "all"];
+        let kept = run_stdin(root, &args, source);
+        assert!(kept.status.success(), "{kept:?}");
+        assert_eq!(kept.stdout, source, "{span:?}");
+        args.push("--force-protected");
+        let forced = run_stdin(root, &args, source);
+        assert!(forced.status.success(), "{forced:?}");
+        assert_ne!(forced.stdout, source, "{span:?}");
+    }
+}
+
+#[test]
+fn routed_plugins_keep_haskell_line_markers_in_files_buffers_and_the_index() {
+    let directory = repository();
+    let root = directory.path();
+    let source = b"{-\n#line 7\n-}\n";
+    plugin_route::block(root, 0..source.len() - 1);
+    fs::write(root.join("A.hs"), source).unwrap();
+    git(root, &["add", "A.hs"]);
+    for args in [
+        &["check", "--format", "json", "A.hs"][..],
+        &["check", "--format", "json", "--staged"],
+    ] {
+        let result = run(root, args);
+        let report: serde_json::Value = serde_json::from_slice(&result.stdout).unwrap();
+        let file = &report["files"][0];
+        assert_eq!(file["language"], "unknown");
+        assert_eq!(file["report"]["language"], "unknown");
+        assert_eq!(file["read_by"]["kind"], "plugin");
+        assert_eq!(file["report"]["comments"][0]["kind"], "load-bearing");
+        assert!(result.status.success(), "{result:?}");
+    }
+    let buffer = run_stdin(root, &["strip", "--stdin-filename", "A.hs"], source);
+    assert!(buffer.status.success(), "{buffer:?}");
+    assert_eq!(buffer.stdout, source);
+    let fixed = run(root, &["fix", "--staged"]);
+    assert!(fixed.status.success(), "{fixed:?}");
+    assert_eq!(git(root, &["show", ":A.hs"]), source);
+    assert_eq!(fs::read(root.join("A.hs")).unwrap(), source);
+}
+
+#[test]
+fn a_staged_plugin_edit_cannot_cross_an_unchanged_line() {
+    let directory = repository();
+    let root = directory.path();
+    let file = root.join("a.rs");
+    fs::write(&file, b"original\nshared\nend\n").unwrap();
+    git(root, &["add", "a.rs"]);
+    git(root, &["commit", "-qm", "base"]);
+    let staged = b"changed\nshared\nnew\n";
+    fs::write(&file, staged).unwrap();
+    git(root, &["add", "a.rs"]);
+    plugin_route::block(root, 0..staged.len() - 1);
+    let before = git(root, &["write-tree"]);
+    for args in [
+        &["fix", "--staged", "--index-only"][..],
+        &["fix", "--staged", "--force-invalid"],
+        &["diff", "--staged"],
+    ] {
+        let result = run(root, args);
+        assert_eq!(git(root, &["write-tree"]), before, "{args:?} {result:?}");
+        assert_eq!(fs::read(&file).unwrap(), staged, "{args:?}");
+        assert_eq!(result.status.code(), Some(2), "{args:?} {result:?}");
+        let report = String::from_utf8(result.stdout).unwrap();
+        assert!(report.contains("staged-existing-block-comment"), "{report}");
+        assert!(!report.contains("-shared"), "{report}");
+    }
+    let tidy = run(root, &["fix", "--staged", "--tidy"]);
+    assert_eq!(tidy.status.code(), Some(1), "{tidy:?}");
+    assert!(tidy.stdout.is_empty());
+    assert_eq!(git(root, &["write-tree"]), before);
+    assert_eq!(fs::read(&file).unwrap(), staged);
+}
+
+#[test]
+fn routed_plugins_keep_language_patterns_in_the_index() {
+    let directory = repository();
+    let root = directory.path();
+    plugin_route::install(root);
+    let source = b"a##b // keep\n";
+    let path = root.join("a.rs");
+    fs::write(&path, source).unwrap();
+    git(root, &["add", "a.rs"]);
+    fs::write(&path, b"unstaged\n").unwrap();
+    let fixed = run(root, &["fix", "--staged", "--index-only"]);
+    assert_eq!(git(root, &["show", ":a.rs"]), source, "{fixed:?}");
+    assert!(fixed.status.success(), "{fixed:?}");
+    assert_eq!(fs::read(path).unwrap(), b"unstaged\n");
+}
+
+#[test]
+fn plugin_routes_precede_detected_languages_in_the_index() {
+    let directory = repository();
+    let root = directory.path();
+    plugin_route::install(root);
+    let path = root.join("Proof.lean");
+    fs::write(&path, b"a##b -- keep\n").unwrap();
+    git(root, &["add", "Proof.lean"]);
+    fs::write(&path, b"a##b -- unstaged\n").unwrap();
+    let result = run(root, &["fix", "--staged", "--index-only"]);
+    assert_eq!(result.status.code(), Some(1), "{result:?}");
+    assert_eq!(git(root, &["show", ":Proof.lean"]), b"a b -- keep\n");
+    assert_eq!(fs::read(path).unwrap(), b"a##b -- unstaged\n");
+}
+
+#[test]
+fn configured_profiles_precede_detection_but_yield_to_explicit_languages() {
+    let directory = repository();
+    let root = directory.path();
+    fs::write(
+        root.join(".ocomment.toml"),
+        r#"version = 1
+[profiles.project]
+extensions = ["rs", "hs"]
+line_comments = [{ start = ";;" }]
+"#,
+    )
+    .unwrap();
+    let input = b"value ;; profile // rust\n";
+    for name in ["custom.rs", "custom.hs"] {
+        let path = root.join(name);
+        fs::write(&path, input).unwrap();
+        git(root, &["add", name]);
+        let staged = run(root, &["fix", "--staged", "--index-only", name]);
+        assert_eq!(staged.status.code(), Some(1), "{staged:?}");
+        assert_eq!(git(root, &["show", &format!(":{name}")]), b"value \n");
+        assert_eq!(fs::read(&path).unwrap(), input);
+        assert!(run(root, &["fix", name]).status.success());
+        assert_eq!(fs::read(&path).unwrap(), b"value \n");
+        fs::write(&path, input).unwrap();
+        assert!(
+            run(root, &["fix", "--language", "rust", name])
+                .status
+                .success()
+        );
+        assert_eq!(fs::read(&path).unwrap(), b"value ;; profile \n");
+    }
+}
+
+#[test]
 fn declarative_profile_is_used_by_extension() {
     let directory = tempfile::tempdir().unwrap();
     fs::write(
@@ -1073,8 +2333,6 @@ escape = "\\"
     assert_eq!(fs::read(path).unwrap(), b"\";; string\" \n");
 }
 
-/// A Gleam module that renders a page holds HTML markers inside its string literals.
-/// The bundled `gleam` profile claims `.gleam`, and that claim outranks the HTML guess the contents would otherwise support.
 #[test]
 fn a_profile_claim_outranks_html_markers_in_string_literals() {
     let directory = repository();
@@ -1112,7 +2370,30 @@ fn a_profile_claim_outranks_html_markers_in_string_literals() {
     assert_eq!(git(directory.path(), &["show", ":page.gleam"]), source);
 }
 
-/// Without a profile or an extension to go on, the HTML markers still decide the reader.
+#[test]
+fn markup_in_patch_hunks_is_literal_input() {
+    let directory = repository();
+    let patch = b"diff --git a/page b/page\n--- a/page\n+++ b/page\n@@ -1 +1 @@\n-<html>old</html>\n+<html><!-- input --></html>\n";
+    let unified = b"--- a/page\n+++ b/page\n@@ -1 +1 @@\n-<html>\n+<html\n";
+    for (name, patch) in [
+        ("site.patch", unified.as_slice()),
+        ("site.diff", patch.as_slice()),
+    ] {
+        let path = directory.path().join(name);
+        fs::write(&path, patch).unwrap();
+        git(directory.path(), &["add", name]);
+        for options in [
+            vec!["fix", "--policy", "all", name],
+            vec!["fix", "--policy", "all", "--staged", name],
+        ] {
+            let output = run(directory.path(), &options);
+            assert_eq!(output.status.code(), Some(0), "{output:?}");
+            assert_eq!(fs::read(&path).unwrap(), patch);
+            assert_eq!(git(directory.path(), &["show", &format!(":{name}")]), patch);
+        }
+    }
+}
+
 #[test]
 fn html_markers_still_identify_a_file_no_profile_claims() {
     let directory = tempfile::tempdir().unwrap();
@@ -1137,7 +2418,6 @@ fn init_lefthook_preserves_partial_stage_contract() {
     assert!(!generated.contains("stage_fixed"));
 }
 
-/// The starter file is a decision the reader may already have made differently: a second `init` must not quietly replace the config they have been editing, and the refusal has to name both ways out.
 #[test]
 fn init_config_refuses_to_overwrite_an_existing_file() {
     let directory = tempfile::tempdir().unwrap();
@@ -1167,7 +2447,6 @@ fn init_config_refuses_to_overwrite_an_existing_file() {
     );
 }
 
-/// The same refusal guards the hook file, and `--force` is the way past it.
 #[test]
 fn init_force_overwrites_an_existing_file() {
     let directory = tempfile::tempdir().unwrap();
@@ -1203,7 +2482,6 @@ fn init_force_overwrites_an_existing_file() {
     assert!(fs::read_to_string(&hook).unwrap().contains("pre-commit:"));
 }
 
-/// `--stdout` is the read-only door: the template goes to the pipe and the working directory is left exactly as it was found.
 #[test]
 fn init_stdout_prints_the_template_and_writes_nothing() {
     let directory = tempfile::tempdir().unwrap();
@@ -1229,8 +2507,6 @@ fn init_stdout_prints_the_template_and_writes_nothing() {
     assert!(!directory.path().join("lefthook.yml").exists());
 }
 
-/// A config in a parent directory already governs this one, so a new starter file here layers over it rather than starting from nothing.
-/// The note says so once the file exists, and does not stop it being written.
 #[test]
 fn init_notes_a_project_config_that_already_applies() {
     let directory = tempfile::tempdir().unwrap();
@@ -1260,7 +2536,6 @@ fn init_notes_a_project_config_that_already_applies() {
         "the note replaced the file"
     );
 
-    /* NOTE: The config the run itself just created is this directory's own, not an inherited one, so a first `init` in a bare directory says nothing. */
     let bare = tempfile::tempdir().unwrap();
     let quiet = run(bare.path(), &["init", "config"]);
     assert_eq!(quiet.status.code(), Some(0));
@@ -1270,8 +2545,6 @@ fn init_notes_a_project_config_that_already_applies() {
         String::from_utf8_lossy(&quiet.stderr)
     );
 
-    /* NOTE: The note is advice about a file that was just created.
-     * A refused `init` created nothing, so it has nothing to advise about: the error stands alone rather than trailing guidance for a file that does not exist. */
     let refused = run(&nested, &["init", "config"]);
     assert_eq!(refused.status.code(), Some(2));
     let error = String::from_utf8_lossy(&refused.stderr);
@@ -1282,7 +2555,6 @@ fn init_notes_a_project_config_that_already_applies() {
     );
 }
 
-/// Creating the file is not the end of the task, so the line that reports it names the step that is.
 #[test]
 fn init_success_messages_name_the_next_step() {
     let directory = tempfile::tempdir().unwrap();
@@ -1301,7 +2573,6 @@ fn init_success_messages_name_the_next_step() {
     );
 }
 
-/// One writes a file and the other refuses to; asking for both is a mistake clap can catch before anything is opened.
 #[test]
 fn init_refuses_force_together_with_stdout() {
     let directory = tempfile::tempdir().unwrap();
@@ -1313,7 +2584,6 @@ fn init_refuses_force_together_with_stdout() {
     assert!(!directory.path().join(".ocomment.toml").exists());
 }
 
-/// The two new switches are documented where a reader looks for them.
 #[test]
 fn init_help_documents_force_and_stdout() {
     let directory = tempfile::tempdir().unwrap();
@@ -1322,6 +2592,695 @@ fn init_help_documents_force_and_stdout() {
     let help = String::from_utf8(output.stdout).unwrap();
     for needle in ["--force", "--stdout"] {
         assert!(help.contains(needle), "`{needle}` is missing from:\n{help}");
+    }
+}
+
+#[test]
+fn a_staged_filename_cannot_borrow_added_lines_from_a_glob_match() {
+    let directory = repository();
+    let root = directory.path();
+    let path = root.join("entry[1].rs");
+    fs::write(&path, b"// existing\nfn a() {}\n").unwrap();
+    git(root, &["add", "."]);
+    git(root, &["commit", "-qm", "base"]);
+    let staged = b"// existing\nfn b() {}\n";
+    fs::write(&path, staged).unwrap();
+    fs::write(root.join("entry1.rs"), b"fn other() {}\n").unwrap();
+    git(root, &["add", "."]);
+
+    let output = run(
+        root,
+        &["fix", "--staged", "--index-only", "--policy", "all"],
+    );
+    assert_eq!(git(root, &["show", ":entry[1].rs"]), staged);
+    assert!(output.status.success(), "{output:?}");
+}
+
+#[test]
+fn staged_edits_preserve_modes_for_similarly_named_files() {
+    let directory = repository();
+    let root = directory.path();
+    fs::write(root.join("entry[1].rs"), b"fn a() {} // trim\n").unwrap();
+    fs::write(root.join("entry1.rs"), b"fn b() {}\n").unwrap();
+    git(root, &["add", "."]);
+    git(root, &["update-index", "--chmod=+x", "entry1.rs"]);
+    let modes = || {
+        String::from_utf8(git(root, &["ls-files", "--stage"]))
+            .unwrap()
+            .lines()
+            .map(|line| line.split_once(' ').unwrap().0.to_owned())
+            .collect::<Vec<_>>()
+    };
+    assert_eq!(modes(), ["100755", "100644"]);
+    let output = run(
+        root,
+        &["fix", "--staged", "--index-only", "--policy", "all"],
+    );
+    assert_eq!(output.status.code(), Some(1), "{output:?}");
+    assert_eq!(modes(), ["100755", "100644"]);
+}
+
+fn staged_git_trace() -> Vec<String> {
+    let directory = repository();
+    let root = directory.path();
+    for index in 0..8 {
+        fs::write(
+            root.join(format!("example{index}.rs")),
+            format!("fn f{index}() {{}}\n"),
+        )
+        .unwrap();
+    }
+    git(root, &["add", "."]);
+    let path = root.join(".git/staged.trace");
+    let output = command()
+        .current_dir(root)
+        .env("PATH", test_path())
+        .env("GIT_TRACE", &path)
+        .args(["check", "--staged", "--format", "json"])
+        .output()
+        .unwrap();
+    assert!(output.status.success(), "{output:?}");
+    let report: serde_json::Value = serde_json::from_slice(&output.stdout).unwrap();
+    assert_eq!(report["files"].as_array().unwrap().len(), 8);
+    let commands: Vec<_> = fs::read_to_string(path)
+        .unwrap()
+        .lines()
+        .filter_map(|line| {
+            line.split_once("built-in: git ")
+                .map(|(_, command)| command.to_owned())
+        })
+        .collect();
+    assert!(
+        commands.iter().any(|cmd| cmd.starts_with("diff ")),
+        "{commands:?}"
+    );
+    commands
+}
+
+#[test]
+fn staged_files_without_comments_skip_line_diffs() {
+    let commands = staged_git_trace();
+    let diffs = commands
+        .iter()
+        .filter(|cmd| cmd.starts_with("diff "))
+        .count();
+    assert_eq!(diffs, 1, "{commands:?}");
+}
+
+#[test]
+fn staged_modes_come_from_the_path_listing() {
+    let commands = staged_git_trace();
+    let modes = commands
+        .iter()
+        .filter(|cmd| cmd.starts_with("ls-files "))
+        .count();
+    assert_eq!(modes, 0, "{commands:?}");
+}
+
+#[test]
+fn staged_reads_use_the_listed_object_ids() {
+    let commands = staged_git_trace();
+    let reads = commands
+        .iter()
+        .filter(|cmd| cmd.starts_with("cat-file "))
+        .collect::<Vec<_>>();
+    assert!(!reads.is_empty());
+    assert!(
+        !reads.iter().any(|cmd| cmd.contains(":example")),
+        "{reads:?}"
+    );
+}
+
+#[test]
+fn staged_sizes_share_one_batch() {
+    let commands = staged_git_trace();
+    let queries = commands
+        .iter()
+        .filter(|cmd| cmd.starts_with("cat-file -s ") || cmd.starts_with("cat-file --batch-check"))
+        .map(String::as_str)
+        .collect::<Vec<_>>();
+    assert_eq!(queries, ["cat-file --batch-check"]);
+}
+
+#[test]
+fn staged_contents_share_one_batch() {
+    let commands = staged_git_trace();
+    let reads = commands
+        .iter()
+        .filter(|cmd| cmd.starts_with("cat-file ") && !cmd.starts_with("cat-file --batch-check"))
+        .map(String::as_str)
+        .collect::<Vec<_>>();
+    assert_eq!(reads, ["cat-file --batch"]);
+}
+
+#[cfg(unix)]
+fn staged_fix_with_git(root: &Path, behavior: &str) -> Output {
+    use std::os::unix::fs::PermissionsExt;
+
+    let bin = tempfile::tempdir().unwrap();
+    let script = bin.path().join("git");
+    fs::write(
+        &script,
+        format!("#!/bin/sh\n{behavior}\nexec \"$REAL_GIT\" \"$@\"\n"),
+    )
+    .unwrap();
+    fs::set_permissions(&script, fs::Permissions::from_mode(0o755)).unwrap();
+    command()
+        .current_dir(root)
+        .env("PATH", format!("{}:/usr/bin:/bin", bin.path().display()))
+        .env("REAL_GIT", git_program())
+        .args(["fix", "--staged"])
+        .output()
+        .unwrap()
+}
+
+#[cfg(unix)]
+#[test]
+fn staged_fix_rejects_a_size_change_between_batches() {
+    let directory = repository();
+    let root = directory.path();
+    let source = b"let value = 1; // remove\n";
+    fs::write(root.join("value.rs"), source).unwrap();
+    git(root, &["add", "value.rs"]);
+    let output = staged_fix_with_git(
+        root,
+        r#"if [ "$1" = cat-file ] && [ "$2" = --batch-check ]; then
+  read -r oid
+  printf '%s blob 1\n' "$oid"
+  exit 0
+fi"#,
+    );
+    assert_eq!(output.status.code(), Some(2), "{output:?}");
+    assert!(String::from_utf8_lossy(&output.stderr).contains("staged blob size"));
+    assert_eq!(git(root, &["show", ":value.rs"]), source);
+    assert_eq!(fs::read(root.join("value.rs")).unwrap(), source);
+}
+
+#[cfg(unix)]
+#[test]
+fn staged_fix_requires_complete_batch_replies_before_writing() {
+    let directory = repository();
+    let root = directory.path();
+    let source = b"let value = 1; // remove\n";
+    fs::write(root.join("value.rs"), source).unwrap();
+    git(root, &["add", "value.rs"]);
+    let replies = [
+        ("--batch-check", r#"printf '%s blob %s' "$oid" "$size""#),
+        ("--batch-check", r#"printf '%s tree %s\n' "$oid" "$size""#),
+        ("--batch-check", r#"printf '%s missing\n' "$oid""#),
+        ("--batch-check", r#"printf 'wrong blob %s\n' "$size""#),
+        ("--batch", r#"header; printf 'let'"#),
+        ("--batch", r#"header; cat value.rs; printf 'X'"#),
+        ("--batch", r#"header; cat value.rs; printf '\nextra'"#),
+        ("--batch", r#"header; cat value.rs; printf '\n'; exit 3"#),
+        ("--batch-check", r#"printf '%s blob +%s\n' "$oid" "$size""#),
+    ];
+    for (option, reply) in replies {
+        let behavior = format!(
+            r#"if [ "$1" = cat-file ] && [ "$2" = {option} ]; then
+  read -r oid
+  size={}
+  header() {{ printf '%s blob %s\n' "$oid" "$size"; }}
+  {reply}
+  exit 0
+fi"#,
+            source.len()
+        );
+        let output = staged_fix_with_git(root, &behavior);
+        assert_eq!(output.status.code(), Some(2), "{reply}: {output:?}");
+        let error = String::from_utf8_lossy(&output.stderr);
+        assert!(
+            error.contains("staged blob") || error.contains("git cat-file"),
+            "{reply}: {error}"
+        );
+        assert_eq!(git(root, &["show", ":value.rs"]), source);
+        assert_eq!(fs::read(root.join("value.rs")).unwrap(), source);
+    }
+}
+
+#[cfg(unix)]
+#[test]
+fn staged_fix_preserves_an_index_updated_during_line_selection() {
+    let directory = repository();
+    let root = directory.path();
+    let path = root.join("value.rs");
+    let staged = b"let value = 1; // remove\n";
+    let newer = b"let value = 1; // remove\nlet other = 2;\n";
+    fs::write(&path, staged).unwrap();
+    git(root, &["add", "value.rs"]);
+    fs::write(&path, newer).unwrap();
+    let output = staged_fix_with_git(
+        root,
+        r#"case " $* " in
+  *" --unified=0 "*) "$REAL_GIT" add -- value.rs || exit 4 ;;
+esac"#,
+    );
+    assert_eq!(git(root, &["show", ":value.rs"]), newer, "{output:?}");
+    assert_eq!(fs::read(&path).unwrap(), newer);
+    assert_eq!(output.status.code(), Some(2), "{output:?}");
+    assert!(String::from_utf8_lossy(&output.stderr).contains("changed"));
+}
+
+#[cfg(unix)]
+#[test]
+fn staged_fix_excludes_other_index_writers_until_the_transaction_ends() {
+    let directory = repository();
+    let root = directory.path();
+    fs::write(root.join("value.rs"), b"let value = 1; // remove\n").unwrap();
+    git(root, &["add", "value.rs"]);
+    fs::write(root.join("other.rs"), b"let other = 2;\n").unwrap();
+    let output = staged_fix_with_git(
+        root,
+        r#"if [ "$1" = hash-object ]; then
+  if "$REAL_GIT" add -- other.rs 2>/dev/null; then
+    exit 5
+  fi
+  test -f .git/index.lock || exit 6
+fi"#,
+    );
+    assert_eq!(output.status.code(), Some(1), "{output:?}");
+    assert_eq!(git(root, &["ls-files"]), b"value.rs\n");
+    assert_eq!(git(root, &["show", ":value.rs"]), b"let value = 1; \n");
+    assert!(!root.join(".git/index.lock").exists());
+    git(root, &["add", "other.rs"]);
+}
+
+#[cfg(unix)]
+#[test]
+fn staged_fix_keeps_line_breaks_in_the_selected_index_name() {
+    let directory = repository();
+    let root = directory.path();
+    let source = b"let value = 1; // remove\n";
+    fs::write(root.join("value.rs"), source).unwrap();
+    git(root, &["add", "value.rs"]);
+    let default = root.join(".git/index");
+    let original = fs::read(&default).unwrap();
+    for suffix in ["\n", "\r", "\r\n"] {
+        let selected = root.join(format!(".git/index{suffix}"));
+        fs::copy(&default, &selected).unwrap();
+        let fixed = command()
+            .current_dir(root)
+            .env("PATH", test_path())
+            .env("GIT_INDEX_FILE", &selected)
+            .args(["fix", "--staged", "--index-only"])
+            .output()
+            .unwrap();
+        assert_eq!(fixed.status.code(), Some(1), "{fixed:?}");
+        assert_eq!(
+            fs::read(&default).unwrap(),
+            original,
+            "changed the default index"
+        );
+        let staged = common::isolated(git_program())
+            .current_dir(root)
+            .env("GIT_INDEX_FILE", &selected)
+            .args(["show", ":value.rs"])
+            .output()
+            .unwrap();
+        assert!(staged.status.success(), "{staged:?}");
+        assert_eq!(staged.stdout, b"let value = 1; \n");
+    }
+    assert_eq!(fs::read(root.join("value.rs")).unwrap(), source);
+}
+
+#[test]
+fn staged_fix_obeys_the_lock_of_the_selected_index() {
+    let directory = repository();
+    let root = directory.path();
+    let source = b"let value = 1; // remove\n";
+    fs::write(root.join("value.rs"), source).unwrap();
+    git(root, &["add", "value.rs"]);
+    let index = root.join(".git/alternate.index");
+    fs::copy(root.join(".git/index"), &index).unwrap();
+    let before = fs::read(&index).unwrap();
+    let lock = root.join(".git/alternate.index.lock");
+    fs::write(&lock, b"busy").unwrap();
+    let fix = || {
+        command()
+            .current_dir(root)
+            .env("PATH", test_path())
+            .env("GIT_INDEX_FILE", &index)
+            .args(["fix", "--staged", "--index-only"])
+            .output()
+            .unwrap()
+    };
+    let blocked = fix();
+    assert_eq!(blocked.status.code(), Some(2), "{blocked:?}");
+    assert!(String::from_utf8_lossy(&blocked.stderr).contains("alternate.index.lock"));
+    assert_eq!(fs::read(&lock).unwrap(), b"busy");
+    assert_eq!(fs::read(&index).unwrap(), before);
+    fs::remove_file(&lock).unwrap();
+    fs::write(root.join(".git/index.lock"), b"unrelated").unwrap();
+    let fixed = fix();
+    assert_eq!(fixed.status.code(), Some(1), "{fixed:?}");
+    assert_ne!(fs::read(&index).unwrap(), before);
+    assert!(!lock.exists());
+    assert_eq!(
+        fs::read(root.join(".git/index.lock")).unwrap(),
+        b"unrelated"
+    );
+    assert_eq!(git(root, &["show", ":value.rs"]), source);
+    assert_eq!(fs::read(root.join("value.rs")).unwrap(), source);
+}
+
+fn staged_from_subdirectory(directory: &Path, args: &[&str]) -> Output {
+    command()
+        .current_dir(directory)
+        .env("PATH", test_path())
+        .env("GIT_DIR", "../.git")
+        .env("GIT_WORK_TREE", "..")
+        .args(args)
+        .output()
+        .unwrap()
+}
+
+#[test]
+fn staged_batch_reads_resolve_relative_git_directories_at_the_call_site() {
+    let directory = repository();
+    let root = directory.path();
+    let sub = root.join("sub");
+    fs::create_dir(&sub).unwrap();
+    fs::write(root.join("value.rs"), b"let value = 1;\n").unwrap();
+    git(root, &["add", "value.rs"]);
+    let checked = staged_from_subdirectory(&sub, &["check", "--staged"]);
+    assert_eq!(checked.status.code(), Some(0), "{checked:?}");
+    assert!(String::from_utf8_lossy(&checked.stderr).contains("1 file"));
+}
+
+#[test]
+fn staged_line_selection_keeps_the_callers_git_directory() {
+    let directory = repository();
+    let root = directory.path();
+    let sub = root.join("src");
+    fs::create_dir(&sub).unwrap();
+    fs::write(root.join("v[1].rs"), b"let value = 1; // remove\n").unwrap();
+    git(root, &["add", "v[1].rs"]);
+    git(root, &["config", "diff.relative", "true"]);
+    let preview = staged_from_subdirectory(&sub, &["diff", "--staged"]);
+    assert_eq!(preview.status.code(), Some(1), "{preview:?}");
+    assert!(String::from_utf8_lossy(&preview.stdout).contains("// remove"));
+}
+
+#[test]
+fn staged_writes_keep_the_callers_git_directory() {
+    let directory = repository();
+    let root = directory.path();
+    let sub = root.join("src");
+    fs::create_dir(&sub).unwrap();
+    let source = b"let value = 1; // remove\n";
+    fs::write(sub.join("value.rs"), source).unwrap();
+    git(root, &["add", "src/value.rs"]);
+    let fixed = staged_from_subdirectory(&sub, &["fix", "--staged", "--index-only"]);
+    assert_eq!(fixed.status.code(), Some(1), "{fixed:?}");
+    assert_eq!(git(root, &["ls-files"]), b"src/value.rs\n");
+    assert_eq!(git(root, &["show", ":src/value.rs"]), b"let value = 1; \n");
+    assert_eq!(fs::read(sub.join("value.rs")).unwrap(), source);
+    assert!(!root.join(".git/index.lock").exists());
+}
+
+#[test]
+fn staged_filenames_stay_root_relative_when_git_prefers_relative_diffs() {
+    let directory = repository();
+    let root = directory.path();
+    let sub = root.join("src");
+    fs::create_dir(&sub).unwrap();
+    let outside = b"let root = 0; // keep\n";
+    fs::write(root.join("value.rs"), outside).unwrap();
+    fs::write(sub.join("value.rs"), b"let inner = 1; // remove\n").unwrap();
+    git(root, &["add", "value.rs", "src/value.rs"]);
+    git(root, &["config", "diff.relative", "true"]);
+    let fixed = run(&sub, &["fix", "--staged", "--index-only", "."]);
+    assert_eq!(fixed.status.code(), Some(1), "{fixed:?}");
+    assert_eq!(git(root, &["show", ":value.rs"]), outside);
+    assert_eq!(git(root, &["show", ":src/value.rs"]), b"let inner = 1; \n");
+}
+
+#[test]
+fn staged_line_selection_ignores_display_conversions() {
+    let directory = repository();
+    let root = directory.path();
+    let path = root.join("value.rs");
+    fs::write(root.join(".gitattributes"), b"*.rs diff=summary\n").unwrap();
+    git(
+        root,
+        &["config", "diff.summary.textconv", "git hash-object"],
+    );
+    fs::write(&path, b"let old = 1; // existing\n").unwrap();
+    git(root, &["add", "value.rs"]);
+    git(root, &["commit", "-qm", "base"]);
+    fs::write(
+        &path,
+        b"let old = 1; // existing\nlet added = 2; // remove\n",
+    )
+    .unwrap();
+    git(root, &["add", "value.rs"]);
+    let fixed = run(root, &["fix", "--staged", "--index-only"]);
+    assert_eq!(fixed.status.code(), Some(1), "{fixed:?}");
+    assert_eq!(
+        git(root, &["show", ":value.rs"]),
+        b"let old = 1; // existing\nlet added = 2; \n"
+    );
+}
+
+#[test]
+fn staged_line_selection_ignores_external_diff_output() {
+    let directory = repository();
+    let root = directory.path();
+    git(root, &["config", "diff.external", "git --version"]);
+    fs::write(root.join("value.rs"), b"let value = 1; // remove\n").unwrap();
+    git(root, &["add", "value.rs"]);
+    let fixed = run(root, &["fix", "--staged", "--index-only"]);
+    assert_eq!(fixed.status.code(), Some(1), "{fixed:?}");
+    assert_eq!(git(root, &["show", ":value.rs"]), b"let value = 1; \n");
+}
+
+#[test]
+fn staged_line_selection_excludes_context_between_hunks() {
+    let directory = repository();
+    let root = directory.path();
+    let path = root.join("value.rs");
+    git(root, &["config", "diff.interHunkContext", "3"]);
+    fs::write(&path, b"let middle = 1; // existing\n").unwrap();
+    git(root, &["add", "value.rs"]);
+    git(root, &["commit", "-qm", "base"]);
+    fs::write(
+        &path,
+        b"let first = 0; // drop\nlet middle = 1; // existing\nlet last = 2; // drop\n",
+    )
+    .unwrap();
+    git(root, &["add", "value.rs"]);
+    let fixed = run(root, &["fix", "--staged", "--index-only"]);
+    assert_eq!(fixed.status.code(), Some(1), "{fixed:?}");
+    assert_eq!(
+        git(root, &["show", ":value.rs"]),
+        b"let first = 0; \nlet middle = 1; // existing\nlet last = 2; \n"
+    );
+}
+
+fn tracked_source_for_move(contents: &[u8], detection: &str) -> TempDir {
+    let directory = repository();
+    let root = directory.path();
+    fs::write(root.join("before.rs"), contents).unwrap();
+    git(root, &["config", "diff.renames", detection]);
+    git(root, &["add", "before.rs"]);
+    git(root, &["commit", "-qm", "base"]);
+    directory
+}
+
+#[test]
+fn staged_rename_leaves_unchanged_lines_alone() {
+    let source = b"let value = 1; // already committed\n";
+    let directory = tracked_source_for_move(source, "true");
+    let root = directory.path();
+    git(root, &["mv", "before.rs", "after.rs"]);
+    assert!(git(root, &["diff", "--cached", "--name-status"]).starts_with(b"R100"));
+    let fixed = run(root, &["fix", "--staged", "--policy", "all"]);
+    assert_eq!(fixed.status.code(), Some(0), "{fixed:?}");
+    assert_eq!(git(root, &["show", ":after.rs"]), source);
+    assert_eq!(fs::read(root.join("after.rs")).unwrap(), source);
+}
+
+#[test]
+fn staged_rename_only_edits_added_lines() {
+    let original = "let value = 1; // existing\nlet other = value + 2;\n";
+    let staged = format!("{original}let added = 3; // remove\n");
+    let directory = tracked_source_for_move(original.as_bytes(), "true");
+    let root = directory.path();
+    git(root, &["mv", "before.rs", "after.rs"]);
+    fs::write(root.join("after.rs"), &staged).unwrap();
+    git(root, &["add", "after.rs"]);
+    assert!(git(root, &["diff", "--cached", "--name-status"]).starts_with(b"R"));
+    let fixed = run(
+        root,
+        &["fix", "--staged", "--index-only", "--policy", "all"],
+    );
+    assert_eq!(fixed.status.code(), Some(1), "{fixed:?}");
+    let updated = String::from_utf8(git(root, &["show", ":after.rs"])).unwrap();
+    assert_eq!(updated, format!("{original}let added = 3; \n"));
+    assert_eq!(fs::read_to_string(root.join("after.rs")).unwrap(), staged);
+}
+
+#[test]
+fn staged_path_filters_preserve_the_source_of_a_rename() {
+    let original = "let value = 1; // keep\nlet other = value + 2;\n";
+    let directory = tracked_source_for_move(original.as_bytes(), "true");
+    let root = directory.path();
+    git(root, &["mv", "before.rs", "after[1].rs"]);
+    let staged = format!("{original}let added = 3; // remove\n");
+    let unrelated = b"let new = 4; // outside\n";
+    fs::write(root.join("after[1].rs"), &staged).unwrap();
+    fs::write(root.join("after1.rs"), unrelated).unwrap();
+    git(root, &["add", "."]);
+    let fixed = run(
+        root,
+        &[
+            "fix",
+            "--staged",
+            "--index-only",
+            "--policy",
+            "all",
+            ":(literal)after[1].rs",
+        ],
+    );
+    assert_eq!(fixed.status.code(), Some(1), "{fixed:?}");
+    let updated = String::from_utf8(git(root, &["show", ":after[1].rs"])).unwrap();
+    assert_eq!(updated, format!("{original}let added = 3; \n"));
+    assert_eq!(git(root, &["show", ":after1.rs"]), unrelated);
+    assert_eq!(
+        fs::read_to_string(root.join("after[1].rs")).unwrap(),
+        staged
+    );
+}
+
+#[test]
+fn staged_copies_preserve_comments_in_inherited_lines() {
+    let original = "let value = 1; // existing\nlet other = value + 2;\n";
+    let directory = tracked_source_for_move(original.as_bytes(), "copies");
+    let root = directory.path();
+    let source = format!("{original}let source = 3; // outside\n");
+    let copied = format!("{original}let added = 4; // remove\n");
+    fs::write(root.join("before.rs"), &source).unwrap();
+    fs::write(root.join("copied.rs"), &copied).unwrap();
+    git(root, &["add", "."]);
+    assert!(
+        String::from_utf8(git(root, &["diff", "--cached", "--name-status"]))
+            .unwrap()
+            .lines()
+            .any(|line| line.starts_with('C'))
+    );
+    let fixed = run(
+        root,
+        &[
+            "fix",
+            "--staged",
+            "--index-only",
+            "--policy",
+            "all",
+            "copied.rs",
+        ],
+    );
+    assert_eq!(fixed.status.code(), Some(1), "{fixed:?}");
+    let updated = String::from_utf8(git(root, &["show", ":copied.rs"])).unwrap();
+    assert_eq!(updated, format!("{original}let added = 4; \n"));
+    assert_eq!(git(root, &["show", ":before.rs"]), source.as_bytes());
+    assert_eq!(fs::read_to_string(root.join("copied.rs")).unwrap(), copied);
+}
+
+fn assert_staged_filter(variable: &str, pattern: &str) {
+    let directory = repository();
+    let root = directory.path();
+    fs::create_dir_all(root.join("src/deep")).unwrap();
+    let original = b"fn test() {} // remove\n";
+    fs::write(root.join("src/value.rs"), original).unwrap();
+    fs::write(root.join("src/deep/other.rs"), original).unwrap();
+    git(root, &["add", "."]);
+    let fixed = command()
+        .current_dir(root)
+        .env("PATH", test_path())
+        .env(variable, "1")
+        .args([
+            "fix",
+            "--staged",
+            "--index-only",
+            "--policy",
+            "all",
+            pattern,
+        ])
+        .output()
+        .unwrap();
+    assert_eq!(fixed.status.code(), Some(1), "{fixed:?}");
+    assert_eq!(git(root, &["show", ":src/value.rs"]), b"fn test() {} \n");
+    assert_eq!(git(root, &["show", ":src/deep/other.rs"]), original);
+    assert_eq!(fs::read(root.join("src/value.rs")).unwrap(), original);
+}
+
+#[test]
+fn staged_glob_pathspecs_limit_the_filter_to_one_directory() {
+    assert_staged_filter("GIT_GLOB_PATHSPECS", "src/*.rs");
+}
+
+#[test]
+fn staged_case_insensitive_pathspecs_select_the_original_spelling() {
+    assert_staged_filter("GIT_ICASE_PATHSPECS", "SRC/VALUE.RS");
+}
+
+#[test]
+fn staged_line_selection_ignores_git_diff_opts() {
+    let directory = repository();
+    let root = directory.path();
+    let path = root.join("value.rs");
+    fs::write(&path, "let value = 1; // existing\n").unwrap();
+    git(root, &["add", "value.rs"]);
+    git(root, &["commit", "-qm", "base"]);
+    fs::write(
+        &path,
+        "let value = 1; // existing\nlet added = 2; // drop\n",
+    )
+    .unwrap();
+    git(root, &["add", "value.rs"]);
+    let fixed = command()
+        .current_dir(root)
+        .env("PATH", test_path())
+        .env("GIT_DIFF_OPTS", "--unified=10")
+        .args(["fix", "--staged", "--index-only", "--policy", "all"])
+        .output()
+        .unwrap();
+    assert_eq!(fixed.status.code(), Some(1), "{fixed:?}");
+    let updated = String::from_utf8(git(root, &["show", ":value.rs"])).unwrap();
+    assert_eq!(updated, "let value = 1; // existing\nlet added = 2; \n");
+}
+
+#[test]
+fn staged_tidy_leaves_paragraphs_crossing_unchanged_lines_intact() {
+    let original = "/// Original sentence. Existing note.\n";
+    let new = "/// Added sentence. Added note.\n";
+    let separator = "fn documented() {}\n";
+    let old = format!("{original}{separator}");
+    for (first, second) in [(new, original), (original, new)] {
+        let directory = tracked_source_for_move(old.as_bytes(), "true");
+        let root = directory.path();
+        let file = root.join("before.rs");
+        fs::write(
+            root.join(".ocomment.toml"),
+            "version = 1\n[style]\nwrap = 'sentence'\n",
+        )
+        .unwrap();
+        let staged = format!("{first}{second}{separator}/// One. Two.\n");
+        let expected = format!("{first}{second}{separator}/// One.\n/// Two.\n");
+        fs::write(&file, &staged).unwrap();
+        git(root, &["add", "before.rs"]);
+        let preview = run(root, &["diff", "--tidy", "--staged"]);
+        assert_eq!(preview.status.code(), Some(1), "{preview:?}");
+        let diff = String::from_utf8(preview.stdout).unwrap();
+        assert!(diff.contains("+/// Two."), "{diff}");
+        assert!(!diff.contains("-/// Original"), "{diff}");
+        let fixed = run(root, &["fix", "--tidy", "--staged", "--index-only"]);
+        assert_eq!(fixed.status.code(), Some(1), "{fixed:?}");
+        assert_eq!(git(root, &["show", ":before.rs"]), expected.as_bytes());
+        assert_eq!(fs::read(&file).unwrap(), staged.as_bytes());
+        let clean = run(root, &["diff", "--tidy", "--staged"]);
+        assert!(clean.status.success(), "{clean:?}");
+        assert!(clean.stdout.is_empty(), "{clean:?}");
     }
 }
 
@@ -1345,7 +3304,6 @@ fn staged_fix_does_not_stage_unrelated_working_tree_changes() {
     .unwrap();
 
     let output = run(directory.path(), &["fix", "--staged"]);
-    // NOTE: 1 because the index changed under the author -- see the exit contract test.
     assert_eq!(
         output.status.code(),
         Some(1),
@@ -1369,8 +3327,60 @@ fn staged_fix_does_not_stage_unrelated_working_tree_changes() {
     assert!(!cached.contains("// unstaged"));
 }
 
-/// `--staged` reads its paths from the index rather than from a walk, but `[files]` says which of the project's files OComment is allowed to touch either way.
-/// A path the configuration excludes is not the commit hook's business: it is not reported, and `fix --staged` leaves its blob alone.
+#[test]
+fn staged_haskell_retry_preserves_changes_outside_the_edit_context() {
+    let directory = repository();
+    let root = directory.path();
+    let source = root.join("Math.hs");
+    let other = root.join("Main.hs");
+    let prefix = "{-# LANGUAGE LambdaCase #-}\nmodule Math where\nx = 1 ";
+    let suffix = "\ny = x + 1\nz = x + 2\nw = x + 3\n";
+    let staged = format!("{prefix}-- remove{suffix}lastValue = 4\n");
+    let partial = format!("\n{prefix}-- remove{suffix}lastValue = 5\n");
+    let second = b"module Main where\nmain = pure () -- remove\n";
+    fs::write(&source, &staged).unwrap();
+    fs::write(&other, second).unwrap();
+    git(root, &["add", "Math.hs", "Main.hs"]);
+
+    let conflict = partial.replace("-- remove", "-- local edit");
+    fs::write(&source, &conflict).unwrap();
+    let lock = root.join(".git/index.lock");
+    fs::write(&lock, b"busy").unwrap();
+    for reason in ["Git index is locked", "make the staged fix ambiguous"] {
+        let result = run(root, &["fix", "--staged"]);
+        assert_eq!(result.status.code(), Some(2));
+        assert!(
+            String::from_utf8_lossy(&result.stderr).contains(reason),
+            "{result:?}"
+        );
+        assert_eq!(fs::read_to_string(&source).unwrap(), conflict);
+        assert_eq!(fs::read(&other).unwrap(), second);
+        assert_eq!(git(root, &["show", ":Math.hs"]), staged.as_bytes());
+        assert_eq!(git(root, &["show", ":Main.hs"]), second);
+        if lock.exists() {
+            assert_eq!(fs::read(&lock).unwrap(), b"busy");
+            fs::remove_file(&lock).unwrap();
+        }
+    }
+
+    fs::write(&source, &partial).unwrap();
+    let result = run(root, &["fix", "--staged"]);
+    assert_eq!(result.status.code(), Some(1), "{result:?}");
+    assert_eq!(
+        fs::read_to_string(&source).unwrap(),
+        partial.replace("-- remove", "")
+    );
+    assert_eq!(
+        git(root, &["show", ":Math.hs"]),
+        staged.replace("-- remove", "").as_bytes()
+    );
+    assert_eq!(
+        fs::read(&other).unwrap(),
+        b"module Main where\nmain = pure () \n"
+    );
+    assert_eq!(git(root, &["show", ":Main.hs"]), fs::read(other).unwrap());
+}
+
 #[test]
 fn staged_runs_honour_the_files_exclude_globs() {
     let directory = repository();
@@ -1420,7 +3430,6 @@ fn staged_runs_honour_the_files_exclude_globs() {
     );
 }
 
-/// The other half of the same rule: an `include` list narrows a staged run to the paths it names, exactly as it narrows a walk.
 #[test]
 fn staged_runs_honour_the_files_include_globs() {
     let directory = repository();
@@ -1453,8 +3462,6 @@ fn staged_runs_honour_the_files_include_globs() {
     );
 }
 
-/// `git` names a staged path relative to the repository root and a `[files]` glob is written relative to the project root, so the two meet wherever the command was typed.
-/// A run from a subdirectory must reach the same verdict as a run from the top.
 #[test]
 fn staged_globs_stay_root_relative_from_a_subdirectory() {
     let directory = repository();
@@ -1487,8 +3494,6 @@ fn staged_globs_stay_root_relative_from_a_subdirectory() {
     );
 }
 
-/// `[files]` bounds a walk with more than its two glob lists: `hidden` decides whether a dot-directory is looked into at all, and `max_size` decides how much of a file is worth reading.
-/// A staged path is a walked path rather than a named one, so a staged run is bounded by the same two settings — a commit that touches `.cache/generated.rs` or a two-megabyte fixture must not put either through a hook that would never have walked into them.
 #[test]
 fn staged_runs_honour_the_hidden_and_size_limits() {
     let directory = repository();
@@ -1528,7 +3533,6 @@ fn staged_runs_honour_the_hidden_and_size_limits() {
         !report.contains("big.rs"),
         "a staged blob past `max_size` was reported:\n{report}"
     );
-    /* NOTE: A size skip is a fact about the run, so it is folded into the summary under the same short label a walk gives it; a hidden path was never a candidate and is not a skip at all. */
     assert!(
         summary.contains("1 file skipped (too large: 1"),
         "the oversized staged blob was passed over silently:\n{summary}"
@@ -1556,9 +3560,6 @@ fn staged_runs_honour_the_hidden_and_size_limits() {
     );
 }
 
-/// The other half of the same rule.
-/// `[files]` bounds what a run *finds*, and a path the caller typed was never found: they named it, so it is checked whatever `hidden` and `max_size` would have said about it.
-/// A walk has said so since `discover_with_scope`, and a staged run says it about the same two settings — otherwise `ocomment check --staged .hidden/x.rs` answers about nothing at all, which reads as a clean file rather than as a path outside the project's bounds.
 #[test]
 fn staged_paths_the_caller_names_bypass_the_hidden_and_size_limits() {
     let directory = repository();
@@ -1591,8 +3592,6 @@ fn staged_paths_the_caller_names_bypass_the_hidden_and_size_limits() {
         );
     }
 
-    /* NOTE: A named directory carries the same licence to everything under it,
-     * exactly as an explicitly walked directory does. */
     let named_directory = run(directory.path(), &["check", "--staged", ".hidden"]);
     let report = String::from_utf8(named_directory.stdout).unwrap();
     assert_eq!(named_directory.status.code(), Some(1), "{report}");
@@ -1601,7 +3600,6 @@ fn staged_paths_the_caller_names_bypass_the_hidden_and_size_limits() {
         "a staged path under a named directory was filtered out:\n{report}"
     );
 
-    /* NOTE: Nobody named anything here, so both limits apply again. */
     let bare = run(directory.path(), &["check", "--staged"]);
     let report = String::from_utf8(bare.stdout).unwrap();
     assert_eq!(
@@ -1613,12 +3611,6 @@ fn staged_paths_the_caller_names_bypass_the_hidden_and_size_limits() {
     assert!(!report.contains("big.rs"), "{report}");
 }
 
-/// A pathspec is not always the prefix of the path `git` answers with.
-///
-/// `git diff --cached` names a staged path relative to the repository root,
-/// while the pathspec beside it is written however the caller found it convenient: as an absolute path, or with a wildcard `git` expands itself.
-/// Comparing the two as text answers "nobody named this" for both spellings,
-/// and the project's limits then hide the very file the caller asked about, so the question goes to `git` instead — the only party that knows what a pathspec covers.
 #[test]
 fn a_staged_pathspec_names_its_paths_however_it_is_spelled() {
     let directory = repository();
@@ -1654,8 +3646,6 @@ fn a_staged_pathspec_names_its_paths_however_it_is_spelled() {
     assert!(report.contains(".hidden/x.rs"), "{report}");
 }
 
-/// A repository whose staged paths sit on both sides of every `[files]` limit:
-/// one hidden, one oversized at the top, one oversized under `src`, and one ordinary file `src` is scanned for.
 fn repository_with_limits() -> TempDir {
     let directory = repository();
     fs::write(
@@ -1684,10 +3674,74 @@ fn repository_with_limits() -> TempDir {
     directory
 }
 
-/// Where a pathspec was typed decides what it covers.
-///
-/// `ocomment check .` from `src/` walks `src/`, so `--staged .` from the same directory has to mean the same subtree — and to mean it in both directions:
-/// what sits above `src` is no business of the run, and what sits under it was named, so the project's limits are lifted from it exactly as a walk lifts them from a directory the caller pointed at.
+#[test]
+fn staged_fixes_apply_exclusions_to_the_requested_paths() {
+    let directory = repository_with_limits();
+    let root = directory.path();
+    let fixed = run(
+        root,
+        &[
+            "fix",
+            "--staged",
+            "--index-only",
+            "--policy",
+            "all",
+            "src",
+            ":(exclude)src/tall.rs",
+        ],
+    );
+    assert_eq!(fixed.status.code(), Some(1), "{fixed:?}");
+    assert_eq!(git(root, &["show", ":src/y.rs"]), b"let b = 2; \n");
+    for path in ["src/tall.rs", ".hidden/x.rs", "wide.rs"] {
+        assert_eq!(
+            git(root, &["show", &format!(":{path}")]),
+            fs::read(root.join(path)).unwrap(),
+            "{path}"
+        );
+    }
+}
+
+#[test]
+fn staged_root_and_exclusion_filters_preserve_implicit_limits() {
+    let directory = repository_with_limits();
+    let root = directory.path();
+    let bare = run(root, &["check", "--staged"]);
+    assert_eq!(bare.status.code(), Some(1));
+    for filters in [
+        &["check", "--staged", ":!absent.rs"][..],
+        &["check", "--staged", ".", ":(exclude)absent.rs"],
+        &["check", "--staged", ":"],
+        &["check", "--staged", ":/"],
+        &["check", "--staged", ":(top)"],
+        &["check", "--staged", ":."],
+    ] {
+        assert_eq!(run(root, filters), bare, "{filters:?}");
+    }
+}
+
+#[cfg(unix)]
+#[test]
+fn staged_root_magic_respects_the_literal_pathspec_setting() {
+    let directory = repository_with_limits();
+    let root = directory.path();
+    fs::create_dir(root.join(":")).unwrap();
+    fs::write(root.join(":/wide.rs"), b"fn test() {} // over the limit\n").unwrap();
+    git(root, &["add", "./:/wide.rs"]);
+    for (flag, literal) in [("yes", true), ("0", false)] {
+        let checked = command()
+            .current_dir(root)
+            .env("PATH", test_path())
+            .env("GIT_LITERAL_PATHSPECS", flag)
+            .args(["check", "--staged", ":", "--format", "human"])
+            .output()
+            .unwrap();
+        assert_eq!(checked.status.code(), Some(1), "{checked:?}");
+        let report = String::from_utf8(checked.stdout).unwrap();
+        assert_eq!(report.contains(":/wide.rs"), literal, "{report}");
+        assert_eq!(report.contains("src/y.rs"), !literal, "{report}");
+    }
+}
+
 #[test]
 fn a_staged_pathspec_is_resolved_where_it_was_typed() {
     let directory = repository_with_limits();
@@ -1710,10 +3764,6 @@ fn a_staged_pathspec_is_resolved_where_it_was_typed() {
     );
 }
 
-/// The whole tree is what a staged run already covers, so naming it says nothing.
-///
-/// A hook that spells its run `ocomment check --staged .` from the top of the repository is asking for the same run as `ocomment check --staged`, and it must get the same answer: every `[files]` limit still applies.
-/// Only a pathspec that narrows the run is a request about particular paths, which is what earns the licence to look past those limits.
 #[test]
 fn a_whole_tree_staged_pathspec_keeps_the_project_limits() {
     let directory = repository_with_limits();
@@ -1750,10 +3800,6 @@ fn a_whole_tree_staged_pathspec_keeps_the_project_limits() {
     assert_eq!(String::from_utf8(bare.stderr).unwrap(), summary);
 }
 
-/// A staged path the caller named and nothing could read is answered on a line of its own.
-///
-/// The rule is the walk's: what a run merely came across is folded into the end-of-run summary, and what the caller asked about is answered directly.
-/// `ocomment check --staged notes.unknownext` that says only "nothing to check" reads as a clean file rather than as a file with no scanner.
 #[test]
 fn a_named_staged_path_without_a_scanner_gets_its_own_line() {
     let directory = repository();
@@ -1776,8 +3822,6 @@ fn a_named_staged_path_without_a_scanner_gets_its_own_line() {
     );
 }
 
-/// A staged blob OComment has no scanner for is passed over, and a run says so the way a walk says it: folded onto the end-of-run summary under the same short label, rather than dropped without a word.
-/// A pre-commit hook that stages a PNG and a Markdown file is otherwise indistinguishable from one that scanned them and found nothing.
 #[test]
 fn staged_blobs_without_a_scanner_are_counted_in_the_summary() {
     let directory = repository();
@@ -1802,7 +3846,6 @@ fn staged_blobs_without_a_scanner_are_counted_in_the_summary() {
         summary.contains("2 files skipped (binary: 1, unknown language: 1"),
         "the staged blobs nothing could read were passed over silently:\n{summary}"
     );
-    /* NOTE: Nobody typed either path, so neither is annotated on a line of its own until `-v` asks for the list. */
     assert!(
         !report.contains("notes.unknownext") && !report.contains("image.dat"),
         "a folded skip was reported per file:\n{report}"
@@ -1820,8 +3863,6 @@ fn staged_blobs_without_a_scanner_are_counted_in_the_summary() {
     );
 }
 
-/// Mode 120000 contains the link target spelling, not source bytes, and mode 160000 names a commit rather than a blob.
-/// Both must be classified before `cat-file blob` is attempted and must survive a staged fix byte-for-byte.
 #[cfg(unix)]
 #[test]
 fn staged_symlinks_and_gitlinks_are_skipped_by_index_mode() {
@@ -1887,6 +3928,72 @@ fn staged_symlinks_and_gitlinks_are_skipped_by_index_mode() {
             .file_type()
             .is_symlink()
     );
+}
+
+#[test]
+fn staged_tidy_does_not_treat_unplanned_removals_as_write_conflicts() {
+    let directory = tracked_source_for_move(b"/* old\nunchanged\n*/\n", "true");
+    let root = directory.path();
+    fs::write(
+        root.join(".ocomment.toml"),
+        "version = 1\n[style]\nspace_after_marker = true\n",
+    )
+    .unwrap();
+    let file = root.join("before.rs");
+    let staged = b"/* edited\nunchanged\n*/\n///Public interface\n";
+    fs::write(&file, staged).unwrap();
+    git(root, &["add", "before.rs"]);
+    let preview = run(root, &["diff", "--staged", "--tidy"]);
+    assert_eq!(preview.status.code(), Some(1), "{preview:?}");
+    assert!(String::from_utf8_lossy(&preview.stdout).contains("+/// Public interface"));
+    let fix = run(root, &["fix", "--staged", "--tidy", "--index-only"]);
+    assert_eq!(fix.status.code(), Some(1), "{fix:?}");
+    assert_eq!(
+        git(root, &["show", ":before.rs"]),
+        b"/* edited\nunchanged\n*/\n/// Public interface\n"
+    );
+    assert_eq!(fs::read(&file).unwrap(), staged);
+    let clean = run(root, &["diff", "--staged", "--tidy"]);
+    assert!(clean.status.success(), "{clean:?}");
+    assert!(clean.stdout.is_empty(), "{clean:?}");
+}
+
+#[test]
+fn staged_fix_refuses_to_remove_an_unchanged_block_suffix() {
+    for (name, open, close) in [("example.c", "/*", "*/"), ("example.html", "<!--", "-->")] {
+        let directory = repository();
+        let root = directory.path();
+        let file = root.join(name);
+        let base = format!("{open} old\nunchanged\n{close}\n");
+        fs::write(&file, base).unwrap();
+        git(root, &["add", name]);
+        git(root, &["commit", "-qm", "base"]);
+        let edited = format!("{open} new\nunchanged\n{close}\n{open} independent {close}\n");
+        fs::write(&file, &edited).unwrap();
+        git(root, &["add", name]);
+        for layout in ["lines", "columns", "compact"] {
+            for operation in ["diff", "fix"] {
+                let result = run(
+                    root,
+                    &[
+                        operation,
+                        "--staged",
+                        "--policy",
+                        "all",
+                        "--force-invalid",
+                        "--layout",
+                        layout,
+                    ],
+                );
+                assert_eq!(result.status.code(), Some(2), "{name} {layout} {result:?}");
+                let stdout = String::from_utf8(result.stdout).unwrap();
+                assert!(stdout.contains("staged-existing-block-comment"), "{stdout}");
+                assert!(!stdout.contains("-unchanged"), "{stdout}");
+                assert_eq!(git(root, &["show", &format!(":{name}")]), edited.as_bytes());
+                assert_eq!(fs::read(&file).unwrap(), edited.as_bytes());
+            }
+        }
+    }
 }
 
 #[test]
@@ -1984,7 +4091,6 @@ fn staged_non_utf8_paths_remain_os_native() {
     git_with_path(directory.path(), &["add", "--"], &name);
 
     let output = run(directory.path(), &["fix", "--staged", "--index-only"]);
-    // NOTE: 1 because the index changed under the author -- see the exit contract test.
     assert_eq!(
         output.status.code(),
         Some(1),
@@ -2065,10 +4171,6 @@ fn explicit_io_failure_returns_two_and_blocks_the_whole_fix() {
     assert!(String::from_utf8_lossy(&output.stdout).contains("path does not exist"));
 }
 
-/// A command that names no path checks the current directory, the way every other file-walking developer tool does.
-/// The repository root is still where the configuration is discovered and where the override globs are anchored,
-/// but it is no longer what a bare `ocomment` walks: run from a subdirectory,
-/// the command must not reach back up to files the caller cannot see.
 #[test]
 fn no_argument_scan_uses_the_current_directory_not_the_repository_root() {
     let directory = repository();
@@ -2088,14 +4190,11 @@ fn no_argument_scan_uses_the_current_directory_not_the_repository_root() {
         report.contains("deep.rs:1:1: removable"),
         "the bare command never checked the current directory:\n{report}"
     );
-    /* NOTE: The implicit target is `.`, and a walk rooted there prefixes every entry with `./`.
-     * `ocomment` and `ocomment check deep.rs` report one file under one name, so that prefix is not part of it. */
     assert!(
         !report.contains("./"),
         "the implicit target leaked its `./` into the report:\n{report}"
     );
 
-    /* NOTE: `-v` names both halves of the answer: the root the configuration came from, and the target that root no longer decides. */
     let traced = run(&nested, &["-v"]);
     let trace = String::from_utf8(traced.stderr).unwrap();
     let repository_name = directory.path().file_name().unwrap().to_str().unwrap();
@@ -2111,9 +4210,6 @@ fn no_argument_scan_uses_the_current_directory_not_the_repository_root() {
     );
 }
 
-/// The root keeps the two jobs it did not lose: it is where `.ocomment.toml` is found, and it is what `files.include`, `files.exclude`, and every `[[overrides]].paths` glob is written relative to.
-/// A path named on the command line is relative to the working directory instead, so the two only line up once a path is resolved against the directory it was typed in —
-/// whichever of the three ways the file was named.
 #[test]
 fn project_config_and_overrides_apply_from_a_subdirectory() {
     let directory = tempfile::tempdir().unwrap();
@@ -2124,7 +4220,6 @@ fn project_config_and_overrides_apply_from_a_subdirectory() {
     .unwrap();
     let nested = directory.path().join("nested");
     fs::create_dir_all(nested.join("skip")).unwrap();
-    /* NOTE: A directive is kept under the default `safe` policy and removed under `all`, so the line it is reported on is the override speaking. */
     fs::write(nested.join("kept.rs"), b"let x = 1; // rustfmt::skip\n").unwrap();
     fs::write(nested.join("skip/ignored.rs"), b"let y = 2; // remove\n").unwrap();
 
@@ -2150,7 +4245,6 @@ fn project_config_and_overrides_apply_from_a_subdirectory() {
     }
 }
 
-/// `fix` is the command that writes, so the change of target matters most there: run from a subdirectory it rewrites that subdirectory, and the files above it are none of its business.
 #[test]
 fn fix_from_a_subdirectory_leaves_the_repository_root_alone() {
     let directory = repository();
@@ -2177,8 +4271,6 @@ fn fix_from_a_subdirectory_leaves_the_repository_root_alone() {
     assert_eq!(fs::read(&rewritten).unwrap(), b"let b = 2; \n");
 }
 
-/// A reader who has only ever run `ocomment fix` from the top of a repository can read the bare command as "fix the project", so the one run that writes says where it is pointed and where the project it belongs to starts.
-/// From the root the two are the same directory and the note would be noise.
 #[test]
 fn fix_from_a_subdirectory_notes_the_project_root() {
     let directory = repository();
@@ -2226,8 +4318,6 @@ fn explicit_directory_bypasses_hidden_and_size_limits() {
     assert!(String::from_utf8_lossy(&output.stdout).contains(".hidden.rs"));
 }
 
-/// The target a command with no PATH stands in for is not an explicitly named one: `.` substituted for a missing argument walks with the ordinary hidden and size limits, so a bare run reports what a run naming its files would.
-/// Naming the same directory is a request, and still bypasses both.
 #[test]
 fn an_implicit_target_keeps_the_hidden_and_size_limits() {
     let directory = tempfile::tempdir().unwrap();
@@ -2287,7 +4377,6 @@ fn an_implicit_target_keeps_the_hidden_and_size_limits() {
     );
 }
 
-/// `.git` is hidden, so nothing a bare run does may look inside it — and `fix` least of all: the sample hooks git writes into a fresh repository are full of comments, and rewriting them is not what "fix my project" asked for.
 #[test]
 fn a_bare_run_never_reaches_into_the_git_directory() {
     let directory = tempfile::tempdir().unwrap();
@@ -2318,9 +4407,6 @@ fn a_bare_run_never_reaches_into_the_git_directory() {
     );
 }
 
-/// Naming the directory lifts the hidden-file rule, and so does `files.hidden`;
-/// neither may lift the one that keeps git's own storage out of a walk.
-/// `git` itself never offers `.git` as a candidate for anything, and a tool that rewrites files in place may do so least of all: `ocomment fix .` in a fresh repository would otherwise rewrite every sample hook git had just written.
 #[test]
 fn a_named_directory_never_reaches_into_the_git_directory() {
     for configuration in ["version = 1\n", "version = 1\n[files]\nhidden = true\n"] {
@@ -2330,7 +4416,6 @@ fn a_named_directory_never_reaches_into_the_git_directory() {
         let hook = directory.path().join(".git/hooks/x.sample");
         fs::write(&hook, b"#!/bin/sh\necho hi # sample hook comment\n").unwrap();
         let before = fs::read(&hook).unwrap();
-        /* NOTE: A submodule or a linked worktree keeps its `.git` as a *file*; it points at git's storage and is no more a candidate than the directory it stands in for. */
         fs::create_dir(directory.path().join("vendor")).unwrap();
         fs::write(
             directory.path().join("vendor/.git"),
@@ -2372,8 +4457,6 @@ fn a_named_directory_never_reaches_into_the_git_directory() {
     }
 }
 
-/// The exclusion is about where a walk may wander, not about what a caller may ask for.
-/// A path typed on the command line is a request, so a hook the caller pointed at is still reported.
 #[test]
 fn a_path_named_inside_the_git_directory_is_still_honoured() {
     let directory = tempfile::tempdir().unwrap();
@@ -2457,8 +4540,6 @@ fn symlink_following_is_explicitly_configurable() {
     );
 }
 
-/// Transaction preparation keeps cleanup ownership of every temporary path,
-/// but not an open descriptor for every file.
 #[cfg(unix)]
 #[test]
 fn a_wide_transaction_completes_under_a_low_file_descriptor_limit() {
@@ -2471,7 +4552,6 @@ fn a_wide_transaction_completes_under_a_low_file_descriptor_limit() {
         .unwrap();
     }
 
-    /* NOTE: The shell carries the isolation `command` would have given, because the binary is reached through it rather than spawned directly: a user configuration this machine really has would otherwise decide what this test observes. */
     let output = common::isolated("/bin/bash")
         .current_dir(directory.path())
         .env("PATH", test_path())
@@ -2707,7 +4787,6 @@ fn man_subcommand_renders_a_roff_page() {
         String::from_utf8_lossy(&output.stderr)
     );
     let page = String::from_utf8(output.stdout).unwrap();
-    /* NOTE: roff requires the `\*(Aq` string definition before the title macro, so `.TH` is the first macro that is not a string definition. */
     let header = page
         .lines()
         .find(|line| !line.starts_with(".ie ") && !line.starts_with(".el "))
@@ -2723,7 +4802,6 @@ fn man_subcommand_renders_a_roff_page() {
     assert!(page.contains(".SH NAME"), "man page has no NAME section");
 }
 
-/// The shipped page had an uppercase title, the "User Commands" manual, and a SEE ALSO pointer; the generated page must keep all three.
 #[test]
 fn man_page_keeps_the_shipped_title_manual_and_see_also() {
     let directory = tempfile::tempdir().unwrap();
@@ -2745,6 +4823,101 @@ fn man_page_keeps_the_shipped_title_manual_and_see_also() {
     }
 }
 
+#[cfg(unix)]
+#[test]
+fn bash_completions_preserve_literal_path_candidates() {
+    let root = tempfile::tempdir().unwrap();
+    let script = run(root.path(), &["completions", "bash"]);
+    assert!(script.status.success(), "{script:?}");
+    fs::write(root.path().join("complete.bash"), script.stdout).unwrap();
+    let cases = [
+        ("--stdin-filename", "Proof", "Proof Notes.lean"),
+        ("--stdin-filename", "Spec", "Spec[ab].v"),
+        ("--config", "Build", "Build\tconfig.toml"),
+        ("--config", "New", "New\\file.toml"),
+    ];
+    fs::write(root.path().join("Speca.v"), b"").unwrap();
+    for (option, prefix, path) in cases {
+        fs::write(root.path().join(path), b"").unwrap();
+        let output = common::isolated("/bin/bash")
+            .current_dir(root.path())
+            .env_clear()
+            .env("PATH", test_path())
+            .args([
+                "--noprofile",
+                "--norc",
+                "-c",
+                r#"
+source ./complete.bash
+COMP_WORDS=(ocomment check "$1" "$2")
+COMP_CWORD=3
+COMP_LINE="ocomment check $1 $2"
+compopt() { requested="$*"; }
+_ocomment ocomment "$2" "$1"
+if [[ ${BASH_VERSINFO[0]} -lt 4 ]]; then
+    requested=$(complete -p ocomment)
+fi
+[[ $requested == *"-o filenames"* ]] || { echo "unquoted filenames" >&2; exit 1; }
+printf '%s\0' "${COMPREPLY[@]}"
+"#,
+                "test",
+                option,
+                prefix,
+            ])
+            .output()
+            .unwrap();
+        assert!(output.status.success(), "{output:?}");
+        let mut candidates: Vec<_> = output
+            .stdout
+            .strip_suffix(&[0])
+            .unwrap()
+            .split(|&b| b == 0)
+            .collect();
+        candidates.sort();
+        let mut expected = vec![path.as_bytes()];
+        if prefix == "Spec" {
+            expected.push(b"Speca.v");
+        }
+        assert_eq!(candidates, expected, "{option} {prefix}");
+    }
+}
+
+#[cfg(unix)]
+#[test]
+fn bash_completions_keep_policy_choices_separate_with_a_custom_ifs() {
+    let root = tempfile::tempdir().unwrap();
+    let script = run(root.path(), &["completions", "bash"]);
+    assert!(script.status.success(), "{script:?}");
+    fs::write(root.path().join("complete.bash"), script.stdout).unwrap();
+    let result = common::isolated("/bin/bash")
+        .current_dir(root.path())
+        .env_clear()
+        .env("PATH", test_path())
+        .args([
+            "--noprofile",
+            "--norc",
+            "-c",
+            r#"
+source ./complete.bash
+IFS=:
+COMP_WORDS=(ocomment check --policy "")
+COMP_CWORD=3
+_ocomment ocomment "" --policy
+printf '%s\n' "${COMPREPLY[@]}"
+[[ $IFS == : ]]
+"#,
+        ])
+        .output()
+        .unwrap();
+    assert!(result.status.success(), "{result:?}");
+    let mut choices: Vec<_> = std::str::from_utf8(&result.stdout)
+        .unwrap()
+        .lines()
+        .collect();
+    choices.sort_unstable();
+    assert_eq!(choices, ["all", "conservative", "none", "standard"]);
+}
+
 #[test]
 fn bash_completions_carry_the_policy_values() {
     let directory = tempfile::tempdir().unwrap();
@@ -2759,8 +4932,6 @@ fn bash_completions_carry_the_policy_values() {
     }
 }
 
-/// Rust `Debug` spellings that must never reach a terminal again.
-/// Bare `Remove` is checked separately: SARIF legitimately says "Remove comment with OComment" in its fix description.
 const DEBUG_LEAKS: [&str; 3] = ["DocBlock", "Keep {", "Shebang"];
 
 fn assert_no_debug_leak(context: &str, text: &str) {
@@ -2780,7 +4951,6 @@ fn human_check_names_comment_kinds_in_canonical_spelling() {
         b"/** doc */\nfn main() {}\n",
     )
     .unwrap();
-    /* NOTE: The policy is named because the default keeps documentation comments; what this pins is the spelling of the kind in the report, not which policy reaches one. */
     let output = run(
         directory.path(),
         &["check", "doc.rs", "--policy", "standard"],
@@ -2841,7 +5011,6 @@ fn config_explain_prints_canonical_policy_and_layout() {
         stdout.contains("policy: conservative; layout: lines"),
         "config explain output is:\n{stdout}"
     );
-    /* NOTE: Only the policy line is pinned: the surrounding lines print filesystem paths that may legitimately contain any spelling. */
     let policy_line = stdout
         .lines()
         .find(|line| line.starts_with("policy:"))
@@ -2856,10 +5025,6 @@ fn config_explain_prints_canonical_policy_and_layout() {
     );
 }
 
-/// `config explain` names every kind and pattern it resolved, and where each one was written.
-///
-/// It used to print three lines -- precedence, root, policy and layout -- and so explained a configuration without naming anything the configuration said.
-/// A `keep_regex` is the setting most likely to be wrong and was the one setting `explain` would not show.
 #[test]
 fn config_explain_names_every_pattern_and_kind_it_resolved() {
     let directory = tempfile::tempdir().unwrap();
@@ -2880,17 +5045,12 @@ fn config_explain_names_every_pattern_and_kind_it_resolved() {
         stdout.contains("keep_regex #0 `^// *determinism:allow` ([policy] in "),
         "config explain lost the pattern it resolved:\n{stdout}"
     );
-    /* NOTE: The index is what the run's own report counts from, so the two spellings of the same setting line up. */
     assert!(
         stdout.contains("`ocomment check` over the root is that walk"),
         "config explain did not say where to learn which of them fire:\n{stdout}"
     );
 }
 
-/// `--deny-skipped` refuses a reason it does not know, rather than accepting it and doing nothing.
-///
-/// The flag matched free text against a label that contains a space, so `unknown-language` — the spelling of every other value this tool takes, and the one its own help implies — matched nothing, was accepted, and left the gate open.
-/// A gate that is off because of a typo is the failure this flag exists to prevent.
 #[test]
 fn a_reason_deny_skipped_does_not_know_is_refused() {
     let directory = tempfile::tempdir().unwrap();
@@ -2898,7 +5058,6 @@ fn a_reason_deny_skipped_does_not_know_is_refused() {
     fs::write(directory.path().join("clean.rs"), b"fn a() {}\n").unwrap();
     fs::write(directory.path().join("data.parquet"), b"not source\n").unwrap();
 
-    /* NOTE: Nothing removable, so the exit status answers for the skip alone. */
     let quiet = run(directory.path(), &["check", "."]);
     assert_eq!(quiet.status.code(), Some(0));
 
@@ -2925,8 +5084,6 @@ fn a_reason_deny_skipped_does_not_know_is_refused() {
         "the refusal does not say which reasons there are:\n{stderr}"
     );
 
-    /* NOTE: The bare flag beside a path.
-     * An optional value that is not anchored to an `=` eats the path behind it, and the run then walks the default target by luck rather than by request. */
     let bare = run(directory.path(), &["check", "--deny-skipped", "."]);
     assert_eq!(
         bare.status.code(),
@@ -2936,10 +5093,6 @@ fn a_reason_deny_skipped_does_not_know_is_refused() {
     );
 }
 
-/// A path override that matched nothing is reported too.
-///
-/// The check beside this one covers the patterns a policy carries and was silent about the globs that decide which files the policy applies to.
-/// An override is how a project exempts files from a rule it keeps everywhere else, so a glob that matches nothing leaves that rule in force over exactly the files somebody decided it should not cover — and the settings under it still read as though they were doing something.
 #[test]
 fn a_path_override_that_matched_nothing_is_reported() {
     let directory = tempfile::tempdir().unwrap();
@@ -2961,8 +5114,6 @@ fn a_path_override_that_matched_nothing_is_reported() {
         "an override that is doing its job was reported as doing nothing:\n{stderr}"
     );
 
-    /* NOTE: One character off the name of a file that is right there.
-     * The override silently stops applying and the rule it was exempting the file from comes back, which is the harm the note has to name. */
     write_config("\".gitignor\"");
     let typo = run(directory.path(), &["check", "."]);
     let stderr = String::from_utf8(typo.stderr).unwrap();
@@ -2976,10 +5127,6 @@ fn a_path_override_that_matched_nothing_is_reported() {
     );
 }
 
-/// A setting that matched nothing is reported instead of being left silent.
-///
-/// This is the failure that looks like success: a `keep_regex` you believe is holding a comment back, which is not, and which `fix` therefore removes.
-/// The pattern below is the real one this came from -- written against the text of the comment and matched against the whole token, so the `^` is anchored in front of a `//` that is always there.
 #[test]
 fn a_setting_that_matched_nothing_is_reported() {
     let directory = tempfile::tempdir().unwrap();
@@ -3010,19 +5157,14 @@ fn a_setting_that_matched_nothing_is_reported() {
         stderr.contains("keep_kind `html-comment` met no comment of that kind"),
         "{stderr}"
     );
-    /* NOTE: The one sentence that turns the report into a fix. */
     assert!(
         stderr.contains("matched against the whole comment token"),
         "the report did not say why the pattern missed:\n{stderr}"
     );
-    /* INVARIANT: Commentary about the run goes to standard error, so a `--format json` consumer keeps a clean pipe. */
     let stdout = String::from_utf8(walked.stdout).unwrap();
     assert!(!stdout.contains("keep_regex"), "{stdout}");
 }
 
-/// The report is about a walk, where "nothing matched" means the pattern is doing no work.
-/// A run over named files is a caller asking about those files,
-/// and a pattern with nothing to say about them has not thereby failed.
 #[test]
 fn an_unused_setting_is_not_reported_for_a_narrowed_or_quiet_run() {
     let directory = tempfile::tempdir().unwrap();
@@ -3096,9 +5238,6 @@ fn sarif_keeps_kebab_rule_ids_and_canonical_messages() {
     assert_no_debug_leak("SARIF report", &String::from_utf8(output.stdout).unwrap());
 }
 
-/// A SARIF `fix` is an offer to rewrite the file, and a tool that takes it up has to end with the bytes `ocomment fix` would have written.
-/// Under `--layout compact` the edit is wider than the comment — a comment alone on its line takes the whole line with it — so a fix cut to the comment's own span would delete the comment and leave the blank line behind, which is the output of a layout nobody asked for.
-/// The region reported is the edit's.
 #[test]
 fn a_sarif_fix_reproduces_what_fix_writes_under_compact_layout() {
     let directory = tempfile::tempdir().unwrap();
@@ -3127,7 +5266,6 @@ fn a_sarif_fix_reproduces_what_fix_writes_under_compact_layout() {
                 .to_owned(),
         ));
     }
-    // NOTE: The whole-line comment: from the start of its line to the start of the next one, so the line itself goes rather than being blanked.
     assert_eq!(
         replacements[0],
         (12, 24, String::new()),
@@ -3156,7 +5294,6 @@ fn a_sarif_fix_reproduces_what_fix_writes_under_compact_layout() {
     );
 }
 
-/// Where a 1-based line and a 1-based byte column land in the source, so a SARIF region can be turned back into the bytes it names.
 fn byte_offset(source: &str, line: usize, column: usize) -> usize {
     let mut offset = 0;
     for _ in 1..line {
@@ -3168,7 +5305,6 @@ fn byte_offset(source: &str, line: usize, column: usize) -> usize {
     offset + column - 1
 }
 
-/// `strip` writes the stripped source and `config` answers a question about the configuration; neither has a report to render, so a format that describes one is refused rather than silently ignored — the way `languages` refuses the same flags.
 #[test]
 fn strip_and_config_refuse_the_formats_they_cannot_honour() {
     let directory = tempfile::tempdir().unwrap();
@@ -3237,8 +5373,6 @@ fn strip_and_config_refuse_the_formats_they_cannot_honour() {
     }
 }
 
-/// Every comment kind a rule id can name, in the spelling `CommentKind` serialises.
-/// A kind added without a rule to describe it fails this test.
 const SARIF_KINDS: [&str; 12] = [
     "line",
     "block",
@@ -3254,12 +5388,8 @@ const SARIF_KINDS: [&str; 12] = [
     "load-bearing",
 ];
 
-/// The SARIF failure levels OComment reports at.
-/// `none` is a level too, but nothing OComment writes uses it.
 const SARIF_LEVELS: [&str; 3] = ["error", "warning", "note"];
 
-/// A code-scanning UI shows a finding through the rule it names: the title, the sentence under it, and the link it offers all come from `tool.driver.rules`, which a result reaches by `ruleIndex`.
-/// A rule the tool never describes leaves the finding with nothing but its id, so every id a run can emit is described and every result points at its own description.
 #[test]
 fn sarif_describes_every_rule_it_reports() {
     let directory = tempfile::tempdir().unwrap();
@@ -3368,7 +5498,6 @@ fn sarif_describes_every_rule_it_reports() {
     assert_no_debug_leak("SARIF report", &report);
 }
 
-/// A file OComment cannot read is reported as a result too, and it names a rule like any other finding.
 #[cfg(unix)]
 #[test]
 fn sarif_describes_the_io_error_rule_when_it_reports_one() {
@@ -3396,8 +5525,6 @@ fn sarif_describes_the_io_error_rule_when_it_reports_one() {
     assert_eq!(rule["defaultConfiguration"]["level"], "error");
 }
 
-/// A code-scanning UI resolves `artifactLocation.uri` against the checkout, so a reported path has to be spelled the way the repository spells it: forward slashes, no `./` standing in for the directory the run started in, and `%SRCROOT%` saying what the rest is relative to.
-/// Every location in the document is read that way, the ones under `fixes` included.
 #[test]
 fn sarif_locates_reported_files_under_the_source_root() {
     let directory = tempfile::tempdir().unwrap();
@@ -3436,7 +5563,6 @@ fn sarif_locates_reported_files_under_the_source_root() {
     }
 }
 
-/// A path the user typed as an absolute one is not under the checkout, so it keeps its absolute spelling and names no base id — a base id would say it is relative to the source root, which it is not.
 #[test]
 fn sarif_leaves_an_absolute_path_absolute_and_unbased() {
     let directory = tempfile::tempdir().unwrap();
@@ -3459,7 +5585,6 @@ fn sarif_leaves_an_absolute_path_absolute_and_unbased() {
     }
 }
 
-/// Standard input has no place in the checkout either, so the pseudo-path it is reported under is left alone rather than resolved against the source root.
 #[test]
 fn sarif_leaves_the_stdin_pseudo_path_unbased() {
     let directory = tempfile::tempdir().unwrap();
@@ -3480,11 +5605,6 @@ fn sarif_leaves_the_stdin_pseudo_path_unbased() {
     }
 }
 
-/// A relative URI is read as a URI, and RFC 3986 gives a first segment holding a colon back to the scheme: `c:/a.rs` parses as the scheme `c` rather than as a path, and a Windows reader sees a drive letter in it besides.
-/// A POSIX checkout is free to hold a directory named `c:`, so the emitter puts the one `.` segment a URI is allowed to keep in front of that path — `./c:/a.rs`,
-/// still measured from `%SRCROOT%` — and no reader can misread it.
-///
-/// A GitHub annotation is matched against the paths the repository uses rather than parsed as a URI, so `file=` keeps the plain spelling — with the `%3A` the annotation format already owes a colon, which is a property delimiter there.
 #[cfg(unix)]
 #[test]
 fn sarif_disambiguates_a_leading_segment_that_reads_as_a_drive_letter() {
@@ -3531,7 +5651,6 @@ fn sarif_disambiguates_a_leading_segment_that_reads_as_a_drive_letter() {
     );
 }
 
-/// Every `artifactLocation` in a SARIF document, from the locations a result reports and from the changes its fix would make.
 fn artifact_locations(document: &serde_json::Value) -> Vec<serde_json::Value> {
     let mut found = Vec::new();
     for run in document["runs"].as_array().into_iter().flatten() {
@@ -3549,9 +5668,6 @@ fn artifact_locations(document: &serde_json::Value) -> Vec<serde_json::Value> {
     found
 }
 
-/// GitHub matches an annotation to a line of the diff by the path in `file=`,
-/// and matches it against the paths the repository uses.
-/// A `./` the walk left behind is enough to lose the annotation.
 #[test]
 fn github_annotations_report_repository_paths() {
     let directory = tempfile::tempdir().unwrap();
@@ -3580,10 +5696,6 @@ fn github_annotations_report_repository_paths() {
     );
 }
 
-/// The `::` level a removable comment is annotated at is the one its run's exit status justifies.
-///
-/// `check` answers a finding with 1, and a gate that fails on that 1 was posting `::notice` about the comments it failed over -- which reads in the checks tab as though nothing had gone wrong, and which GitHub folds away where it surfaces an error.
-/// `scan` ends at 0 whatever it finds, so it is offering the same comments for information and says so.
 #[test]
 fn github_annotations_follow_the_exit_status() {
     let directory = tempfile::tempdir().unwrap();
@@ -3603,7 +5715,6 @@ fn github_annotations_follow_the_exit_status() {
         "::notice file=a.rs,line=1,col=14::removable line comment\n"
     );
 
-    /* NOTE: A job that posts annotations without gating on them, or gates without wanting the red, says so and is believed. */
     let overruled = run(
         directory.path(),
         &[
@@ -3622,11 +5733,6 @@ fn github_annotations_follow_the_exit_status() {
     );
 }
 
-/// A machine format carries the position and the text the human report prints.
-///
-/// A byte span is what a patcher needs and not what a reporter needs: turning `13..22` into `1:14` means reopening the file and counting line breaks,
-/// which is work the run has already done.
-/// Until this held, `--format json` was less useful to a machine than the prose was to a person.
 #[test]
 fn json_carries_the_position_and_text_the_human_report_prints() {
     let directory = tempfile::tempdir().unwrap();
@@ -3650,7 +5756,6 @@ fn json_carries_the_position_and_text_the_human_report_prints() {
     assert_eq!(comment["line"], 2);
     assert_eq!(comment["column"], 15);
     assert_eq!(comment["text"], "// hello");
-    /* INVARIANT: The positions are derived from the span beside them, so the end is the half-open one the span already promises: one past the last byte of the comment. */
     assert_eq!(comment["end_line"], 2);
     assert_eq!(
         comment["end_column"].as_u64().unwrap(),
@@ -3659,7 +5764,6 @@ fn json_carries_the_position_and_text_the_human_report_prints() {
                 - comment["span"]["start"].as_u64().unwrap())
     );
 
-    /* NOTE: `--no-preview` is how a report over a large tree stays small, and it drops the comment text here for the reason it drops the preview from a human line. */
     let terse = run(
         directory.path(),
         &["scan", "a.rs", "--format", "json", "--no-preview"],
@@ -3670,8 +5774,6 @@ fn json_carries_the_position_and_text_the_human_report_prints() {
     assert_eq!(comment["line"], 2);
 }
 
-/// SARIF locations are URIs and GitHub `file=` values are workflow-command properties.
-/// They deliberately have different escaping rules, but neither is allowed to replace a raw Unix filename byte with U+FFFD.
 #[cfg(unix)]
 #[test]
 fn machine_reports_encode_raw_unix_paths_without_loss() {
@@ -3748,9 +5850,6 @@ fn json_and_jsonl_serde_names_are_frozen() {
         "the JSONL protocol changed"
     );
 
-    /* NOTE: And without it.
-     * The map is one segment per unchanged run of bytes,
-     * which is the largest thing a report carries and the thing a caller who only wanted the findings was paying for; `--source-map` is what asks. */
     let without = run(
         directory.path(),
         &["scan", "sample.py", "--format", "jsonl"],
@@ -3802,7 +5901,6 @@ fn json_diagnostics_keep_the_lower_case_serde_severity() {
     assert_eq!(diagnostic["code"], "unterminated-comment");
 }
 
-/// The end-of-run summary belongs on standard error so that `check` keeps a grep-able `path:line:col` stream on standard output.
 #[test]
 fn check_writes_its_summary_to_standard_error() {
     let directory = tempfile::tempdir().unwrap();
@@ -3843,7 +5941,6 @@ fn a_clean_check_summarizes_the_files_it_scanned() {
     assert_eq!(String::from_utf8(output.stdout).unwrap(), "");
 }
 
-/// `diff` must keep standard output a clean patch.
 #[test]
 fn diff_keeps_the_patch_on_stdout_and_summarizes_on_stderr() {
     let directory = tempfile::tempdir().unwrap();
@@ -3931,7 +6028,6 @@ fn quiet_drops_the_commentary_and_keeps_the_findings() {
     .unwrap();
     let output = run(directory.path(), &["check", "-q", "sample.rs"]);
     assert_eq!(output.status.code(), Some(1));
-    // NOTE: This asserted both streams were empty, which held the bug in place.
     assert_eq!(
         String::from_utf8(output.stdout).unwrap(),
         "sample.rs:1:12: removable line comment: // remove\n"
@@ -4057,7 +6153,6 @@ fn machine_formats_never_emit_the_summary() {
     }
 }
 
-/// A single invalid file blocks the whole transaction, so the summary must not claim removals that never reached the disk.
 #[test]
 fn a_blocked_fix_does_not_claim_removals() {
     let directory = tempfile::tempdir().unwrap();
@@ -4125,8 +6220,6 @@ fn help_lists_the_verbosity_and_progress_flags() {
     );
 }
 
-/// `-q` does not print nothing: it drops the commentary and keeps whatever the command was asked to produce — the findings, the patch, the listing.
-/// A help line that claims otherwise sends a reader hunting for output that was never dropped, or piping a run they think is silent.
 #[test]
 fn quiet_help_says_what_it_keeps() {
     let directory = tempfile::tempdir().unwrap();
@@ -4147,7 +6240,6 @@ fn quiet_help_says_what_it_keeps() {
     );
 }
 
-/// Fill a directory with `count` one-comment Rust files.
 fn many_files(count: usize) -> TempDir {
     let directory = tempfile::tempdir().unwrap();
     for index in 0..count {
@@ -4160,7 +6252,6 @@ fn many_files(count: usize) -> TempDir {
     directory
 }
 
-/// `--progress always` draws a live counter on standard error and still leaves the end-of-run summary readable once the counter line is cleared.
 #[test]
 fn progress_always_draws_a_live_counter_and_keeps_the_summary() {
     let directory = many_files(120);
@@ -4175,8 +6266,6 @@ fn progress_always_draws_a_live_counter_and_keeps_the_summary() {
         stderr.contains("\r\x1b[2K"),
         "the counter line was never cleared:\n{stderr:?}"
     );
-    /* NOTE: Contained rather than final: a run this size now carries two lines after the verdict saying where the findings are and what would answer them.
-     * What this pins is that the counter was cleared before the summary and the summary survived it. */
     assert!(
         stderr.contains(
             "Found 120 removable comments in 120 files (120 files scanned). \
@@ -4208,7 +6297,6 @@ fn progress_never_draws_nothing_and_quiet_wins_over_progress() {
     );
 }
 
-/// The human report says what the comment is, not merely that one is there.
 #[test]
 fn check_previews_the_comment_text_on_the_reported_line() {
     let directory = tempfile::tempdir().unwrap();
@@ -4246,7 +6334,6 @@ fn no_preview_restores_the_bare_reported_line() {
     );
 }
 
-/// `scan` previews too, and a multi-line comment stays on one line.
 #[test]
 fn scan_previews_the_comment_text_folded_onto_one_line() {
     let directory = tempfile::tempdir().unwrap();
@@ -4269,7 +6356,6 @@ fn scan_previews_the_comment_text_folded_onto_one_line() {
     assert_eq!(stdout.lines().count(), 1, "scan output is:\n{stdout}");
 }
 
-/// A comment carrying terminal escapes must not be able to drive the terminal.
 #[test]
 fn a_previewed_comment_cannot_inject_escape_sequences() {
     let directory = tempfile::tempdir().unwrap();
@@ -4291,9 +6377,6 @@ fn a_previewed_comment_cannot_inject_escape_sequences() {
     );
 }
 
-/// A file name is chosen by whoever made the file, so the half of a report line that shows a path is untrusted input on its way to a terminal exactly like the preview beside it.
-/// It gets the same treatment, and is cut nowhere:
-/// a path ending in an ellipsis names no file.
 #[cfg(unix)]
 #[test]
 fn a_reported_path_cannot_inject_escape_sequences() {
@@ -4332,9 +6415,6 @@ fn a_reported_path_cannot_inject_escape_sequences() {
         "the skip lost the file it names:\n{stdout}"
     );
 
-    /* NOTE: Asked for hyperlinks, the report writes escape bytes of its own: the OSC 8 frame is delimited by them.
-     * They are the only ones it may write.
-     * The name goes into the frame's *target* as well as its text, so the target percent-encodes what it is given rather than forwarding it. */
     let linked = run(
         directory.path(),
         &["check", "-v", ".", "--hyperlinks", "always"],
@@ -4361,9 +6441,6 @@ fn a_reported_path_cannot_inject_escape_sequences() {
     );
 }
 
-/// A file name is not commentary.
-/// The spaces and tabs in it are the name — a reader who cannot see them cannot type the name back, and a report that quietly drops them names a file the checkout does not have.
-/// Every control character is still replaced, the tab included, so the row stays one row.
 #[cfg(unix)]
 #[test]
 fn a_reported_path_keeps_the_spacing_of_the_name_it_reports() {
@@ -4399,8 +6476,6 @@ fn a_reported_path_keeps_the_spacing_of_the_name_it_reports() {
     );
 }
 
-/// A directory and a file inside it are both named, so the walk meets the file twice.
-/// It is one file: the report says so once, exactly as it does for a file it can scan.
 #[test]
 fn a_file_reached_twice_is_skipped_once() {
     let directory = tempfile::tempdir().unwrap();
@@ -4432,8 +6507,6 @@ fn a_file_reached_twice_is_skipped_once() {
     );
 }
 
-/// A configuration file is read from the project, and the pattern in it is echoed back on the line that rejects it.
-/// That makes it untrusted input on its way to a terminal, and it is folded like every other one.
 #[test]
 fn an_invalid_policy_regex_cannot_inject_escape_sequences() {
     let directory = tempfile::tempdir().unwrap();
@@ -4463,8 +6536,6 @@ fn an_invalid_policy_regex_cannot_inject_escape_sequences() {
     );
 }
 
-/// The same rule for the other pattern a project file carries.
-/// A `[files]` glob is echoed back on the line that rejects it — twice, because `globset` quotes the glob inside its own parse error — so both halves are folded before either reaches a terminal.
 #[test]
 fn an_invalid_file_glob_cannot_inject_escape_sequences() {
     let directory = tempfile::tempdir().unwrap();
@@ -4498,8 +6569,6 @@ fn an_invalid_file_glob_cannot_inject_escape_sequences() {
     );
 }
 
-/// The GitHub renderer annotates a pull request, and an annotation costs the reader a line in the checks tab.
-/// So it folds a skip away exactly as the human renderer does: an I/O error and a path the caller named are always worth saying, while a file a walk merely wandered past is `-v` material.
 #[test]
 fn github_annotations_fold_walked_skips_away_unless_asked() {
     let directory = tempfile::tempdir().unwrap();
@@ -4508,7 +6577,6 @@ fn github_annotations_fold_walked_skips_away_unless_asked() {
 
     let quiet = run(directory.path(), &["check", "--format", "github"]);
     let stdout = String::from_utf8(quiet.stdout).unwrap();
-    /* NOTE: A finding is annotated at the level its run's exit status justifies, and `check` answers a finding with 1; a skip is not a finding and stays a notice whatever the run returns. */
     assert!(stdout.contains("::error file=a.rs"), "{stdout}");
     assert!(
         !stdout.contains("notes.unknownext"),
@@ -4543,8 +6611,6 @@ fn github_annotations_fold_walked_skips_away_unless_asked() {
     );
 }
 
-/// `-q` trims the human report down to what went wrong; it is a human-format concept and has no business reaching a machine format.
-/// A GitHub annotation is the product of `--format github`, so a hook that runs quietly still annotates the path the caller named and the file it could not read — the walked skip stays folded because `-v`, not `-q`, is what decides that.
 #[test]
 fn quiet_does_not_take_annotations_off_a_machine_format() {
     let directory = tempfile::tempdir().unwrap();
@@ -4580,8 +6646,6 @@ fn quiet_does_not_take_annotations_off_a_machine_format() {
     );
 }
 
-/// The `regex` crate writes a parse error over several lines, with a caret under the byte it stopped at.
-/// The caret means nothing once the pattern is folded, but the sentence after it is the whole answer, so the report keeps every word of it and puts the lot on the one line an error is.
 #[test]
 fn an_invalid_policy_regex_is_reported_whole_on_one_line() {
     let directory = tempfile::tempdir().unwrap();
@@ -4613,9 +6677,6 @@ fn an_invalid_policy_regex_is_reported_whole_on_one_line() {
     );
 }
 
-/// The same rule for the file as a whole.
-/// A `toml` parse error quotes the line it stopped on, and that line came out of a project file, so it carries whatever bytes the file carries — an escape sequence among them — over four lines of caret diagram.
-/// The verdict is one line, and every byte of it is printable.
 #[test]
 fn an_invalid_configuration_is_reported_whole_on_one_line() {
     let directory = tempfile::tempdir().unwrap();
@@ -4652,10 +6713,6 @@ fn an_invalid_configuration_is_reported_whole_on_one_line() {
     );
 }
 
-/// The other half of that line: the path in front of the colon.
-///
-/// A directory name can carry direction controls, and Unix also admits an ASCII bell.
-/// The name is still the answer to "which file?", so it is printed rather than withheld, and it gets the treatment every other path in the report gets.
 #[test]
 fn an_invalid_configuration_names_its_file_without_ringing_the_terminal() {
     let parent = tempfile::tempdir().unwrap();
@@ -4690,7 +6747,6 @@ fn an_invalid_configuration_names_its_file_without_ringing_the_terminal() {
     );
 }
 
-/// A long comment is cut to a readable width rather than flooding the report.
 #[test]
 fn a_long_comment_preview_is_truncated_with_an_ellipsis() {
     let directory = tempfile::tempdir().unwrap();
@@ -4720,7 +6776,6 @@ fn help_documents_the_preview_switch() {
     );
 }
 
-/// `clap_mangen` dumps `after_long_help` as one opaque `.SH EXTRA` blob; the manual must carry the same content as real roff sections instead.
 #[test]
 fn man_page_renders_real_sections_instead_of_one_extra_blob() {
     let directory = tempfile::tempdir().unwrap();
@@ -4746,7 +6801,6 @@ fn man_page_renders_real_sections_instead_of_one_extra_blob() {
     );
 }
 
-/// A bidirectional override can make a comment render as its own reverse; the preview must neutralize the whole format-control class, not only C0.
 #[test]
 fn a_previewed_comment_cannot_reorder_the_line_with_bidi_controls() {
     let directory = tempfile::tempdir().unwrap();
@@ -4768,7 +6822,6 @@ fn a_previewed_comment_cannot_reorder_the_line_with_bidi_controls() {
     );
 }
 
-/// An explicitly named skip already has its own line on standard output, so the folded clause must not count it a second time.
 #[test]
 fn a_named_skip_is_not_counted_twice_in_the_summary() {
     let directory = tempfile::tempdir().unwrap();
@@ -4796,7 +6849,6 @@ fn a_named_skip_is_not_counted_twice_in_the_summary() {
     );
 }
 
-/// Scanning nothing at all is not "no removable comments in 0 files": say what actually happened to the files that were passed over.
 #[test]
 fn a_run_that_scans_nothing_reports_the_skips_instead() {
     let directory = tempfile::tempdir().unwrap();
@@ -4809,7 +6861,6 @@ fn a_run_that_scans_nothing_reports_the_skips_instead() {
     );
 }
 
-/// Every noun in the summary is pluralized; `file(s)` never reaches a user.
 #[test]
 fn the_summary_pluralizes_every_noun() {
     let directory = tempfile::tempdir().unwrap();
@@ -4830,7 +6881,6 @@ fn the_summary_pluralizes_every_noun() {
     assert!(!stderr.contains("(s)"), "summary is:\n{stderr}");
 }
 
-/// An unreadable path is an I/O error, and the summary must own up to it.
 #[cfg(unix)]
 #[test]
 fn the_summary_counts_io_errors() {
@@ -4849,7 +6899,6 @@ fn the_summary_counts_io_errors() {
     );
 }
 
-/// `-q` silences the chatter, never the product: a patch is the whole point of `diff`, so it survives.
 #[test]
 fn quiet_diff_still_writes_the_patch() {
     let directory = tempfile::tempdir().unwrap();
@@ -4869,7 +6918,6 @@ fn quiet_diff_still_writes_the_patch() {
     assert_eq!(String::from_utf8(output.stderr).unwrap(), "");
 }
 
-/// The same rule for `scan`: the listing is the product.
 #[test]
 fn quiet_scan_still_writes_the_listing() {
     let directory = tempfile::tempdir().unwrap();
@@ -4889,7 +6937,6 @@ fn quiet_scan_still_writes_the_listing() {
     assert_eq!(String::from_utf8(output.stderr).unwrap(), "");
 }
 
-/// Nothing was scanned and the only skip was named on the command line, where it already has its own line: the summary says so without repeating it.
 #[test]
 fn a_run_of_only_named_skips_does_not_repeat_them() {
     let directory = tempfile::tempdir().unwrap();
@@ -4907,7 +6954,373 @@ fn a_run_of_only_named_skips_does_not_repeat_them() {
     );
 }
 
-/// `-` in the PATH list is standard input: it is scanned like any other file and reported under the pseudo path `<stdin>`.
+#[test]
+fn stdin_filename_selects_a_reader_without_opening_the_named_path() {
+    let directory = tempfile::tempdir().unwrap();
+    let root = directory.path();
+    fs::write(root.join("sample.rs"), b"let x = 1; // disk\n").unwrap();
+    for (name, input, output) in [
+        (
+            "sample.rs",
+            "let s = \"// data\"; // drop\n",
+            "let s = \"// data\"; \n",
+        ),
+        ("demo.py", "x = '# text' # drop\n", "x = '# text' \n"),
+        (
+            "Jenkinsfile",
+            "echo '// source' // drop\n",
+            "echo '// source' \n",
+        ),
+        (
+            "proof.lean",
+            "def s := \"-- text\" -- drop\n",
+            "def s := \"-- text\" \n",
+        ),
+        (
+            "a.lagda.md",
+            "Prose -- keep\n```agda\nx -- drop\n```\n",
+            "Prose -- keep\n```agda\nx \n```\n",
+        ),
+    ] {
+        let stripped = run_stdin(root, &["strip", "--stdin-filename", name], input.as_bytes());
+        assert!(stripped.status.success(), "{name}: {stripped:?}");
+        assert_eq!(stripped.stdout, output.as_bytes());
+        for command in ["check", "diff", "scan"] {
+            let result = run_stdin(
+                root,
+                &[command, "--stdin-filename", name, "-"],
+                input.as_bytes(),
+            );
+            assert_eq!(
+                result.status.code(),
+                Some(if command == "scan" { 0 } else { 1 }),
+                "{result:?}"
+            );
+            let text = String::from_utf8(result.stdout).unwrap();
+            assert!(text.contains("<stdin>") && !text.contains("disk"), "{text}");
+        }
+    }
+    assert_eq!(
+        fs::read(root.join("sample.rs")).unwrap(),
+        b"let x = 1; // disk\n"
+    );
+    for name in ["demo.py", "proof.lean", "Jenkinsfile", "a.lagda.md"] {
+        assert!(!root.join(name).exists(), "{name}");
+    }
+}
+
+#[test]
+fn github_codeowners_resolves_named_buffers_from_the_working_directory() {
+    let directory = repository();
+    let root = directory.path();
+    let cwd = root.join(".github");
+    fs::create_dir(&cwd).unwrap();
+    let source = b"file#part @team # note\n";
+    let expected = b"file#part @team \n";
+    for name in [
+        "CODEOWNERS",
+        "./CODEOWNERS",
+        "missing/../CODEOWNERS",
+        "../.github/CODEOWNERS",
+        cwd.join("CODEOWNERS").to_str().unwrap(),
+    ] {
+        let result = run_stdin(&cwd, &["strip", "--stdin-filename", name], source);
+        assert!(result.status.success(), "{result:?}");
+        assert_eq!(result.stdout, expected, "{name}");
+    }
+    let parent = run_stdin(
+        &cwd,
+        &["strip", "--stdin-filename", "../CODEOWNERS"],
+        source,
+    );
+    assert!(parent.status.success(), "{parent:?}");
+    assert_eq!(parent.stdout, source);
+    assert!(!cwd.join("CODEOWNERS").exists());
+}
+
+#[test]
+fn github_codeowners_resolves_relative_files_without_rebasing_index_paths() {
+    let directory = repository();
+    let root = directory.path();
+    let cwd = root.join(".github");
+    fs::create_dir(&cwd).unwrap();
+    let source = b"* @team # note\n";
+    fs::write(root.join("CODEOWNERS"), source).unwrap();
+    fs::write(cwd.join("CODEOWNERS"), source).unwrap();
+    git(root, &["add", ".github/CODEOWNERS", "CODEOWNERS"]);
+    let staged = run(
+        &cwd,
+        &[
+            "fix",
+            "--staged",
+            "--index-only",
+            "CODEOWNERS",
+            "../CODEOWNERS",
+        ],
+    );
+    assert_eq!(staged.status.code(), Some(1), "{staged:?}");
+    assert_eq!(git(root, &["show", ":CODEOWNERS"]), source);
+    assert_eq!(git(root, &["show", ":.github/CODEOWNERS"]), b"* @team \n");
+    let fixed = run(&cwd, &["fix", "CODEOWNERS"]);
+    assert!(fixed.status.success(), "{fixed:?}");
+    assert_eq!(fs::read(cwd.join("CODEOWNERS")).unwrap(), b"* @team \n");
+}
+
+#[test]
+fn github_codeowners_recognizes_only_separate_hashes() {
+    let dir = repository();
+    let root = dir.path();
+    fs::create_dir_all(root.join(".github")).unwrap();
+    let path = ".github/CODEOWNERS";
+    let input = "# team\nfile#name @dev # review\n*.rs @lib\t#other\n";
+    let expected = "\nfile#name @dev \n*.rs @lib\t\n";
+    fs::write(root.join(path), input).unwrap();
+    git(root, &["add", path]);
+    let stripped = run_stdin(root, &["strip", "--stdin-filename", path], input.as_bytes());
+    assert!(stripped.status.success(), "{stripped:?}");
+    assert_eq!(stripped.stdout, expected.as_bytes());
+    let fixed = run(root, &["fix", "--staged", "--index-only", path]);
+    assert_eq!(fixed.status.code(), Some(1), "{fixed:?}");
+    assert_eq!(
+        git(root, &["show", ":.github/CODEOWNERS"]),
+        expected.as_bytes()
+    );
+    assert_eq!(fs::read_to_string(root.join(path)).unwrap(), input);
+    for name in [
+        "CODEOWNERS",
+        ".gitlab/CODEOWNERS",
+        "docs/CODEOWNERS",
+        ".gitignore",
+    ] {
+        let parent = run_stdin(root, &["strip", "--stdin-filename", name], input.as_bytes());
+        assert!(parent.status.success(), "{name}: {parent:?}");
+        assert_eq!(
+            parent.stdout,
+            input.trim_start_matches("# team").as_bytes(),
+            "{name}"
+        );
+    }
+    fs::write(
+        root.join(".ocomment.toml"),
+        "version = 1\n[profiles.local]\nfilenames = [\"CODEOWNERS\"]\nline_comments = [{start = \";;\"}]\n",
+    )
+    .unwrap();
+    let local = run_stdin(
+        root,
+        &["strip", "--stdin-filename", path],
+        b"* @dev # team ;; drop\n",
+    );
+    assert!(local.status.success(), "{local:?}");
+    assert_eq!(local.stdout, b"* @dev # team \n");
+}
+
+#[cfg(unix)]
+#[test]
+fn profile_filenames_keep_literal_backslashes_in_unix_names() {
+    let directory = tempfile::tempdir().unwrap();
+    let root = directory.path();
+    fs::write(
+        root.join(".ocomment.toml"),
+        r#"version = 1
+[profiles.local]
+filenames = ['prod\RULES']
+line_comments = [{ start = "@@" }]
+"#,
+    )
+    .unwrap();
+    let out = run_stdin(
+        root,
+        &["strip", "--stdin-filename", r"prod\RULES"],
+        b"x @@ note\n",
+    );
+    assert!(out.status.success(), "{out:?}");
+    assert_eq!(out.stdout, b"x \n");
+}
+
+#[test]
+fn staged_profiles_use_the_git_work_tree_with_an_external_git_directory() {
+    let directory = repository();
+    let root = directory.path();
+    let cwd = root.join("sub");
+    fs::create_dir(&cwd).unwrap();
+    fs::write(
+        root.join(".ocomment.toml"),
+        r##"version = 1
+[profiles.base]
+filenames = ["Example.custom"]
+line_comments = [{ start = ";;" }]
+[profiles.nested]
+filenames = ["sub/Example.custom"]
+line_comments = [{ start = "#" }]
+"##,
+    )
+    .unwrap();
+    let source = b"x # value ;; note\n";
+    fs::write(root.join("Example.custom"), source).unwrap();
+    fs::write(cwd.join("Example.custom"), source).unwrap();
+    git(root, &["add", "Example.custom", "sub/Example.custom"]);
+    fs::rename(root.join(".git"), root.join("metadata")).unwrap();
+    let fixed = command()
+        .current_dir(&cwd)
+        .env("PATH", test_path())
+        .env("GIT_DIR", root.join("metadata"))
+        .env("GIT_WORK_TREE", root)
+        .args(["fix", "--staged", "--index-only"])
+        .output()
+        .unwrap();
+    assert_eq!(fixed.status.code(), Some(1), "{fixed:?}");
+    let staged = |path| git(root, &["--git-dir=metadata", "show", path]);
+    assert_eq!(staged(":Example.custom"), b"x # value \n");
+    assert_eq!(staged(":sub/Example.custom"), b"x \n");
+    assert_eq!(fs::read(root.join("Example.custom")).unwrap(), source);
+    assert_eq!(fs::read(cwd.join("Example.custom")).unwrap(), source);
+}
+
+#[test]
+fn profile_filenames_match_the_longest_component_suffix() {
+    let directory = tempfile::tempdir().unwrap();
+    let root = directory.path();
+    fs::write(
+        root.join(".ocomment.toml"),
+        r#"version = 1
+[profiles.base]
+filenames = ["RULES"]
+line_comments = [{ start = "//" }]
+[profiles.directory]
+filenames = ["build/RULES"]
+line_comments = [{ start = ";;" }]
+[profiles.nested]
+filenames = ["ci/build/RULES"]
+line_comments = [{ start = "--" }]
+[profiles.invalid]
+filenames = ["", "/ci/build/RULES", "build//RULES", "ci/./build/RULES"]
+line_comments = [{ start = "!" }]
+"#,
+    )
+    .unwrap();
+    for (name, expected) in [
+        ("ci/build/RULES", "x ! \n"),
+        ("a/ci/build/RULES", "x ! \n"),
+        ("other/build/RULES", "x ! -- \n"),
+        ("other/rebuild/RULES", "x ! -- ;; \n"),
+        ("RULES", "x ! -- ;; \n"),
+    ] {
+        let out = run_stdin(
+            root,
+            &["strip", "--stdin-filename", name],
+            b"x ! -- ;; // note\n",
+        );
+        assert!(out.status.success(), "{name}: {out:?}");
+        assert_eq!(out.stdout, expected.as_bytes(), "{name}");
+    }
+}
+
+#[test]
+fn stdin_filename_obeys_profile_override_and_explicit_language_precedence() {
+    let directory = tempfile::tempdir().unwrap();
+    let root = directory.path();
+    fs::write(
+        root.join(".ocomment.toml"),
+        r#"version = 1
+[profiles.local]
+extensions = ["hs"]
+line_comments = [{ start = ";;" }]
+
+[[overrides]]
+paths = ["generated/**"]
+policy = "none"
+"#,
+    )
+    .unwrap();
+    let source = b"x = 1 ;; profile -- ordinary\n";
+    let strip = |args: &[&str]| {
+        let out = run_stdin(root, args, source);
+        assert!(out.status.success(), "{out:?}");
+        out.stdout
+    };
+    assert_eq!(strip(&["strip", "--stdin-filename", "x.hs"]), b"x = 1 \n");
+    assert_eq!(
+        strip(&["strip", "--stdin-filename", "x.hs", "--language", "haskell"]),
+        b"x = 1 ;; profile \n"
+    );
+    assert_eq!(
+        strip(&["strip", "--stdin-filename", "generated/x.hs"]),
+        source
+    );
+    let traced = run_stdin(
+        root,
+        &[
+            "check",
+            "--stdin-filename",
+            "generated/x.hs",
+            "--explain",
+            "-",
+        ],
+        source,
+    );
+    assert!(traced.status.success(), "{traced:?}");
+}
+
+#[test]
+fn stdin_filename_honors_disabled_languages_unless_explicitly_selected() {
+    let directory = tempfile::tempdir().unwrap();
+    let root = directory.path();
+    fs::write(
+        root.join(".ocomment.toml"),
+        b"version = 1\n[languages.rust]\nenabled = false\n",
+    )
+    .unwrap();
+    let source = b"fn main() {} // drop\n";
+    let skipped = run_stdin(
+        root,
+        &["check", "--stdin-filename", "x.rs", "--format", "json", "-"],
+        source,
+    );
+    assert!(skipped.status.success(), "{skipped:?}");
+    assert!(String::from_utf8_lossy(&skipped.stdout).contains("language disabled"));
+    let refused = run_stdin(root, &["strip", "--stdin-filename", "x.rs"], source);
+    assert_eq!(refused.status.code(), Some(2), "{refused:?}");
+    assert!(refused.stdout.is_empty());
+    assert!(String::from_utf8_lossy(&refused.stderr).contains("language disabled"));
+    let explicit = run_stdin(
+        root,
+        &["strip", "--stdin-filename", "x.rs", "--language", "rust"],
+        source,
+    );
+    assert!(explicit.status.success(), "{explicit:?}");
+    assert_eq!(explicit.stdout, b"fn main() {} \n");
+}
+
+#[test]
+fn stdin_filename_requires_standard_input_and_never_becomes_a_target() {
+    let directory = tempfile::tempdir().unwrap();
+    let root = directory.path();
+    let path = root.join("x.hs");
+    let before = b"x = 1 -- note\n";
+    fs::write(&path, before).unwrap();
+    for args in [
+        vec!["check", "--stdin-filename", "x.hs"],
+        vec!["fix", "--stdin-filename", "x.hs", "x.hs"],
+        vec!["check", "--base", "HEAD", "--stdin-filename", "x.hs", "-"],
+        vec!["scan", "--staged", "--stdin-filename", "x.hs", "-"],
+    ] {
+        let result = run_stdin(root, &args, before);
+        assert_eq!(result.status.code(), Some(2), "{args:?}: {result:?}");
+        let message = if args.contains(&"--base") {
+            "cannot read standard input with --base"
+        } else if args.contains(&"--staged") {
+            "cannot read standard input with --staged"
+        } else {
+            "--stdin-filename requires"
+        };
+        assert!(
+            String::from_utf8_lossy(&result.stderr).contains(message),
+            "{result:?}"
+        );
+    }
+    assert_eq!(fs::read(path).unwrap(), before);
+}
+
 #[test]
 fn a_dash_reads_standard_input_as_a_file() {
     let directory = tempfile::tempdir().unwrap();
@@ -4928,7 +7341,6 @@ fn a_dash_reads_standard_input_as_a_file() {
     );
 }
 
-/// The patch for standard input names the same pseudo path.
 #[test]
 fn a_dash_diffs_standard_input_under_the_pseudo_path() {
     let directory = tempfile::tempdir().unwrap();
@@ -4943,7 +7355,6 @@ fn a_dash_diffs_standard_input_under_the_pseudo_path() {
     assert!(stdout.contains("-let x = 1; // note"), "diff is:\n{stdout}");
 }
 
-/// The machine formats carry the pseudo path too, so a piped run is as scriptable as a walked one.
 #[test]
 fn a_dash_names_standard_input_in_json() {
     let directory = tempfile::tempdir().unwrap();
@@ -4960,7 +7371,6 @@ fn a_dash_names_standard_input_in_json() {
     );
 }
 
-/// Standard input has no name to detect a language from, so bytes that carry no signature are a usage error with an actionable message.
 #[test]
 fn undetectable_standard_input_asks_for_a_language() {
     let directory = tempfile::tempdir().unwrap();
@@ -4969,18 +7379,15 @@ fn undetectable_standard_input_asks_for_a_language() {
     assert_eq!(
         String::from_utf8(output.stderr).unwrap(),
         "ocomment: cannot detect the language of standard input; \
-         pass --language <LANGUAGE> (see `ocomment languages`)\n"
+         pass --language <LANGUAGE> or --stdin-filename <PATH> (see `ocomment languages`)\n"
     );
 }
 
-/// `strip` and every command that accepts `-` read the same standard input,
-/// so they must fail with the same words when they cannot tell what it is.
-/// One constant is what makes that true; this test is what keeps it true.
 #[test]
 fn strip_and_check_agree_on_the_undetectable_input_message() {
     let directory = tempfile::tempdir().unwrap();
     let expected = "ocomment: cannot detect the language of standard input; \
-                    pass --language <LANGUAGE> (see `ocomment languages`)\n";
+                    pass --language <LANGUAGE> or --stdin-filename <PATH> (see `ocomment languages`)\n";
     for arguments in [
         vec!["strip"],
         vec!["check", "-"],
@@ -4997,7 +7404,6 @@ fn strip_and_check_agree_on_the_undetectable_input_message() {
     }
 }
 
-/// A pipe cannot be rewritten in place; `fix` says so and names the command that does write a stripped stream.
 #[test]
 fn fix_refuses_standard_input() {
     let directory = tempfile::tempdir().unwrap();
@@ -5013,7 +7419,6 @@ fn fix_refuses_standard_input() {
     );
 }
 
-/// There is only one standard input, so naming it twice is a usage error rather than a silently deduplicated target.
 #[test]
 fn standard_input_may_be_named_only_once() {
     let directory = tempfile::tempdir().unwrap();
@@ -5031,7 +7436,27 @@ fn standard_input_may_be_named_only_once() {
     );
 }
 
-/// `--staged` reads the Git index; a pipe cannot be one of its entries.
+#[test]
+fn standard_input_conflicts_with_a_git_base() {
+    let directory = repository();
+    git(
+        directory.path(),
+        &["commit", "--allow-empty", "-qm", "base"],
+    );
+    for command in ["check", "scan", "diff"] {
+        let output = run_stdin(
+            directory.path(),
+            &[command, "--base", "HEAD", "--language", "rust", "-"],
+            b"let x = 1; // note\n",
+        );
+        assert_eq!(output.status.code(), Some(2), "{output:?}");
+        assert_eq!(
+            String::from_utf8(output.stderr).unwrap(),
+            "ocomment: cannot read standard input with --base\n"
+        );
+    }
+}
+
 #[test]
 fn standard_input_conflicts_with_staged() {
     let directory = repository();
@@ -5047,7 +7472,6 @@ fn standard_input_conflicts_with_staged() {
     );
 }
 
-/// `fix --dry-run` is `diff` with fix vocabulary: the patch goes to standard output, the file keeps every byte, and the exit code still reports a pending change.
 #[test]
 fn fix_dry_run_writes_a_patch_and_leaves_the_file_alone() {
     let directory = tempfile::tempdir().unwrap();
@@ -5069,7 +7493,6 @@ fn fix_dry_run_writes_a_patch_and_leaves_the_file_alone() {
     );
 }
 
-/// With nothing to take out, the preview says what a real `fix` would say.
 #[test]
 fn fix_dry_run_on_a_clean_file_reports_nothing_to_fix() {
     let directory = tempfile::tempdir().unwrap();
@@ -5085,11 +7508,6 @@ fn fix_dry_run_on_a_clean_file_reports_nothing_to_fix() {
     );
 }
 
-/// A skipped path can be the whole answer to the run, so the preview still has to name it — but `fix --dry-run` promises a patch on standard output, and a reader piping that into `git apply` cannot be handed a prose line in the middle of it.
-/// The reason goes to standard error instead, directly above the summary that counts it, word for word what the `fix` it stands in for says.
-///
-/// Spec change: the preview used to print that line on standard output, where it corrupted the patch.
-/// Plain `fix` writes no patch and keeps its skips on standard output; plain `diff` folds them into the summary as before.
 #[test]
 fn fix_dry_run_lists_a_skipped_path_the_way_fix_does() {
     let directory = tempfile::tempdir().unwrap();
@@ -5130,7 +7548,6 @@ fn fix_dry_run_lists_a_skipped_path_the_way_fix_does() {
     );
 }
 
-/// Both new entry points are discoverable from `--help`.
 #[test]
 fn help_documents_standard_input_and_the_dry_run() {
     let directory = tempfile::tempdir().unwrap();
@@ -5150,7 +7567,6 @@ fn help_documents_standard_input_and_the_dry_run() {
     );
 }
 
-/// Standard input is one target among others, not a mode: a piped file and a named one are reported by the same run.
 #[test]
 fn a_dash_can_be_mixed_with_named_paths() {
     let directory = tempfile::tempdir().unwrap();
@@ -5168,7 +7584,6 @@ fn a_dash_can_be_mixed_with_named_paths() {
     );
 }
 
-/// The default command takes the same PATH list, so `-` works without naming `check` at all.
 #[test]
 fn the_default_command_also_reads_a_dash() {
     let directory = tempfile::tempdir().unwrap();
@@ -5184,7 +7599,6 @@ fn the_default_command_also_reads_a_dash() {
     );
 }
 
-/// `--dry-run` previews the staged run too: the patch is the one `--staged` would apply, and the index keeps every byte.
 #[test]
 fn fix_dry_run_previews_the_staged_patch_without_writing_the_index() {
     let directory = repository();
@@ -5211,7 +7625,6 @@ fn fix_dry_run_previews_the_staged_patch_without_writing_the_index() {
     );
 }
 
-/// A tree whose report is far larger than any pipe buffer, so a reader that stops early is guaranteed to close the pipe while the run is still writing.
 fn wide_tree(files: usize, comments: usize) -> TempDir {
     let directory = tempfile::tempdir().unwrap();
     let mut source = String::new();
@@ -5224,7 +7637,6 @@ fn wide_tree(files: usize, comments: usize) -> TempDir {
     directory
 }
 
-/// Run the binary, take `head` bytes of its output, then close the pipe and report how the run ended and what it said on standard error.
 fn run_closed_pipe(directory: &Path, arguments: &[&str], head: usize) -> (ExitStatus, String) {
     let mut child = command()
         .current_dir(directory)
@@ -5240,7 +7652,6 @@ fn run_closed_pipe(directory: &Path, arguments: &[&str], head: usize) -> (ExitSt
     if head > 0 {
         output.read_exact(&mut taken).unwrap();
     }
-    /* NOTE: The reader has what it wanted; from here every write the run attempts fails with EPIPE. */
     drop(output);
     let mut message = String::new();
     child
@@ -5252,7 +7663,6 @@ fn run_closed_pipe(directory: &Path, arguments: &[&str], head: usize) -> (ExitSt
     (child.wait().unwrap(), message)
 }
 
-/// `ocomment check --format json . | head` is a reader that stops early, not a failure: the run ends quietly with status 0 and says nothing.
 #[test]
 fn a_closed_pipe_ends_the_json_report_quietly() {
     let directory = wide_tree(100, 50);
@@ -5265,10 +7675,6 @@ fn a_closed_pipe_ends_the_json_report_quietly() {
     assert_eq!(stderr, "");
 }
 
-/// The one-line-per-finding stream is written the same way, so it ends the same way.
-///
-/// Named rather than defaulted, and that is the point of naming it: `review` summarises a report this size into something that fits in a pipe buffer, so a reader stopping after ten lines never closes anything.
-/// The stream that can still be cut off mid-write is `human`, which is the one this is about.
 #[test]
 fn a_closed_pipe_ends_the_human_report_quietly() {
     let directory = wide_tree(100, 50);
@@ -5281,7 +7687,6 @@ fn a_closed_pipe_ends_the_human_report_quietly() {
     assert_eq!(stderr, "");
 }
 
-/// So are the machine formats that serialize straight into standard output.
 #[test]
 fn a_closed_pipe_ends_the_sarif_report_quietly() {
     let directory = wide_tree(100, 50);
@@ -5294,8 +7699,6 @@ fn a_closed_pipe_ends_the_sarif_report_quietly() {
     assert_eq!(stderr, "");
 }
 
-/// A short report can lose its reader before it writes its first byte.
-/// The listing commands must survive that too.
 #[test]
 fn a_pipe_closed_before_the_first_byte_ends_languages_quietly() {
     let directory = tempfile::tempdir().unwrap();
@@ -5307,7 +7710,6 @@ fn a_pipe_closed_before_the_first_byte_ends_languages_quietly() {
     assert_eq!(stderr, "");
 }
 
-/// `clap_complete` writes straight into the handle it is handed and panics if that write fails, so the completion script is buffered before it is written.
 #[test]
 fn a_pipe_closed_before_the_first_byte_ends_completions_quietly() {
     let directory = tempfile::tempdir().unwrap();
@@ -5319,7 +7721,6 @@ fn a_pipe_closed_before_the_first_byte_ends_completions_quietly() {
     assert_eq!(stderr, "");
 }
 
-/// Run the binary with its standard error piped to a reader that closes at once, and report how it ended.
 fn run_closed_error_pipe(directory: &Path, arguments: &[&str]) -> ExitStatus {
     let mut child = command()
         .current_dir(directory)
@@ -5334,7 +7735,6 @@ fn run_closed_error_pipe(directory: &Path, arguments: &[&str]) -> ExitStatus {
     child.wait().unwrap()
 }
 
-/// Standard error carries commentary, not the product of the run, so losing its reader changes nothing: `-v` still reports its verdict through the exit status instead of dying on the trace it could not write.
 #[test]
 fn a_closed_error_pipe_does_not_end_the_run() {
     let directory = tempfile::tempdir().unwrap();
@@ -5351,10 +7751,6 @@ fn a_closed_error_pipe_does_not_end_the_run() {
     );
 }
 
-/// The real `git` on this machine, found on `PATH` the way a shell finds it.
-///
-/// A fake `git` planted ahead of it has to hand every other subcommand to the genuine one by absolute path: the fake is first on `PATH` itself, so `exec git` would only call it back.
-/// `/usr/bin/git` is the fallback for a `PATH` that names none.
 #[cfg(unix)]
 fn real_git() -> std::path::PathBuf {
     std::env::var_os("PATH")
@@ -5366,17 +7762,12 @@ fn real_git() -> std::path::PathBuf {
         .unwrap_or_else(|| std::path::PathBuf::from("/usr/bin/git"))
 }
 
-/// A closed pipe is benign only when it is *our* report that lost its reader.
-/// `git hash-object` exiting before it reads the rewritten blob breaks a pipe the run owns in the other direction: the index was never updated, so the run must report the failure instead of ending quietly with success.
 #[cfg(unix)]
 #[test]
 fn a_broken_pipe_from_git_hash_object_fails_the_staged_fix() {
     use std::os::unix::fs::PermissionsExt;
 
     let directory = repository();
-    /* NOTE: What travels down the pipe is the blob with the comments already taken out, so it is that which has to outgrow the pipe buffer — 64 KiB on Linux — for the write to still be in flight when the fake `git hash-object` drops the reading end.
-     * Half again as much is margin enough.
-     * The file is therefore sized by the bytes that survive the fix rather than by its own length, and it carries them on a few long lines instead of many short ones: the run costs time per comment, and this test needs bytes. */
     let padding = "x".repeat(200);
     let mut source = String::new();
     let mut stripped = 0;
@@ -5392,7 +7783,6 @@ fn a_broken_pipe_from_git_hash_object_fails_the_staged_fix() {
     git(directory.path(), &["add", "wide.rs"]);
     let staged_before = git(directory.path(), &["show", ":wide.rs"]);
 
-    /* NOTE: Every invocation reaches the real Git except `hash-object`, which closes its standard input and fails without reading a byte. */
     let fake = tempfile::tempdir().unwrap();
     let script = fake.path().join("git");
     fs::write(
@@ -5431,8 +7821,6 @@ fn a_broken_pipe_from_git_hash_object_fails_the_staged_fix() {
         stderr.contains("git hash-object"),
         "the report does not say which write failed:\n{stderr}"
     );
-    /* NOTE: `hash-object` also exits non-zero, and that failure carries the same name.
-     * This is the test for the broken pipe, so the blob must have been in flight when the reader went away, not sitting whole in the buffer. */
     assert!(
         stderr.contains("cannot write the rewritten blob"),
         "the run failed before the blob was ever written, so the broken pipe \
@@ -5450,7 +7838,6 @@ fn a_broken_pipe_from_git_hash_object_fails_the_staged_fix() {
     );
 }
 
-/// `fix` refuses standard input, so its `--help` must not offer it as a target.
 #[test]
 fn fix_help_does_not_advertise_the_standard_input_it_refuses() {
     let directory = tempfile::tempdir().unwrap();
@@ -5474,7 +7861,6 @@ fn fix_help_does_not_advertise_the_standard_input_it_refuses() {
     );
 }
 
-/// The counter line is erased only if one was ever drawn: a run that scans nothing must not write an escape sequence to a terminal that saw no counter.
 #[test]
 fn progress_clears_the_counter_only_when_one_was_drawn() {
     let empty = tempfile::tempdir().unwrap();
@@ -5496,13 +7882,10 @@ fn progress_clears_the_counter_only_when_one_was_drawn() {
     );
 }
 
-/// "Nothing to check" is the vocabulary of `check`.
-/// Every command has its own verb for the run that found nothing to work on.
 #[test]
 fn an_empty_run_summarizes_itself_in_the_vocabulary_of_its_command() {
     let directory = tempfile::tempdir().unwrap();
     fs::write(directory.path().join("notes.unknownext"), b"# notes\n").unwrap();
-    /* NOTE: `fix --dry-run` keeps its standard output for the patch, so the named skip it met stands on standard error directly above the summary this test is about; every other command reports the skip elsewhere. */
     let skip = format!("notes.unknownext: skipped: {NO_LANGUAGE}\n");
     for (arguments, expected) in [
         (
@@ -5542,8 +7925,6 @@ fn an_empty_run_summarizes_itself_in_the_vocabulary_of_its_command() {
     );
 }
 
-/// A file OComment has no scanner for is not "unknown": the skip line names the list to consult and the flag that forces a language anyway.
-/// The folded summary clause keeps the short key, so a walk over a hundred unreadable extensions still reads as one clause instead of a hundred sentences.
 #[test]
 fn an_unknown_language_skip_says_how_to_force_one() {
     let directory = tempfile::tempdir().unwrap();
@@ -5570,7 +7951,6 @@ fn an_unknown_language_skip_says_how_to_force_one() {
     );
 }
 
-/// A path that was named and is not there says where it was looked for, so a typo, a wrong working directory, and a deleted file are told apart without a second run.
 #[test]
 fn a_missing_path_says_where_it_was_looked_for() {
     let directory = tempfile::tempdir().unwrap();
@@ -5587,7 +7967,6 @@ fn a_missing_path_says_where_it_was_looked_for() {
     );
 }
 
-/// A project configuration without the version key is refused; saying which line to add, and to which file, is the whole fix.
 #[test]
 fn a_configuration_without_a_version_says_how_to_add_one() {
     let directory = tempfile::tempdir().unwrap();
@@ -5611,7 +7990,6 @@ fn a_configuration_without_a_version_says_how_to_add_one() {
     );
 }
 
-/// A misspelled `[languages.*]` key is refused by name; the fix is the list of the languages that do exist.
 #[test]
 fn an_unknown_language_key_points_at_the_language_list() {
     let directory = tempfile::tempdir().unwrap();
@@ -5633,8 +8011,6 @@ fn an_unknown_language_key_points_at_the_language_list() {
     );
 }
 
-/// `--staged` reads the index, so outside a repository the flag is the thing to drop.
-/// Git's own words are kept: they say which directory was searched.
 #[test]
 fn staged_outside_a_repository_names_the_flag_and_quotes_git() {
     let directory = tempfile::tempdir().unwrap();
@@ -5651,7 +8027,6 @@ fn staged_outside_a_repository_names_the_flag_and_quotes_git() {
     );
 }
 
-/// A lock file left behind by a crashed Git is indistinguishable from a Git that is running right now, so the message offers both readings and the path to delete.
 #[test]
 fn a_locked_git_index_says_what_to_do_about_the_lock() {
     let directory = repository();
@@ -5674,16 +8049,11 @@ fn a_locked_git_index_says_what_to_do_about_the_lock() {
     );
 }
 
-/// The plugin commands shell out to four tools.
-/// A missing one must name the binary, say what this run wanted it for, and point at the command that reports the whole environment at once.
 #[test]
 fn a_missing_plugin_tool_names_it_its_purpose_and_doctor() {
     let directory = tempfile::tempdir().unwrap();
-    /* NOTE: Pin the project root: without a configuration the walk upwards can find a repository marker above the temporary directory and install there. */
     fs::write(directory.path().join(".ocomment.toml"), b"version = 1\n").unwrap();
     let empty = tempfile::tempdir().unwrap();
-    // NOTE: Windows can find system curl even with an empty PATH.
-    // NOTE: A URL without a host tests its failure without contacting a network.
     let https_source = if cfg!(windows) {
         "https://"
     } else {
@@ -5729,8 +8099,6 @@ fn a_missing_plugin_tool_names_it_its_purpose_and_doctor() {
     }
 }
 
-/// Write an executable stand-in for one external tool, printing `lines` and nothing else.
-/// `doctor` reports whatever a tool says about itself, so a fake that says something recognizable is enough to pin the row it produces.
 #[cfg(unix)]
 fn fake_tool_lines(directory: &Path, name: &str, lines: &[&str]) {
     use std::os::unix::fs::PermissionsExt;
@@ -5749,13 +8117,11 @@ fn fake_tool_lines(directory: &Path, name: &str, lines: &[&str]) {
     fs::set_permissions(&path, fs::Permissions::from_mode(0o755)).unwrap();
 }
 
-/// The common case: a tool that answers with one line.
 #[cfg(unix)]
 fn fake_tool(directory: &Path, name: &str, line: &str) {
     fake_tool_lines(directory, name, &[line]);
 }
 
-/// Run the binary with `PATH` pointing at `tools` and nothing else, so a probe sees exactly the tools the test installed there.
 #[cfg(unix)]
 fn run_with_tools(directory: &Path, tools: &Path, arguments: &[&str]) -> Output {
     command()
@@ -5766,8 +8132,6 @@ fn run_with_tools(directory: &Path, tools: &Path, arguments: &[&str]) -> Output 
         .unwrap()
 }
 
-/// `doctor` is the command every missing-tool failure points at, so it has to probe the tools the plugin commands and `--staged` shell out to instead of assuming them.
-/// A tool that is not installed is reported with the very purpose the failure would have named, and is not itself a failure: all five are optional, and a run that never touches a plugin never needs one.
 #[cfg(unix)]
 #[test]
 fn doctor_probes_the_optional_tools_it_shells_out_to() {
@@ -5800,8 +8164,6 @@ fn doctor_probes_the_optional_tools_it_shells_out_to() {
     }
 }
 
-/// The row carries the tool's own version line, whatever the tool chose to say: `doctor` reports the environment rather than parsing it.
-/// `git` is probed for the same reason as the rest — `--staged` is the part of the run that stops working without it.
 #[cfg(unix)]
 #[test]
 fn doctor_reports_a_probed_tools_own_version_line() {
@@ -5822,8 +8184,6 @@ fn doctor_reports_a_probed_tools_own_version_line() {
     );
 }
 
-/// `cosign version` draws several lines of ASCII art before it says anything about itself, and a row carrying the top of that banner would tell a reader nothing at all.
-/// A version has a number in it, so that is the line the row carries — sanitised like every probed line, so the run of spaces the tool aligned its banner with is collapsed to one.
 #[cfg(unix)]
 #[test]
 fn doctor_looks_past_a_banner_for_the_version_line() {
@@ -5858,8 +8218,6 @@ fn doctor_looks_past_a_banner_for_the_version_line() {
     );
 }
 
-/// A probed tool chooses the bytes `doctor` prints, so a version line is untrusted input on its way to a terminal: a tool planted on `PATH` could clear the screen or repaint the report from its own banner.
-/// The row carries what the tool said with every control sequence replaced, and a tool that answers at all is still a healthy row rather than a failing run.
 #[cfg(unix)]
 #[test]
 fn doctor_strips_control_sequences_from_a_probed_tools_version_line() {
@@ -5890,8 +8248,6 @@ fn doctor_strips_control_sequences_from_a_probed_tools_version_line() {
     );
 }
 
-/// The other half of "why did that run do that?"
-/// is the environment the run resolved for itself: where it stood, what it took as the root, which configuration files it merged, and whether its output is decorated.
 #[test]
 fn doctor_reports_the_environment_it_resolved() {
     let directory = tempfile::tempdir().unwrap();
@@ -5902,7 +8258,6 @@ fn doctor_reports_the_environment_it_resolved() {
         command
             .current_dir(&cwd)
             .env("PATH", test_path())
-            /* NOTE: Pin the user layer away from whoever is running the tests: the trace this reports has to be the one this run resolved. */
             .env("XDG_CONFIG_HOME", empty.path())
             .arg("doctor");
         match no_color {
@@ -5932,7 +8287,6 @@ fn doctor_reports_the_environment_it_resolved() {
         report.contains("config: built-in defaults"),
         "doctor never traced the configuration it merged:\n{report}"
     );
-    /* NOTE: The report is read through a pipe, so the decoration it describes is the decoration this very run chose. */
     assert!(
         report.contains("stdout: not a terminal"),
         "doctor never said whether its output is a terminal:\n{report}"
@@ -5962,19 +8316,14 @@ fn doctor_reports_the_environment_it_resolved() {
     );
 }
 
-/// A directory name is chosen by whoever made the directory, not by OComment,
-/// so the two rows that print one are untrusted input on their way to a terminal exactly like a probed tool's version line.
-/// They are sanitised the same way and cut nowhere: a path is the answer the reader came for, and one ending in an ellipsis names no directory at all.
 #[cfg(unix)]
 #[test]
 fn doctor_sanitises_the_directories_it_reports_without_cutting_them_short() {
-    /* NOTE: Long enough that a preview-width cap would have to cut it, and carrying the escape that would let a directory name repaint the report. */
     let name = format!("ocomment\u{1b}{}", "a".repeat(90));
     let directory = tempfile::Builder::new()
         .prefix(&name)
         .tempdir()
         .expect("a directory name may carry an escape on this platform");
-    /* NOTE: A project file of its own makes this directory the root as well, so both rows name it and both are pinned by one run. */
     fs::write(directory.path().join(".ocomment.toml"), b"version = 1\n").unwrap();
     let empty = tempfile::tempdir().unwrap();
     let output = command()
@@ -6007,7 +8356,6 @@ fn doctor_sanitises_the_directories_it_reports_without_cutting_them_short() {
             named.contains(&sanitised),
             "the `{row}` row lost the directory it names:\n{report}"
         );
-        // NOTE: A version line may be cut to the preview width; a path may not.
         assert!(
             !named.contains('\u{2026}'),
             "the `{row}` row was cut to the preview width:\n{report}"
@@ -6015,9 +8363,18 @@ fn doctor_sanitises_the_directories_it_reports_without_cutting_them_short() {
     }
 }
 
-/// The scaffold refuses to write into a directory that already exists, and a refusal that only says "refusing" leaves the reader to guess.
-/// There are two ways out — take the directory away, or take the plugin that owns it away —
-/// and the message names both.
+#[test]
+fn plugin_new_keeps_instructions_in_the_readme() {
+    let directory = tempfile::tempdir().unwrap();
+    let root = directory.path();
+    let created = run(root, &["plugin", "new", "scanner"]);
+    assert!(created.status.success(), "{created:?}");
+    let readme = fs::read_to_string(root.join("scanner/README.md")).unwrap();
+    assert!(readme.contains("lexical rules"));
+    let result = run(root, &["check", "--policy", "all", "scanner/src/lib.rs"]);
+    assert!(result.status.success(), "{result:?}");
+}
+
 #[test]
 fn plugin_new_refuses_an_existing_directory_and_says_what_to_do() {
     let directory = tempfile::tempdir().unwrap();
@@ -6042,7 +8399,6 @@ fn plugin_new_refuses_an_existing_directory_and_says_what_to_do() {
     );
 }
 
-/// `--policy all` means "take everything out", so the one thing it deliberately leaves behind has to explain itself: the summary counts the kept preambles and names the flag that removes them too.
 #[test]
 fn policy_all_says_how_to_remove_a_kept_preamble() {
     let directory = tempfile::tempdir().unwrap();
@@ -6061,7 +8417,6 @@ fn policy_all_says_how_to_remove_a_kept_preamble() {
         "`--policy all` never explained the comment it kept:\n{stderr}"
     );
 
-    // NOTE: Nothing is protected any more, so there is nothing to explain.
     let forced = run(
         directory.path(),
         &["check", "--policy", "all", "--force-protected", "a.py"],
@@ -6072,7 +8427,6 @@ fn policy_all_says_how_to_remove_a_kept_preamble() {
         "the hint outlived the flag that answers it:\n{stderr}"
     );
 
-    /* NOTE: Under `safe` the preamble is one of many deliberate keeps; singling it out would be noise on every run. */
     let safe = run(directory.path(), &["check", "a.py"]);
     let stderr = String::from_utf8(safe.stderr).unwrap();
     assert!(
@@ -6080,7 +8434,6 @@ fn policy_all_says_how_to_remove_a_kept_preamble() {
         "a policy that keeps much more than preambles advertised the flag:\n{stderr}"
     );
 
-    // NOTE: A file with no preamble at all never mentions it.
     fs::write(directory.path().join("b.py"), b"# note\nx = 1\n").unwrap();
     let plain = run(directory.path(), &["check", "--policy", "all", "b.py"]);
     let stderr = String::from_utf8(plain.stderr).unwrap();
@@ -6089,7 +8442,6 @@ fn policy_all_says_how_to_remove_a_kept_preamble() {
         "a run that kept no preamble advertised the flag anyway:\n{stderr}"
     );
 
-    /* NOTE: The hint counts what it kept, so its pronoun has to agree with the count: one preamble is removed with "it", several with "them". */
     fs::write(
         directory.path().join("c.py"),
         b"#!/usr/bin/env python3\nx = 2\n",
@@ -6107,21 +8459,16 @@ fn policy_all_says_how_to_remove_a_kept_preamble() {
     );
 }
 
-/// A file that ships with the repository, resolved from the crate directory so a test can read it from whatever temporary directory it runs in.
 fn shipped(relative: &str) -> std::path::PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR"))
         .join("../..")
         .join(relative)
 }
 
-/// How `clap_mangen` writes one option name: every `-` escaped, the name in bold.
-/// Help text that merely mentions a flag is rendered in roman, so this matches a real entry rather than a passing reference in someone else's description.
 fn roff_option(flag: &str) -> String {
     format!("\\fB{}\\fR", flag.replace('-', "\\-"))
 }
 
-/// Every long flag the CLI shows a user, gathered by walking `--help` down every subcommand.
-/// Descriptions are scanned too: a flag a description names is a flag the reader will look up.
 fn long_flags_in_help(directory: &Path, path: &[&str], found: &mut BTreeSet<String>) {
     let mut arguments = path.to_vec();
     arguments.push("--help");
@@ -6158,9 +8505,6 @@ fn long_flags_in_help(directory: &Path, path: &[&str], found: &mut BTreeSet<Stri
     }
 }
 
-/// A flag nobody can look up is a flag nobody knows about.
-/// The manual page is the reference the `man` subcommand and the release archives both hand out,
-/// so every flag `--help` mentions anywhere in the command tree has to have an entry there.
 #[test]
 fn the_manual_page_documents_every_long_flag() {
     let directory = tempfile::tempdir().unwrap();
@@ -6170,7 +8514,6 @@ fn the_manual_page_documents_every_long_flag() {
         flags.len() >= 20,
         "the help walk stopped finding flags, so this test proves nothing: {flags:?}"
     );
-    /* NOTE: A walk that stopped at the root would still collect enough flags to look healthy, so it is pinned to one flag from each depth it has to reach. */
     for reached in ["--dry-run", "--sha256"] {
         assert!(
             flags.contains(reached),
@@ -6188,8 +8531,6 @@ fn the_manual_page_documents_every_long_flag() {
     );
 }
 
-/// The manual page is generated from the parser, and the generated bytes are checked in twice: once for `man -l docs/ocomment.1` and once for the release archives.
-/// A page that drifted from the binary documents a tool nobody ships.
 #[test]
 fn the_checked_in_manual_page_is_the_one_the_binary_renders() {
     let directory = tempfile::tempdir().unwrap();
@@ -6211,7 +8552,6 @@ fn the_checked_in_manual_page_is_the_one_the_binary_renders() {
     }
 }
 
-/// The completion scripts ship from the same generator and go stale the same way, so they are pinned to the binary too.
 #[test]
 fn the_checked_in_completions_are_the_ones_the_binary_generates() {
     let directory = tempfile::tempdir().unwrap();
@@ -6238,9 +8578,6 @@ fn the_checked_in_completions_are_the_ones_the_binary_generates() {
     }
 }
 
-/// `--explain` answers "why was this comment kept?": it lists every comment,
-/// kept ones included, and names both the rule that decided each one and the table that rule was written in.
-/// A plain `check` still reports only what it would remove.
 #[test]
 fn check_explain_names_the_override_and_the_pattern_that_kept_a_comment() {
     let directory = tempfile::tempdir().unwrap();
@@ -6287,8 +8624,6 @@ fn check_explain_names_the_override_and_the_pattern_that_kept_a_comment() {
         kept.as_str(),
         "kept: matched keep_regex #1 `(?i)generated` ([[overrides]] #0, paths = [\"gen/**\"])",
         removable.as_str(),
-        /* NOTE: Nothing set `[policy] mode`, so the reader is told it is a default rather than sent to a file that never mentions it.
-         * The pattern the same file does set is named with the file, spelled the way the reader typed their way into the directory. */
         "removed: policy `conservative` removes ordinary comments (built-in defaults)",
         "a.rs:1:1: kept line comment: // API stays",
         "kept: matched keep_regex #0 `(?i)^// api` ([policy] in .ocomment.toml)",
@@ -6300,7 +8635,6 @@ fn check_explain_names_the_override_and_the_pattern_that_kept_a_comment() {
     }
 }
 
-/// A comment no setting decided is explained by the flag that would change its fate, because there is no table to send the reader to.
 #[test]
 fn check_explain_says_what_would_remove_a_preamble_or_a_directive() {
     let directory = tempfile::tempdir().unwrap();
@@ -6338,8 +8672,6 @@ fn check_explain_says_what_would_remove_a_preamble_or_a_directive() {
     }
 }
 
-/// The one keep no setting decided and no flag overrules: a YAML block scalar ends at the comment above the directive it would otherwise swallow.
-/// The explanation names the block scalar and the line that has to go first, and the run reports nothing removable at all.
 #[test]
 fn check_explain_names_the_block_scalar_a_kept_comment_separates() {
     let directory = tempfile::tempdir().unwrap();
@@ -6367,7 +8699,6 @@ fn check_explain_names_the_block_scalar_a_kept_comment_separates() {
             "`check --explain` lacks {needle:?}:\n{report}"
         );
     }
-    /* NOTE: `all` takes the directive out, and with nothing left standing under the body the comment above it is ordinary again. */
     let widened = run(directory.path(), &["check", "--explain", "--policy", "all"]);
     let widened = String::from_utf8(widened.stdout).unwrap();
     assert!(
@@ -6376,7 +8707,6 @@ fn check_explain_names_the_block_scalar_a_kept_comment_separates() {
     );
 }
 
-/// A setting the command line supplied is named as the command line, not as the file it would otherwise have been written in.
 #[test]
 fn explain_names_the_command_line_when_a_flag_set_the_policy() {
     let directory = tempfile::tempdir().unwrap();
@@ -6410,9 +8740,6 @@ fn explain_names_the_command_line_when_a_flag_set_the_policy() {
     }
 }
 
-/// SARIF is a fixed schema and a GitHub workflow command is one line per annotation, so neither has anywhere to put a reason.
-/// Asking for one is a usage error rather than a flag that quietly does nothing.
-/// The JSON formats do have somewhere, and carry it.
 #[test]
 fn explain_is_refused_by_the_formats_with_nowhere_to_put_it() {
     let directory = tempfile::tempdir().unwrap();
@@ -6457,9 +8784,6 @@ fn explain_is_refused_by_the_formats_with_nowhere_to_put_it() {
     }
 }
 
-/// `--explain` annotates a report of comments, and only `check` and `scan` write one: `fix` reports the files it rewrote, `diff` writes a patch,
-/// `strip` writes the stripped source, and the rest of the commands are not about comments at all.
-/// The flag is global, so asking for it anywhere else is a usage error rather than a flag that quietly does nothing.
 #[test]
 fn explain_is_refused_by_the_commands_that_write_no_report() {
     let directory = tempfile::tempdir().unwrap();
@@ -6507,7 +8831,6 @@ fn explain_is_refused_by_the_commands_that_write_no_report() {
         !directory.path().join(".ocomment.toml").exists(),
         "a refused `init` wrote its starter file anyway"
     );
-    // NOTE: The two commands the flag is for still take it.
     for command in ["check", "scan"] {
         let output = run(directory.path(), &[command, "--explain"]);
         assert!(
@@ -6522,7 +8845,6 @@ fn explain_is_refused_by_the_commands_that_write_no_report() {
     }
 }
 
-/// `scan` already lists every comment; `--explain` puts the reason under each of its lines without disturbing the listing itself.
 #[test]
 fn scan_explain_annotates_every_listed_comment() {
     let directory = tempfile::tempdir().unwrap();
@@ -6566,8 +8888,6 @@ fn scan_explain_annotates_every_listed_comment() {
     assert_no_debug_leak("human scan --explain output", &stdout);
 }
 
-/// A staged run reads index blobs through a path that carries no policy trace,
-/// so it says so rather than printing a listing with every explanation missing.
 #[test]
 fn explain_is_refused_by_a_staged_run() {
     let directory = repository();
@@ -6582,9 +8902,6 @@ fn explain_is_refused_by_a_staged_run() {
     );
 }
 
-/// `fix -i` asks a question per comment, so it needs somebody there to answer it.
-/// A piped or redirected run would otherwise read the prompt's answer out of whatever the pipe carried — a script's own data — and start writing files from it.
-/// The refusal names both ways out and touches nothing.
 #[test]
 fn fix_interactive_without_a_terminal_refuses_and_writes_nothing() {
     let directory = tempfile::tempdir().unwrap();
@@ -6602,7 +8919,6 @@ fn fix_interactive_without_a_terminal_refuses_and_writes_nothing() {
     );
 }
 
-/// The long spelling refuses the same way, so a script that uses it is not told something different from one that uses `-i`.
 #[test]
 fn fix_interactive_long_spelling_refuses_without_a_terminal() {
     let directory = tempfile::tempdir().unwrap();
@@ -6619,8 +8935,6 @@ fn fix_interactive_long_spelling_refuses_without_a_terminal() {
     );
 }
 
-/// A machine format has no prompt to put a question on and no place to put the answer, so the combination is refused rather than quietly ignoring one of the two flags.
-/// It is refused before the terminal is looked at, because the flag combination is wrong however the run was started.
 #[test]
 fn fix_interactive_refuses_a_machine_format() {
     let directory = tempfile::tempdir().unwrap();
@@ -6640,8 +8954,6 @@ fn fix_interactive_refuses_a_machine_format() {
     );
 }
 
-/// Each of these describes a run that cannot also be interactive: the index carries no working-tree file to show a hunk from, `--dry-run` writes nothing whatever the answers were, and `-q` asks for a run with no commentary at all.
-/// Clap refuses the pair at parse time, before any file is read.
 #[test]
 fn fix_interactive_conflicts_with_the_flags_that_contradict_it() {
     let directory = repository();
@@ -6670,7 +8982,6 @@ fn fix_interactive_conflicts_with_the_flags_that_contradict_it() {
     }
 }
 
-/// The flag is discoverable where the reader looks for it.
 #[test]
 fn help_documents_the_interactive_fix() {
     let directory = tempfile::tempdir().unwrap();
@@ -6683,8 +8994,6 @@ fn help_documents_the_interactive_fix() {
     );
 }
 
-/// The listing is a table of languages, not a report of comments, so the formats that describe a report have nowhere to put it.
-/// Each is refused with the pair that does work rather than answered with the human table, which is what `--format json` used to be given.
 #[test]
 fn languages_refuses_the_formats_that_carry_no_table() {
     let directory = tempfile::tempdir().unwrap();
@@ -6723,7 +9032,6 @@ fn languages_refuses_the_formats_that_carry_no_table() {
     }
 }
 
-/// A Scala file keeps its scala-cli directive and hides a `//` inside an XML literal's text, while comments inside an interpolation and a nested block comment are removed.
 #[test]
 fn a_scala_file_keeps_its_directive_and_hides_xml_text() {
     let directory = tempfile::tempdir().unwrap();
@@ -6772,7 +9080,6 @@ fn a_scala_file_keeps_its_directive_and_hides_xml_text() {
     );
 }
 
-/// A Vue file scans its template, script and style blocks, keeps the template's HTML comment, and removes a comment from the mustache and from each embedded language.
 #[test]
 fn a_vue_file_scans_its_template_script_and_style_blocks() {
     let directory = tempfile::tempdir().unwrap();
@@ -6814,7 +9121,6 @@ fn a_vue_file_scans_its_template_script_and_style_blocks() {
     );
 }
 
-/// A Markdown file scans its fenced code blocks as their named languages and keeps its HTML comment, while inline code stays opaque.
 #[test]
 fn a_markdown_file_scans_its_fenced_code_blocks() {
     let directory = tempfile::tempdir().unwrap();
@@ -6854,7 +9160,6 @@ fn a_markdown_file_scans_its_fenced_code_blocks() {
     );
 }
 
-/// A Perl file hides the `#` in its quote words and regexes and keeps its POD opaque, while a division's `#` is a comment.
 #[test]
 fn a_perl_file_hides_quote_words_and_keeps_pod_opaque() {
     let directory = tempfile::tempdir().unwrap();
@@ -6892,11 +9197,6 @@ fn a_perl_file_hides_quote_words_and_keeps_pod_opaque() {
     );
 }
 
-/// The removal tool's worst possible failure, pinned so it cannot come back.
-///
-/// `--force-invalid` exists to edit a file that does not lex, and the file it is asked about is one where the scanner has lost its place.
-/// An unterminated block opener is reported as a comment running to the end of the file, so the verdict "removable" covers every line under it.
-/// Acting on that verdict deletes code, and the run that did it would still exit 2 and look like a refusal.
 #[test]
 fn force_invalid_leaves_the_code_under_an_unterminated_comment_alone() {
     let directory = tempfile::tempdir().unwrap();
@@ -6928,7 +9228,6 @@ fn force_invalid_leaves_the_code_under_an_unterminated_comment_alone() {
     );
 }
 
-/// The same run in the machine format: the verdicts stand, and the report says which of them rest on a lex that had already failed.
 #[test]
 fn json_marks_the_verdicts_a_failed_scan_did_not_establish() {
     let directory = tempfile::tempdir().unwrap();
@@ -6962,7 +9261,6 @@ fn json_marks_the_verdicts_a_failed_scan_did_not_establish() {
     );
 }
 
-/// A file that lexes carries no mark, so nothing a caller already parses changes shape.
 #[test]
 fn a_report_that_established_everything_marks_nothing() {
     let directory = tempfile::tempdir().unwrap();
@@ -6977,9 +9275,6 @@ fn a_report_that_established_everything_marks_nothing() {
     );
 }
 
-/// An error that cost the lexer nothing does not cost the run anything either.
-///
-/// Java's `\uXXXX` escapes are decoded before a token is read, so a malformed one makes the file invalid without putting a single comment in doubt, and a forced run over it still edits.
 #[test]
 fn an_error_the_lexer_recovered_from_does_not_hold_back_a_forced_run() {
     let directory = tempfile::tempdir().unwrap();
@@ -6994,12 +9289,6 @@ fn an_error_the_lexer_recovered_from_does_not_hold_back_a_forced_run() {
     );
 }
 
-/// A licence header is a licence header whichever reader found it.
-///
-/// A `.gitignore` is read by a bundled declarative profile rather than by a built-in language scanner, and that reader used to stop at the lexical kind:
-/// the same `# SPDX-License-Identifier:` was a licence in a Python file and an
-/// ordinary comment here, so a default `fix` took it out of one and left it in the other.
-/// A repository that requires the header on every file and runs this as a gate had the two pointed at each other.
 #[test]
 fn a_profile_reader_classifies_a_licence_the_way_every_other_reader_does() {
     let directory = tempfile::tempdir().unwrap();
@@ -7037,10 +9326,126 @@ fn a_profile_reader_classifies_a_licence_the_way_every_other_reader_does() {
     );
 }
 
-/// A `#` inside a pattern is part of the pattern, and removing it rewrites what the file matches.
-///
-/// `.gitignore` and the formats that share its shape give `#` one rule: it opens a comment as the first byte of a line and nowhere else.
-/// Read anywhere else, a default `fix` wrote a shorter pattern back — `file#name` became `file`, `\#literal` became `\` — so the file quietly stopped ignoring what the line named, and the re-scan that guards every write saw nothing wrong because the result still lexed and was still idempotent.
+fn assert_profile_rewrite(path: &str, input: &str, expected: &str) {
+    let dir = repository();
+    let root = dir.path();
+    fs::write(root.join(path), input).unwrap();
+    git(root, &["add", "--force", "--", path]);
+    let output = run_stdin(root, &["strip", "--stdin-filename", path], input.as_bytes());
+    assert!(output.status.success(), "{path}: {output:?}");
+    assert_eq!(
+        String::from_utf8(output.stdout).unwrap(),
+        expected,
+        "{path}"
+    );
+    let fixed = run(root, &["fix", "--staged", "--index-only", "--", path]);
+    assert_eq!(fixed.status.code(), Some(1), "{path}: {fixed:?}");
+    assert_eq!(
+        git(root, &["show", &format!(":{path}")]),
+        expected.as_bytes(),
+        "{path}"
+    );
+    assert_eq!(
+        fs::read_to_string(root.join(path)).unwrap(),
+        input,
+        "{path}"
+    );
+}
+
+#[test]
+fn dockerfile_ignore_patterns_only_open_comments_in_column_one() {
+    for name in [
+        "Dockerfile.prod.dockerignore",
+        "build.Dockerfile.dockerignore",
+        ".dockerignore",
+    ] {
+        assert_profile_rewrite(
+            name,
+            "# trim\nnode_modules\n  #literal\nfile#name\n!keep # suffix\n",
+            "\nnode_modules\n  #literal\nfile#name\n!keep # suffix\n",
+        );
+    }
+}
+
+#[test]
+fn search_ignore_profiles_keep_hashes_inside_patterns() {
+    for name in [".rgignore", ".ignore"] {
+        assert_profile_rewrite(
+            name,
+            "# trim\n\\#keep\n  #data\npath#file\n",
+            "\n\\#keep\n  #data\npath#file\n",
+        );
+    }
+}
+
+#[test]
+fn editorconfig_profile_recognizes_indented_comments_and_preserves_values() {
+    assert_profile_rewrite(
+        ".editorconfig",
+        "  ; remove\nroot = true\n\t# trim\n[*.{c,h}]\nx = #value ; text\n; end\n",
+        "  \nroot = true\n\t\n[*.{c,h}]\nx = #value ; text\n\n",
+    );
+}
+
+#[test]
+fn attributes_profile_retains_pattern_hashes_and_indented_paths() {
+    assert_profile_rewrite(
+        ".gitattributes",
+        " \t# trim\n\"#file\" text\npath#file -text\n  ;file export-ignore\n",
+        " \t\n\"#file\" text\npath#file -text\n  ;file export-ignore\n",
+    );
+}
+
+#[test]
+fn helmignore_allows_indentation_before_comments() {
+    assert_profile_rewrite(
+        ".helmignore",
+        "\t# trim\n*.txt\n  # skip\n!chart#name\n;data\n",
+        "\t\n*.txt\n  \n!chart#name\n;data\n",
+    );
+}
+
+#[test]
+fn profiles_distinguish_exact_names_from_matching_extensions() {
+    let dir = tempfile::tempdir().unwrap();
+    let human = run(dir.path(), &["profiles"]);
+    assert!(human.status.success(), "{human:?}");
+    let table = String::from_utf8(human.stdout).unwrap();
+    let names = table
+        .lines()
+        .find(|line| line.starts_with("hash-line\tbundled\t"))
+        .unwrap()
+        .split('\t')
+        .nth(2)
+        .unwrap()
+        .split(',')
+        .filter(|entry| entry.ends_with(".dockerignore"))
+        .collect::<Vec<_>>();
+    assert_eq!(names, [".dockerignore", "*.dockerignore"]);
+    let json = run(dir.path(), &["profiles", "--format", "json"]);
+    let rows: serde_json::Value = serde_json::from_slice(&json.stdout).unwrap();
+    let row = rows
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|row| row["name"] == "hash-line")
+        .unwrap();
+    assert!(
+        row["filenames"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .any(|name| name == ".dockerignore")
+    );
+    assert!(
+        row["extensions"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .any(|ext| ext == "dockerignore")
+    );
+}
+
 #[test]
 fn a_hash_inside_a_pattern_is_not_a_comment() {
     let directory = tempfile::tempdir().unwrap();
@@ -7055,7 +9460,6 @@ fn a_hash_inside_a_pattern_is_not_a_comment() {
     );
     fs::write(path.join(".gitignore"), patterns).unwrap();
 
-    /* NOTE: `--policy all` because it is the one that reaches every kind: if a pattern survives this it survives anything weaker. */
     let fixed = run(path, &["fix", "--policy", "all", ".gitignore"]);
     assert_eq!(fixed.status.code(), Some(0));
     assert_eq!(
@@ -7070,8 +9474,6 @@ fn a_hash_inside_a_pattern_is_not_a_comment() {
         "a removal rewrote what the file matches"
     );
 
-    /* NOTE: The other half of the `#` family, where git's own configuration syntax does let a comment open after a value.
-     * The two rules disagree about the same byte, which is why they are two profiles. */
     fs::write(path.join(".gitmodules"), b"\tpath = vendor  # why\n").unwrap();
     let anywhere =
         String::from_utf8(run(path, &["scan", "--format", "human", ".gitmodules"]).stdout).unwrap();
@@ -7081,19 +9483,177 @@ fn a_hash_inside_a_pattern_is_not_a_comment() {
     );
 }
 
-/// Go's module files are read, and the two markers in them are kept at the strength each one has earned.
-///
-/// `go.mod` and `go.work` take `//` to end of line and nothing else, so a delimiter list describes them completely — and until it did, a repository that gated on this tool was not reading them at all.
-/// `// indirect` is addressed to `go mod tidy`, which puts it back, so the default policies keep it and `--policy all` may still take it.
-/// `// Deprecated:` is not put back by anything: it is what `go get` warns with and what a proxy serves downstream,
-/// so no policy reaches it.
+#[test]
+fn submodule_urls_keep_fragments_and_semicolons() {
+    let directory = repository();
+    let root = directory.path();
+    let source = "[submodule \"tools\"]\n\turl = \"https://example.test/a#b;c\" ; remove\n";
+    let expected = source.replace("; remove", "");
+    fs::write(root.join(".gitmodules"), source).unwrap();
+    let fixed = run(root, &["fix", ".gitmodules"]);
+    assert!(fixed.status.success(), "{fixed:?}");
+    assert_eq!(
+        fs::read_to_string(root.join(".gitmodules")).unwrap(),
+        expected
+    );
+    let stripped = run_stdin(
+        root,
+        &["strip", "--stdin-filename", ".gitmodules"],
+        source.as_bytes(),
+    );
+    assert!(stripped.status.success(), "{stripped:?}");
+    assert_eq!(stripped.stdout, expected.as_bytes());
+}
+
+#[test]
+fn dune_atoms_preserve_hash_pipe_pairs() {
+    let dir = tempfile::tempdir().unwrap();
+    let root = dir.path();
+    let input = "(alias (name build#|test|#)) ; drop\n(rule (action (echo \"x\\\"; y\")))\n";
+    let expected = input.replace("; drop", "");
+    for name in ["dune", "dune-project", "dune-workspace", "library.dune"] {
+        let path = root.join(name);
+        fs::write(&path, input).unwrap();
+        let fixed = run(root, &["fix", name]);
+        assert!(fixed.status.success(), "{name}: {fixed:?}");
+        assert_eq!(fs::read_to_string(&path).unwrap(), expected, "{name}");
+    }
+}
+
+#[test]
+fn opam_descriptions_keep_embedded_hashes() {
+    let root = tempfile::tempdir().unwrap();
+    let source =
+        "opam-version: \"2.0\"\ndescription: \"\"\"\n# Markdown\n(* literal *)\n\"\"\"\n# trim\n";
+    let expected = source.replace("# trim", "");
+    for name in ["sample.opam", "sample.opam.locked", "opam", "opam.locked"] {
+        let path = root.path().join(name);
+        fs::write(&path, source).unwrap();
+        let fixed = run(root.path(), &["fix", name]);
+        assert!(fixed.status.success(), "{fixed:?}");
+        assert_eq!(fs::read_to_string(&path).unwrap(), expected);
+    }
+}
+
+#[test]
+fn build_manifests_preserve_the_index_and_working_tree_unless_requested() {
+    let directory = repository();
+    let root = directory.path();
+    for (name, language, source) in [
+        (
+            ".terraform.lock.hcl",
+            "hcl",
+            "# Manual edits may be lost in future updates.\n",
+        ),
+        ("MODULE.bazel.lock", "jsonc", "{\"lockFileVersion\": 18}\n"),
+        ("lake-manifest.json", "jsonc", "{\"packages\": []}\n"),
+    ] {
+        fs::write(root.join(name), source).unwrap();
+        git(root, &["add", "--", name]);
+        let changed = format!("{source}\n");
+        fs::write(root.join(name), &changed).unwrap();
+        for staged in [false, true] {
+            let mut args = vec!["fix", "--tidy", "--deny-skipped", "--format", "json", name];
+            if staged {
+                args.push("--staged");
+            }
+            let fixed = run(root, &args);
+            assert!(
+                fixed.status.success(),
+                "{name}: {}",
+                String::from_utf8_lossy(&fixed.stderr)
+            );
+            let report: serde_json::Value = serde_json::from_slice(&fixed.stdout).unwrap();
+            assert_eq!(report["files"], serde_json::json!([]), "{name}");
+            assert_eq!(fs::read(root.join(name)).unwrap(), changed.as_bytes());
+            assert_eq!(git(root, &["show", &format!(":{name}")]), source.as_bytes());
+            let mut args = vec!["scan", "--include-generated", "--format", "json", name];
+            if staged {
+                args.push("--staged");
+            }
+            let scanned = run(root, &args);
+            assert!(
+                scanned.status.success(),
+                "{name}: {}",
+                String::from_utf8_lossy(&scanned.stderr)
+            );
+            let report: serde_json::Value = serde_json::from_slice(&scanned.stdout).unwrap();
+            assert_eq!(report["files"][0]["report"]["language"], language, "{name}");
+        }
+    }
+    for name in ["main.tf", "custom.lock.hcl", "manifest.json"] {
+        fs::write(root.join(name), "// ordinary\n").unwrap();
+        let checked = run(root, &["check", name]);
+        assert_eq!(checked.status.code(), Some(1), "{name}");
+    }
+    fs::write(root.join("custom.lock"), "notes\n").unwrap();
+    let checked = run(root, &["check", "--deny-skipped", "custom.lock"]);
+    assert_eq!(checked.status.code(), Some(1));
+    assert!(String::from_utf8_lossy(&checked.stdout).contains(NO_LANGUAGE));
+}
+
+#[test]
+fn bazelignore_only_skips_hashes_in_column_one() {
+    let root = tempfile::tempdir().unwrap();
+    let input = b"# remove\n #actual-path\nsub#folder\n";
+    let file = root.path().join(".bazelignore");
+    fs::write(&file, input).unwrap();
+    let edited = run(root.path(), &["fix", ".bazelignore"]);
+    assert!(edited.status.success(), "{edited:?}");
+    let expected = b"\n #actual-path\nsub#folder\n";
+    assert_eq!(fs::read(file).unwrap(), expected);
+    let result = run_stdin(
+        root.path(),
+        &["strip", "--stdin-filename", ".bazelignore"],
+        input,
+    );
+    assert!(result.status.success(), "{result:?}");
+    assert_eq!(result.stdout, expected);
+}
+
+#[test]
+fn rocq_project_comments_hide_entries_until_line_feed() {
+    let root = tempfile::tempdir().unwrap();
+    let input = b"# note\rExtra.v\nMain.v# hide\rGhost.v\r\n# normal\r\nKeep.v\n# final\rLast.v";
+    for name in ["_CoqProject", "_RocqProject"] {
+        for layout in ["lines", "columns", "compact"] {
+            let args = ["strip", "--stdin-filename", name, "--layout", layout];
+            let result = run_stdin(root.path(), &args, input);
+            assert!(result.status.success(), "{result:?}");
+            let output = String::from_utf8(result.stdout).unwrap();
+            let entries: Vec<_> = output.split_ascii_whitespace().collect();
+            assert_eq!(entries, ["Main.v", "Keep.v"], "{name} {layout}");
+            let file = root.path().join(name);
+            fs::write(&file, input).unwrap();
+            let edit = run(root.path(), &["fix", "--layout", layout, name]);
+            assert!(edit.status.success(), "{edit:?}");
+            assert_eq!(fs::read(file).unwrap(), output.as_bytes());
+        }
+    }
+}
+
+#[test]
+fn rocq_projects_keep_hashes_in_quoted_arguments() {
+    let root = tempfile::tempdir().unwrap();
+    let input = b"# remove\n-arg \"name\n# data\" # note\nProof.v# drop\n";
+    let expected = b"\n-arg \"name\n# data\" \nProof.v\n";
+    for name in ["_CoqProject", "_RocqProject"] {
+        let file = root.path().join(name);
+        fs::write(&file, input).unwrap();
+        let edited = run(root.path(), &["fix", name]);
+        assert!(edited.status.success(), "{edited:?}");
+        assert_eq!(fs::read(file).unwrap(), expected);
+        let result = run_stdin(root.path(), &["strip", "--stdin-filename", name], input);
+        assert!(result.status.success(), "{result:?}");
+        assert_eq!(result.stdout, expected);
+    }
+}
+
 #[test]
 fn a_go_module_file_is_read_and_its_markers_are_kept_by_strength() {
     let directory = tempfile::tempdir().unwrap();
     let path = directory.path();
     fs::write(path.join(".ocomment.toml"), b"version = 1\n").unwrap();
-    /* NOTE: The licence header first.
-     * A project that requires one on every file and gates on this tool had `go.mod` unread until now, so the day it becomes readable is the day the header is classified for the first time -- and a reader that stopped at the lexical kind would call it ordinary and ask for its removal. */
     let module = concat!(
         "// SPDX-License-Identifier: Apache-2.0\n",
         "// Deprecated: use example.com/x/v2 instead.\n",
@@ -7115,8 +9675,6 @@ fn a_go_module_file_is_read_and_its_markers_are_kept_by_strength() {
         "the module files were not read:\n{coverage}"
     );
 
-    /* NOTE: The prose line and nothing else.
-     * A gate that reported the two markers would be asking a project to delete what its toolchain wrote. */
     let default = run(path, &["check", "--format", "human", "go.mod"]);
     let report = String::from_utf8(default.stdout).unwrap();
     assert!(
@@ -7155,10 +9713,6 @@ fn a_go_module_file_is_read_and_its_markers_are_kept_by_strength() {
     );
 }
 
-/// A name that still works has to say that it has moved.
-///
-/// `legal` and `safe` resolve to `conservative` and `standard` so that a repository which pinned one does not break on an upgrade.
-/// Saying nothing is the other half of that bargain going unkept: the run is steered by a name the help no longer lists, and the reader finds out on the day it is removed.
 #[test]
 fn a_run_steered_by_the_old_name_of_a_policy_says_so() {
     let directory = tempfile::tempdir().unwrap();
@@ -7189,12 +9743,6 @@ fn a_run_steered_by_the_old_name_of_a_policy_says_so() {
     );
 }
 
-/// `doctor` says which binary answered, not just which version it claims.
-///
-/// Two builds can both say `ocomment 0.1.0` and disagree about the same file.
-/// That is not hypothetical: a release build and a working-tree build resolved from `mise exec` and from a bare `PATH` on one machine on one day, and the session that hit it spent an afternoon reporting a gate as broken that was not.
-/// A version string cannot tell them apart.
-/// The bytes can.
 #[test]
 fn doctor_names_the_binary_that_answered() {
     let directory = tempfile::tempdir().unwrap();
@@ -7208,7 +9756,6 @@ fn doctor_names_the_binary_that_answered() {
         line.contains("sha256:") && line.contains("ocomment"),
         "the line does not identify the running binary: {line}"
     );
-    /* NOTE: Sixty-four hexadecimal digits, so a truncated or placeholder digest is not mistaken for one. */
     let digest = line.rsplit("sha256:").next().unwrap().trim_end_matches(')');
     assert_eq!(digest.len(), 64, "not a whole digest: {digest:?}");
     assert!(
@@ -7218,7 +9765,6 @@ fn doctor_names_the_binary_that_answered() {
         "not a digest: {digest:?}"
     );
 
-    /* NOTE: The same binary twice, because a digest that changed between two runs of one file would be measuring something other than the file. */
     let again = run(directory.path(), &["doctor"]);
     assert!(
         String::from_utf8_lossy(&again.stdout).contains(line),

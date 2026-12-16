@@ -1,11 +1,18 @@
 version = 1
 
-# NOTE: Markers that take a comment out of reach of a `remove` policy.
-# NOTE: Which of the two tiers each list is, why SQL's and the bundlers' are in the stronger one, and why every language answers even with an empty list:
-# NOTE: see "Markers that survive a removal" in docs/why-kept.md.
-
-# NOTE: The tool tier: `all` is entitled to these.
 protected = [
+  "#region",
+  "groovylint",
+  "tfsec:ignore",
+  "terrascan:skip",
+  "tflint-ignore",
+  "regal",
+  "buf:lint:ignore",
+  "buildifier:",
+  "KEEPDUPS",
+  "NOSORT",
+  "cmake-format:",
+  "zizmor:",
   "shebang", "encoding",
   "sourceMappingURL", "sourceURL",
   "lint-and-formatter", "type-checker",
@@ -25,66 +32,165 @@ protected = [
 ]
 
 load_bearing = [
+  "fish line continuation",
+  "Makefile backslash pair",
+  "Go template whitespace control",
+  "Jinja whitespace control",
+  "XML conditional",
+  "PowerShell signature",
+  "#Requires",
+  "#restore-diagnostics",
+  "#disable-diagnostics",
+  "#disable-next-line",
+  "nix-shell",
+  "Rego metadata",
+  "keep",
+  "gazelle:",
+  "check=",
+  "escape=",
+  "model counting",
+  "independent support",
+  "VUnit",
+  "PSL",
+  "ProB pragma",
+  "Abella clause",
+  "synthesis",
+  "Libadalang test",
+  "SPARK",
+  "TPTP command",
+  "Metamath command",
+  "PVS proof",
+  "SMT-LIB test",
+  "TLA+ annotation",
+  "PlusCal",
+  "TLA+ translation",
+  "#line",
+  "Isabelle document",
+  "Rocq visibility",
+  "Rocq printing",
+  "proof test",
+  "#guard_msgs",
+  "{-@",
+  "JML",
+  "ACSL",
   "go:", "+build", "triple-slash-reference", "syntax=",
   "frozen_string_literal:", "warn_indent:", "shareable_constant_value:",
   "@dart", "swift-tools-version:", "//> using",
-  # NOTE: SQL's two: the server executes one and plans by the other.
+  "Dune OCaml script",
+  "{-#", "GHC line marker", "cabal:", "project:", "stack",
   "optimizer-hint", "version-comment",
-  # NOTE: The bundlers': each decides what comes out of the build.
   "webpack", "vite-ignore",
   "#__PURE__", "@__PURE__", "#__NO_SIDE_EFFECTS__",
-  # NOTE: A mise file task's header: `#MISE` and `#USAGE` define what the task runs and which arguments it takes.
-  # NOTE: A file task is any executable file, so both are read in every language and no entry below names them.
   "MISE", "USAGE"
 ]
 
-# NOTE: Every built-in language answers, an empty list included: surveyed and found to have none is a different claim from nobody having looked.
-# NOTE: The mise task header is the one load-bearing marker read in every language, and it is left out of the entries for the reason the cross-language tool markers are left out of `[protected_by_language]`.
 [load_bearing_by_language]
 go = ["go:", "+build"]
 swift = ["swift-tools-version:"]
-ruby = ["frozen_string_literal:", "warn_indent:", "shareable_constant_value:"]
-shell = ["syntax="]
+ruby = ["frozen_string_literal:", "warn_indent:", "shareable_constant_value:", "nix-shell"]
+shell = ["syntax=", "nix-shell"]
 dart = ["@dart"]
 scala = ["//> using"]
 typescript = ["triple-slash-reference", "webpack", "vite-ignore", "#__PURE__", "@__PURE__", "#__NO_SIDE_EFFECTS__"]
 javascript = ["webpack", "vite-ignore", "#__PURE__", "@__PURE__", "#__NO_SIDE_EFFECTS__"]
 sql = ["optimizer-hint", "version-comment"]
 
-# NOTE: Surveyed and empty; docs/why-kept.md says why each one is.
 rust = []
 ocaml = []
-c = []
-cpp = []
-java = []
+c = ["ACSL"]
+cpp = ["ACSL"]
+java = ["JML"]
 kotlin = []
 csharp = []
 zig = []
 php = []
-perl = []
-# NOTE: Python's one candidate is the encoding declaration, and that is its own kind with its own protection; `# type: ignore` addresses a checker.
-python = []
-# NOTE: The data and markup languages.
-# NOTE: A schema reference -- `#:schema`,
-# NOTE: `# yaml-language-server:` -- tells a validator what to check against and changes no output.
-# NOTE: HTML's conditional comments were read by browsers no longer supported, and an HTML comment is already kept by every policy but `all`.
+perl = ["nix-shell"]
+haskell = ["{-@", "{-#", "GHC line marker", "cabal:", "project:", "stack"]
+xcconfig = []
+bazelrc = []
+gotemplate = ["Go template whitespace control"]
+jinja = ["Jinja whitespace control"]
+xml = ["XML conditional"]
+puppet = []
+powershell = ["PowerShell signature", "#Requires", "nix-shell"]
+groovy = []
+bicep = ["#restore-diagnostics", "#disable-diagnostics", "#disable-next-line"]
+cue = []
+jsonnet = []
+dhall = []
+nix = ["nix-shell"]
+hcl = []
+rego = ["Rego metadata"]
+protobuf = []
+nushell = ["nix-shell"]
+fish = ["fish line continuation", "nix-shell"]
+earthly = []
+dotenv = []
+opam = []
+dune = ["Dune OCaml script"]
+gitconfig = []
+just = []
+starlark = ["keep", "gazelle:"]
+gn = []
+meson = []
+cmake = []
+makefile = ["Makefile backslash pair"]
+dockerfile = ["syntax=", "escape=", "check="]
+batch = []
+ini = []
+properties = []
+ninja = []
+cabal = []
+dimacs = ["model counting", "independent support"]
+vhdl = ["VUnit", "PSL", "synthesis", "proof test"]
+bmethod = ["ProB pragma", "proof test"]
+prism = ["proof test"]
+tamarin = ["proof test"]
+proverif = []
+easycrypt = []
+beluga = ["proof test"]
+abella = ["Abella clause", "proof test"]
+lambdapi = ["proof test"]
+dedukti = []
+saw = ["proof test"]
+cryptol = ["proof test"]
+systemverilog = ["VUnit", "synthesis", "proof test"]
+ada = ["Libadalang test", "SPARK", "proof test"]
+promela = ["proof test"]
+nusmv = ["proof test"]
+tptp = ["TPTP command", "proof test"]
+twelf = ["proof test"]
+mizar = ["proof test"]
+metamath = ["Metamath command"]
+acl2 = ["proof test"]
+pvs = ["PVS proof", "proof test"]
+smtlib = ["SMT-LIB test", "proof test"]
+alloy = ["proof test"]
+quint = ["proof test"]
+tla = ["TLA+ annotation", "PlusCal", "TLA+ translation", "proof test"]
+viper = ["proof test"]
+boogie = ["proof test"]
+dafny = ["proof test"]
+whyml = []
+fstar = ["proof test"]
+sml = ["#line"]
+isabelle = ["Isabelle document"]
+idris = ["proof test"]
+agda = ["{-#", "proof test"]
+rocq = ["Rocq visibility", "Rocq printing"]
+lean = ["proof test", "#guard_msgs"]
+python = ["nix-shell"]
 toml = []
 yaml = []
 jsonc = []
 html = []
 css = []
 markdown = []
-# NOTE: The component formats.
-# NOTE: Their script and style bodies are scanned as the language they are written in, so a bundler annotation inside one is judged as JavaScript and is covered above.
 vue = []
 svelte = []
 lua = []
-r = []
+r = ["nix-shell"]
 
-# NOTE: The same question for the tool tier, and the one that decides whether a default `fix` takes a comment out.
-# NOTE: Only the markers a language's own toolchain reads are named: the cross-language ones -- `eslint`, `noqa`,
-# NOTE: `nolint`, `NOSONAR`, the formatter pragmas -- are recognised in every language, so naming them in each would make a list that is the same everywhere and says nothing about any of them.
-# NOTE: An empty entry is the claim that a language's toolchain adds none of its own.
 [protected_by_language]
 csharp = ["<auto-generated", "ReSharper", "csharpier-ignore"]
 c = ["cppcheck-suppress"]
@@ -94,6 +200,80 @@ go = ["lint:ignore"]
 java = ["$non-nls", "checkstyle:"]
 lua = ["---@diagnostic", "luacheck:", "selene:", "stylua:", "luacov:"]
 perl = ["no critic", "use critic"]
+haskell = []
+xcconfig = []
+bazelrc = []
+gotemplate = []
+jinja = []
+xml = []
+puppet = ["lint:ignore"]
+powershell = ["#region"]
+groovy = ["groovylint"]
+bicep = []
+cue = []
+jsonnet = []
+dhall = []
+nix = []
+hcl = ["tfsec:ignore", "terrascan:skip", "checkov:skip", "trivy:ignore", "tflint-ignore"]
+rego = ["regal"]
+protobuf = ["buf:lint:ignore"]
+nushell = []
+fish = []
+earthly = []
+dotenv = []
+opam = []
+dune = []
+gitconfig = []
+just = []
+starlark = ["buildifier:"]
+gn = ["KEEPDUPS", "NOSORT"]
+meson = []
+cmake = ["cmake-format:"]
+makefile = []
+dockerfile = ["hadolint"]
+batch = []
+ini = []
+properties = []
+ninja = []
+cabal = []
+dimacs = []
+vhdl = []
+bmethod = []
+prism = []
+tamarin = []
+proverif = []
+easycrypt = []
+beluga = []
+abella = []
+lambdapi = []
+dedukti = []
+saw = []
+cryptol = []
+systemverilog = []
+ada = []
+promela = []
+nusmv = []
+tptp = []
+twelf = []
+mizar = []
+metamath = []
+acl2 = []
+pvs = []
+smtlib = []
+alloy = []
+quint = []
+tla = []
+viper = []
+boogie = []
+dafny = []
+whyml = []
+fstar = []
+sml = []
+isabelle = []
+idris = []
+agda = []
+rocq = []
+lean = []
 php = ["phpcs:", "@phpstan-ignore", "@psalm-suppress", "@codeCoverageIgnore"]
 python = ["pylint:", "pragma:"]
 r = ["styler:", "nocov"]
@@ -102,7 +282,7 @@ scala = ["format:"]
 shell = ["hadolint"]
 swift = ["swiftlint:", "swiftformat:", "swift-format-ignore"]
 toml = [":schema", "taplo:"]
-yaml = [
+yaml = ["zizmor:",
   "yaml-language-server:",
   "yamllint",
   "renovate:",
@@ -115,8 +295,6 @@ yaml = [
 ]
 zig = ["zig fmt:"]
 
-# NOTE: Surveyed and holding nothing of their own.
-# NOTE: Rust's formatter and lint suppressions are attributes rather than comments; Kotlin's three tools and the JavaScript family's are in the cross-language set; SQL's linters answer to `noqa`; Markdown's are HTML comments, which every policy but `all` keeps already; and a component format's script body is scanned as the language it is written in.
 rust = []
 ocaml = []
 kotlin = []
@@ -130,15 +308,13 @@ markdown = []
 vue = []
 svelte = []
 
-# NOTE: The mode that removes nothing, for a repository that wants the style rules and not the removals.
-# NOTE: Every kind is listed rather than the table being left out: a policy absent from this matrix is a policy nothing checks, and "keeps everything" is a claim worth checking.
 [policy.none]
 remove = []
 keep = ["line", "block", "doc-line", "doc-block", "license", "directive", "load-bearing", "html-comment", "shebang", "encoding", "optimizer-hint", "version-comment"]
 
 [policy.conservative]
-remove = ["line", "block", "doc-line", "doc-block"]
-keep = ["license", "directive", "load-bearing", "html-comment", "shebang", "encoding", "optimizer-hint", "version-comment"]
+remove = ["line", "block"]
+keep = ["doc-line", "doc-block", "license", "directive", "load-bearing", "html-comment", "shebang", "encoding", "optimizer-hint", "version-comment"]
 
 [policy.standard]
 remove = ["line", "block", "doc-line", "doc-block", "license"]

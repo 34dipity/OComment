@@ -2,29 +2,29 @@
 
 # Languages and dialects
 
-`spec/languages.toml` is the canonical table. The table below is generated from
-that file, while the published pre-commit hooks pass every text file to the CLI
-detector so reserved names and extensionless shebang scripts are covered too.
-The binary embeds that same file, so `ocomment languages` prints these rows in
-columns and `ocomment languages --format json` prints them as JSON.
+`spec/languages.toml` lists the built-in languages, file extensions, reserved names, and dialects.
+Run `ocomment languages` to inspect the embedded table or `ocomment languages --format json` to process it in a script.
+The pre-commit hooks send every text file to the detector, including scripts without an extension.
 
-A dialect changes the lexical rules rather than the file type: `--dialect
-mysql` is still SQL, and only that dialect treats `/*!40101 ... */` as
-something the server executes rather than as a comment.
+A dialect selects lexical rules within a language.
+For example, the `mysql` dialect of SQL treats `/*!40101 ... */` as executable syntax.
 
-A language is chosen from the file extension, and `--language` overrides that
-for a run — which is what `ocomment strip` needs, because standard input has no
-name. `--dialect` picks the dialect for the same run, and `[languages.<name>]
-dialect = "..."` in `.ocomment.toml` picks one for everybody working in the
-repository. An incompatible pair is an error rather than a silent fallback:
+Use `--language` to override detection and `--dialect` to choose a dialect.
+Set `dialect` under `[languages.<name>]` in `.ocomment.toml` for a project default.
+
+When reading standard input, pass a name such as `--stdin-filename Proof.lean` to apply file detection and path overrides.
+Use the option with `strip` or with `-` in `check`, `scan`, or `diff`.
+OComment reads the bytes from standard input and keeps `<stdin>` in reports.
+See [checking proofs and build files](#checking-proofs-and-build-files) for examples and ambiguous extensions.
+
+OComment reports the available dialects when a selection is invalid.
 
 ```console
 $ ocomment strip --language rust --dialect mysql
-ocomment: unsupported dialect `mysql` for rust; supported: standard
+ocomment: invalid effective language/dialect selection: unsupported dialect `mysql` for rust; supported: standard
 ```
 
-OComment has 30 built-in languages covering
-79 file extensions and 18 named dialects.
+OComment has 104 built-in languages covering 263 file extensions and 34 named dialects.
 
 | Language | Extensions | Dialects |
 | --- | --- | --- |
@@ -40,7 +40,7 @@ OComment has 30 built-in languages covering
 | `shell` | `.sh` (`posix-sh`), `.bash` (`bash53`), `.zsh` (`zsh`) | `standard`, `posix-sh`, `bash53`, `zsh` |
 | `html` | `.html`, `.htm`, `.xhtml`, `.shtml` | `standard` |
 | `css` | `.css`, `.scss` (`scss`), `.sass` (`sass`) | `standard`, `scss`, `sass` |
-| `jsonc` | `.jsonc`, `.json5`, `.json` | `standard` |
+| `jsonc` | `.jsonc`, `.json5`, `.json`, `.xctestplan` | `standard` |
 | `sql` | `.sql` | `standard`, `postgresql`, `mysql`, `sqlite`, `t-sql`, `oracle` |
 | `kotlin` | `.kt`, `.kts` | `standard` |
 | `toml` | `.toml` | `standard` |
@@ -53,30 +53,107 @@ OComment has 30 built-in languages covering
 | `dart` | `.dart` | `standard` |
 | `swift` | `.swift` | `standard` |
 | `csharp` | `.cs`, `.csx` | `standard` |
-| `scala` | `.scala`, `.sc` | `standard` |
+| `scala` | `.scala`, `.sc`, `.sbt` | `standard` |
 | `vue` | `.vue` | `standard` |
 | `svelte` | `.svelte` | `standard` |
 | `markdown` | `.md`, `.markdown`, `.rmd` | `standard` |
 | `perl` | `.pl`, `.pm`, `.t` | `standard` |
+| `haskell` | `.hs`, `.hs-boot`, `.hsig`, `.lhs` (`literate-haskell`), `.lhs-boot` (`literate-haskell`) | `standard`, `literate-haskell` |
+| `lean` | `.lean` | `standard` |
+| `rocq` | `.v`, `.coq`, `.rocq` | `standard` |
+| `agda` | `.agda`, `.lagda` (`literate-agda`), `.lagda.tex` (`literate-agda`), `.lagda.md` (`agda-markdown`), `.lagda.typ` (`agda-typst`), `.lagda.org` (`agda-org`), `.lagda.rst` (`agda-rst`), `.lagda.tree` (`agda-forester`) | `standard`, `literate-agda`, `agda-markdown`, `agda-typst`, `agda-org`, `agda-rst`, `agda-forester` |
+| `idris` | `.idr`, `.ipkg` (`idris-package`), `.lidr` (`literate-idris`), `.idr.md` (`idris-markdown`), `.lidr.md` (`idris-markdown`), `.idr.markdown` (`idris-markdown`), `.lidr.markdown` (`idris-markdown`), `.idr.dj` (`idris-markdown`), `.lidr.dj` (`idris-markdown`), `.idr.typ` (`idris-typst`), `.lidr.typ` (`idris-typst`), `.idr.org` (`idris-org`), `.lidr.org` (`idris-org`), `.idr.tex` (`idris-tex`), `.lidr.tex` (`idris-tex`), `.idr.ltx` (`idris-tex`), `.lidr.ltx` (`idris-tex`) | `standard`, `literate-idris`, `idris-markdown`, `idris-typst`, `idris-org`, `idris-tex`, `idris-package` |
+| `isabelle` | `.thy` | `standard` |
+| `sml` | `.sml`, `.sig`, `.fun` | `standard` |
+| `fstar` | `.fst`, `.fsti` | `standard` |
+| `whyml` | `.why`, `.mlw` | `standard` |
+| `dafny` | `.dfy` | `standard` |
+| `boogie` | `.bpl` | `standard` |
+| `viper` | `.vpr` | `standard` |
+| `tla` | `.tla` | `standard` |
+| `quint` | `.qnt` | `standard` |
+| `alloy` | `.als` | `standard` |
+| `smtlib` | `.smt2`, `.smt`, `.smtlib`, `.sy` | `standard` |
+| `pvs` | `.pvs` | `standard` |
+| `acl2` | `.acl2`, `.lisp`, `.lsp` | `standard` |
+| `metamath` | `.metamath` | `standard` |
+| `mizar` | `.miz` | `standard` |
+| `twelf` | `.elf`, `.lf` | `standard` |
+| `tptp` | `.p`, `.ax`, `.tptp` | `standard` |
+| `nusmv` | `.smv` | `standard` |
+| `promela` | `.pml`, `.prom` | `standard` |
+| `ada` | `.adb`, `.ads`, `.ada`, `.gpr` | `standard` |
+| `systemverilog` | `.sv`, `.svh`, `.vh` | `standard` |
+| `cryptol` | `.cry`, `.cry.tex` (`cryptol-tex`), `.cry.rst` (`cryptol-rst`), `.cry.md` (`cryptol-markdown`), `.cry.markdown` (`cryptol-markdown`) | `standard`, `cryptol-tex`, `cryptol-rst`, `cryptol-markdown` |
+| `saw` | `.saw` | `standard` |
+| `dedukti` | `.dk` | `standard` |
+| `lambdapi` | `.lp` | `standard` |
+| `abella` | `.thm` | `standard` |
+| `beluga` | `.bel` | `standard` |
+| `easycrypt` | `.ec`, `.eca` | `standard` |
+| `proverif` | `.pv`, `.pvl`, `.pcv` | `standard` |
+| `tamarin` | `.spthy` | `standard` |
+| `prism` | `.prism`, `.pctl`, `.csl` | `standard` |
+| `bmethod` | `.mch`, `.ref`, `.imp` | `standard` |
+| `vhdl` | `.vhd`, `.vhdl`, `.vho` | `standard` |
+| `dimacs` | `.dimacs`, `.qdimacs`, `.wcnf` | `standard` |
+| `cabal` | `.cabal` | `standard` |
+| `ninja` | `.ninja` | `standard` |
+| `properties` | `.properties` | `standard` |
+| `ini` | `.ini` | `standard` |
+| `batch` | `.bat`, `.cmd` | `standard` |
+| `dockerfile` | `.dockerfile`, `.containerfile` | `standard` |
+| `makefile` | `.mk`, `.mak`, `.make` | `standard` |
+| `cmake` | `.cmake` | `standard` |
+| `meson` | `.meson` | `standard` |
+| `gn` | `.gn`, `.gni` | `standard` |
+| `starlark` | `.bzl`, `.star`, `.bazel`, `.buck` | `standard` |
+| `just` | `.just` | `standard` |
+| `gitconfig` | `.gitconfig` | `standard` |
+| `opam` | `.opam`, `.opam.locked` | `standard` |
+| `dune` | `.dune` | `standard` |
+| `dotenv` | `.env` | `standard` |
+| `earthly` | `.earthfile` | `standard` |
+| `fish` | `.fish` | `standard` |
+| `nushell` | `.nu` | `standard` |
+| `protobuf` | `.proto`, `.proto3` | `standard` |
+| `rego` | `.rego` | `standard` |
+| `hcl` | `.hcl`, `.tf`, `.tfvars`, `.tofu` | `standard` |
+| `nix` | `.nix` | `standard` |
+| `dhall` | `.dhall` | `standard` |
+| `jsonnet` | `.jsonnet`, `.libsonnet` | `standard` |
+| `cue` | `.cue` | `standard` |
+| `bicep` | `.bicep`, `.bicepparam` | `standard` |
+| `groovy` | `.groovy`, `.gvy`, `.gy`, `.gsh`, `.gradle`, `.jenkinsfile` | `standard` |
+| `powershell` | `.ps1`, `.psm1`, `.psd1` | `standard` |
+| `puppet` | `.pp` | `standard` |
+| `xml` | `.xml`, `.pom`, `.csproj`, `.vcxproj`, `.fsproj`, `.vbproj`, `.props`, `.targets`, `.xaml`, `.nuspec`, `.resx`, `.runsettings`, `.wixproj`, `.xslt`, `.xsl`, `.xsd`, `.plist`, `.entitlements`, `.xcprivacy`, `.xcscheme`, `.xcworkspacedata` | `standard` |
+| `jinja` | `.j2`, `.jinja`, `.jinja2` | `standard` |
+| `gotemplate` | `.gotmpl`, `.gohtml`, `.tpl` | `standard` |
+| `bazelrc` | `.bazelrc` | `standard` |
+| `xcconfig` | `.xcconfig` | `standard` |
 
 ## Detected without an extension
 
-A file whose extension decides nothing is looked up by its whole name, and a
-file with no name at all — a script on standard input — is read from its `#!`
-line. A name is matched without regard to case. A direct shebang uses only the
-executable basename; for `/usr/bin/env`, options, assignments, `--`, and
-`-S`/`--split-string` are consumed to find the executable it actually launches.
-Parent directories, option values, and program arguments are never searched for
-an interpreter-looking name.
+OComment checks the file extension, then the file name, then the shebang.
+File names match regardless of case.
+For an interpreter path, OComment reads the executable name.
+For `/usr/bin/env`, OComment processes options, assignments, `--`, and `-S` or `--split-string` to find the executable.
+A name in a parent directory, an option value, or a script argument does not select an interpreter.
+For [`nix-shell`](https://nix.dev/manual/nix/2.36/command-ref/nix-shell), OComment reads a single `-i` interpreter from the `#! nix-shell` lines.
+For example, `#! nix-shell -i bash -p git` selects Bash and keeps the package declaration.
+OComment recognizes shell, Python, Ruby, Perl, R, fish, Nushell and PowerShell programs in the table below.
+If the interpreter is missing, ambiguous or unsupported, pass `--language` explicitly.
 
 | Language | File names | Shebangs |
 | --- | --- | --- |
 | `javascript` | — | `node`, `deno` |
-| `python` | — | `python` |
-| `shell` | `Dockerfile`, `Containerfile`, `Makefile`, `GNUmakefile`, `.profile`, `.bashrc`, `.zshrc` | `sh`, `bash`, `zsh` |
+| `python` | `SConstruct`, `SConscript`, `wscript` | `python` |
+| `shell` | `.profile`, `.bashrc`, `.zshrc`, `.envrc`, `.xprofile`, `.bash_profile`, `.bash_login`, `.bash_logout`, `.zprofile`, `.zshenv`, `.zlogin`, `.zlogout`, `PKGBUILD` | `sh`, `bash`, `zsh` |
+| `jsonc` | `MODULE.bazel.lock` | — |
 | `toml` | `Cargo.lock`, `Pipfile`, `poetry.lock`, `uv.lock`, `pdm.lock` | — |
 | `lua` | — | `lua`, `luajit` |
-| `yaml` | `.clang-format`, `.clang-tidy`, `.yamllint` | — |
+| `yaml` | `.clang-format`, `.clang-tidy`, `.yamllint`, `.ansible-lint`, `.clangd`, `.yamlfmt` | — |
 | `php` | — | `php` |
 | `ruby` | `Gemfile`, `Rakefile`, `Guardfile`, `Capfile`, `Vagrantfile`, `Brewfile`, `Podfile`, `Fastfile`, `Appfile`, `Berksfile`, `Thorfile`, `Dangerfile`, `.irbrc`, `.pryrc` | `truffleruby`, `jruby`, `ruby` |
 | `r` | `.Rprofile` | `rscript`, `r` |
@@ -85,6 +162,173 @@ an interpreter-looking name.
 | `csharp` | — | `dotnet-script` |
 | `scala` | — | `scala-cli`, `scala` |
 | `perl` | — | `perl` |
+| `haskell` | — | `runghc`, `runhaskell` |
+| `lean` | — | `lean` |
+| `idris` | — | `idris2`, `idris` |
+| `isabelle` | `ROOT` | — |
+| `cabal` | `cabal.project`, `cabal.project.local`, `cabal.project.freeze` | — |
+| `ini` | `.npmrc`, `.pylintrc`, `.coveragerc`, `setup.cfg`, `ansible.cfg` | — |
+| `dockerfile` | `Dockerfile`, `Containerfile` | — |
+| `makefile` | `Makefile`, `GNUmakefile`, `BSDmakefile`, `Makefile.am`, `Makefile.in` | — |
+| `cmake` | `CMakeLists.txt` | — |
+| `meson` | `meson.build`, `meson.options`, `meson_options.txt` | — |
+| `gn` | `.gn` | — |
+| `starlark` | `BUILD`, `WORKSPACE`, `BUCK`, `TARGETS`, `Tiltfile` | — |
+| `just` | `justfile`, `.justfile` | `just` |
+| `gitconfig` | `.gitconfig`, `.gitmodules` | — |
+| `opam` | `opam`, `opam.locked` | — |
+| `dune` | `dune`, `dune-project`, `dune-workspace` | — |
+| `dotenv` | `.env` | — |
+| `earthly` | `Earthfile` | — |
+| `fish` | — | `fish` |
+| `nushell` | — | `nu` |
+| `groovy` | `Jenkinsfile` | `groovy` |
+| `powershell` | — | `pwsh`, `powershell` |
+| `xml` | `NuGet.Config`, `packages.config`, `App.config`, `Web.config` | — |
+| `bazelrc` | `.bazelrc`, `bazel.rc` | — |
+
+## Checking proofs and build files
+
+Preview proposed changes with `ocomment diff`.
+Run `ocomment check --explain` to see which rules keep a comment.
+Both commands exit with status 1 when they find comments to remove.
+The examples use the default `conservative` policy.
+Pass `--policy conservative` to override a different project or user setting.
+
+```sh
+ocomment diff Proof.lean Proof.v Proof.lagda.md
+ocomment check --explain .github/workflows/ci.yml .gitlab-ci.yml
+ocomment check Jenkinsfile Dockerfile Makefile BUILD.bazel main.tf
+ocomment strip --stdin-filename Proof.lhs < Proof.lhs
+```
+
+Pass hidden paths explicitly or set `hidden = true` under `[files]` in `.ocomment.toml` for directory searches.
+Check the [exclusions](configuration.md) before scanning a whole repository.
+
+### Choosing a scanner
+
+An explicit `--language` takes precedence over project profiles.
+A project profile takes precedence over automatic detection.
+Selecting Haskell, Agda, Idris, or Cryptol preserves the literate dialect implied by a matching filename unless you specify a dialect.
+Use `--dialect standard` to read ordinary source in a file with a literate extension.
+
+| Input | Automatic selection | Explicit selection |
+| --- | --- | --- |
+| `.v` | Rocq unless the opening syntax indicates Verilog | `--language rocq` or `--language verilog` |
+| `.mm` | Metamath for a database opener such as `$c`, otherwise Objective-C++ | `--language metamath` or `--language cpp --dialect objective-cpp` |
+| `.cnf` | DIMACS for a `p cnf` or `p wcnf` header with numeric counts after any leading comments | `--language dimacs` for a fragment |
+| `.lagda.md`, `.idr.md`, `.cry.md` | Literate Agda, Idris, or Cryptol, even when an editor reports Markdown | `--language markdown` for a regular Markdown document |
+
+The reserved names `BUILD`, `WORKSPACE`, `BUCK`, `TARGETS`, and `ROOT` require uppercase letters.
+For a script named `build`, OComment reads the shebang.
+
+When a suffix has no language of its own, OComment recognizes names such as `Dockerfile.test`, `Makefile.ci`, and `Jenkinsfile.release`.
+A known suffix takes precedence, so `Jenkinsfile.yaml` selects YAML.
+A Docker ignore file such as `Dockerfile.test.dockerignore` does not select the Dockerfile scanner.
+
+### Proofs, specifications, and solver inputs
+
+OComment identifies comment boundaries without invoking a compiler or prover.
+Run the project's verifier on the edited source before accepting a change.
+
+The [Lean](https://lean-lang.org/doc/reference/latest/Source-Files-and-Modules/) scanner recognizes nested `/- … -/` comments, escaped identifiers, raw strings, and documentation.
+A documentation comment supplying the expected output of `#guard_msgs` stays in place under `--policy all`.
+The [Lean lexer](https://github.com/leanprover/lean4/blob/v4.35.0/src/Lean/Parser/Basic.lean#L515-L539) ends a line comment at a line feed.
+OComment replaces tabs, form feeds, and isolated carriage returns in removed Lean blocks with spaces and preserves CRLF pairs.
+The [Rocq](https://rocq-prover.org/doc/V9.3.0/refman/language/core/basic.html) scanner handles nested comments and quoted delimiters.
+OComment keeps visibility and printing commands for [rocq doc](https://rocq-prover.org/doc/V9.3.0/refman/using/tools/coqdoc.html) under every policy.
+The formatter leaves Rocq documentation blocks intact so that command examples and verbatim text keep their layout.
+Isabelle cartouches keep their contents.
+
+OComment edits the code in literate sources and preserves the surrounding prose and delimiters.
+[Literate Agda](https://agda.readthedocs.io/en/latest/tools/literate-programming.html) supports TeX, Markdown, Org, reStructuredText, Typst, and Forester.
+The [Agda reader](https://github.com/agda/agda/blob/v2.9.0/src/full/Agda/Utils/IO/UTF8.hs#L20-L36) treats form feeds, carriage returns, U+0085, U+2028, and U+2029 as line breaks.
+The [Agda parser](https://github.com/agda/agda/blob/v2.9.0/src/full/Agda/Syntax/Parser/Literate.hs#L191-L294) accepts vertical tabs around Markdown and Typst fences, Org markers and reStructuredText literal block markers.
+A line containing only Unicode whitespace leaves a pending reStructuredText literal block open.
+By default, OComment leaves a literate Agda file unchanged if a fence has no closing marker.
+The [Idris package lexer](https://github.com/idris-lang/Idris2/blob/v0.8.0/src/Parser/Lexer/Package.idr#L99-L119) allows consecutive dashes in names such as `base--extra`.
+OComment selects `idris-package` for `.ipkg` files and preserves package and dependency names.
+In Idris source, `<--` is an operator and `%cg` passes its arguments to a code generator.
+The [Idris lexer](https://github.com/idris-lang/Idris2/blob/v0.8.0/src/Parser/Lexer/Common.idr#L10-L14) reads past a bare carriage return inside a line comment.
+Literate Idris processes line breaks before tokenization.
+[Literate Idris](https://idris2.readthedocs.io/en/latest/reference/literate.html) supports visible and hidden Bird tracks, Markdown, Djot, Org, Typst, and TeX.
+Literate Cryptol supports Markdown, reStructuredText, and TeX.
+
+In TLA+, OComment protects [PlusCal](https://lamport.azurewebsites.net/tla/p-manual.pdf) algorithms, translation markers, and type annotations.
+SMT-LIB quoted symbols preserve semicolons.
+In DIMACS, model counting instructions survive removal of ordinary comments.
+
+The C and C++ scanners recognize ACSL annotations.
+The Java scanner protects JML annotations and the Haskell scanner protects Liquid Haskell annotations.
+Rust verification tools use the Rust scanner.
+
+### Pipelines, manifests, and templates
+
+[GitHub Actions](https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax) and [GitLab CI/CD](https://docs.gitlab.com/ci/yaml/) workflows use the YAML scanner.
+A block scalar can contain a script whose hashes are part of the YAML value.
+OComment leaves the script intact.
+Scan a standalone script in its own language.
+
+The [Dockerfile](https://docs.docker.com/reference/dockerfile/) scanner recognizes parser directives in the header and preserves hashes in instruction arguments and heredoc bodies.
+Earthfile has its own rules for inline comments and quoted arguments.
+Make and Just recipes contain command text.
+The [CMake](https://cmake.org/cmake/help/latest/manual/cmake-language.7.html) scanner preserves bracket arguments.
+Starlark handles Bazel build definitions, while the [Bazel configuration](https://bazel.build/run/bazelrc) scanner joins continued lines before recognizing comments.
+
+[Xcode build configuration files](https://developer.apple.com/documentation/xcode/adding-a-build-configuration-file-to-your-project/) use `//` for line comments.
+In a [setting value](https://github.com/swiftlang/swift-build/blob/f73113b154a7a06bbbaf1d3166562befd34914ec/Sources/SWBMacro/MacroConfigFileParser.swift#L380-L441), `//` starts a comment even inside quotes.
+OComment preserves those slashes inside an include path or a setting condition.
+It follows continued values across line breaks and stops on an unclosed include path or condition.
+
+Xcode schemes and workspace files use XML.
+OComment detects XML property lists, entitlements, and privacy manifests and skips binary and OpenStep property lists.
+Xcode test plans use the JSON scanner.
+
+Jenkins pipelines and Groovy build scripts use the Groovy scanner.
+Gradle files ending in `.gradle.kts` use Kotlin.
+Terraform and OpenTofu use the HCL scanner for [string templates and heredocs](https://developer.hashicorp.com/terraform/language/expressions/strings).
+
+In [Git configuration](https://git-scm.com/docs/git-config) and `.gitmodules`, both `#` and `;` can start comments outside double quotes.
+The [Dune](https://dune.readthedocs.io/en/stable/reference/lexical-conventions.html) scanner reads semicolon comments and preserves hashes and pipes inside atoms.
+All three layouts keep adjacent block strings separate when a comment line divides them.
+Files that start with the [OCaml script marker](https://github.com/ocaml/dune/blob/3.24.2/src/dune_lang/dune_file_script.mll) use OCaml comment syntax.
+OComment keeps the marker even under `--policy all`.
+The [opam](https://opam.ocaml.org/doc/Manual.html) scanner handles ordinary and triple-quoted strings, line comments, and nested block comments.
+It preserves URL fragments and Markdown headings inside quoted fields.
+Jinja and Go templates keep comments that control whitespace.
+
+PowerShell accepts [typographic quotation marks](https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_quoting_rules) in strings and here-strings.
+OComment preserves hashes inside braced variable names and protects verbatim input after the [stop-parsing token](https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_parsing#the-stop-parsing-token) `--%`.
+In command arguments, a hash can belong to the text before it.
+OComment leaves ambiguous suffixes such as `item[0]#part` intact.
+Separate a trailing comment from the argument with a space.
+The default policy keeps [PowerShell help](https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_comment_based_help) and `#Requires` directives.
+OComment recognizes a trailing [signature block](https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_signing) and preserves the script by default.
+OComment does not validate signatures.
+
+### Layout and migration
+
+All layouts preserve significant indentation and line boundaries in layout-sensitive proof sources.
+In [fish](https://github.com/fish-shell/fish-shell/blob/4.0.2/src/tokenizer.rs#L300-L339), a backslash at an argument boundary can continue a command across comment lines.
+OComment keeps the comments because a blank line would end the command.
+Makefile removals avoid padding that would change a variable value.
+[GNU Make](https://github.com/mirror/make/blob/4.4.1/src/read.c#L2237-L2250) counts each pair of backslashes immediately before a comment marker as one backslash.
+OComment keeps the comment because removing the marker would change the value.
+XML and template comments can span lines.
+Removing their complete spans can change line numbers even with `lines` or `columns`.
+
+Dockerfile and Makefile now use dedicated scanners in place of the shell scanner.
+If you set `enabled = false` under `[languages.shell]`, OComment still skips files named `Dockerfile`, `Containerfile`, `Makefile`, or `GNUmakefile` regardless of case.
+To scan either pair, set `enabled = true` under `[languages.dockerfile]` or `[languages.makefile]`.
+The shell exclusion covers only the four names that used the shell scanner.
+To skip all inputs for either scanner, including `Dockerfile.dev` or `rules.mk`, set `enabled = false` for the corresponding language.
+Move any shell policy settings you want to keep for build files to the corresponding language section.
+
+Reports for `dune`, `dune-project` and `dune-workspace` now identify the built-in `dune` scanner instead of a profile.
+The `gitconfig` and `opam` scanners replace the bundled `hash-anywhere` profile for `.gitmodules` and `.opam` files.
+Update report filters and exhaustive matches on the public Rust enums `Language` and `Dialect`.
+Use `Language::dialects()` to list the accepted dialects for a language.
+See [protected comments](why-kept.md) for the effects of policy and explicit overrides.
 
 ## Anything else
 
@@ -292,15 +536,28 @@ exactly where the lexer says one does: a `<` preceded by space,
 tab, line feed, `{`, `(` or `>` and followed by an XML name start,
 `!` or `?`.
 
-Vue and Svelte components are HTML with code in the template: a
-`<!-- ... -->` is an HTML comment, and `{{ ... }}` in Vue or
-`{ ... }` in Svelte opens an expression whose comments are
-comments — in Vue, a `v-pre` element makes its whole content raw
-text instead. The `<script>` and `<style>` bodies are scanned as
-their own languages, the `lang` attribute choosing which: `ts` and
-`tsx` select TypeScript, `jsx` JavaScript with JSX, and `scss` and
-the indented `sass` the SCSS dialect. A `lang` this scanner has no
-rules for — `coffee`, `less`, `pug` — makes the whole block opaque.
+In Vue and Svelte templates, `<!-- ... -->` marks an HTML comment.
+OComment checks JavaScript comments inside `{{ ... }}` in Vue and `{ ... }` in Svelte.
+The `lang` attribute selects the language of a `<script>` or `<style>` block.
+Use `ts` or `tsx` for TypeScript, `jsx` for JavaScript with JSX, and `scss` or `sass` for Sass.
+OComment leaves unsupported block languages and Vue custom blocks unchanged.
+
+Vue closes an interpolation at the first `}}`.
+OComment leaves an expression unchanged when HTML character references could change how Vue reads it.
+For example, a pair of `&quot;` references can enclose `/* text */` in a string.
+In a directive attribute, `mask&ampValue` keeps its bitwise `&`, so the scanner still checks the expression.
+The scanner preserves raw text inside HTML `script` and `style` elements.
+In `title` and `textarea`, it checks interpolations and preserves other markup as text.
+Inside SVG and MathML, Vue can treat the same markup as child elements.
+
+On a root `<template v-pre>`, the HTML comment policy still applies.
+OComment skips expressions and directive values under `v-pre` and leaves nested `v-pre` elements unchanged.
+OComment checks closing tag names and the order of nested elements.
+Like Vue, OComment ignores closing tags for lowercase void elements such as `</br>` and `</img>`.
+Missing or mismatched end tags prevent edits by default.
+OComment also stops edits if a trailing line comment in an interpolation contains a complete tag.
+A comment can quote a tag when the JavaScript expression continues on the next line.
+For example, `x // </template>` can continue with `<limit === (actual > floor)` on the next line.
 
 SCSS and the indented Sass syntax are CSS plus two rules: `//`
 opens a silent comment, and `#{ ... }` opens an interpolation
@@ -315,16 +572,25 @@ names — ```rust, `{r}` and `c++` all reach their scanners — and an
 inline code span or an indented code block is opaque, so a `//` or
 a `/*` inside one is code text, not a comment.
 
-Perl is scanned conservatively: a `#` runs to the end of its
-line, a POD block is opaque, and every quote word — the single
-and double quotes and backticks, `q`, `qq`, `qw`, `qx`, `m`,
-`s`, `tr` and `y` with delimiters of their own, and the
-here-documents — hides a `#` written inside it. A `/` directly
-after a closing parenthesis, bracket or brace is reported as
-lexically ambiguous: perl reads `f() /a#b/` as a regular
-expression and `(2) / 2` as a division, and only the parse
-context tells which, so the file is called invalid and nothing
-is edited.
+Haskell reads each [operator](https://www.haskell.org/onlinereport/haskell2010/haskellch2.html) as a whole, so `<--` and `--⊕` remain code.
+GHC pragmas and Cabal and Stack headers are load-bearing.
+GHC also reads line markers inside block comments.
+OComment preserves the whole block when a line starts with `#line`, a hash followed by a digit, or a hash followed by one space and a digit.
+A backslash before a newline can join two lines during preprocessing.
+OComment keeps comments that prevent a line splice and line comments that continue across a newline.
+OComment also checks external Haskell spans for line markers and backslashes at line breaks.
+The built-in scanner compares the physical lines with the text after line splicing.
+It edits only comments with matching boundaries and kinds.
+[Haskell 2010](https://www.haskell.org/onlinereport/haskell2010/haskellch2.html) and GHC 9.14.1 disagree on whether a form feed or a lone carriage return ends a line comment.
+OComment leaves comments with ambiguous endings untouched.
+All layouts preserve [binding columns](https://www.haskell.org/onlinereport/haskell2010/haskellch10.html), tabs and line endings.
+Haddock continuations belong to the preceding documentation comment.
+In [literate source](https://www.haskell.org/onlinereport/literate.html), only Bird tracks and LaTeX code blocks are scanned.
+
+Perl comments begin with `#` outside literals, quote operators, here-documents, and POD blocks.
+OComment recognizes the [defined-or operator](https://perldoc.perl.org/perlop#Logical-Defined-Or) in `$steps[0] // q{# fallback}` and preserves the hash in the quoted value.
+A single slash after a closing parenthesis, bracket, or brace can start a regular expression or denote division.
+OComment reports ambiguous inputs such as `f() /a#b/` and `(2) / 2` and leaves the file unchanged by default.
 
 YAML is scanned lexically, and `valid` is a lexical answer: the
 shapes a YAML *parser* rejects are not all shapes a lexer can see.

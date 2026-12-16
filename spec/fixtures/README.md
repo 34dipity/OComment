@@ -67,7 +67,7 @@ both loaders read only `*.json`.
 | `language` | yes | A built-in language name. `apply_edits` and the profile operations still need one; it is not read there. |
 | `dialect` | no | The vendor rules to lex with. It sits beside `language` because the two together choose the grammar, while `options` holds the policy knobs. |
 | `operation` | no | `transform` when absent. One of the protocol operations: `scan`, `transform`, `apply_edits`, `transform-spans`, `scan-profile`, `transform-profile`. |
-| `options` | no | `ScanOptions` fields under their frozen serde names — `policy`, `force_invalid`, `force_protected`, `keep_kinds`, `remove_kinds`, `keep_regex`, `remove_regex` — plus `layout`. `policy` defaults to `safe` and `layout` to `lines`; everything else defaults as `ScanOptions::default` does. An unknown key is an error, not a no-op. |
+| `options` | no | The [differential protocol](../differential-protocol.md) defaults to `conservative` and `lines` and rejects unknown keys. |
 | `source_utf8` / `source_base64` | exactly one | The source bytes. |
 | `spans` | `transform-spans` | Ordered `{start, end, kind}` comment spans an external scanner is pretending to have found. |
 | `edits` | `apply_edits` | Ordered `{span: {start, end}, replacement_base64}` edits. |

@@ -1,6 +1,3 @@
-# NOTE: Hook definitions pre-commit reads when this repository is a `repo:` entry.
-# NOTE: Why they take every text file, and why `language: system`:
-# NOTE: see "The published pre-commit hooks" in docs/ci.md.
 - id: ocomment-check
   name: ocomment check
   description: 'Report removable comments in the text files from pre-commit staging; pre-commit temporarily hides unstaged changes, exit 1 blocks the commit, and exit 2 reports an invalid source, configuration, plugin, or I/O failure.'

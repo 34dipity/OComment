@@ -1,0 +1,2035 @@
+{
+  "version": 1,
+  "cases": [
+    {
+      "id": "beluga-directive-after-line-marker",
+      "language": "beluga",
+      "operation": "scan",
+      "options": {
+        "policy": "standard",
+        "layout": "columns"
+      },
+      "source_utf8": "%%region",
+      "note": "The complete line marker precedes the directive.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 8,
+            "kind": "directive",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "mizar-directive-after-line-marker",
+      "language": "mizar",
+      "operation": "transform",
+      "options": {
+        "policy": "conservative",
+        "layout": "compact",
+        "force_protected": true
+      },
+      "source_utf8": "::endregion",
+      "note": "The complete line marker precedes the directive.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 11,
+            "kind": "directive",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "::endregion"
+      }
+    },
+    {
+      "id": "tla-directive-after-line-marker",
+      "language": "tla",
+      "operation": "transform",
+      "options": {
+        "policy": "standard",
+        "layout": "lines"
+      },
+      "source_utf8": "\\*#region \n",
+      "note": "The complete line marker precedes the directive.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 10,
+            "kind": "directive",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "\\*#region \n"
+      }
+    },
+    {
+      "id": "twelf-directive-after-line-marker",
+      "language": "twelf",
+      "operation": "transform",
+      "options": {
+        "policy": "conservative",
+        "layout": "lines"
+      },
+      "source_utf8": "%%prettier-ignore\n",
+      "note": "The complete line marker precedes the directive.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 17,
+            "kind": "directive",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "%%prettier-ignore\n"
+      }
+    },
+    {
+      "id": "abella-directive-after-line-marker",
+      "language": "abella",
+      "operation": "transform",
+      "options": {
+        "policy": "standard",
+        "layout": "lines"
+      },
+      "source_utf8": "%%rustfmt::skip\n",
+      "note": "The complete line marker precedes the directive.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 15,
+            "kind": "directive",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "%%rustfmt::skip\n"
+      }
+    },
+    {
+      "id": "pvs-directive-after-line-marker",
+      "language": "pvs",
+      "operation": "transform",
+      "options": {
+        "policy": "conservative",
+        "layout": "lines"
+      },
+      "source_utf8": "%%#endregion\n",
+      "note": "The complete line marker precedes the directive.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 12,
+            "kind": "directive",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "%%#endregion\n"
+      }
+    },
+    {
+      "id": "tptp-directive-after-line-marker",
+      "language": "tptp",
+      "operation": "transform",
+      "options": {
+        "policy": "standard",
+        "layout": "lines"
+      },
+      "source_utf8": "%%shellcheck disable=SC1000\n",
+      "note": "The complete line marker precedes the directive.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 27,
+            "kind": "directive",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "%%shellcheck disable=SC1000\n"
+      }
+    },
+    {
+      "id": "smtlib-directive-after-line-marker",
+      "language": "smtlib",
+      "operation": "transform",
+      "options": {
+        "policy": "conservative",
+        "layout": "lines"
+      },
+      "source_utf8": ";;; region\n",
+      "note": "The complete line marker precedes the directive.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 10,
+            "kind": "directive",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": ";;; region\n"
+      }
+    },
+    {
+      "id": "acl2-directive-after-line-marker",
+      "language": "acl2",
+      "operation": "transform",
+      "options": {
+        "policy": "standard",
+        "layout": "lines"
+      },
+      "source_utf8": ";;; noqa\n",
+      "note": "The complete line marker precedes the directive.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 8,
+            "kind": "directive",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": ";;; noqa\n"
+      }
+    },
+    {
+      "id": "ini-directive-after-line-marker",
+      "language": "ini",
+      "operation": "transform",
+      "options": {
+        "policy": "conservative",
+        "layout": "lines"
+      },
+      "source_utf8": ";;; #endregion\n",
+      "note": "The complete line marker precedes the directive.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 14,
+            "kind": "directive",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": ";;; #endregion\n"
+      }
+    },
+    {
+      "id": "dune-directive-after-line-marker",
+      "language": "dune",
+      "operation": "transform",
+      "options": {
+        "policy": "standard",
+        "layout": "lines"
+      },
+      "source_utf8": ";;; region\n",
+      "note": "The complete line marker precedes the directive.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 10,
+            "kind": "directive",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": ";;; region\n"
+      }
+    },
+    {
+      "id": "batch-directive-after-line-marker",
+      "language": "batch",
+      "operation": "transform",
+      "options": {
+        "policy": "conservative",
+        "layout": "lines"
+      },
+      "source_utf8": "@rEm region\n",
+      "note": "The complete line marker precedes the directive.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 11,
+            "kind": "directive",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "@rEm region\n"
+      }
+    },
+    {
+      "id": "dimacs-directive-after-line-marker",
+      "language": "dimacs",
+      "operation": "transform",
+      "options": {
+        "policy": "standard",
+        "layout": "lines"
+      },
+      "source_utf8": "c region\n",
+      "note": "The complete line marker precedes the directive.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 8,
+            "kind": "directive",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "c region\n"
+      }
+    },
+    {
+      "id": "acl2-line-with-block-ending",
+      "language": "acl2",
+      "operation": "transform",
+      "options": {
+        "policy": "conservative",
+        "layout": "lines"
+      },
+      "source_utf8": ";shellcheck*/\n",
+      "note": "A block closer at the end of a line comment is text.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 13,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "\n"
+      }
+    },
+    {
+      "id": "c-contract",
+      "language": "c",
+      "operation": "scan",
+      "options": {
+        "policy": "all",
+        "layout": "compact"
+      },
+      "source_utf8": "int value;\n//@ requires n > 0;\n/*@ ensures \\result >= 0; */\n// note\n",
+      "note": "ACSL contracts must reach the verifier.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 11,
+            "end": 30,
+            "kind": "load-bearing",
+            "action": "keep"
+          },
+          {
+            "start": 31,
+            "end": 59,
+            "kind": "load-bearing",
+            "action": "keep"
+          },
+          {
+            "start": 60,
+            "end": 67,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "cpp-contract",
+      "language": "cpp",
+      "operation": "scan",
+      "options": {
+        "policy": "all",
+        "layout": "compact"
+      },
+      "source_utf8": "/*@ invariant n >= 0; */\n// note\n",
+      "note": "The annotation opener must be adjacent to the comment marker.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 24,
+            "kind": "load-bearing",
+            "action": "keep"
+          },
+          {
+            "start": 25,
+            "end": 32,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "java-specification",
+      "language": "java",
+      "operation": "scan",
+      "options": {
+        "policy": "all",
+        "layout": "compact"
+      },
+      "source_utf8": "//@ requires n > 0;\n/*@ ensures true; @*/\n// note\n",
+      "note": "The JML verifier reads both line and block specifications.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 19,
+            "kind": "load-bearing",
+            "action": "keep"
+          },
+          {
+            "start": 20,
+            "end": 41,
+            "kind": "load-bearing",
+            "action": "keep"
+          },
+          {
+            "start": 42,
+            "end": 49,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "haskell-refinement",
+      "language": "haskell",
+      "operation": "scan",
+      "options": {
+        "policy": "all",
+        "layout": "compact"
+      },
+      "source_utf8": "module Foo where\n{-@ measure size @-}\n-- note\n",
+      "note": "LiquidHaskell specifications can appear after the module header.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 17,
+            "end": 37,
+            "kind": "load-bearing",
+            "action": "keep"
+          },
+          {
+            "start": 38,
+            "end": 45,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "yaml-ci-run-block",
+      "language": "yaml",
+      "operation": "transform",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "jobs:\n  build:\n    steps:\n      - run: | # zizmor: ignore[artipacked]\n          echo \"# input\"\n          # shell body\n        shell: bash # note\n",
+      "note": "Literal workflow steps are data for YAML and retain embedded shell comments.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 41,
+            "end": 69,
+            "kind": "directive",
+            "action": "keep"
+          },
+          {
+            "start": 138,
+            "end": 144,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "jobs:\n  build:\n    steps:\n      - run: | # zizmor: ignore[artipacked]\n          echo \"# input\"\n          # shell body\n        shell: bash \n"
+      }
+    },
+    {
+      "id": "lean-directive-does-not-cross-lines",
+      "language": "lean",
+      "operation": "scan",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "--\nRUN: x\n-- CHECK: result\n",
+      "note": "A blank comment cannot borrow a marker from the following source line.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 2,
+            "kind": "line",
+            "action": "remove"
+          },
+          {
+            "start": 10,
+            "end": 26,
+            "kind": "load-bearing",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "cmake-tool-tier",
+      "language": "cmake",
+      "operation": "transform",
+      "options": {
+        "policy": "all",
+        "layout": "lines"
+      },
+      "source_utf8": "# cmake-format: off\n",
+      "note": "A linter instruction can be removed with the all policy.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 19,
+            "kind": "directive",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "\n"
+      }
+    },
+    {
+      "id": "cmake-short",
+      "language": "cmake",
+      "operation": "scan",
+      "note": "The short spelling controls the formatter.",
+      "options": {
+        "policy": "conservative",
+        "layout": "lines"
+      },
+      "source_utf8": "# cmf: on\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 9,
+            "kind": "directive",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "cmake-no-tool",
+      "language": "cmake",
+      "operation": "scan",
+      "note": "Formatter controls start with a separate keyword.",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "# cmf:off-topic\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 15,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "cmake-spaced-marker",
+      "language": "cmake",
+      "operation": "scan",
+      "note": "A space separates a line comment from an apparent bracket opener.",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "# [[cmake-format: sortable]]\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 28,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "cmake-block-control",
+      "language": "cmake",
+      "operation": "scan",
+      "note": "The formatter reads long bracket tags.",
+      "options": {
+        "policy": "conservative",
+        "layout": "lines"
+      },
+      "source_utf8": "#[[cmake-format: sortable]]\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 27,
+            "kind": "directive",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "cmake-short-block",
+      "language": "cmake",
+      "operation": "scan",
+      "note": "Bracket tags also allow the short spelling.",
+      "options": {
+        "policy": "conservative",
+        "layout": "lines"
+      },
+      "source_utf8": "#[[cmf: unsortable]]\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 20,
+            "kind": "directive",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "cmake-ordinary-block",
+      "language": "cmake",
+      "operation": "scan",
+      "note": "An ordinary mention is not a formatter tag.",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "#[[mention cmf: off]]\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 21,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "gn-nosort",
+      "language": "gn",
+      "operation": "scan",
+      "note": "The GN formatter reads the pragma before an assignment.",
+      "options": {
+        "policy": "conservative",
+        "layout": "lines"
+      },
+      "source_utf8": "# NOSORT\ndeps = []\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 8,
+            "kind": "directive",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "gn-keepdups",
+      "language": "gn",
+      "operation": "scan",
+      "note": "The GN formatter reads the pragma before an assignment.",
+      "options": {
+        "policy": "conservative",
+        "layout": "lines"
+      },
+      "source_utf8": "# KEEPDUPS\ndeps = []\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 10,
+            "kind": "directive",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "gn-nosort-word",
+      "language": "gn",
+      "operation": "scan",
+      "note": "A longer word is ordinary prose.",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "# NOSORTED\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 10,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "starlark-build-instructions",
+      "language": "starlark",
+      "operation": "scan",
+      "options": {
+        "policy": "all"
+      },
+      "source_utf8": "# keep: generated\n# keep\n# unrelated\n",
+      "note": "Gazelle uses both keep markers to preserve build definitions.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 17,
+            "kind": "load-bearing",
+            "action": "keep"
+          },
+          {
+            "start": 18,
+            "end": 24,
+            "kind": "load-bearing",
+            "action": "keep"
+          },
+          {
+            "start": 25,
+            "end": 36,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "starlark-keep-prose",
+      "language": "starlark",
+      "operation": "scan",
+      "note": "A descriptive keep marker needs a colon.",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "# keep this name\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 16,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "starlark-tool-tier",
+      "language": "starlark",
+      "operation": "transform",
+      "options": {
+        "policy": "all",
+        "layout": "lines"
+      },
+      "source_utf8": "# buildifier: disable=unused-variable\n",
+      "note": "A linter instruction can be removed with the all policy.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 37,
+            "kind": "directive",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "\n"
+      }
+    },
+    {
+      "id": "starlark-disable",
+      "language": "starlark",
+      "operation": "scan",
+      "note": "Buildifier can suppress individual warnings.",
+      "options": {
+        "policy": "conservative",
+        "layout": "lines"
+      },
+      "source_utf8": "# buildifier: disable=module-docstring\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 38,
+            "kind": "directive",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "protobuf-tool-tier",
+      "language": "protobuf",
+      "operation": "transform",
+      "options": {
+        "policy": "all",
+        "layout": "lines"
+      },
+      "source_utf8": "// buf:lint:ignore DIRECTORY_SAME_PACKAGE\n",
+      "note": "A linter instruction can be removed with the all policy.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 41,
+            "kind": "directive",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "\n"
+      }
+    },
+    {
+      "id": "buf-ignore",
+      "language": "protobuf",
+      "operation": "scan",
+      "note": "Buf reads the rule identifier from this comment.",
+      "options": {
+        "policy": "conservative",
+        "layout": "lines"
+      },
+      "source_utf8": "// buf:lint:ignore PACKAGE_LOWER_SNAKE_CASE\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 43,
+            "kind": "directive",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "buf-ignore-prefix",
+      "language": "protobuf",
+      "operation": "scan",
+      "note": "A longer word is ordinary prose.",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "// buf:lint:ignored\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 19,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "rego-tool-tier",
+      "language": "rego",
+      "operation": "transform",
+      "options": {
+        "policy": "all",
+        "layout": "lines"
+      },
+      "source_utf8": "# regal ignore:prefer-some-in-iteration\n",
+      "note": "A linter instruction can be removed with the all policy.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 39,
+            "kind": "directive",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "\n"
+      }
+    },
+    {
+      "id": "rego-regal",
+      "language": "rego",
+      "operation": "scan",
+      "note": "The Regal linter reads ignore instructions.",
+      "options": {
+        "policy": "conservative",
+        "layout": "lines"
+      },
+      "source_utf8": "# regal ignore:style\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 20,
+            "kind": "directive",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "rego-not-regal",
+      "language": "rego",
+      "operation": "scan",
+      "note": "Ordinary mentions are not instructions.",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "# regal ignores prose\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 21,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "rego-annotation-order",
+      "language": "rego",
+      "operation": "scan",
+      "note": "Metadata lines outrank standalone linter controls.",
+      "options": {
+        "policy": "all",
+        "layout": "lines"
+      },
+      "source_utf8": "# METADATA\n# regal ignore: test\npackage demo\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 10,
+            "kind": "load-bearing",
+            "action": "keep"
+          },
+          {
+            "start": 11,
+            "end": 31,
+            "kind": "load-bearing",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "hcl-tool-tier",
+      "language": "hcl",
+      "operation": "transform",
+      "options": {
+        "policy": "all",
+        "layout": "lines"
+      },
+      "source_utf8": "# tflint-ignore: terraform_unused_declarations\n",
+      "note": "A linter instruction can be removed with the all policy.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 46,
+            "kind": "directive",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "\n"
+      }
+    },
+    {
+      "id": "hcl-tfsec",
+      "language": "hcl",
+      "operation": "scan",
+      "note": "The directive applies to Terraform source.",
+      "options": {
+        "policy": "conservative",
+        "layout": "lines"
+      },
+      "source_utf8": "# tfsec:ignore:example\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 22,
+            "kind": "directive",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "hcl-terrascan",
+      "language": "hcl",
+      "operation": "scan",
+      "note": "The directive applies to Terraform source.",
+      "options": {
+        "policy": "conservative",
+        "layout": "lines"
+      },
+      "source_utf8": "# terrascan:skip=example\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 24,
+            "kind": "directive",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "hcl-checkov",
+      "language": "hcl",
+      "operation": "scan",
+      "note": "The directive applies to Terraform source.",
+      "options": {
+        "policy": "conservative",
+        "layout": "lines"
+      },
+      "source_utf8": "// checkov:skip=CKV_TEST:reason\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 31,
+            "kind": "directive",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "hcl-trivy",
+      "language": "hcl",
+      "operation": "scan",
+      "note": "The directive applies to Terraform source.",
+      "options": {
+        "policy": "conservative",
+        "layout": "lines"
+      },
+      "source_utf8": "#trivy:ignore:example\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 21,
+            "kind": "directive",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "hcl-ordinary",
+      "language": "hcl",
+      "operation": "scan",
+      "note": "A similar word does not suppress a rule.",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "# tfsec:ignored an example\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 26,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "nix-shell-shell-vertical-tabs",
+      "language": "shell",
+      "operation": "transform",
+      "note": "A vertical tab separates the wrapper name from the interpreter option.",
+      "options": {
+        "policy": "all",
+        "layout": "lines"
+      },
+      "source_utf8": "#!/usr/bin/env nix-shell\n#! nix-shell\u000b-i bash\n#!\u000bnix-shell -p git\n#! nix-shell\f--pure\n#! nix-shell-info\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 24,
+            "kind": "shebang",
+            "action": "keep"
+          },
+          {
+            "start": 25,
+            "end": 45,
+            "kind": "load-bearing",
+            "action": "keep"
+          },
+          {
+            "start": 46,
+            "end": 65,
+            "kind": "load-bearing",
+            "action": "keep"
+          },
+          {
+            "start": 66,
+            "end": 85,
+            "kind": "load-bearing",
+            "action": "keep"
+          },
+          {
+            "start": 86,
+            "end": 103,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "#!/usr/bin/env nix-shell\n#! nix-shell\u000b-i bash\n#!\u000bnix-shell -p git\n#! nix-shell\f--pure\n\n"
+      }
+    },
+    {
+      "id": "nix-shell-nix-vertical-tabs",
+      "language": "nix",
+      "operation": "transform",
+      "note": "A vertical tab separates the wrapper name from the interpreter option.",
+      "options": {
+        "policy": "all",
+        "layout": "lines"
+      },
+      "source_utf8": "#!/usr/bin/env nix-shell\n#! nix-shell\u000b-i bash\n#!\u000bnix-shell -p git\n#! nix-shell\f--pure\n#! nix-shell-info\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 24,
+            "kind": "shebang",
+            "action": "keep"
+          },
+          {
+            "start": 25,
+            "end": 45,
+            "kind": "load-bearing",
+            "action": "keep"
+          },
+          {
+            "start": 46,
+            "end": 65,
+            "kind": "load-bearing",
+            "action": "keep"
+          },
+          {
+            "start": 66,
+            "end": 85,
+            "kind": "load-bearing",
+            "action": "keep"
+          },
+          {
+            "start": 86,
+            "end": 103,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "#!/usr/bin/env nix-shell\n#! nix-shell\u000b-i bash\n#!\u000bnix-shell -p git\n#! nix-shell\f--pure\n\n"
+      }
+    },
+    {
+      "id": "nix-shell-shell-options",
+      "language": "shell",
+      "operation": "transform",
+      "note": "The wrapper reads the interpreter and package arguments before running the script.",
+      "options": {
+        "policy": "all",
+        "layout": "lines"
+      },
+      "source_utf8": "#!/usr/bin/env nix-shell\n#! nix-shell -i bash\n#!nix-shell -p git\n#! nix-shell-info\n# remove\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 24,
+            "kind": "shebang",
+            "action": "keep"
+          },
+          {
+            "start": 25,
+            "end": 45,
+            "kind": "load-bearing",
+            "action": "keep"
+          },
+          {
+            "start": 46,
+            "end": 64,
+            "kind": "load-bearing",
+            "action": "keep"
+          },
+          {
+            "start": 65,
+            "end": 82,
+            "kind": "line",
+            "action": "remove"
+          },
+          {
+            "start": 83,
+            "end": 91,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "#!/usr/bin/env nix-shell\n#! nix-shell -i bash\n#!nix-shell -p git\n\n\n"
+      }
+    },
+    {
+      "id": "nix-shell-python-options",
+      "language": "python",
+      "operation": "transform",
+      "note": "The wrapper reads the interpreter and package arguments before running the script.",
+      "options": {
+        "policy": "all",
+        "layout": "lines"
+      },
+      "source_utf8": "#!/usr/bin/env nix-shell\n#! nix-shell -i python3\n#!nix-shell -p git\n#! nix-shell-info\n# remove\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 24,
+            "kind": "shebang",
+            "action": "keep"
+          },
+          {
+            "start": 25,
+            "end": 48,
+            "kind": "load-bearing",
+            "action": "keep"
+          },
+          {
+            "start": 49,
+            "end": 67,
+            "kind": "load-bearing",
+            "action": "keep"
+          },
+          {
+            "start": 68,
+            "end": 85,
+            "kind": "line",
+            "action": "remove"
+          },
+          {
+            "start": 86,
+            "end": 94,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "#!/usr/bin/env nix-shell\n#! nix-shell -i python3\n#!nix-shell -p git\n\n\n"
+      }
+    },
+    {
+      "id": "nix-shell-perl-options",
+      "language": "perl",
+      "operation": "transform",
+      "note": "The wrapper reads the interpreter and package arguments before running the script.",
+      "options": {
+        "policy": "all",
+        "layout": "lines"
+      },
+      "source_utf8": "#!/usr/bin/env nix-shell\n#! nix-shell -i perl\n#!nix-shell -p git\n#! nix-shell-info\n# remove\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 24,
+            "kind": "shebang",
+            "action": "keep"
+          },
+          {
+            "start": 25,
+            "end": 45,
+            "kind": "load-bearing",
+            "action": "keep"
+          },
+          {
+            "start": 46,
+            "end": 64,
+            "kind": "load-bearing",
+            "action": "keep"
+          },
+          {
+            "start": 65,
+            "end": 82,
+            "kind": "line",
+            "action": "remove"
+          },
+          {
+            "start": 83,
+            "end": 91,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "#!/usr/bin/env nix-shell\n#! nix-shell -i perl\n#!nix-shell -p git\n\n\n"
+      }
+    },
+    {
+      "id": "nix-shell-ruby-options",
+      "language": "ruby",
+      "operation": "transform",
+      "note": "The wrapper reads the interpreter and package arguments before running the script.",
+      "options": {
+        "policy": "all",
+        "layout": "lines"
+      },
+      "source_utf8": "#!/usr/bin/env nix-shell\n#! nix-shell -i ruby\n#!nix-shell -p git\n#! nix-shell-info\n# remove\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 24,
+            "kind": "shebang",
+            "action": "keep"
+          },
+          {
+            "start": 25,
+            "end": 45,
+            "kind": "load-bearing",
+            "action": "keep"
+          },
+          {
+            "start": 46,
+            "end": 64,
+            "kind": "load-bearing",
+            "action": "keep"
+          },
+          {
+            "start": 65,
+            "end": 82,
+            "kind": "line",
+            "action": "remove"
+          },
+          {
+            "start": 83,
+            "end": 91,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "#!/usr/bin/env nix-shell\n#! nix-shell -i ruby\n#!nix-shell -p git\n\n\n"
+      }
+    },
+    {
+      "id": "nix-shell-r-options",
+      "language": "r",
+      "operation": "transform",
+      "note": "The wrapper reads the interpreter and package arguments before running the script.",
+      "options": {
+        "policy": "all",
+        "layout": "lines"
+      },
+      "source_utf8": "#!/usr/bin/env nix-shell\n#! nix-shell -i Rscript\n#!nix-shell -p git\n#! nix-shell-info\n# remove\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 24,
+            "kind": "shebang",
+            "action": "keep"
+          },
+          {
+            "start": 25,
+            "end": 48,
+            "kind": "load-bearing",
+            "action": "keep"
+          },
+          {
+            "start": 49,
+            "end": 67,
+            "kind": "load-bearing",
+            "action": "keep"
+          },
+          {
+            "start": 68,
+            "end": 85,
+            "kind": "line",
+            "action": "remove"
+          },
+          {
+            "start": 86,
+            "end": 94,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "#!/usr/bin/env nix-shell\n#! nix-shell -i Rscript\n#!nix-shell -p git\n\n\n"
+      }
+    },
+    {
+      "id": "nix-shell-fish-options",
+      "language": "fish",
+      "operation": "transform",
+      "note": "The wrapper reads the interpreter and package arguments before running the script.",
+      "options": {
+        "policy": "all",
+        "layout": "lines"
+      },
+      "source_utf8": "#!/usr/bin/env nix-shell\n#! nix-shell -i fish\n#!nix-shell -p git\n#! nix-shell-info\n# remove\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 24,
+            "kind": "shebang",
+            "action": "keep"
+          },
+          {
+            "start": 25,
+            "end": 45,
+            "kind": "load-bearing",
+            "action": "keep"
+          },
+          {
+            "start": 46,
+            "end": 64,
+            "kind": "load-bearing",
+            "action": "keep"
+          },
+          {
+            "start": 65,
+            "end": 82,
+            "kind": "line",
+            "action": "remove"
+          },
+          {
+            "start": 83,
+            "end": 91,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "#!/usr/bin/env nix-shell\n#! nix-shell -i fish\n#!nix-shell -p git\n\n\n"
+      }
+    },
+    {
+      "id": "nix-shell-nushell-options",
+      "language": "nushell",
+      "operation": "transform",
+      "note": "The wrapper reads the interpreter and package arguments before running the script.",
+      "options": {
+        "policy": "all",
+        "layout": "lines"
+      },
+      "source_utf8": "#!/usr/bin/env nix-shell\n#! nix-shell -i nu\n#!nix-shell -p git\n#! nix-shell-info\n# remove\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 24,
+            "kind": "shebang",
+            "action": "keep"
+          },
+          {
+            "start": 25,
+            "end": 43,
+            "kind": "load-bearing",
+            "action": "keep"
+          },
+          {
+            "start": 44,
+            "end": 62,
+            "kind": "load-bearing",
+            "action": "keep"
+          },
+          {
+            "start": 63,
+            "end": 80,
+            "kind": "line",
+            "action": "remove"
+          },
+          {
+            "start": 81,
+            "end": 89,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "#!/usr/bin/env nix-shell\n#! nix-shell -i nu\n#!nix-shell -p git\n\n\n"
+      }
+    },
+    {
+      "id": "nix-shell-powershell-options",
+      "language": "powershell",
+      "operation": "transform",
+      "note": "The wrapper reads the interpreter and package arguments before running the script.",
+      "options": {
+        "policy": "all",
+        "layout": "lines"
+      },
+      "source_utf8": "#!/usr/bin/env nix-shell\n#! nix-shell -i pwsh\n#!nix-shell -p git\n#! nix-shell-info\n# remove\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 24,
+            "kind": "shebang",
+            "action": "keep"
+          },
+          {
+            "start": 25,
+            "end": 45,
+            "kind": "load-bearing",
+            "action": "keep"
+          },
+          {
+            "start": 46,
+            "end": 64,
+            "kind": "load-bearing",
+            "action": "keep"
+          },
+          {
+            "start": 65,
+            "end": 82,
+            "kind": "line",
+            "action": "remove"
+          },
+          {
+            "start": 83,
+            "end": 91,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "#!/usr/bin/env nix-shell\n#! nix-shell -i pwsh\n#!nix-shell -p git\n\n\n"
+      }
+    },
+    {
+      "id": "nix-shell-instructions",
+      "language": "nix",
+      "operation": "scan",
+      "note": "Additional interpreter arguments affect execution.",
+      "options": {
+        "policy": "all",
+        "layout": "lines"
+      },
+      "source_utf8": "let a = 1;\n#! nix-shell -i bash -p git\nin a\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 11,
+            "end": 38,
+            "kind": "load-bearing",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "nix-not-shell",
+      "language": "nix",
+      "operation": "scan",
+      "note": "A longer name is not an interpreter argument.",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "let a = 1;\n#! nix-shell-info\nin a\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 11,
+            "end": 28,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "bicep-pragma-end",
+      "language": "bicep",
+      "operation": "scan",
+      "note": "A diagnostic pragma ends after the last code.",
+      "options": {
+        "policy": "all",
+        "layout": "lines"
+      },
+      "source_utf8": "#disable-next-line no-unused-vars BCP226 // trim\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 40,
+            "kind": "load-bearing",
+            "action": "keep"
+          },
+          {
+            "start": 41,
+            "end": 48,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "bicep-disable-diagnostics",
+      "language": "bicep",
+      "operation": "scan",
+      "note": "A diagnostic pragma changes the scope of a suppression.",
+      "options": {
+        "policy": "all",
+        "layout": "lines"
+      },
+      "source_utf8": "#disable-diagnostics no-unused-vars\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 35,
+            "kind": "load-bearing",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "bicep-restore-diagnostics",
+      "language": "bicep",
+      "operation": "scan",
+      "note": "A diagnostic pragma changes the scope of a suppression.",
+      "options": {
+        "policy": "all",
+        "layout": "lines"
+      },
+      "source_utf8": "#restore-diagnostics no-unused-vars\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 35,
+            "kind": "load-bearing",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "groovy-tool-tier",
+      "language": "groovy",
+      "operation": "transform",
+      "options": {
+        "policy": "all",
+        "layout": "lines"
+      },
+      "source_utf8": "// groovylint-disable LineLength\n",
+      "note": "A linter instruction can be removed with the all policy.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 32,
+            "kind": "directive",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "\n"
+      }
+    },
+    {
+      "id": "groovy-lint-enable",
+      "language": "groovy",
+      "operation": "scan",
+      "note": "Groovy lint instructions apply to a line, block, or file.",
+      "options": {
+        "policy": "conservative",
+        "layout": "lines"
+      },
+      "source_utf8": "/*groovylint-enable*/\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 21,
+            "kind": "directive",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "groovy-lint-disable",
+      "language": "groovy",
+      "operation": "scan",
+      "note": "Groovy lint instructions apply to a line, block, or file.",
+      "options": {
+        "policy": "conservative",
+        "layout": "lines"
+      },
+      "source_utf8": "/* groovylint-disable NoDef */\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 30,
+            "kind": "directive",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "groovy-lint-next-line",
+      "language": "groovy",
+      "operation": "scan",
+      "note": "Groovy lint instructions apply to a line, block, or file.",
+      "options": {
+        "policy": "conservative",
+        "layout": "lines"
+      },
+      "source_utf8": "// groovylint-disable-next-line NoDef\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 37,
+            "kind": "directive",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "groovy-lint-line",
+      "language": "groovy",
+      "operation": "scan",
+      "note": "Groovy lint instructions apply to a line, block, or file.",
+      "options": {
+        "policy": "conservative",
+        "layout": "lines"
+      },
+      "source_utf8": "// groovylint-disable-line\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 26,
+            "kind": "directive",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "groovy-lint-note",
+      "language": "groovy",
+      "operation": "scan",
+      "note": "A longer word does not control the linter.",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "// groovylint-disabled note\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 27,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "powershell-fold-start",
+      "language": "powershell",
+      "operation": "scan",
+      "note": "Editors use region markers on their own lines.",
+      "options": {
+        "policy": "conservative",
+        "layout": "lines"
+      },
+      "source_utf8": "#region Setup\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 13,
+            "kind": "directive",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "powershell-fold-end",
+      "language": "powershell",
+      "operation": "scan",
+      "note": "Editors use region markers on their own lines.",
+      "options": {
+        "policy": "conservative",
+        "layout": "lines"
+      },
+      "source_utf8": "  #EndRegion\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 2,
+            "end": 12,
+            "kind": "directive",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "powershell-region-trailing",
+      "language": "powershell",
+      "operation": "scan",
+      "note": "A trailing marker does not start a folding region.",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "1 #region test\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 2,
+            "end": 14,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "puppet-lint-ignore",
+      "language": "puppet",
+      "operation": "scan",
+      "note": "Puppet lint controls may cover one line or a range.",
+      "options": {
+        "policy": "conservative",
+        "layout": "lines"
+      },
+      "source_utf8": "# lint:ignore:double_quoted_strings\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 35,
+            "kind": "directive",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "puppet-lint-end",
+      "language": "puppet",
+      "operation": "scan",
+      "note": "Puppet lint controls may cover one line or a range.",
+      "options": {
+        "policy": "conservative",
+        "layout": "lines"
+      },
+      "source_utf8": "#lint:endignore\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 15,
+            "kind": "directive",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "puppet-lint-ordinary",
+      "language": "puppet",
+      "operation": "scan",
+      "note": "A near match does not suppress lint.",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "# lint:ignored text\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 19,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    }
+  ]
+}

@@ -27,8 +27,11 @@
 //! exposed on its own for a caller that wants to filter or postpone the edits.
 //!
 //! ```
-//! use ocomment_core::{CommentKind, Language, ScanOptions, scan};
+//! use ocomment_core::{CommentKind, Language, Policy, ScanOptions, TransformOptions, scan};
 //!
+//! assert_eq!(Policy::default(), Policy::Conservative);
+//! assert_eq!(ScanOptions::default().policy, Policy::Standard);
+//! assert_eq!(TransformOptions::default().scan.policy, Policy::Standard);
 //! let report = scan(b"let x = 1; // note\n", Language::Rust, ScanOptions::default());
 //! assert_eq!(report.comments.len(), 1);
 //! assert_eq!(report.comments[0].kind, CommentKind::Line);
@@ -38,7 +41,6 @@
 //! ```
 //! use ocomment_core::{Language, TransformOptions, transform};
 //!
-//! // A BOM, a CRLF ending, and a comment to take out.
 //! let source = "\u{feff}fn main() {} // trailing\r\n".as_bytes();
 //! let result = transform(source, Language::Rust, TransformOptions::default());
 //! assert_eq!(result.output, "\u{feff}fn main() {} \r\n".as_bytes());
@@ -50,7 +52,6 @@
 //! let source = b"let x = 1; // note\nlet y = 2; // and\n";
 //! let result = transform(source, Language::Rust, TransformOptions::default());
 //!
-//! // Sorted and non-overlapping, so one pass applies them.
 //! assert!(
 //!     result
 //!         .edits
@@ -66,7 +67,9 @@
 //!
 //! Every comment is classified as a [`CommentKind`] first — from its delimiters, then from its own text and position — and the [`Policy`] then decides that kind:
 //!
-//! The columns are in the order of how much each policy takes, and the first of them is the default.
+//! The CLI and [`Policy::default()`] use [`Policy::Conservative`].
+//! [`ScanOptions::default()`] and [`TransformOptions::default()`] use [`Policy::Standard`].
+//! Set [`ScanOptions::policy`] to [`Policy::Conservative`] to keep documentation and license notices.
 //!
 //! | Kind | [`Policy::Conservative`] | [`Policy::Standard`] | [`Policy::All`] |
 //! | --- | --- | --- | --- |
@@ -114,7 +117,6 @@
 //!     1,
 //! );
 //!
-//! // A span past the end of the document is refused, and nothing moves.
 //! let outside = ByteSpan::new(0, document.source().len() + 1);
 //! assert_eq!(
 //!     document.apply_changes(
@@ -130,9 +132,94 @@
 //! assert_eq!(document.report().comments.len(), 1);
 //! ```
 
+macro_rules! proof_languages {
+    () => {
+        $crate::Language::Lean
+            | $crate::Language::Rocq
+            | $crate::Language::Agda
+            | $crate::Language::Idris
+            | $crate::Language::Isabelle
+            | $crate::Language::Sml
+            | $crate::Language::Fstar
+            | $crate::Language::Whyml
+            | $crate::Language::Dafny
+            | $crate::Language::Boogie
+            | $crate::Language::Viper
+            | $crate::Language::Tla
+            | $crate::Language::Quint
+            | $crate::Language::Alloy
+            | $crate::Language::Smtlib
+            | $crate::Language::Pvs
+            | $crate::Language::Acl2
+            | $crate::Language::Metamath
+            | $crate::Language::Mizar
+            | $crate::Language::Twelf
+            | $crate::Language::Tptp
+            | $crate::Language::Nusmv
+            | $crate::Language::Promela
+            | $crate::Language::Ada
+            | $crate::Language::Systemverilog
+            | $crate::Language::Cryptol
+            | $crate::Language::Saw
+            | $crate::Language::Dedukti
+            | $crate::Language::Lambdapi
+            | $crate::Language::Abella
+            | $crate::Language::Beluga
+            | $crate::Language::Easycrypt
+            | $crate::Language::Proverif
+            | $crate::Language::Tamarin
+            | $crate::Language::Prism
+            | $crate::Language::Bmethod
+            | $crate::Language::Vhdl
+            | $crate::Language::Dimacs
+    };
+}
+
+macro_rules! automation_languages {
+    () => {
+        $crate::Language::Cabal
+            | $crate::Language::Ninja
+            | $crate::Language::Properties
+            | $crate::Language::Ini
+            | $crate::Language::Batch
+            | $crate::Language::Dockerfile
+            | $crate::Language::Makefile
+            | $crate::Language::Cmake
+            | $crate::Language::Meson
+            | $crate::Language::Gn
+            | $crate::Language::Starlark
+            | $crate::Language::Just
+            | $crate::Language::Gitconfig
+            | $crate::Language::Opam
+            | $crate::Language::Dune
+            | $crate::Language::Dotenv
+            | $crate::Language::Earthly
+            | $crate::Language::Fish
+            | $crate::Language::Nushell
+            | $crate::Language::Protobuf
+            | $crate::Language::Rego
+            | $crate::Language::Hcl
+            | $crate::Language::Nix
+            | $crate::Language::Dhall
+            | $crate::Language::Jsonnet
+            | $crate::Language::Cue
+            | $crate::Language::Bicep
+            | $crate::Language::Groovy
+            | $crate::Language::Powershell
+            | $crate::Language::Puppet
+            | $crate::Language::Xml
+            | $crate::Language::Jinja
+            | $crate::Language::Gotemplate
+            | $crate::Language::Bazelrc
+            | $crate::Language::Xcconfig
+    };
+}
+
 mod action_pins;
 mod biome_rules;
 mod detect;
+mod edits;
+mod haskell_rules;
 mod incremental;
 mod keep_blocks;
 mod profile;
@@ -147,6 +234,7 @@ mod types;
 pub mod lexical_pool;
 
 pub use detect::{Detection, detect_language, shebang_interpreters};
+pub use edits::{ByteSpan, Edit, SourceMap, SourceMapSegment, apply_edits};
 pub use incremental::{DocumentChange, IncrementalDocument, IncrementalError, PositionEncoding};
 pub use profile::{
     BlockDelimiter, DeclarativeProfile, LineDelimiter, ProfileError, ProtectedPattern,
@@ -157,7 +245,5 @@ pub use scanner::{
     explain_disposition, explain_disposition_with, scan,
 };
 pub use style::{Markers, restyle};
-pub use transform::{
-    apply_edits, plan_report, plan_rewrites, transform, transform_plan, transform_spans,
-};
+pub use transform::{plan_report, plan_rewrites, transform, transform_plan, transform_spans};
 pub use types::*;
