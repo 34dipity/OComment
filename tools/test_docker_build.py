@@ -2,8 +2,10 @@ from __future__ import annotations
 
 import pathlib
 import subprocess
+import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 
 import yaml
 
@@ -49,12 +51,16 @@ docker() {
     [[ $4 != "${DENIED:-}" && $4 != "${MISSING:-}" ]]
 }
 """
+        shell = "bash"
+        if sys.platform == "win32":
+            git_exec = subprocess.check_output(["git", "--exec-path"], text=True)
+            shell = str(pathlib.Path(git_exec.strip()).parents[2] / "bin/bash.exe")
         result = subprocess.run(
-            ["bash", "-e", "-o", "pipefail", "-c", stub + COMMANDS[name]],
+            [shell, "-e", "-o", "pipefail", "-c", stub + COMMANDS[name]],
             cwd=root,
             env={
-                "GITHUB_ENV": str(output),
-                "GITHUB_OUTPUT": str(output),
+                "GITHUB_ENV": output.as_posix(),
+                "GITHUB_OUTPUT": output.as_posix(),
                 **settings,
             },
             capture_output=True,
@@ -111,6 +117,17 @@ class DockerBuild(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertEqual(output, f"image=mirror.gcr.io/{FRONTEND}\n")
         self.assertNotIn("library/rust", result.stderr)
+
+    def test_windows_uses_the_bash_bundled_with_git(self) -> None:
+        git = pathlib.Path("Program Files/Git")
+        exec_path = git / "mingw64/libexec/git-core"
+        with (
+            patch.object(sys, "platform", "win32"),
+            patch.object(subprocess, "check_output", return_value=f"{exec_path}\n"),
+            patch.object(subprocess, "run") as run,
+        ):
+            run_step(SELECT)
+        self.assertEqual(run.call_args.args[0][0], str(git / "bin/bash.exe"))
 
     def test_docker_hub_serves_both_images(self) -> None:
         self.assertIn(SELECT, COMMANDS)
