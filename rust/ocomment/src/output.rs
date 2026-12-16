@@ -1481,7 +1481,7 @@ fn render_review(
         color("\x1b[38;5;75m", paint),
         color("\x1b[38;5;80m", paint),
     );
-    let groups = crate::advice::plan(files, options.policy, options.operation);
+    let groups = crate::advice::plan(files, options);
     let removable: usize = groups
         .iter()
         .filter(|group| group.decision.removes())
@@ -2382,7 +2382,7 @@ struct JsonKeep {
 }
 
 fn json_decisions(files: &[ProcessedFile], options: &RenderOptions) -> Vec<JsonDecision> {
-    crate::advice::plan(files, options.policy, options.operation)
+    crate::advice::plan(files, options)
         .into_iter()
         .map(|group| JsonDecision {
             decision: group.decision.name(),
@@ -3849,7 +3849,7 @@ fn write_agent(
     explanations: &Explanations,
     subject: Subject,
 ) -> Result<()> {
-    let groups = crate::advice::plan(files, options.policy, options.operation);
+    let groups = crate::advice::plan(files, options);
     let findings: usize = groups.iter().map(crate::advice::Group::comments).sum();
     let removable: usize = groups
         .iter()

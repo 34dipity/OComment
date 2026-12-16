@@ -288,6 +288,39 @@ fn fixed_summaries_point_to_the_file_the_writer_opens() {
 }
 
 #[test]
+fn agent_fixes_keep_unanswered_decisions_and_drop_applied_ones() {
+    let directory = long_summary();
+    let root = directory.path();
+    let file = root.join("summary.rs");
+    let summary = std::fs::read_to_string(&file).unwrap();
+    let input =
+        format!("/// Read input. Return it.\npub fn read() {{}}\n{summary}// TODO: review\n");
+    for (args, pending) in [
+        (
+            &["fix", "--tidy", "--format", "agent", "summary.rs"][..],
+            true,
+        ),
+        (&["fix", "--format", "agent", "summary.rs"], false),
+    ] {
+        std::fs::write(&file, &input).unwrap();
+        let output = run(root, args);
+        let text = String::from_utf8_lossy(&output.stdout);
+        assert_eq!(output.status.code(), Some(1), "{text}");
+        assert!(
+            text.contains("DECIDE choose where the Rust summary ends"),
+            "{text}"
+        );
+        assert!(!text.lines().any(|line| line.starts_with("TIDY")), "{text}");
+        assert_eq!(text.contains("// TODO: review"), pending, "{text}");
+        assert_eq!(
+            text.lines().any(|line| line.starts_with("REMOVE-ALL ")),
+            pending,
+            "{text}"
+        );
+    }
+}
+
+#[test]
 fn the_summary_decision_has_no_replacement_or_removal_route() {
     let directory = long_summary();
     let output = run(

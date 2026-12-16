@@ -1,4 +1,4 @@
-use crate::output::{Operation, ProcessedFile, sanitize_source_line};
+use crate::output::{Operation, OutputFormat, ProcessedFile, RenderOptions, sanitize_source_line};
 use ocomment_core::{
     Age, ByteSpan, Comment, CommentKind, Disposition, Language, Policy, ShapeRule, StyleRule,
 };
@@ -183,11 +183,21 @@ const DOC_PREFIX: [(Language, &str); 8] = [
 ];
 
 #[must_use]
-pub fn plan(files: &[ProcessedFile], policy: Policy, operation: Operation) -> Vec<Group> {
+pub fn plan(files: &[ProcessedFile], options: &RenderOptions) -> Vec<Group> {
     let mut groups: Vec<Group> = Vec::new();
+    let applied = options.applied && options.format == OutputFormat::Agent;
     for file in files {
-        for (decision, item) in file_items(file, policy) {
-            if !operation.reports_span(file, ByteSpan::new(item.start, item.end)) {
+        for (decision, item) in file_items(file, options.policy) {
+            if applied
+                && (matches!(decision, Decision::Restyle { .. })
+                    || options.operation.removes() && decision.removes())
+            {
+                continue;
+            }
+            if !options
+                .operation
+                .reports_span(file, ByteSpan::new(item.start, item.end))
+            {
                 continue;
             }
             match groups.iter_mut().find(|group| group.decision == decision) {
