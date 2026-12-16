@@ -214,6 +214,39 @@ class EditFields(unittest.TestCase):
 
 
 class RequestStream(unittest.TestCase):
+    def assert_malformed_lines(self, *invalid: str) -> None:
+        valid = '{"id":"ok","operation":"scan","language":"rust","source_base64":""}'
+        for driver in (RUST, OCAML):
+            for line in invalid:
+                with self.subTest(driver=driver, line=line):
+                    completed = subprocess.run(
+                        [str(driver)],
+                        input=f"{line}\n{valid}\n",
+                        text=True,
+                        capture_output=True,
+                        check=False,
+                    )
+                    self.assertEqual(completed.returncode, 0, completed.stderr)
+                    failure, reply = map(json.loads, completed.stdout.splitlines())
+                    self.assertIsNone(failure["id"])
+                    self.assertIsInstance(failure["error"], str)
+                    self.assertEqual(reply["id"], "ok")
+                    self.assertTrue(reply["ok"]["valid"])
+
+    def test_nonfinite_ids_do_not_stop_later_replies(self) -> None:
+        self.assert_malformed_lines(
+            '{"id":1e999,"operation":"scan","language":"rust","source_base64":""}',
+            '{"id":[-1e999],"operation":"scan","language":"rust","source_base64":""}',
+        )
+
+    def test_non_json_syntax_and_unpaired_surrogates_are_malformed(self) -> None:
+        self.assert_malformed_lines(
+            '{id:1,"operation":"scan","language":"rust","source_base64":""}',
+            '{"id":1,/* note */"operation":"scan","language":"rust","source_base64":""}',
+            r'{"id":"\udfff","operation":"scan","language":"rust","source_base64":""}',
+            r'{"id":{"\ud800":1},"operation":"scan","language":"rust","source_base64":""}',
+        )
+
     def test_invalid_utf8_has_its_own_error_reply(self) -> None:
         valid = b'{"id":"ok","operation":"scan","language":"rust","source_base64":""}'
         invalid = valid.replace(b'":""', b'":"\xff"')

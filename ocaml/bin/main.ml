@@ -282,9 +282,20 @@ let handle id fields =
     in `Assoc ["id", id; "ok", ok]
   with exn -> `Assoc ["id", id; "error", `String (Printexc.to_string exn)]
 
+let valid_json line =
+  let decoder = Jsonm.decoder ~encoding:`UTF_8 (`String line) in
+  let rec loop () =
+    match Jsonm.decode decoder with
+    | `Lexeme (`Float number) when not (Float.is_finite number) -> false
+    | `Lexeme _ -> loop ()
+    | `End -> true
+    | `Error _ | `Await -> false
+  in loop ()
+
 let response line =
   let error message = `Assoc ["id", `Null; "error", `String message] in
   if not (String.is_valid_utf_8 line) then error "invalid UTF-8" else
+  if not (valid_json line) then error "invalid JSON" else
   match Yojson.Safe.from_string line with
   | `Assoc fields ->
     (match List.assoc_opt "id" fields with
