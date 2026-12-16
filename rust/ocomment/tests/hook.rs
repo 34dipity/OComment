@@ -341,6 +341,33 @@ fn a_comment_that_lands_is_reported_back_after_the_fact() {
 }
 
 #[test]
+fn a_working_file_hook_never_suggests_editing_the_index() {
+    let directory = project();
+    let root = directory.path();
+    let path = root.join("changed.rs");
+    let source = "// remove\nfn f() {}\n";
+    std::fs::write(
+        root.join(".ocomment.toml"),
+        "version = 1\n[git]\nstaged = true\n",
+    )
+    .unwrap();
+    std::fs::write(&path, source).unwrap();
+    let payload = hook_payload("PostToolUse", "Edit", json!({"file_path": path}), root);
+    let (_, report, status) = run(root, &["hook", "claude-code"], &payload);
+    assert_eq!(status, 2, "{report}");
+    assert!(report.contains("FINDING "), "{report}");
+    assert!(
+        !report
+            .lines()
+            .any(|line| ["RECHECK ", "REMOVE-ALL ", "TIDY-ALL "]
+                .iter()
+                .any(|marker| line.starts_with(marker))),
+        "{report}"
+    );
+    assert_eq!(std::fs::read_to_string(path).unwrap(), source);
+}
+
+#[test]
 fn the_hook_is_silent_about_everything_that_is_not_an_edit() {
     let directory = project();
     let path = directory.path().join("sample.rs");

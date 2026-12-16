@@ -213,7 +213,11 @@ fn judge(
         });
     }
     let options = RenderOptions {
-        agent_args: common.hook_arguments(resolved.cwd.join(path)),
+        agent_args: if subject == output::Subject::OnDisk && !resolved.config.git.staged {
+            common.hook_arguments(resolved.cwd.join(path))
+        } else {
+            None
+        },
         denied_skips: crate::coverage::denied(&discovery.skipped, common.deny_skipped()).len(),
         format: OutputFormat::Agent,
         operation: Operation::Check,
