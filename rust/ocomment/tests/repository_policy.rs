@@ -58,6 +58,31 @@ fn project_policy_rejects_optional_comments_and_keeps_required_inputs() {
             "# NOTE: stable toolchain action\nname: CI\n",
             1,
         ),
+        (
+            "rust/ocomment/src/runtime/wasm_component_layer/mod.rs",
+            "// optional\nfn f() {}\n",
+            0,
+        ),
+        (
+            "rust/ocomment/src/runtime/wasm_runtime_layer/mod.rs",
+            "// optional\nfn f() {}\n",
+            0,
+        ),
+        (
+            "rust/ocomment/src/runtime/wasmi_runtime_layer/mod.rs",
+            "// optional\nfn f() {}\n",
+            0,
+        ),
+        (
+            "rust/ocomment/src/runtime/wasm_host_layer/mod.rs",
+            "// optional\nfn f() {}\n",
+            1,
+        ),
+        (
+            "rust/ocomment/src/wasm_component_layer/mod.rs",
+            "// optional\nfn f() {}\n",
+            1,
+        ),
         ("demo.rs", "// NOTE: optional\nfn f() {}\n", 1),
         ("demo.rs", "/* INVARIANT: optional */\nfn f() {}\n", 1),
         ("demo.rs", "// SAFETY: optional\nfn f() {}\n", 1),

@@ -1948,6 +1948,7 @@ fn public_docs_do_not_exempt_private_docs_on_the_same_line() {
 }
 
 fn unexpected_docs(rust: &Path) -> Vec<String> {
+    let runtime = rust.join("ocomment/src/runtime");
     let mut unexpected = Vec::new();
     let manifest = fs::read_to_string(rust.join("Cargo.toml")).unwrap();
     let manifest: toml::Value = toml::from_str(&manifest).unwrap();
@@ -1968,10 +1969,15 @@ fn unexpected_docs(rust: &Path) -> Vec<String> {
                     let entry = entry.unwrap();
                     let path = entry.path();
                     if entry.file_type().unwrap().is_dir() {
-                        let upstream = current.ends_with("ocomment/src/runtime")
-                            && entry.file_name().to_str().is_some_and(|name| {
-                                name.starts_with("wasm") && name.ends_with("_layer")
-                            });
+                        let upstream = current == runtime
+                            && matches!(
+                                entry.file_name().to_str(),
+                                Some(
+                                    "wasm_component_layer"
+                                        | "wasm_runtime_layer"
+                                        | "wasmi_runtime_layer"
+                                )
+                            );
                         if !upstream {
                             directories.push(path);
                         }
@@ -2038,12 +2044,28 @@ fn only_upstream_layers_are_exempt_in_the_runtime() {
         "[workspace]\nmembers = ['ocomment']\n",
     )
     .unwrap();
-    for name in ["host", "wasm_component_layer"] {
+    let local = [
+        "host",
+        "nested/ocomment/src/runtime/wasm_component_layer",
+        "wasm_host_layer",
+    ];
+    let imported = [
+        "wasm_component_layer",
+        "wasm_runtime_layer",
+        "wasmi_runtime_layer",
+    ];
+    for name in local.into_iter().chain(imported) {
         let source = root.join("ocomment/src/runtime").join(name);
         fs::create_dir_all(&source).unwrap();
         fs::write(source.join("mod.rs"), "/// optional\nfn internal() {}").unwrap();
     }
-    let failures = unexpected_docs(root);
-    assert_eq!(failures.len(), 1);
-    assert!(failures[0].contains("host"));
+    let mut failures: Vec<_> = unexpected_docs(root)
+        .into_iter()
+        .map(|entry| entry.replace('\\', "/"))
+        .collect();
+    failures.sort();
+    assert_eq!(
+        failures,
+        local.map(|name| format!("ocomment/src/runtime/{name}/mod.rs [1]"))
+    );
 }
