@@ -391,6 +391,7 @@ def main() -> int:
             subprocess.run(
                 [str(binary), *argv, ".", "--quiet", "--summary", str(summary_file)],
                 cwd=directory,
+                env=_isolated_environment(raw),
                 check=False,
                 capture_output=True,
             )
