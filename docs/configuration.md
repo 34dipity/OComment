@@ -198,6 +198,14 @@ A formatter that starts reformatting a repository because it was installed is a 
   `"unwrap"` undoes a break that only exists to keep a line short.
   `"sentence"` undoes those and puts one back after every sentence, so a diff reviews one sentence at a time and a line break means something.
 
+  With `wrap = "sentence"`, OComment leaves a single-line Rust documentation summary intact if splitting the line could trigger [Clippy's `too_long_first_doc_paragraph`](https://github.com/rust-lang/rust/blob/1.100.1/src/tools/clippy/clippy_lints/src/doc/too_long_first_doc_paragraph.rs).
+  The check counts Unicode characters in the source after the comment marker.
+  A proposed split in a summary longer than 200 characters produces a `rust-summary` warning.
+  Choose a shorter summary or start a separate paragraph.
+  Later paragraphs still wrap.
+  Use `--tidy` to fix formatting and leave removals for review.
+  Both `check` and `fix` exit with status `1` when a Rust summary needs a decision.
+
   The unit is the *run*, not the comment.
   Four consecutive `///` lines are four comments to a scanner and one paragraph to a reader, and joining two of them moves the newline and the indentation between them — bytes that belong to neither comment.
   That is why a rewritten run is reported as one finding rather than as several, and why it is the one rule whose verdict is not any comment's.

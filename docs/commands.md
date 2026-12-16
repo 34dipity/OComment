@@ -11,9 +11,11 @@ the current directory. Findings, patches, listings, and every machine format go
 to standard output; the run summary and every note go to standard error, so
 `ocomment diff src > fix.patch` keeps the patch clean.
 
-`check` exits `0` when nothing removable was found, `1` when removable comments
-were reported or a diff was printed, and `2` for an invalid source,
-configuration, plugin, or I/O failure.
+`check` exits with status `1` for removals, rewrites, or Rust summaries that need a decision.
+`diff` exits with status `1` when it prints a patch.
+`fix` exits with status `1` for a Rust summary warning, a removal left by `--tidy`, or a change to the index.
+Each command exits with status `2` for invalid source, configuration, plugin, or I/O errors.
+Other successful runs return `0`.
 
 The `Policy` and `Output` option groups are global. Every command that can act
 on them accepts them, which is why the same two groups appear under most of the

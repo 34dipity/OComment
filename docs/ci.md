@@ -1,7 +1,10 @@
 # Hooks and CI
 
 OComment ships two integrations: a [pre-commit](https://pre-commit.com) hook manifest at `.pre-commit-hooks.yaml`, and a composite GitHub Action at `action.yml`.
-Both drive the same CLI and the same exit codes: `0` clean, `1` something is outstanding — a removable comment, a printed diff, a removal a `--tidy` run left alone, or an index a staged fix rewrote — and `2` an invalid source, configuration, plugin, or I/O failure.
+Both integrations use the CLI exit codes.
+Status `1` can flag a removal, a rewrite, a Rust summary warning, a patch, or a change to the index.
+Status `2` indicates a command failure.
+Other successful runs return `0`.
 
 ## This repository's checks
 
@@ -184,12 +187,10 @@ It resolves a release, downloads the archive for the runner, verifies its SHA-25
 
 `format: github` is the default and writes annotations that GitHub renders on the changed lines.
 
-The level of each one is the level its run's exit status justifies: `check` and `diff` answer a finding with exit 1, so what they report is an `::error`,
-while `scan` and `fix` end at 0 whatever they find and report a `::notice`.
-That way a job which fails on the 1 does not describe the comments it failed over as though nothing had gone wrong — and GitHub folds a notice away where it surfaces an error, so the annotation was easy to miss entirely.
-
-A job that posts annotations without gating on them, or gates without wanting the red, says so with `--annotation-level <error|warning|notice>` and is believed.
-A diagnostic — a file that would not scan at all — stays an `::error` whatever that flag says, because it is not a finding the run is offering an opinion about.
+By default, `check` and `diff` annotate removals and rewrites as errors.
+`scan` and `fix` annotate removals and rewrites as notices.
+Use `--annotation-level <error|warning|notice>` to select a different level.
+Rust summary warnings and parse errors keep their diagnostic levels.
 
 ```yaml
 name: Comments
@@ -496,6 +497,10 @@ They leave skipped files untouched.
 The GitHub Action exposes the count as `denied-skips`.
 A denied skip leaves `findings-count` and `files-with-findings` empty.
 The summary file still includes counts for the files the scanner read.
+
+The `findings-count` output counts removable comments.
+The `files-with-findings` output also includes files with rewrites or Rust summary warnings.
+Use `exit-code` to decide whether `check` passed.
 `findings-count`,
 `files-with-findings`, `files-scanned`, `removed-count` and `summary-file` are available to later steps, and the job summary carries a table of the same numbers unless `step-summary: false`:
 
