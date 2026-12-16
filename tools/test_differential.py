@@ -27,6 +27,21 @@ class DirectiveSamples(unittest.TestCase):
                 )
                 self.assertTrue(all(key in samples for key in keys))
 
+    def test_tiers_and_language_entries_are_lists_of_marker_names(self) -> None:
+        for names, survey in (
+            ("lint", {}),
+            ([1], {}),
+            (["lint"], {"go": "lint"}),
+            (["lint"], {"go": [True]}),
+            (["lint"], []),
+        ):
+            with self.subTest(names=names, survey=survey), self.assertRaises(TypeError):
+                sample_keys(
+                    {"protected": names, "protected_by_language": survey},
+                    "protected",
+                    [("lint", "go")],
+                )
+
     def test_each_marker_appears_once_in_a_tier(self) -> None:
         table = {
             "protected": ["lint:ignore", "lint:ignore"],

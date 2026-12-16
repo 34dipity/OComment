@@ -1,4 +1,4 @@
-from collections.abc import Iterable
+from collections.abc import Iterable, Mapping
 
 SampleKey = str | tuple[str, str]
 
@@ -14,14 +14,29 @@ NIX_SHELL_INTERPRETERS = {
 }
 
 
+def marker_names(value: object, where: str) -> list[str]:
+    if isinstance(value, list) and all(isinstance(name, str) for name in value):
+        return value
+    message = f"{where} must be a list of marker names"
+    raise TypeError(message)
+
+
 def sample_keys(
-    table: dict, tier: str, keys: Iterable[SampleKey]
+    table: Mapping[str, object], tier: str, keys: Iterable[SampleKey]
 ) -> list[SampleKey]:
     variants = {key[0] for key in keys if isinstance(key, tuple)}
-    survey = table[f"{tier}_by_language"]
+    section = f"{tier}_by_language"
+    entries = table.get(section)
+    if not isinstance(entries, dict):
+        message = f"{section} must be a table"
+        raise TypeError(message)
+    survey = {
+        language: marker_names(names, f"{section}.{language}")
+        for language, names in entries.items()
+    }
     result: list[SampleKey] = []
     seen: set[str] = set()
-    for marker in table[tier]:
+    for marker in marker_names(table.get(tier), tier):
         if marker in seen:
             raise ValueError(f"duplicate marker {marker!r} in {tier}")
         seen.add(marker)
