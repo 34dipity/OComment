@@ -5,6 +5,7 @@ import pathlib
 import subprocess
 import sys
 import unicodedata
+from typing import Any
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 RUST = ROOT / "rust/target/debug/examples/ref_driver"
@@ -236,6 +237,26 @@ def record(documents, agreed):
     return added
 
 
+def check_edit_replay(case: dict[str, Any], payload: dict[str, Any]) -> str | None:
+    if case.get("operation") in {"scan", "scan-profile"}:
+        return None
+    source = source_bytes(case)
+    edits = case["edits"] if case.get("operation") == "apply_edits" else payload["edits"]
+    output = bytearray()
+    cursor = 0
+    for edit in edits:
+        start, end = edit["span"]["start"], edit["span"]["end"]
+        if not cursor <= start <= end <= len(source):
+            return "invalid edit order or bounds"
+        output.extend(source[cursor:start])
+        output.extend(base64.b64decode(edit["replacement_base64"], validate=True))
+        cursor = end
+    output.extend(source[cursor:])
+    if output != base64.b64decode(payload["output_base64"], validate=True):
+        return "output differs from edit replay"
+    return None
+
+
 def main(argv):
     unknown = [argument for argument in argv if argument != "--record"]
     if unknown:
@@ -258,6 +279,10 @@ def main(argv):
         if "ok" not in left:
             failures += 1
             print(f"refused: {label} {left.get('error')!r}", file=sys.stderr)
+            continue
+        if problem := check_edit_replay(case, left["ok"]):
+            failures += 1
+            print(f"refinement: {label} {problem}", file=sys.stderr)
             continue
         if "expect" not in case:
             continue

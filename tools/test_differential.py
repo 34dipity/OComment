@@ -3,6 +3,7 @@ import unittest
 from io import StringIO
 from pathlib import Path
 from tempfile import TemporaryDirectory
+from typing import ClassVar
 from unittest.mock import patch
 
 from tools import check_directives, differential, fuzz_differential, gen_docs
@@ -33,6 +34,38 @@ class DirectiveSamples(unittest.TestCase):
         }
         with self.assertRaisesRegex(ValueError, "lint:ignore"):
             sample_keys(table, "protected", ["lint:ignore"])
+
+
+class EditRefinement(unittest.TestCase):
+    case: ClassVar = {"id": "at-zero", "language": "rust", "source_utf8": "ab"}
+    edit: ClassVar = {"span": {"start": 0, "end": 1}, "replacement_base64": "WA=="}
+    segments: ClassVar = [
+        {"original": {"start": 0, "end": 1}, "output": {"start": 0, "end": 1}, "exact": False},
+        {"original": {"start": 1, "end": 2}, "output": {"start": 1, "end": 2}, "exact": True},
+    ]
+    result: ClassVar = {"output_base64": "WGI=", "edits": [edit], "source_map": segments}
+
+    @staticmethod
+    def compare(
+        case: dict[str, object], rust: dict[str, object], ocaml: dict[str, object],
+    ) -> tuple[int, str]:
+        replies = [[{"id": case["id"], "ok": reply}] for reply in (rust, ocaml)]
+        with (
+            patch.object(differential, "load_documents", return_value=[]),
+            patch.object(differential, "load_cases", return_value=[case]),
+            patch.object(differential, "run", side_effect=replies),
+            patch("sys.stderr", new_callable=StringIO) as errors,
+            patch("sys.stdout", new_callable=StringIO),
+        ):
+            return differential.main([]), errors.getvalue()
+
+    def test_matching_replies_must_preserve_untouched_bytes(self) -> None:
+        self.assertEqual(self.compare(self.case, self.result, self.result), (0, ""))
+        corrupted = {**self.result, "output_base64": "WGM="}
+        code, message = self.compare(self.case, corrupted, corrupted)
+        self.assertEqual(code, 1)
+        self.assertIn("at-zero", message)
+        self.assertIn("edit replay", message)
 
 
 class Protocol(unittest.TestCase):
