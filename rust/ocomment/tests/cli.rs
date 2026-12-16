@@ -2307,6 +2307,30 @@ fn ratchet_rejects_git_selections_before_checking_or_writing_a_ledger() {
 }
 
 #[test]
+fn tags_reports_denied_skips_in_both_trees() {
+    let directory = repository();
+    let root = directory.path();
+    fs::write(root.join("data.parquet"), b"unknown\n").unwrap();
+    fs::write(root.join("src.rs"), b"// TAG: note\n").unwrap();
+    git(root, &["add", "data.parquet", "src.rs"]);
+    for staged in [true, false] {
+        let mut args = vec!["tags", "--format", "json", "--deny-skipped"];
+        if staged {
+            args.push("--staged");
+        }
+        let output = run(root, &args);
+        assert_eq!(output.status.code(), Some(1), "{args:?}: {output:?}");
+        let report: serde_json::Value = serde_json::from_slice(&output.stdout).unwrap();
+        assert_eq!(report["counts"], serde_json::json!({"TAG": 1}));
+        assert!(
+            String::from_utf8(output.stderr)
+                .unwrap()
+                .contains("data.parquet")
+        );
+    }
+}
+
+#[test]
 fn coverage_honors_an_explicit_language_over_a_disabled_plugin_route() {
     let directory = repository();
     let root = directory.path();

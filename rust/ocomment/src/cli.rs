@@ -2048,7 +2048,8 @@ fn run_tags(target: &TargetArgs, common: &CommonArgs) -> Result<u8> {
         inventory.absorb(file, &report);
     }
     tags::render(&inventory, common.output.format)?;
-    Ok(0)
+    let denied = coverage::denied(&discovery.skipped, common.deny_skipped());
+    deny_exit_code(&denied, common.verbosity(), false)
 }
 
 pub(crate) fn deny_exit_code(
