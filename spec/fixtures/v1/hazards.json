@@ -445,7 +445,7 @@
           "max_doc_lines": 1
         }
       },
-      "source_utf8": "/// One.\n\f/// Two.\npub fn thing() {}\n\n\f// NOTE: Hello.\n",
+      "source_base64": "Ly8vIE9uZS4KDC8vLyBUd28uCnB1YiBmbiB0aGluZygpIHt9CgoMLy8gTk9URTogSGVsbG8uCg==",
       "note": "The Rust Reference lists form feed as whitespace. A form feed before a comment neither breaks the documentation run nor places code before the tagged comment.",
       "expect": {
         "valid": true,
