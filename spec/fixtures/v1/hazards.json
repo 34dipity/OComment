@@ -153,6 +153,15 @@
             "action": "keep"
           }
         ],
+        "runs": [
+          {
+            "start": 0,
+            "end": 16,
+            "origin": "comments",
+            "rule": "wrap",
+            "replacement": "/// First.\n/// More."
+          }
+        ],
         "diagnostics": [],
         "output_utf8": "/// First.\n/// More.\n\n/// Second.\nfn f() {}\n"
       }
@@ -273,6 +282,15 @@
             "action": "keep"
           }
         ],
+        "runs": [
+          {
+            "start": 0,
+            "end": 16,
+            "origin": "comments",
+            "rule": "wrap",
+            "replacement": "/// First.\n/// More."
+          }
+        ],
         "diagnostics": [],
         "output_utf8": "/// First.\n/// More.\n\n/// Second.\nfn f() {}\n"
       }
@@ -319,6 +337,15 @@
             "end": 51,
             "kind": "doc-line",
             "action": "keep"
+          }
+        ],
+        "runs": [
+          {
+            "start": 11,
+            "end": 27,
+            "origin": "comments",
+            "rule": "wrap",
+            "replacement": "/// First.\n/// More."
           }
         ],
         "diagnostics": [],
