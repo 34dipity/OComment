@@ -2,12 +2,14 @@
 from __future__ import annotations
 
 import pathlib
-import sys
 import tempfile
 import unittest
+from typing import TYPE_CHECKING
 
-sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
-import sync_release_docs
+if TYPE_CHECKING or __package__:
+    from . import sync_release_docs
+else:
+    import sync_release_docs
 
 
 class SyncReleaseDocsTests(unittest.TestCase):

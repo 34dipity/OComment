@@ -2,12 +2,14 @@ from __future__ import annotations
 
 import pathlib
 import subprocess
-import sys
 import tempfile
 import unittest
+from typing import TYPE_CHECKING
 
-sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
-import release_metadata
+if TYPE_CHECKING or __package__:
+    from . import release_metadata
+else:
+    import release_metadata
 
 
 class ReleaseMetadataTests(unittest.TestCase):
