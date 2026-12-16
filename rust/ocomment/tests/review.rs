@@ -632,6 +632,43 @@ fn agent_commands_respect_the_comparison_base() {
 }
 
 #[test]
+fn agent_commands_reuse_the_style_configuration_without_writing_a_summary() {
+    let directory = project();
+    let root = directory.path();
+    let path = root.join("selected.rs");
+    std::fs::write(
+        root.join("style rules.toml"),
+        "version = 1\n[style]\nspace_after_marker = true\n",
+    )
+    .unwrap();
+    std::fs::write(&path, "///Note.\npub fn f() {}\n").unwrap();
+    let output = run(
+        root,
+        &[
+            "check",
+            "--format",
+            "agent",
+            "--config",
+            "style rules.toml",
+            "--summary",
+            "counts.json",
+            "selected.rs",
+        ],
+    );
+    assert_eq!(output.status.code(), Some(1), "{output:?}");
+    let report = String::from_utf8(output.stdout).unwrap();
+    let counts = root.join("counts.json");
+    std::fs::remove_file(&counts).unwrap();
+    let check = suggested_command(&report, "RECHECK ");
+    assert_eq!(repeat_command(root, &check).status.code(), Some(1));
+    let result = repeat_command(root, &suggested_command(&report, "TIDY-ALL "));
+    assert!(result.status.success(), "{result:?}");
+    assert_eq!(std::fs::read(path).unwrap(), b"/// Note.\npub fn f() {}\n");
+    assert!(repeat_command(root, &check).status.success());
+    assert!(!counts.exists());
+}
+
+#[test]
 fn the_agent_report_is_the_one_recorded_here() {
     let directory = project();
     let output = run(

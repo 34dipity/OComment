@@ -738,8 +738,11 @@ pub(crate) fn scan_bytes(
     })
 }
 
-fn agent_arguments(git: &GitArgs, paths: &[PathBuf]) -> Option<Vec<String>> {
+fn agent_arguments(common: &CommonArgs, git: &GitArgs, paths: &[PathBuf]) -> Option<Vec<String>> {
     let mut arguments = Vec::new();
+    if let Some(config) = common.config() {
+        arguments.push(format!("--config={}", config.to_str()?));
+    }
     let GitArgs {
         staged,
         index_only,
@@ -790,7 +793,7 @@ fn run_target(
         "cannot read standard input with --base"
     );
     let agent_args = if common.output.format == OutputFormat::Agent && !stdin {
-        agent_arguments(&git, &paths)
+        agent_arguments(common, &git, &paths)
     } else {
         None
     };
