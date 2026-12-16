@@ -95,6 +95,15 @@ class DockerBuild(unittest.TestCase):
         self.assertNotIn("imagetools inspect", result.stderr)
         self.assertEqual(output, "")
 
+    def test_tagged_build_stops_without_the_pinned_frontend(self) -> None:
+        result, output = run_step(
+            TAGGED,
+            DENIED=f"docker.io/{FRONTEND}",
+            MISSING=f"mirror.gcr.io/{FRONTEND}",
+        )
+        self.assertNotEqual(result.returncode, 0)
+        self.assertEqual(output, "")
+
     def test_docker_hub_serves_both_images(self) -> None:
         self.assertIn(SELECT, COMMANDS)
         result, output = run_step(SELECT)
