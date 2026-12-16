@@ -666,7 +666,7 @@ fn documentation_lines(source: &[u8], run: &[Comment]) -> usize {
     lines
 }
 
-fn runs_by_documentation(
+pub(crate) fn runs_by_documentation(
     source: &[u8],
     comments: &[Comment],
     separate: bool,

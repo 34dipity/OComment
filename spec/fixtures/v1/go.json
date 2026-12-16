@@ -2,6 +2,90 @@
   "version": 1,
   "cases": [
     {
+      "id": "go-compact-selective-documentation",
+      "language": "go",
+      "operation": "transform",
+      "options": {
+        "layout": "compact",
+        "policy": "conservative",
+        "remove_regex": [
+          "^// DROP$"
+        ]
+      },
+      "source_utf8": "package p\n\n// F returns.\n// DROP\n// More.\nfunc F() {}\n",
+      "note": "Drop the matching line without detaching the first line from the function.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 11,
+            "end": 24,
+            "kind": "doc-line",
+            "action": "keep"
+          },
+          {
+            "start": 25,
+            "end": 32,
+            "kind": "doc-line",
+            "action": "remove"
+          },
+          {
+            "start": 33,
+            "end": 41,
+            "kind": "doc-line",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "package p\n\n// F returns.\n// More.\nfunc F() {}\n"
+      }
+    },
+    {
+      "id": "go-compact-adjacent-removals",
+      "language": "go",
+      "operation": "transform",
+      "options": {
+        "layout": "compact",
+        "policy": "conservative",
+        "remove_regex": [
+          "DROP"
+        ]
+      },
+      "source_utf8": "package p\n// F returns.\n// DROP\n// DROP\n// B.\nfunc F() {}\n",
+      "note": "Removing adjacent documentation lines keeps the surviving lines together.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 10,
+            "end": 23,
+            "kind": "doc-line",
+            "action": "keep"
+          },
+          {
+            "start": 24,
+            "end": 31,
+            "kind": "doc-line",
+            "action": "remove"
+          },
+          {
+            "start": 32,
+            "end": 39,
+            "kind": "doc-line",
+            "action": "remove"
+          },
+          {
+            "start": 40,
+            "end": 45,
+            "kind": "doc-line",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "package p\n// F returns.\n// B.\nfunc F() {}\n"
+      }
+    },
+    {
       "id": "go-length-includes-documentation-sharing-a-line",
       "note": "Go groups consecutive comments before a declaration. The documentation limit counts physical lines across adjoining blocks and a line comment.",
       "language": "go",

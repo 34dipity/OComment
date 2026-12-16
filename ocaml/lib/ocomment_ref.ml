@@ -7996,12 +7996,16 @@ let preserve_documentation_gaps source comments (edits : edit list) =
         done
       end in
     let previous = ref None in
-    List.iter (fun (comment : comment) ->
-      if comment.disposition <> Remove then
-        if documented comment then begin
-          Option.iter (fun start -> preserve start comment.span.start) !previous;
+    let visit run =
+      let first = ref true in
+      List.iter (fun (comment : comment) ->
+        if documented comment && comment.disposition <> Remove then begin
+          if !first then
+            Option.iter (fun start -> preserve start comment.span.start) !previous;
+          first := false;
           previous := Some comment.span.finish
-        end else previous := None) comments;
+        end) run in
+    List.iter visit (prose_runs ~separate_docs:true source comments);
     Array.to_list changes
 
 let compact_edits source comments swallowed =

@@ -653,16 +653,22 @@ fn compact_edits(source: &[u8], comments: &[Comment], swallow: &[Option<ByteSpan
 }
 
 fn preserve_documentation_gaps(source: &[u8], comments: &[Comment], edits: &mut [Edit]) {
+    if edits.is_empty() || !comments.iter().any(crate::scanner::is_documentation) {
+        return;
+    }
     let mut previous = None;
-    for comment in comments.iter().filter(|c| !c.action().removes()) {
-        if !crate::scanner::is_documentation(comment) {
-            previous = None;
-            continue;
-        }
-        let Some(start) = previous.replace(comment.span.end) else {
+    for (first, last) in crate::scanner::runs_by_documentation(source, comments, true) {
+        let mut retained = comments[first..last].iter().filter(|comment| {
+            crate::scanner::is_documentation(comment) && !comment.action().removes()
+        });
+        let Some(head) = retained.next() else {
             continue;
         };
-        let end = comment.span.start;
+        let tail = retained.next_back().unwrap_or(head);
+        let Some(start) = previous.replace(tail.span.end) else {
+            continue;
+        };
+        let end = head.span.start;
         let first = edits.partition_point(|edit| edit.span.start < start);
         let last = edits.partition_point(|edit| edit.span.start < end);
         if first < last {
