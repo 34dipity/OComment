@@ -150,6 +150,45 @@ RECHECK ["ocomment","check"]
 REMOVE-ALL ["ocomment","fix"] removes 5 comments, including any above that were worth keeping
 "#;
 
+fn long_summary() -> TempDir {
+    let directory = tempfile::tempdir().unwrap();
+    std::fs::write(
+        directory.path().join(".ocomment.toml"),
+        b"version = 1\n[style]\nwrap = \"sentence\"\n",
+    )
+    .unwrap();
+    std::fs::write(
+        directory.path().join("summary.rs"),
+        format!(
+            "/// Short summary. {}\npub fn example() {{}}\n",
+            "x".repeat(186)
+        ),
+    )
+    .unwrap();
+    directory
+}
+
+#[test]
+fn summary_decisions_stop_checks_without_changing_source() {
+    let directory = long_summary();
+    let path = directory.path();
+    let file = path.join("summary.rs");
+    let original = std::fs::read(&file).unwrap();
+    for args in [
+        &["check", "summary.rs"][..],
+        &["fix", "--tidy", "summary.rs"],
+        &["fix", "summary.rs"],
+    ] {
+        let output = run(path, args);
+        assert_eq!(output.status.code(), Some(1), "{output:?}");
+        assert_eq!(std::fs::read(&file).unwrap(), original);
+    }
+    for operation in ["scan", "diff"] {
+        let output = run(path, &[operation, "summary.rs"]);
+        assert_eq!(output.status.code(), Some(0), "{output:?}");
+    }
+}
+
 #[test]
 fn the_review_report_is_the_one_recorded_here() {
     let directory = project();

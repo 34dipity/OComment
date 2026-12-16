@@ -3115,6 +3115,17 @@ pub fn changed(files: &[ProcessedFile]) -> bool {
 
 #[must_use]
 pub fn exit_code(operation: Operation, files: &[ProcessedFile], rewrote_the_index: bool) -> u8 {
+    if matches!(operation, Operation::Check | Operation::Fix(_))
+        && files.iter().any(|file| {
+            file.result
+                .report
+                .diagnostics
+                .iter()
+                .any(Diagnostic::is_rust_summary)
+        })
+    {
+        return 1;
+    }
     let left_to_decide = files.iter().any(|file| removable_count(file) > 0);
     match operation {
         Operation::Check | Operation::Diff(_) if changed(files) => 1,

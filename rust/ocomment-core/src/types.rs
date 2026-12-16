@@ -1932,9 +1932,17 @@ pub const ERROR_CODES: [(&str, Damage); 19] = [
 ];
 
 impl Diagnostic {
+    const SUMMARY_CODE: &str = "rust-summary";
+
+    /// Whether sentence wrapping needs a decision about a Rust summary.
+    #[must_use]
+    pub fn is_rust_summary(&self) -> bool {
+        self.severity == Severity::Warning && self.code == Self::SUMMARY_CODE
+    }
+
     pub(crate) fn rust_summary(span: ByteSpan) -> Self {
         Self {
-            code: "rust-summary".into(),
+            code: Self::SUMMARY_CODE.into(),
             severity: Severity::Warning,
             message: "Choose where the Rust summary ends before wrapping the first paragraph."
                 .into(),
