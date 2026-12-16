@@ -32,6 +32,8 @@ Drivers reject whitespace, nonzero pad bits, and data after padding, including `
 Each driver replies once per request in input order and continues after a refusal.
 Each reply contains `id` and either an `ok` object or an `error` string.
 For a malformed JSON line or a missing request ID, the error reply uses `null` as the ID.
+Invalid UTF-8 makes a request line malformed.
+Base64 fields can still carry arbitrary source bytes.
 
 The comparison checks JSON types, values, and array order.
 Object key order has no effect.

@@ -12,35 +12,29 @@ use std::{
     str::FromStr,
 };
 
-fn main() {
+fn main() -> io::Result<()> {
     let stdin = io::stdin();
     let mut stdout = io::stdout().lock();
-    for line in stdin.lock().lines() {
-        let line = match line {
-            Ok(line) if !line.trim().is_empty() => line,
-            _ => continue,
-        };
-        let request: Value = match serde_json::from_str(&line) {
-            Ok(value) => value,
-            Err(error) => {
-                writeln!(
-                    stdout,
-                    "{}",
-                    json!({"id": Value::Null, "error": error.to_string()})
+    for line in stdin.lock().split(b'\n') {
+        let line = line?;
+        if line.trim_ascii().is_empty() {
+            continue;
+        }
+        let response = match serde_json::from_slice::<Value>(&line) {
+            Ok(request) => {
+                let id = request.get("id").cloned().unwrap_or(Value::Null);
+                handle(&request).map_or_else(
+                    |error| json!({"id": id, "error": error}),
+                    |ok| json!({"id": id, "ok": ok}),
                 )
-                .ok();
-                continue;
             }
+            Err(error) => json!({"id": Value::Null, "error": error.to_string()}),
         };
-        let id = request.get("id").cloned().unwrap_or(Value::Null);
-        let response = handle(&request).map_or_else(
-            |error| json!({"id": id, "error": error}),
-            |ok| json!({"id": id, "ok": ok}),
-        );
-        serde_json::to_writer(&mut stdout, &response).unwrap();
-        writeln!(stdout).unwrap();
-        stdout.flush().unwrap();
+        serde_json::to_writer(&mut stdout, &response)?;
+        writeln!(stdout)?;
+        stdout.flush()?;
     }
+    Ok(())
 }
 
 fn check_option_shapes(options: &Value) -> Result<(), String> {

@@ -284,6 +284,7 @@ let handle id fields =
 
 let response line =
   let error message = `Assoc ["id", `Null; "error", `String message] in
+  if not (String.is_valid_utf_8 line) then error "invalid UTF-8" else
   match Yojson.Safe.from_string line with
   | `Assoc fields ->
     (match List.assoc_opt "id" fields with

@@ -214,6 +214,26 @@ class EditFields(unittest.TestCase):
 
 
 class RequestStream(unittest.TestCase):
+    def test_invalid_utf8_has_its_own_error_reply(self) -> None:
+        valid = b'{"id":"ok","operation":"scan","language":"rust","source_base64":""}'
+        invalid = valid.replace(b'":""', b'":"\xff"')
+        for driver in (RUST, OCAML):
+            with self.subTest(driver=driver):
+                result = subprocess.run(
+                    [str(driver)],
+                    input=b"\r\n".join((valid, b" \t", invalid, valid)),
+                    capture_output=True,
+                    check=True,
+                )
+                lines = result.stdout.splitlines()
+                self.assertEqual(len(lines), 3)
+                first, failure, last = map(json.loads, lines)
+                self.assertEqual(first["id"], "ok")
+                self.assertTrue(first["ok"]["valid"])
+                self.assertIsNone(failure["id"])
+                self.assertIsInstance(failure["error"], str)
+                self.assertEqual(first, last)
+
     def test_continue_after_malformed_lines(self) -> None:
         valid = {"id": "valid", "operation": "scan", "language": "rust", "source_base64": ""}
         for driver in (RUST, OCAML):
