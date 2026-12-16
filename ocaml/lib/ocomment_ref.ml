@@ -6802,12 +6802,6 @@ type marker = { first : string; rest : string }
 let no_marker = { first = ""; rest = "" }
 let is_item marker = marker.first <> ""
 
-let leading_spaces line =
-  let indent = ref 0 in
-  while !indent < String.length line && (line.[!indent] = ' ' || line.[!indent] = '\t') do
-    incr indent done;
-  !indent
-
 let opens_an_item line =
   let indent = unicode_indent line in
   let trimmed = String.sub line indent (String.length line - indent) in
@@ -6822,10 +6816,10 @@ let opens_an_item line =
            rest = indentation ^ String.make (List.length (code_points marker)) ' ' }
 
 let continues_an_item line under =
-  let indent = leading_spaces line in
+  let indent = unicode_indent line in
   let trimmed = String.sub line indent (String.length line - indent) in
   trimmed <> "" && reads_as_prose trimmed
-  && indent >= 1 && indent <= String.length under.rest + 1
+  && indent >= 1 && indent <= List.length (code_points under.rest) + 1
 
 let reflow lines wrap =
   if not (wrap_rewrites wrap) then None

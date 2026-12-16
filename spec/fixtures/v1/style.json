@@ -2,6 +2,48 @@
   "version": 1,
   "cases": [
     {
+      "id": "wrap-rust-list-continuation",
+      "language": "rust",
+      "operation": "transform",
+      "options": {
+        "policy": "conservative",
+        "layout": "lines",
+        "style": {
+          "wrap": "sentence"
+        }
+      },
+      "source_utf8": "/// * First\n///  word. Next sentence.\npub fn example() {}\n",
+      "note": "A nonbreaking space can indent the second line of a list item.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 11,
+            "kind": "doc-line",
+            "action": "keep"
+          },
+          {
+            "start": 12,
+            "end": 38,
+            "kind": "doc-line",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "/// * First word.\n///   Next sentence.\npub fn example() {}\n",
+        "runs": [
+          {
+            "start": 0,
+            "end": 38,
+            "origin": "comments",
+            "rule": "wrap",
+            "replacement": "/// * First word.\n///   Next sentence."
+          }
+        ]
+      }
+    },
+    {
       "id": "wrap-rust-list-marker-space",
       "language": "rust",
       "operation": "transform",
