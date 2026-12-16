@@ -33,7 +33,7 @@ MINIMUM_PARSE_RATE = MINIMUM_CHECKED / DEFAULT_CASES
 DEFAULT_JOBS = 24
 
 
-def minimum_checked(cases):
+def minimum_checked(cases: int) -> int:
     if cases >= DEFAULT_CASES:
         return MINIMUM_CHECKED
     return math.ceil(MINIMUM_PARSE_RATE * cases)
@@ -51,7 +51,11 @@ LICENSE = "# SPDX-License-Identifier: MIT"
 SURVIVORS = (DIRECTIVE, SCHEMA, LICENSE)
 
 
-def corpus_documents():
+Document = tuple[str, str]
+Run = tuple[str, str]
+
+
+def corpus_documents() -> list[Document]:
     documents = []
     for path in sorted(CORPUS.glob("*.json")):
         for case in json.loads(path.read_text(encoding="utf-8"))["cases"]:
@@ -68,7 +72,7 @@ def corpus_documents():
     return documents
 
 
-def swept_documents():
+def swept_documents() -> list[Document]:
     documents = []
     patterns = [""]
     for width in range(1, 5):
@@ -100,11 +104,11 @@ def swept_documents():
     return documents
 
 
-def structural_documents():
+def structural_documents() -> list[Document]:
     documents = []
     survivors = {"D": DIRECTIVE, "S": SCHEMA, "L": LICENSE}
     alphabet = ("B", "C", "c", "D", "d", "S", "s", "L", "l")
-    patterns = []
+    patterns: list[str] = []
     for width in (1, 2):
         patterns.extend(
             "".join(item)
@@ -130,28 +134,28 @@ def structural_documents():
 
 
 class Generator:
-    def __init__(self, rng):
+    def __init__(self, rng: random.Random) -> None:
         self.rng = rng
         self.counter = 0
 
-    def name(self, prefix):
+    def name(self, prefix: str) -> str:
         self.counter += 1
         return f"{prefix}{self.counter}"
 
-    def comment_line(self, limit):
+    def comment_line(self, limit: int) -> str:
         indent = self.rng.randrange(0, max(limit, 0) + 1)
         if self.rng.random() < 0.3:
             return " " * indent + self.rng.choice(SURVIVORS)
         return " " * indent + f"# {self.name('note')}"
 
-    def separators(self, lines, limit):
+    def separators(self, lines: list[str], limit: int) -> None:
         for _ in range(self.rng.randrange(0, 3)):
             if self.rng.random() < 0.45:
                 lines.append("")
             else:
                 lines.append(self.comment_line(limit))
 
-    def scalar(self):
+    def scalar(self) -> str:
         return self.rng.choice(
             [
                 "1",
@@ -166,7 +170,7 @@ class Generator:
             ]
         )
 
-    def header(self, extra):
+    def header(self, extra: int) -> str:
         style = self.rng.choice("|>")
         chomping = self.rng.choice(["", "", "-", "+", "+"])
         indicator = str(extra) if self.rng.random() < 0.3 else ""
@@ -174,7 +178,9 @@ class Generator:
             return style + chomping + indicator
         return style + indicator + chomping
 
-    def block_scalar(self, lines, head, owner_indent, own_line):
+    def block_scalar(
+        self, lines: list[str], head: str, owner_indent: int, *, own_line: bool
+    ) -> None:
         extra = self.rng.choice([1, 2, 2, 3])
         header = self.header(extra)
         comment = f" # {self.name('head')}" if self.rng.random() < 0.2 else ""
@@ -194,7 +200,7 @@ class Generator:
             else:
                 lines.append(self.comment_line(owner_indent + extra + 2))
 
-    def value(self, lines, indent, depth, prefix):
+    def value(self, lines: list[str], indent: int, depth: int, prefix: str) -> None:
         roll = self.rng.random()
         if depth <= 0 or roll < 0.4:
             trailing = f" # {self.name('eol')}" if self.rng.random() < 0.3 else ""
@@ -205,10 +211,10 @@ class Generator:
             self.node(lines, indent + 2, depth - 1)
         else:
             self.block_scalar(
-                lines, " " * indent + prefix, indent, self.rng.random() < 0.25
+                lines, " " * indent + prefix, indent, own_line=self.rng.random() < 0.25
             )
 
-    def node(self, lines, indent, depth):
+    def node(self, lines: list[str], indent: int, depth: int) -> None:
         if self.rng.random() < 0.55:
             for index in range(self.rng.randrange(1, 4)):
                 if index:
@@ -220,8 +226,8 @@ class Generator:
                     self.separators(lines, indent)
                 self.value(lines, indent, depth, "- ")
 
-    def document(self):
-        lines = []
+    def document(self) -> str:
+        lines: list[str] = []
         for index in range(self.rng.randrange(1, 3)):
             if index:
                 lines.append("---")
@@ -234,20 +240,26 @@ class Generator:
         return text
 
 
-def generated_documents(count, seed):
+def generated_documents(count: int, seed: int) -> list[Document]:
     rng = random.Random(seed)
     generator = Generator(rng)
     return [(f"gen-{index:05d}", generator.document()) for index in range(count)]
 
 
-def parse(text):
+def parse(text: str) -> list[object] | None:
     try:
         return list(yaml.safe_load_all(text))
     except (yaml.YAMLError, ValueError, OverflowError):
         return None
 
 
-def strip_chunk(binary, layout, policy, sources, room):
+def strip_chunk(
+    binary: pathlib.Path,
+    layout: str,
+    policy: str,
+    sources: list[str],
+    room: pathlib.Path,
+) -> list[str]:
     if room.exists():
         shutil.rmtree(room)
     room.mkdir(parents=True)
@@ -285,7 +297,13 @@ def strip_chunk(binary, layout, policy, sources, room):
     return [path.read_bytes().decode("utf-8", "replace") for path in paths]
 
 
-def strip_all(binary, runs, sources, workdir, jobs):
+def strip_all(
+    binary: pathlib.Path,
+    runs: list[Run],
+    sources: list[str],
+    workdir: pathlib.Path,
+    jobs: int,
+) -> dict[Run, list[str]]:
     chunks = max(1, -(-jobs // len(runs)))
     size = max(1, -(-len(sources) // chunks))
     tasks = [
@@ -294,12 +312,12 @@ def strip_all(binary, runs, sources, workdir, jobs):
         for start in range(0, max(len(sources), 1), size)
     ]
 
-    def run(task):
+    def run(task: tuple[str, str, int, list[str]]) -> tuple[Run, int, list[str]]:
         layout, policy, start, chunk = task
         room = workdir / f"{layout}-{policy}-{start:07d}"
         return (layout, policy), start, strip_chunk(binary, layout, policy, chunk, room)
 
-    outputs = {pair: [] for pair in runs}
+    outputs: dict[Run, list[tuple[int, list[str]]]] = {pair: [] for pair in runs}
     with ThreadPoolExecutor(max_workers=max(jobs, 1)) as pool:
         for pair, start, chunk in pool.map(run, tasks):
             outputs[pair].append((start, chunk))
@@ -309,7 +327,7 @@ def strip_all(binary, runs, sources, workdir, jobs):
     }
 
 
-def main(argv):
+def main(argv: list[str]) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--binary", type=pathlib.Path, default=DEFAULT_BINARY)
     parser.add_argument("--cases", type=int, default=DEFAULT_CASES)
@@ -371,7 +389,7 @@ def main(argv):
         print(f"    parsed {parsed!r}")
         print(f"        -> {after!r}" if after is not None else "        -> did not parse")
     if failures:
-        tally = {}
+        tally: dict[Run, int] = {}
         for failure in failures:
             tally[failure[1], failure[0]] = tally.get((failure[1], failure[0]), 0) + 1
         breakdown = ", ".join(
