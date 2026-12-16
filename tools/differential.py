@@ -146,7 +146,7 @@ def check_expect(case, payload):
     expect = case["expect"]
     report = payload.get("report", payload)
     failures = []
-    if "valid" in expect and report["valid"] != expect["valid"]:
+    if "valid" in expect and not same_json(report["valid"], expect["valid"]):
         failures.append(f"valid: expected {expect['valid']}, got {report['valid']}")
     for name, observed in (
         ("comments", observed_comments),
@@ -155,7 +155,7 @@ def check_expect(case, payload):
     ):
         if name in expect:
             actual = observed(report)
-            if actual != expect[name]:
+            if not same_json(actual, expect[name]):
                 failures.append(
                     f"{name}: expected {json.dumps(expect[name])}, got {json.dumps(actual)}"
                 )

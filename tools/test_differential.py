@@ -189,6 +189,18 @@ class Protocol(unittest.TestCase):
                 driver.return_value.stdout = json.dumps({**reply, "ok": {}})
                 differential.run("driver", [{"id": request_id}])
 
+    def test_boolean_values_cannot_stand_in_for_numbers_in_expectations(self) -> None:
+        diagnostic = {"code": "skip", "start": False, "end": 1}
+        case = {"expect": {"valid": True, "diagnostics": [diagnostic]}}
+        payload = {
+            "valid": 1,
+            "diagnostics": [{"code": "skip", "span": {"start": 0, "end": 1}}],
+        }
+        failures = differential.check_expect(case, payload)
+        self.assertEqual(len(failures), 2)
+        self.assertIn("valid", failures[0])
+        self.assertIn("diagnostics", failures[1])
+
     def test_default_policy_is_canonical(self) -> None:
         case = {"id": "a", "language": "rust", "source_utf8": ""}
         options = differential.request(case)["options"]
