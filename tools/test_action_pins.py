@@ -8,6 +8,16 @@ TAG = "b" * 40
 
 
 class TagResolution(unittest.TestCase):
+    def test_an_untagged_action_must_match_the_commit_response(self) -> None:
+        name = "dtolnay/rust-toolchain"
+        for reply in (None, {}, {"sha": TAG}, {"sha": COMMIT}):
+            with (
+                self.subTest(reply=reply),
+                patch.object(check_action_pins, "fetch", return_value=reply),
+            ):
+                failures = check_action_pins.check(name, COMMIT, "stable")
+                self.assertEqual(bool(failures), reply != {"sha": COMMIT})
+
     def test_a_tag_must_resolve_to_a_commit(self) -> None:
         tag = {"object": {"type": "tag", "sha": TAG}}
         tree = {"object": {"type": "tree", "sha": COMMIT}}

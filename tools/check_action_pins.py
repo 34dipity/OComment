@@ -110,7 +110,8 @@ def check(name: str, digest: str, label: str) -> list[str]:
                     f"pointed it at, not the commit that was reviewed."
                 )
             ]
-        if fetch(f"/repos/{repo}/commits/{digest}") is None:
+        commit = fetch(f"/repos/{repo}/commits/{digest}")
+        if not isinstance(commit, dict) or commit.get("sha") != digest:
             return [f"{name}: {digest} is not a commit of {repo}"]
         return []
     if name in UNTAGGED:
