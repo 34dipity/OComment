@@ -1934,7 +1934,16 @@ fn run_ratchet(args: &RatchetArgs, common: &CommonArgs) -> Result<u8> {
         !stdin,
         "a ledger records a tree; standard input is one source with no tree around it"
     );
-    let found = ratchet::count(&scan_for_counts(&paths, &resolved, common)?, &resolved.root);
+    let discovery = read_targets(&paths, false, &resolved, common)?;
+    let denied = coverage::denied(&discovery.skipped, common.deny_skipped());
+    let denied = deny_exit_code(&denied, common.verbosity(), false)?;
+    if denied != 0 {
+        return Ok(denied);
+    }
+    let found = ratchet::count(
+        &scan_for_counts(discovery.files, &resolved)?,
+        &resolved.root,
+    );
 
     if args.update {
         ratchet::write(&ledger, &found, common.verbosity())?;
@@ -1947,15 +1956,13 @@ fn run_ratchet(args: &RatchetArgs, common: &CommonArgs) -> Result<u8> {
 }
 
 fn scan_for_counts(
-    paths: &[PathBuf],
+    sources: Vec<files::SourceFile>,
     resolved: &config::ResolvedConfig,
-    common: &CommonArgs,
 ) -> Result<Vec<ProcessedFile>> {
-    let discovery = read_targets(paths, false, resolved, common)?;
     let plugin_host = plugin::PluginHost::load(&resolved.root, &resolved.config.plugins)?;
     let mut scanners: HashMap<ocomment_core::ScanOptions, Arc<PreparedScanner>> = HashMap::new();
-    let mut files = Vec::with_capacity(discovery.files.len());
-    for file in discovery.files {
+    let mut files = Vec::with_capacity(sources.len());
+    for file in sources {
         let scanner = match scanners.get(&file.options.scan) {
             Some(scanner) => Arc::clone(scanner),
             None => {

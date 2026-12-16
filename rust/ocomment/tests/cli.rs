@@ -2331,6 +2331,41 @@ fn tags_reports_denied_skips_in_both_trees() {
 }
 
 #[test]
+fn ratchet_leaves_the_ledger_alone_after_a_denied_skip() {
+    let directory = repository();
+    let root = directory.path();
+    fs::write(
+        root.join(".ocomment.toml"),
+        b"version = 1\n[ratchet]\nledger = '.ledger'\n",
+    )
+    .unwrap();
+    fs::write(root.join("data.parquet"), b"unknown\n").unwrap();
+    let ledger = root.join(".ledger");
+    for update in [true, false] {
+        let mut args = vec!["ratchet", "--deny-skipped", "data.parquet"];
+        if update {
+            args.push("--update");
+        }
+        let output = run(root, &args);
+        assert!(!ledger.exists(), "{args:?}: {output:?}");
+        assert_eq!(output.status.code(), Some(1), "{args:?}: {output:?}");
+        assert!(
+            String::from_utf8(output.stderr)
+                .unwrap()
+                .contains("data.parquet")
+        );
+    }
+    let original = b"previous contents\n";
+    fs::write(&ledger, original).unwrap();
+    let output = run(
+        root,
+        &["ratchet", "--update", "--deny-skipped", "data.parquet"],
+    );
+    assert_eq!(output.status.code(), Some(1), "{output:?}");
+    assert_eq!(fs::read(&ledger).unwrap(), original);
+}
+
+#[test]
 fn coverage_honors_an_explicit_language_over_a_disabled_plugin_route() {
     let directory = repository();
     let root = directory.path();
