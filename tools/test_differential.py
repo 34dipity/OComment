@@ -276,6 +276,23 @@ class Protocol(unittest.TestCase):
             ):
                 differential.check_expect({"expect": expect}, {"output_base64": "YQ=="})
 
+    def test_request_rejects_fields_that_recording_would_lose(self) -> None:
+        for invalid in (
+            {"optins": {}},
+            {"options": []},
+            {"options": [["policy", "all"]]},
+            {"language": 1},
+            {"operation": False},
+            {"dialect": None},
+        ):
+            with (
+                self.subTest(invalid=invalid),
+                self.assertRaisesRegex(SystemExit, "broken-case"),
+            ):
+                differential.request(
+                    {"id": "broken-case", "language": "rust", "source_utf8": "", **invalid},
+                )
+
     def test_default_policy_is_canonical(self) -> None:
         case = {"id": "a", "language": "rust", "source_utf8": ""}
         options = differential.request(case)["options"]

@@ -112,8 +112,16 @@ def source_bytes(case):
 
 
 def request(case):
+    if unknown := case.keys() - FIELD_ORDER:
+        raise SystemExit(f"{case['id']}: unknown fixture fields {sorted(unknown)}")
+    for name in ("language", "operation", "dialect"):
+        if (name == "language" or name in case) and not isinstance(case.get(name), str):
+            raise SystemExit(f"{case['id']}: expected a string for {name}")
+    overrides = case.get("options", {})
+    if not isinstance(overrides, dict):
+        raise SystemExit(f"{case['id']}: expected an options object")
     options = dict(DEFAULT_OPTIONS)
-    options.update(case.get("options", {}))
+    options.update(overrides)
     if "dialect" in case:
         options["dialect"] = case["dialect"]
     value = {
