@@ -6393,6 +6393,20 @@ let matching_tag source (comment : comment) tags =
 let documented (comment : comment) =
   match comment.kind with DocLine | DocBlock -> true | _ -> false
 
+let joins_documentation (comment : comment) =
+  documented comment || comment.disposition = Remove
+
+let documentation_lines source run =
+  let count (previous, total) (comment : comment) =
+    if not (documented comment) then previous, total
+    else
+      let start = comment.span.start and finish = comment.span.finish in
+      let overlap = match previous with
+        | Some stop when line_span source stop start = 1 -> 1
+        | _ -> 0 in
+      Some finish, total + line_span source start finish - overlap in
+  snd (List.fold_left count (None, 0) run)
+
 let prose_runs ?(separate_docs = false) source (comments : comment list) : comment list list =
   let rec build (acc : comment list list) (current : comment list) = function
     | [] -> List.rev (if current = [] then acc else List.rev current :: acc)
@@ -6408,8 +6422,8 @@ let prose_runs ?(separate_docs = false) source (comments : comment list) : comme
              (fun total character -> if character = '\n' then total + 1 else total)
              0 between in
          if only_space && newlines <= 1
-            && (if separate_docs && (documented previous || documented comment)
-                then documented previous && documented comment
+            && (if separate_docs && (joins_documentation previous || joins_documentation comment)
+                then joins_documentation previous && joins_documentation comment
                 else not (has_code_before_it source comment.span.start))
          then build acc (comment :: current) rest
          else build (List.rev current :: acc) [comment] rest)
@@ -6923,7 +6937,8 @@ let apply_allow_rules source options (comments : comment list) : comment list =
           | [] -> []
           | ((first : comment) :: _ as run) ->
             let last : comment = List.nth run (List.length run - 1) in
-            let lines = line_span code first.span.start last.span.finish in
+            let lines = if separate_docs then documentation_lines code run
+              else line_span code first.span.start last.span.finish in
             if lines <= limit then run
             else List.map (fun (comment : comment) ->
               if applies comment && unnamed source options comment
@@ -7241,9 +7256,8 @@ let apply_style_rules_with source language options openers closers (comments : c
     let reflow_group group =
       let runs = List.filter_map candidate (eligible group) in
       match bound, group with
-      | Some limit, first :: _ when documented first && runs <> [] ->
-        let last : comment = List.nth group (List.length group - 1) in
-        let original = line_span source first.span.start last.span.finish in
+      | Some limit, first :: _ when joins_documentation first && runs <> [] ->
+        let original = documentation_lines source group in
         let updated = List.fold_left (fun count run ->
           let span = run.run_span and bytes = run.run_replacement in
           count - line_span source span.start span.finish + line_span bytes 0 (Bytes.length bytes)

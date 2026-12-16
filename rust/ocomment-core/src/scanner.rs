@@ -268,27 +268,29 @@ pub(crate) fn apply_allow_rules(
 
     if let Some(limit) = rules.max_lines {
         for (start, end) in comment_runs(code, comments) {
-            limit_lines(code, &mut comments[start..end], limit, |comment| {
+            let lines = line_span(code, comments[start].span.start, comments[end - 1].span.end);
+            limit_lines(&mut comments[start..end], lines, limit, |comment| {
                 reachable(source, comment, options, patterns)
             });
         }
     }
     if let Some(limit) = rules.max_doc_lines {
         for (start, end) in runs_by_documentation(code, comments, true) {
-            if is_documentation(&comments[start]) {
-                limit_lines(code, &mut comments[start..end], limit.get(), |comment| {
-                    unnamed(source, comment, options, patterns)
-                });
-            }
+            let run = &mut comments[start..end];
+            let lines = documentation_lines(code, run);
+            limit_lines(run, lines, limit.get(), |comment| {
+                is_documentation(comment) && unnamed(source, comment, options, patterns)
+            });
         }
     }
 }
 
-fn limit_lines(code: &[u8], run: &mut [Comment], limit: usize, applies: impl Fn(&Comment) -> bool) {
-    let (Some(first), Some(last)) = (run.first(), run.last()) else {
-        return;
-    };
-    let lines = line_span(code, first.span.start, last.span.end);
+fn limit_lines(
+    run: &mut [Comment],
+    lines: usize,
+    limit: usize,
+    applies: impl Fn(&Comment) -> bool,
+) {
     if lines > limit {
         for comment in run {
             if applies(comment) {
@@ -470,14 +472,10 @@ pub(crate) fn apply_style_rules_with(
             }
         }
         if let Some(limit) = limit
-            && is_documentation(&comments[start])
+            && joins_documentation(&comments[start])
             && runs.len() > before
         {
-            let lines = line_span(
-                source,
-                comments[start].span.start,
-                comments[end - 1].span.end,
-            );
+            let lines = documentation_lines(source, &comments[start..end]);
             let after = runs[before..].iter().fold(lines, |count, run| {
                 count + line_span(&run.replacement, 0, run.replacement.len())
                     - line_span(source, run.span.start, run.span.end)
@@ -652,6 +650,22 @@ fn is_documentation(comment: &Comment) -> bool {
     matches!(comment.kind, CommentKind::DocLine | CommentKind::DocBlock)
 }
 
+fn joins_documentation(comment: &Comment) -> bool {
+    is_documentation(comment) || comment.action().removes()
+}
+
+fn documentation_lines(source: &[u8], run: &[Comment]) -> usize {
+    let mut lines = 0;
+    let mut end = 0;
+    for comment in run.iter().filter(|comment| is_documentation(comment)) {
+        let span = comment.span;
+        let shared = lines > 0 && !source[end..span.start].contains(&b'\n');
+        lines += line_span(source, span.start, span.end) - usize::from(shared);
+        end = span.end;
+    }
+    lines
+}
+
 fn runs_by_documentation(
     source: &[u8],
     comments: &[Comment],
@@ -664,8 +678,8 @@ fn runs_by_documentation(
         while end < comments.len() {
             let between = &source[comments[end - 1].span.end..comments[end].span.start];
             let newlines = between.iter().filter(|byte| **byte == b'\n').count();
-            let doc_run = separate && is_documentation(&comments[index]);
-            if (separate && doc_run != is_documentation(&comments[end]))
+            let doc_run = separate && joins_documentation(&comments[index]);
+            if (separate && doc_run != joins_documentation(&comments[end]))
                 || !between.iter().all(u8::is_ascii_whitespace)
                 || newlines > 1
                 || (!doc_run && has_code_before_it(source, comments[end].span.start))
