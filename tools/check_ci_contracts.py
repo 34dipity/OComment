@@ -235,10 +235,15 @@ def refuse_run_comments(blocks: list[tuple[int, str]], where: str) -> list[str]:
         try:
             for node in shell_nodes(body):
                 marker, text = node.get("Hash"), node.get("Text")
-                if isinstance(marker, dict) and isinstance(text, str):
-                    if not re.fullmatch(r" shellcheck disable=SC\d+(?:,SC\d+)*", text.rstrip()):
-                        number = start + marker["Line"] - 1
-                        failures.append(f"{where}:{number}: optional shell comment")
+                if (
+                    isinstance(marker, dict)
+                    and isinstance(text, str)
+                    and not re.fullmatch(
+                        r" shellcheck disable=SC\d+(?:,SC\d+)*", text.rstrip()
+                    )
+                ):
+                    number = start + marker["Line"] - 1
+                    failures.append(f"{where}:{number}: optional shell comment")
         except subprocess.CalledProcessError as error:
             failures.append(f"{where}:{start}: {error.stderr.strip()}")
     return failures
