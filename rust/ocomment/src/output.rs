@@ -153,7 +153,7 @@ impl Verbosity {
 #[derive(Clone, Debug)]
 pub struct RenderOptions {
     pub settings_file: PathBuf,
-    pub agent_args: Option<Vec<String>>,
+    pub command_args: Option<Vec<String>>,
     pub denied_skips: usize,
     pub format: OutputFormat,
     pub operation: Operation,
@@ -2210,7 +2210,7 @@ fn summary_line(summary: &Summary, options: &RenderOptions) -> String {
             } else {
                 "remove them"
             };
-            let guidance = match options.agent_args.as_deref() {
+            let guidance = match options.command_args.as_deref() {
                 Some([]) => format!("Run `ocomment fix` to {next}."),
                 Some(_) => format!("Use `fix` with the same targets and settings to {next}."),
                 None => "Review the selected input before editing.".to_owned(),
@@ -4036,7 +4036,7 @@ fn write_agent(
     if on_disk
         && !options.operation.removes()
         && !options.operation.is_tidy_preview()
-        && let Some(arguments) = &options.agent_args
+        && let Some(arguments) = &options.command_args
     {
         wrote(writeln!(
             output,

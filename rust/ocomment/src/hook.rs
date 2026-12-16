@@ -217,7 +217,7 @@ fn judge(
     let target = resolved.cwd.join(path);
     let options = RenderOptions {
         settings_file: resolved.settings_file.clone(),
-        agent_args: if subject == output::Subject::OnDisk
+        command_args: if subject == output::Subject::OnDisk
             && !resolved.config.git.staged
             && !cwd.ancestors().any(Path::is_symlink)
             && target.symlink_metadata().is_ok_and(|meta| meta.is_file())
