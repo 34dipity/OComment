@@ -314,6 +314,20 @@ class Protocol(unittest.TestCase):
                     {"id": "broken-case", "language": "rust", "source_utf8": "", **invalid},
                 )
 
+    def test_drivers_must_agree_on_types_without_recorded_expectations(self) -> None:
+        case = {"id": "one", "language": "rust", "operation": "scan", "source_utf8": ""}
+        left = {"id": "one", "ok": {"valid": True}}
+        right = {"id": "one", "ok": {"valid": 1}}
+        with (
+            patch.object(differential, "load_documents", return_value=[]),
+            patch.object(differential, "load_cases", return_value=[case]),
+            patch.object(differential, "run", side_effect=[[left], [right]]),
+            patch("sys.stdout", new_callable=StringIO),
+            patch("sys.stderr", new_callable=StringIO) as errors,
+        ):
+            self.assertEqual(differential.main([]), 1)
+            self.assertIn("mismatch: one", errors.getvalue())
+
     def test_default_policy_is_canonical(self) -> None:
         case = {"id": "a", "language": "rust", "source_utf8": ""}
         options = differential.request(case)["options"]
