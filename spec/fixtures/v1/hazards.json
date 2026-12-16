@@ -2,6 +2,120 @@
   "version": 1,
   "cases": [
     {
+      "id": "rust-compact-doc-runs-crlf",
+      "language": "rust",
+      "operation": "transform",
+      "options": {
+        "policy": "conservative",
+        "layout": "compact"
+      },
+      "source_utf8": "/// First.\r\n// one\r\n// two\r\n/// Second.\r\nfn f() {}\r\n",
+      "note": "Removing consecutive line comments leaves one blank line with the original CRLF ending.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 10,
+            "kind": "doc-line",
+            "action": "keep"
+          },
+          {
+            "start": 12,
+            "end": 18,
+            "kind": "line",
+            "action": "remove"
+          },
+          {
+            "start": 20,
+            "end": 26,
+            "kind": "line",
+            "action": "remove"
+          },
+          {
+            "start": 28,
+            "end": 39,
+            "kind": "doc-line",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "/// First.\r\n\r\n/// Second.\r\nfn f() {}\r\n"
+      }
+    },
+    {
+      "id": "rust-compact-doc-runs-code",
+      "language": "rust",
+      "operation": "transform",
+      "options": {
+        "policy": "conservative",
+        "layout": "compact"
+      },
+      "source_utf8": "/// First.\nfn a() {}\n// ordinary\n/// Second.\nfn b() {}\n",
+      "note": "Code between documentation runs keeps the runs separate without a blank line.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 10,
+            "kind": "doc-line",
+            "action": "keep"
+          },
+          {
+            "start": 21,
+            "end": 32,
+            "kind": "line",
+            "action": "remove"
+          },
+          {
+            "start": 33,
+            "end": 44,
+            "kind": "doc-line",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "/// First.\nfn a() {}\n/// Second.\nfn b() {}\n"
+      }
+    },
+    {
+      "id": "rust-compact-doc-runs-block",
+      "language": "rust",
+      "operation": "transform",
+      "options": {
+        "policy": "conservative",
+        "layout": "compact"
+      },
+      "source_utf8": "/// First.\n/* note\n * continued */\n/// Second.\nfn f() {}\n",
+      "note": "Removing a multiline block keeps adjacent documentation runs separate.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 10,
+            "kind": "doc-line",
+            "action": "keep"
+          },
+          {
+            "start": 11,
+            "end": 34,
+            "kind": "block",
+            "action": "remove"
+          },
+          {
+            "start": 35,
+            "end": 46,
+            "kind": "doc-line",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "/// First.\n\n/// Second.\nfn f() {}\n"
+      }
+    },
+    {
       "id": "rust-doc-compact-fit",
       "language": "rust",
       "operation": "transform",
@@ -16,7 +130,7 @@
         }
       },
       "source_utf8": "/// First. More.\n// ordinary\n/// Second.\nfn f() {}\n",
-      "note": "The removable note does not count toward the two documentation lines.",
+      "note": "The compact layout leaves a separator so each documentation run can wrap independently.",
       "expect": {
         "valid": true,
         "comments": [
@@ -40,7 +154,7 @@
           }
         ],
         "diagnostics": [],
-        "output_utf8": "/// First. More.\n/// Second.\nfn f() {}\n"
+        "output_utf8": "/// First.\n/// More.\n\n/// Second.\nfn f() {}\n"
       }
     },
     {
@@ -126,17 +240,17 @@
       "language": "rust",
       "operation": "transform",
       "options": {
-        "layout": "compact",
+        "layout": "lines",
         "policy": "conservative",
         "style": {
           "wrap": "sentence"
         },
         "allow": {
-          "max_doc_lines": 3
+          "max_doc_lines": 2
         }
       },
       "source_utf8": "/// First. More.\n// ordinary\n/// Second.\nfn f() {}\n",
-      "note": "Sentence wrapping can use the third documentation line.",
+      "note": "The lines layout leaves space for independent documentation runs.",
       "expect": {
         "valid": true,
         "comments": [
@@ -160,7 +274,7 @@
           }
         ],
         "diagnostics": [],
-        "output_utf8": "/// First.\n/// More.\n/// Second.\nfn f() {}\n"
+        "output_utf8": "/// First.\n/// More.\n\n/// Second.\nfn f() {}\n"
       }
     },
     {
@@ -168,7 +282,7 @@
       "language": "rust",
       "operation": "transform",
       "options": {
-        "layout": "compact",
+        "layout": "columns",
         "policy": "conservative",
         "style": {
           "wrap": "sentence"
@@ -178,7 +292,7 @@
         }
       },
       "source_utf8": "// earlier\n/// First. More.\n// ordinary\n/// Second.\nfn f() {}\n",
-      "note": "The leading ordinary comment does not add space for another documentation line.",
+      "note": "Padding a removable note keeps the documentation runs separate.",
       "expect": {
         "valid": true,
         "comments": [
@@ -208,7 +322,7 @@
           }
         ],
         "diagnostics": [],
-        "output_utf8": "/// First. More.\n/// Second.\nfn f() {}\n"
+        "output_utf8": "          \n/// First.\n/// More.\n           \n/// Second.\nfn f() {}\n"
       }
     },
     {
@@ -223,7 +337,7 @@
         }
       },
       "source_utf8": "/// First.\n// ordinary\n/// Second.\nfn f() {}\n",
-      "note": "Removing the intervening note would join the two documentation lines.",
+      "note": "The compact layout keeps separate documentation runs within their original limit.",
       "expect": {
         "valid": true,
         "comments": [
@@ -231,7 +345,7 @@
             "start": 0,
             "end": 10,
             "kind": "doc-line",
-            "action": "remove"
+            "action": "keep"
           },
           {
             "start": 11,
@@ -243,11 +357,11 @@
             "start": 23,
             "end": 34,
             "kind": "doc-line",
-            "action": "remove"
+            "action": "keep"
           }
         ],
         "diagnostics": [],
-        "output_utf8": "fn f() {}\n"
+        "output_utf8": "/// First.\n\n/// Second.\nfn f() {}\n"
       }
     },
     {

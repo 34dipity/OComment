@@ -646,7 +646,7 @@ pub(crate) fn comment_runs(source: &[u8], comments: &[Comment]) -> Vec<(usize, u
     runs_by_documentation(source, comments, false)
 }
 
-fn is_documentation(comment: &Comment) -> bool {
+pub(crate) fn is_documentation(comment: &Comment) -> bool {
     matches!(comment.kind, CommentKind::DocLine | CommentKind::DocBlock)
 }
 
@@ -675,11 +675,20 @@ fn runs_by_documentation(
     let mut index = 0;
     while index < comments.len() {
         let mut end = index + 1;
+        let doc_run = separate && joins_documentation(&comments[index]);
+        let mut last_doc = None;
         while end < comments.len() {
-            let between = &source[comments[end - 1].span.end..comments[end].span.start];
+            let previous = &comments[end - 1];
+            if doc_run && is_documentation(previous) {
+                last_doc = Some(previous.span.end);
+            }
+            let between = &source[previous.span.end..comments[end].span.start];
             let newlines = between.iter().filter(|byte| **byte == b'\n').count();
-            let doc_run = separate && joins_documentation(&comments[index]);
-            if (separate && doc_run != joins_documentation(&comments[end]))
+            let separated = is_documentation(&comments[end])
+                && last_doc
+                    .is_some_and(|from| line_span(source, from, comments[end].span.start) > 2);
+            if separated
+                || (separate && doc_run != joins_documentation(&comments[end]))
                 || !between.iter().all(u8::is_ascii_whitespace)
                 || newlines > 1
                 || (!doc_run && has_code_before_it(source, comments[end].span.start))

@@ -6408,12 +6408,17 @@ let documentation_lines source run =
   snd (List.fold_left count (None, 0) run)
 
 let prose_runs ?(separate_docs = false) source (comments : comment list) : comment list list =
-  let rec build (acc : comment list list) (current : comment list) = function
+  let rec build last_doc (acc : comment list list) (current : comment list) = function
     | [] -> List.rev (if current = [] then acc else List.rev current :: acc)
     | (comment : comment) :: rest ->
       (match current with
-       | [] -> build acc [comment] rest
+       | [] -> build None acc [comment] rest
        | (previous : comment) :: _ ->
+         let last_doc = if separate_docs && documented previous
+           then Some previous.span.finish else last_doc in
+         let adjacent = match last_doc with
+           | Some stop when documented comment -> line_span source stop comment.span.start <= 2
+           | _ -> true in
          let gap = comment.span.start - previous.span.finish in
          let between = if gap <= 0 then ""
            else Bytes.sub_string source previous.span.finish gap in
@@ -6421,13 +6426,13 @@ let prose_runs ?(separate_docs = false) source (comments : comment list) : comme
          let newlines = String.fold_left
              (fun total character -> if character = '\n' then total + 1 else total)
              0 between in
-         if only_space && newlines <= 1
+         if adjacent && only_space && newlines <= 1
             && (if separate_docs && (joins_documentation previous || joins_documentation comment)
                 then joins_documentation previous && joins_documentation comment
                 else not (has_code_before_it source comment.span.start))
-         then build acc (comment :: current) rest
-         else build (List.rev current :: acc) [comment] rest)
-  in build [] [] comments
+         then build last_doc acc (comment :: current) rest
+         else build None (List.rev current :: acc) [comment] rest)
+  in build None [] [] comments
 
 let marker_bounds_with raw openers closers =
   let longest matches candidates =
@@ -7937,9 +7942,71 @@ let collapse_created_blank_runs source edits =
     Array.to_list array |> List.map fst
   end
 
+let preserve_documentation_gaps source comments (edits : edit list) =
+  if edits = [] || not (List.exists documented comments) then edits
+  else
+    let changes = Array.of_list edits in
+    let length = Array.length changes in
+    let cursor = ref 0 in
+    let advance limit =
+      while !cursor < length && changes.(!cursor).span.start < limit do
+        incr cursor
+      done in
+    let preserve start finish =
+      advance start;
+      let first = !cursor in
+      advance finish;
+      if first < !cursor && line_span source start finish > 2 then begin
+        let missing = ref 2 in
+        let scan bytes lo hi =
+          let index = ref lo in
+          while !missing > 0 && !index < hi do
+            let c = Bytes.get bytes !index in
+            if c = '\n' then decr missing
+            else if not (ascii_whitespace c) then missing := 0;
+            incr index
+          done in
+        let offset = ref start in
+        for i = first to !cursor - 1 do
+          let edit = changes.(i) in
+          scan source !offset edit.span.start;
+          scan edit.replacement 0 (Bytes.length edit.replacement);
+          offset := edit.span.finish
+        done;
+        scan source !offset finish;
+        for i = first to !cursor - 1 do
+          if !missing > 0 then begin
+            let edit = changes.(i) in
+            let kept = ref (line_span edit.replacement 0 (Bytes.length edit.replacement) - 1) in
+            let index = ref edit.span.start in
+            while !missing > 0 && !index < edit.span.finish do
+              if Bytes.get source !index = '\n' then begin
+                if !kept > 0 then decr kept
+                else begin
+                  let cr = !index > edit.span.start && Bytes.get source (!index - 1) = '\r' in
+                  let ending = Bytes.of_string (if cr then "\r\n" else "\n") in
+                  let replacement = Bytes.cat changes.(i).replacement ending in
+                  changes.(i) <- { edit with replacement };
+                  decr missing
+                end
+              end;
+              incr index
+            done
+          end
+        done
+      end in
+    let previous = ref None in
+    List.iter (fun (comment : comment) ->
+      if comment.disposition <> Remove then
+        if documented comment then begin
+          Option.iter (fun start -> preserve start comment.span.start) !previous;
+          previous := Some comment.span.finish
+        end else previous := None) comments;
+    Array.to_list changes
+
 let compact_edits source comments swallowed =
   let rec loop index scan line_start floor edits = function
-    | [] -> collapse_created_blank_runs source (List.rev edits)
+    | [] -> preserve_documentation_gaps source comments (collapse_created_blank_runs source (List.rev edits))
     | (comment : comment) :: tail -> match comment.disposition with
       | Keep _ -> loop (index + 1) scan line_start floor edits tail
       | Rewrite (_, replacement) ->
