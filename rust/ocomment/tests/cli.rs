@@ -8637,26 +8637,103 @@ fn an_unknown_language_skip_says_how_to_force_one() {
     );
 }
 
+fn reports_path(report: &str, prefix: &str, suffix: &str, expected: &Path) -> bool {
+    let expected = expected.canonicalize().unwrap();
+    report.lines().any(|line| {
+        let Some(value) = line
+            .strip_prefix(prefix)
+            .and_then(|s| s.strip_suffix(suffix))
+        else {
+            return false;
+        };
+        let path = Path::new(value);
+        path.is_absolute() && path.canonicalize().is_ok_and(|actual| actual == expected)
+    })
+}
+
+#[test]
+fn diagnostic_paths_match_an_absolute_path_and_a_complete_line() {
+    let root = tempfile::tempdir().unwrap();
+    let actual = root.path().join("crate");
+    let sibling = root.path().join("crate-backup");
+    fs::create_dir(&actual).unwrap();
+    fs::create_dir(&sibling).unwrap();
+    let line = format!("cwd: {}", actual.display());
+    assert!(reports_path(&line, "cwd: ", "", &actual));
+    for wrong in [
+        format!("cwd: {}", sibling.display()),
+        format!("cwd: {} extra", actual.display()),
+        format!("ignored: {line}"),
+    ] {
+        assert!(!reports_path(&wrong, "cwd: ", "", &actual), "{wrong}");
+    }
+    assert!(!reports_path("cwd: .", "cwd: ", "", Path::new(".")));
+}
+
+#[cfg(unix)]
+#[test]
+fn diagnostic_paths_recognize_a_temporary_directory_through_a_symlink() {
+    let root = tempfile::tempdir().unwrap();
+    let alias = root.path().join("workspace");
+    let target = root.path().join("source files");
+    fs::create_dir(&target).unwrap();
+    std::os::unix::fs::symlink(&target, &alias).unwrap();
+    assert_missing_path(&alias);
+}
+
 #[test]
 fn a_missing_path_says_where_it_was_looked_for() {
     let directory = tempfile::tempdir().unwrap();
-    let cwd = dunce::canonicalize(directory.path()).unwrap();
-    let output = run(&cwd, &["check", "missing.rs"]);
+    assert_missing_path(directory.path());
+}
+
+fn assert_missing_path(directory: &Path) {
+    let output = run(directory, &["check", "missing.rs"]);
     assert_eq!(output.status.code(), Some(2));
     let stdout = String::from_utf8(output.stdout).unwrap();
     assert!(
-        stdout.contains(&format!(
-            "missing.rs: error: path does not exist (checked relative to {})",
-            cwd.display()
-        )),
+        reports_path(
+            &stdout,
+            "missing.rs: error: path does not exist (checked relative to ",
+            ")",
+            directory,
+        ),
         "check output is:\n{stdout}"
     );
+}
+
+fn reports_missing_version(report: &str, config: &Path) -> bool {
+    report.lines().any(|line| {
+        line.split_once(" must contain `version = 1` (add `version = 1` at the top of ")
+            .is_some_and(|(path, hint)| {
+                reports_path(path, "ocomment: ", "", config) && reports_path(hint, "", ")", config)
+            })
+    })
+}
+
+#[test]
+fn diagnostic_paths_identify_the_same_configuration_in_both_places() {
+    let directory = tempfile::tempdir().unwrap();
+    let config = directory.path().join(".ocomment.toml");
+    fs::write(&config, "").unwrap();
+    let other = directory.path().join("other.toml");
+    fs::write(&other, "").unwrap();
+    let report = format!(
+        "ocomment: {} must contain `version = 1` (add `version = 1` at the top of {})",
+        other.display(),
+        config.display()
+    );
+    assert!(!reports_missing_version(&report, &config));
+    for newline in ["\n", "\r\n"] {
+        let split = format!("ocomment: {}{newline}{report}", config.display());
+        assert!(!reports_missing_version(&split, &config));
+    }
 }
 
 #[test]
 fn a_configuration_without_a_version_says_how_to_add_one() {
     let directory = tempfile::tempdir().unwrap();
-    let root = dunce::canonicalize(directory.path()).unwrap();
+    let root = directory.path();
     let config = root.join(".ocomment.toml");
     fs::write(&config, b"[policy]\nmode = \"all\"\n").unwrap();
     fs::write(
@@ -8664,14 +8741,11 @@ fn a_configuration_without_a_version_says_how_to_add_one() {
         b"let x = 1; // remove\n",
     )
     .unwrap();
-    let output = run(&root, &["check", "sample.rs"]);
+    let output = run(root, &["check", "sample.rs"]);
     assert_eq!(output.status.code(), Some(2));
     let stderr = String::from_utf8(output.stderr).unwrap();
     assert!(
-        stderr.contains(&format!(
-            "must contain `version = 1` (add `version = 1` at the top of {})",
-            config.display()
-        )),
+        reports_missing_version(&stderr, &config),
         "the version error never said what to write:\n{stderr}"
     );
 }
@@ -8937,12 +9011,12 @@ fn doctor_strips_control_sequences_from_a_probed_tools_version_line() {
 #[test]
 fn doctor_reports_the_environment_it_resolved() {
     let directory = tempfile::tempdir().unwrap();
-    let cwd = dunce::canonicalize(directory.path()).unwrap();
+    let cwd = directory.path();
     let empty = tempfile::tempdir().unwrap();
     let doctor = |no_color: Option<&str>| {
         let mut command = command();
         command
-            .current_dir(&cwd)
+            .current_dir(cwd)
             .env("PATH", test_path())
             .env("XDG_CONFIG_HOME", empty.path())
             .arg("doctor");
@@ -8962,11 +9036,11 @@ fn doctor_reports_the_environment_it_resolved() {
 
     let report = doctor(None);
     assert!(
-        report.contains(&format!("cwd: {}", cwd.display())),
+        reports_path(&report, "cwd: ", "", cwd),
         "doctor never said where it was standing:\n{report}"
     );
     assert!(
-        report.contains("root: "),
+        reports_path(&report, "root: ", "", cwd),
         "doctor never said what it took as the root:\n{report}"
     );
     assert!(
@@ -8986,18 +9060,15 @@ fn doctor_reports_the_environment_it_resolved() {
         "doctor ignored the NO_COLOR that silences its colour"
     );
 
-    let created = run(&cwd, &["init", "config"]);
+    let created = run(cwd, &["init", "config"]);
     assert_eq!(created.status.code(), Some(0));
     let report = doctor(None);
     assert!(
-        report.contains(&format!(
-            "config: project {}",
-            cwd.join(".ocomment.toml").display()
-        )),
+        reports_path(&report, "config: project ", "", &cwd.join(".ocomment.toml")),
         "doctor did not name the project configuration it found:\n{report}"
     );
     assert!(
-        report.contains(&format!("root: {}", cwd.display())),
+        reports_path(&report, "root: ", "", cwd),
         "the project file did not move the root with it:\n{report}"
     );
 }
