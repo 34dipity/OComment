@@ -766,6 +766,35 @@ fn agent_commands_require_lossless_path_arguments() {
 }
 
 #[test]
+fn the_agent_guide_quotes_the_cli_output() {
+    let guide = include_str!("../../../docs/agents.md");
+    let summary = long_summary();
+    let output = run(
+        summary.path(),
+        &["check", "--format", "agent", "summary.rs"],
+    );
+    assert_eq!(output.status.code(), Some(1), "{output:?}");
+    let warning = String::from_utf8(output.stdout).unwrap();
+    for (marker, report) in [
+        ("DECIDE do what it promises", AGENT),
+        (
+            "DECIDE choose where the Rust summary ends",
+            warning.as_str(),
+        ),
+        ("RECHECK ", AGENT),
+    ] {
+        let excerpt = guide
+            .split("```text\n")
+            .skip(1)
+            .find(|block| block.starts_with(marker))
+            .and_then(|block| block.split_once("\n```"))
+            .map(|(excerpt, _)| excerpt)
+            .unwrap_or_else(|| panic!("missing {marker} in the guide"));
+        assert!(report.contains(&format!("\n{excerpt}\n")), "{excerpt}");
+    }
+}
+
+#[test]
 fn the_agent_report_is_the_one_recorded_here() {
     let directory = project();
     let output = run(
