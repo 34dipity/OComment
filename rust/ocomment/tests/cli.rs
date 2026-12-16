@@ -6833,6 +6833,44 @@ fn style_explanations_name_the_selected_configuration() {
 }
 
 #[test]
+fn style_explanations_trace_each_rule_across_configuration_layers() {
+    let directory = tempfile::tempdir().unwrap();
+    let root = directory.path();
+    let xdg = root.join("xdg");
+    fs::create_dir_all(xdg.join("ocomment")).unwrap();
+    fs::write(
+        xdg.join("ocomment/config.toml"),
+        "[style]\nspace_after_marker = true\n",
+    )
+    .unwrap();
+    fs::write(
+        root.join(".ocomment.toml"),
+        "version = 1\n[style]\ntrailing_whitespace = false\n",
+    )
+    .unwrap();
+    fs::write(
+        root.join("sample.rs"),
+        "///Docs.\npub fn f() {}\n/// More.  \npub fn g() {}\n",
+    )
+    .unwrap();
+    let output = command()
+        .current_dir(root)
+        .env("XDG_CONFIG_HOME", xdg)
+        .args(["check", "--format", "human", "--explain", "sample.rs"])
+        .output()
+        .unwrap();
+    assert_eq!(output.status.code(), Some(1), "{output:?}");
+    let report = String::from_utf8(output.stdout).unwrap();
+    let sources: Vec<_> = report
+        .lines()
+        .filter(|line| line.contains("rewritten:"))
+        .collect();
+    assert_eq!(sources.len(), 2, "{report}");
+    assert!(sources[0].contains("config.toml)"), "{report}");
+    assert!(sources[1].contains("[style] in .ocomment.toml"), "{report}");
+}
+
+#[test]
 fn check_writes_its_summary_to_standard_error() {
     let directory = tempfile::tempdir().unwrap();
     fs::write(

@@ -2,7 +2,8 @@ use anyhow::{Context, Result, anyhow, bail, ensure};
 use globset::{Glob, GlobMatcher};
 use ocomment_core::{
     AllowRules, CommentKind, DeclarativeProfile, Dialect, DispositionExplanation, Language, Layout,
-    Policy, ProtectedPattern, ScanOptions, StyleRules, TransformOptions, validate_profile,
+    Policy, ProtectedPattern, ScanOptions, StyleRule, StyleRules, TransformOptions,
+    validate_profile,
 };
 use serde::{Deserialize, Serialize};
 use std::{
@@ -204,10 +205,18 @@ const POLICY_KEYS: [&str; 7] = [
     "allow",
 ];
 
+fn style_key(rule: StyleRule) -> &'static str {
+    match rule {
+        StyleRule::Wrap => "wrap",
+        StyleRule::SpaceAfterMarker => "space_after_marker",
+        StyleRule::TrailingWhitespace => "trailing_whitespace",
+    }
+}
+
 fn policy_table(key: &str) -> &'static str {
     match key {
         "allow" => "[policy.allow]",
-        "style" => "[style]",
+        key if StyleRule::ALL.map(style_key).contains(&key) => "[style]",
         _ => "[policy]",
     }
 }
@@ -270,7 +279,7 @@ impl PolicyTrace {
             | DispositionExplanation::RemovedAsTrailing
             | DispositionExplanation::RemovedAsExpired { .. }
             | DispositionExplanation::RemovedByLength { .. } => (&self.allow, "allow"),
-            DispositionExplanation::RewrittenByStyle { .. } => (&self.style, "style"),
+            DispositionExplanation::RewrittenByStyle { rule } => (&self.style, style_key(*rule)),
             DispositionExplanation::ProtectedPreamble
             | DispositionExplanation::KeptLoadBearing { .. }
             | DispositionExplanation::KeptHtml
@@ -777,8 +786,12 @@ fn merge_layer(
             }
         }
     }
-    if layer.get("style").is_some() {
-        origins.insert("style", origin_label(path, cwd));
+    if let Some(style) = layer.get("style") {
+        for key in StyleRule::ALL.map(style_key) {
+            if style.get(key).is_some() {
+                origins.insert(key, origin_label(path, cwd));
+            }
+        }
     }
     merge_value(merged, layer);
 }
