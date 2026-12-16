@@ -529,6 +529,7 @@ runs:
       shell: bash
       env:
         EXIT_CODE: ${{ steps.run.outputs.exit-code }}
+        FILES_WITH_FINDINGS: ${{ steps.run.outputs.files-with-findings }}
         FAIL_ON_FINDINGS: ${{ inputs.fail-on-findings }}
         DENIED_SKIPS: ${{ steps.run.outputs.denied-skips }}
         COVERAGE_REQUESTED: ${{ steps.run.outputs.coverage-requested }}
@@ -548,19 +549,20 @@ runs:
           exit 2
         fi
         case "${code}" in
-          0)
-            echo "OComment exited with status 0."
-            ;;
-          1)
+          0|1)
+            if [ "${code}" = "0" ] && [ "${FILES_WITH_FINDINGS:-0}" = "0" ]; then
+              echo "OComment exited with status 0."
+              exit 0
+            fi
             if [ -n "${DENIED_SKIPS:-}" ] && [ "${DENIED_SKIPS}" != "0" ]; then
               echo "::error::OComment rejected ${DENIED_SKIPS} skipped file(s) under --deny-skipped."
               exit 1
             fi
             if [ "${FAIL_ON_FINDINGS}" = "true" ]; then
-              echo "::error::OComment reported findings or a diff (exit 1)."
+              echo "::error::OComment reported findings or a diff (exit ${code})."
               exit 1
             fi
-            echo "::notice::OComment reported findings or a diff (exit 1)."
+            echo "::notice::OComment reported findings or a diff (exit ${code})."
             ;;
           *)
             echo "::error::OComment failed with exit code ${code}."
