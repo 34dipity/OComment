@@ -2259,7 +2259,8 @@ pub enum Layout {
     ///
     /// Being alone on a line is judged from the original bytes, so a line holding two comments and nothing else keeps its terminator: neither comment was alone on it.
     ///
-    /// A removal never leaves more consecutive blank lines than the longest run it was already standing next to.
+    /// Keep a blank line when removing a comment would join separate documentation runs.
+    /// Otherwise, leave at most as many consecutive blank lines as the longer adjacent run.
     /// A comment set off by a blank line above and another below is three lines of file for one comment, and taking only the middle one would leave the two blanks touching — a run one line longer than the file ever had.
     /// So a removal with `before` blanks above it and `after` below takes `min(before, after)` of the ones below, leaving `max(before, after)` behind.
     /// Blank lines above a removal are never touched and no more are taken than followed the comment, so two lines of code that had a blank line between them still do.
@@ -2372,8 +2373,8 @@ pub struct AllowRules {
     /// A run is measured rather than a single token because four consecutive `//` lines are four comments to a scanner and one paragraph to a reader, and the reader is right.
     pub max_lines: Option<usize>,
     /// The maximum line count for adjacent documentation comments.
-    /// A blank line, code, or a retained comment outside the documentation ends the run.
-    /// The count skips removable notes between documentation comments.
+    /// A line without documentation, intervening code, or a retained comment outside the documentation ends the run.
+    /// A removable note beside a documentation comment leaves the count unchanged.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub max_doc_lines: Option<std::num::NonZeroUsize>,
     /// Whether a comment may sit after code on the same line.

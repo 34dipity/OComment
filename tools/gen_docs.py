@@ -1079,6 +1079,7 @@ def policies_page(cli: Cli, workspace: pathlib.Path) -> str:
             "A formatter may trim the resulting trailing spaces.",
             "",
             "The `compact` layout drops lines that held only a removed comment and trims whitespace exposed by a removal.",
+            "When removing a comment would join separate documentation runs, `compact` keeps a blank line between them.",
             "A surviving line keeps its original ending, including CRLF or a missing final newline.",
             "",
             "[Language rules](configuration.md#layouts) take precedence when whitespace affects the program or its output.",

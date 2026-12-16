@@ -75,6 +75,7 @@ no comment is kept or removed because of it.
 | `compact` | As `lines`, except that a line which held nothing but a removed comment goes away with it, terminator included, and the whitespace a removal would leave at the end of a line is trimmed. |
 
 The table describes ordinary removals.
+When removing a comment would join separate documentation runs, `compact` keeps a blank line between them.
 When code shares a line with a comment, `compact` normally keeps the line ending, including CRLF or a missing final newline.
 A line with two removed comments keeps its terminator because neither comment was alone on the original line.
 
@@ -143,11 +144,11 @@ max_doc_lines = 1
 OComment counts consecutive `doc-line` and `doc-block` comments together.
 The count includes each physical line once, even when two blocks share a line.
 Adjacent comments can have spaces, horizontal tabs, form feeds, carriage returns, and at most one line feed between them.
-A blank line, code, or a retained comment outside the documentation ends the run.
-If the policy removes an intervening note, OComment counts the documentation on both sides together.
-Only lines occupied by documentation count toward the limit.
-For example, two documentation lines around a removable note exceed a limit of one.
-A blank line keeps the two runs separate.
+A line without documentation ends the run.
+Intervening code or a retained comment outside the documentation also ends the run.
+A removable note beside a documentation comment leaves the count unchanged.
+For example, two adjacent documentation lines exceed a limit of one even with a removable note beside the first line.
+A full line of ordinary comments separates the runs.
 A directive beside the documentation keeps its own protection and doesn't count toward the limit.
 If a run exceeds the limit, `check` reports the entire run and `fix` removes the comments subject to the limit.
 Wrapping respects the limit so a later pass can keep the text.
