@@ -169,6 +169,14 @@ pub struct RenderOptions {
     pub annotation_level: Option<AnnotationLevel>,
 }
 
+impl RenderOptions {
+    fn settings_hint(&self) -> Option<&str> {
+        self.settings_file
+            .to_str()
+            .filter(|path| !path.chars().any(is_control))
+    }
+}
+
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub enum AnnotationLevel {
     Error,
@@ -2413,7 +2421,7 @@ fn json_decisions(files: &[ProcessedFile], options: &RenderOptions) -> Vec<JsonD
             comments: group.comments(),
             keep_instead: group.keep_route().and_then(|add| {
                 Some(JsonKeep {
-                    file: options.settings_file.to_str()?.to_owned(),
+                    file: options.settings_hint()?.to_owned(),
                     add,
                 })
             }),
@@ -3986,7 +3994,7 @@ fn write_agent(
             }
         }
         if let Some(route) = group.keep_route()
-            && let Some(file) = options.settings_file.to_str()
+            && let Some(file) = options.settings_hint()
         {
             wrote(writeln!(output, "KEEP {file}"))?;
             for row in route.lines() {

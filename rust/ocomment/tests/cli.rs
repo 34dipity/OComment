@@ -6758,6 +6758,23 @@ fn keep_hints_resolve_parent_configuration_from_the_invocation_directory() {
     }
 }
 
+#[cfg(unix)]
+#[test]
+fn keep_hints_omit_configuration_paths_that_would_break_a_report_line() {
+    let directory = tempfile::tempdir().unwrap();
+    let root = directory.path();
+    fs::write(root.join("sample.rs"), "fn f() {} // remove\n").unwrap();
+    for file in [
+        "my\npolicy.toml",
+        "my\u{85}policy.toml",
+        "my\u{202e}policy.toml",
+    ] {
+        fs::write(root.join(file), "version = 1\n").unwrap();
+        let hints = keep_hints(root, &["--config", file, "sample.rs"]);
+        assert!(hints.is_empty(), "{hints:?}");
+    }
+}
+
 #[test]
 fn check_writes_its_summary_to_standard_error() {
     let directory = tempfile::tempdir().unwrap();
