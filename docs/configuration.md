@@ -253,8 +253,16 @@ A convention drifts in two directions and the report looks both ways.
 A tag nobody writes any more is a line of configuration that protects nothing and reads like a rule; a tag people write that nobody configured is a comment the run removes today, which is usually the first anybody hears of it.
 The `!` is the second kind.
 
-It reports rather than gates, as `ocomment coverage` does: what to do about an unconfigured tag is a decision about that tag, and a run that failed would be making it for you.
+An unconfigured tag alone leaves the exit status unchanged.
+A skip named by `--deny-skipped` makes `tags` and `coverage` exit with status 1 after printing their reports.
 `--format json` gives the same four lists as fields.
+
+`tags --staged` and `coverage --staged` inspect each selected file in the Git index.
+They read the whole file, including lines outside the patch.
+Setting `staged = true` under `[git]` selects the same inputs.
+An explicit `--base REV` takes precedence and selects changed working files.
+Relative paths start in the directory where you run the command.
+Coverage lists unvisited files only for a directory walk.
 
 The question it asks is not quite the one `tags` matches.
 The rule asks *does this comment carry the tag `NOTE`?*, and `// NOTEBOOK entry` does not; the inventory asks *what word does this comment open with?*, and the answer there is `NOTEBOOK` — which is what you want to see, because that comment is one the run removes and the listing is where you would find out.
@@ -309,6 +317,10 @@ ledger = ".ocomment-ledger"
 
 `ocomment ratchet --update` records what each file holds today.
 `ocomment ratchet` checks the tree against that record and fails when a file holds **more** — and fails when it holds **fewer**, asking for the ledger to be updated.
+
+Run `ratchet` with the same paths each time.
+The command rejects `--staged`, `--base`, and a configured index selection.
+A skip named by `--deny-skipped` stops the command before it reads or writes the ledger.
 
 That second direction is what makes it different from a baseline file.
 A baseline forgives what it recorded and says nothing once the work is done; a ledger that only noticed growth would eventually describe a repository that no longer exists.
