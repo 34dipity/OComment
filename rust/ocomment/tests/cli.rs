@@ -2391,6 +2391,35 @@ fn tree_reports_use_the_configured_index_selection() {
 }
 
 #[test]
+fn explicit_base_overrides_a_configured_index() {
+    let directory = repository();
+    let root = directory.path();
+    let path = root.join("selected.rs");
+    fs::write(
+        root.join(".ocomment.toml"),
+        b"version = 1\n[git]\nstaged = true\n",
+    )
+    .unwrap();
+    fs::write(&path, b"fn f() {}\n").unwrap();
+    git(root, &["add", "selected.rs"]);
+    git(root, &["commit", "-qm", "base"]);
+    let source = b"// WORKING: later\nfn f() {}\n";
+    fs::write(&path, source).unwrap();
+    for command in ["tags", "coverage", "scan"] {
+        let output = run(root, &[command, "--base", "HEAD", "--format", "json"]);
+        assert!(output.status.success(), "{command}: {output:?}");
+        let report: serde_json::Value = serde_json::from_slice(&output.stdout).unwrap();
+        match command {
+            "tags" => assert_eq!(report["counts"], serde_json::json!({"WORKING": 1})),
+            "coverage" => assert_eq!(report["scanned"], 1),
+            _ => assert_eq!(report["files"].as_array().unwrap().len(), 1),
+        }
+    }
+    assert_eq!(fs::read(&path).unwrap(), source);
+    assert_eq!(git(root, &["show", ":selected.rs"]), b"fn f() {}\n");
+}
+
+#[test]
 fn coverage_honors_an_explicit_language_over_a_disabled_plugin_route() {
     let directory = repository();
     let root = directory.path();

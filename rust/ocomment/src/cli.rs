@@ -416,7 +416,7 @@ struct GitArgs {
 
 impl GitArgs {
     fn uses_index(&self, resolved: &config::ResolvedConfig) -> bool {
-        self.staged || resolved.config.git.staged
+        self.staged || (self.base.is_none() && resolved.config.git.staged)
     }
 }
 
