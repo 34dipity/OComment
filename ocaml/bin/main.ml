@@ -208,6 +208,16 @@ let style_rules json = read_fields "style" json (fun get ->
     space_after_marker = get "space_after_marker" `Null |> to_bool_option;
     trailing_whitespace = get "trailing_whitespace" `Null |> to_bool_option })
 
+let protected_pattern json = read_fields "protected pattern" json (fun get ->
+  let open Yojson.Safe.Util in
+  let tier = match get "tier" (`String "tool") with
+    | `String "tool" -> Tool
+    | `String "load-bearing" -> ProfileLoadBearing
+    | _ -> failwith "invalid protection tier" in
+  { pattern = get "contains" `Null |> to_string;
+    reason = get "reason" `Null |> to_string;
+    tier })
+
 let options json = read_fields "options" json (fun get ->
   let open Yojson.Safe.Util in
   let policy = match get "policy" (`String "conservative") with
@@ -229,15 +239,12 @@ let options json = read_fields "options" json (fun get ->
   let remove_kinds = strings "remove_kinds" |> List.map comment_kind_of_string in
   let keep_regex = strings "keep_regex" in
   let remove_regex = strings "remove_regex" in
+  let allow = allow_rules (get "allow" (`Assoc [])) in
+  let style = style_rules (get "style" (`Assoc [])) in
+  let protected = get "protected" (`List []) |> to_list |> List.map protected_pattern in
   ({ scan = { policy; dialect; force_invalid; force_protected; keep_kinds;
-      remove_kinds; keep_regex; remove_regex;
-      allow = allow_rules (get "allow" (`Assoc []));
-      style = style_rules (get "style" (`Assoc []));
-      protected = get "protected" (`List []) |> to_list |> List.map (fun item ->
-        ({ pattern = member_string "contains" item; reason = member_string "reason" item;
-           tier = (match Yojson.Safe.Util.member "tier" item with
-             | `String "load-bearing" -> ProfileLoadBearing
-             | _ -> Tool) } : protected_pattern)) }; layout } : transform_options))
+      remove_kinds; keep_regex; remove_regex; allow; style; protected };
+     layout } : transform_options))
 
 let handle json =
   let id = Yojson.Safe.Util.member "id" json in

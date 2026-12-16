@@ -99,6 +99,13 @@ class DriverOptions(unittest.TestCase):
         self.assert_refused({"style": {"space_after_marker": 1}})
         self.assert_refused({"style": {"trailing_whitespace": "false"}})
 
+    def test_reject_invalid_protected_patterns(self) -> None:
+        self.assert_refused({"protected": [{"contains": "A", "reason": "A", "tierr": "tool"}]})
+        self.assert_refused({"protected": [{"contains": "A", "reason": "A", "tier": "wrong"}]})
+        self.assert_refused({"protected": [{"contains": "A", "reason": "A", "tier": None}]})
+        self.assert_refused({"protected": [{"reason": "A"}]})
+        self.assert_refused({"protected": [{"contains": "A"}]})
+
 
 class BinaryFields(unittest.TestCase):
     def test_binary_payloads(self) -> None:
