@@ -47,6 +47,7 @@ pub struct StagedRequest<'a> {
     pub json: crate::output::JsonOptions,
     pub annotation_level: Option<AnnotationLevel>,
     pub deny_skipped: Option<&'a [output::SkipReason]>,
+    pub summary: Option<&'a Path>,
     pub dry_run: bool,
 }
 
@@ -66,6 +67,7 @@ pub fn run_staged(request: StagedRequest<'_>) -> Result<u8> {
         json,
         annotation_level,
         deny_skipped,
+        summary,
         dry_run,
     } = request;
     let root = repository_root()?;
@@ -299,6 +301,15 @@ pub fn run_staged(request: StagedRequest<'_>) -> Result<u8> {
             policy: resolved.config.policy.mode,
         },
     )?;
+    if let Some(path) = summary {
+        output::write_summary(
+            path,
+            &files,
+            &skipped,
+            operation,
+            deny_skipped.map(|_| denied.len()),
+        )?;
+    }
     if invalid {
         return Ok(2);
     }

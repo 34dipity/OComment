@@ -776,6 +776,7 @@ fn run_target(
             json: common.json_options(),
             annotation_level: common.output.annotation_level.map(AnnotationLevel::from),
             deny_skipped: common.deny_skipped(),
+            summary: common.output.summary.as_deref(),
             dry_run: flags.dry_run,
         });
     }
