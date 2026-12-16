@@ -89,7 +89,7 @@ jobs:
         run: python3 tools/check_advisories.py
       - run: python3 tools/sync_release_docs.py --check
       - run: cargo build --manifest-path rust/Cargo.toml --locked -p ocomment
-      - run: mise x -- uv run --with-requirements tools/requirements-ci.txt python -m unittest tools/test_differential.py tools/test_hooks.py tools/test_release_metadata.py tools/test_publish_crates.py tools/test_sync_release_docs.py tools/test_yaml_roundtrip.py
+      - run: mise x -- uv run --with-requirements tools/requirements-ci.txt python -m unittest tools/test_differential.py tools/test_hooks.py tools/test_release_metadata.py tools/test_publish_crates.py tools/test_docker_build.py tools/test_sync_release_docs.py tools/test_yaml_roundtrip.py
       - run: python3 tools/release_metadata.py --workspace --binary rust/target/debug/ocomment
       - run: python3 tools/check_directives.py
       - run: python3 tools/gen_docs.py --check
