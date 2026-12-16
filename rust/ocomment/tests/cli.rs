@@ -8703,13 +8703,12 @@ fn assert_missing_path(directory: &Path) {
 }
 
 fn reports_missing_version(report: &str, config: &Path) -> bool {
-    let Some((path, hint)) = report
-        .trim_end()
-        .split_once(" must contain `version = 1` (add `version = 1` at the top of ")
-    else {
-        return false;
-    };
-    reports_path(path, "ocomment: ", "", config) && reports_path(hint, "", ")", config)
+    report.lines().any(|line| {
+        line.split_once(" must contain `version = 1` (add `version = 1` at the top of ")
+            .is_some_and(|(path, hint)| {
+                reports_path(path, "ocomment: ", "", config) && reports_path(hint, "", ")", config)
+            })
+    })
 }
 
 #[test]
@@ -8725,6 +8724,10 @@ fn diagnostic_paths_identify_the_same_configuration_in_both_places() {
         config.display()
     );
     assert!(!reports_missing_version(&report, &config));
+    for newline in ["\n", "\r\n"] {
+        let split = format!("ocomment: {}{newline}{report}", config.display());
+        assert!(!reports_missing_version(&split, &config));
+    }
 }
 
 #[test]
