@@ -125,7 +125,8 @@ It checks the spans passed to the reference and version predicates and tries eve
 Eight line forms cover plain and sequence entries, quoted values and keys, a subpath, another key, and a missing separator.
 The prefix proof checks the key, path, and closing quote required by each form.
 The context proof checks where the action name, digest, and annotation begin and end.
-It covers up to 26 bytes before the first `@`, either digest width, and up to 24 bytes after `# `.
+The proof covers up to 26 bytes before the first `@` and both digest widths.
+It covers up to 24 bytes after `#` and the space that follows it.
 The last digest byte must fall outside `u8::is_ascii_whitespace` so trimming preserves the token boundary.
 The separate digest check covers all byte values.
 
