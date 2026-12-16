@@ -834,10 +834,11 @@ fn json_explanation(
     JsonExplanation {
         rule: explanation_rule(&verdict),
         detail: verdict.to_string(),
-        setting: explainer
-            .material
-            .trace
-            .origin_of(&verdict, &explainer.material.options),
+        setting: explainer.material.trace.origin_of(
+            &verdict,
+            &explainer.material.options,
+            comment.kind,
+        ),
         next_step: (!step.is_empty()).then(|| step.trim_start_matches("; ").to_owned()),
     }
 }
@@ -966,7 +967,10 @@ fn explanation_line(
         &material.options,
     );
     let step = next_step(&verdict);
-    let tail = match material.trace.origin_of(&verdict, &material.options) {
+    let tail = match material
+        .trace
+        .origin_of(&verdict, &material.options, comment.kind)
+    {
         Some(origin) => format!(" ({origin}){step}"),
         None => step,
     };

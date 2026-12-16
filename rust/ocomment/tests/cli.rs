@@ -6910,6 +6910,53 @@ space_after_marker = true
 }
 
 #[test]
+fn explanations_trace_each_allowance_to_its_file_even_with_equal_limits() {
+    let directory = tempfile::tempdir().unwrap();
+    let root = directory.path();
+    let xdg = root.join("xdg");
+    fs::create_dir_all(xdg.join("ocomment")).unwrap();
+    fs::write(
+        xdg.join("ocomment/config.toml"),
+        "[policy.allow]\ntags = [\"NOTE\"]\nmax_doc_lines = 1\n",
+    )
+    .unwrap();
+    fs::write(
+        root.join(".ocomment.toml"),
+        "version = 1\n[policy.allow]\nmax_lines = 1\ntrailing = false\n",
+    )
+    .unwrap();
+    fs::write(root.join("sample.rs"), "// NOTE: keep\nfn f() {} // NOTE: trailing\n\n// a\n// b\nfn g() {}\n/// x\n/// y\npub fn h() {}\n").unwrap();
+    let output = command()
+        .current_dir(root)
+        .env("XDG_CONFIG_HOME", xdg)
+        .args([
+            "check",
+            "--format",
+            "human",
+            "--explain",
+            "--trace",
+            "human",
+            "sample.rs",
+        ])
+        .output()
+        .unwrap();
+    assert_eq!(output.status.code(), Some(1), "{output:?}");
+    for bytes in [output.stdout, output.stderr] {
+        let report = String::from_utf8(bytes).unwrap();
+        let locations: Vec<_> = report
+            .lines()
+            .filter(|line| line.contains("[policy.allow] in "))
+            .map(|line| line.contains("config.toml)"))
+            .collect();
+        assert_eq!(
+            locations,
+            [true, false, false, false, true, true],
+            "{report}"
+        );
+    }
+}
+
+#[test]
 fn check_writes_its_summary_to_standard_error() {
     let directory = tempfile::tempdir().unwrap();
     fs::write(

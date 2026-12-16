@@ -276,7 +276,10 @@ fn rule_for(
         &material.options,
     );
     Some(
-        match material.trace.origin_of(&verdict, &material.options) {
+        match material
+            .trace
+            .origin_of(&verdict, &material.options, comment.kind)
+        {
             Some(origin) => format!("{verdict} ({origin})"),
             None => verdict.to_string(),
         },

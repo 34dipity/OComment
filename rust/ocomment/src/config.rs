@@ -195,15 +195,16 @@ impl Source {
     }
 }
 
-const POLICY_KEYS: [&str; 7] = [
+const POLICY_KEYS: [&str; 6] = [
     "mode",
     "layout",
     "keep_kind",
     "remove_kind",
     "keep_regex",
     "remove_regex",
-    "allow",
 ];
+
+const ALLOW_KEYS: [&str; 5] = ["tags", "max_lines", "max_doc_lines", "trailing", "expiry"];
 
 fn style_key(rule: StyleRule) -> &'static str {
     match rule {
@@ -215,7 +216,7 @@ fn style_key(rule: StyleRule) -> &'static str {
 
 fn policy_table(key: &str) -> &'static str {
     match key {
-        "allow" => "[policy.allow]",
+        key if ALLOW_KEYS.contains(&key) => "[policy.allow]",
         key if StyleRule::ALL.map(style_key).contains(&key) => "[style]",
         _ => "[policy]",
     }
@@ -250,6 +251,7 @@ impl PolicyTrace {
         &self,
         explanation: &DispositionExplanation,
         options: &ScanOptions,
+        kind: CommentKind,
     ) -> Option<String> {
         let position = |kinds: &[CommentKind], kind: &CommentKind| {
             kinds.iter().position(|value| value == kind)
@@ -275,10 +277,20 @@ impl PolicyTrace {
             | DispositionExplanation::KeptByPolicy { .. }
             | DispositionExplanation::KeptDocumentation { .. }
             | DispositionExplanation::KeptLicense { .. } => (&self.policy, "mode"),
+            DispositionExplanation::KeptByTag { tag } if options.allow.tags.contains(tag) => {
+                (&self.allow, "tags")
+            }
             DispositionExplanation::KeptByTag { .. }
-            | DispositionExplanation::RemovedAsTrailing
-            | DispositionExplanation::RemovedAsExpired { .. }
-            | DispositionExplanation::RemovedByLength { .. } => (&self.allow, "allow"),
+            | DispositionExplanation::RemovedAsExpired { .. } => (&self.allow, "expiry"),
+            DispositionExplanation::RemovedAsTrailing => (&self.allow, "trailing"),
+            DispositionExplanation::RemovedByLength { .. } => {
+                let key = if matches!(kind, CommentKind::DocLine | CommentKind::DocBlock) {
+                    "max_doc_lines"
+                } else {
+                    "max_lines"
+                };
+                (&self.allow, key)
+            }
             DispositionExplanation::RewrittenByStyle { rule } => (&self.style, style_key(*rule)),
             DispositionExplanation::ProtectedPreamble
             | DispositionExplanation::KeptLoadBearing { .. }
@@ -788,19 +800,21 @@ fn merge_layer(
     path: &Path,
     cwd: &Path,
 ) {
-    if let Some(policy) = layer.get("policy") {
-        for key in POLICY_KEYS {
-            if policy.get(key).is_some() {
+    let mut record = |table: &toml::Value, keys: &[&'static str]| {
+        for &key in keys {
+            if table.get(key).is_some() {
                 origins.insert(key, origin_label(path, cwd));
             }
+        }
+    };
+    if let Some(policy) = layer.get("policy") {
+        record(policy, &POLICY_KEYS);
+        if let Some(allow) = policy.get("allow") {
+            record(allow, &ALLOW_KEYS);
         }
     }
     if let Some(style) = layer.get("style") {
-        for key in StyleRule::ALL.map(style_key) {
-            if style.get(key).is_some() {
-                origins.insert(key, origin_label(path, cwd));
-            }
-        }
+        record(style, &StyleRule::ALL.map(style_key));
     }
     merge_value(merged, layer);
 }
