@@ -1,8 +1,17 @@
 # Differential protocol
 
-The Rust driver and `ocomment-ref` read one JSON object per nonblank line.
+The Rust driver and `ocomment-ref` read one UTF-8 [JSON](https://www.rfc-editor.org/rfc/rfc8259) object per nonblank line.
+The drivers skip empty lines and lines containing only spaces, tabs, or carriage returns.
+Use distinct names in each object, including objects nested inside a request ID.
+Compare names after decoding escapes, so `"id"` and `"\u0069d"` are the same name.
+Strings must contain only Unicode scalar values.
+Numbers must fit the finite range of binary64.
+A request may contain at most 127 nested arrays and objects, including the request object.
+A violation makes the line malformed.
+
 Each request requires `id`, `operation`, `language`, and `source_base64`.
 The drivers copy the JSON value of `id` into the reply.
+Integer IDs keep their exact value even outside the 64-bit range.
 An explicit `null` is valid.
 A missing `id` is an error.
 

@@ -18,6 +18,7 @@ An ID of `1e999` stops the OCaml writer and loses the following replies.
 Require unique field names at every depth, Unicode scalar values, and finite numbers.
 [RFC 8259](https://www.rfc-editor.org/rfc/rfc8259#section-4) recommends unique names.
 The [driver protocol](../../spec/differential-protocol.md) requires them.
+Match the [Rust decoder](https://docs.rs/serde_json/latest/src/serde_json/de.rs.html) limit of 127 nested containers.
 Reject a malformed line with a null ID and continue.
 
 ## Alternatives
@@ -28,8 +29,9 @@ Keep Yojson for exact integers and check Rust maps during deserialization.
 
 ## Consequences
 
-The OCaml driver reads each line twice.
-The extra dependency applies only to the reference executable.
+Both drivers may read the input twice.
+Rust echoes the validated ID with [RawValue](https://docs.rs/serde_json/latest/serde_json/value/struct.RawValue.html) to preserve large integers.
+Only the OCaml reference executable requires Jsonm.
 Revisit the choice when one decoder can check the syntax and preserve integers.
 
 ## Confirmation
