@@ -96,3 +96,14 @@ class DockerBuild(unittest.TestCase):
                     f"imagetools inspect mirror.gcr.io/{image}", result.stderr
                 )
                 self.assertEqual(output, "")
+
+    def test_invalid_pins_stop_before_the_first_lookup(self) -> None:
+        for image in (FRONTEND, BUILDER):
+            for invalid in (image.partition("@")[0], image[:-1], image + "0"):
+                with self.subTest(invalid=invalid):
+                    result, output = run_step(
+                        SELECT, DOCKERFILE.replace(image, invalid)
+                    )
+                    self.assertNotEqual(result.returncode, 0)
+                    self.assertNotIn("imagetools inspect", result.stderr)
+                    self.assertEqual(output, "")

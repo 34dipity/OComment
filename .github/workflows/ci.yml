@@ -307,6 +307,11 @@ jobs:
               break
             fi
           done < Dockerfile
+          if [[ ! $frontend =~ ^docker/dockerfile:1@sha256:[0-9a-f]{64}$ ||
+                ! $builder =~ ^rust:[A-Za-z0-9._-]+@sha256:[0-9a-f]{64}$ ]]; then
+            echo "::error::Pin the Dockerfile frontend and Rust builder by digest"
+            exit 1
+          fi
 
           select_pinned_image() {
             local reference=$1 registry
