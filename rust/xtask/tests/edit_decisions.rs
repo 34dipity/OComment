@@ -187,6 +187,19 @@ impl Visit<'_> for Functions {
         self.record(&function.sig.ident, &function.block);
     }
 
+    fn visit_item_trait(&mut self, item: &syn::ItemTrait) {
+        let parent = self.path.len();
+        self.path.push_str(&format!("::{}", item.ident));
+        syn::visit::visit_item_trait(self, item);
+        self.path.truncate(parent);
+    }
+
+    fn visit_trait_item_fn(&mut self, method: &syn::TraitItemFn) {
+        if let Some(body) = &method.default {
+            self.record(&method.sig.ident, body);
+        }
+    }
+
     fn visit_item_impl(&mut self, block: &syn::ItemImpl) {
         let syn::Type::Path(receiver) = &*block.self_ty else {
             panic!("unnamed receiver in {}", self.path);
@@ -310,6 +323,18 @@ fn nested_decisions_need_their_own_route() {
         BTreeSet::from([
             "sample::Plan::run".into(),
             "sample::Plan::run::change".into()
+        ])
+    );
+}
+
+#[test]
+fn provided_trait_methods_have_their_own_routes() {
+    let source = "trait Plan { fn apply(); fn edit() { fn replace() {} } }";
+    assert_eq!(
+        functions("sample", source),
+        BTreeSet::from([
+            "sample::Plan::edit".into(),
+            "sample::Plan::edit::replace".into()
         ])
     );
 }
