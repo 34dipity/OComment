@@ -1,5 +1,6 @@
 import json
 import unittest
+from collections.abc import Mapping
 from io import StringIO
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -75,7 +76,7 @@ class EditRefinement(unittest.TestCase):
 
     @staticmethod
     def compare(
-        case: dict[str, object], rust: dict[str, object], ocaml: dict[str, object],
+        case: Mapping[str, object], rust: Mapping[str, object], ocaml: Mapping[str, object],
     ) -> tuple[int, str]:
         replies = [[{"id": case["id"], "ok": reply}] for reply in (rust, ocaml)]
         with (
@@ -127,6 +128,7 @@ class EditRefinement(unittest.TestCase):
             "edits": [],
         }
         self.assertEqual(self.compare(self.case, payload, payload), (0, ""))
+        edits: object
         for edits in ("", {}):
             with self.subTest(edits=edits):
                 malformed = {**payload, "edits": edits}
@@ -149,6 +151,7 @@ class EditRefinement(unittest.TestCase):
     def test_malformed_edits_report_the_case(self) -> None:
         duplicate = [self.edit, self.edit]
         invalid = {**self.edit, "replacement_base64": "!"}
+        edits: object
         for edits in (None, [None], [{}], [invalid], duplicate):
             with self.subTest(edits=edits):
                 payload = {**self.result, "edits": edits}
@@ -159,14 +162,15 @@ class EditRefinement(unittest.TestCase):
 
 class Protocol(unittest.TestCase):
     def test_exactly_one_outcome_per_reply(self) -> None:
-        with patch.object(differential.subprocess, "run") as driver:
+        with patch("subprocess.run") as driver:
             for reply in [{"id": "a"}, {"id": "a", "ok": {}, "error": "failure"}]:
                 driver.return_value.stdout = json.dumps(reply)
                 with self.assertRaisesRegex(SystemExit, "one outcome"):
                     differential.run("driver", [{"id": "a"}])
 
     def test_outcome_values_must_match_the_driver_protocol(self) -> None:
-        for outcome in ({"ok": True}, {"ok": []}, {"error": None}, {"error": {}}):
+        outcomes: tuple[dict[str, object], ...] = ({"ok": True}, {"ok": []}, {"error": None}, {"error": {}})
+        for outcome in outcomes:
             with (
                 self.subTest(outcome=outcome),
                 patch("subprocess.run") as driver,
@@ -202,13 +206,14 @@ class Protocol(unittest.TestCase):
         self.assertIn("diagnostics", failures[1])
 
     def test_reject_malformed_corpus_envelopes(self) -> None:
-        for document in (
+        documents: tuple[object, ...] = (
             [],
             {"version": True, "cases": []},
             {"version": 1.0, "cases": []},
             {"version": 1},
             {"version": 1, "cases": {}},
-        ):
+        )
+        for document in documents:
             with self.subTest(document=document), TemporaryDirectory() as directory:
                 path = Path(directory) / "malformed.json"
                 path.write_text(json.dumps(document), encoding="utf-8")
@@ -219,7 +224,8 @@ class Protocol(unittest.TestCase):
                     differential.load_documents()
 
     def test_fixture_ids_must_be_nonempty_strings(self) -> None:
-        for case in (None, {}, {"id": ""}, {"id": []}, {"id": True}, {"id": "  "}):
+        cases: tuple[object, ...] = (None, {}, {"id": ""}, {"id": []}, {"id": True}, {"id": "  "})
+        for case in cases:
             with (
                 self.subTest(case=case),
                 self.assertRaisesRegex(SystemExit, "broken.json.*id"),
@@ -265,11 +271,12 @@ class Protocol(unittest.TestCase):
                 differential.expected_bytes({"output_utf8": value})
 
     def test_expectations_cannot_ignore_or_shadow_a_field(self) -> None:
-        for expect in (
+        expectations: tuple[object, ...] = (
             [],
             {"coments": []},
             {"output_utf8": "wrong", "output_base64": "YQ=="},
-        ):
+        )
+        for expect in expectations:
             with (
                 self.subTest(expect=expect),
                 self.assertRaisesRegex(SystemExit, "expect"),
@@ -277,14 +284,15 @@ class Protocol(unittest.TestCase):
                 differential.check_expect({"expect": expect}, {"output_base64": "YQ=="})
 
     def test_request_rejects_fields_that_recording_would_lose(self) -> None:
-        for invalid in (
+        overrides: tuple[dict[str, object], ...] = (
             {"optins": {}},
             {"options": []},
             {"options": [["policy", "all"]]},
             {"language": 1},
             {"operation": False},
             {"dialect": None},
-        ):
+        )
+        for invalid in overrides:
             with (
                 self.subTest(invalid=invalid),
                 self.assertRaisesRegex(SystemExit, "broken-case"),
@@ -301,7 +309,7 @@ class Protocol(unittest.TestCase):
     def test_one_reply_per_request_in_order(self) -> None:
         requests = [{"id": "a"}, {"id": "b"}]
         replies = [{"id": "a", "ok": {}}, {"id": "b", "ok": {}}]
-        with patch.object(differential.subprocess, "run") as driver:
+        with patch("subprocess.run") as driver:
             driver.return_value.stdout = "".join(json.dumps(r) + "\n" for r in replies)
             self.assertEqual(differential.run("driver", requests), replies)
             for ids in [[], ["a"], ["a", "b", "b"], ["a", "a"], ["b", "a"], ["a", "c"]]:
@@ -315,7 +323,7 @@ class Protocol(unittest.TestCase):
                     differential.run("driver", requests)
 
     def test_fuzz_rejects_the_same_invalid_replies_from_both_drivers(self) -> None:
-        with patch.object(differential.subprocess, "run") as driver:
+        with patch("subprocess.run") as driver:
             driver.return_value.stdout = json.dumps({"id": "a"})
             with self.assertRaisesRegex(SystemExit, "one outcome"):
                 fuzz_differential.compare([{"id": "a"}])
@@ -381,9 +389,11 @@ class Protocol(unittest.TestCase):
 
     def test_fuzz_bounds_batches_and_keeps_only_replay_inputs(self) -> None:
         languages = [("lean", ["standard"]), ("rocq", ["standard"])]
-        batches = []
+        batches: list[list[str]] = []
 
-        def disagree_once(requests):
+        def disagree_once(
+            requests: list[differential.JsonObject],
+        ) -> list[fuzz_differential.Difference]:
             batches.append([item["language"] for item in requests])
             return [(requests[1], {"ok": 1}, {"ok": 2})]
 
