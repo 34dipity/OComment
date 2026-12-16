@@ -984,10 +984,11 @@ def check_value_lists(cli: Cli) -> None:
     for flag, expected in (("--policy", POLICIES), ("--layout", LAYOUTS)):
         found = possible_values(help_text, flag)
         if found != list(expected):
-            raise SystemExit(
+            message = (
                 f"tools/gen_docs.py lists {list(expected)} for `{flag}`, but the"
                 f" binary accepts {found}; update the list in this file"
             )
+            raise SystemExit(message)
 
 
 def possible_values(help_text: str, flag: str) -> list[str]:
@@ -996,7 +997,8 @@ def possible_values(help_text: str, flag: str) -> list[str]:
         if line.strip().startswith(flag):
             break
     else:
-        raise SystemExit(f"`{flag}` is not in the help text")
+        message = f"`{flag}` is not in the help text"
+        raise SystemExit(message)
     values: list[str] = []
     seen_header = False
     for line in lines[index + 1 :]:
@@ -1108,16 +1110,18 @@ def policies_page(cli: Cli, workspace: pathlib.Path) -> str:
         counted = output.count(chr(10))
         if layout == "compact":
             if counted >= expected_lines:
-                raise SystemExit(
+                message = (
                     f"layout `compact` left all {expected_lines} lines standing;"
                     " docs/policies.md claims it drops the lines a removed comment"
                     " had to itself"
                 )
+                raise SystemExit(message)
         elif counted != expected_lines:
-            raise SystemExit(
+            message = (
                 f"layout `{layout}` turned {expected_lines} lines into"
                 f" {counted}; docs/policies.md claims the line count is preserved"
             )
+            raise SystemExit(message)
     same = [
         f"`{first}` and `{second}`"
         for first, second in itertools.combinations(LAYOUTS, 2)
@@ -1276,10 +1280,11 @@ def policy_matrix() -> list[str]:
             elif kind in policy.get("keep_without_force_protected", []):
                 cells.append("kept unless `--force-protected`")
             else:
-                raise SystemExit(
+                message = (
                     f"`{kind}` is in no list of policy `{name}` in"
                     f" {DIRECTIVES.relative_to(ROOT)}"
                 )
+                raise SystemExit(message)
         lines.append(f"| `{cell(kind)}` | " + " | ".join(cells) + " |")
     return lines
 
