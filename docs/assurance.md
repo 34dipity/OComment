@@ -122,7 +122,9 @@ It checks the Git reference grammar and the numeric part of version tokens for i
 The metadata check uses every trimmed payload up to 24 bytes.
 It checks the spans passed to the reference and version predicates and tries every combination of their results.
 
-Eight line forms cover plain and sequence entries, quoted values and keys, a subpath, another key, and a missing separator.
+The proof checks eight ways to write a workflow line.
+Six examples use the `uses` key with different quotes, indentation, and paths.
+The proof rejects a `run` key and a missing space after the colon.
 The prefix proof checks the key, path, and closing quote required by each form.
 The context proof checks where the action name, digest, and annotation begin and end.
 The proof covers up to 26 bytes before the first `@` and both digest widths.
