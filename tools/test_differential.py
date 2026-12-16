@@ -226,6 +226,31 @@ class Protocol(unittest.TestCase):
             ):
                 differential.load_cases([(Path("broken.json"), {"cases": [case]})])
 
+    def test_fixture_binary_fields_require_canonical_base64(self) -> None:
+        for value in ("YR==", "YQ==Yg==", "ñ", 1, None):
+            source = {"id": "a", "source_base64": value}
+            output = {"output_base64": value}
+            with (
+                self.subTest(value=value, field="source"),
+                self.assertRaisesRegex(SystemExit, "source_base64"),
+            ):
+                differential.source_bytes(source)
+            with (
+                self.subTest(value=value, field="expect"),
+                self.assertRaisesRegex(SystemExit, "output_base64"),
+            ):
+                differential.expected_bytes(output)
+            with (
+                self.subTest(value=value, field="record"),
+                self.assertRaisesRegex(SystemExit, "output_base64"),
+            ):
+                differential.recorded_expect(output)
+            with (
+                self.subTest(value=value, field="actual"),
+                self.assertRaisesRegex(SystemExit, "output_base64"),
+            ):
+                differential.check_expect({"expect": {"output_utf8": "a"}}, output)
+
     def test_default_policy_is_canonical(self) -> None:
         case = {"id": "a", "language": "rust", "source_utf8": ""}
         options = differential.request(case)["options"]

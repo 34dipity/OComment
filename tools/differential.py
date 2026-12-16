@@ -80,13 +80,25 @@ def load_cases(documents):
     return cases
 
 
+def decode_binary(field: str, value: object) -> bytes:
+    if not isinstance(value, str):
+        raise SystemExit(f"{field}: expected a Base64 string")
+    try:
+        raw = base64.b64decode(value, validate=True)
+    except ValueError as error:
+        raise SystemExit(f"{field}: invalid Base64 ({error})") from error
+    if base64.b64encode(raw).decode("ascii") != value:
+        raise SystemExit(f"{field}: expected canonical Base64")
+    return raw
+
+
 def source_bytes(case):
     encoded = "source_base64" in case
     text = "source_utf8" in case
     if encoded == text:
         raise SystemExit(f"{case['id']}: exactly one of `source_utf8` and `source_base64`")
     if encoded:
-        return base64.b64decode(case["source_base64"], validate=True)
+        return decode_binary("source_base64", case["source_base64"])
     return case["source_utf8"].encode("utf-8")
 
 
@@ -110,7 +122,7 @@ def request(case):
 
 def expected_bytes(expect):
     if "output_base64" in expect:
-        return base64.b64decode(expect["output_base64"], validate=True)
+        return decode_binary("output_base64", expect["output_base64"])
     if "output_utf8" in expect:
         return expect["output_utf8"].encode("utf-8")
     return None
@@ -170,7 +182,7 @@ def check_expect(case, payload):
         if "output_base64" not in payload:
             failures.append("output: this operation writes no bytes to pin")
         else:
-            actual = base64.b64decode(payload["output_base64"], validate=True)
+            actual = decode_binary("output_base64", payload["output_base64"])
             if actual != wanted:
                 failures.append(f"output: expected {wanted!r}, got {actual!r}")
     return failures
@@ -224,7 +236,7 @@ def recorded_expect(payload):
             expect["runs"] = runs
         expect["diagnostics"] = observed_diagnostics(report)
     if "output_base64" in payload:
-        output = base64.b64decode(payload["output_base64"], validate=True)
+        output = decode_binary("output_base64", payload["output_base64"])
         if len(output) <= MAX_RECORDED_OUTPUT:
             if text_safe(output):
                 expect["output_utf8"] = output.decode("utf-8")
