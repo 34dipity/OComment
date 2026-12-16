@@ -1592,7 +1592,7 @@ let scan_go source options accumulator =
     | '\n' -> trivia (pos + 1) `Blank (line = `Leading)
     | '/' when starts source pos "//" || starts source pos "/*" ->
       let after = if Bytes.get source (pos + 1) = '/'
-        then line_end source (pos + 2) else fst (block_end source pos false) in
+        then Lexeme.lf_line_end source (pos + 2) else fst (block_end source pos false) in
       trivia after (if line = `Code then `Code else `Leading) false
     | _ -> pos, attached in
   let skip pos = fst (trivia pos `Code false) in

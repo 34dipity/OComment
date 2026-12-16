@@ -2,6 +2,96 @@
   "version": 1,
   "cases": [
     {
+      "id": "go-cgo-cr-after-import",
+      "language": "go",
+      "operation": "transform",
+      "options": {
+        "policy": "all",
+        "layout": "lines"
+      },
+      "source_utf8": "package sample\n\n// static int answer(void) { return 42; }\nimport // text\robscured\n\"C\"\n",
+      "note": "A carriage return in an import comment leaves the path on the next line.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 16,
+            "end": 57,
+            "kind": "load-bearing",
+            "action": "keep"
+          },
+          {
+            "start": 65,
+            "end": 81,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "package sample\n\n// static int answer(void) { return 42; }\nimport \r\n\"C\"\n"
+      }
+    },
+    {
+      "id": "go-cgo-cr-before-import-group",
+      "language": "go",
+      "operation": "transform",
+      "options": {
+        "policy": "all",
+        "layout": "lines"
+      },
+      "source_utf8": "package sample\n\n// static int answer(void) { return 42; }\nimport // text\robscured\n(\n\"C\"\n)\n",
+      "note": "A comment after the import keyword can precede a single import group.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 16,
+            "end": 57,
+            "kind": "load-bearing",
+            "action": "keep"
+          },
+          {
+            "start": 65,
+            "end": 81,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "package sample\n\n// static int answer(void) { return 42; }\nimport \r\n(\n\"C\"\n)\n"
+      }
+    },
+    {
+      "id": "go-cgo-cr-after-import-member",
+      "language": "go",
+      "operation": "transform",
+      "options": {
+        "policy": "all",
+        "layout": "lines"
+      },
+      "source_utf8": "package sample\n\n// static int answer(void) { return 42; }\nimport (\n\"C\" // text\robscured\n)\n",
+      "note": "The group still has one member when a comment follows the path.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 16,
+            "end": 57,
+            "kind": "load-bearing",
+            "action": "keep"
+          },
+          {
+            "start": 71,
+            "end": 87,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "package sample\n\n// static int answer(void) { return 42; }\nimport (\n\"C\" \r\n)\n"
+      }
+    },
+    {
       "id": "go-cgo-cr-before-note",
       "language": "go",
       "operation": "transform",
