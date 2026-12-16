@@ -292,6 +292,10 @@ impl CommonArgs {
         self.policy.deny_skipped.as_deref()
     }
 
+    pub(crate) fn hook_arguments(&self, path: PathBuf) -> Option<Vec<String>> {
+        agent_arguments(self, &GitArgs::default(), &[path])
+    }
+
     pub(crate) fn preview(&self) -> bool {
         !self.output.no_preview
     }
@@ -738,6 +742,85 @@ pub(crate) fn scan_bytes(
     })
 }
 
+fn agent_values(args: &mut Vec<String>, name: &str, values: &[impl ValueEnum]) -> Option<()> {
+    if !values.is_empty() {
+        let mut names = Vec::with_capacity(values.len());
+        for value in values {
+            names.push(value.to_possible_value()?.get_name().to_owned());
+        }
+        args.push(format!("--{name}={}", names.join(",")));
+    }
+    Some(())
+}
+
+impl PolicyArgs {
+    fn append_agent_options(&self, args: &mut Vec<String>) -> Option<()> {
+        let Self {
+            policy,
+            layout,
+            language,
+            stdin_filename,
+            dialect,
+            keep_kind,
+            remove_kind,
+            include_generated,
+            deny_skipped,
+            force_invalid,
+            force_protected,
+        } = self;
+        if stdin_filename.is_some() {
+            return None;
+        }
+        agent_values(args, "policy", policy.as_slice())?;
+        agent_values(args, "layout", layout.as_slice())?;
+        agent_values(args, "language", language.as_slice())?;
+        agent_values(args, "dialect", dialect.as_slice())?;
+        agent_values(args, "keep-kind", keep_kind)?;
+        agent_values(args, "remove-kind", remove_kind)?;
+        if *include_generated {
+            args.push("--include-generated".to_owned());
+        }
+        if let Some(reasons) = deny_skipped {
+            agent_values(args, "deny-skipped", reasons)?;
+        }
+        if *force_invalid {
+            args.push("--force-invalid".to_owned());
+        }
+        if *force_protected {
+            args.push("--force-protected".to_owned());
+        }
+        Some(())
+    }
+}
+
+fn agent_arguments(common: &CommonArgs, git: &GitArgs, paths: &[PathBuf]) -> Option<Vec<String>> {
+    let mut arguments = Vec::new();
+    if let Some(config) = common.config() {
+        arguments.push(format!("--config={}", config.to_str()?));
+    }
+    common.policy.append_agent_options(&mut arguments)?;
+    let GitArgs {
+        staged,
+        index_only,
+        base,
+    } = git;
+    if *staged {
+        arguments.push("--staged".to_owned());
+        if *index_only {
+            arguments.push("--index-only".to_owned());
+        }
+    } else if let Some(base) = base {
+        arguments.push(format!("--base={base}"));
+    }
+    if !paths.is_empty() {
+        arguments.push("--".to_owned());
+        for path in paths {
+            arguments.push(path.to_str()?.to_owned());
+        }
+    }
+    Some(arguments)
+}
+
 fn run_target(
     operation: Operation,
     args: TargetArgs,
@@ -753,17 +836,24 @@ fn run_target(
         trace_run(&resolved, &args.paths, verbosity)?;
     }
     let progress = progress_enabled(common);
-    let staged = args.git.staged || resolved.config.git.staged;
-    if operation.writes() && !staged && args.paths.is_empty() {
+    let mut git = args.git;
+    git.staged |= resolved.config.git.staged;
+    git.index_only |= resolved.config.git.index_only;
+    if operation.writes() && !git.staged && args.paths.is_empty() {
         note_fix_scope(&resolved, common)?;
     }
     let rewrites = operation.writes() || flags.dry_run;
-    let (paths, stdin) = target_paths(&args.paths, rewrites, staged)?;
+    let (paths, stdin) = target_paths(&args.paths, rewrites, git.staged)?;
     ensure!(
-        !stdin || args.git.base.is_none(),
+        !stdin || git.base.is_none(),
         "cannot read standard input with --base"
     );
-    if staged {
+    let agent_args = if common.output.format == OutputFormat::Agent && !stdin {
+        agent_arguments(common, &git, &paths)
+    } else {
+        None
+    };
+    if git.staged {
         if common.output.explain {
             bail!(
                 "--explain is not available with --staged; explain the working tree with \
@@ -774,7 +864,8 @@ fn run_target(
             operation,
             paths: &paths,
             format: common.output.format,
-            index_only: args.git.index_only || resolved.config.git.index_only,
+            agent_args,
+            index_only: git.index_only,
             resolved: &mut resolved,
             plugin_host: &plugin_host,
             forced_language: common.language(),
@@ -789,7 +880,7 @@ fn run_target(
             dry_run: flags.dry_run,
         });
     }
-    let discovery = match &args.git.base {
+    let discovery = match &git.base {
         Some(base) => base_targets(base, &paths, &mut resolved, common, verbosity)?,
         None => read_targets(&paths, stdin, &resolved, common)?,
     };
@@ -977,6 +1068,7 @@ fn run_target(
         &files,
         &discovery.skipped,
         &RenderOptions {
+            agent_args,
             denied_skips: denied.len(),
             format: common.output.format,
             operation,
@@ -1010,7 +1102,7 @@ fn run_target(
         output::note(&mut sink, verbosity, Detail::Normal, &line)?;
     }
     let walked = !stdin
-        && args.git.base.is_none()
+        && git.base.is_none()
         && (paths.is_empty() || paths.iter().any(|path| path.is_dir()));
     if walked {
         let (_, root_options, root_trace) = resolved.for_path_traced(

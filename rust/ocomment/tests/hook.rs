@@ -1,6 +1,10 @@
 //! The agent-facing report, and the editing hook that carries it.
 
+#[path = "common/agent.rs"]
+mod agent;
 mod common;
+
+use agent::{assert_no_commands, suggested_command};
 
 use serde_json::{Value, json};
 use std::path::Path;
@@ -25,7 +29,10 @@ fn no_user_config() -> &'static std::path::Path {
 }
 
 fn project() -> tempfile::TempDir {
-    let directory = tempfile::tempdir().expect("a temporary directory");
+    let base = std::env::temp_dir();
+    #[cfg(unix)]
+    let base = base.canonicalize().expect("the temporary directory exists");
+    let directory = tempfile::tempdir_in(base).expect("a temporary directory");
     std::fs::write(
         directory.path().join(".ocomment.toml"),
         b"version = 1\n\n[policy]\nmode = \"conservative\"\n\n[policy.allow]\ntags = [\"NOTE\"]\nmax_lines = 1\ntrailing = false\n",
@@ -230,6 +237,7 @@ fn a_write_that_would_add_a_comment_is_refused_before_it_happens() {
         reason.contains("not on disk yet: write it without them"),
         "the refusal sent the reader to a file that does not hold these bytes:\n{reason}"
     );
+    assert_no_commands(reason);
     assert!(
         !path.exists(),
         "judging a proposal must not create the file"
@@ -308,10 +316,137 @@ fn a_comment_that_lands_is_reported_back_after_the_fact() {
         stderr.contains("shorten to 1 line"),
         "the correction does not say what to do:\n{stderr}"
     );
-    assert!(
-        stderr.contains("REMOVE-ALL [\"ocomment\",\"fix\"]"),
-        "the file is on the disk, so `fix` is a way to do it:\n{stderr}"
+    let other = directory.path().join("other.rs");
+    let untouched = "// unrelated\n// note\nfn b() {}\n";
+    std::fs::write(&other, untouched).unwrap();
+    let fix = suggested_command(&stderr, "REMOVE-ALL ");
+    let args: Vec<_> = fix[1..].iter().map(String::as_str).collect();
+    let (_, errors, status) = run(directory.path(), &args, "");
+    assert_eq!(status, 0, "{errors}");
+    assert_eq!(std::fs::read_to_string(&other).unwrap(), untouched);
+    assert_eq!(std::fs::read(&path).unwrap(), b"\n\nfn a() {}\n");
+    let check = suggested_command(&stderr, "RECHECK ");
+    assert_eq!(check, ["ocomment", "check", "--", path.to_str().unwrap()]);
+}
+
+#[cfg(unix)]
+#[test]
+fn hook_commands_cannot_switch_policies_through_a_directory_symlink() {
+    let directory = project();
+    let root = directory.path();
+    let physical = root.join("other/work");
+    std::fs::create_dir_all(physical.join("src")).unwrap();
+    std::os::unix::fs::symlink(&physical, root.join("link")).unwrap();
+    std::fs::write(
+        root.join("other/.ocomment.toml"),
+        "version = 1\n[policy]\nmode = 'none'\n",
+    )
+    .unwrap();
+    for (folder, config) in [
+        ("link", "../.ocomment.toml"),
+        ("link/src", "../../.ocomment.toml"),
+        ("link/..", ".ocomment.toml"),
+    ] {
+        let cwd = root.join(folder);
+        let file = cwd.join("sample.rs");
+        let source = "fn a() {} // remove\n";
+        std::fs::write(&file, source).unwrap();
+        let event = hook_payload(
+            "PostToolUse",
+            "Edit",
+            json!({"file_path": "sample.rs"}),
+            &cwd,
+        );
+        for options in [&[][..], &["--config", config][..]] {
+            let mut args = vec!["hook", "claude-code"];
+            args.extend_from_slice(options);
+            let (_, report, status) = run(root, &args, &event);
+            assert_eq!(status, 2, "{args:?} {report}");
+            assert!(report.contains("FINDING "), "{report}");
+            assert_no_commands(&report);
+            assert_eq!(std::fs::read_to_string(&file).unwrap(), source);
+        }
+    }
+}
+
+#[cfg(unix)]
+#[test]
+fn hook_commands_require_a_regular_file_even_when_checks_follow_links() {
+    let directory = project();
+    let root = directory.path();
+    let target = root.join("original.rs");
+    let source = "fn f() {} // remove\n";
+    std::fs::write(&target, source).unwrap();
+    let link = root.join("edit.rs");
+    std::os::unix::fs::symlink(&target, &link).unwrap();
+    let event = hook_payload(
+        "PostToolUse",
+        "Write",
+        json!({"file_path": "edit.rs"}),
+        root,
     );
+    for follow in [false, true] {
+        std::fs::write(
+            root.join(".ocomment.toml"),
+            format!("version = 1\n[files]\nfollow_symlinks = {follow}\n"),
+        )
+        .unwrap();
+        let (_, report, status) = run(root, &["hook", "claude-code"], &event);
+        assert_eq!(status, 2, "{report}");
+        assert!(report.contains("FINDING edit.rs"), "{report}");
+        assert_no_commands(&report);
+        assert!(link.is_symlink());
+        assert_eq!(std::fs::read_to_string(&target).unwrap(), source);
+    }
+}
+
+#[test]
+fn a_working_file_hook_never_suggests_editing_the_index() {
+    let directory = project();
+    let root = directory.path();
+    let path = root.join("changed.rs");
+    let source = "// remove\nfn f() {}\n";
+    std::fs::write(
+        root.join(".ocomment.toml"),
+        "version = 1\n[git]\nstaged = true\n",
+    )
+    .unwrap();
+    std::fs::write(&path, source).unwrap();
+    let payload = hook_payload("PostToolUse", "Edit", json!({"file_path": path}), root);
+    let (_, report, status) = run(root, &["hook", "claude-code"], &payload);
+    assert_eq!(status, 2, "{report}");
+    assert!(report.contains("FINDING "), "{report}");
+    assert_no_commands(&report);
+    assert_eq!(std::fs::read_to_string(path).unwrap(), source);
+}
+
+#[test]
+fn hooks_read_relative_edits_from_the_reported_directory() {
+    let directory = project();
+    let root = directory.path();
+    let process = project();
+    let file = "sample.rs";
+    let target = root.join(file);
+    let other = process.path().join(file);
+    let contents = "// edited\n// line\nfn a() {}\n";
+    std::fs::write(&target, contents).unwrap();
+    std::fs::write(&other, "fn b() {}\n").unwrap();
+    let args = ["hook", "claude-code", "--layout", "compact"];
+    let edit = json!({"file_path":file,"old_string":"fn a() {}","new_string":"fn c() {}"});
+    let before = hook_payload("PreToolUse", "Edit", edit.clone(), root);
+    let (out, errors, status) = run(process.path(), &args, &before);
+    assert_eq!(status, 0, "{errors}");
+    assert!(out.contains("edited"), "{out}");
+    let after = hook_payload("PostToolUse", "Edit", edit, root);
+    let (_, report, status) = run(process.path(), &args, &after);
+    assert_eq!(status, 2, "{report}");
+    let fix = suggested_command(&report, "REMOVE-ALL ");
+    let replay: Vec<_> = fix[1..].iter().map(String::as_str).collect();
+    assert_eq!(std::fs::read_to_string(&target).unwrap(), contents);
+    let (_, errors, status) = run(root, &replay, "");
+    assert_eq!(status, 0, "{errors}");
+    assert_eq!(std::fs::read(&target).unwrap(), b"fn a() {}\n");
+    assert_eq!(std::fs::read(&other).unwrap(), b"fn b() {}\n");
 }
 
 #[test]

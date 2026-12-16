@@ -1,6 +1,10 @@
 //! The two formats a reader decides from, pinned byte for byte.
 
+#[path = "common/agent.rs"]
+mod agent;
 mod common;
+
+use agent::{assert_no_commands, suggested_command};
 
 use std::{path::Path, process::Output};
 use tempfile::TempDir;
@@ -146,8 +150,8 @@ FINDING src/budget.rs:20
 -     // self.remaining = 0;
 
 # rule: policy `conservative` removes line and block comments.
-RECHECK ["ocomment","check"]
-REMOVE-ALL ["ocomment","fix"] removes 5 comments, including any above that were worth keeping
+RECHECK ["ocomment","check","--","src/budget.rs"]
+REMOVE-ALL ["ocomment","fix","--","src/budget.rs"] removes 5 comments, including any above that were worth keeping
 "#;
 
 fn long_summary() -> TempDir {
@@ -509,6 +513,311 @@ fn keep_routes_use_the_longest_counted_run_across_mixed_markers() {
     .unwrap();
     let output = run(directory.path(), &["check", "demo.rs"]);
     assert_eq!(output.status.code(), Some(0), "{output:?}");
+}
+
+fn repeat_command(root: &Path, command: &[String]) -> Output {
+    let arguments: Vec<_> = command[1..].iter().map(String::as_str).collect();
+    run(root, &arguments)
+}
+
+#[test]
+fn agent_commands_keep_the_original_file_selection() {
+    let directory = project();
+    let root = directory.path();
+    let filename = "-selected file.rs";
+    let other = root.join("src/budget.rs");
+    let original = std::fs::read(&other).unwrap();
+    std::fs::write(root.join(filename), "// remove\nfn f() {}\n").unwrap();
+    let output = run(root, &["check", "--format", "agent", "--", filename]);
+    assert_eq!(output.status.code(), Some(1), "{output:?}");
+    let report = String::from_utf8(output.stdout).unwrap();
+    let fix = suggested_command(&report, "REMOVE-ALL ");
+    let result = repeat_command(root, &fix);
+    assert!(result.status.success(), "{result:?}");
+    assert_eq!(std::fs::read(&other).unwrap(), original);
+    assert_eq!(
+        std::fs::read(root.join(filename)).unwrap(),
+        b"\nfn f() {}\n"
+    );
+    let check = suggested_command(&report, "RECHECK ");
+    assert!(repeat_command(root, &check).status.success());
+}
+
+fn git(root: &Path, arguments: &[&str]) -> Vec<u8> {
+    let output = common::isolated("git")
+        .current_dir(root)
+        .args(arguments)
+        .output()
+        .expect("Git runs");
+    assert!(output.status.success(), "{arguments:?}: {output:?}");
+    output.stdout
+}
+
+#[test]
+fn agent_commands_respect_the_index_and_unstaged_edits() {
+    let directory = project();
+    let root = directory.path();
+    git(root, &["init", "-q", "-b", "main"]);
+    let path = root.join("selected file.rs");
+    let working = b"fn a() {} // staged\nfn b() {} // unstaged\n";
+    let other = std::fs::read(root.join("src/budget.rs")).unwrap();
+    std::fs::write(&path, "fn a() {} // staged\n").unwrap();
+    git(root, &["add", "--", "selected file.rs", "src/budget.rs"]);
+    std::fs::write(&path, working).unwrap();
+    let output = run(
+        root,
+        &[
+            "check",
+            "--format",
+            "agent",
+            "--staged",
+            "--index-only",
+            "selected file.rs",
+        ],
+    );
+    assert_eq!(output.status.code(), Some(1), "{output:?}");
+    let report = String::from_utf8(output.stdout).unwrap();
+    let result = repeat_command(root, &suggested_command(&report, "REMOVE-ALL "));
+    assert_eq!(result.status.code(), Some(1), "{result:?}");
+    assert_eq!(std::fs::read(&path).unwrap(), working);
+    assert_eq!(git(root, &["show", ":selected file.rs"]), b"fn a() {} \n");
+    assert_eq!(git(root, &["show", ":src/budget.rs"]), other);
+    assert_eq!(std::fs::read(root.join("src/budget.rs")).unwrap(), other);
+    let check = suggested_command(&report, "RECHECK ");
+    assert!(repeat_command(root, &check).status.success());
+}
+
+#[test]
+fn agent_commands_respect_the_comparison_base() {
+    let directory = project();
+    let root = directory.path();
+    git(root, &["init", "-q", "-b", "main"]);
+    let path = root.join("src/changed.rs");
+    let other = root.join("src/budget.rs");
+    let original = std::fs::read(&other).unwrap();
+    std::fs::write(&path, "fn f() {}\n").unwrap();
+    git(root, &["add", "src"]);
+    git(
+        root,
+        &[
+            "-c",
+            "user.name=Test",
+            "-c",
+            "user.email=test@example.com",
+            "commit",
+            "-qm",
+            "base",
+        ],
+    );
+    std::fs::write(&path, "// remove\nfn f() {}\n").unwrap();
+    let output = run(
+        root,
+        &["check", "--format", "agent", "--base", "HEAD", "src"],
+    );
+    assert_eq!(output.status.code(), Some(1), "{output:?}");
+    let report = String::from_utf8(output.stdout).unwrap();
+    let result = repeat_command(root, &suggested_command(&report, "REMOVE-ALL "));
+    assert!(result.status.success(), "{result:?}");
+    assert_eq!(std::fs::read(&other).unwrap(), original);
+    assert_eq!(std::fs::read(path).unwrap(), b"\nfn f() {}\n");
+    let check = suggested_command(&report, "RECHECK ");
+    assert!(repeat_command(root, &check).status.success());
+}
+
+#[test]
+fn agent_commands_reuse_the_style_configuration_without_writing_a_summary() {
+    let directory = project();
+    let root = directory.path();
+    let path = root.join("selected.rs");
+    std::fs::write(
+        root.join("style rules.toml"),
+        "version = 1\n[style]\nspace_after_marker = true\n",
+    )
+    .unwrap();
+    std::fs::write(&path, "///Note.\npub fn f() {}\n").unwrap();
+    let output = run(
+        root,
+        &[
+            "check",
+            "--format",
+            "agent",
+            "--config",
+            "style rules.toml",
+            "--summary",
+            "counts.json",
+            "selected.rs",
+        ],
+    );
+    assert_eq!(output.status.code(), Some(1), "{output:?}");
+    let report = String::from_utf8(output.stdout).unwrap();
+    let counts = root.join("counts.json");
+    std::fs::remove_file(&counts).unwrap();
+    let check = suggested_command(&report, "RECHECK ");
+    assert_eq!(repeat_command(root, &check).status.code(), Some(1));
+    let result = repeat_command(root, &suggested_command(&report, "TIDY-ALL "));
+    assert!(result.status.success(), "{result:?}");
+    assert_eq!(std::fs::read(path).unwrap(), b"/// Note.\npub fn f() {}\n");
+    assert!(repeat_command(root, &check).status.success());
+    assert!(!counts.exists());
+}
+
+#[test]
+fn agent_commands_keep_the_language_and_removal_policy() {
+    let directory = project();
+    let root = directory.path();
+    let path = root.join("snippet");
+    std::fs::write(&path, "/// Remove.\n// keep\npub fn f() {}\n").unwrap();
+    let options = [
+        "--policy=all",
+        "--layout=compact",
+        "--language=rust",
+        "--dialect=standard",
+        "--keep-kind=line,block",
+        "--remove-kind=doc-line,doc-block",
+        "--include-generated",
+        "--deny-skipped=unreadable,unknown-language",
+        "--force-invalid",
+        "--force-protected",
+    ];
+    let mut arguments = vec!["check", "--format", "agent"];
+    arguments.extend(options);
+    arguments.push("snippet");
+    let output = run(root, &arguments);
+    assert_eq!(output.status.code(), Some(1), "{output:?}");
+    let report = String::from_utf8(output.stdout).unwrap();
+    let fix = suggested_command(&report, "REMOVE-ALL ");
+    let check = suggested_command(&report, "RECHECK ");
+    for command in [&check, &fix] {
+        assert!(
+            command[2..].starts_with(&options.map(String::from)),
+            "{command:?}"
+        );
+    }
+    let result = repeat_command(root, &fix);
+    assert!(result.status.success(), "{result:?}");
+    assert_eq!(std::fs::read(path).unwrap(), b"// keep\npub fn f() {}\n");
+    assert!(repeat_command(root, &check).status.success());
+}
+
+#[cfg(unix)]
+#[test]
+fn agent_commands_escape_control_characters_without_changing_the_path() {
+    let directory = project();
+    let root = directory.path();
+    let name = "two  spaces\"\\\n\u{85}\u{2028}\u{202e}.rs";
+    let path = root.join(name);
+    std::fs::write(&path, "fn f() {} // remove\n").unwrap();
+    let output = run(root, &["check", "--format", "agent", "--", name]);
+    assert_eq!(output.status.code(), Some(1), "{output:?}");
+    let report = String::from_utf8(output.stdout).unwrap();
+    assert!(
+        !report.contains(['\u{85}', '\u{2028}', '\u{202e}']),
+        "{report:?}"
+    );
+    let fix = suggested_command(&report, "REMOVE-ALL ");
+    assert_eq!(fix, ["ocomment", "fix", "--", name]);
+    let result = repeat_command(root, &fix);
+    assert!(result.status.success(), "{result:?}");
+    assert_eq!(std::fs::read(path).unwrap(), b"fn f() {} \n");
+}
+
+fn assert_findings_without_commands(output: &Output) {
+    assert_eq!(output.status.code(), Some(1), "{output:?}");
+    let report = std::str::from_utf8(&output.stdout).unwrap();
+    assert!(report.contains("FINDING "), "{report}");
+    assert_no_commands(report);
+}
+
+#[test]
+fn agent_commands_require_disk_input_even_when_a_buffer_is_clean() {
+    let directory = project();
+    let output = run(
+        directory.path(),
+        &[
+            "check",
+            "--format",
+            "agent",
+            "--language",
+            "rust",
+            "src/budget.rs",
+            "-",
+        ],
+    );
+    assert_findings_without_commands(&output);
+}
+
+#[cfg(unix)]
+#[test]
+fn agent_commands_require_lossless_path_arguments() {
+    use std::os::unix::ffi::OsStrExt;
+    let directory = project();
+    let root = directory.path();
+    git(root, &["init", "-q", "-b", "main"]);
+    git(root, &["add", "src"]);
+    let output = common::isolated(binary())
+        .env("XDG_CONFIG_HOME", no_user_config())
+        .env("PATH", test_path())
+        .current_dir(root)
+        .args(["check", "--staged", "--format", "agent", "src/budget.rs"])
+        .arg(std::ffi::OsStr::from_bytes(b"invalid\xff.rs"))
+        .output()
+        .expect("the binary runs");
+    assert_findings_without_commands(&output);
+}
+
+#[test]
+fn the_agent_guide_quotes_the_cli_output() {
+    let guide = include_str!("../../../docs/agents.md").replace("\r\n", "\n");
+    let summary = long_summary();
+    let output = run(
+        summary.path(),
+        &["check", "--format", "agent", "summary.rs"],
+    );
+    assert_eq!(output.status.code(), Some(1), "{output:?}");
+    let warning = String::from_utf8(output.stdout).unwrap();
+    for (marker, report) in [
+        ("DECIDE do what it promises", AGENT),
+        (
+            "DECIDE choose where the Rust summary ends",
+            warning.as_str(),
+        ),
+        ("RECHECK ", AGENT),
+    ] {
+        let excerpt = guide
+            .split("```text\n")
+            .skip(1)
+            .find(|block| block.starts_with(marker))
+            .and_then(|block| block.split_once("\n```"))
+            .map(|(excerpt, _)| excerpt)
+            .unwrap_or_else(|| panic!("missing {marker} in the guide"));
+        assert!(report.contains(&format!("\n{excerpt}\n")), "{excerpt}");
+    }
+}
+
+#[test]
+fn agent_commands_never_compete_with_an_unscoped_style_instruction() {
+    let directory = project();
+    let root = directory.path();
+    std::fs::write(
+        root.join(".ocomment.toml"),
+        "version = 1\n[style]\nspace_after_marker = true\n",
+    )
+    .unwrap();
+    std::fs::write(root.join("selected.rs"), "///Note.\npub fn f() {}\n").unwrap();
+    let run_report = |format| {
+        let output = run(root, &["check", "--format", format, "selected.rs"]);
+        assert_eq!(output.status.code(), Some(1), "{output:?}");
+        String::from_utf8(output.stdout).unwrap()
+    };
+    let structured: serde_json::Value = serde_json::from_str(&run_report("json")).unwrap();
+    let instruction = structured["decisions"][0]["instruction"].as_str().unwrap();
+    let report = run_report("agent");
+    assert!(report.contains(&format!("TIDY {instruction}")), "{report}");
+    assert!(!instruction.contains("ocomment fix"), "{instruction}");
+    assert_eq!(
+        suggested_command(&report, "TIDY-ALL "),
+        ["ocomment", "fix", "--tidy", "--", "selected.rs"]
+    );
 }
 
 #[test]

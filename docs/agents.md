@@ -1,64 +1,80 @@
 # Agents
 
-OComment has three readers, and one output shape for each.
-A person reads `--format human`: colour, hyperlinks, a summary at the end.
-A program reads `--format json`, `--format jsonl`, `--format sarif` or `--format github`: a schema, a fixed shape, no prose.
-An agent about to edit the file reads `--format agent`, which is neither — it is an instruction.
+Run `ocomment check --format agent` before you edit a file.
+A clean check with the default output settings exits with status 0 and writes nothing.
+Use [JSON reports](#reading-a-report-as-data) for automation.
 
-This page is about the third.
-`docs/library.md` is the library, `docs/ci.md` is the pipeline, and `AGENTS.md` at the repository root is for an agent working on OComment itself rather than with it.
+See the [library guide](library.md) for the Rust API and [CI guide](ci.md) for build checks.
+To work on OComment, read [AGENTS.md](../AGENTS.md).
 
 ## `--format agent`
 
-```console
-$ ocomment check --format agent src
-ocomment: 3 comments to go in 2 files.
+Pass the paths you plan to edit.
 
-src/session.rs:12:5 shorten to 1 line: // The retry budget is per connection
-src/session.rs:13:5 shorten to 1 line: // rather than per request, because a
-src/pool.rs:44:23 move above the code: // NOTE: closed by the caller
-
-rule: policy `conservative` removes line and block comments. Allowed: a comment tagged NOTE, SAFETY or INVARIANT, at most 1 line of adjacent comments, never beside code.
-next: edit them, or run `ocomment fix src/session.rs src/pool.rs`.
+```sh
+ocomment check --format agent src/budget.rs
 ```
 
-Three parts, in the order they are needed.
+In the following excerpt, `DECIDE` asks you to review a task on line 9.
+The minus sign introduces the current text.
+The `KEEP` section shows the file and setting that would keep the comment.
 
-**What has to change**, one line per comment, `path:line:column` first and the verb second.
-The verb is the rule that decided the comment, not a description of the verdict: a comment that is only too long says `shorten to 1 line`, and one that only sits in the wrong place says `move above the code`.
-Telling a reader to delete a comment that had to move is wrong advice however correct the verdict was.
-
-**The rule**, once.
-A report that lists three comments and never says what would have been acceptable teaches nothing: the reader fixes those three and writes the fourth the same way.
-This line is written only when every file in the report was judged by the same rules — a `[[overrides]]` table covering part of the tree means there is no single sentence to write, and none is written rather than one that is true of only some of the findings.
-
-**The way through**, split by who has to answer.
-`TIDY-ALL` runs `ocomment fix --tidy`, which writes every rewrite in the report and takes no comment away; it is safe to run without reading the findings first, because nothing it does is a judgement.
-`REMOVE-ALL` runs `ocomment fix`, which also applies every removal above — including the ones that were worth keeping, which is why its line says how many.
-Both are named only when the bytes are on the disk; a proposal a hook is judging gets a plain instruction instead.
-
-One verb is deliberately not a single action:
-
-```
-src/pool.rs:44:1 do it or drop it (61d old, 30d allowed): // TODO: retry on timeout
+```text
+DECIDE do what it promises, or delete it | 1 comment
+FINDING src/budget.rs:9
+- // TODO: make this configurable
+KEEP .ocomment.toml
+| [policy.allow]
+| tags = ["TODO"]
 ```
 
-That is a tag with a deadline — see [`[policy.allow.expiry]`](configuration.md#tags-that-are-promises).
-Deleting the line satisfies the rule and loses the promise; doing the work satisfies both.
-Only the reader knows which, so the report does not pick.
+Read each `FINDING` under the decision.
+A range covers the first and last lines of a comment.
+A column marks a comment that starts after code.
+A plus sign introduces a proposed replacement.
+An equals sign introduces related code.
 
-A clean run writes **nothing at all**, on either stream, and exits 0. Silence is the pass.
-That is what makes this format usable as the body of a hook decision: there is no "nothing to do" line to parse before finding out whether there is anything to do.
+Check [deadlines for tags](configuration.md#tags-that-are-promises) before deleting a reminder.
+If a Rust documentation summary needs a paragraph break, choose the break yourself.
+For example, a check of `summary.rs` with sentence wrapping can report a long summary.
+
+```text
+DECIDE choose where the Rust summary ends | 1 comment
+FINDING summary.rs:1
+```
+
+The report can list a shared rule when the files use the same settings.
+The last lines of the budget example offer two commands.
+
+```text
+RECHECK ["ocomment","check","--","src/budget.rs"]
+REMOVE-ALL ["ocomment","fix","--","src/budget.rs"] removes 5 comments, including any above that were worth keeping
+```
+
+Review each JSON array before running the command.
+Pass its elements as separate arguments from the same working directory.
+The first element names the executable.
+The `--` separator keeps paths such as `-draft.rs` separate from options.
+
+`RECHECK` checks the selection again.
+`TIDY-ALL` runs `fix --tidy` to apply style changes and keep removal candidates.
+`REMOVE-ALL` runs `fix` to apply style changes and remove all candidates in the selection.
+
+Commands preserve the original path arguments, Git selection, configuration file, and policy options.
+For example, `--staged --index-only` limits writes to the [Git index](https://git-scm.com/docs/gitglossary#Documentation/gitglossary.txt-aiddefindexaindex).
+A command with `--base` compares the working tree with the merge base again.
+Output options such as `--summary` stay out of the suggested commands.
+
+A directory can gain files between a check and a fix.
+The index and configuration can change too.
+Review the selection again if any inputs change.
+OComment omits commands when the input includes a buffer or an argument lacks a UTF-8 representation.
 
 ## Reading an editor buffer
 
-Pass the buffer name to select the language, dialect, profile, and path overrides.
-OComment reads the bytes from standard input and reports the path as `<stdin>`.
-OComment does not read or write the named file.
-When a tag has a deadline, `check`, `diff`, and `scan` compare the buffer with the named file's Git history.
-Relative names start at the directory where you run OComment.
-An uncommitted line has no age.
-Without a filename, OComment skips the history lookup.
+Use `--stdin-filename` to select the language, dialect, profile, and path overrides.
+OComment reads the buffer from standard input and reports the path as `<stdin>`.
+The named file stays unchanged.
 
 ```sh
 ocomment scan --quiet --format jsonl --stdin-filename Proof.lean - < Proof.lean
@@ -66,17 +82,20 @@ ocomment diff --stdin-filename .github/workflows/ci.yml - < proposed.yml
 ocomment strip --language agda --stdin-filename Proof.lagda.md < proposed.md
 ```
 
-Use `--language` when the name is unknown or ambiguous.
-For example, `ocomment strip --language lean` reads Lean from a pipe.
-Pass the actual path when fixing a file or checking the Git index.
-Omit `--stdin-filename` with `--staged` or `--base`.
-The commands `check`, `diff`, and `scan` require the `-` target with `--stdin-filename`.
+For tags with deadlines, `check`, `diff`, and `scan` compare the buffer with the named file's Git history.
+Relative names start in the working directory.
+An uncommitted line has no age.
+Omit the name to skip the history lookup.
+
+Pair `--stdin-filename` with `-` for `check`, `diff`, and `scan`.
+Use file paths for `fix`, `--staged`, and `--base`.
 The `strip` command always reads standard input.
+Pass `--language lean` to select Lean without a filename.
 
 ## Previewing style changes
 
-Use `ocomment diff --tidy` to preview style edits while leaving removal decisions for a separate review.
-The preview reads the selected files, index entries, or buffer without changing the working tree or Git index.
+Use `ocomment diff --tidy` to preview style edits.
+The preview leaves the working tree and the Git index unchanged.
 
 ```sh
 ocomment diff --tidy src/lib.rs
@@ -86,22 +105,23 @@ ocomment diff --tidy --stdin-filename src/lib.rs - < proposed.rs
 ```
 
 The first two commands print the same patch.
-For a valid input, exit status 1 means the preview has edits and 0 means it has none.
-A removal candidate alone leaves the status at 0.
+A preview exits with status 1 for pending style edits and 0 for a clean result.
+Removal candidates alone leave the status at 0.
 Invalid input or a read error returns 2.
 
-With `--format agent`, `TIDY` shows excerpts that can omit text or expand tabs.
-Use the excerpts only for review.
-For the full patch, repeat the preview with `--format human` and the same inputs and options.
-It omits `TIDY-ALL` and `REMOVE-ALL` because a command without the original selection can change unrelated files.
+With `--format agent`, a `TIDY` excerpt can omit text or expand tabs.
+The preview omits commands that write files.
+Repeat the preview with `--format human` and the same inputs for the full patch.
 
 ## Editing hooks
 
-`ocomment hook <SURFACE>` reads an agent host's hook payload on standard input and answers in that host's protocol.
-It decides nothing of its own: it works out which bytes are about to become which file, hands that pair to the same machinery `ocomment check` runs, and writes the answer in the shape the host reads.
-Your `.ocomment.toml` is the whole of the policy, exactly as it is for the command line and for CI.
+The command `ocomment hook <SURFACE>` reads JSON from standard input.
+The hook checks the file with the project policy and any command-line overrides.
+Relative paths start in the host's `cwd` when the event provides a working directory.
 
 ### Claude Code
+
+Add a [Claude Code hook](https://code.claude.com/docs/en/hooks) to `.claude/settings.json` for one project or `~/.claude/settings.json` for all projects.
 
 ```json
 {
@@ -116,81 +136,56 @@ Your `.ocomment.toml` is the whole of the policy, exactly as it is for the comma
 }
 ```
 
-In `.claude/settings.json` for a project, or `~/.claude/settings.json` for every project.
-`PreToolUse` is the one worth having: the hook is asked *before* the edit lands, so a comment that would not survive the project's policy never enters the file.
+With `PreToolUse`, the hook checks the proposed contents before the write.
+For `Write`, the hook reads the full text.
+For `Edit` and `MultiEdit`, the hook applies matching replacements in memory.
+The hook leaves the file unchanged.
+If any replacement fails to match, the hook skips the proposed edit.
 
-- `Write` carries the whole file, and is judged as written.
-- `Edit` and `MultiEdit` carry replacements.
-  The hook applies them to the file as it stands and judges the result, so the line numbers it reports are the ones the agent will find when it looks.
-  Nothing is written: the file on disk is untouched either way.
-- A replacement that does not match the file is an edit the host will refuse on its own, and the hook says nothing about it rather than judging bytes that will never exist.
+A clean proposal leaves the permission decision to Claude Code.
+For a finding, the hook returns `deny` with the report in `permissionDecisionReason`.
+The report omits commands because the proposed text exists only in memory.
 
-A clean edit gets no answer at all, and the edit proceeds under whatever permission rules its user set.
-The hook never answers `allow`: waving an edit past those rules is not what it was asked about.
+To check the file after an edit, change `PreToolUse` to `PostToolUse` in the settings.
+The hook reads the file on disk.
+A finding produces a report on standard error and exit status 2.
+Suggested commands target the edited file.
+The hook omits commands when the configuration selects the index.
+It also omits commands if the working directory passes through a symbolic link or the edited path doesn't name a regular file.
+A repeated check could load different settings, and `fix` refuses to replace a symbolic link.
+Other events and tools outside the edit list produce no report.
 
-Add `--deny-skipped=generated-file` to the hook command to reject a generated file skip.
-The agent report marks the check as `INCOMPLETE`.
-The hook denies the proposed edit before a write and reports the missed check after a write.
-Use `--include-generated` to inspect the content.
-
-An unclean edit is denied, with the `--format agent` report as the reason.
-The agent sees it, rewrites, and tries again.
-
-`PostToolUse` works too, and is the one to use for a file the agent did not write through `Write` or `Edit` — a generator, a formatter, a shell command:
-
-```json
-{
-  "hooks": {
-    "PostToolUse": [
-      {
-        "matcher": "Write|Edit|MultiEdit",
-        "hooks": [{ "type": "command", "command": "ocomment hook claude-code" }]
-      }
-    ]
-  }
-}
-```
-
-The edit has already happened by then, so there is nothing left to refuse and the report is a correction: the hook exits 2 with the report on standard error,
-which is how that host puts text in front of the model.
-
-Either hook is silent about every event that is not an edit.
-Reading a file with comments in it is not writing one.
+Add `--deny-skipped=generated-file` to reject a skipped generated file.
+The report marks the check as `INCOMPLETE`.
+Use `--include-generated` to inspect generated files.
 
 ### Another host
 
-One file, `rust/ocomment/src/hook.rs`, holds every line of this that is specific to a host — the same arrangement as `editors/` and `action.yml`, which speak an editor's and a CI system's protocols without either reaching into the scanner.
-Supporting another agent host is one more `Surface` and one more arm.
-Nothing in `ocomment-core` knows that any of them exist.
+Add the host protocol to [hook.rs](../rust/ocomment/src/hook.rs).
+Add a `Surface` variant and handle the event in the CLI.
+Keep the scanner independent of host protocols.
 
 ## Exit status
 
-The same three everywhere, and the hook surfaces are the documented exception:
+A clean check exits with status 0.
+Status 1 can mean pending edits, a Rust summary decision, a skipped file that violates `--deny-skipped`, or an index update that needs review.
+A `fix --tidy` run also returns 1 when removal candidates remain.
+Status 2 signals invalid input or a configuration, plugin, or I/O error.
 
-| Status | Meaning |
-| --- | --- |
-| 0 | Nothing removable, and every requested change applied. |
-| 1 | Removable comments were reported, or a diff was printed. |
-| 2 | Invalid source, configuration, plugin, or I/O failure. |
-
-`ocomment hook claude-code` answers in its host's vocabulary instead: 0 when it has nothing to say *or* when it is carrying a decision in its JSON output, 2 when a `PostToolUse` correction has to reach the model.
+For Claude Code, `PreToolUse` returns 0 for both a clean proposal and a denial in JSON.
+A `PostToolUse` correction returns 2.
 
 ## Reading a report as data
 
-`--format agent` is prose with a fixed shape, meant to be read rather than parsed.
-When you want fields, ask for fields:
+Run `ocomment scan --format json src/budget.rs` for a structured report.
+The [result schema](../spec/result.schema.json) describes the JSON fields.
+Use `--format jsonl` for one record per file or skip.
+The command `ocomment config schema` prints the configuration schema.
 
-```console
-$ ocomment scan --format json src/session.rs
-```
+### Uncertain comment boundaries
 
-`spec/result.schema.json` is the schema, published in the repository and embedded in the binary — `ocomment config schema` writes the configuration one.
-`--format jsonl` is the same content one object per line, for a stream you do not want to buffer.
-
-### A report can tell you it was guessing
-
-`valid` is false when the source failed to lex, and a report like that still carries a verdict for every comment it found — because those are what the scanner concluded, not because you should act on all of them.
-The ones it could not establish are marked, and only those:
+When `valid` is false, check `established` before acting on each comment.
+A missing `established` field means the scanner confirmed the comment.
 
 ```python
 for comment in report["comments"]:
@@ -198,30 +193,17 @@ for comment in report["comments"]:
         act_on(comment)
 ```
 
-A comment without the field is one the scan established, and its verdict is worth what any verdict in a clean report is worth.
-
-A scanner that cannot find the end of a token does not know where the next one starts, so an unterminated block opener is reported as a comment running to the end of the file — and the code under it is not a comment.
-Acting on that verdict deletes code.
-`fix --force-invalid` skips exactly these comments for the same reason, so if you are shelling out rather than reading the report you already have this for free.
-
-The mark is narrow on purpose.
-A C# string that never closes ends at the newline, and the comment on the line below it is delimited by a scanner that knows exactly where it is — that comment is not marked, and a forced run still removes it.
+An unterminated block comment can cover source code through the end of the file.
+The scanner marks the uncertain range with `established: false`.
+Even `fix --force-invalid` skips comments in that range.
+A comment after an unterminated single-line C# string can still have a reliable boundary.
 
 ## Finding out why
 
-`--explain` names, under each reported comment, the rule that decided it and the table that rule came from:
+Use `ocomment check --explain src/budget.rs` to see which rule decided each comment and where the setting came from.
+Use `--trace json` to follow language detection, scanning, classification, and planned edits.
+The [trace](../spec/trace.schema.json) goes to standard error as JSON Lines.
+Standard output stays unchanged.
 
-```console
-$ ocomment check --explain src/session.rs
-src/session.rs:12:5: removable line comment: // The retry budget is per connection
-    removed: it belongs to a run of 2 adjacent comment lines, and at most 1 is allowed ([policy.allow] in .ocomment.toml); cut the run to 1 line
-```
-
-`--trace json` records the whole path to that verdict — the language detection,
-the scanner entered, each comment classified, each edit planned — as JSONL on standard error, against `spec/trace.schema.json`.
-Standard output is unchanged,
-so a trace can be collected from a run whose output is being consumed.
-
-`ocomment doctor` reports what the environment resolved to: which configuration files were found, which Git repository, which plugins.
-`ocomment selftest` runs the corpus embedded in the binary against that binary,
-which is how an agent can tell a broken install from a disagreement about policy.
+Run `ocomment doctor` to inspect configuration files, the Git repository, and plugins.
+Run `ocomment selftest` to check the installed binary with its embedded examples.

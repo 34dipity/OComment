@@ -70,7 +70,7 @@ impl Decision {
                 "use excerpts only for review and get the full patch with `--format human` for the same selection".to_owned()
             }
             Self::Restyle { .. } => {
-                "run `ocomment fix --tidy` and it is written for you".to_owned()
+                "apply the style changes to the selected comments".to_owned()
             }
         }
     }

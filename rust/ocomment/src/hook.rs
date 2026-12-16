@@ -123,8 +123,9 @@ fn subject(hook: &ClaudeCodeHook, when: When) -> Result<Subject> {
     let Some(path) = hook.tool_input.file_path.as_deref().map(PathBuf::from) else {
         return Ok(None);
     };
+    let disk_path = Path::new(hook.cwd.as_deref().unwrap_or_default()).join(&path);
     if when == When::After {
-        return Ok(std::fs::read(&path).ok().map(|bytes| (path, bytes)));
+        return Ok(std::fs::read(disk_path).ok().map(|bytes| (path, bytes)));
     }
     let input = &hook.tool_input;
     if let Some(content) = &input.content {
@@ -147,7 +148,7 @@ fn subject(hook: &ClaudeCodeHook, when: When) -> Result<Subject> {
             .collect(),
         _ => return Ok(None),
     };
-    let Ok(current) = std::fs::read_to_string(&path) else {
+    let Ok(current) = std::fs::read_to_string(disk_path) else {
         return Ok(None);
     };
     let mut proposed = current;
@@ -212,7 +213,18 @@ fn judge(
             result: output::ProcessedResult::report(report, changed),
         });
     }
+    let cwd = cwd.unwrap_or(&resolved.cwd);
+    let target = resolved.cwd.join(path);
     let options = RenderOptions {
+        agent_args: if subject == output::Subject::OnDisk
+            && !resolved.config.git.staged
+            && !cwd.ancestors().any(Path::is_symlink)
+            && target.symlink_metadata().is_ok_and(|meta| meta.is_file())
+        {
+            common.hook_arguments(target)
+        } else {
+            None
+        },
         denied_skips: crate::coverage::denied(&discovery.skipped, common.deny_skipped()).len(),
         format: OutputFormat::Agent,
         operation: Operation::Check,
