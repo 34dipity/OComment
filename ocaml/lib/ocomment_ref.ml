@@ -510,13 +510,17 @@ let utf8_decode text index =
     if scalar < 0x10000 || scalar > 0x10ffff then (0xfffd, 1) else (scalar, 4)
   else (0xfffd, 1)
 
-let unicode_trim text =
+let unicode_indent text =
   let length = String.length text in
   let rec front index =
     if index >= length then index
     else let scalar, width = utf8_decode text index in
       if unicode_whitespace scalar then front (index + width) else index in
-  let start = front 0 in
+  front 0
+
+let unicode_trim text =
+  let length = String.length text in
+  let start = unicode_indent text in
   let rec back index finish =
     if index >= length then finish
     else let scalar, width = utf8_decode text index in
@@ -6765,22 +6769,18 @@ let reads_as_code trimmed =
   String.ends_with ~suffix:"{" trimmed || String.ends_with ~suffix:"}" trimmed
 
 let reads_as_prose line =
-  let trimmed = String.trim line in
-  if trimmed = "" then false
+  let leading = unicode_indent line in
+  if leading >= 2 || leading = String.length line then false
   else
-    let leading = ref 0 in
-    while !leading < String.length line
-          && (line.[!leading] = ' ' || line.[!leading] = '\t') do incr leading done;
-    if !leading >= 2 then false
-    else
-      let first = trimmed.[0] in
-      if first = '#' || first = '>' || first = '|' then false
-      else if is_rule trimmed || opens_a_list_item trimmed then false
-      else if first = '@' || first = '\\' || first = ':' then false
-      else if opens_a_named_section trimmed then false
-      else if opens_a_link_reference trimmed then false
-      else if is_aligned trimmed then false
-      else not (reads_as_code trimmed)
+    let trimmed = String.sub line leading (String.length line - leading) in
+    let first = trimmed.[0] in
+    if first = '#' || first = '>' || first = '|' then false
+    else if is_rule trimmed || opens_a_list_item trimmed then false
+    else if first = '@' || first = '\\' || first = ':' then false
+    else if opens_a_named_section trimmed then false
+    else if opens_a_link_reference trimmed then false
+    else if is_aligned trimmed then false
+    else not (reads_as_code trimmed)
 
 let ends_at_a_break line =
   let trimmed = String.trim line in

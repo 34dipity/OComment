@@ -2,6 +2,34 @@
   "version": 1,
   "cases": [
     {
+      "id": "wrap-rust-summary-indented-unicode",
+      "language": "rust",
+      "operation": "transform",
+      "options": {
+        "policy": "conservative",
+        "layout": "lines",
+        "style": {
+          "wrap": "sentence"
+        }
+      },
+      "source_utf8": "/// 　Summary. Word Word Word Word Word Word Word Word Word Word Word Word Word Word Word Word Word Word Word Word Word Word Word Word Word Word Word Word Word Word Word Word Word Word Word Word Word Word Word More.\npub fn example() {}\n",
+      "note": "Preserve an indented example when an ideographic space follows the Rust documentation marker.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 216,
+            "kind": "doc-line",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "/// 　Summary. Word Word Word Word Word Word Word Word Word Word Word Word Word Word Word Word Word Word Word Word Word Word Word Word Word Word Word Word Word Word Word Word Word Word Word Word Word Word Word More.\npub fn example() {}\n",
+        "runs": []
+      }
+    },
+    {
       "id": "wrap-rust-summary-before-body",
       "language": "rust",
       "operation": "transform",
