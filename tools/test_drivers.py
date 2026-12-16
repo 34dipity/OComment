@@ -256,6 +256,19 @@ class RequestStream(unittest.TestCase):
             '{"id":1,"options":{"policy":"all","policy":"none"},' + scan,
         )
 
+    def test_large_ids_keep_their_value_on_success_and_refusal(self) -> None:
+        common = {"operation": "scan", "language": "rust", "source_base64": ""}
+        for driver in (RUST, OCAML):
+            for value in (2**64 + 1, -2**63 - 1, [{"id": 2**90 + 3}, {"id": "\U0001f642"}]):
+                with self.subTest(driver=driver, value=value):
+                    request = {**common, "id": value}
+                    invalid = {**request, "operation": "invalid"}
+                    success, refusal = run(driver, [request, invalid])
+                    self.assertEqual(success["id"], value)
+                    self.assertTrue(success["ok"]["valid"])
+                    self.assertEqual(refusal["id"], value)
+                    self.assertIsInstance(refusal["error"], str)
+
     def test_invalid_utf8_has_its_own_error_reply(self) -> None:
         valid = b'{"id":"ok","operation":"scan","language":"rust","source_base64":""}'
         invalid = valid.replace(b'":""', b'":"\xff"')

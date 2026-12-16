@@ -7,7 +7,7 @@ use ocomment_core::{
     transform_spans,
 };
 use serde::de::{self, MapAccess, SeqAccess, Visitor};
-use serde_json::{Value, json};
+use serde_json::{Value, json, value::RawValue};
 use std::{
     io::{self, BufRead, Write},
     str::FromStr,
@@ -73,6 +73,39 @@ impl<'de> Visitor<'de> for RequestVisitor {
     }
 }
 
+#[derive(serde::Deserialize)]
+struct RequestId<'a> {
+    #[serde(borrow)]
+    id: &'a RawValue,
+}
+
+#[derive(serde::Serialize)]
+struct Reply<'a> {
+    id: Option<&'a RawValue>,
+    #[serde(flatten)]
+    outcome: Outcome,
+}
+
+#[derive(serde::Serialize)]
+#[serde(rename_all = "lowercase")]
+enum Outcome {
+    Ok(Value),
+    Error(String),
+}
+
+fn reply(line: &[u8]) -> serde_json::Result<Reply<'_>> {
+    let RequestValue(request) = serde_json::from_slice(line)?;
+    let id = if request.get("id").is_some() {
+        Some(serde_json::from_slice::<RequestId>(line)?.id)
+    } else {
+        None
+    };
+    Ok(Reply {
+        id,
+        outcome: handle(&request).map_or_else(Outcome::Error, Outcome::Ok),
+    })
+}
+
 fn main() -> io::Result<()> {
     let stdin = io::stdin();
     let mut stdout = io::stdout().lock();
@@ -81,16 +114,10 @@ fn main() -> io::Result<()> {
         if line.trim_ascii().is_empty() {
             continue;
         }
-        let response = match serde_json::from_slice::<RequestValue>(&line) {
-            Ok(RequestValue(request)) => {
-                let id = request.get("id").cloned().unwrap_or(Value::Null);
-                handle(&request).map_or_else(
-                    |error| json!({"id": id, "error": error}),
-                    |ok| json!({"id": id, "ok": ok}),
-                )
-            }
-            Err(error) => json!({"id": Value::Null, "error": error.to_string()}),
-        };
+        let response = reply(&line).unwrap_or_else(|error| Reply {
+            id: None,
+            outcome: Outcome::Error(error.to_string()),
+        });
         serde_json::to_writer(&mut stdout, &response)?;
         writeln!(stdout)?;
         stdout.flush()?;
