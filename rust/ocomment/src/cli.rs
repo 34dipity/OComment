@@ -1928,6 +1928,10 @@ struct RatchetArgs {
 fn run_ratchet(args: &RatchetArgs, common: &CommonArgs) -> Result<u8> {
     let mut resolved = config::load(common.config.as_deref())?;
     apply_cli_overrides(&mut resolved, common);
+    ensure!(
+        !resolved.config.git.staged,
+        "ratchet requires a working tree. Disable staged in [git] before using the ledger."
+    );
     let configured = resolved.config.ratchet.ledger.clone();
     ensure!(
         !configured.is_empty(),

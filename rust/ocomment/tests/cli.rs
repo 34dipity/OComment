@@ -2420,6 +2420,25 @@ fn explicit_base_overrides_a_configured_index() {
 }
 
 #[test]
+fn ratchet_rejects_a_configured_index_without_creating_a_ledger() {
+    let directory = repository();
+    let root = directory.path();
+    fs::write(
+        root.join(".ocomment.toml"),
+        b"version = 1\n[git]\nstaged = true\n[ratchet]\nledger = '.ledger'\n",
+    )
+    .unwrap();
+    let output = run(root, &["ratchet", "--update"]);
+    assert!(!root.join(".ledger").exists(), "{output:?}");
+    assert_eq!(output.status.code(), Some(2), "{output:?}");
+    let message = String::from_utf8(output.stderr).unwrap();
+    assert!(
+        message.contains("ratchet") && message.contains("staged"),
+        "{message}"
+    );
+}
+
+#[test]
 fn coverage_honors_an_explicit_language_over_a_disabled_plugin_route() {
     let directory = repository();
     let root = directory.path();
