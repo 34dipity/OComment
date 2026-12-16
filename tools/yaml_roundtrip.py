@@ -342,6 +342,12 @@ def main(argv: list[str]) -> int:
         help="how many `ocomment fix` runs may be in flight at once",
     )
     arguments = parser.parse_args(argv)
+    if arguments.cases < 0:
+        parser.error("--cases cannot be negative")
+    if arguments.show < 0:
+        parser.error("--show cannot be negative")
+    if arguments.jobs <= 0:
+        parser.error("--jobs must be positive")
     if not arguments.binary.exists():
         raise SystemExit(
             f"{arguments.binary} is not built: "

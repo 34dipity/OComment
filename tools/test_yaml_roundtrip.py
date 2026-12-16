@@ -22,6 +22,22 @@ class Parse(unittest.TestCase):
 
 
 class Transform(unittest.TestCase):
+    def test_reject_invalid_limits_before_opening_the_binary(self) -> None:
+        for flag, value in (
+            ("--jobs", "0"),
+            ("--jobs", "-1"),
+            ("--show", "-1"),
+            ("--cases", "-1"),
+        ):
+            with (
+                self.subTest(flag=flag, value=value),
+                patch("sys.stderr", new_callable=StringIO) as errors,
+            ):
+                with self.assertRaises(SystemExit) as status:
+                    yaml_roundtrip.main([flag, value, "--binary", "missing-test-binary"])
+                self.assertEqual(status.exception.code, 2)
+                self.assertIn(f"error: {flag}", errors.getvalue())
+
     def compare(self, outputs: list[str]) -> int:
         inputs = [("a", "true # first"), ("b", "1 # second")]
         with (
