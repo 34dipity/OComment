@@ -2,6 +2,127 @@
   "version": 1,
   "cases": [
     {
+      "id": "go-cgo-detached",
+      "language": "go",
+      "operation": "transform",
+      "options": {
+        "policy": "all",
+        "layout": "lines"
+      },
+      "source_utf8": "package p\n// separate note\n\n// int answer(void);\nimport \"C\"\n",
+      "note": "A blank line separates an ordinary note from the C preamble.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 10,
+            "end": 26,
+            "kind": "line",
+            "action": "remove"
+          },
+          {
+            "start": 28,
+            "end": 48,
+            "kind": "load-bearing",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "package p\n\n\n// int answer(void);\nimport \"C\"\n"
+      }
+    },
+    {
+      "id": "go-cgo-unrelated",
+      "language": "go",
+      "operation": "transform",
+      "options": {
+        "policy": "all",
+        "layout": "lines"
+      },
+      "source_utf8": "package p\n/* utilities */\nimport \"fmt\"\n// int answer(void);\nimport \"C\"\n",
+      "note": "Only the C import can use an attached comment as a preamble.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 10,
+            "end": 25,
+            "kind": "block",
+            "action": "remove"
+          },
+          {
+            "start": 39,
+            "end": 59,
+            "kind": "load-bearing",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "package p\n\nimport \"fmt\"\n// int answer(void);\nimport \"C\"\n"
+      }
+    },
+    {
+      "id": "go-cgo-multiple-imports",
+      "language": "go",
+      "operation": "transform",
+      "options": {
+        "policy": "all",
+        "layout": "lines"
+      },
+      "source_utf8": "package p\n// imports\nimport (\n// int answer(void);\n\"C\"\n// utilities\n\"fmt\"\n)\n",
+      "note": "In a group of two imports, only the comment on the C import supplies code.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 10,
+            "end": 20,
+            "kind": "line",
+            "action": "remove"
+          },
+          {
+            "start": 30,
+            "end": 50,
+            "kind": "load-bearing",
+            "action": "keep"
+          },
+          {
+            "start": 55,
+            "end": 67,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "package p\n\nimport (\n// int answer(void);\n\"C\"\n\n\"fmt\"\n)\n"
+      }
+    },
+    {
+      "id": "go-cgo-force-protected",
+      "language": "go",
+      "operation": "transform",
+      "options": {
+        "policy": "all",
+        "layout": "lines",
+        "force_protected": true
+      },
+      "source_utf8": "package p\n// int answer(void);\nimport \"C\"\n",
+      "note": "An explicit override permits removal of the protected preamble.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 10,
+            "end": 30,
+            "kind": "load-bearing",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "package p\n\nimport \"C\"\n"
+      }
+    },
+    {
       "id": "go-cgo-cr-after-import",
       "language": "go",
       "operation": "transform",
