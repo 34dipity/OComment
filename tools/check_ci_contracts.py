@@ -1,17 +1,15 @@
-#!/usr/bin/env python3
 from __future__ import annotations
 
 import ast
-import pathlib
 import itertools
 import json
+import pathlib
 import re
 import subprocess
 import sys
 import textwrap
 import tomllib
 from collections.abc import Iterator
-
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 AUTOMATION = [ROOT / "action.yml", *sorted((ROOT / ".github/workflows").glob("*.yml"))]
@@ -237,10 +235,15 @@ def refuse_run_comments(blocks: list[tuple[int, str]], where: str) -> list[str]:
         try:
             for node in shell_nodes(body):
                 marker, text = node.get("Hash"), node.get("Text")
-                if isinstance(marker, dict) and isinstance(text, str):
-                    if not re.fullmatch(r" shellcheck disable=SC\d+(?:,SC\d+)*", text.rstrip()):
-                        number = start + marker["Line"] - 1
-                        failures.append(f"{where}:{number}: optional shell comment")
+                if (
+                    isinstance(marker, dict)
+                    and isinstance(text, str)
+                    and not re.fullmatch(
+                        r" shellcheck disable=SC\d+(?:,SC\d+)*", text.rstrip()
+                    )
+                ):
+                    number = start + marker["Line"] - 1
+                    failures.append(f"{where}:{number}: optional shell comment")
         except subprocess.CalledProcessError as error:
             failures.append(f"{where}:{start}: {error.stderr.strip()}")
     return failures
@@ -418,12 +421,13 @@ def check_ci_selection(workflow: str) -> list[str]:
     selectors = sorted(set(CI_CHECKS.values()))
     states = ("success", "failure", "cancelled", "skipped")
     query = ". as $case | ($case.input | (" + match.group(1) + ")) == $case.expected"
+    inputs: list[str] = []
+
+    def add(needs: dict[str, object], expected: bool) -> None:
+        inputs.append(json.dumps({"input": needs, "expected": expected}))
+
     for full in (False, True):
-        inputs: list[str] = []
-
-        def add(needs: dict[str, object], expected: bool) -> None:
-            inputs.append(json.dumps({"input": needs, "expected": expected}))
-
+        inputs.clear()
         for flags in itertools.product((False, True), repeat=len(selectors)):
             selection = dict(zip(selectors, flags, strict=True))
             outputs = {key: str(value).lower() for key, value in selection.items()}
@@ -508,6 +512,14 @@ def self_test_pin_label() -> int:
 
 
 def main() -> int:
+    lint = subprocess.run(
+        [sys.executable, "-I", "-m", "ruff", "check", "--isolated", "tools"],
+        cwd=ROOT,
+        check=False,
+    )
+    if lint.returncode:
+        return 1
+
     self_tests = (
         self_test_shell_rule,
         self_test_lint_rule,
@@ -549,6 +561,18 @@ def main() -> int:
     LOCALLY_UNREACHABLE = frozenset({"tools/package_artifacts.py"})
     workflow = (ROOT / ".github/workflows/ci.yml").read_text(encoding="utf-8")
     preflight = (ROOT / "rust/xtask/src/main.rs").read_text(encoding="utf-8")
+    expected = {
+        test.relative_to(ROOT).as_posix()
+        for test in (ROOT / "tools").glob("test_*.py")
+        if test.name != "test_drivers.py"
+    }
+    for job, command in (
+        ("CI", workflow.partition("python -m unittest ")[2].partition("\n")[0]),
+        ("preflight", preflight.partition('"Tool tests"')[2].partition("]")[0]),
+    ):
+        selected = set(re.findall(r"tools/test_\w+\.py", command))
+        for script in sorted(expected ^ selected):
+            failures.append(f"{job} tool tests disagree with the test inventory for {script}")
     for tool in sorted(set(re.findall(r"tools/[a-z_]+\.py", workflow))):
         if tool in LOCALLY_UNREACHABLE:
             continue

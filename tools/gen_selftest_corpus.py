@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Build the corpus `ocomment selftest` carries inside the binary."""
 
 from __future__ import annotations
@@ -79,7 +78,7 @@ def main() -> int:
                 file=sys.stderr,
             )
             return 1
-        print(f"the embedded self-test corpus matches spec/fixtures/v1")
+        print("the embedded self-test corpus matches spec/fixtures/v1")
         return 0
     if actual == expected:
         print("the embedded self-test corpus is already current")

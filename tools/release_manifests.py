@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 from __future__ import annotations
 
 import argparse
@@ -6,7 +5,6 @@ import hashlib
 import json
 import pathlib
 import re
-
 
 TARGETS = {
     "linux_x64": ("x86_64-unknown-linux-gnu", ".tar.gz"),

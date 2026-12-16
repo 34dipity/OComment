@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 from __future__ import annotations
 
 import argparse
@@ -10,7 +9,6 @@ import shutil
 import subprocess
 import tarfile
 import tempfile
-
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 MANIFESTS = (

@@ -56,7 +56,9 @@ mise x -- uv run --with-requirements tools/requirements-ci.txt cargo xtask prefl
 ```
 
 Waiting eight minutes to be told about a stale manual page is not a review cycle.
-The check runs Python type checks, native tests, generated-document checks, and the deterministic regression inputs with the same tools as CI.
+The preflight runs Ruff on the Python tools and mypy on the CI and documentation checks.
+Ruff uses the pinned defaults and ignores personal settings.
+The preflight also runs native tests, checks the generated documentation, and replays the regression cases.
 Every gate below that a laptop can run, runs there, in the order that fails soonest for the least money — and `tools/check_ci_contracts.py` holds the task against `.github/workflows/ci.yml`, so a gate added to CI cannot quietly stop running locally.
 
 `lefthook install` wires it into `pre-push`.
@@ -83,7 +85,8 @@ opam exec -- dune runtest --root ocaml
 opam exec -- cargo xtask differential
 python3 tools/check_embedded_specs.py
 mise x -- uv run --with-requirements tools/requirements-ci.txt python tools/check_hooks.py
-mise x -- uv run --with-requirements tools/requirements-ci.txt python -m unittest tools/test_hooks.py
+mise x -- uv run --with-requirements tools/requirements-ci.txt python -m unittest tools/test_hooks.py tools/test_yaml_roundtrip.py
+mise x -- uv run --with-requirements tools/requirements-ci.txt python -m ruff check --isolated tools
 python3 tools/check_editor_ids.py
 mise x -- uv run --with-requirements tools/requirements-ci.txt python tools/check_ci_contracts.py
 python3 -m unittest tools/test_release_metadata.py tools/test_publish_crates.py

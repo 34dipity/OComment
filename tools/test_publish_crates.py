@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 from __future__ import annotations
 
 import os
@@ -7,7 +6,6 @@ import subprocess
 import sys
 import tempfile
 import unittest
-
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 
@@ -100,10 +98,12 @@ esac
             command = [
                 shell,
                 "-c",
-                'fake_bin=$(cd "$FAKE_CARGO_BIN" && pwd) || exit 92; '
-                'export PATH="$fake_bin:$PATH"; '
-                'test "$(command -v cargo)" = "$fake_bin/cargo" || exit 93; '
-                'exec sh ./tools/publish-crates.sh',
+                (
+                    'fake_bin=$(cd "$FAKE_CARGO_BIN" && pwd) || exit 92; '
+                    'export PATH="$fake_bin:$PATH"; '
+                    'test "$(command -v cargo)" = "$fake_bin/cargo" || exit 93; '
+                    'exec sh ./tools/publish-crates.sh'
+                ),
             ]
             first = subprocess.run(
                 command, cwd=ROOT, env=environment, check=False

@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 from __future__ import annotations
 
 import argparse
@@ -7,7 +6,6 @@ import re
 import subprocess
 import sys
 import tomllib
-
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 PUBLIC_CRATES = (

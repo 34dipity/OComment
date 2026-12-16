@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Ask the upstream repositories whether the reviewed action pins are true.
 
 `check_ci_contracts.py` holds every third-party action to a reviewed table:
@@ -100,9 +99,11 @@ def check(name: str, digest: str, label: str) -> list[str]:
     if not EXACT_VERSION.match(label):
         if name not in UNTAGGED:
             return [
-                f"{name}: `{label}` is not a version, and the table says nothing "
-                f"about why. A moving tag names whatever its publisher last "
-                f"pointed it at, not the commit that was reviewed."
+                (
+                    f"{name}: `{label}` is not a version, and the table says nothing "
+                    f"about why. A moving tag names whatever its publisher last "
+                    f"pointed it at, not the commit that was reviewed."
+                )
             ]
         if fetch(f"/repos/{repo}/commits/{digest}") is None:
             return [f"{name}: {digest} is not a commit of {repo}"]
@@ -114,10 +115,12 @@ def check(name: str, digest: str, label: str) -> list[str]:
         return [f"{name}: {repo} publishes no tag {label}"]
     if tagged != digest:
         return [
-            f"{name}: the table says {label} is\n"
-            f"  {digest}\n"
-            f"but {repo} says {label} is\n"
-            f"  {tagged}"
+            (
+                f"{name}: the table says {label} is\n"
+                f"  {digest}\n"
+                f"but {repo} says {label} is\n"
+                f"  {tagged}"
+            )
         ]
     return []
 

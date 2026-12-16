@@ -343,6 +343,7 @@ fn preflight(arguments: &[String]) -> Result<()> {
             "tools/test_release_metadata.py",
             "tools/test_publish_crates.py",
             "tools/test_sync_release_docs.py",
+            "tools/test_yaml_roundtrip.py",
         ],
     )?;
 
