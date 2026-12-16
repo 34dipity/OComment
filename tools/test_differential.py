@@ -101,6 +101,17 @@ class EditRefinement(unittest.TestCase):
                 self.assertIn("refinement: at-zero", message)
                 self.assertIn("array", message)
 
+    def test_edited_bytes_require_canonical_base64(self) -> None:
+        for field, payload in (
+            ("replacement_base64", {**self.result, "edits": [{**self.edit, "replacement_base64": "WB=="}]}),
+            ("output_base64", {**self.result, "output_base64": "WGJ="}),
+        ):
+            with self.subTest(field=field):
+                code, message = self.compare(self.case, payload, payload)
+                self.assertEqual(code, 1)
+                self.assertIn("refinement: at-zero", message)
+                self.assertIn(field, message)
+
     def test_malformed_edits_report_the_case(self) -> None:
         duplicate = [self.edit, self.edit]
         invalid = {**self.edit, "replacement_base64": "!"}

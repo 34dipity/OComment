@@ -248,6 +248,18 @@ def check_edit_replay(case: dict[str, Any], payload: dict[str, Any]) -> str | No
         return f"malformed edit data ({error})"
 
 
+def canonical_bytes(field: str, value: object) -> bytes:
+    if not isinstance(value, str):
+        raise TypeError(f"{field}: expected a Base64 string")
+    try:
+        raw = base64.b64decode(value, validate=True)
+    except ValueError as error:
+        raise ValueError(f"{field}: invalid Base64 ({error})") from error
+    if base64.b64encode(raw).decode("ascii") != value:
+        raise ValueError(f"{field}: expected canonical Base64")
+    return raw
+
+
 def _replay(case: dict[str, Any], payload: dict[str, Any]) -> str | None:
     if case.get("operation") in {"scan", "scan-profile"}:
         return None
@@ -279,10 +291,10 @@ def _replay(case: dict[str, Any], payload: dict[str, Any]) -> str | None:
             return "invalid edit order or bounds"
         if start != cursor:
             append(start)
-        append(end, base64.b64decode(edit["replacement_base64"], validate=True))
+        append(end, canonical_bytes("replacement_base64", edit["replacement_base64"]))
     if cursor < len(source) or not edits:
         append(len(source))
-    if output != base64.b64decode(payload["output_base64"], validate=True):
+    if output != canonical_bytes("output_base64", payload["output_base64"]):
         return "output differs from edit replay"
     if not applying and not same_json(segments, payload.get("source_map")):
         return "source map differs from edit replay"
