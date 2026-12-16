@@ -259,7 +259,17 @@ def main() -> int:
     if self_test() != 0:
         return 1
 
-    packages = crates() + npm_packages()
+    try:
+        packages = crates() + npm_packages()
+    except tomllib.TOMLDecodeError as error:
+        print(f"invalid Cargo.lock ({error})", file=sys.stderr)
+        return 1
+    except json.JSONDecodeError as error:
+        print(f"invalid package-lock.json ({error})", file=sys.stderr)
+        return 1
+    except (InvalidLockError, OSError, UnicodeDecodeError) as error:
+        print(f"cannot read locked packages ({error})", file=sys.stderr)
+        return 1
     try:
         found = advisories(packages)
     except (InvalidResponseError, json.JSONDecodeError, UnicodeDecodeError) as error:

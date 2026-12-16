@@ -7,6 +7,25 @@ from tools import check_advisories
 
 
 class LockedPackages(unittest.TestCase):
+    def test_best_effort_never_waives_an_invalid_local_file(self) -> None:
+        cases = (
+            ("", "{}", "Cargo.lock"),
+            ('[[package]]\nname = "local"', "{}", "package-lock.json"),
+            ('[[package]]\nname = "local"', "{", "package-lock.json"),
+            ("[", "{}", "Cargo.lock"),
+        )
+        for cargo, npm, name in cases:
+            with (
+                self.subTest(cargo=cargo, npm=npm),
+                patch("sys.argv", ["check_advisories.py", "--best-effort"]),
+                patch("pathlib.Path.read_text", side_effect=[cargo, npm]),
+                patch("urllib.request.urlopen") as request,
+                patch("sys.stderr", new_callable=StringIO) as errors,
+            ):
+                self.assertEqual(check_advisories.main(), 1)
+                self.assertIn(name, errors.getvalue())
+                request.assert_not_called()
+
     def test_invalid_crate_queries_fail_before_the_batch_is_sent(self) -> None:
         locks = (
             "version = 4",
