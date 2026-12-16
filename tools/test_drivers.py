@@ -1,3 +1,5 @@
+import json
+import subprocess
 import sys
 import unittest
 
@@ -139,8 +141,9 @@ class DriverOptions(unittest.TestCase):
                     self.assertIn("ok", reply)
 
     def test_line_limit_boundaries(self) -> None:
-        self.assert_refused({"allow": {"max_lines": 2**64}})
-        for limit in (None, 0, 2**62, 2**64 - 1):
+        largest = 2 * sys.maxsize + 1
+        self.assert_refused({"allow": {"max_lines": largest + 1}})
+        for limit in (None, 0, (sys.maxsize + 1) // 2, largest):
             options = {"allow": {"max_lines": limit}}
             for driver in (RUST, OCAML):
                 with self.subTest(driver=driver, limit=limit):
@@ -208,6 +211,28 @@ class EditFields(unittest.TestCase):
                     refusal, reply = run(driver, [{**common, "id": "bad", **case}, positive])
                     self.assertIn("error", refusal)
                     self.assertEqual(reply["ok"], {"output_base64": "Cg=="})
+
+
+class RequestStream(unittest.TestCase):
+    def test_continue_after_malformed_lines(self) -> None:
+        valid = {"id": "valid", "operation": "scan", "language": "rust", "source_base64": ""}
+        for driver in (RUST, OCAML):
+            with self.subTest(driver=driver):
+                result = subprocess.run(
+                    [str(driver)],
+                    input="{\n[]\nnull\n" + json.dumps(valid) + "\n",
+                    text=True,
+                    capture_output=True,
+                    check=False,
+                )
+                self.assertEqual(result.returncode, 0, result.stderr)
+                replies = [json.loads(line) for line in result.stdout.splitlines()]
+                self.assertEqual(len(replies), 4)
+                for reply in replies[:3]:
+                    self.assertIsNone(reply["id"])
+                    self.assertIsInstance(reply["error"], str)
+                self.assertEqual(replies[3]["id"], "valid")
+                self.assertTrue(replies[3]["ok"]["valid"])
 
 
 class BinaryFields(unittest.TestCase):

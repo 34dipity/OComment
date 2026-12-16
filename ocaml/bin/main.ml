@@ -282,8 +282,18 @@ let handle json =
     in `Assoc ["id", id; "ok", ok]
   with exn -> `Assoc ["id", id; "error", `String (Printexc.to_string exn)]
 
+let response line =
+  let error message = `Assoc ["id", `Null; "error", `String message] in
+  match Yojson.Safe.from_string line with
+  | `Assoc _ as json -> handle json
+  | _ -> error "expected a request object"
+  | exception Yojson.Json_error message -> error message
+
 let () =
   try while true do
     let line = input_line stdin in
-    if String.trim line <> "" then (Yojson.Safe.from_string line |> handle |> Yojson.Safe.to_channel stdout; output_char stdout '\n'; flush stdout)
+    if String.trim line <> "" then (
+      Yojson.Safe.to_channel stdout (response line);
+      output_char stdout '\n';
+      flush stdout)
   done with End_of_file -> ()
