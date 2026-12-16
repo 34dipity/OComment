@@ -840,6 +840,39 @@ fn a_review_of_the_index_or_a_buffer_omits_working_tree_commands() {
 }
 
 #[test]
+fn report_examples_match_the_selected_file_and_settings() {
+    let guide = include_str!("../../../docs/reports.md").replace("\r\n", "\n");
+    let directory = project();
+    for format in ["review", "human", "agent", "json"] {
+        let output = run(
+            directory.path(),
+            &["check", "--format", format, "src/budget.rs"],
+        );
+        assert_eq!(output.status.code(), Some(1), "{format}: {output:?}");
+        let report = String::from_utf8(output.stdout).unwrap();
+        let command = format!("$ ocomment check --format {format} src/budget.rs\n");
+        if format == "json" {
+            let document: serde_json::Value = serde_json::from_str(&report).unwrap();
+            let sample = guide
+                .split("```json\n")
+                .skip(1)
+                .filter_map(|block| block.split_once("\n```"))
+                .map(|(code, _)| serde_json::from_str::<serde_json::Value>(code).unwrap())
+                .find(|value| value["decision"] == "explains-the-item-below")
+                .unwrap();
+            assert_eq!(sample, document["decisions"][0]);
+        } else {
+            let (_, rest) = guide
+                .split_once(&command)
+                .unwrap_or_else(|| panic!("missing {command}"));
+            let (excerpt, _) = rest.split_once("\n```").unwrap();
+            assert!(!excerpt.trim().is_empty());
+            assert!(report.contains(excerpt), "{format}: {excerpt}");
+        }
+    }
+}
+
+#[test]
 fn the_agent_report_is_the_one_recorded_here() {
     let directory = project();
     let output = run(

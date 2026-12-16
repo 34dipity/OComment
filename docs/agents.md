@@ -17,7 +17,10 @@ ocomment check --format agent src/budget.rs
 
 In the following excerpt, `DECIDE` asks you to review a task on line 9.
 The minus sign introduces the current text.
-The `KEEP` section shows the file and setting that would keep the comment.
+The `KEEP` section shows the file and setting to consider if you want to keep the comment.
+It names the file you passed to `--config` or the project file relative to the directory where you ran the check.
+A filename with control characters or invalid UTF-8 has no `KEEP` section.
+In JSON, the optional `keep_instead.file` uses the same path.
 
 ```text
 DECIDE do what it promises, or delete it | 1 comment
