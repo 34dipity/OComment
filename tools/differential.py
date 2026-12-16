@@ -242,6 +242,13 @@ def same_json(left: object, right: object) -> bool:
 
 
 def check_edit_replay(case: dict[str, Any], payload: dict[str, Any]) -> str | None:
+    try:
+        return _replay(case, payload)
+    except (KeyError, TypeError, ValueError) as error:
+        return f"malformed edit data ({error})"
+
+
+def _replay(case: dict[str, Any], payload: dict[str, Any]) -> str | None:
     if case.get("operation") in {"scan", "scan-profile"}:
         return None
     source = source_bytes(case)

@@ -85,6 +85,16 @@ class EditRefinement(unittest.TestCase):
                 self.assertEqual(code, 1)
                 self.assertIn("at-zero", message)
 
+    def test_malformed_edits_report_the_case(self) -> None:
+        duplicate = [self.edit, self.edit]
+        invalid = {**self.edit, "replacement_base64": "!"}
+        for edits in (None, [None], [{}], [invalid], duplicate):
+            with self.subTest(edits=edits):
+                payload = {**self.result, "edits": edits}
+                code, message = self.compare(self.case, payload, payload)
+                self.assertEqual(code, 1)
+                self.assertIn("refinement: at-zero", message)
+
 
 class Protocol(unittest.TestCase):
     def test_exactly_one_outcome_per_reply(self) -> None:
