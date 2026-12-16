@@ -518,14 +518,15 @@ let unicode_indent text =
       if unicode_whitespace scalar then front (index + width) else index in
   front 0
 
-let unicode_trim text =
+let unicode_trim_from text start =
   let length = String.length text in
-  let start = unicode_indent text in
   let rec back index finish =
     if index >= length then finish
     else let scalar, width = utf8_decode text index in
       back (index + width) (if unicode_whitespace scalar then finish else index + width) in
   String.sub text start (back start start - start)
+
+let unicode_trim text = unicode_trim_from text (unicode_indent text)
 
 let comment_openers =
   ["<!--"; "///"; "//!"; "//"; "/**"; "/*!"; "/*"; "(**"; "(*"; "{-"; "/-"; ";;"; ";"; "--"; "%"; "#"]
@@ -7048,11 +7049,7 @@ let take_run_apart source openers (run : comment list) =
               if String.length rest_of > 0 && (rest_of.[0] = ' ' || rest_of.[0] = '\t')
               then String.sub rest_of 1 (String.length rest_of - 1)
               else rest_of in
-            let body =
-              let stop = ref (String.length body) in
-              while !stop > 0 && (body.[!stop - 1] = ' ' || body.[!stop - 1] = '\t') do
-                decr stop done;
-              String.sub body 0 !stop in
+            let body = unicode_trim_from body 0 in
             loop (Some found) (match indent with None -> Some here | some -> some)
               (body :: bodies) rest
   in loop None None [] run

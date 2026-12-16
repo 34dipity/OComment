@@ -2,6 +2,42 @@
   "version": 1,
   "cases": [
     {
+      "id": "wrap-rust-summary-trailing-unicode",
+      "language": "rust",
+      "operation": "transform",
+      "options": {
+        "policy": "conservative",
+        "layout": "lines",
+        "style": {
+          "wrap": "sentence"
+        }
+      },
+      "source_utf8": "/// One. Two.　\npub fn f() {}\n",
+      "note": "A trailing ideographic space drops out of the wrapped paragraph.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 16,
+            "kind": "doc-line",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "/// One.\n/// Two.\npub fn f() {}\n",
+        "runs": [
+          {
+            "start": 0,
+            "end": 16,
+            "origin": "comments",
+            "rule": "wrap",
+            "replacement": "/// One.\n/// Two."
+          }
+        ]
+      }
+    },
+    {
       "id": "wrap-rust-summary-indented-unicode",
       "language": "rust",
       "operation": "transform",
