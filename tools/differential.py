@@ -62,8 +62,10 @@ def load_cases(documents):
     cases = []
     origin = {}
     for path, document in documents:
-        for case in document["cases"]:
-            identifier = case["id"]
+        for position, case in enumerate(document["cases"], start=1):
+            identifier = case.get("id") if isinstance(case, dict) else None
+            if not isinstance(identifier, str) or not identifier.strip():
+                raise SystemExit(f"{path.name}: expected a fixture id in case {position}")
             if identifier in origin:
                 raise SystemExit(
                     f"duplicate fixture id `{identifier}` in {origin[identifier]} and {path.name}"

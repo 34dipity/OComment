@@ -218,6 +218,14 @@ class Protocol(unittest.TestCase):
                 ):
                     differential.load_documents()
 
+    def test_fixture_ids_must_be_nonempty_strings(self) -> None:
+        for case in (None, {}, {"id": ""}, {"id": []}, {"id": True}, {"id": "  "}):
+            with (
+                self.subTest(case=case),
+                self.assertRaisesRegex(SystemExit, "broken.json.*id"),
+            ):
+                differential.load_cases([(Path("broken.json"), {"cases": [case]})])
+
     def test_default_policy_is_canonical(self) -> None:
         case = {"id": "a", "language": "rust", "source_utf8": ""}
         options = differential.request(case)["options"]
