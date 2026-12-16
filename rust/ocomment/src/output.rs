@@ -1017,7 +1017,7 @@ fn next_step(verdict: &DispositionExplanation) -> String {
             format!("; cut the run to {}", plural(*limit, "line"))
         }
         DispositionExplanation::RewrittenByStyle { .. } => {
-            "; run `ocomment fix` to apply it".to_owned()
+            "; review the suggested style change".to_owned()
         }
         DispositionExplanation::KeptStructural { .. } => {
             "; the comment under it has to go first".to_owned()

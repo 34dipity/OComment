@@ -6633,6 +6633,43 @@ fn a_summary_never_suggests_an_in_place_fix_for_standard_input() {
 }
 
 #[test]
+fn style_explanations_do_not_suggest_adding_removals_or_widening_the_selection() {
+    let directory = tempfile::tempdir().unwrap();
+    let root = directory.path();
+    fs::write(
+        root.join("settings.toml"),
+        "version = 1\n[style]\nspace_after_marker = true\n",
+    )
+    .unwrap();
+    fs::write(
+        root.join("sample.rs"),
+        "///Docs.\npub fn f() {} // remove\n",
+    )
+    .unwrap();
+    for format in ["human", "review", "json", "jsonl"] {
+        let output = run(
+            root,
+            &[
+                "check",
+                "--explain",
+                "--format",
+                format,
+                "--config",
+                "settings.toml",
+                "sample.rs",
+            ],
+        );
+        assert_eq!(output.status.code(), Some(1), "{format}: {output:?}");
+        let text = String::from_utf8(output.stdout).unwrap();
+        assert!(!text.contains("ocomment fix"), "{format}: {text}");
+        assert!(
+            text.contains("review the suggested style change"),
+            "{format}: {text}"
+        );
+    }
+}
+
+#[test]
 fn check_writes_its_summary_to_standard_error() {
     let directory = tempfile::tempdir().unwrap();
     fs::write(
