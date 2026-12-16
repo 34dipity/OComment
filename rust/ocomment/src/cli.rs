@@ -2057,7 +2057,16 @@ fn run_tags(target: &TargetArgs, common: &CommonArgs) -> Result<u8> {
         let report = scan_bytes(&file.source, file, scanner, &plugin_host)?;
         inventory.absorb(file, &report);
     }
-    tags::render(&inventory, common.output.format)?;
+    let scope = if target.git.staged {
+        tags::Scope::Staged
+    } else if target.git.base.is_some() {
+        tags::Scope::Base
+    } else if target.paths.is_empty() {
+        tags::Scope::Walk
+    } else {
+        tags::Scope::Paths
+    };
+    tags::render(&inventory, common.output.format, scope)?;
     let denied = coverage::denied(&discovery.skipped, common.deny_skipped());
     deny_exit_code(&denied, common.verbosity(), target.git.staged)
 }

@@ -2264,6 +2264,52 @@ fn staged_tags_count_only_indexed_files_matching_the_pathspec() {
     assert!(output.status.success(), "{output:?}");
     let report: serde_json::Value = serde_json::from_slice(&output.stdout).unwrap();
     assert_eq!(report["counts"], serde_json::json!({"INDEX": 1}));
+    assert_eq!(report["scope"], "staged");
+}
+
+#[test]
+fn selected_tag_reports_limit_unused_tags_to_the_selection() {
+    let directory = repository();
+    let root = directory.path();
+    fs::write(
+        root.join(".ocomment.toml"),
+        b"version = 1\n[policy.allow]\ntags = ['NOTE']\n",
+    )
+    .unwrap();
+    fs::write(root.join("same.rs"), b"// NOTE: present\n").unwrap();
+    git(root, &["add", "same.rs"]);
+    git(root, &["commit", "-qm", "base"]);
+    fs::write(root.join("selected.rs"), b"fn f() {}\n").unwrap();
+    git(root, &["add", "selected.rs"]);
+    for (args, scope, selection) in [
+        (vec!["tags", "--staged"], "staged", "staged files"),
+        (
+            vec!["tags", "--base", "HEAD"],
+            "base",
+            "changed working files",
+        ),
+        (vec!["tags", "selected.rs"], "paths", "specified paths"),
+    ] {
+        let output = run(root, &args);
+        assert!(output.status.success(), "{output:?}");
+        let message = String::from_utf8(output.stdout).unwrap();
+        assert!(message.contains(selection), "{message}");
+        assert!(!message.contains("never written"), "{message}");
+        assert!(message.contains("NOTE"), "{message}");
+        let mut json = args;
+        json.extend(["--format", "json"]);
+        let output = run(root, &json);
+        assert!(output.status.success(), "{output:?}");
+        let report: serde_json::Value = serde_json::from_slice(&output.stdout).unwrap();
+        assert_eq!(report["scope"], scope, "{report}");
+        assert_eq!(report["unused"], serde_json::json!(["NOTE"]));
+    }
+    let output = run(root, &["tags", "--format", "json"]);
+    assert!(output.status.success(), "{output:?}");
+    let full: serde_json::Value = serde_json::from_slice(&output.stdout).unwrap();
+    assert!(full.get("scope").is_none(), "{full}");
+    assert_eq!(full["counts"]["NOTE"], 1);
+    assert_eq!(full["unused"], serde_json::json!([]));
 }
 
 #[test]
