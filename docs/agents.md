@@ -151,6 +151,8 @@ The hook reads the file on disk.
 A finding produces a report on standard error and exit status 2.
 Suggested commands target the edited file.
 The hook omits commands when the configuration selects the index.
+It also omits commands if the working directory passes through a symbolic link or the edited path doesn't name a regular file.
+A repeated check could load different settings, and `fix` refuses to replace a symbolic link.
 Other events and tools outside the edit list produce no report.
 
 Add `--deny-skipped=generated-file` to reject a skipped generated file.

@@ -29,6 +29,8 @@ Dropping all commands removes a useful way to repeat a check.
 ## Consequences
 
 The user must run each command from the same directory.
+A hook omits commands when a symbolic link in the working directory could change the configuration.
+The edited file must pass the [regular file check](https://doc.rust-lang.org/std/fs/struct.Metadata.html#method.is_file) without following the last link.
 Files and configuration can change between commands.
 Review the argument list when a selection option changes.
 
