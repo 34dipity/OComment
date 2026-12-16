@@ -470,7 +470,7 @@
           }
         ],
         "diagnostics": [],
-        "output_utf8": "\n\f\npub fn thing() {}\n\n\f// NOTE: Hello.\n"
+        "output_base64": "CgwKcHViIGZuIHRoaW5nKCkge30KCgwvLyBOT1RFOiBIZWxsby4K"
       }
     },
     {
