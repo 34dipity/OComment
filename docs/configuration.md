@@ -207,6 +207,9 @@ A formatter that starts reformatting a repository because it was installed is a 
   Later paragraphs still wrap.
   Use `--tidy` to fix formatting and leave removals for review.
   Both `check` and `fix` exit with status `1` when a Rust summary needs a decision.
+  After `fix` writes changes, `review`, `human`, and `agent` show the new line number of each pending summary.
+  The `agent` format lists only decisions that still need an answer.
+  JSON reports keep the original byte offsets and line numbers.
 
   The unit is the *run*, not the comment.
   Four consecutive `///` lines are four comments to a scanner and one paragraph to a reader, and joining two of them moves the newline and the indentation between them — bytes that belong to neither comment.
