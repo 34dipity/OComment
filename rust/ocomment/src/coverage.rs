@@ -201,9 +201,9 @@ pub fn render(coverage: &Coverage, format: OutputFormat) -> Result<()> {
             let tenths = coverage.tenths_of_a_percent();
             wrote(writeln!(
                 out,
-                "{} of {} files scanned ({}.{}%)",
+                "{} of {} scanned ({}.{}%)",
                 coverage.scanned(),
-                coverage.total(),
+                crate::output::plural(coverage.total(), "file"),
                 tenths / 10,
                 tenths % 10
             ))?;

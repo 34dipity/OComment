@@ -2460,6 +2460,21 @@ fn base_report_paths_start_at_the_invocation_directory() {
 }
 
 #[test]
+fn staged_coverage_reports_a_single_file_in_the_singular() {
+    let directory = repository();
+    let root = directory.path();
+    fs::write(root.join("only.rs"), b"fn f() {}\n").unwrap();
+    git(root, &["add", "only.rs"]);
+    let output = run(root, &["coverage", "--staged"]);
+    assert!(output.status.success(), "{output:?}");
+    let summary = String::from_utf8(output.stdout).unwrap();
+    assert!(
+        summary.starts_with("1 of 1 file scanned (100.0%)"),
+        "{summary}"
+    );
+}
+
+#[test]
 fn coverage_honors_an_explicit_language_over_a_disabled_plugin_route() {
     let directory = repository();
     let root = directory.path();
