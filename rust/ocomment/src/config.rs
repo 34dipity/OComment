@@ -569,6 +569,8 @@ impl ResolvedConfig {
         let (chosen_language, options) = self.for_path(path, language, dialect)?;
         let normalized = self.relative_to_root(path);
         let mut layers = Vec::new();
+        let mut allow = Source::Global;
+        let mut style = Source::Global;
         if let Some(config) = self.config.languages.get(chosen_language.as_str()) {
             layers.push(TracedLayer {
                 source: Source::Language(chosen_language.as_str().to_owned()),
@@ -588,11 +590,18 @@ impl ResolvedConfig {
                 continue;
             }
             let value = &compiled.value;
+            let source = Source::Override {
+                index,
+                paths: value.paths.clone(),
+            };
+            if value.allow.is_some() {
+                allow = source.clone();
+            }
+            if value.style.is_some() {
+                style = source.clone();
+            }
             layers.push(TracedLayer {
-                source: Source::Override {
-                    index,
-                    paths: value.paths.clone(),
-                },
+                source,
                 policy: value.policy,
                 keep_kind: &value.keep_kind,
                 remove_kind: &value.remove_kind,
@@ -633,8 +642,8 @@ impl ResolvedConfig {
             ),
             keep_regex: attribute(&self.config.policy.keep_regex, None, "", &keep_patterns),
             remove_regex: attribute(&self.config.policy.remove_regex, None, "", &remove_patterns),
-            allow: Source::Global,
-            style: Source::Global,
+            allow,
+            style,
             origins: self.origins.clone(),
         };
         for layer in &layers {

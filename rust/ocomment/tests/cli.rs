@@ -6871,6 +6871,45 @@ fn style_explanations_trace_each_rule_across_configuration_layers() {
 }
 
 #[test]
+fn explanations_identify_the_last_override_for_each_settings_table() {
+    let directory = tempfile::tempdir().unwrap();
+    let root = directory.path();
+    fs::write(
+        root.join(".ocomment.toml"),
+        r#"version = 1
+[[overrides]]
+paths = ["*.rs"]
+[overrides.style]
+space_after_marker = false
+[overrides.allow]
+tags = ["NOTE"]
+
+[[overrides]]
+paths = ["sample.rs"]
+[overrides.style]
+space_after_marker = true
+"#,
+    )
+    .unwrap();
+    fs::write(
+        root.join("sample.rs"),
+        "///Docs.\npub fn f() {} // NOTE: keep\n",
+    )
+    .unwrap();
+    let output = run(root, &["check", "--explain", "sample.rs"]);
+    assert_eq!(output.status.code(), Some(1), "{output:?}");
+    let report = String::from_utf8(output.stdout).unwrap();
+    assert!(
+        report.contains("comment marker ([[overrides]] #1, paths = [\"sample.rs\"])"),
+        "{report}"
+    );
+    assert!(
+        report.contains("allowed tag `NOTE` ([[overrides]] #0, paths = [\"*.rs\"])"),
+        "{report}"
+    );
+}
+
+#[test]
 fn check_writes_its_summary_to_standard_error() {
     let directory = tempfile::tempdir().unwrap();
     fs::write(
