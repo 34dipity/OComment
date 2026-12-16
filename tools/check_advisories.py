@@ -276,6 +276,10 @@ def main() -> int:
     except (InvalidLockError, OSError, UnicodeDecodeError) as error:
         print(f"cannot read locked packages ({error})", file=sys.stderr)
         return 1
+    return check_packages(packages, best_effort=arguments.best_effort)
+
+
+def check_packages(packages: list[tuple[str, str, str]], *, best_effort: bool) -> int:
     try:
         found = advisories(packages)
     except (InvalidResponseError, json.JSONDecodeError, UnicodeDecodeError) as error:
@@ -285,7 +289,7 @@ def main() -> int:
         failures = reported_failures(error.found)
         for failure in failures:
             print(failure, file=sys.stderr)
-        if arguments.best_effort and error.temporary and not failures:
+        if best_effort and error.temporary and not failures:
             print(f"not checked: OSV could not be read ({error})")
             return 0
         print(
