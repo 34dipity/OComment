@@ -2,6 +2,62 @@
   "version": 1,
   "cases": [
     {
+      "id": "wrap-rust-abbreviation-after-tab",
+      "language": "rust",
+      "operation": "transform",
+      "options": {
+        "policy": "conservative",
+        "layout": "lines",
+        "style": {
+          "wrap": "sentence"
+        }
+      },
+      "source_utf8": "/// Use\te.g. when introducing an example.\npub fn example() {}\n",
+      "note": "A tab can precede an abbreviation without ending the sentence.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 41,
+            "kind": "doc-line",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "/// Use\te.g. when introducing an example.\npub fn example() {}\n",
+        "runs": []
+      }
+    },
+    {
+      "id": "wrap-rust-abbreviation-after-figure-space",
+      "language": "rust",
+      "operation": "transform",
+      "options": {
+        "policy": "conservative",
+        "layout": "lines",
+        "style": {
+          "wrap": "sentence"
+        }
+      },
+      "source_utf8": "/// Use e.g. when introducing an example.\npub fn example() {}\n",
+      "note": "A figure space can precede an abbreviation without ending the sentence.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 43,
+            "kind": "doc-line",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "/// Use e.g. when introducing an example.\npub fn example() {}\n",
+        "runs": []
+      }
+    },
+    {
       "id": "wrap-rust-summary-200",
       "language": "rust",
       "operation": "transform",

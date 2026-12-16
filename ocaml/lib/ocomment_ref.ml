@@ -6609,11 +6609,20 @@ let abbreviations = [
   "e.g"; "i.e"; "etc"; "cf"; "vs"; "al"; "mr"; "mrs"; "ms"; "dr"; "prof";
   "fig"; "no"; "vol"; "ch"; "pp"; "st"; "approx" ]
 
+let rec previous_scalar text index =
+  if index <= 0 then None
+  else
+    let start = index - 1 in
+    if Char.code text.[start] land 0xc0 = 0x80 then previous_scalar text start
+    else Some (start, fst (utf8_decode text start))
+
 let abbreviation_before text offset =
-  let head = String.sub text 0 offset in
-  let word = match String.rindex_opt head ' ' with
-    | Some at -> String.sub head (at + 1) (String.length head - at - 1)
-    | None -> head in
+  let rec boundary index =
+    match previous_scalar text index with
+    | Some (start, scalar) when not (unicode_whitespace scalar) -> boundary start
+    | _ -> index in
+  let at = boundary offset in
+  let word = String.sub text at (offset - at) in
   let start = ref 0 in
   while !start < String.length word
         && not ((word.[!start] >= 'a' && word.[!start] <= 'z')
