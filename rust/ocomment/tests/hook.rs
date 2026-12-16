@@ -231,6 +231,14 @@ fn a_write_that_would_add_a_comment_is_refused_before_it_happens() {
         "the refusal sent the reader to a file that does not hold these bytes:\n{reason}"
     );
     assert!(
+        !reason
+            .lines()
+            .any(|line| ["RECHECK ", "REMOVE-ALL ", "TIDY-ALL "]
+                .iter()
+                .any(|marker| line.starts_with(marker))),
+        "{reason}"
+    );
+    assert!(
         !path.exists(),
         "judging a proposal must not create the file"
     );
@@ -286,6 +294,17 @@ fn an_edit_is_judged_by_what_the_file_would_become() {
     );
 }
 
+fn hook_command(report: &str, marker: &str) -> Vec<String> {
+    let line = report
+        .lines()
+        .find_map(|line| line.strip_prefix(marker))
+        .unwrap_or_else(|| panic!("missing {marker} in {report}"));
+    let mut commands = serde_json::Deserializer::from_str(line).into_iter::<Vec<String>>();
+    let command = commands.next().unwrap().unwrap();
+    assert_eq!(command[0], "ocomment");
+    command
+}
+
 #[test]
 fn a_comment_that_lands_is_reported_back_after_the_fact() {
     let directory = project();
@@ -308,10 +327,17 @@ fn a_comment_that_lands_is_reported_back_after_the_fact() {
         stderr.contains("shorten to 1 line"),
         "the correction does not say what to do:\n{stderr}"
     );
-    assert!(
-        stderr.contains("REMOVE-ALL [\"ocomment\",\"fix\"]"),
-        "the file is on the disk, so `fix` is a way to do it:\n{stderr}"
-    );
+    let other = directory.path().join("other.rs");
+    let untouched = "// unrelated\n// note\nfn b() {}\n";
+    std::fs::write(&other, untouched).unwrap();
+    let fix = hook_command(&stderr, "REMOVE-ALL ");
+    let args: Vec<_> = fix[1..].iter().map(String::as_str).collect();
+    let (_, errors, status) = run(directory.path(), &args, "");
+    assert_eq!(status, 0, "{errors}");
+    assert_eq!(std::fs::read_to_string(&other).unwrap(), untouched);
+    assert_eq!(std::fs::read(&path).unwrap(), b"\n\nfn a() {}\n");
+    let check = hook_command(&stderr, "RECHECK ");
+    assert_eq!(check, ["ocomment", "check", "--", path.to_str().unwrap()]);
 }
 
 #[test]

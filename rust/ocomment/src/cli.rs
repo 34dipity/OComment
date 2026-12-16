@@ -292,6 +292,10 @@ impl CommonArgs {
         self.policy.deny_skipped.as_deref()
     }
 
+    pub(crate) fn hook_arguments(&self, path: PathBuf) -> Option<Vec<String>> {
+        agent_arguments(self, &GitArgs::default(), &[path])
+    }
+
     pub(crate) fn preview(&self) -> bool {
         !self.output.no_preview
     }
