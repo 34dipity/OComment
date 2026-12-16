@@ -11,31 +11,29 @@ Proposed.
 ## Context
 
 [Coverage counted a working copy](https://github.com/P4suta/OComment/issues/138) when the requested index entry had a generated header.
-The same path can refer to different bytes in each source.
 
 ## Decision
 
-Use the [staged object reader](batch-staged-objects.md) for coverage and tag reports.
-Inspect entire selected blobs because both reports describe files.
-Keep the added line filter for checks and fixes.
-Use the existing merge base comparison for changed working files.
-Limit the count of unvisited files to directory walks.
+Keep coverage and tags on the working tree unless the command names a Git selection.
+Use the [staged object reader](batch-staged-objects.md) for whole index entries and the merge base for changed working files.
+Identify partial tag inventories.
+Reserve unvisited counts for directory walks.
+Preserve staged checks and writes.
 
-Refuse Git selections for ratchet operations.
-A partial ledger could erase counts for unchanged files.
-A denied skip must stop a ledger update before any write.
+Reject Git selections for ratchets.
+Stop ledger updates on denied skips.
 
 ## Alternatives
 
-Rejecting Git selections for all reports would leave scripts without an index inventory.
-Reading the working tree can hide an indexed change.
+Rejecting every Git selection would prevent index inventories.
+Applying configured staging could let an empty index selection pass a working tree gate.
 
 ## Consequences
 
-A selected report omits files outside its selection.
-A ratchet run requires a separate invocation without Git selection flags.
+Partial reports say nothing about unselected files.
+A partial ledger could erase counts for unchanged files.
 
 ## Confirmation
 
-Compare reports for divergent indexed and working bytes.
-Test path filters, empty selections, failed Git commands, and unchanged ledger bytes.
+Compare divergent working and staged bytes.
+Check empty selections, failed Git commands, and unchanged ledger bytes.

@@ -259,10 +259,18 @@ A skip named by `--deny-skipped` makes `tags` and `coverage` exit with status 1 
 
 `tags --staged` and `coverage --staged` inspect each selected file in the Git index.
 They read the whole file, including lines outside the patch.
-Setting `staged = true` under `[git]` selects the same inputs.
-An explicit `--base REV` takes precedence and selects changed working files.
+Both reports inspect the working tree by default, even with `staged = true` under `[git]`.
+Pass `--base REV` to select changed working files.
 Relative paths start in the directory where you run the command.
 Coverage lists unvisited files only for a directory walk.
+
+A tag inventory with `--staged`, `--base`, or explicit paths reports its selection.
+The JSON field `scope` holds `staged`, `base`, or `paths`, respectively.
+The `unused` list covers only the files scanned in that selection.
+Run `ocomment tags` from the repository root and check for skips before removing an allowance.
+
+For checks and fixes, `staged = true` keeps the index as the input even if you pass `--base REV`.
+Set `staged = false` before comparing working files with a revision.
 
 The question it asks is not quite the one `tags` matches.
 The rule asks *does this comment carry the tag `NOTE`?*, and `// NOTEBOOK entry` does not; the inventory asks *what word does this comment open with?*, and the answer there is `NOTEBOOK` — which is what you want to see, because that comment is one the run removes and the listing is where you would find out.
