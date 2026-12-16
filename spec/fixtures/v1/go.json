@@ -731,6 +731,30 @@
         "diagnostics": [],
         "output_utf8": "package p\n\nimport (\n// static int answer(void) { return 42; }\n\"C\"\n)\n\nfunc Answer() int { return int(C.answer()) }\n"
       }
+    },
+    {
+      "id": "go-cgo-single-import-group",
+      "language": "go",
+      "operation": "transform",
+      "options": {
+        "policy": "all",
+        "layout": "lines"
+      },
+      "source_utf8": "package p\n// int answer(void);\nimport (\n \"C\"\n)\n",
+      "note": "A group with a single C import inherits the declaration preamble.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 10,
+            "end": 30,
+            "kind": "load-bearing",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "package p\n// int answer(void);\nimport (\n \"C\"\n)\n"
+      }
     }
   ]
 }

@@ -1592,6 +1592,15 @@ let scan_go source options accumulator =
     | '/' when starts source pos "//" -> import_path (line_end source (pos + 2))
     | '/' when starts source pos "/*" -> import_path (fst (block_end source pos false))
     | _ -> pos in
+  let cgo_header pos =
+    let path = import_path pos in
+    if starts source path "\"C\"" then true
+    else if not (starts source path "(") then false
+    else
+      let member = import_path (path + 1) in
+      let last = import_path (member + 3) in
+      let close = if starts source last ";" then import_path (last + 1) else last in
+      starts source member "\"C\"" && starts source close ")" in
   let rec read scope depth boundary line pending i =
     if i >= size then flush `Ordinary pending else
     match Bytes.get source i with
@@ -1627,7 +1636,7 @@ let scan_go source options accumulator =
       let attachment =
         if line <> `Empty then `Ordinary
         else if scope = `Imports && starts source i "\"C\"" then `Preamble
-        else if token "import" && depth = 0 && starts source (import_path limit) "\"C\""
+        else if token "import" && depth = 0 && cgo_header limit
         then `Preamble
         else if attached then `Doc else `Ordinary in
       flush attachment pending;

@@ -23,6 +23,12 @@ enum Group {
     Imports,
 }
 
+enum Import {
+    Path,
+    Member,
+    End,
+}
+
 impl Scanner<'_> {
     pub(super) fn scan_go(&mut self) {
         let bytes = self.source;
@@ -85,10 +91,20 @@ impl Scanner<'_> {
                     }
                 }
                 byte => {
-                    if let Some(span) = import_doc.take()
-                        && starts(bytes, pos, b"\"C\"")
-                    {
-                        self.protect_cgo(span);
+                    if let Some((span, state)) = import_doc.take() {
+                        let c = starts(bytes, pos, b"\"C\"");
+                        match state {
+                            Import::Path if c => self.protect_cgo(span),
+                            Import::Path if byte == b'(' => {
+                                import_doc = Some((span, Import::Member))
+                            }
+                            Import::Member if c && (leading.is_none() || !line_start) => {
+                                import_doc = Some((span, Import::End))
+                            }
+                            Import::End if byte == b';' => import_doc = Some((span, Import::End)),
+                            Import::End if byte == b')' => self.protect_cgo(span),
+                            Import::Path | Import::Member | Import::End => {}
+                        }
                     }
                     let word = word_at(bytes, pos);
                     let grouped = matches!(word, b"type" | b"const" | b"var");
@@ -97,7 +113,7 @@ impl Scanner<'_> {
                     {
                         match group {
                             Group::File if word == b"import" => {
-                                import_doc = Some(first..self.comments.len());
+                                import_doc = Some((first..self.comments.len(), Import::Path));
                             }
                             Group::Imports if starts(bytes, pos, b"\"C\"") => {
                                 self.protect_cgo(first..self.comments.len());
