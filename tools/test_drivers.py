@@ -148,6 +148,41 @@ class DriverOptions(unittest.TestCase):
                     self.assertIn("ok", reply)
 
 
+class ProfileFields(unittest.TestCase):
+    def test_profile_types(self) -> None:
+        profile: dict[str, object] = {
+            "name": "fixture",
+            "filenames": ["Fixture"],
+            "extensions": ["fx"],
+            "line_comments": [{"start": "//"}],
+        }
+        changes: tuple[dict[str, object], ...] = (
+            {"extensons": []},
+            {"filenames": [None]},
+            {"extensions": None},
+            {"doc_continuation": 1},
+            {"line_comments": [{"start": "//", "requires_boundary": 0}]},
+            {"line_comments": [{"start": "//", "kind": None}]},
+            {"block_comments": [{"start": "/*", "end": "*/", "mested": True}]},
+            {"strings": [{"start": "'", "end": "'", "escape": False}]},
+            {"protected_patterns": [{"contains": "A", "reason": "A", "tier": "typo"}]},
+        )
+        for change in changes:
+            for driver in (RUST, OCAML):
+                with self.subTest(driver=driver, change=change):
+                    request = {
+                        "id": "valid",
+                        "operation": "scan-profile",
+                        "language": "rust",
+                        "source_base64": "Ly8gQQo=",
+                        "profile": profile,
+                    }
+                    invalid = {**request, "id": "invalid", "profile": {**profile, **change}}
+                    refusal, reply = run(driver, [invalid, request])
+                    self.assertIn("error", refusal)
+                    self.assertEqual(reply["ok"]["comments"][0]["kind"], "line")
+
+
 class BinaryFields(unittest.TestCase):
     def test_binary_payloads(self) -> None:
         for driver in (RUST, OCAML):

@@ -94,11 +94,6 @@ let dialect_of_string = function
   | "cryptol-markdown" -> CryptolMarkdown
   | value -> failwith ("unknown dialect `" ^ value ^ "`")
 
-let strings name json =
-  match Yojson.Safe.Util.member name json with
-  | `Null -> []
-  | value -> Yojson.Safe.Util.to_list value |> List.map Yojson.Safe.Util.to_string
-
 let external_spans json =
   match Yojson.Safe.Util.member "spans" json with
   | `Null -> []
@@ -126,47 +121,6 @@ let edits_of_json source_length json =
       then failwith (Printf.sprintf "invalid edit contract at edit %d" index)
       else validate edit.span.finish (index + 1) tail in
   validate 0 0 edits
-
-let bool_or default name json =
-  match Yojson.Safe.Util.member name json with `Bool value -> value | _ -> default
-
-let string_or default name json =
-  match Yojson.Safe.Util.member name json with `String value -> value | _ -> default
-
-let list_or_empty name json =
-  match Yojson.Safe.Util.member name json with
-  | `Null -> [] | value -> Yojson.Safe.Util.to_list value
-
-let profile_of_json json =
-  let line_comments = list_or_empty "line_comments" json |> List.map (fun item ->
-    ({ line_start = member_string "start" item;
-       requires_boundary = bool_or false "requires_boundary" item;
-       requires_line_start = bool_or false "requires_line_start" item;
-       requires_first_nonblank = bool_or false "requires_first_nonblank" item;
-       ends_at_lf = bool_or false "ends_at_lf" item;
-       forbidden_after = string_or "" "forbidden_after" item;
-       line_kind = comment_kind_of_string (string_or "line" "kind" item) } : line_delimiter)) in
-  let block_comments = list_or_empty "block_comments" json |> List.map (fun item ->
-    ({ block_start = member_string "start" item;
-       block_end_token = member_string "end" item;
-       nested = bool_or false "nested" item;
-       block_kind = comment_kind_of_string (string_or "line" "kind" item) } : block_delimiter)) in
-  let string_delimiters = list_or_empty "strings" json |> List.map (fun item ->
-    ({ string_start = member_string "start" item;
-       string_end = member_string "end" item;
-       escape = (match Yojson.Safe.Util.member "escape" item with
-         | `String value -> Some value | _ -> None);
-       multiline = bool_or false "multiline" item } : string_delimiter)) in
-  let protected_patterns = list_or_empty "protected_patterns" json |> List.map (fun item ->
-    ({ pattern = member_string "contains" item; reason = member_string "reason" item;
-       tier = (match Yojson.Safe.Util.member "tier" item with
-         | `String "load-bearing" -> ProfileLoadBearing
-         | _ -> Tool) }
-      : protected_pattern)) in
-  ({ doc_continuation = bool_or false "doc_continuation" json;
-     name = member_string "name" json; extensions = strings "extensions" json;
-     line_comments; block_comments; strings = string_delimiters; protected_patterns }
-    : declarative_profile)
 
 let read_fields label json read =
   let remaining = ref (Yojson.Safe.Util.to_assoc json) in
@@ -239,6 +193,42 @@ let protected_pattern json = read_fields "protected pattern" json (fun get ->
     reason = get "reason" `Null |> to_string;
     tier })
 
+let string_list get name =
+  get name (`List []) |> Yojson.Safe.Util.to_list |> List.map Yojson.Safe.Util.to_string
+
+let profile_of_json json = read_fields "profile" json (fun get ->
+  let open Yojson.Safe.Util in
+  let items name read = get name (`List []) |> to_list |> List.map read in
+  let token get name = get name `Null |> to_string in
+  let flag get name = get name (`Bool false) |> to_bool in
+  let kind get = get "kind" (`String "line") |> to_string |> comment_kind_of_string in
+  let line item = read_fields "line delimiter" item (fun get ->
+    { line_start = token get "start";
+      requires_boundary = flag get "requires_boundary";
+      requires_line_start = flag get "requires_line_start";
+      requires_first_nonblank = flag get "requires_first_nonblank";
+      ends_at_lf = flag get "ends_at_lf";
+      forbidden_after = get "forbidden_after" (`String "") |> to_string;
+      line_kind = kind get }) in
+  let block item = read_fields "block delimiter" item (fun get ->
+    { block_start = token get "start";
+      block_end_token = token get "end";
+      nested = flag get "nested";
+      block_kind = kind get }) in
+  let string item = read_fields "string delimiter" item (fun get ->
+    { string_start = token get "start";
+      string_end = token get "end";
+      escape = get "escape" `Null |> to_string_option;
+      multiline = flag get "multiline" }) in
+  ignore (string_list get "filenames");
+  { name = token get "name";
+    doc_continuation = flag get "doc_continuation";
+    extensions = string_list get "extensions";
+    line_comments = items "line_comments" line;
+    block_comments = items "block_comments" block;
+    strings = items "strings" string;
+    protected_patterns = items "protected_patterns" protected_pattern })
+
 let options json = read_fields "options" json (fun get ->
   let open Yojson.Safe.Util in
   let policy = match get "policy" (`String "conservative") with
@@ -255,7 +245,7 @@ let options json = read_fields "options" json (fun get ->
   let dialect = get "dialect" (`String "standard") |> to_string |> dialect_of_string in
   let force_invalid = get "force_invalid" (`Bool false) |> to_bool in
   let force_protected = get "force_protected" (`Bool false) |> to_bool in
-  let strings name = get name (`List []) |> to_list |> List.map to_string in
+  let strings = string_list get in
   let keep_kinds = strings "keep_kinds" |> List.map comment_kind_of_string in
   let remove_kinds = strings "remove_kinds" |> List.map comment_kind_of_string in
   let keep_regex = strings "keep_regex" in
