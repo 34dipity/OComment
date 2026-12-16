@@ -181,6 +181,30 @@ let read_fields label json read =
   | [] -> result
   | (name, _) :: _ -> failwith ("unknown " ^ label ^ " field " ^ name)
 
+let expiring_tag (tag, age) =
+  let invalid () = failwith ("invalid expiry for " ^ tag) in
+  let days, scale = match age with
+    | `Int days -> days, 1
+    | `String value ->
+      let value = unicode_trim value in
+      let digits, scale = match String.length value with
+        | 0 -> invalid ()
+        | length ->
+          let prefix () = unicode_trim (String.sub value 0 (length - 1)) in
+          match value.[length - 1] with
+          | 'w' | 'W' -> prefix (), 7
+          | 'd' | 'D' -> prefix (), 1
+          | _ -> value, 1 in
+      let digits = if String.starts_with ~prefix:"+" digits then
+          String.sub digits 1 (String.length digits - 1)
+        else digits in
+      if not (String.for_all (function '0' .. '9' -> true | _ -> false) digits)
+      then invalid ();
+      (match int_of_string_opt digits with Some days -> days, scale | None -> invalid ())
+    | _ -> invalid () in
+  if days < 0 || days > 4_294_967_295 / scale then invalid ();
+  tag
+
 let allow_rules json = read_fields "allow" json (fun get ->
   let open Yojson.Safe.Util in
   let max_lines = match get "max_lines" `Null with
@@ -196,7 +220,7 @@ let allow_rules json = read_fields "allow" json (fun get ->
         Some max_int
       | _ -> failwith "max_doc_lines must be a positive integer");
     trailing = get "trailing" `Null |> to_bool_option;
-    expiring_tags = get "expiry" (`Assoc []) |> to_assoc |> List.map fst })
+    expiring_tags = get "expiry" (`Assoc []) |> to_assoc |> List.map expiring_tag })
 
 let style_rules json = read_fields "style" json (fun get ->
   let open Yojson.Safe.Util in

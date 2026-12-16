@@ -145,6 +145,7 @@ type declarative_profile = {
 
 val default_scan_options : scan_options
 val default_transform_options : transform_options
+val unicode_trim : string -> string
 val language_of_string : string -> (language, string) result
 val string_of_language : language -> string
 val string_of_comment_kind : comment_kind -> string

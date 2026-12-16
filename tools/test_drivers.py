@@ -128,6 +128,16 @@ class DriverOptions(unittest.TestCase):
                     reply, = run(driver, [{**self.request, "options": options}])
                     self.assertIn("ok", reply)
 
+    def test_expiry_ranges(self) -> None:
+        for age in (-1, 4294967296, "613566757w", "0x10", "1_0", "1.0d", "+", "", None, False, 2.5):
+            self.assert_refused({"allow": {"expiry": {"TODO": age}}})
+        for age in (0, 4294967295, "613566756W", "  +2\u2003w ", "010D", "0"):
+            options = {"allow": {"expiry": {"TODO": age}}}
+            for driver in (RUST, OCAML):
+                with self.subTest(driver=driver, age=age):
+                    reply, = run(driver, [{**self.request, "options": options}])
+                    self.assertIn("ok", reply)
+
 
 class BinaryFields(unittest.TestCase):
     def test_binary_payloads(self) -> None:
