@@ -82,12 +82,25 @@ fn opening_tag(raw: &[u8]) -> Option<String> {
         .then_some(word)
 }
 
-pub fn render(inventory: &Inventory, format: OutputFormat) -> Result<()> {
+pub enum Scope {
+    Walk,
+    Paths,
+    Staged,
+    Base,
+}
+
+pub fn render(inventory: &Inventory, format: OutputFormat, scope: Scope) -> Result<()> {
+    let selection = match scope {
+        Scope::Walk => None,
+        Scope::Paths => Some(("paths", "specified paths")),
+        Scope::Staged => Some(("staged", "staged files")),
+        Scope::Base => Some(("base", "changed working files")),
+    };
     let mut stdout = output::stdout();
     let unused = inventory.unused();
     let unconfigured = inventory.unconfigured();
     if matches!(format, OutputFormat::Json | OutputFormat::Jsonl) {
-        let document = json!({
+        let mut document = json!({
             "version": 1,
             "counts": inventory.counts,
             "configured": inventory.configured,
@@ -97,9 +110,15 @@ pub fn render(inventory: &Inventory, format: OutputFormat) -> Result<()> {
                 .map(|(tag, count)| json!({ "tag": tag, "count": count }))
                 .collect::<Vec<_>>(),
         });
+        if let Some((key, _)) = selection {
+            document["scope"] = json!(key);
+        }
         let rendered = serde_json::to_string_pretty(&document)?;
         wrote(writeln!(stdout, "{rendered}"))?;
         return output::finish(&mut stdout);
+    }
+    if let Some((_, description)) = selection {
+        wrote(writeln!(stdout, "Tag counts cover {description} only."))?;
     }
     for (tag, count) in &inventory.counts {
         let mark = if inventory.configured.contains(tag) {
@@ -112,7 +131,13 @@ pub fn render(inventory: &Inventory, format: OutputFormat) -> Result<()> {
     if inventory.counts.is_empty() {
         wrote(writeln!(stdout, "No tagged comments."))?;
     }
-    if !unused.is_empty() {
+    if !unused.is_empty() && selection.is_some() {
+        wrote(writeln!(
+            stdout,
+            "\nNo uses of {} in the selection.",
+            unused.join(", ")
+        ))?;
+    } else if !unused.is_empty() {
         wrote(writeln!(
             stdout,
             "\nAllowed and never written: {}.",

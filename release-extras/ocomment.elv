@@ -772,7 +772,6 @@ set edit:completion:arg-completer[ocomment] = {|@words|
             cand --help 'Print help (see more with ''--help'')'
         }
         &'ocomment;ratchet'= {
-            cand --base 'Check only the working-tree files that differ from this revision''s merge base with HEAD'
             cand --config 'Read this configuration file instead of discovering `.ocomment.toml`'
             cand --policy 'Which classes of comment the run is allowed to remove'
             cand --layout 'How the bytes left behind by a removed comment are laid out'
@@ -792,8 +791,6 @@ set edit:completion:arg-completer[ocomment] = {|@words|
             cand --jobs 'How many threads the run uses to walk, read and scan; 0 chooses one per core'
             cand --summary 'Also write the end-of-run counts to this file, as one JSON object'
             cand --update 'Rewrite the ledger to match the tree, rather than checking against it'
-            cand --staged 'Read staged files from the Git index, which only `fix` can update'
-            cand --index-only 'With `--staged`, do not attempt a uniquely mappable working-tree update'
             cand --include-generated 'Scan files another tool writes: lock files, recorded seeds, generated output'
             cand --force-invalid 'Edit a file that failed to scan, outside the bytes the failure covers. What the scanner calls a comment inside them is a guess: the code under an unterminated block opener is reported as part of it and is not a comment'
             cand --force-protected 'Remove protected comments: shebangs, encoding lines, and the directives the language or its build reads'

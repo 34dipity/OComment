@@ -4498,7 +4498,6 @@ complete -c ocomment -n "__fish_ocomment_using_subcommand tags" -l source-map -d
 complete -c ocomment -n "__fish_ocomment_using_subcommand tags" -s q -l quiet -d 'Drop the run summary and notes; the command\'s product (findings, patch, listing) is still written'
 complete -c ocomment -n "__fish_ocomment_using_subcommand tags" -s v -l verbose -d 'Trace what is scanned and summarize every comment kind and skipped file'
 complete -c ocomment -n "__fish_ocomment_using_subcommand tags" -s h -l help -d 'Print help (see more with \'--help\')'
-complete -c ocomment -n "__fish_ocomment_using_subcommand ratchet" -l base -d 'Check only the working-tree files that differ from this revision\'s merge base with HEAD' -r
 complete -c ocomment -n "__fish_ocomment_using_subcommand ratchet" -l config -d 'Read this configuration file instead of discovering `.ocomment.toml`' -r -F
 complete -c ocomment -n "__fish_ocomment_using_subcommand ratchet" -l policy -d 'Which classes of comment the run is allowed to remove' -r -f -a "none\t'Remove nothing. Every comment is kept, which is the mode for a repository that wants the style rules and not the removals'
 conservative\t'Remove ordinary comments; keep documentation, licence notices, directives, shebangs and encoding lines (was `legal`)'
@@ -4701,8 +4700,6 @@ never\t''"
 complete -c ocomment -n "__fish_ocomment_using_subcommand ratchet" -s j -l jobs -d 'How many threads the run uses to walk, read and scan; 0 chooses one per core' -r
 complete -c ocomment -n "__fish_ocomment_using_subcommand ratchet" -l summary -d 'Also write the end-of-run counts to this file, as one JSON object' -r -F
 complete -c ocomment -n "__fish_ocomment_using_subcommand ratchet" -l update -d 'Rewrite the ledger to match the tree, rather than checking against it'
-complete -c ocomment -n "__fish_ocomment_using_subcommand ratchet" -l staged -d 'Read staged files from the Git index, which only `fix` can update'
-complete -c ocomment -n "__fish_ocomment_using_subcommand ratchet" -l index-only -d 'With `--staged`, do not attempt a uniquely mappable working-tree update'
 complete -c ocomment -n "__fish_ocomment_using_subcommand ratchet" -l include-generated -d 'Scan files another tool writes: lock files, recorded seeds, generated output'
 complete -c ocomment -n "__fish_ocomment_using_subcommand ratchet" -l force-invalid -d 'Edit a file that failed to scan, outside the bytes the failure covers. What the scanner calls a comment inside them is a guess: the code under an unterminated block opener is reported as part of it and is not a comment'
 complete -c ocomment -n "__fish_ocomment_using_subcommand ratchet" -l force-protected -d 'Remove protected comments: shebangs, encoding lines, and the directives the language or its build reads'

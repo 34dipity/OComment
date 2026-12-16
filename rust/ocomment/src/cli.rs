@@ -1152,15 +1152,12 @@ fn base_targets(
     verbosity: Verbosity,
 ) -> Result<files::Discovery> {
     let (root, changed) = git::changed_since(base)?;
-    resolved.cwd = root;
     let selected: Vec<PathBuf> = if paths.is_empty() {
         changed
     } else {
         let scopes: Vec<PathBuf> = paths
             .iter()
-            .map(|path| {
-                std::path::absolute(resolved.cwd.join(path)).unwrap_or_else(|_| path.clone())
-            })
+            .map(|path| config::lexical(&resolved.cwd.join(path)))
             .collect();
         changed
             .into_iter()
@@ -1171,6 +1168,7 @@ fn base_targets(
             })
             .collect()
     };
+    resolved.cwd = root;
     if selected.is_empty() {
         let stderr = io::stderr();
         let mut sink = stderr.lock();
@@ -1914,13 +1912,18 @@ struct RatchetArgs {
     /// Rewrite the ledger to match the tree, rather than checking against it.
     #[arg(long)]
     update: bool,
-    #[command(flatten)]
-    target: TargetArgs,
+    /// Files or directories to compare with the ledger (default: current directory).
+    #[arg(value_name = "PATH")]
+    paths: Vec<PathBuf>,
 }
 
 fn run_ratchet(args: &RatchetArgs, common: &CommonArgs) -> Result<u8> {
     let mut resolved = config::load(common.config.as_deref())?;
     apply_cli_overrides(&mut resolved, common);
+    ensure!(
+        !resolved.config.git.staged,
+        "ratchet requires a working tree. Disable staged in [git] before using the ledger."
+    );
     let configured = resolved.config.ratchet.ledger.clone();
     ensure!(
         !configured.is_empty(),
@@ -1928,12 +1931,21 @@ fn run_ratchet(args: &RatchetArgs, common: &CommonArgs) -> Result<u8> {
          (for example `ledger = \".ocomment-ledger\"`)"
     );
     let ledger = ratchet::path(&resolved.root, &configured);
-    let (paths, stdin) = target_paths(&args.target.paths, false, args.target.git.staged)?;
+    let (paths, stdin) = target_paths(&args.paths, false, false)?;
     ensure!(
         !stdin,
         "a ledger records a tree; standard input is one source with no tree around it"
     );
-    let found = ratchet::count(&scan_for_counts(&paths, &resolved, common)?, &resolved.root);
+    let discovery = read_targets(&paths, false, &resolved, common)?;
+    let denied = coverage::denied(&discovery.skipped, common.deny_skipped());
+    let denied = deny_exit_code(&denied, common.verbosity(), false)?;
+    if denied != 0 {
+        return Ok(denied);
+    }
+    let found = ratchet::count(
+        &scan_for_counts(discovery.files, &resolved)?,
+        &resolved.root,
+    );
 
     if args.update {
         ratchet::write(&ledger, &found, common.verbosity())?;
@@ -1946,15 +1958,13 @@ fn run_ratchet(args: &RatchetArgs, common: &CommonArgs) -> Result<u8> {
 }
 
 fn scan_for_counts(
-    paths: &[PathBuf],
+    sources: Vec<files::SourceFile>,
     resolved: &config::ResolvedConfig,
-    common: &CommonArgs,
 ) -> Result<Vec<ProcessedFile>> {
-    let discovery = read_targets(paths, false, resolved, common)?;
     let plugin_host = plugin::PluginHost::load(&resolved.root, &resolved.config.plugins)?;
     let mut scanners: HashMap<ocomment_core::ScanOptions, Arc<PreparedScanner>> = HashMap::new();
-    let mut files = Vec::with_capacity(discovery.files.len());
-    for file in discovery.files {
+    let mut files = Vec::with_capacity(sources.len());
+    for file in sources {
         let scanner = match scanners.get(&file.options.scan) {
             Some(scanner) => Arc::clone(scanner),
             None => {
@@ -1980,37 +1990,58 @@ fn scan_for_counts(
     Ok(files)
 }
 
+fn report_targets(
+    command: &str,
+    target: &TargetArgs,
+    resolved: &mut config::ResolvedConfig,
+    common: &CommonArgs,
+) -> Result<files::Discovery> {
+    let staged = target.git.staged;
+    let (paths, stdin) = target_paths(&target.paths, false, staged)?;
+    ensure!(
+        !stdin,
+        "{command} reports on a walk; standard input is one source with no walk around it"
+    );
+    if staged {
+        git::discover_staged(
+            &paths,
+            resolved,
+            common.language(),
+            common.dialect(),
+            common.verbosity(),
+        )
+    } else if let Some(base) = &target.git.base {
+        base_targets(base, &paths, resolved, common, common.verbosity())
+    } else {
+        read_targets(&paths, stdin, resolved, common)
+    }
+}
+
 fn run_coverage(target: &TargetArgs, common: &CommonArgs) -> Result<u8> {
     let mut resolved = config::load(common.config.as_deref())?;
     apply_cli_overrides(&mut resolved, common);
-    let (paths, stdin) = target_paths(&target.paths, false, target.git.staged)?;
-    ensure!(
-        !stdin,
-        "coverage reports on a walk; standard input is one source with no walk around it"
-    );
-    let discovery = read_targets(&paths, stdin, &resolved, common)?;
-    let reached: Vec<PathBuf> = discovery
-        .files
-        .iter()
-        .map(|file| file.path.clone())
-        .chain(discovery.skipped.iter().map(|item| item.path.clone()))
-        .collect();
-    let not_walked = files::not_walked(&paths, &resolved, &reached)?;
+    let discovery = report_targets("coverage", target, &mut resolved, common)?;
+    let not_walked = if target.git.staged || target.git.base.is_some() {
+        Vec::new()
+    } else {
+        let reached: Vec<PathBuf> = discovery
+            .files
+            .iter()
+            .map(|file| file.path.clone())
+            .chain(discovery.skipped.iter().map(|item| item.path.clone()))
+            .collect();
+        files::not_walked(&target.paths, &resolved, &reached)?
+    };
     let coverage = coverage::Coverage::compute(&discovery.files, &discovery.skipped, &not_walked);
     coverage::render(&coverage, common.output.format)?;
     let denied = coverage::denied(&discovery.skipped, common.deny_skipped());
-    deny_exit_code(&denied, common.verbosity(), false)
+    deny_exit_code(&denied, common.verbosity(), target.git.staged)
 }
 
 fn run_tags(target: &TargetArgs, common: &CommonArgs) -> Result<u8> {
     let mut resolved = config::load(common.config.as_deref())?;
     apply_cli_overrides(&mut resolved, common);
-    let (paths, stdin) = target_paths(&target.paths, false, target.git.staged)?;
-    ensure!(
-        !stdin,
-        "tags reports on a walk; standard input is one source with no walk around it"
-    );
-    let discovery = read_targets(&paths, stdin, &resolved, common)?;
+    let discovery = report_targets("tags", target, &mut resolved, common)?;
     let plugin_host = plugin::PluginHost::load(&resolved.root, &resolved.config.plugins)?;
     let mut inventory = tags::Inventory::new(&resolved.config.policy.allow);
     let mut scanners = HashMap::new();
@@ -2026,8 +2057,18 @@ fn run_tags(target: &TargetArgs, common: &CommonArgs) -> Result<u8> {
         let report = scan_bytes(&file.source, file, scanner, &plugin_host)?;
         inventory.absorb(file, &report);
     }
-    tags::render(&inventory, common.output.format)?;
-    Ok(0)
+    let scope = if target.git.staged {
+        tags::Scope::Staged
+    } else if target.git.base.is_some() {
+        tags::Scope::Base
+    } else if target.paths.is_empty() {
+        tags::Scope::Walk
+    } else {
+        tags::Scope::Paths
+    };
+    tags::render(&inventory, common.output.format, scope)?;
+    let denied = coverage::denied(&discovery.skipped, common.deny_skipped());
+    deny_exit_code(&denied, common.verbosity(), target.git.staged)
 }
 
 pub(crate) fn deny_exit_code(

@@ -51,34 +51,22 @@ pub struct StagedRequest<'a> {
     pub dry_run: bool,
 }
 
-pub fn run_staged(request: StagedRequest<'_>) -> Result<u8> {
-    let StagedRequest {
-        operation,
-        paths,
-        resolved,
-        format,
-        index_only,
-        plugin_host,
-        forced_language,
-        forced_dialect,
-        presentation,
-        verbosity,
-        preview,
-        json,
-        annotation_level,
-        deny_skipped,
-        summary,
-        dry_run,
-    } = request;
-    let root = repository_root()?;
-    resolved.cwd.clone_from(&root);
+struct StagedSources {
+    files: Vec<(StagedObject, crate::files::SourceFile)>,
+    skipped: Vec<SkippedFile>,
+}
+
+fn staged_sources(
+    root: &Path,
+    paths: &[PathBuf],
+    resolved: &mut ResolvedConfig,
+    forced_language: Option<ocomment_core::Language>,
+    forced_dialect: Option<ocomment_core::Dialect>,
+    verbosity: Verbosity,
+) -> Result<StagedSources> {
+    resolved.cwd = root.to_path_buf();
     let generated = crate::generated::Generated::load()?;
-    let snapshot = if operation.writes() {
-        index_snapshot()?
-    } else {
-        None
-    };
-    let (blobs, mut skipped) = configured_paths(staged_paths(&root, paths)?, resolved)?;
+    let (blobs, mut skipped) = configured_paths(staged_paths(root, paths)?, resolved)?;
     if blobs.is_empty() && skipped.is_empty() {
         let stderr = std::io::stderr();
         let mut sink = stderr.lock();
@@ -91,12 +79,7 @@ pub fn run_staged(request: StagedRequest<'_>) -> Result<u8> {
              a run without --staged.",
         )?;
     }
-    let materialize_output =
-        operation.writes() || (matches!(operation, Operation::Diff(_)) && format.for_a_person());
-    let materialize_source_map =
-        json.source_map && matches!(format, OutputFormat::Json | OutputFormat::Jsonl);
-    let mut scanners = HashMap::new();
-    let mut entries = Vec::new();
+    let mut files = Vec::with_capacity(blobs.len());
     let mut contents = ObjectBatch::new("--batch");
     for StagedBlob {
         path,
@@ -140,6 +123,82 @@ pub fn run_staged(request: StagedRequest<'_>) -> Result<u8> {
             ));
             continue;
         }
+        if !file.has_reader() {
+            skipped.push(skipped_blob(
+                path,
+                crate::files::NO_LANGUAGE.to_owned(),
+                named,
+            ));
+            continue;
+        }
+        files.push((object, file));
+    }
+    contents.finish()?;
+    skipped.sort_by(|left, right| left.path.cmp(&right.path));
+    Ok(StagedSources { files, skipped })
+}
+
+pub fn discover_staged(
+    paths: &[PathBuf],
+    resolved: &mut ResolvedConfig,
+    language: Option<ocomment_core::Language>,
+    dialect: Option<ocomment_core::Dialect>,
+    verbosity: Verbosity,
+) -> Result<crate::files::Discovery> {
+    let sources = staged_sources(
+        &repository_root()?,
+        paths,
+        resolved,
+        language,
+        dialect,
+        verbosity,
+    )?;
+    let mut discovery = crate::files::Discovery::default();
+    discovery.files = sources.files.into_iter().map(|(_, file)| file).collect();
+    discovery.skipped = sources.skipped;
+    Ok(discovery)
+}
+
+pub fn run_staged(request: StagedRequest<'_>) -> Result<u8> {
+    let StagedRequest {
+        operation,
+        paths,
+        resolved,
+        format,
+        index_only,
+        plugin_host,
+        forced_language,
+        forced_dialect,
+        presentation,
+        verbosity,
+        preview,
+        json,
+        annotation_level,
+        deny_skipped,
+        summary,
+        dry_run,
+    } = request;
+    let root = repository_root()?;
+    let snapshot = if operation.writes() {
+        index_snapshot()?
+    } else {
+        None
+    };
+    let StagedSources { files, skipped } = staged_sources(
+        &root,
+        paths,
+        resolved,
+        forced_language,
+        forced_dialect,
+        verbosity,
+    )?;
+    let materialize_output =
+        operation.writes() || (matches!(operation, Operation::Diff(_)) && format.for_a_person());
+    let materialize_source_map =
+        json.source_map && matches!(format, OutputFormat::Json | OutputFormat::Jsonl);
+    let mut scanners = HashMap::new();
+    let mut entries = Vec::new();
+    for (object, file) in files {
         let options = &file.options;
         let scanner = if let Some(scanner) = scanners.get(&options.scan) {
             Arc::clone(scanner)
@@ -151,16 +210,9 @@ pub fn run_staged(request: StagedRequest<'_>) -> Result<u8> {
             scanners.insert(options.scan.clone(), Arc::clone(&scanner));
             scanner
         };
-        if !file.has_reader() {
-            skipped.push(skipped_blob(
-                path,
-                crate::files::NO_LANGUAGE.to_owned(),
-                named,
-            ));
-            continue;
-        }
         let report = crate::cli::scan_bytes(&file.source, &file, &scanner, plugin_host)?;
         let read_by = file.read_by();
+        let path = file.path;
         let source = file.source;
         let language = file.language;
         let full = match operation.half() {
@@ -260,9 +312,7 @@ pub fn run_staged(request: StagedRequest<'_>) -> Result<u8> {
             processed,
         });
     }
-    contents.finish()?;
     entries.sort_by(|left, right| left.path.cmp(&right.path));
-    skipped.sort_by(|left, right| left.path.cmp(&right.path));
     let invalid = entries
         .iter()
         .any(|entry| !entry.processed.result.report.valid);

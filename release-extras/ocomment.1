@@ -826,17 +826,8 @@ Files or directories to process; `\-` reads standard input (default: current dir
 \fB\-\-update\fR
 Rewrite the ledger to match the tree, rather than checking against it
 .TP
-\fB\-\-staged\fR
-Read staged files from the Git index, which only `fix` can update
-.TP
-\fB\-\-index\-only\fR
-With `\-\-staged`, do not attempt a uniquely mappable working\-tree update
-.TP
-\fB\-\-base\fR \fI<REV>\fR
-Check only the working\-tree files that differ from this revision\*(Aqs merge base with HEAD
-.TP
 [\fIPATH\fR]
-Files or directories to process; `\-` reads standard input (default: current directory)
+Files or directories to compare with the ledger (default: current directory)
 .SS ocomment hook
 .TP
 <\fISURFACE\fR>
