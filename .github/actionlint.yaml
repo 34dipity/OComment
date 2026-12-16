@@ -2,5 +2,6 @@ self-hosted-runner:
   labels:
     - ocomment-benchmark
     - ephemeral
+    - ubuntu-26.04
 
 config-variables: null

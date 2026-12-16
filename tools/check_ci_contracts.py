@@ -364,6 +364,29 @@ CI_CHECKS: dict[str, str] = {
 }
 
 
+def self_test_smoke_runner() -> int:
+    runner = "    runs-on: ubuntu-26.04\n"
+    if not single_smoke_runner(runner):
+        print("the smoke test rejected the selected Ubuntu runner", file=sys.stderr)
+        return 1
+    for job in (
+        "    runs-on: windows-latest\n",
+        "    runs-on: ubuntu-latest\n",
+        "    runs-on: ubuntu-26.04-arm\n",
+        "    runs-on: macos-26\n    name: 'runs-on: ubuntu-26.04'\n",
+        runner + "    strategy:\n      matrix: {}\n",
+    ):
+        if single_smoke_runner(job):
+            print(f"the smoke test accepted {job!r}", file=sys.stderr)
+            return 1
+    return 0
+
+
+def single_smoke_runner(job: str) -> bool:
+    runners = re.findall(r"(?m)^    runs-on: (.+)$", job)
+    return runners == ["ubuntu-26.04"] and "matrix:" not in job
+
+
 def check_ci_selection(workflow: str) -> list[str]:
     match = re.search(
         r'''(?s)jq -e --argjson full "\$\{FULL\}" '(.*?)' <<< "\$\{RESULTS\}"''',
@@ -387,7 +410,7 @@ def check_ci_selection(workflow: str) -> list[str]:
             return [f"{job} must use its {selector} selection and full manual dispatch"]
     if any("continue-on-error" in jobs[job] for job in CI_CHECKS):
         return ["selected check failures must block the required check"]
-    if "runs-on: ubuntu-24.04" not in jobs["action-smoke"] or "matrix:" in jobs["action-smoke"]:
+    if not single_smoke_runner(jobs["action-smoke"]):
         return ["pull request action tests must use one Linux runner"]
     if re.search(r"(?m)^  (push|schedule):", workflow):
         return ["CI must not repeat pull request checks on main or on a schedule"]
@@ -491,6 +514,7 @@ def main() -> int:
         self_test_pipefail_rule,
         self_test_run_comments,
         self_test_pin_label,
+        self_test_smoke_runner,
         self_test_docstrings,
         self_test_shell_name_rule,
     )
