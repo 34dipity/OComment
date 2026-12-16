@@ -37,14 +37,13 @@ def load_floor() -> dict[str, int]:
         parts = stripped.split()
         if len(parts) != 2 or not parts[1].isdigit():
             raise SystemExit(f"{FLOOR.name}:{number}: expected `name count`, got {line!r}")
+        if parts[0] in floor:
+            raise SystemExit(f"{FLOOR.name}:{number}: duplicate floor {parts[0]!r}")
         floor[parts[0]] = int(parts[1])
     for name in ("cases", "expectations"):
         if name not in floor:
             raise SystemExit(f"{FLOOR.name}: no `{name}` floor")
     return floor
-
-
-FLOORS = load_floor()
 
 
 def load_documents() -> Documents:
@@ -73,9 +72,10 @@ def load_cases(documents: Documents) -> list[JsonObject]:
                 )
             origin[identifier] = path.name
             cases.append(case)
-    if len(cases) < FLOORS["cases"]:
+    minimum = load_floor()["cases"]
+    if len(cases) < minimum:
         raise SystemExit(
-            f"the corpus holds {len(cases)} case(s), fewer than the {FLOORS['cases']} required by "
+            f"the corpus holds {len(cases)} case(s), fewer than the {minimum} required by "
             f"{FLOOR.relative_to(ROOT)}; cases live in {CORPUS.relative_to(ROOT)}/*.json"
         )
     return cases

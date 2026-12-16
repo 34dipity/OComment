@@ -9,13 +9,11 @@ import sys
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING or __package__:
-    from .differential import load_documents
+    from .differential import load_documents, load_floor
 else:
-    from differential import load_documents
+    from differential import load_documents, load_floor
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
-CORPUS = ROOT / "spec/fixtures/v1"
-FLOOR = CORPUS / "floor.txt"
 TARGET = ROOT / "rust/ocomment/assets/selftest-corpus.json"
 
 CASE_KEYS = (
@@ -32,22 +30,6 @@ CASE_KEYS = (
 EXPECT_KEYS = ("valid", "comments", "output_utf8", "output_base64")
 
 
-def floors() -> dict[str, int]:
-    found: dict[str, int] = {}
-    for number, line in enumerate(FLOOR.read_text(encoding="utf-8").splitlines(), 1):
-        stripped = line.strip()
-        if not stripped or stripped.startswith("#"):
-            continue
-        fields = stripped.split()
-        if len(fields) != 2:
-            raise SystemExit(f"floor.txt:{number}: expected `name count`, got {line!r}")
-        found[fields[0]] = int(fields[1])
-    for name in ("cases", "expectations"):
-        if name not in found:
-            raise SystemExit(f"floor.txt names no `{name}`")
-    return found
-
-
 def corpus() -> str:
     cases = []
     for _, document in load_documents():
@@ -59,7 +41,7 @@ def corpus() -> str:
                 key: case["expect"][key] for key in EXPECT_KEYS if key in case["expect"]
             }
             cases.append(slim)
-    document = {"version": 1, "floors": floors(), "cases": cases}
+    document = {"version": 1, "floors": load_floor(), "cases": cases}
     return json.dumps(document, separators=(",", ":"), ensure_ascii=False) + "\n"
 
 

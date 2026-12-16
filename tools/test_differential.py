@@ -272,6 +272,18 @@ class Protocol(unittest.TestCase):
                 ):
                     differential.load_documents()
 
+    def test_floor_counts_cannot_override_earlier_limits(self) -> None:
+        for repeated in ("cases", "expectations"):
+            source = f"cases 10\nexpectations 8\n{repeated} 0\n"
+            for reader in (differential.load_floor, gen_selftest_corpus.corpus):
+                with (
+                    self.subTest(name=repeated, reader=reader.__name__),
+                    patch.object(Path, "glob", return_value=[]),
+                    patch.object(Path, "read_text", return_value=source),
+                    self.assertRaisesRegex(SystemExit, f"floor.txt:3.*duplicate.*{repeated}"),
+                ):
+                    reader()
+
     def test_fixture_ids_must_be_nonempty_strings(self) -> None:
         cases: tuple[object, ...] = (None, {}, {"id": ""}, {"id": []}, {"id": True}, {"id": "  "})
         for case in cases:
