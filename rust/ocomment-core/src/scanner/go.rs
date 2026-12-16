@@ -123,7 +123,16 @@ impl Scanner<'_> {
             let kind = match comment.kind {
                 CommentKind::Line => CommentKind::DocLine,
                 CommentKind::Block => CommentKind::DocBlock,
-                _ => continue,
+                CommentKind::DocLine
+                | CommentKind::DocBlock
+                | CommentKind::Directive
+                | CommentKind::License
+                | CommentKind::HtmlComment
+                | CommentKind::Shebang
+                | CommentKind::Encoding
+                | CommentKind::OptimizerHint
+                | CommentKind::VersionComment
+                | CommentKind::LoadBearing => continue,
             };
             let start = comment.span.start - self.offset;
             let end = comment.span.end - self.offset;
