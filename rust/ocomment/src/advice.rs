@@ -227,10 +227,7 @@ fn file_items(
         &file.source
     };
     let index = crate::output::LineIndex::new(source);
-    let lines: Vec<_> = index
-        .line_ranges()
-        .map(|range| sanitize_source_line(&String::from_utf8_lossy(&source[range])))
-        .collect();
+    let lines: Vec<_> = index.line_ranges().map(|range| &source[range]).collect();
     let mut runs: Vec<Run> = Vec::new();
     for comment in &file.result.report.comments {
         if written == Some(Writes::Everything) || !comment.action().removes() {
@@ -279,14 +276,13 @@ fn file_items(
         .filter(|run| run.comments > 0)
         .filter_map(|run| item_of(file, &lines, run, policy))
         .collect();
-    items.extend(style_decisions(file, source, &lines, &index, map.as_ref()));
+    items.extend(style_decisions(file, &lines, &index, map.as_ref()));
     items
 }
 
 fn style_decisions(
     file: &ProcessedFile,
-    source: &[u8],
-    lines: &[String],
+    lines: &[&[u8]],
     index: &crate::output::LineIndex,
     map: Option<&SourceMap>,
 ) -> Vec<(Decision, Item)> {
@@ -296,7 +292,6 @@ fn style_decisions(
         if diagnostic.is_rust_summary()
             && let Some(item) = style_item(
                 file,
-                source,
                 lines,
                 index,
                 map.map_or(diagnostic.span, |m| written_span(m, diagnostic.span)),
@@ -313,7 +308,6 @@ fn style_decisions(
     for run in &report.runs {
         if let Some(item) = style_item(
             file,
-            source,
             lines,
             index,
             run.span,
@@ -336,7 +330,6 @@ fn style_decisions(
         }
         if let Some(item) = style_item(
             file,
-            source,
             lines,
             index,
             comment.span,
@@ -352,8 +345,7 @@ fn style_decisions(
 
 fn style_item(
     file: &ProcessedFile,
-    source: &[u8],
-    lines: &[String],
+    lines: &[&[u8]],
     index: &crate::output::LineIndex,
     span: ocomment_core::ByteSpan,
     decision: Decision,
@@ -369,9 +361,8 @@ fn style_item(
     if first == 0 || last < first || last > lines.len() {
         return None;
     }
-    let old: Vec<String> = lines.get(first - 1..last)?.to_vec();
-    let start = span.start.checked_sub(column - 1)?;
-    let head = String::from_utf8_lossy(source.get(start..span.start)?);
+    let old = excerpts(lines.get(first - 1..last)?);
+    let head = String::from_utf8_lossy(lines[first - 1].get(..column - 1)?);
     let new = replacement.map_or_else(Vec::new, |bytes| {
         let text = String::from_utf8_lossy(bytes);
         format!("{head}{text}")
@@ -427,22 +418,26 @@ impl Run {
     };
 }
 
+fn excerpts(lines: &[&[u8]]) -> Vec<String> {
+    lines
+        .iter()
+        .map(|line| sanitize_source_line(&String::from_utf8_lossy(line)))
+        .collect()
+}
+
 fn item_of(
     file: &ProcessedFile,
-    lines: &[String],
+    lines: &[&[u8]],
     run: Run,
     policy: Policy,
 ) -> Option<(Decision, Item)> {
-    let old: Vec<String> = lines.get(run.first - 1..run.last)?.to_vec();
+    let old = excerpts(lines.get(run.first - 1..run.last)?);
     let below = lines
         .get(run.last..)?
         .iter()
+        .map(|line| String::from_utf8_lossy(line))
         .find(|line| !line.trim().is_empty());
-    let before = lines
-        .get(run.first - 1)?
-        .get(..run.column.saturating_sub(1))?
-        .trim();
-    let body = body_of(lines.get(run.first - 1)?, run.column);
+    let body = body_of(lines[run.first - 1], run.column);
     let decision = if let Some(shape) = &run.shape {
         match shape {
             ShapeRule::Expired { age, limit, .. } => Decision::Expired {
@@ -465,16 +460,16 @@ fn item_of(
         }
     } else if run.tag.is_some() {
         Decision::Promise
-    } else if !before.is_empty() {
+    } else if run.beside {
         Decision::BesideCode
     } else if reads_as_code(&body) {
         Decision::CommentedOutCode
-    } else if below.is_some_and(|line| opens_an_item(line)) {
+    } else if below.as_deref().is_some_and(opens_an_item) {
         Decision::ExplainsTheItemBelow
     } else if lines
         .get(..run.first - 1)?
         .iter()
-        .all(|line| line.trim().is_empty())
+        .all(|line| String::from_utf8_lossy(line).trim().is_empty())
     {
         Decision::AtTheTopOfTheFile
     } else {
@@ -485,7 +480,7 @@ fn item_of(
         _ => Vec::new(),
     };
     let subject = matches!(decision, Decision::ExplainsTheItemBelow)
-        .then(|| below.cloned())
+        .then(|| below.as_deref().map(sanitize_source_line))
         .flatten();
     Some((
         decision,
@@ -524,7 +519,7 @@ struct Placed {
 }
 
 fn place(
-    lines: &[String],
+    lines: &[&[u8]],
     index: &crate::output::LineIndex,
     comment: &Comment,
     span: ByteSpan,
@@ -539,10 +534,9 @@ fn place(
     if first == 0 || last < first || last > lines.len() {
         return None;
     }
-    let tag = promise_tag(&body_of(lines.get(first - 1)?, column));
-    let beside = !lines
-        .get(first - 1)?
-        .get(..column.saturating_sub(1))?
+    let line = lines[first - 1];
+    let tag = promise_tag(&body_of(line, column));
+    let beside = !String::from_utf8_lossy(line.get(..column - 1)?)
         .trim()
         .is_empty();
     Some(Placed {
@@ -563,9 +557,8 @@ fn gentler_policy(kind: CommentKind, policy: Policy) -> Option<Policy> {
     (keeps != policy && !policy.keeps(kind)).then_some(keeps)
 }
 
-fn body_of(line: &str, column: usize) -> String {
-    line.get(column.saturating_sub(1)..)
-        .unwrap_or("")
+fn body_of(line: &[u8], column: usize) -> String {
+    String::from_utf8_lossy(line.get(column - 1..).unwrap_or_default())
         .trim_start_matches(['/', '*', '#', '-', '<', '!', ';', '%', '\'', ' '])
         .trim()
         .to_owned()

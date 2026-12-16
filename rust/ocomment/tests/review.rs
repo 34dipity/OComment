@@ -474,6 +474,43 @@ fn decisions_use_the_same_line_breaks_as_diagnostics() {
 }
 
 #[test]
+fn a_comment_beyond_the_preview_keeps_its_decision() {
+    let directory = tempfile::tempdir().unwrap();
+    let file = directory.path().join("example.rs");
+    let cases = [
+        (" ".repeat(80), "// TODO: check", "promise"),
+        ("\t".repeat(80), "// check", "explains-the-item-below"),
+        (
+            format!("let name = \"{}\"; ", "字".repeat(70)),
+            "// check",
+            "beside-code",
+        ),
+        ("\tfn f() {} ".to_owned(), "// TODO: check", "promise"),
+    ];
+    for (prefix, comment, expected) in cases {
+        let source = format!("{prefix}{comment}\npub fn example() {{}}\n");
+        std::fs::write(&file, &source).unwrap();
+        let output = run(
+            directory.path(),
+            &["check", "--format", "json", "example.rs"],
+        );
+        assert_eq!(output.status.code(), Some(1));
+        let json: serde_json::Value = serde_json::from_slice(&output.stdout).unwrap();
+        let token = &json["files"][0]["report"]["comments"][0];
+        assert_eq!(token["disposition"]["action"], "remove");
+        let group = &json["decisions"][0];
+        assert_eq!(group["decision"], expected, "{json}");
+        let finding = &group["findings"][0];
+        assert_eq!(finding["line"], 1);
+        assert_eq!(finding["end_line"], 1);
+        assert_eq!(finding["column"], prefix.len() + 1);
+        assert_eq!(finding["span"], token["span"]);
+        assert_eq!(finding["span"]["start"], prefix.len());
+        assert_eq!(finding["span"]["end"], prefix.len() + comment.len());
+    }
+}
+
+#[test]
 fn the_review_report_is_the_one_recorded_here() {
     let directory = project();
     let output = run(
