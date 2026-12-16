@@ -2,6 +2,45 @@
   "version": 1,
   "cases": [
     {
+      "id": "go-length-includes-documentation-sharing-a-line",
+      "note": "Go groups consecutive comments before a declaration. The documentation limit counts physical lines across adjoining blocks and a line comment.",
+      "language": "go",
+      "operation": "transform",
+      "options": {
+        "policy": "conservative",
+        "layout": "lines",
+        "allow": {
+          "max_doc_lines": 1
+        }
+      },
+      "source_utf8": "package main\n\n/* one */ /* two */\n// F does something.\nfunc F() {}\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 14,
+            "end": 23,
+            "kind": "doc-block",
+            "action": "remove"
+          },
+          {
+            "start": 24,
+            "end": 33,
+            "kind": "doc-block",
+            "action": "remove"
+          },
+          {
+            "start": 34,
+            "end": 54,
+            "kind": "doc-line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "package main\n\n \n\nfunc F() {}\n"
+      }
+    },
+    {
       "id": "go-doc-after-multiline-tail",
       "language": "go",
       "operation": "scan",

@@ -6392,7 +6392,10 @@ let matching_tag source (comment : comment) tags =
   in
   List.find_opt opens_with tags
 
-let prose_runs ?(join = fun _ _ -> true) source (comments : comment list) : comment list list =
+let documented (comment : comment) =
+  match comment.kind with DocLine | DocBlock -> true | _ -> false
+
+let prose_runs ?(separate_docs = false) source (comments : comment list) : comment list list =
   let rec build (acc : comment list list) (current : comment list) = function
     | [] -> List.rev (if current = [] then acc else List.rev current :: acc)
     | (comment : comment) :: rest ->
@@ -6407,8 +6410,10 @@ let prose_runs ?(join = fun _ _ -> true) source (comments : comment list) : comm
          let newlines = String.fold_left
              (fun total character -> if character = '\n' then total + 1 else total)
              0 between in
-         if only_space && newlines <= 1 && join previous comment
-            && not (has_code_before_it source comment.span.start)
+         if only_space && newlines <= 1
+            && (if separate_docs && (documented previous || documented comment)
+                then documented previous && documented comment
+                else not (has_code_before_it source comment.span.start))
          then build acc (comment :: current) rest
          else build (List.rev current :: acc) [comment] rest)
   in build [] [] comments
@@ -6831,9 +6836,6 @@ let restyle raw rules openers closers =
     | (_, None) -> None
     | (bytes, Some rule) -> Some (rule, bytes)
 
-let documented (comment : comment) =
-  match comment.kind with DocLine | DocBlock -> true | _ -> false
-
 let subject_to_shape = function
   | Line | Block | HtmlComment -> true
   | DocLine | DocBlock | License | Directive | Shebang | Encoding
@@ -6915,11 +6917,11 @@ let apply_allow_rules source options (comments : comment list) : comment list =
       else comment
     in
     let comments = List.map untrailing comments in
-    let limit_runs ~join applies bound input =
+    let limit_runs ~separate_docs applies bound input =
       match bound with
       | None -> input
       | Some limit ->
-        prose_runs ~join code input
+        prose_runs ~separate_docs code input
         |> List.concat_map (function
           | [] -> []
           | ((first : comment) :: _ as run) ->
@@ -6932,10 +6934,9 @@ let apply_allow_rules source options (comments : comment list) : comment list =
               else comment) run)
     in
     comments
-    |> limit_runs ~join:(fun _ _ -> true)
+    |> limit_runs ~separate_docs:false
       (fun (comment : comment) -> subject_to_shape comment.kind) rules.max_lines
-    |> limit_runs ~join:(fun a b -> documented a && documented b)
-      documented rules.max_doc_lines
+    |> limit_runs ~separate_docs:true documented rules.max_doc_lines
 
 let run_terminator source (first : comment) =
   let length = Bytes.length source in
@@ -7239,7 +7240,7 @@ let apply_style_rules_with source language options openers closers (comments : c
                  run_origin = Comments; run_rule = Wrap;
                  run_replacement = replacement } in
     let bound = if options.policy = RemoveNothing then None else options.allow.max_doc_lines in
-    let join left right = bound = None || documented left = documented right in
+    let separate_docs = Option.is_some bound in
     let reflow_group group =
       let runs = List.filter_map candidate (eligible group) in
       match bound, group with
@@ -7252,7 +7253,7 @@ let apply_style_rules_with source language options openers closers (comments : c
         ) original runs in
         if updated > max original limit then [] else runs
       | _ -> runs in
-    let runs = List.concat_map reflow_group (prose_runs ~join source comments) in
+    let runs = List.concat_map reflow_group (prose_runs ~separate_docs source comments) in
     let covered (span : byte_span) =
       List.exists (fun run ->
         run.run_span.start <= span.start && span.finish <= run.run_span.finish) runs in

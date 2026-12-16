@@ -266,19 +266,17 @@ pub(crate) fn apply_allow_rules(
         }
     }
 
-    if rules.max_lines.is_none() && rules.max_doc_lines.is_none() {
-        return;
-    }
-    for (start, end) in comment_runs(code, comments) {
-        let run = &mut comments[start..end];
-        if let Some(limit) = rules.max_lines {
-            limit_lines(code, run, limit, |comment| {
+    if let Some(limit) = rules.max_lines {
+        for (start, end) in comment_runs(code, comments) {
+            limit_lines(code, &mut comments[start..end], limit, |comment| {
                 reachable(source, comment, options, patterns)
             });
         }
-        if let Some(limit) = rules.max_doc_lines {
-            for docs in run.split_mut(|comment| !is_documentation(comment)) {
-                limit_lines(code, docs, limit.get(), |comment| {
+    }
+    if let Some(limit) = rules.max_doc_lines {
+        for (start, end) in runs_by_documentation(code, comments, true) {
+            if is_documentation(&comments[start]) {
+                limit_lines(code, &mut comments[start..end], limit.get(), |comment| {
                     unnamed(source, comment, options, patterns)
                 });
             }
@@ -666,10 +664,11 @@ fn runs_by_documentation(
         while end < comments.len() {
             let between = &source[comments[end - 1].span.end..comments[end].span.start];
             let newlines = between.iter().filter(|byte| **byte == b'\n').count();
-            if (separate && is_documentation(&comments[index]) != is_documentation(&comments[end]))
+            let doc_run = separate && is_documentation(&comments[index]);
+            if (separate && doc_run != is_documentation(&comments[end]))
                 || !between.iter().all(u8::is_ascii_whitespace)
                 || newlines > 1
-                || has_code_before_it(source, comments[end].span.start)
+                || (!doc_run && has_code_before_it(source, comments[end].span.start))
             {
                 break;
             }
