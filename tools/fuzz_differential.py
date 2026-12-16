@@ -285,9 +285,9 @@ def field_differences(left: object, right: object, prefix: str = "") -> list[Fie
         ]
     if left == right:
         return []
-    if prefix.endswith((".message", ".kind", ".code", ".action", ".reason")):
-        return [(prefix, json.dumps(left), json.dumps(right))]
-    return [(prefix, "", "")]
+    named = prefix.endswith((".message", ".kind", ".code", ".action", ".reason"))
+    values = (json.dumps(left), json.dumps(right)) if named else ("", "")
+    return [(prefix, *values)]
 
 
 def signature(language: str, left: object, right: object) -> Signature:
