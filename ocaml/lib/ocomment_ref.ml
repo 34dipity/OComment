@@ -1593,7 +1593,7 @@ let scan_go source options accumulator =
     | '/' when starts source i "//" || starts source i "/*" ->
       let block = Bytes.get source (i + 1) = '*' in
       let finish, closed = if block then block_end source i false
-        else (line_end source (i + 2), true) in
+        else (Lexeme.lf_line_end source (i + 2), true) in
       if not closed then add_error accumulator "unterminated-comment"
         "unterminated block comment" i finish;
       let span = (i, finish, block) in

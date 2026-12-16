@@ -2,6 +2,30 @@
   "version": 1,
   "cases": [
     {
+      "id": "go-doc-embedded-carriage-return",
+      "language": "go",
+      "operation": "transform",
+      "options": {
+        "policy": "conservative",
+        "layout": "lines"
+      },
+      "source_utf8": "package p\n// F returns the\r current value.\nfunc F() int { return 1 }\n",
+      "note": "An isolated carriage return inside a Go comment belongs to the same line of documentation.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 10,
+            "end": 42,
+            "kind": "doc-line",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "package p\n// F returns the\r current value.\nfunc F() int { return 1 }\n"
+      }
+    },
+    {
       "id": "go-attached-line-run",
       "language": "go",
       "operation": "transform",

@@ -1,4 +1,4 @@
-use super::{Scanner, block_end, byte_order_mark_width, consume_newline, line_end, starts};
+use super::{Scanner, block_end, byte_order_mark_width, consume_newline, lf_line_end, starts};
 use crate::{ByteSpan, CommentKind};
 
 fn name_start(byte: u8) -> bool {
@@ -51,7 +51,7 @@ impl Scanner<'_> {
                     }
                     line_start = false;
                     if bytes[pos + 1] == b'/' {
-                        let end = line_end(bytes, pos + 2);
+                        let end = lf_line_end(bytes, pos + 2);
                         self.add_comment(pos, end, CommentKind::Line);
                         pos = end;
                     } else {
