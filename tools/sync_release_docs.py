@@ -9,7 +9,6 @@ import re
 import sys
 import tomllib
 
-
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 PINNED_DOCS = (
     pathlib.Path("README.md"),

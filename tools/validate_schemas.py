@@ -9,6 +9,7 @@ import subprocess
 import tempfile
 import tomllib
 
+
 def _isolated_environment() -> dict[str, str]:
     environment = dict(os.environ)
     empty = tempfile.mkdtemp(prefix="ocomment-no-user-config-")

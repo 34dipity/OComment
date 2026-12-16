@@ -7,7 +7,6 @@ import subprocess
 import sys
 import tomllib
 
-
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 PUBLIC_CRATES = (
     ("ocomment-core", pathlib.Path("rust/ocomment-core/Cargo.toml")),

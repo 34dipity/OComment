@@ -6,7 +6,6 @@ import json
 import pathlib
 import re
 
-
 TARGETS = {
     "linux_x64": ("x86_64-unknown-linux-gnu", ".tar.gz"),
     "linux_arm64": ("aarch64-unknown-linux-gnu", ".tar.gz"),

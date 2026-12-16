@@ -1,16 +1,15 @@
 from __future__ import annotations
 
 import ast
-import pathlib
 import itertools
 import json
+import pathlib
 import re
 import subprocess
 import sys
 import textwrap
 import tomllib
 from collections.abc import Iterator
-
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 AUTOMATION = [ROOT / "action.yml", *sorted((ROOT / ".github/workflows").glob("*.yml"))]

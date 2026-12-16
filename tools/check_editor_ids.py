@@ -5,7 +5,6 @@ import pathlib
 import sys
 import tomllib
 
-
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 
 
