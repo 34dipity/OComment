@@ -6,7 +6,6 @@ edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
 repository.workspace = true
-homepage = "https://github.com/P4suta/OComment"
 documentation = "https://p4suta.github.io/OComment/"
 readme = "README.md"
 keywords = ["comments", "linter", "source-code", "lsp", "wasm"]

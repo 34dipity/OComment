@@ -6,7 +6,6 @@ edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
 repository.workspace = true
-homepage = "https://github.com/P4suta/OComment"
 documentation = "https://docs.rs/ocomment-core"
 readme = "README.md"
 keywords = ["comments", "lexer", "source-code", "scanner"]
@@ -20,14 +19,14 @@ workspace = true
 memchr.workspace = true
 regex.workspace = true
 serde.workspace = true
-serde_json.workspace = true
 thiserror.workspace = true
-toml.workspace = true
 unicode-width.workspace = true
 
 [dev-dependencies]
 base64.workspace = true
 proptest = "1.12.0"
+serde_json.workspace = true
+toml.workspace = true
 
 [package.metadata.docs.rs]
 all-features = true
