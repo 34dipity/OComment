@@ -125,7 +125,7 @@ def judge(found: dict[str, set[str]]) -> list[str]:
             )
             continue
         package, _ = ACCEPTED[identifier]
-        if package not in names:
+        if names != {package}:
             failures.append(
                 f"{identifier} is accepted here for `{package}` and OSV now "
                 f"reports it against {', '.join(sorted(names))}"
