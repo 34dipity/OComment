@@ -36,6 +36,66 @@
         "diagnostics": [],
         "output_utf8": "package demo\n\n// Demo is a doc comment on an item.\n// Second line of the same doc comment.\nfunc Demo() {}\n\n// an ordinary comment\nfunc other() {}\n"
       }
+    },
+    {
+      "id": "go-package-and-declarations",
+      "language": "go",
+      "operation": "transform",
+      "options": {
+        "policy": "conservative",
+        "layout": "lines"
+      },
+      "source_utf8": "//go:build linux\n\n// Package p holds values.\npackage p\n\n/* N is a number. */\ntype N int\n// Limit caps the value.\nconst Limit N = 4\n// Value is shared.\nvar Value N\n\n// Read returns n.\n//go:noinline\nfunc (n N) Read() N { return n }\n",
+      "note": "Package comments and named declarations accept both markers while build directives keep their protection.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 16,
+            "kind": "load-bearing",
+            "action": "keep"
+          },
+          {
+            "start": 18,
+            "end": 44,
+            "kind": "doc-line",
+            "action": "keep"
+          },
+          {
+            "start": 56,
+            "end": 76,
+            "kind": "doc-block",
+            "action": "keep"
+          },
+          {
+            "start": 88,
+            "end": 112,
+            "kind": "doc-line",
+            "action": "keep"
+          },
+          {
+            "start": 131,
+            "end": 150,
+            "kind": "doc-line",
+            "action": "keep"
+          },
+          {
+            "start": 164,
+            "end": 182,
+            "kind": "doc-line",
+            "action": "keep"
+          },
+          {
+            "start": 183,
+            "end": 196,
+            "kind": "load-bearing",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "//go:build linux\n\n// Package p holds values.\npackage p\n\n/* N is a number. */\ntype N int\n// Limit caps the value.\nconst Limit N = 4\n// Value is shared.\nvar Value N\n\n// Read returns n.\n//go:noinline\nfunc (n N) Read() N { return n }\n"
+      }
     }
   ]
 }

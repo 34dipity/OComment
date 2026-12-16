@@ -1,6 +1,18 @@
 use super::{Scanner, block_end, byte_order_mark_width, consume_newline, line_end, starts};
 use crate::{ByteSpan, CommentKind};
 
+fn declaration(bytes: &[u8], pos: usize) -> bool {
+    [b"func".as_slice(), b"type", b"var", b"const", b"package"]
+        .iter()
+        .any(|word| {
+            starts(bytes, pos, word)
+                && matches!(
+                    bytes.get(pos + word.len()),
+                    Some(b' ' | b'\t' | b'(' | b'\r' | b'\n' | b'/')
+                )
+        })
+}
+
 impl Scanner<'_> {
     pub(super) fn scan_go(&mut self) {
         let bytes = self.source;
@@ -48,10 +60,7 @@ impl Scanner<'_> {
                 byte => {
                     if let Some(first) = leading.take()
                         && line_start
-                        && starts(bytes, pos, b"func")
-                        && bytes.get(pos + 4).is_some_and(|b| {
-                            matches!(b, b' ' | b'\t' | b'(' | b'\r' | b'\n' | b'/')
-                        })
+                        && declaration(bytes, pos)
                     {
                         self.attach_go_docs(first);
                     }

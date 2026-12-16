@@ -1577,10 +1577,12 @@ let scan_go source options accumulator =
     add_comment accumulator source Go options kind start finish in
   let flush doc pending = List.iter (emit doc) (List.rev pending) in
   let declaration i =
-    starts source i "func" && i + 4 < size &&
-    match Bytes.get source (i + 4) with
-    | ' ' | '\t' | '(' | '\n' | '\r' | '/' -> true
-    | _ -> false in
+    List.exists (fun keyword ->
+      let last = i + String.length keyword in
+      last < size && starts source i keyword &&
+      match Bytes.get source last with
+      | ' ' | '\t' | '(' | '\n' | '\r' | '/' -> true
+      | _ -> false) ["package"; "var"; "const"; "type"; "func"] in
   let rec read depth line pending i =
     if i >= size then flush false pending else
     match Bytes.get source i with
