@@ -119,6 +119,74 @@ class PublishedHooks(unittest.TestCase):
 
 @unittest.skipUnless(hasattr(os, "openpty"), "needs a pseudo-terminal")
 class InteractiveFix(unittest.TestCase):
+    def run_summary_session(
+        self, script: bytes, files: dict[str, bytes], *args: str
+    ) -> tuple[int, bytes, bytes, dict[str, bytes]]:
+        binary = ROOT / "rust/target/debug/ocomment"
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            (root / ".ocomment.toml").write_text(
+                'version = 1\n[style]\nwrap = "sentence"\n', encoding="utf-8"
+            )
+            for name, source in files.items():
+                (root / name).write_bytes(source)
+            master, slave = os.openpty()
+            try:
+                os.write(master, script)
+                result = subprocess.run(
+                    [
+                        binary, "fix", "-i", "--color", "never", "--hyperlinks", "never",
+                        "--layout", "compact", *args, *files,
+                    ],
+                    cwd=root,
+                    env={**os.environ, "XDG_CONFIG_HOME": directory},
+                    stdin=slave,
+                    stdout=slave,
+                    stderr=subprocess.PIPE,
+                    timeout=15,
+                    check=False,
+                )
+                os.set_blocking(master, False)
+                output = os.read(master, 8192)
+            finally:
+                os.close(master)
+                os.close(slave)
+            written = {name: (root / name).read_bytes() for name in files}
+            return result.returncode, output, result.stderr, written
+
+    def test_pending_summary_stops_interactive_fix(self) -> None:
+        summary = b"/// Short summary. " + b"x" * 186 + b"\npub fn example() {}\n"
+        files = {"sample.rs": summary}
+        for args in ((), ("--format", "human")):
+            with self.subTest(args=args):
+                code, output, notes, written = self.run_summary_session(b"y\n", files, *args)
+                self.assertEqual(code, 1, (output, notes))
+                self.assertIn(b"sample.rs:1:1: warning[rust-summary]", output)
+                self.assertNotIn(b"Remove?", output)
+                self.assertNotIn(b"Nothing to fix", notes)
+                self.assertEqual(written, files)
+
+    def test_summary_positions_follow_only_accepted_edits(self) -> None:
+        summary = b"/// Short summary. " + b"x" * 186 + b"\npub fn example() {}\n"
+        original = b"// remove\n" + summary
+        files = {"a.rs": original, "b.rs": summary}
+        for answer in (b"y", b"n", b"a", b"d", b"q", b"x"):
+            with self.subTest(answer=answer):
+                code, output, _, written = self.run_summary_session(answer + b"\n", files)
+                if answer == b"x":
+                    self.assertEqual(code, 0)
+                    self.assertNotIn(b"warning[rust-summary]", output)
+                    self.assertEqual(written, files)
+                    continue
+                accepted = answer in (b"y", b"a")
+                line = 1 if accepted else 2
+                self.assertEqual(code, 1, output)
+                self.assertIn(f"a.rs:{line}:1: warning[rust-summary]".encode(), output)
+                self.assertIn(b"b.rs:1:1: warning[rust-summary]", output)
+                self.assertEqual(output.count(b"warning[rust-summary]"), 2)
+                self.assertEqual(written["a.rs"], summary if accepted else original)
+                self.assertEqual(written["b.rs"], summary)
+
     def test_accepted_edits_keep_the_denied_skip_status(self) -> None:
         binary = ROOT / "rust/target/debug/ocomment"
         with tempfile.TemporaryDirectory() as directory:

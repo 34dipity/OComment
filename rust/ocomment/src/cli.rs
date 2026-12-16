@@ -1116,16 +1116,35 @@ fn run_interactive(
     for line in output::skip_lines(skipped, presentation, verbosity) {
         output::note(&mut report, verbosity, Detail::Normal, &line)?;
     }
-    output::note(
-        &mut report,
-        verbosity,
-        Detail::Normal,
-        &output::interactive_summary(outcome),
-    )?;
+    let pending = selection.pending.len();
+    if pending > 0 {
+        let mut findings = output::stdout();
+        for message in selection.pending {
+            output::wrote(writeln!(findings, "{message}"))?;
+        }
+        output::finish(&mut findings)?;
+    }
+    if offered > 0 || pending == 0 {
+        output::note(
+            &mut report,
+            verbosity,
+            Detail::Normal,
+            &output::interactive_summary(outcome),
+        )?;
+    }
+    if pending > 0 {
+        output::note(
+            &mut report,
+            verbosity,
+            Detail::Normal,
+            &output::review_summaries(pending),
+        )?;
+    }
     if invalid {
         return Ok(2);
     }
-    deny_exit_code(denied, verbosity, false)
+    let denied = deny_exit_code(denied, verbosity, false)?;
+    Ok(denied.max(u8::from(pending > 0)))
 }
 
 const STDIN_ARGUMENT: &str = "-";

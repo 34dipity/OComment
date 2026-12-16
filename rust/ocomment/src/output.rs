@@ -1715,6 +1715,23 @@ fn render_review(
     write_commentary(output, files, skipped, options)
 }
 
+pub(crate) fn human_diagnostic(
+    path: &Path,
+    diagnostic: &Diagnostic,
+    (line, column): (usize, usize),
+    presentation: &Presentation,
+) -> String {
+    format!(
+        "{}:{line}:{column}: {}{}[{}]{}: {}",
+        display_path(path, presentation.hyperlinks),
+        color("\x1b[31m", presentation.color),
+        diagnostic.severity,
+        sanitize_message(&diagnostic.code),
+        color("\x1b[0m", presentation.color),
+        sanitize_message(&diagnostic.message)
+    )
+}
+
 fn render_human(
     output: &mut impl Write,
     files: &[ProcessedFile],
@@ -1765,15 +1782,7 @@ fn render_human(
                 .as_ref()
                 .expect("a diagnostic requested a line index")
                 .line_column(at);
-            let message = format!(
-                "{}:{line}:{column}: {}{}[{}]{}: {}",
-                display_path(&file.path, presentation.hyperlinks),
-                color("\x1b[31m", presentation.color),
-                diagnostic.severity,
-                sanitize_message(&diagnostic.code),
-                color("\x1b[0m", presentation.color),
-                sanitize_message(&diagnostic.message)
-            );
+            let message = human_diagnostic(&file.path, diagnostic, (line, column), &presentation);
             if operation.is_tidy_preview() {
                 writeln!(io::stderr().lock(), "{message}")?;
             } else {
@@ -2074,6 +2083,14 @@ fn advice_for(present: &[CommentKind], current: Policy) -> Option<String> {
     None
 }
 
+pub(crate) fn review_summaries(count: usize) -> String {
+    let decisions = match count {
+        1 => "1 Rust summary".to_owned(),
+        n => format!("{n} Rust summaries"),
+    };
+    format!("Review {decisions} before wrapping.")
+}
+
 fn summary_report(summary: &Summary, options: &RenderOptions, folded: bool) -> String {
     let skips = skip_clause(summary, folded);
     let nothing = nothing_to(options);
@@ -2087,11 +2104,8 @@ fn summary_report(summary: &Summary, options: &RenderOptions, folded: bool) -> S
         summary_line(summary, options)
     };
     if summary.summary_decisions > 0 {
-        let count = match summary.summary_decisions {
-            1 => "1 Rust summary".to_owned(),
-            n => format!("{n} Rust summaries"),
-        };
-        report.push_str(&format!(" Review {count} before wrapping."));
+        report.push(' ');
+        report.push_str(&review_summaries(summary.summary_decisions));
     }
     if summary.io_errors > 0 {
         report.push_str(&format!(" {}.", plural(summary.io_errors, "I/O error")));

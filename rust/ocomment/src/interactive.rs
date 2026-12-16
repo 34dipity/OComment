@@ -1,11 +1,12 @@
 use crate::{
     atomic::WritePlan,
     output::{
-        LineIndex, Presentation, ProcessedFile, color, sanitize_path, sanitize_source_line, wrote,
+        LineIndex, Presentation, ProcessedFile, color, human_diagnostic, sanitize_path,
+        sanitize_source_line, written_span, wrote,
     },
 };
 use anyhow::Result;
-use ocomment_core::{Comment, Edit, apply_edits};
+use ocomment_core::{Comment, Diagnostic, Edit, SourceMap, apply_edits};
 use std::{
     borrow::Cow,
     io::{BufRead, Write},
@@ -14,6 +15,7 @@ use std::{
 #[derive(Default)]
 pub struct Selection<'a> {
     pub plans: Vec<WritePlan<'a>>,
+    pub pending: Vec<String>,
     pub accepted: usize,
     pub declined: usize,
     pub aborted: bool,
@@ -46,8 +48,9 @@ pub fn select<'a>(
     let mut position = 0usize;
     let mut stopped = false;
     for file in files {
-        let items = offers(file);
-        if items.is_empty() {
+        let items = if stopped { Vec::new() } else { offers(file) };
+        let diagnostics = &file.result.report.diagnostics;
+        if items.is_empty() && diagnostics.is_empty() {
             continue;
         }
         let mut accepted: Vec<Edit> = Vec::new();
@@ -98,18 +101,34 @@ pub fn select<'a>(
                 selection.declined += 1;
             }
         }
-        if !accepted.is_empty() {
-            let replacement = apply_edits(&file.source, &accepted);
-            if replacement != file.source {
-                selection.plans.push(WritePlan {
-                    path: file.path.clone(),
-                    original: Cow::Borrowed(&file.source),
-                    replacement: Cow::Owned(replacement),
-                });
+        let replacement = if accepted.is_empty() {
+            Cow::Borrowed(file.source.as_slice())
+        } else {
+            Cow::Owned(apply_edits(&file.source, &accepted))
+        };
+        if diagnostics.iter().any(Diagnostic::is_rust_summary) {
+            let map = SourceMap::from_edits(file.source.len(), &accepted);
+            let index = if accepted.is_empty() {
+                lines
+            } else {
+                LineIndex::new(&replacement)
+            };
+            for diagnostic in diagnostics.iter().filter(|item| item.is_rust_summary()) {
+                let location = index.line_column(written_span(&map, diagnostic.span).start);
+                selection.pending.push(human_diagnostic(
+                    &file.path,
+                    diagnostic,
+                    location,
+                    presentation,
+                ));
             }
         }
-        if stopped {
-            break;
+        if replacement.as_ref() != file.source {
+            selection.plans.push(WritePlan {
+                path: file.path.clone(),
+                original: Cow::Borrowed(&file.source),
+                replacement,
+            });
         }
     }
     Ok(selection)
