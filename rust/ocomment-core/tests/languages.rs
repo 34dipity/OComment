@@ -145,6 +145,50 @@ fn cpp_raw_strings_hide_delimiters_and_invalid_raw_strings_stop_fix() {
 }
 
 #[test]
+fn go_rechecks_the_preamble_when_the_import_path_changes() {
+    use ocomment_core::{DocumentChange, IncrementalDocument};
+
+    for prefix in [
+        "package p\n// int f();\nimport\n/* bridge */\n\"",
+        "package p\n// int f();\nimport (\n\"",
+        "package p\nimport (\n// int f();\n\"",
+    ] {
+        let suffix = if prefix.contains("import (") {
+            "\"\n)\n"
+        } else {
+            "\"\n"
+        };
+        let new = |path: &str, version| {
+            IncrementalDocument::new(
+                format!("{prefix}{path}{suffix}").into_bytes(),
+                Language::Go,
+                ScanOptions::default(),
+                version,
+            )
+        };
+        let mut document = new("fmt", 1);
+        for (version, old, path, kind) in [
+            (2, "fmt", "C", CommentKind::LoadBearing),
+            (3, "C", "fmt", CommentKind::Line),
+        ] {
+            document
+                .apply_changes(
+                    &[DocumentChange {
+                        span: ByteSpan::new(prefix.len(), prefix.len() + old.len()),
+                        replacement: path.as_bytes().to_vec(),
+                    }],
+                    version,
+                )
+                .unwrap();
+            let full = new(path, version);
+            assert_eq!(full.report().comments[0].kind, kind);
+            assert_eq!(document.report(), full.report(), "{prefix} at {version}");
+            assert_eq!(document.safe_checkpoints(), full.safe_checkpoints());
+        }
+    }
+}
+
+#[test]
 fn go_build_and_compiler_directives_are_protected() {
     let source = b"//go:build linux\n// +build linux\n//line generated.go:1\n// ordinary\n";
     let report = scan(source, Language::Go, ScanOptions::default());
