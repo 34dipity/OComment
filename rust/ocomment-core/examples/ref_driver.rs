@@ -67,14 +67,35 @@ fn check_option_shapes(options: &Value) -> Result<(), String> {
             return Err(format!("{name} must contain strings"));
         }
     }
-    if let Some(patterns) = options["protected"].as_array() {
-        for pattern in patterns {
-            if !pattern.is_object() || pattern.get("tier").is_some_and(|tier| !tier.is_string()) {
-                return Err("expected a protected pattern with an optional tier string".into());
+    check_records(options, "protected", Some("tier"))
+}
+
+fn check_records(value: &Value, name: &str, enum_field: Option<&str>) -> Result<(), String> {
+    if let Some(records) = value[name].as_array() {
+        for record in records {
+            if !record.is_object() {
+                return Err(format!("{name} must contain objects"));
+            }
+            if let Some(field) = enum_field
+                && record.get(field).is_some_and(|item| !item.is_string())
+            {
+                return Err(format!("{field} must be a string"));
             }
         }
     }
     Ok(())
+}
+
+fn parse_profile(request: &Value) -> Result<DeclarativeProfile, String> {
+    let value = request
+        .get("profile")
+        .filter(|item| item.is_object())
+        .ok_or("expected a profile object")?;
+    check_records(value, "line_comments", Some("kind"))?;
+    check_records(value, "block_comments", Some("kind"))?;
+    check_records(value, "strings", None)?;
+    check_records(value, "protected_patterns", Some("tier"))?;
+    serde_json::from_value(value.clone()).map_err(|error| error.to_string())
 }
 
 fn handle(request: &Value) -> Result<Value, String> {
@@ -168,18 +189,14 @@ fn handle(request: &Value) -> Result<Value, String> {
             Ok(transform_json(&result))
         }
         "scan-profile" => {
-            let profile: DeclarativeProfile =
-                serde_json::from_value(request.get("profile").cloned().ok_or("missing profile")?)
-                    .map_err(|error| error.to_string())?;
+            let profile = parse_profile(request)?;
             serde_json::to_value(
                 scan_profile(&source, &profile, scan_options).map_err(|error| error.to_string())?,
             )
             .map_err(|error| error.to_string())
         }
         "transform-profile" => {
-            let profile: DeclarativeProfile =
-                serde_json::from_value(request.get("profile").cloned().ok_or("missing profile")?)
-                    .map_err(|error| error.to_string())?;
+            let profile = parse_profile(request)?;
             let result = transform_profile(
                 &source,
                 &profile,

@@ -158,6 +158,11 @@ class ProfileFields(unittest.TestCase):
         }
         changes: tuple[dict[str, object], ...] = (
             {"extensons": []},
+            {"line_comments": [["//"]]},
+            {"line_comments": [{"start": "//", "kind": {"line": None}}]},
+            {"block_comments": [["/*", "*/"]]},
+            {"strings": [["'", "'"]]},
+            {"protected_patterns": [["A", "reason"]]},
             {"filenames": [None]},
             {"extensions": None},
             {"doc_continuation": 1},
