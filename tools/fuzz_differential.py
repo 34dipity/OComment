@@ -6,11 +6,12 @@ import pathlib
 import random
 import sys
 import tomllib
+from typing import TYPE_CHECKING
 
-if __package__:
-    from .differential import run
+if TYPE_CHECKING or __package__:
+    from .differential import run, same_json
 else:
-    from differential import run
+    from differential import run, same_json
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 RUST = ROOT / "rust/target/debug/examples/ref_driver"
@@ -247,7 +248,7 @@ def compare(requests):
     return [
         (item, left, right)
         for item, left, right in zip(requests, rust, ocaml, strict=True)
-        if left != right
+        if not same_json(left, right)
     ]
 
 

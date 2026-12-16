@@ -354,6 +354,13 @@ class Protocol(unittest.TestCase):
                 self.assertIn(f"{missing} is missing.", error.getvalue())
                 self.assertIn(command, error.getvalue())
 
+    def test_fuzz_preserves_boolean_differences_inside_reports(self) -> None:
+        item = {"id": "one"}
+        left = {"id": "one", "ok": {"report": {"valid": True}}}
+        right = {"id": "one", "ok": {"report": {"valid": 1}}}
+        with patch.object(fuzz_differential, "run", side_effect=[[left], [right]]):
+            self.assertEqual(fuzz_differential.compare([item]), [(item, left, right)])
+
     def test_fuzz_exercises_the_removal_policies(self) -> None:
         self.assertCountEqual(
             fuzz_differential.POLICIES, ("conservative", "standard", "all")
