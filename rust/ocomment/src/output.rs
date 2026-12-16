@@ -1704,7 +1704,8 @@ fn render_review(
         if summarise && let Some((path, count)) = busiest(&groups) {
             wrote(writeln!(
                 output,
-                "   {bold}ocomment check {path}{reset}{dim}   the {count} in one file, in full{reset}"
+                "   {bold}Start with {path}{reset}{dim}   {} to review{reset}",
+                comments(count, "")
             ))?;
         }
         let count = plural(removable, "removal candidate");

@@ -977,7 +977,7 @@ fn a_report_too_large_to_read_becomes_one_to_navigate() {
         "the report does not say where they are:\n{stdout}"
     );
     assert!(
-        stdout.contains("ocomment check crowded.rs"),
+        stdout.contains("Start with crowded.rs") && !stdout.contains("ocomment check crowded.rs"),
         "the report does not say where to start:\n{stdout}"
     );
     assert!(
