@@ -1085,16 +1085,18 @@ pub(crate) fn sanitize_source_line(text: &str) -> String {
 
 pub(crate) fn source_excerpt(head: &str, body: &str) -> String {
     let mut line = String::new();
-    let mut column = append_source(&mut line, 0, head);
-    if !body.is_empty()
-        && (column >= PREVIEW_COLUMNS - 1
-            || line.chars().count() >= PREVIEW_COLUMNS * PREVIEW_CHARS_PER_COLUMN - 1)
+    let column = append_source(&mut line, 0, head);
+    let max_chars = PREVIEW_COLUMNS * PREVIEW_CHARS_PER_COLUMN;
+    let long_prefix = column > PREVIEW_COLUMNS / 2 || line.chars().count() > max_chars / 2;
+    let width = append_source(&mut line, column, body);
+    if long_prefix
+        && !body.is_empty()
+        && (width > PREVIEW_COLUMNS || line.chars().count() > max_chars)
     {
         line.clear();
         line.push_str("… ");
-        column = 2;
+        append_source(&mut line, 2, body);
     }
-    append_source(&mut line, column, body);
     truncate(line, PREVIEW_COLUMNS)
 }
 
@@ -3675,6 +3677,24 @@ mod tests {
             rendered.chars().count()
         );
         assert!(rendered.ends_with('\u{2026}'), "truncation is unmarked");
+    }
+
+    #[test]
+    fn a_long_prefix_yields_to_the_comment_only_when_the_line_overflows() {
+        let tail = "// TODO: review";
+        let prefix = " ".repeat(PREVIEW_COLUMNS - tail.len());
+        assert_eq!(source_excerpt(&prefix, tail), format!("{prefix}{tail}"));
+        let zero_width = "\u{301}".repeat(PREVIEW_COLUMNS * PREVIEW_CHARS_PER_COLUMN - 2);
+        for head in [" ".repeat(69), "字".repeat(35), "\t".repeat(9), zero_width] {
+            let preview = source_excerpt(&head, tail);
+            assert_eq!(preview, "… // TODO: review");
+            let raw = format!("{tail} \u{1b} \u{202e} {}", "語".repeat(90));
+            let shown = source_excerpt(&head, &raw);
+            assert!(shown.starts_with("… // TODO: review � � "));
+            assert!(shown.ends_with('…'));
+            assert!(shown.chars().map(columns).sum::<usize>() <= PREVIEW_COLUMNS);
+            assert!(shown.chars().count() <= PREVIEW_COLUMNS * PREVIEW_CHARS_PER_COLUMN);
+        }
     }
 
     #[test]
