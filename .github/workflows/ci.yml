@@ -302,13 +302,13 @@ jobs:
           frontend=${directive#"# syntax="}
           builder=
           while read -r keyword image stage; do
-            if [[ "$keyword" == FROM && "$stage" == "AS builder" ]]; then
-              builder=$image
+            if [[ "${keyword}" == FROM && "${stage}" == "AS builder" ]]; then
+              builder=${image}
               break
             fi
           done < Dockerfile
-          if [[ ! $frontend =~ ^docker/dockerfile:1@sha256:[0-9a-f]{64}$ ||
-                ! $builder =~ ^rust:[A-Za-z0-9._-]+@sha256:[0-9a-f]{64}$ ]]; then
+          if [[ ! ${frontend} =~ ^docker/dockerfile:1@sha256:[0-9a-f]{64}$ ||
+                ! ${builder} =~ ^rust:[A-Za-z0-9._-]+@sha256:[0-9a-f]{64}$ ]]; then
             echo "::error::Pin the Dockerfile frontend and Rust builder by digest"
             exit 1
           fi
@@ -316,20 +316,20 @@ jobs:
           select_pinned_image() {
             local reference=$1 registry
             for registry in docker.io mirror.gcr.io; do
-              echo "Checking $registry/$reference" >&2
-              if docker buildx imagetools inspect "$registry/$reference" >/dev/null; then
-                echo "$registry/$reference"
+              echo "Checking ${registry}/${reference}" >&2
+              if docker buildx imagetools inspect "${registry}/${reference}" >/dev/null; then
+                echo "${registry}/${reference}"
                 return 0
               fi
             done
             return 1
           }
-          syntax=$(select_pinned_image "$frontend")
-          base=$(select_pinned_image "library/$builder")
+          syntax=$(set -e; select_pinned_image "${frontend}")
+          base=$(set -e; select_pinned_image "library/${builder}")
           {
-            echo "CI_DOCKERFILE=$syntax"
-            echo "CI_RUST_CONTEXT=$builder=docker-image://$base"
-          } >>"$GITHUB_ENV"
+            echo "CI_DOCKERFILE=${syntax}"
+            echo "CI_RUST_CONTEXT=${builder}=docker-image://${base}"
+          } >>"${GITHUB_ENV:?}"
       - name: Build the image from source
         shell: bash
         run: |
@@ -341,9 +341,9 @@ jobs:
           set -euo pipefail
           docker run --rm ocomment:ci --version
           status=0
-          docker run --rm -v "$PWD/spec:/src" ocomment:ci check --format json \
+          docker run --rm -v "${PWD}/spec:/src" ocomment:ci check --format json \
             >container-report.json || status=$?
-          if [ "$status" -gt 1 ]; then
+          if [[ "${status}" -gt 1 ]]; then
             echo "::error::the image failed to scan the mounted directory (exit ${status})"
             exit 1
           fi
