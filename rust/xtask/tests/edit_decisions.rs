@@ -251,6 +251,57 @@ fn bounded_routes_require_a_current_proof() {
     assert_eq!(missing_proofs(&probes).len(), 3);
 }
 
+#[derive(Default)]
+struct ConstructsEdit(bool);
+
+impl Visit<'_> for ConstructsEdit {
+    fn visit_expr_struct(&mut self, expression: &syn::ExprStruct) {
+        self.0 |= expression.path.segments.last().unwrap().ident == "Edit";
+        syn::visit::visit_expr_struct(self, expression);
+    }
+}
+
+fn constructs_edit(source: &str) -> bool {
+    let mut visitor = ConstructsEdit::default();
+    visitor.visit_file(&syn::parse_file(source).unwrap());
+    visitor.0
+}
+
+fn check_constructors(root: &std::path::Path, directory: &std::path::Path) {
+    for entry in std::fs::read_dir(directory).unwrap() {
+        let entry = entry.unwrap();
+        let path = entry.path();
+        let kind = entry.file_type().unwrap();
+        if kind.is_dir() {
+            check_constructors(root, &path);
+        } else if path.extension().is_some_and(|extension| extension == "rs") {
+            assert!(kind.is_file(), "expected source file at {}", path.display());
+            let relative = path.strip_prefix(root).unwrap();
+            if !MODULES
+                .iter()
+                .any(|(name, _)| relative == std::path::Path::new(name).with_extension("rs"))
+            {
+                let source = std::fs::read_to_string(&path).unwrap();
+                assert!(
+                    !constructs_edit(&source),
+                    "classify edits in {}",
+                    relative.display()
+                );
+            }
+        }
+    }
+}
+
+#[test]
+fn direct_edit_constructors_belong_to_classified_modules() {
+    assert!(constructs_edit(
+        "fn extra() { Some(crate::Edit { span, replacement }) }"
+    ));
+    assert!(!constructs_edit("fn other() { let label = \"Edit {\"; }"));
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../ocomment-core/src");
+    check_constructors(&root, &root);
+}
+
 #[test]
 fn nested_decisions_need_their_own_route() {
     let source = "struct Plan; impl Plan { fn run() { fn change() {} } }";
