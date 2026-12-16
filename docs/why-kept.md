@@ -59,7 +59,7 @@ $ ocomment check --explain
       kept: matched keep_regex #0 `^//\s*NOTE\b` ([policy] in .ocomment.toml)
 
   ──────────────────────────────────────────────────────────────────────
-   ocomment fix   removes all 1, including anything above you meant to keep
+   Review 1 removal candidate before applying changes.
 
 Found 1 removable comment in 1 file (2 files scanned). Run `ocomment fix` to remove it. 1 file skipped (generated file: 1; use -v to list).
 ```
