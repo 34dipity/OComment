@@ -92,6 +92,15 @@ def decode_binary(field: str, value: object) -> bytes:
     return raw
 
 
+def text_bytes(field: str, value: object) -> bytes:
+    if not isinstance(value, str):
+        raise SystemExit(f"{field}: expected a string")
+    try:
+        return value.encode("utf-8")
+    except UnicodeEncodeError as error:
+        raise SystemExit(f"{field}: invalid UTF-8 ({error})") from error
+
+
 def source_bytes(case):
     encoded = "source_base64" in case
     text = "source_utf8" in case
@@ -99,7 +108,7 @@ def source_bytes(case):
         raise SystemExit(f"{case['id']}: exactly one of `source_utf8` and `source_base64`")
     if encoded:
         return decode_binary("source_base64", case["source_base64"])
-    return case["source_utf8"].encode("utf-8")
+    return text_bytes("source_utf8", case["source_utf8"])
 
 
 def request(case):
@@ -124,7 +133,7 @@ def expected_bytes(expect):
     if "output_base64" in expect:
         return decode_binary("output_base64", expect["output_base64"])
     if "output_utf8" in expect:
-        return expect["output_utf8"].encode("utf-8")
+        return text_bytes("output_utf8", expect["output_utf8"])
     return None
 
 

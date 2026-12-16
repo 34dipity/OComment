@@ -251,6 +251,19 @@ class Protocol(unittest.TestCase):
             ):
                 differential.check_expect({"expect": {"output_utf8": "a"}}, output)
 
+    def test_text_fields_must_represent_utf8_strings(self) -> None:
+        for value in (None, 12, "\ud800"):
+            with (
+                self.subTest(value=value, field="source"),
+                self.assertRaisesRegex(SystemExit, "source_utf8"),
+            ):
+                differential.source_bytes({"id": "a", "source_utf8": value})
+            with (
+                self.subTest(value=value, field="output"),
+                self.assertRaisesRegex(SystemExit, "output_utf8"),
+            ):
+                differential.expected_bytes({"output_utf8": value})
+
     def test_default_policy_is_canonical(self) -> None:
         case = {"id": "a", "language": "rust", "source_utf8": ""}
         options = differential.request(case)["options"]
