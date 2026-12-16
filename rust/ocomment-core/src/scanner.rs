@@ -49,7 +49,13 @@ impl PreparedScanner {
     pub fn scan(&self, source: &[u8], language: Language) -> ScanReport {
         let mut report = scan_prepared_internal(source, language, self, 0, false, None).0;
         apply_allow_rules(source, &mut report.comments, &self.options, &self.patterns);
-        report.runs = apply_style_rules(source, language, &mut report.comments, &self.options);
+        report.runs = apply_style_rules(
+            source,
+            language,
+            &mut report.comments,
+            &self.options,
+            &mut report.diagnostics,
+        );
         report
     }
 
@@ -427,8 +433,29 @@ pub(crate) fn apply_style_rules(
     language: Language,
     comments: &mut [Comment],
     options: &ScanOptions,
+    diagnostics: &mut Vec<Diagnostic>,
 ) -> Vec<crate::ProseRun> {
-    apply_style_rules_with(source, language, comments, options, crate::Markers::BUILTIN)
+    apply_style_rules_with(
+        source,
+        language,
+        comments,
+        options,
+        crate::Markers::BUILTIN,
+        diagnostics,
+    )
+}
+
+fn splits_rust_summary(source: &[u8], run: &[Comment], replacement: &[u8]) -> bool {
+    let [first] = run else {
+        return false;
+    };
+    first.kind == CommentKind::DocLine
+        && replacement.contains(&b'\n')
+        && source
+            .get(first.span.start..first.span.end)
+            .and_then(|raw| raw.get(3..))
+            .and_then(|raw| std::str::from_utf8(raw).ok())
+            .is_some_and(|text| text.trim().chars().nth(200).is_some())
 }
 
 #[must_use]
@@ -438,6 +465,7 @@ pub(crate) fn apply_style_rules_with(
     comments: &mut [Comment],
     options: &ScanOptions,
     markers: crate::Markers<'_>,
+    diagnostics: &mut Vec<Diagnostic>,
 ) -> Vec<crate::ProseRun> {
     if options.style.is_empty() {
         return Vec::new();
@@ -463,6 +491,13 @@ pub(crate) fn apply_style_rules_with(
             if let Some(replacement) =
                 crate::style::reflow_run(source, run, &options.style, markers, &tags)
             {
+                if language == Language::Rust
+                    && options.style.wrap == crate::Wrap::Sentence
+                    && splits_rust_summary(source, run, &replacement)
+                {
+                    diagnostics.push(Diagnostic::rust_summary(run[0].span));
+                    continue;
+                }
                 runs.push(crate::ProseRun {
                     span: crate::ByteSpan::new(run[0].span.start, run[run.len() - 1].span.end),
                     origin: crate::ProseOrigin::Comments,

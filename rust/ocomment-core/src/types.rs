@@ -1932,6 +1932,16 @@ pub const ERROR_CODES: [(&str, Damage); 19] = [
 ];
 
 impl Diagnostic {
+    pub(crate) fn rust_summary(span: ByteSpan) -> Self {
+        Self {
+            code: "rust-summary".into(),
+            severity: Severity::Warning,
+            message: "Choose where the Rust summary ends before wrapping the first paragraph."
+                .into(),
+            span,
+        }
+    }
+
     /// How far this reaches, for a caller deciding what it may still act on.
     ///
     /// Anything milder than an error damages nothing by construction: a warning is something the caller should look at in a source that lexed.

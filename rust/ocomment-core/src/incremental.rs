@@ -130,8 +130,13 @@ impl IncrementalDocument {
             &options,
             &prepared.patterns,
         );
-        report.runs =
-            crate::scanner::apply_style_rules(&source, language, &mut report.comments, &options);
+        report.runs = crate::scanner::apply_style_rules(
+            &source,
+            language,
+            &mut report.comments,
+            &options,
+            &mut report.diagnostics,
+        );
         let checkpoints = line_checkpoints(&source);
         let last_rescan = ByteSpan::new(0, source.len());
         Self {
@@ -315,8 +320,13 @@ impl IncrementalDocument {
             &self.options,
             &self.prepared.patterns,
         );
-        let runs =
-            crate::scanner::apply_style_rules(&next, self.language, &mut comments, &self.options);
+        let runs = crate::scanner::apply_style_rules(
+            &next,
+            self.language,
+            &mut comments,
+            &self.options,
+            &mut suffix.diagnostics,
+        );
         let report = ScanReport {
             comments,
             runs,

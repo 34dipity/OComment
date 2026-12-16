@@ -7273,7 +7273,23 @@ let safe_to_reflow source language (run : comment list) =
       comment.disposition = Keep yaml_structural_trail) run)
     && (not (reads_a_preamble language) || line_span source 0 first.span.start > 2)
 
-let apply_style_rules_with source language options openers closers (comments : comment list)
+let splits_rust_summary source (run : comment list) replacement =
+  match run with
+  | [first] when first.kind = DocLine && Bytes.contains replacement '\n' ->
+    let start = first.span.start + 3 in
+    let length = max 0 (first.span.finish - start) in
+    let text = String.trim (Bytes.sub_string source start length) in
+    let rec exceeds offset left =
+      if offset >= String.length text then false
+      else if left = 0 then true
+      else
+        let decoded = String.get_utf_8_uchar text offset in
+        Uchar.utf_decode_is_valid decoded &&
+        exceeds (offset + Uchar.utf_decode_length decoded) (left - 1)
+    in is_utf8 text && exceeds 0 200
+  | _ -> false
+
+let apply_style_rules_with ?(warn = fun _ -> ()) source language options openers closers (comments : comment list)
     : comment list * prose_run list =
   if style_rules_empty options.style then (comments, [])
   else begin
@@ -7297,6 +7313,11 @@ let apply_style_rules_with source language options openers closers (comments : c
         let tags = if subject_to_shape (List.hd run).kind
           then options.allow.tags @ options.allow.expiring_tags else [] in
         match reflow_run source run options.style openers closers tags with
+        | Some replacement when language = Rust && options.style.wrap = Sentence &&
+            splits_rust_summary source run replacement ->
+          warn { code = "rust-summary"; message = "Choose where the Rust summary ends before wrapping the first paragraph.";
+            severity = Warning; span = (List.hd run).span };
+          None
         | None -> None
         | Some replacement ->
           let first = List.hd run and last = List.nth run (List.length run - 1) in
@@ -7383,8 +7404,8 @@ let apply_style_rules_with source language options openers closers (comments : c
     (comments, runs)
   end
 
-let apply_style_rules source language options comments =
-  apply_style_rules_with source language options comment_openers comment_closers comments
+let apply_style_rules source language options comments warn =
+  apply_style_rules_with ~warn source language options comment_openers comment_closers comments
 
 let rec scan_html source language options accumulator =
   let tag_boundary = function None -> true | Some character ->
@@ -7512,7 +7533,8 @@ and scan source language options =
   let comments = List.rev accumulator.comments_rev
     |> List.map (fun (comment : comment) -> { comment with span = clamp comment.span }) in
   let comments = apply_allow_rules source options comments in
-  let comments, runs = apply_style_rules source language options comments in
+  let comments, runs = apply_style_rules source language options comments
+    (fun warning -> accumulator.diagnostics_rev <- warning :: accumulator.diagnostics_rev) in
   let diagnostics = List.rev accumulator.diagnostics_rev
     |> List.map (fun (diagnostic : diagnostic) -> { diagnostic with span = clamp diagnostic.span }) in
   { language; comments; runs; diagnostics; valid = not (List.exists (fun diagnostic -> diagnostic.severity = Error) diagnostics) }
