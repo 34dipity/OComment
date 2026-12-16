@@ -486,6 +486,8 @@ pub enum SkipReason {
     Binary,
     /// Turned off by `[languages.<name>] enabled = false`.
     LanguageDisabled,
+    /// The filename or header marks the file as generated.
+    GeneratedFile,
 }
 
 impl SkipReason {
@@ -497,6 +499,7 @@ impl SkipReason {
             Self::TooLarge => "too large",
             Self::Binary => "binary",
             Self::LanguageDisabled => "language disabled",
+            Self::GeneratedFile => crate::generated::REASON,
         }
     }
 }
@@ -3126,6 +3129,7 @@ mod tests {
             (SkipReason::UnknownLanguage, crate::files::NO_LANGUAGE),
             (SkipReason::TooLarge, "larger than 1048576 bytes"),
             (SkipReason::Binary, "binary file (NUL byte)"),
+            (SkipReason::GeneratedFile, crate::generated::REASON),
             (
                 SkipReason::LanguageDisabled,
                 "language disabled by configuration",

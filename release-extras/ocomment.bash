@@ -253,7 +253,7 @@ _ocomment() {
                     return 0
                     ;;
                 --deny-skipped)
-                    _ocomment_candidates -W "unknown-language unreadable too-large binary language-disabled" -- "${cur}"
+                    _ocomment_candidates -W "unknown-language unreadable too-large binary language-disabled generated-file" -- "${cur}"
                     return 0
                     ;;
                 --format)
@@ -343,7 +343,7 @@ _ocomment() {
                     return 0
                     ;;
                 --deny-skipped)
-                    _ocomment_candidates -W "unknown-language unreadable too-large binary language-disabled" -- "${cur}"
+                    _ocomment_candidates -W "unknown-language unreadable too-large binary language-disabled generated-file" -- "${cur}"
                     return 0
                     ;;
                 --format)
@@ -429,7 +429,7 @@ _ocomment() {
                     return 0
                     ;;
                 --deny-skipped)
-                    _ocomment_candidates -W "unknown-language unreadable too-large binary language-disabled" -- "${cur}"
+                    _ocomment_candidates -W "unknown-language unreadable too-large binary language-disabled generated-file" -- "${cur}"
                     return 0
                     ;;
                 --format)
@@ -515,7 +515,7 @@ _ocomment() {
                     return 0
                     ;;
                 --deny-skipped)
-                    _ocomment_candidates -W "unknown-language unreadable too-large binary language-disabled" -- "${cur}"
+                    _ocomment_candidates -W "unknown-language unreadable too-large binary language-disabled generated-file" -- "${cur}"
                     return 0
                     ;;
                 --format)
@@ -605,7 +605,7 @@ _ocomment() {
                     return 0
                     ;;
                 --deny-skipped)
-                    _ocomment_candidates -W "unknown-language unreadable too-large binary language-disabled" -- "${cur}"
+                    _ocomment_candidates -W "unknown-language unreadable too-large binary language-disabled generated-file" -- "${cur}"
                     return 0
                     ;;
                 --format)
@@ -695,7 +695,7 @@ _ocomment() {
                     return 0
                     ;;
                 --deny-skipped)
-                    _ocomment_candidates -W "unknown-language unreadable too-large binary language-disabled" -- "${cur}"
+                    _ocomment_candidates -W "unknown-language unreadable too-large binary language-disabled generated-file" -- "${cur}"
                     return 0
                     ;;
                 --format)
@@ -781,7 +781,7 @@ _ocomment() {
                     return 0
                     ;;
                 --deny-skipped)
-                    _ocomment_candidates -W "unknown-language unreadable too-large binary language-disabled" -- "${cur}"
+                    _ocomment_candidates -W "unknown-language unreadable too-large binary language-disabled generated-file" -- "${cur}"
                     return 0
                     ;;
                 --format)
@@ -871,7 +871,7 @@ _ocomment() {
                     return 0
                     ;;
                 --deny-skipped)
-                    _ocomment_candidates -W "unknown-language unreadable too-large binary language-disabled" -- "${cur}"
+                    _ocomment_candidates -W "unknown-language unreadable too-large binary language-disabled generated-file" -- "${cur}"
                     return 0
                     ;;
                 --format)
@@ -1335,7 +1335,7 @@ _ocomment() {
                     return 0
                     ;;
                 --deny-skipped)
-                    _ocomment_candidates -W "unknown-language unreadable too-large binary language-disabled" -- "${cur}"
+                    _ocomment_candidates -W "unknown-language unreadable too-large binary language-disabled generated-file" -- "${cur}"
                     return 0
                     ;;
                 --format)
@@ -1421,7 +1421,7 @@ _ocomment() {
                     return 0
                     ;;
                 --deny-skipped)
-                    _ocomment_candidates -W "unknown-language unreadable too-large binary language-disabled" -- "${cur}"
+                    _ocomment_candidates -W "unknown-language unreadable too-large binary language-disabled generated-file" -- "${cur}"
                     return 0
                     ;;
                 --format)
@@ -1507,7 +1507,7 @@ _ocomment() {
                     return 0
                     ;;
                 --deny-skipped)
-                    _ocomment_candidates -W "unknown-language unreadable too-large binary language-disabled" -- "${cur}"
+                    _ocomment_candidates -W "unknown-language unreadable too-large binary language-disabled generated-file" -- "${cur}"
                     return 0
                     ;;
                 --format)
@@ -1593,7 +1593,7 @@ _ocomment() {
                     return 0
                     ;;
                 --deny-skipped)
-                    _ocomment_candidates -W "unknown-language unreadable too-large binary language-disabled" -- "${cur}"
+                    _ocomment_candidates -W "unknown-language unreadable too-large binary language-disabled generated-file" -- "${cur}"
                     return 0
                     ;;
                 --format)
@@ -1679,7 +1679,7 @@ _ocomment() {
                     return 0
                     ;;
                 --deny-skipped)
-                    _ocomment_candidates -W "unknown-language unreadable too-large binary language-disabled" -- "${cur}"
+                    _ocomment_candidates -W "unknown-language unreadable too-large binary language-disabled generated-file" -- "${cur}"
                     return 0
                     ;;
                 --format)
@@ -1765,7 +1765,7 @@ _ocomment() {
                     return 0
                     ;;
                 --deny-skipped)
-                    _ocomment_candidates -W "unknown-language unreadable too-large binary language-disabled" -- "${cur}"
+                    _ocomment_candidates -W "unknown-language unreadable too-large binary language-disabled generated-file" -- "${cur}"
                     return 0
                     ;;
                 --format)
@@ -1863,7 +1863,7 @@ _ocomment() {
                     return 0
                     ;;
                 --deny-skipped)
-                    _ocomment_candidates -W "unknown-language unreadable too-large binary language-disabled" -- "${cur}"
+                    _ocomment_candidates -W "unknown-language unreadable too-large binary language-disabled generated-file" -- "${cur}"
                     return 0
                     ;;
                 --format)
@@ -2061,7 +2061,7 @@ _ocomment() {
                     return 0
                     ;;
                 --deny-skipped)
-                    _ocomment_candidates -W "unknown-language unreadable too-large binary language-disabled" -- "${cur}"
+                    _ocomment_candidates -W "unknown-language unreadable too-large binary language-disabled generated-file" -- "${cur}"
                     return 0
                     ;;
                 --format)
@@ -2147,7 +2147,7 @@ _ocomment() {
                     return 0
                     ;;
                 --deny-skipped)
-                    _ocomment_candidates -W "unknown-language unreadable too-large binary language-disabled" -- "${cur}"
+                    _ocomment_candidates -W "unknown-language unreadable too-large binary language-disabled generated-file" -- "${cur}"
                     return 0
                     ;;
                 --format)
@@ -2233,7 +2233,7 @@ _ocomment() {
                     return 0
                     ;;
                 --deny-skipped)
-                    _ocomment_candidates -W "unknown-language unreadable too-large binary language-disabled" -- "${cur}"
+                    _ocomment_candidates -W "unknown-language unreadable too-large binary language-disabled generated-file" -- "${cur}"
                     return 0
                     ;;
                 --format)
@@ -2319,7 +2319,7 @@ _ocomment() {
                     return 0
                     ;;
                 --deny-skipped)
-                    _ocomment_candidates -W "unknown-language unreadable too-large binary language-disabled" -- "${cur}"
+                    _ocomment_candidates -W "unknown-language unreadable too-large binary language-disabled generated-file" -- "${cur}"
                     return 0
                     ;;
                 --format)
@@ -2405,7 +2405,7 @@ _ocomment() {
                     return 0
                     ;;
                 --deny-skipped)
-                    _ocomment_candidates -W "unknown-language unreadable too-large binary language-disabled" -- "${cur}"
+                    _ocomment_candidates -W "unknown-language unreadable too-large binary language-disabled generated-file" -- "${cur}"
                     return 0
                     ;;
                 --format)
@@ -2491,7 +2491,7 @@ _ocomment() {
                     return 0
                     ;;
                 --deny-skipped)
-                    _ocomment_candidates -W "unknown-language unreadable too-large binary language-disabled" -- "${cur}"
+                    _ocomment_candidates -W "unknown-language unreadable too-large binary language-disabled generated-file" -- "${cur}"
                     return 0
                     ;;
                 --format)
@@ -2581,7 +2581,7 @@ _ocomment() {
                     return 0
                     ;;
                 --deny-skipped)
-                    _ocomment_candidates -W "unknown-language unreadable too-large binary language-disabled" -- "${cur}"
+                    _ocomment_candidates -W "unknown-language unreadable too-large binary language-disabled generated-file" -- "${cur}"
                     return 0
                     ;;
                 --format)
@@ -2671,7 +2671,7 @@ _ocomment() {
                     return 0
                     ;;
                 --deny-skipped)
-                    _ocomment_candidates -W "unknown-language unreadable too-large binary language-disabled" -- "${cur}"
+                    _ocomment_candidates -W "unknown-language unreadable too-large binary language-disabled generated-file" -- "${cur}"
                     return 0
                     ;;
                 --format)
@@ -2757,7 +2757,7 @@ _ocomment() {
                     return 0
                     ;;
                 --deny-skipped)
-                    _ocomment_candidates -W "unknown-language unreadable too-large binary language-disabled" -- "${cur}"
+                    _ocomment_candidates -W "unknown-language unreadable too-large binary language-disabled generated-file" -- "${cur}"
                     return 0
                     ;;
                 --format)
@@ -2843,7 +2843,7 @@ _ocomment() {
                     return 0
                     ;;
                 --deny-skipped)
-                    _ocomment_candidates -W "unknown-language unreadable too-large binary language-disabled" -- "${cur}"
+                    _ocomment_candidates -W "unknown-language unreadable too-large binary language-disabled generated-file" -- "${cur}"
                     return 0
                     ;;
                 --format)
@@ -2933,7 +2933,7 @@ _ocomment() {
                     return 0
                     ;;
                 --deny-skipped)
-                    _ocomment_candidates -W "unknown-language unreadable too-large binary language-disabled" -- "${cur}"
+                    _ocomment_candidates -W "unknown-language unreadable too-large binary language-disabled generated-file" -- "${cur}"
                     return 0
                     ;;
                 --format)

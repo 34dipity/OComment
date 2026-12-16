@@ -199,7 +199,8 @@ complete -c ocomment -n "__fish_ocomment_needs_command" -l deny-skipped -d 'Fail
 unreadable\t'The file could not be read at all'
 too-large\t'Past `[files] max_size`'
 binary\t'A NUL byte in the first bytes read'
-language-disabled\t'Turned off by `[languages.<name>] enabled = false`'"
+language-disabled\t'Turned off by `[languages.<name>] enabled = false`'
+generated-file\t'The filename or header marks the file as generated'"
 complete -c ocomment -n "__fish_ocomment_needs_command" -l format -d 'Output encoding' -r -f -a "human\t'Every finding on one line, in the `path:line:column:` stream a pipeline greps. Kept because a pipeline written against it should not have to be rewritten, and because one line per finding is the right shape for counting even when it is the wrong shape for deciding'
 review\t'The findings grouped by the decision each one asks for, with the edit beside it. The default everywhere, terminal or pipe'
 json\t''
@@ -430,7 +431,8 @@ complete -c ocomment -n "__fish_ocomment_using_subcommand check" -l deny-skipped
 unreadable\t'The file could not be read at all'
 too-large\t'Past `[files] max_size`'
 binary\t'A NUL byte in the first bytes read'
-language-disabled\t'Turned off by `[languages.<name>] enabled = false`'"
+language-disabled\t'Turned off by `[languages.<name>] enabled = false`'
+generated-file\t'The filename or header marks the file as generated'"
 complete -c ocomment -n "__fish_ocomment_using_subcommand check" -l format -d 'Output encoding' -r -f -a "human\t'Every finding on one line, in the `path:line:column:` stream a pipeline greps. Kept because a pipeline written against it should not have to be rewritten, and because one line per finding is the right shape for counting even when it is the wrong shape for deciding'
 review\t'The findings grouped by the decision each one asks for, with the edit beside it. The default everywhere, terminal or pipe'
 json\t''
@@ -642,7 +644,8 @@ complete -c ocomment -n "__fish_ocomment_using_subcommand fix" -l deny-skipped -
 unreadable\t'The file could not be read at all'
 too-large\t'Past `[files] max_size`'
 binary\t'A NUL byte in the first bytes read'
-language-disabled\t'Turned off by `[languages.<name>] enabled = false`'"
+language-disabled\t'Turned off by `[languages.<name>] enabled = false`'
+generated-file\t'The filename or header marks the file as generated'"
 complete -c ocomment -n "__fish_ocomment_using_subcommand fix" -l format -d 'Output encoding' -r -f -a "human\t'Every finding on one line, in the `path:line:column:` stream a pipeline greps. Kept because a pipeline written against it should not have to be rewritten, and because one line per finding is the right shape for counting even when it is the wrong shape for deciding'
 review\t'The findings grouped by the decision each one asks for, with the edit beside it. The default everywhere, terminal or pipe'
 json\t''
@@ -857,7 +860,8 @@ complete -c ocomment -n "__fish_ocomment_using_subcommand diff" -l deny-skipped 
 unreadable\t'The file could not be read at all'
 too-large\t'Past `[files] max_size`'
 binary\t'A NUL byte in the first bytes read'
-language-disabled\t'Turned off by `[languages.<name>] enabled = false`'"
+language-disabled\t'Turned off by `[languages.<name>] enabled = false`'
+generated-file\t'The filename or header marks the file as generated'"
 complete -c ocomment -n "__fish_ocomment_using_subcommand diff" -l format -d 'Output encoding' -r -f -a "human\t'Every finding on one line, in the `path:line:column:` stream a pipeline greps. Kept because a pipeline written against it should not have to be rewritten, and because one line per finding is the right shape for counting even when it is the wrong shape for deciding'
 review\t'The findings grouped by the decision each one asks for, with the edit beside it. The default everywhere, terminal or pipe'
 json\t''
@@ -1070,7 +1074,8 @@ complete -c ocomment -n "__fish_ocomment_using_subcommand scan" -l deny-skipped 
 unreadable\t'The file could not be read at all'
 too-large\t'Past `[files] max_size`'
 binary\t'A NUL byte in the first bytes read'
-language-disabled\t'Turned off by `[languages.<name>] enabled = false`'"
+language-disabled\t'Turned off by `[languages.<name>] enabled = false`'
+generated-file\t'The filename or header marks the file as generated'"
 complete -c ocomment -n "__fish_ocomment_using_subcommand scan" -l format -d 'Output encoding' -r -f -a "human\t'Every finding on one line, in the `path:line:column:` stream a pipeline greps. Kept because a pipeline written against it should not have to be rewritten, and because one line per finding is the right shape for counting even when it is the wrong shape for deciding'
 review\t'The findings grouped by the decision each one asks for, with the edit beside it. The default everywhere, terminal or pipe'
 json\t''
@@ -1281,7 +1286,8 @@ complete -c ocomment -n "__fish_ocomment_using_subcommand strip" -l deny-skipped
 unreadable\t'The file could not be read at all'
 too-large\t'Past `[files] max_size`'
 binary\t'A NUL byte in the first bytes read'
-language-disabled\t'Turned off by `[languages.<name>] enabled = false`'"
+language-disabled\t'Turned off by `[languages.<name>] enabled = false`'
+generated-file\t'The filename or header marks the file as generated'"
 complete -c ocomment -n "__fish_ocomment_using_subcommand strip" -l format -d 'Output encoding' -r -f -a "human\t'Every finding on one line, in the `path:line:column:` stream a pipeline greps. Kept because a pipeline written against it should not have to be rewritten, and because one line per finding is the right shape for counting even when it is the wrong shape for deciding'
 review\t'The findings grouped by the decision each one asks for, with the edit beside it. The default everywhere, terminal or pipe'
 json\t''
@@ -1490,7 +1496,8 @@ complete -c ocomment -n "__fish_ocomment_using_subcommand lsp" -l deny-skipped -
 unreadable\t'The file could not be read at all'
 too-large\t'Past `[files] max_size`'
 binary\t'A NUL byte in the first bytes read'
-language-disabled\t'Turned off by `[languages.<name>] enabled = false`'"
+language-disabled\t'Turned off by `[languages.<name>] enabled = false`'
+generated-file\t'The filename or header marks the file as generated'"
 complete -c ocomment -n "__fish_ocomment_using_subcommand lsp" -l format -d 'Output encoding' -r -f -a "human\t'Every finding on one line, in the `path:line:column:` stream a pipeline greps. Kept because a pipeline written against it should not have to be rewritten, and because one line per finding is the right shape for counting even when it is the wrong shape for deciding'
 review\t'The findings grouped by the decision each one asks for, with the edit beside it. The default everywhere, terminal or pipe'
 json\t''
@@ -1699,7 +1706,8 @@ complete -c ocomment -n "__fish_ocomment_using_subcommand init" -l deny-skipped 
 unreadable\t'The file could not be read at all'
 too-large\t'Past `[files] max_size`'
 binary\t'A NUL byte in the first bytes read'
-language-disabled\t'Turned off by `[languages.<name>] enabled = false`'"
+language-disabled\t'Turned off by `[languages.<name>] enabled = false`'
+generated-file\t'The filename or header marks the file as generated'"
 complete -c ocomment -n "__fish_ocomment_using_subcommand init" -l format -d 'Output encoding' -r -f -a "human\t'Every finding on one line, in the `path:line:column:` stream a pipeline greps. Kept because a pipeline written against it should not have to be rewritten, and because one line per finding is the right shape for counting even when it is the wrong shape for deciding'
 review\t'The findings grouped by the decision each one asks for, with the edit beside it. The default everywhere, terminal or pipe'
 json\t''
@@ -1912,7 +1920,8 @@ complete -c ocomment -n "__fish_ocomment_using_subcommand config" -l deny-skippe
 unreadable\t'The file could not be read at all'
 too-large\t'Past `[files] max_size`'
 binary\t'A NUL byte in the first bytes read'
-language-disabled\t'Turned off by `[languages.<name>] enabled = false`'"
+language-disabled\t'Turned off by `[languages.<name>] enabled = false`'
+generated-file\t'The filename or header marks the file as generated'"
 complete -c ocomment -n "__fish_ocomment_using_subcommand config" -l format -d 'Output encoding' -r -f -a "human\t'Every finding on one line, in the `path:line:column:` stream a pipeline greps. Kept because a pipeline written against it should not have to be rewritten, and because one line per finding is the right shape for counting even when it is the wrong shape for deciding'
 review\t'The findings grouped by the decision each one asks for, with the edit beside it. The default everywhere, terminal or pipe'
 json\t''
@@ -2121,7 +2130,8 @@ complete -c ocomment -n "__fish_ocomment_using_subcommand languages" -l deny-ski
 unreadable\t'The file could not be read at all'
 too-large\t'Past `[files] max_size`'
 binary\t'A NUL byte in the first bytes read'
-language-disabled\t'Turned off by `[languages.<name>] enabled = false`'"
+language-disabled\t'Turned off by `[languages.<name>] enabled = false`'
+generated-file\t'The filename or header marks the file as generated'"
 complete -c ocomment -n "__fish_ocomment_using_subcommand languages" -l format -d 'Output encoding' -r -f -a "human\t'Every finding on one line, in the `path:line:column:` stream a pipeline greps. Kept because a pipeline written against it should not have to be rewritten, and because one line per finding is the right shape for counting even when it is the wrong shape for deciding'
 review\t'The findings grouped by the decision each one asks for, with the edit beside it. The default everywhere, terminal or pipe'
 json\t''
@@ -2330,7 +2340,8 @@ complete -c ocomment -n "__fish_ocomment_using_subcommand profiles" -l deny-skip
 unreadable\t'The file could not be read at all'
 too-large\t'Past `[files] max_size`'
 binary\t'A NUL byte in the first bytes read'
-language-disabled\t'Turned off by `[languages.<name>] enabled = false`'"
+language-disabled\t'Turned off by `[languages.<name>] enabled = false`'
+generated-file\t'The filename or header marks the file as generated'"
 complete -c ocomment -n "__fish_ocomment_using_subcommand profiles" -l format -d 'Output encoding' -r -f -a "human\t'Every finding on one line, in the `path:line:column:` stream a pipeline greps. Kept because a pipeline written against it should not have to be rewritten, and because one line per finding is the right shape for counting even when it is the wrong shape for deciding'
 review\t'The findings grouped by the decision each one asks for, with the edit beside it. The default everywhere, terminal or pipe'
 json\t''
@@ -2539,7 +2550,8 @@ complete -c ocomment -n "__fish_ocomment_using_subcommand plugin; and not __fish
 unreadable\t'The file could not be read at all'
 too-large\t'Past `[files] max_size`'
 binary\t'A NUL byte in the first bytes read'
-language-disabled\t'Turned off by `[languages.<name>] enabled = false`'"
+language-disabled\t'Turned off by `[languages.<name>] enabled = false`'
+generated-file\t'The filename or header marks the file as generated'"
 complete -c ocomment -n "__fish_ocomment_using_subcommand plugin; and not __fish_seen_subcommand_from add remove list update verify new help" -l format -d 'Output encoding' -r -f -a "human\t'Every finding on one line, in the `path:line:column:` stream a pipeline greps. Kept because a pipeline written against it should not have to be rewritten, and because one line per finding is the right shape for counting even when it is the wrong shape for deciding'
 review\t'The findings grouped by the decision each one asks for, with the edit beside it. The default everywhere, terminal or pipe'
 json\t''
@@ -2758,7 +2770,8 @@ complete -c ocomment -n "__fish_ocomment_using_subcommand plugin; and __fish_see
 unreadable\t'The file could not be read at all'
 too-large\t'Past `[files] max_size`'
 binary\t'A NUL byte in the first bytes read'
-language-disabled\t'Turned off by `[languages.<name>] enabled = false`'"
+language-disabled\t'Turned off by `[languages.<name>] enabled = false`'
+generated-file\t'The filename or header marks the file as generated'"
 complete -c ocomment -n "__fish_ocomment_using_subcommand plugin; and __fish_seen_subcommand_from add" -l format -d 'Output encoding' -r -f -a "human\t'Every finding on one line, in the `path:line:column:` stream a pipeline greps. Kept because a pipeline written against it should not have to be rewritten, and because one line per finding is the right shape for counting even when it is the wrong shape for deciding'
 review\t'The findings grouped by the decision each one asks for, with the edit beside it. The default everywhere, terminal or pipe'
 json\t''
@@ -2967,7 +2980,8 @@ complete -c ocomment -n "__fish_ocomment_using_subcommand plugin; and __fish_see
 unreadable\t'The file could not be read at all'
 too-large\t'Past `[files] max_size`'
 binary\t'A NUL byte in the first bytes read'
-language-disabled\t'Turned off by `[languages.<name>] enabled = false`'"
+language-disabled\t'Turned off by `[languages.<name>] enabled = false`'
+generated-file\t'The filename or header marks the file as generated'"
 complete -c ocomment -n "__fish_ocomment_using_subcommand plugin; and __fish_seen_subcommand_from remove" -l format -d 'Output encoding' -r -f -a "human\t'Every finding on one line, in the `path:line:column:` stream a pipeline greps. Kept because a pipeline written against it should not have to be rewritten, and because one line per finding is the right shape for counting even when it is the wrong shape for deciding'
 review\t'The findings grouped by the decision each one asks for, with the edit beside it. The default everywhere, terminal or pipe'
 json\t''
@@ -3176,7 +3190,8 @@ complete -c ocomment -n "__fish_ocomment_using_subcommand plugin; and __fish_see
 unreadable\t'The file could not be read at all'
 too-large\t'Past `[files] max_size`'
 binary\t'A NUL byte in the first bytes read'
-language-disabled\t'Turned off by `[languages.<name>] enabled = false`'"
+language-disabled\t'Turned off by `[languages.<name>] enabled = false`'
+generated-file\t'The filename or header marks the file as generated'"
 complete -c ocomment -n "__fish_ocomment_using_subcommand plugin; and __fish_seen_subcommand_from list" -l format -d 'Output encoding' -r -f -a "human\t'Every finding on one line, in the `path:line:column:` stream a pipeline greps. Kept because a pipeline written against it should not have to be rewritten, and because one line per finding is the right shape for counting even when it is the wrong shape for deciding'
 review\t'The findings grouped by the decision each one asks for, with the edit beside it. The default everywhere, terminal or pipe'
 json\t''
@@ -3385,7 +3400,8 @@ complete -c ocomment -n "__fish_ocomment_using_subcommand plugin; and __fish_see
 unreadable\t'The file could not be read at all'
 too-large\t'Past `[files] max_size`'
 binary\t'A NUL byte in the first bytes read'
-language-disabled\t'Turned off by `[languages.<name>] enabled = false`'"
+language-disabled\t'Turned off by `[languages.<name>] enabled = false`'
+generated-file\t'The filename or header marks the file as generated'"
 complete -c ocomment -n "__fish_ocomment_using_subcommand plugin; and __fish_seen_subcommand_from update" -l format -d 'Output encoding' -r -f -a "human\t'Every finding on one line, in the `path:line:column:` stream a pipeline greps. Kept because a pipeline written against it should not have to be rewritten, and because one line per finding is the right shape for counting even when it is the wrong shape for deciding'
 review\t'The findings grouped by the decision each one asks for, with the edit beside it. The default everywhere, terminal or pipe'
 json\t''
@@ -3594,7 +3610,8 @@ complete -c ocomment -n "__fish_ocomment_using_subcommand plugin; and __fish_see
 unreadable\t'The file could not be read at all'
 too-large\t'Past `[files] max_size`'
 binary\t'A NUL byte in the first bytes read'
-language-disabled\t'Turned off by `[languages.<name>] enabled = false`'"
+language-disabled\t'Turned off by `[languages.<name>] enabled = false`'
+generated-file\t'The filename or header marks the file as generated'"
 complete -c ocomment -n "__fish_ocomment_using_subcommand plugin; and __fish_seen_subcommand_from verify" -l format -d 'Output encoding' -r -f -a "human\t'Every finding on one line, in the `path:line:column:` stream a pipeline greps. Kept because a pipeline written against it should not have to be rewritten, and because one line per finding is the right shape for counting even when it is the wrong shape for deciding'
 review\t'The findings grouped by the decision each one asks for, with the edit beside it. The default everywhere, terminal or pipe'
 json\t''
@@ -3803,7 +3820,8 @@ complete -c ocomment -n "__fish_ocomment_using_subcommand plugin; and __fish_see
 unreadable\t'The file could not be read at all'
 too-large\t'Past `[files] max_size`'
 binary\t'A NUL byte in the first bytes read'
-language-disabled\t'Turned off by `[languages.<name>] enabled = false`'"
+language-disabled\t'Turned off by `[languages.<name>] enabled = false`'
+generated-file\t'The filename or header marks the file as generated'"
 complete -c ocomment -n "__fish_ocomment_using_subcommand plugin; and __fish_seen_subcommand_from new" -l format -d 'Output encoding' -r -f -a "human\t'Every finding on one line, in the `path:line:column:` stream a pipeline greps. Kept because a pipeline written against it should not have to be rewritten, and because one line per finding is the right shape for counting even when it is the wrong shape for deciding'
 review\t'The findings grouped by the decision each one asks for, with the edit beside it. The default everywhere, terminal or pipe'
 json\t''
@@ -4019,7 +4037,8 @@ complete -c ocomment -n "__fish_ocomment_using_subcommand completions" -l deny-s
 unreadable\t'The file could not be read at all'
 too-large\t'Past `[files] max_size`'
 binary\t'A NUL byte in the first bytes read'
-language-disabled\t'Turned off by `[languages.<name>] enabled = false`'"
+language-disabled\t'Turned off by `[languages.<name>] enabled = false`'
+generated-file\t'The filename or header marks the file as generated'"
 complete -c ocomment -n "__fish_ocomment_using_subcommand completions" -l format -d 'Output encoding' -r -f -a "human\t'Every finding on one line, in the `path:line:column:` stream a pipeline greps. Kept because a pipeline written against it should not have to be rewritten, and because one line per finding is the right shape for counting even when it is the wrong shape for deciding'
 review\t'The findings grouped by the decision each one asks for, with the edit beside it. The default everywhere, terminal or pipe'
 json\t''
@@ -4229,7 +4248,8 @@ complete -c ocomment -n "__fish_ocomment_using_subcommand coverage" -l deny-skip
 unreadable\t'The file could not be read at all'
 too-large\t'Past `[files] max_size`'
 binary\t'A NUL byte in the first bytes read'
-language-disabled\t'Turned off by `[languages.<name>] enabled = false`'"
+language-disabled\t'Turned off by `[languages.<name>] enabled = false`'
+generated-file\t'The filename or header marks the file as generated'"
 complete -c ocomment -n "__fish_ocomment_using_subcommand coverage" -l format -d 'Output encoding' -r -f -a "human\t'Every finding on one line, in the `path:line:column:` stream a pipeline greps. Kept because a pipeline written against it should not have to be rewritten, and because one line per finding is the right shape for counting even when it is the wrong shape for deciding'
 review\t'The findings grouped by the decision each one asks for, with the edit beside it. The default everywhere, terminal or pipe'
 json\t''
@@ -4441,7 +4461,8 @@ complete -c ocomment -n "__fish_ocomment_using_subcommand tags" -l deny-skipped 
 unreadable\t'The file could not be read at all'
 too-large\t'Past `[files] max_size`'
 binary\t'A NUL byte in the first bytes read'
-language-disabled\t'Turned off by `[languages.<name>] enabled = false`'"
+language-disabled\t'Turned off by `[languages.<name>] enabled = false`'
+generated-file\t'The filename or header marks the file as generated'"
 complete -c ocomment -n "__fish_ocomment_using_subcommand tags" -l format -d 'Output encoding' -r -f -a "human\t'Every finding on one line, in the `path:line:column:` stream a pipeline greps. Kept because a pipeline written against it should not have to be rewritten, and because one line per finding is the right shape for counting even when it is the wrong shape for deciding'
 review\t'The findings grouped by the decision each one asks for, with the edit beside it. The default everywhere, terminal or pipe'
 json\t''
@@ -4653,7 +4674,8 @@ complete -c ocomment -n "__fish_ocomment_using_subcommand ratchet" -l deny-skipp
 unreadable\t'The file could not be read at all'
 too-large\t'Past `[files] max_size`'
 binary\t'A NUL byte in the first bytes read'
-language-disabled\t'Turned off by `[languages.<name>] enabled = false`'"
+language-disabled\t'Turned off by `[languages.<name>] enabled = false`'
+generated-file\t'The filename or header marks the file as generated'"
 complete -c ocomment -n "__fish_ocomment_using_subcommand ratchet" -l format -d 'Output encoding' -r -f -a "human\t'Every finding on one line, in the `path:line:column:` stream a pipeline greps. Kept because a pipeline written against it should not have to be rewritten, and because one line per finding is the right shape for counting even when it is the wrong shape for deciding'
 review\t'The findings grouped by the decision each one asks for, with the edit beside it. The default everywhere, terminal or pipe'
 json\t''
@@ -4865,7 +4887,8 @@ complete -c ocomment -n "__fish_ocomment_using_subcommand hook" -l deny-skipped 
 unreadable\t'The file could not be read at all'
 too-large\t'Past `[files] max_size`'
 binary\t'A NUL byte in the first bytes read'
-language-disabled\t'Turned off by `[languages.<name>] enabled = false`'"
+language-disabled\t'Turned off by `[languages.<name>] enabled = false`'
+generated-file\t'The filename or header marks the file as generated'"
 complete -c ocomment -n "__fish_ocomment_using_subcommand hook" -l format -d 'Output encoding' -r -f -a "human\t'Every finding on one line, in the `path:line:column:` stream a pipeline greps. Kept because a pipeline written against it should not have to be rewritten, and because one line per finding is the right shape for counting even when it is the wrong shape for deciding'
 review\t'The findings grouped by the decision each one asks for, with the edit beside it. The default everywhere, terminal or pipe'
 json\t''
@@ -5074,7 +5097,8 @@ complete -c ocomment -n "__fish_ocomment_using_subcommand selftest" -l deny-skip
 unreadable\t'The file could not be read at all'
 too-large\t'Past `[files] max_size`'
 binary\t'A NUL byte in the first bytes read'
-language-disabled\t'Turned off by `[languages.<name>] enabled = false`'"
+language-disabled\t'Turned off by `[languages.<name>] enabled = false`'
+generated-file\t'The filename or header marks the file as generated'"
 complete -c ocomment -n "__fish_ocomment_using_subcommand selftest" -l format -d 'Output encoding' -r -f -a "human\t'Every finding on one line, in the `path:line:column:` stream a pipeline greps. Kept because a pipeline written against it should not have to be rewritten, and because one line per finding is the right shape for counting even when it is the wrong shape for deciding'
 review\t'The findings grouped by the decision each one asks for, with the edit beside it. The default everywhere, terminal or pipe'
 json\t''
@@ -5283,7 +5307,8 @@ complete -c ocomment -n "__fish_ocomment_using_subcommand doctor" -l deny-skippe
 unreadable\t'The file could not be read at all'
 too-large\t'Past `[files] max_size`'
 binary\t'A NUL byte in the first bytes read'
-language-disabled\t'Turned off by `[languages.<name>] enabled = false`'"
+language-disabled\t'Turned off by `[languages.<name>] enabled = false`'
+generated-file\t'The filename or header marks the file as generated'"
 complete -c ocomment -n "__fish_ocomment_using_subcommand doctor" -l format -d 'Output encoding' -r -f -a "human\t'Every finding on one line, in the `path:line:column:` stream a pipeline greps. Kept because a pipeline written against it should not have to be rewritten, and because one line per finding is the right shape for counting even when it is the wrong shape for deciding'
 review\t'The findings grouped by the decision each one asks for, with the edit beside it. The default everywhere, terminal or pipe'
 json\t''
@@ -5492,7 +5517,8 @@ complete -c ocomment -n "__fish_ocomment_using_subcommand man" -l deny-skipped -
 unreadable\t'The file could not be read at all'
 too-large\t'Past `[files] max_size`'
 binary\t'A NUL byte in the first bytes read'
-language-disabled\t'Turned off by `[languages.<name>] enabled = false`'"
+language-disabled\t'Turned off by `[languages.<name>] enabled = false`'
+generated-file\t'The filename or header marks the file as generated'"
 complete -c ocomment -n "__fish_ocomment_using_subcommand man" -l format -d 'Output encoding' -r -f -a "human\t'Every finding on one line, in the `path:line:column:` stream a pipeline greps. Kept because a pipeline written against it should not have to be rewritten, and because one line per finding is the right shape for counting even when it is the wrong shape for deciding'
 review\t'The findings grouped by the decision each one asks for, with the edit beside it. The default everywhere, terminal or pipe'
 json\t''
