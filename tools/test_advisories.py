@@ -7,6 +7,36 @@ from tools import check_advisories
 
 
 class LockedPackages(unittest.TestCase):
+    def test_an_incomplete_npm_lockfile_cannot_drop_queries(self) -> None:
+        locks: tuple[object, ...] = (
+            {},
+            {"packages": []},
+            {"packages": {"node_modules/a": None}},
+            {"packages": {"node_modules/a": {"link": True, "resolved": "missing"}}},
+            {"packages": {"node_modules/a": {}}},
+            {"packages": {"node_modules/a": {"version": True}}},
+            {"packages": {"node_modules/a": {"version": ""}}},
+            {"packages": {"node_modules/a": {"name": None, "version": "1"}}},
+        )
+        for lock in locks:
+            with (
+                self.subTest(lock=lock),
+                patch("pathlib.Path.read_text", return_value=json.dumps(lock)),
+                self.assertRaisesRegex(ValueError, "package-lock.json"),
+            ):
+                check_advisories.npm_packages()
+
+    def test_workspace_links_use_the_target_record_once(self) -> None:
+        lock = {
+            "packages": {
+                "": {},
+                "node_modules/a": {"link": True, "resolved": "packages/a"},
+                "packages/a": {"name": "a", "version": "1.0.0"},
+            },
+        }
+        with patch("pathlib.Path.read_text", return_value=json.dumps(lock)):
+            self.assertEqual(check_advisories.npm_packages(), [("npm", "a", "1.0.0")])
+
     def test_aliases_resolve_to_the_published_name(self) -> None:
         lock = {
             "packages": {

@@ -71,6 +71,10 @@ ACCEPTED: dict[str, tuple[Package, str]] = {
 }
 
 
+class InvalidLockError(ValueError):
+    pass
+
+
 class InvalidResponseError(ValueError):
     pass
 
@@ -94,12 +98,28 @@ def npm_packages() -> list[tuple[str, str, str]]:
     lock = json.loads(
         (ROOT / "editors/vscode/package-lock.json").read_text(encoding="utf-8")
     )
+    packages = lock.get("packages") if isinstance(lock, dict) else None
+    if not isinstance(packages, dict):
+        raise InvalidLockError("package-lock.json has no package map")
     found = []
-    for path, meta in lock.get("packages", {}).items():
-        if not path or "version" not in meta:
+    for path, meta in packages.items():
+        if not path:
+            continue
+        if not isinstance(meta, dict):
+            raise InvalidLockError(f"package-lock.json has an invalid record for {path}")
+        if meta.get("link") is True:
+            target = meta.get("resolved")
+            record = packages.get(target) if isinstance(target, str) and target else None
+            if not isinstance(record, dict) or record.get("link") is True:
+                raise InvalidLockError(f"package-lock.json has an invalid link for {path}")
             continue
         name = meta.get("name", path.rsplit("node_modules/", 1)[-1])
-        found.append(("npm", name, meta["version"]))
+        version = meta.get("version")
+        if not isinstance(name, str) or not name.strip():
+            raise InvalidLockError(f"package-lock.json has an invalid name for {path}")
+        if not isinstance(version, str) or not version.strip():
+            raise InvalidLockError(f"package-lock.json has an invalid version for {path}")
+        found.append(("npm", name, version))
     return found
 
 
