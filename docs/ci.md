@@ -446,7 +446,18 @@ The merge base and not the branch tip: on a branch several commits behind its tr
 A deleted file is dropped rather than reported — there is nothing left to read, and failing on one would refuse the change that cleaned it up.
 
 A path named beside it narrows it further: `--base main src` is the files under `src` that the branch changed.
-`--base` applies the ordinary walk limits, so a generated file the branch touched is still passed over; a path typed on the command line without `--base` is you saying *this one* and lifts them.
+Use `--deny-skipped=generated-file` to report generated files that a branch would skip.
+A contributor can add a header to an ordinary source file.
+Run a check before rewriting files when every changed file needs review.
+
+```sh
+ocomment check --base main --deny-skipped=unknown-language,unreadable,generated-file
+ocomment check --staged --deny-skipped=generated-file
+```
+
+The default `--deny-skipped` checks only unknown languages and unreadable files.
+An explicit list replaces the default reasons.
+Use `--include-generated` to scan generated files in the same run.
 
 ### A gate that examined nothing says so
 
