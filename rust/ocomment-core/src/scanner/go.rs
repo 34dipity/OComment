@@ -16,6 +16,13 @@ fn word_at(bytes: &[u8], pos: usize) -> &[u8] {
     &bytes[pos..end]
 }
 
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum Group {
+    File,
+    Names,
+    Imports,
+}
+
 impl Scanner<'_> {
     pub(super) fn scan_go(&mut self) {
         let bytes = self.source;
@@ -25,8 +32,8 @@ impl Scanner<'_> {
             0
         };
         let mut depth = 0usize;
-        let mut group = false;
-        let mut grouping_keyword = false;
+        let mut group = Group::File;
+        let mut keyword = Group::File;
         let mut boundary = true;
         let mut leading = None;
         let mut import_doc = None;
@@ -47,7 +54,10 @@ impl Scanner<'_> {
                     last_token = None;
                 }
                 b'/' if starts(bytes, pos, b"//") || starts(bytes, pos, b"/*") => {
-                    if boundary && depth == usize::from(group) && last_token.is_none() {
+                    if boundary
+                        && depth == usize::from(group != Group::File)
+                        && last_token.is_none()
+                    {
                         leading.get_or_insert(self.comments.len());
                     }
                     line_start = false;
@@ -85,20 +95,26 @@ impl Scanner<'_> {
                     if let Some(first) = leading.take()
                         && line_start
                     {
-                        if !group && word == b"import" {
-                            import_doc = Some(first..self.comments.len());
-                        } else if (group && name_start(byte))
-                            || (!group && (grouped || matches!(word, b"func" | b"package")))
-                        {
-                            self.attach_go_docs(first);
+                        match group {
+                            Group::File if word == b"import" => {
+                                import_doc = Some(first..self.comments.len());
+                            }
+                            Group::Imports if starts(bytes, pos, b"\"C\"") => {
+                                self.protect_cgo(first..self.comments.len());
+                            }
+                            Group::Names if name_start(byte) => self.attach_go_docs(first),
+                            Group::File if grouped || matches!(word, b"func" | b"package") => {
+                                self.attach_go_docs(first);
+                            }
+                            Group::File | Group::Names | Group::Imports => {}
                         }
                     }
                     last_token = Some(byte);
                     line_start = false;
-                    if depth == 0 {
-                        group = grouping_keyword && byte == b'(';
+                    if depth == 0 && byte == b'(' {
+                        group = keyword;
                     }
-                    boundary = (depth == 0 && group)
+                    boundary = (depth == 0 && group != Group::File)
                         || (!word.is_empty()
                             && !grouped
                             && !matches!(
@@ -112,14 +128,20 @@ impl Scanner<'_> {
                                     | b"chan"
                             ))
                         || matches!(byte, b';' | b')' | b']' | b'}' | b'"' | b'\'' | b'`');
-                    grouping_keyword = depth == 0 && grouped;
+                    keyword = if depth == 0 && grouped {
+                        Group::Names
+                    } else if depth == 0 && word == b"import" {
+                        Group::Imports
+                    } else {
+                        Group::File
+                    };
                     match byte {
                         b'{' | b'(' | b'[' => depth += 1,
                         b'}' | b')' | b']' => depth = depth.saturating_sub(1),
                         _ => {}
                     }
                     if depth == 0 {
-                        group = false;
+                        group = Group::File;
                     }
                     pos = match byte {
                         b'`' | b'"' | b'\'' => self.special_c_string(pos).unwrap_or(pos + 1),

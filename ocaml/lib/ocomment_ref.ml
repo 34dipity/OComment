@@ -1606,7 +1606,7 @@ let scan_go source options accumulator =
       if not closed then add_error accumulator "unterminated-comment"
         "unterminated block comment" i finish;
       let span = (i, finish, block) in
-      if boundary && depth = (if scope = `Group then 1 else 0) &&
+      if boundary && depth = (if scope = `Group || scope = `Imports then 1 else 0) &&
          (line = `Empty || line = `Comment)
       then read scope depth boundary `Comment (span :: pending) finish
       else (
@@ -1626,6 +1626,7 @@ let scan_go source options accumulator =
         else spec || token "func" || token "package" in
       let attachment =
         if line <> `Empty then `Ordinary
+        else if scope = `Imports && starts source i "\"C\"" then `Preamble
         else if token "import" && depth = 0 && starts source (import_path limit) "\"C\""
         then `Preamble
         else if attached then `Doc else `Ordinary in
@@ -1640,9 +1641,11 @@ let scan_go source options accumulator =
              size)
         | _ -> max (i + 1) limit in
       let scope = if depth > 0 then scope else if spec then `Keyword
+        else if token "import" then `Import
+        else if scope = `Import && ch = '(' then `Imports
         else if scope = `Keyword && ch = '(' then `Group else `File in
       let boundary = match ch with
-        | '(' when scope = `Group && depth = 0 -> true
+        | '(' when (scope = `Group || scope = `Imports) && depth = 0 -> true
         | ';' | '}' | ']' | ')' | '"' | '\'' | '`' -> true
         | _ -> limit > i && not spec && not (List.exists token
           ["func"; "import"; "package"; "map"; "chan"; "struct"; "interface"]) in
@@ -1650,7 +1653,7 @@ let scan_go source options accumulator =
         | '(' | '[' | '{' -> depth + 1
         | ')' | ']' | '}' -> max 0 (depth - 1)
         | _ -> depth in
-      let scope = if depth = 0 && scope = `Group then `File else scope in
+      let scope = if depth = 0 && (scope = `Group || scope = `Imports) then `File else scope in
       let line = if boundary && ch <> ';' && ch <> '(' then `Value else `Code in
       read scope depth boundary line [] next
   in read `File 0 true `Empty [] (byte_order_mark_width source)

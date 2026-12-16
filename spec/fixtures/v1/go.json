@@ -707,6 +707,30 @@
         "diagnostics": [],
         "output_utf8": "package p\n\n/*\nstatic int answer(void) { return 42; }\n*/\nimport \"C\"\n\nfunc Answer() int { return int(C.answer()) }\n"
       }
+    },
+    {
+      "id": "go-cgo-group",
+      "language": "go",
+      "operation": "transform",
+      "options": {
+        "policy": "all",
+        "layout": "lines"
+      },
+      "source_utf8": "package p\n\nimport (\n// static int answer(void) { return 42; }\n\"C\"\n)\n\nfunc Answer() int { return int(C.answer()) }\n",
+      "note": "An import specification can carry a C declaration in a line comment.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 20,
+            "end": 61,
+            "kind": "load-bearing",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "package p\n\nimport (\n// static int answer(void) { return 42; }\n\"C\"\n)\n\nfunc Answer() int { return int(C.answer()) }\n"
+      }
     }
   ]
 }
