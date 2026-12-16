@@ -2,6 +2,49 @@
   "version": 1,
   "cases": [
     {
+      "id": "rust-documentation-form-feed",
+      "language": "rust",
+      "operation": "transform",
+      "options": {
+        "policy": "conservative",
+        "layout": "lines",
+        "allow": {
+          "tags": [
+            "NOTE"
+          ],
+          "trailing": false,
+          "max_doc_lines": 1
+        }
+      },
+      "source_utf8": "/// One.\n\f/// Two.\npub fn thing() {}\n\n\f// NOTE: Hello.\n",
+      "note": "The Rust Reference lists form feed as whitespace. A form feed before a comment neither breaks the documentation run nor places code before the tagged comment.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 8,
+            "kind": "doc-line",
+            "action": "remove"
+          },
+          {
+            "start": 10,
+            "end": 18,
+            "kind": "doc-line",
+            "action": "remove"
+          },
+          {
+            "start": 39,
+            "end": 54,
+            "kind": "line",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "\n\f\npub fn thing() {}\n\n\f// NOTE: Hello.\n"
+      }
+    },
+    {
       "id": "haskell-unicode-letter-before-comment",
       "language": "haskell",
       "operation": "scan",

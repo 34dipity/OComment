@@ -6313,9 +6313,7 @@ let has_code_before_it source start =
   let opening = line_start limit in
   let rec loop index =
     index < limit &&
-    (match Bytes.get source index with
-     | ' ' | '\t' | '\r' | '\n' -> loop (index + 1)
-     | _ -> true)
+    (not (ascii_whitespace (Bytes.get source index)) || loop (index + 1))
   in loop opening
 
 let line_span source start finish =
@@ -6405,8 +6403,7 @@ let prose_runs ?(separate_docs = false) source (comments : comment list) : comme
          let gap = comment.span.start - previous.span.finish in
          let between = if gap <= 0 then ""
            else Bytes.sub_string source previous.span.finish gap in
-         let only_space = String.for_all
-             (function ' ' | '\t' | '\r' | '\n' -> true | _ -> false) between in
+         let only_space = String.for_all ascii_whitespace between in
          let newlines = String.fold_left
              (fun total character -> if character = '\n' then total + 1 else total)
              0 between in
