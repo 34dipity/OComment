@@ -1080,8 +1080,25 @@ pub(crate) fn sanitize_path(text: &str) -> String {
 }
 
 pub(crate) fn sanitize_source_line(text: &str) -> String {
-    let mut line = String::with_capacity(text.len());
-    let mut column = 0usize;
+    source_excerpt("", text)
+}
+
+pub(crate) fn source_excerpt(head: &str, body: &str) -> String {
+    let mut line = String::new();
+    let mut column = append_source(&mut line, 0, head);
+    if !body.is_empty()
+        && (column >= PREVIEW_COLUMNS - 1
+            || line.chars().count() >= PREVIEW_COLUMNS * PREVIEW_CHARS_PER_COLUMN - 1)
+    {
+        line.clear();
+        line.push_str("… ");
+        column = 2;
+    }
+    append_source(&mut line, column, body);
+    truncate(line, PREVIEW_COLUMNS)
+}
+
+fn append_source(line: &mut String, mut column: usize, text: &str) -> usize {
     for character in text.chars() {
         if character == '\t' {
             let width = TAB_WIDTH - (column % TAB_WIDTH);
@@ -1095,7 +1112,7 @@ pub(crate) fn sanitize_source_line(text: &str) -> String {
             column += columns(character);
         }
     }
-    truncate(line, PREVIEW_COLUMNS)
+    column
 }
 
 const TAB_WIDTH: usize = 8;

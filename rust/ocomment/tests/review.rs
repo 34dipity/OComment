@@ -511,6 +511,44 @@ fn a_comment_beyond_the_preview_keeps_its_decision() {
 }
 
 #[test]
+fn long_prefixes_leave_the_comment_visible_in_bounded_excerpts() {
+    let directory = tempfile::tempdir().unwrap();
+    let file = directory.path().join("wide.rs");
+    let note = "// check \u{1b}[2J\u{202e} output";
+    for prefix in [
+        " ".repeat(80),
+        "\t".repeat(9),
+        format!("let language = \"{}\"; ", "日".repeat(44)),
+    ] {
+        std::fs::write(&file, format!("{prefix}{note}\npub fn f() {{}}\n")).unwrap();
+        for format in ["json", "agent", "review"] {
+            let result = run(
+                directory.path(),
+                &["check", "--format", format, "--color", "never", "wide.rs"],
+            );
+            let text = String::from_utf8(result.stdout).unwrap();
+            assert_eq!(result.status.code(), Some(1), "{text}");
+            let text = if format == "json" {
+                let json: serde_json::Value = serde_json::from_str(&text).unwrap();
+                let finding = &json["decisions"][0]["findings"][0];
+                ["old", "new"]
+                    .iter()
+                    .filter_map(|key| finding[*key][0].as_str())
+                    .collect::<Vec<_>>()
+                    .join("\n")
+            } else {
+                text
+            };
+            assert!(text.contains("… // check �[2J� output"), "{text}");
+            assert!(!text.contains(['\u{1b}', '\u{202e}']), "{text}");
+            if prefix.trim().is_empty() {
+                assert!(text.contains("… /// check �[2J� output"), "{text}");
+            }
+        }
+    }
+}
+
+#[test]
 fn the_review_report_is_the_one_recorded_here() {
     let directory = project();
     let output = run(

@@ -1,6 +1,6 @@
 use crate::output::{
     Operation, OutputFormat, ProcessedFile, RenderOptions, Writes, sanitize_source_line,
-    written_span,
+    source_excerpt, written_span,
 };
 use ocomment_core::{
     Age, ByteSpan, Comment, CommentKind, Disposition, Language, Policy, ShapeRule, SourceMap,
@@ -361,7 +361,7 @@ fn style_item(
     if first == 0 || last < first || last > lines.len() {
         return None;
     }
-    let old = excerpts(lines.get(first - 1..last)?);
+    let old = excerpts(lines.get(first - 1..last)?, column);
     let head = String::from_utf8_lossy(lines[first - 1].get(..column - 1)?);
     let new = replacement.map_or_else(Vec::new, |bytes| {
         let text = String::from_utf8_lossy(bytes);
@@ -418,10 +418,22 @@ impl Run {
     };
 }
 
-fn excerpts(lines: &[&[u8]]) -> Vec<String> {
+fn excerpts(lines: &[&[u8]], column: usize) -> Vec<String> {
     lines
         .iter()
-        .map(|line| sanitize_source_line(&String::from_utf8_lossy(line)))
+        .enumerate()
+        .map(|(index, line)| {
+            let offset = if index == 0 {
+                column - 1
+            } else {
+                line.iter().take_while(|b| b.is_ascii_whitespace()).count()
+            };
+            let (head, body) = line.split_at(offset);
+            source_excerpt(
+                &String::from_utf8_lossy(head),
+                &String::from_utf8_lossy(body),
+            )
+        })
         .collect()
 }
 
@@ -431,7 +443,8 @@ fn item_of(
     run: Run,
     policy: Policy,
 ) -> Option<(Decision, Item)> {
-    let old = excerpts(lines.get(run.first - 1..run.last)?);
+    let source = lines.get(run.first - 1..run.last)?;
+    let old = excerpts(source, run.column);
     let below = lines
         .get(run.last..)?
         .iter()
@@ -476,7 +489,7 @@ fn item_of(
         Decision::AmongStatements
     };
     let new = match (&decision, doc_prefix(file.language)) {
-        (Decision::ExplainsTheItemBelow, Some(prefix)) => promote(&old, prefix),
+        (Decision::ExplainsTheItemBelow, Some(prefix)) => promote(source, prefix),
         _ => Vec::new(),
     };
     let subject = matches!(decision, Decision::ExplainsTheItemBelow)
@@ -630,21 +643,19 @@ pub fn doc_prefix(language: Language) -> Option<&'static str> {
         .map(|(_, prefix)| *prefix)
 }
 
-#[must_use]
-pub fn promote(lines: &[String], prefix: &str) -> Vec<String> {
+fn promote(lines: &[&[u8]], prefix: &str) -> Vec<String> {
     lines
         .iter()
         .map(|line| {
-            let indent: String = line.chars().take_while(|c| c.is_whitespace()).collect();
+            let line = String::from_utf8_lossy(line);
             let rest = line.trim_start();
-            let opener: String = rest
-                .chars()
-                .take_while(|c| !c.is_whitespace() && !c.is_alphanumeric())
-                .collect();
-            if opener.is_empty() {
-                line.clone()
+            let indent = &line[..line.len() - rest.len()];
+            let body =
+                rest.trim_start_matches(|c: char| !c.is_whitespace() && !c.is_alphanumeric());
+            if body.len() == rest.len() {
+                source_excerpt(indent, rest)
             } else {
-                format!("{indent}{prefix}{}", &rest[opener.len()..])
+                source_excerpt(indent, &format!("{prefix}{body}"))
             }
         })
         .collect()
@@ -699,7 +710,7 @@ mod tests {
 
     #[test]
     fn a_rewrite_keeps_the_indent_and_replaces_the_opener() {
-        let lines = vec!["    // a note".to_owned(), "// another".to_owned()];
+        let lines = [b"    // a note".as_slice(), b"// another"];
         assert_eq!(
             promote(&lines, "///"),
             vec!["    /// a note".to_owned(), "/// another".to_owned()]
