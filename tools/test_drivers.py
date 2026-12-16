@@ -35,6 +35,55 @@ class DocumentationLimits(unittest.TestCase):
                     self.assertIn("error", ocaml)
 
 
+class DriverOptions(unittest.TestCase):
+    def setUp(self) -> None:
+        self.request = {
+            "id": "valid",
+            "operation": "transform",
+            "language": "rust",
+            "source_base64": "Ly8vIEEuCg==",
+        }
+
+    def assert_refused(self, options: object) -> None:
+        for driver in (RUST, OCAML):
+            with self.subTest(driver=driver, options=options):
+                invalid = {**self.request, "id": "invalid", "options": options}
+                valid = {**self.request, "options": {}}
+                refusal, reply = run(driver, [invalid, valid])
+                self.assertIn("error", refusal)
+                self.assertEqual(reply["ok"]["output_base64"], self.request["source_base64"])
+
+    def test_omitted_options_use_conservative_lines(self) -> None:
+        for driver in (RUST, OCAML):
+            with self.subTest(driver=driver):
+                explicit = {"policy": "conservative", "layout": "lines"}
+                expected = {**self.request, "id": "explicit", "options": explicit}
+                default, reply = run(driver, [self.request, expected])
+                self.assertEqual(default["ok"], reply["ok"])
+                self.assertEqual(default["ok"]["output_base64"], self.request["source_base64"])
+
+    def test_reject_invalid_options(self) -> None:
+        options: object
+        for options in (
+            None,
+            [],
+            {"poliy": "all"},
+            {"force_invalid": 1},
+            {"force_protected": "true"},
+            {"policy": "wrong"},
+            {"layout": "wrong"},
+            {"dialect": True},
+            {"keep_kinds": None},
+            {"remove_kinds": [False]},
+            {"keep_regex": None},
+            {"remove_regex": {}},
+            {"protected": None},
+            {"style": None},
+            {"allow": None},
+        ):
+            self.assert_refused(options)
+
+
 class BinaryFields(unittest.TestCase):
     def test_binary_payloads(self) -> None:
         for driver in (RUST, OCAML):

@@ -2,8 +2,8 @@
 
 use base64::{Engine as _, engine::general_purpose::STANDARD};
 use ocomment_core::{
-    ByteSpan, CommentKind, DeclarativeProfile, Dialect, Edit, Language, Layout, Policy,
-    ScanOptions, TransformOptions, apply_edits, scan, scan_profile, transform, transform_profile,
+    ByteSpan, CommentKind, DeclarativeProfile, Edit, Language, Layout, Policy, ScanOptions,
+    TransformOptions, apply_edits, scan, scan_profile, transform, transform_profile,
     transform_spans,
 };
 use serde_json::{Value, json};
@@ -60,33 +60,17 @@ fn handle(request: &Value) -> Result<Value, String> {
             .and_then(Value::as_str)
             .ok_or("missing source_base64")?,
     )?;
-    let options_value = request.get("options").unwrap_or(&Value::Null);
-    let policy = option_enum::<Policy>(options_value, "policy")?.unwrap_or_default();
-    let layout = option_enum::<Layout>(options_value, "layout")?.unwrap_or_default();
-    let dialect = option_enum::<Dialect>(options_value, "dialect")?.unwrap_or_default();
-    let keep_kinds = option_list::<CommentKind>(options_value, "keep_kinds")?;
-    let remove_kinds = option_list::<CommentKind>(options_value, "remove_kinds")?;
-    let keep_regex = option_strings(options_value, "keep_regex")?;
-    let remove_regex = option_strings(options_value, "remove_regex")?;
-    let scan_options = ScanOptions {
-        policy,
-        dialect,
-        force_invalid: options_value
-            .get("force_invalid")
-            .and_then(Value::as_bool)
-            .unwrap_or(false),
-        force_protected: options_value
-            .get("force_protected")
-            .and_then(Value::as_bool)
-            .unwrap_or(false),
-        keep_kinds,
-        remove_kinds,
-        keep_regex,
-        remove_regex,
-        allow: option_enum(options_value, "allow")?.unwrap_or_default(),
-        style: option_enum(options_value, "style")?.unwrap_or_default(),
-        protected: option_enum(options_value, "protected")?.unwrap_or_default(),
-    };
+    let mut options = request.get("options").cloned().unwrap_or_else(|| json!({}));
+    let fields = options.as_object_mut().ok_or("options must be an object")?;
+    fields
+        .entry("policy")
+        .or_insert_with(|| json!(Policy::Conservative));
+    let layout = fields
+        .remove("layout")
+        .map_or(Ok(Layout::Lines), serde_json::from_value)
+        .map_err(|error| error.to_string())?;
+    let scan_options: ScanOptions =
+        serde_json::from_value(options).map_err(|error| error.to_string())?;
     match operation {
         "apply_edits" => {
             let edits = request
@@ -217,30 +201,6 @@ fn transform_json(result: &ocomment_core::TransformResult) -> Value {
         "report": result.report,
         "source_map": result.source_map.segments,
     })
-}
-
-fn option_enum<T>(value: &Value, name: &str) -> Result<Option<T>, String>
-where
-    T: for<'de> serde::Deserialize<'de>,
-{
-    value
-        .get(name)
-        .map(|item| serde_json::from_value(item.clone()).map_err(|error| error.to_string()))
-        .transpose()
-}
-
-fn option_list<T>(value: &Value, name: &str) -> Result<Vec<T>, String>
-where
-    T: for<'de> serde::Deserialize<'de>,
-{
-    value.get(name).map_or_else(
-        || Ok(Vec::new()),
-        |item| serde_json::from_value(item.clone()).map_err(|error| error.to_string()),
-    )
-}
-
-fn option_strings(value: &Value, name: &str) -> Result<Vec<String>, String> {
-    option_list(value, name)
 }
 
 fn encode(bytes: &[u8]) -> String {
