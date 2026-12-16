@@ -25,15 +25,17 @@ else:
         scan_report,
     )
 
-def _isolated_environment() -> dict[str, str]:
-    environment = dict(os.environ)
-    empty = tempfile.mkdtemp(prefix="ocomment-no-user-config-")
-    environment.update({"HOME": empty, "XDG_CONFIG_HOME": empty})
-    return environment
 
-
-ISOLATED = _isolated_environment()
-
+def _isolated_output(arguments: list[str], source: bytes | None = None) -> bytes:
+    with tempfile.TemporaryDirectory(prefix="ocomment-no-user-config-") as home:
+        return subprocess.run(
+            arguments,
+            input=source,
+            check=True,
+            capture_output=True,
+            cwd=home,
+            env={**os.environ, "HOME": home, "XDG_CONFIG_HOME": home},
+        ).stdout
 
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
@@ -1211,14 +1213,7 @@ def check_language_survey(binary: pathlib.Path, failures: list[str]) -> None:
     with DIRECTIVES.open("rb") as stream:
         table = tomllib.load(stream)
 
-    listing = subprocess.run(
-        [str(binary), "languages"],
-        capture_output=True,
-        check=True,
-        text=True,
-        cwd=ISOLATED["HOME"],
-        env=ISOLATED,
-    ).stdout.splitlines()
+    listing = _isolated_output([str(binary), "languages"]).decode("utf-8").splitlines()
     languages = {line.split("\t", 1)[0] for line in listing[1:] if line.strip()}
     protected, load_bearing = protected_names()
 
@@ -1262,15 +1257,7 @@ def scan(
         arguments += ["--policy", policy]
     if sample.dialect is not None:
         arguments += ["--dialect", sample.dialect]
-    completed = subprocess.run(
-        arguments + ["-"],
-        input=sample.source(comment),
-        check=True,
-        capture_output=True,
-        cwd=ISOLATED["HOME"],
-        env=ISOLATED,
-    )
-    return scan_report(completed.stdout)
+    return scan_report(_isolated_output([*arguments, "-"], sample.source(comment)))
 
 
 def check_sample(binary: pathlib.Path, key: SampleKey, failures: list[str]) -> None:

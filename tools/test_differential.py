@@ -43,6 +43,19 @@ class DirectiveSamples(unittest.TestCase):
                     [("lint", "go")],
                 )
 
+    def test_interrupted_directive_probes_remove_their_temporary_home(self) -> None:
+        sample = check_directives.SAMPLES["fish line continuation"]
+        with (
+            patch("subprocess.run", side_effect=OSError("interrupted")) as run,
+            self.assertRaisesRegex(OSError, "interrupted"),
+        ):
+            check_directives.scan(Path("ocomment"), sample, sample.marker)
+        arguments = run.call_args.kwargs
+        home = arguments["env"]["HOME"]
+        self.assertEqual(arguments["cwd"], home)
+        self.assertEqual(arguments["env"]["XDG_CONFIG_HOME"], home)
+        self.assertFalse(Path(home).exists())
+
     def test_directive_samples_require_one_valid_report(self) -> None:
         sample = check_directives.SAMPLES["fish line continuation"]
         item = {"report": {"valid": True, "comments": []}}
