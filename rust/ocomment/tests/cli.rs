@@ -1035,7 +1035,10 @@ fn generated_skips_can_fail_a_staged_check_or_fix_without_writing() {
         assert_eq!(output.status.code(), Some(1), "{output:?}");
         let notes = String::from_utf8(output.stderr).unwrap();
         assert!(
-            notes.contains("sample.rs") && notes.contains("--deny-skipped"),
+            notes.contains("sample.rs")
+                && notes.contains("--deny-skipped")
+                && notes.contains("ocomment check --include-generated")
+                && !notes.contains("teach the language"),
             "{notes}"
         );
         assert_eq!(git(root, &["show", ":sample.rs"]), staged);
@@ -1098,7 +1101,10 @@ fn generated_skips_use_the_selected_reasons_on_disk_and_in_coverage() {
             if expected == 1 {
                 let notes = String::from_utf8(output.stderr).unwrap();
                 assert!(
-                    notes.contains("mise.lock") && notes.contains("--deny-skipped"),
+                    notes.contains("mise.lock")
+                        && notes.contains("--deny-skipped")
+                        && notes.contains("ocomment check --include-generated")
+                        && !notes.contains("teach the language"),
                     "{notes}"
                 );
             }

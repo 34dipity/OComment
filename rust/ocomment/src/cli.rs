@@ -2025,12 +2025,20 @@ pub(crate) fn deny_exit_code(denied: &[&files::SkippedFile], verbosity: Verbosit
             ),
         )?;
     }
+    let advice = if denied
+        .iter()
+        .any(|item| !item.error && item.reason == crate::generated::REASON)
+    {
+        "Run ocomment check --include-generated with the same targets to inspect generated files."
+    } else {
+        "Teach the language, exclude the path, or drop the reason from --deny-skipped."
+    };
     output::note(
         &mut report,
         verbosity,
         Detail::Normal,
         &format!(
-            "{} {} not covered; teach the language, exclude the path, or drop the reason from --deny-skipped.",
+            "{} {} not covered. {advice}",
             output::plural(denied.len(), "file"),
             if denied.len() == 1 { "was" } else { "were" }
         ),
