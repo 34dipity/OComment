@@ -1039,13 +1039,14 @@ let add_comment ?literate_gaps accumulator source language options lexical start
 let add_error accumulator code message start finish =
   accumulator.diagnostics_rev <- { code; message; severity = Error; span = { start; finish } } :: accumulator.diagnostics_rev
 
-let quoted_end source start multiline =
+let quoted_end ?(lf_only=false) source start multiline =
   let quote = Bytes.get source start in
   let rec loop index =
     if index >= Bytes.length source then (index, false)
     else match Bytes.get source index with
       | '\\' -> loop (min (Bytes.length source) (index + 2))
       | character when character = quote -> (index + 1, true)
+      | '\r' when lf_only && not (starts source index "\r\n") -> loop (index + 1)
       | ('\r' | '\n') when not multiline -> (index, false)
       | _ -> loop (index + 1)
   in loop (start + 1)
@@ -1250,8 +1251,8 @@ let rust_char_start source index =
        && (Bytes.get source cursor = '\'' || loop (cursor + 1)) in
      loop (index + 1))
 
-let quoted_or_error source accumulator start multiline name =
-  let finish, closed = quoted_end source start multiline in
+let quoted_or_error ?lf_only source accumulator start multiline name =
+  let finish, closed = quoted_end ?lf_only source start multiline in
   if not closed then
     add_error accumulator "unterminated-string" ("unterminated " ^ name) start finish;
   finish
@@ -1611,7 +1612,7 @@ let scan_go source options accumulator =
         else spec || token "func" || token "package" in
       flush (line = `Empty && attached) pending;
       let next = match ch with
-        | '"' | '\'' -> quoted_or_error source accumulator i false "string or rune literal"
+        | '"' | '\'' -> quoted_or_error ~lf_only:true source accumulator i false "string or rune literal"
         | '`' ->
           (match find_from source (i + 1) "`" with
            | Some last -> last + 1

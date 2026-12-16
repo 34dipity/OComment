@@ -2,6 +2,30 @@
   "version": 1,
   "cases": [
     {
+      "id": "go-doc-after-carriage-return-literals",
+      "language": "go",
+      "operation": "transform",
+      "options": {
+        "policy": "conservative",
+        "layout": "lines"
+      },
+      "source_utf8": "package p\nvar Name = \"x\ry // text\"\nvar End = '\r'\n\n// F returns a name.\nfunc F() string { return Name }\n",
+      "note": "A carriage return inside an interpreted string or rune keeps the following slashes inside the literal.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 50,
+            "end": 70,
+            "kind": "doc-line",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "package p\nvar Name = \"x\ry // text\"\nvar End = '\r'\n\n// F returns a name.\nfunc F() string { return Name }\n"
+      }
+    },
+    {
       "id": "go-trailing-after-cr",
       "language": "go",
       "operation": "scan",

@@ -1522,7 +1522,12 @@ impl<'a> Scanner<'a> {
                 }
             } else if self.source[index] == quote {
                 return index + 1;
-            } else if !multiline && matches!(self.source[index], b'\r' | b'\n') {
+            } else if !multiline
+                && (self.source[index] == b'\n'
+                    || (self.source[index] == b'\r'
+                        && (self.language != Language::Go
+                            || self.source.get(index + 1) == Some(&b'\n'))))
+            {
                 self.error(
                     "unterminated-string",
                     &format!("unterminated {name}"),
