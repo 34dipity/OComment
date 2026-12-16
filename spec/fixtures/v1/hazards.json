@@ -620,6 +620,30 @@
       }
     },
     {
+      "id": "go-generate-gitleaks-allow",
+      "language": "go",
+      "operation": "transform",
+      "options": {
+        "policy": "all",
+        "layout": "lines"
+      },
+      "source_utf8": "//go:generate gitleaks:allow\n",
+      "note": "The Go generate directive remains part of the build when a Gitleaks marker shares the line.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 28,
+            "kind": "load-bearing",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "//go:generate gitleaks:allow\n"
+      }
+    },
+    {
       "id": "biome-typescript-inline-suppression",
       "language": "typescript",
       "operation": "transform",
