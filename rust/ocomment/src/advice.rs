@@ -114,6 +114,7 @@ pub struct Item {
     pub first_line: usize,
     pub last_line: usize,
     pub comments: usize,
+    counted_lines: Option<usize>,
     pub old: Vec<String>,
     pub new: Vec<String>,
     pub subject: Option<String>,
@@ -142,7 +143,7 @@ impl Group {
         let longest = self
             .items
             .iter()
-            .map(|item| item.old.len())
+            .filter_map(|item| item.counted_lines)
             .max()
             .unwrap_or(1);
         self.decision.keep_route(&tags, longest)
@@ -302,6 +303,7 @@ fn rewrite_item(
             first_line: first,
             last_line: last,
             comments: 1,
+            counted_lines: None,
             old,
             new,
             subject: None,
@@ -409,6 +411,11 @@ fn item_of(
             first_line: run.first,
             last_line: run.last,
             comments: run.comments,
+            counted_lines: if let Some(ShapeRule::TooLong { lines, .. }) = run.shape {
+                Some(lines)
+            } else {
+                None
+            },
             old,
             new,
             subject,
