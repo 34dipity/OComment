@@ -165,6 +165,16 @@ class Protocol(unittest.TestCase):
                 with self.assertRaisesRegex(SystemExit, "one outcome"):
                     differential.run("driver", [{"id": "a"}])
 
+    def test_outcome_values_must_match_the_driver_protocol(self) -> None:
+        for outcome in ({"ok": True}, {"ok": []}, {"error": None}, {"error": {}}):
+            with (
+                self.subTest(outcome=outcome),
+                patch("subprocess.run") as driver,
+                self.assertRaisesRegex(SystemExit, "invalid outcome"),
+            ):
+                driver.return_value.stdout = json.dumps({"id": "a", **outcome})
+                differential.run("driver", [{"id": "a"}])
+
     def test_default_policy_is_canonical(self) -> None:
         case = {"id": "a", "language": "rust", "source_utf8": ""}
         options = differential.request(case)["options"]

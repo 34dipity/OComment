@@ -184,6 +184,10 @@ def run(executable, requests):
         if ("ok" in reply) == ("error" in reply):
             message = f"{executable}: expected one outcome for {item['id']!r}"
             raise SystemExit(message)
+        if ("ok" in reply and not isinstance(reply["ok"], dict)) or (
+            "error" in reply and not isinstance(reply["error"], str)
+        ):
+            raise SystemExit(f"{executable}: invalid outcome for {item['id']!r}")
     return replies
 
 
