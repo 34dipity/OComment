@@ -1101,10 +1101,16 @@ pub(crate) fn source_excerpt(head: &str, body: &str) -> String {
 }
 
 fn append_source(line: &mut String, mut column: usize, text: &str) -> usize {
+    let mut chars = line.chars().count();
     for character in text.chars() {
+        if column > PREVIEW_COLUMNS || chars > PREVIEW_COLUMNS * PREVIEW_CHARS_PER_COLUMN {
+            break;
+        }
+        chars += 1;
         if character == '\t' {
             let width = TAB_WIDTH - (column % TAB_WIDTH);
             line.extend(std::iter::repeat_n(' ', width));
+            chars += width - 1;
             column += width;
         } else if is_control(character) {
             line.push('\u{fffd}');
@@ -3677,6 +3683,23 @@ mod tests {
             rendered.chars().count()
         );
         assert!(rendered.ends_with('\u{2026}'), "truncation is unmarked");
+    }
+
+    #[test]
+    fn source_excerpts_bound_the_intermediate_text_as_well_as_the_result() {
+        let budget = PREVIEW_COLUMNS * PREVIEW_CHARS_PER_COLUMN;
+        for unit in ["x", "字", "\t", "\u{301}"] {
+            let raw = unit.repeat(budget * 32);
+            let mut buffer = String::new();
+            append_source(&mut buffer, 0, &raw);
+            assert!(
+                buffer.chars().count() <= budget + TAB_WIDTH,
+                "{}",
+                buffer.len()
+            );
+            assert_eq!(source_excerpt("", &raw), truncate(buffer, PREVIEW_COLUMNS));
+            assert_eq!(source_excerpt(&raw, "// read"), "… // read");
+        }
     }
 
     #[test]
