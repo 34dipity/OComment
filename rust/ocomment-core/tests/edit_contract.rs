@@ -12,6 +12,45 @@ fn change(start: usize, end: usize, bytes: &[u8]) -> Edit {
     }
 }
 
+proptest::proptest! {
+    #[test]
+    fn arbitrary_edits_keep_the_untouched_bytes_and_both_positions(
+        chunks in proptest::collection::vec(
+            proptest::prelude::any::<(Vec<u8>, Vec<u8>, Vec<u8>)>(),
+            0..32,
+        ),
+        tail in proptest::prelude::any::<Vec<u8>>(),
+    ) {
+        let mut input = Vec::new();
+        let mut output = Vec::<u8>::new();
+        let mut edits = Vec::new();
+        let mut positions = Vec::new();
+        for (kept, removed, replacement) in chunks {
+            positions.push((input.len(), output.len(), kept.len()));
+            input.extend(&kept);
+            output.extend(&kept);
+            let start = input.len();
+            input.extend(removed);
+            output.extend(&replacement);
+            edits.push(Edit { span: ByteSpan::new(start, input.len()), replacement });
+        }
+        positions.push((input.len(), output.len(), tail.len()));
+        input.extend(&tail);
+        output.extend(&tail);
+
+        proptest::prop_assert_eq!(apply_edits(&input, &edits), &output[..]);
+        let map = SourceMap::from_edits(input.len(), &edits);
+        for (original, mapped, len) in positions {
+            for offset in 0..len {
+                proptest::prop_assert_eq!(map.original_to_output(original + offset), Some(mapped + offset));
+                proptest::prop_assert_eq!(map.output_to_original(mapped + offset), Some(original + offset));
+            }
+        }
+        proptest::prop_assert_eq!(map.original_to_output(input.len()), Some(output.len()));
+        proptest::prop_assert_eq!(map.output_to_original(output.len()), Some(input.len()));
+    }
+}
+
 #[test]
 fn adjacent_edits_map_exact_bytes_and_both_ends() {
     let input = b"abcdefgh";
