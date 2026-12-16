@@ -930,8 +930,16 @@ fn run_target(
     let io_invalid = discovery.skipped.iter().any(|item| item.error);
     let invalid = report_invalid || io_invalid;
     let may_fix = !io_invalid && (!report_invalid || resolved.config.policy.force_invalid);
+    let denied = coverage::denied(&discovery.skipped, common.policy.deny_skipped.as_deref());
     if flags.interactive && may_fix {
-        return run_interactive(&files, &discovery.skipped, invalid, presentation, verbosity);
+        return run_interactive(
+            &files,
+            &discovery.skipped,
+            &denied,
+            invalid,
+            presentation,
+            verbosity,
+        );
     }
     let applied = operation.writes() && may_fix;
     if applied {
@@ -951,7 +959,6 @@ fn run_target(
         let mut sink = stderr.lock();
         trace_decisions(&mut sink, trace_mode, &files, &explanations)?;
     }
-    let denied = coverage::denied(&discovery.skipped, common.policy.deny_skipped.as_deref());
     output::render_explained(
         &files,
         &discovery.skipped,
@@ -1050,6 +1057,7 @@ fn verify_rewrite(
 fn run_interactive(
     files: &[ProcessedFile],
     skipped: &[files::SkippedFile],
+    denied: &[&files::SkippedFile],
     invalid: bool,
     presentation: Presentation,
     verbosity: Verbosity,
@@ -1094,7 +1102,10 @@ fn run_interactive(
         Detail::Normal,
         &output::interactive_summary(outcome),
     )?;
-    if invalid { Ok(2) } else { Ok(0) }
+    if invalid {
+        return Ok(2);
+    }
+    deny_exit_code(denied, verbosity, false)
 }
 
 const STDIN_ARGUMENT: &str = "-";
