@@ -169,6 +169,30 @@ fn the_review_report_is_the_one_recorded_here() {
 }
 
 #[test]
+fn the_agent_distinguishes_documentation_limits_from_ordinary_limits() {
+    let directory = tempfile::tempdir().unwrap();
+    std::fs::write(
+        directory.path().join(".ocomment.toml"),
+        b"version = 1\n[policy]\nmode = \"legal\"\n[policy.allow]\nmax_lines = 1\nmax_doc_lines = 1\n",
+    )
+    .unwrap();
+    std::fs::write(
+        directory.path().join("demo.go"),
+        b"package demo\n// A returns one.\n// It never fails.\nfunc A() int { return 1 }\n\n// first\n// second\n// third\n",
+    )
+    .unwrap();
+    let output = run(directory.path(), &["check", "--format", "agent", "demo.go"]);
+    assert_eq!(output.status.code(), Some(1));
+    let report = String::from_utf8_lossy(&output.stdout);
+    assert!(report.contains("max_doc_lines = 2"), "{report}");
+    assert!(report.contains("max_lines = 3"), "{report}");
+    assert!(
+        report.contains("shorten the documentation to 1 line"),
+        "{report}"
+    );
+}
+
+#[test]
 fn the_agent_report_is_the_one_recorded_here() {
     let directory = project();
     let output = run(
