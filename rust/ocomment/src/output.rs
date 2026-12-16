@@ -150,8 +150,9 @@ impl Verbosity {
     }
 }
 
-#[derive(Clone, Copy, Debug)]
+#[derive(Clone, Debug)]
 pub struct RenderOptions {
+    pub agent_args: Option<Vec<String>>,
     pub denied_skips: usize,
     pub format: OutputFormat,
     pub operation: Operation,
@@ -4010,13 +4011,21 @@ fn write_agent(
             "# these bytes are not on disk yet: write it without them."
         ))?;
     }
-    if on_disk && !options.operation.removes() && !options.operation.is_tidy_preview() {
-        wrote(writeln!(output, "RECHECK {}", argv(&["ocomment", "check"])))?;
+    if on_disk
+        && !options.operation.removes()
+        && !options.operation.is_tidy_preview()
+        && let Some(arguments) = &options.agent_args
+    {
+        wrote(writeln!(
+            output,
+            "RECHECK {}",
+            argv(&["ocomment", "check"], arguments)?
+        ))?;
         if to_tidy > 0 {
             wrote(writeln!(
                 output,
                 "TIDY-ALL {} writes {} and removes nothing",
-                argv(&["ocomment", "fix", "--tidy"]),
+                argv(&["ocomment", "fix", "--tidy"], arguments)?,
                 comments(to_tidy, "")
             ))?;
         }
@@ -4024,7 +4033,7 @@ fn write_agent(
             wrote(writeln!(
                 output,
                 "REMOVE-ALL {} removes {}, including any above that were worth keeping",
-                argv(&["ocomment", "fix"]),
+                argv(&["ocomment", "fix"], arguments)?,
                 comments(removable, "")
             ))?;
         }
@@ -4051,12 +4060,13 @@ const AGENT_SCHEMA: [&str; 9] = [
     "The argv lines are commands, ready to run.",
 ];
 
-fn argv(words: &[&str]) -> String {
-    let quoted: Vec<String> = words
+fn argv(words: &[&str], arguments: &[String]) -> serde_json::Result<String> {
+    let command: Vec<_> = words
         .iter()
-        .map(|word| format!("\"{}\"", sanitize_message(word)))
+        .copied()
+        .chain(arguments.iter().map(String::as_str))
         .collect();
-    format!("[{}]", quoted.join(","))
+    serde_json::to_string(&command)
 }
 
 pub fn write_summary(

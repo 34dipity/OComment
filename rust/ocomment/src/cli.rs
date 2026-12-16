@@ -738,6 +738,17 @@ pub(crate) fn scan_bytes(
     })
 }
 
+fn agent_paths(paths: &[PathBuf]) -> Option<Vec<String>> {
+    let mut arguments = Vec::new();
+    if !paths.is_empty() {
+        arguments.push("--".to_owned());
+        for path in paths {
+            arguments.push(path.to_str()?.to_owned());
+        }
+    }
+    Some(arguments)
+}
+
 fn run_target(
     operation: Operation,
     args: TargetArgs,
@@ -977,6 +988,11 @@ fn run_target(
         &files,
         &discovery.skipped,
         &RenderOptions {
+            agent_args: if common.output.format == OutputFormat::Agent && !stdin {
+                agent_paths(&paths)
+            } else {
+                None
+            },
             denied_skips: denied.len(),
             format: common.output.format,
             operation,

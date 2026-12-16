@@ -146,8 +146,8 @@ FINDING src/budget.rs:20
 -     // self.remaining = 0;
 
 # rule: policy `conservative` removes line and block comments.
-RECHECK ["ocomment","check"]
-REMOVE-ALL ["ocomment","fix"] removes 5 comments, including any above that were worth keeping
+RECHECK ["ocomment","check","--","src/budget.rs"]
+REMOVE-ALL ["ocomment","fix","--","src/budget.rs"] removes 5 comments, including any above that were worth keeping
 "#;
 
 fn long_summary() -> TempDir {
@@ -509,6 +509,45 @@ fn keep_routes_use_the_longest_counted_run_across_mixed_markers() {
     .unwrap();
     let output = run(directory.path(), &["check", "demo.rs"]);
     assert_eq!(output.status.code(), Some(0), "{output:?}");
+}
+
+fn suggested_command(report: &str, marker: &str) -> Vec<String> {
+    let line = report
+        .lines()
+        .find_map(|line| line.strip_prefix(marker))
+        .unwrap_or_else(|| panic!("no {marker} in {report}"));
+    let mut commands = serde_json::Deserializer::from_str(line).into_iter::<Vec<String>>();
+    let command = commands.next().unwrap().unwrap();
+    assert_eq!(command[0], "ocomment");
+    command
+}
+
+fn repeat_command(root: &Path, command: &[String]) -> Output {
+    let arguments: Vec<_> = command[1..].iter().map(String::as_str).collect();
+    run(root, &arguments)
+}
+
+#[test]
+fn agent_commands_keep_the_original_file_selection() {
+    let directory = project();
+    let root = directory.path();
+    let filename = "-selected file.rs";
+    let other = root.join("src/budget.rs");
+    let original = std::fs::read(&other).unwrap();
+    std::fs::write(root.join(filename), "// remove\nfn f() {}\n").unwrap();
+    let output = run(root, &["check", "--format", "agent", "--", filename]);
+    assert_eq!(output.status.code(), Some(1), "{output:?}");
+    let report = String::from_utf8(output.stdout).unwrap();
+    let fix = suggested_command(&report, "REMOVE-ALL ");
+    let result = repeat_command(root, &fix);
+    assert!(result.status.success(), "{result:?}");
+    assert_eq!(std::fs::read(&other).unwrap(), original);
+    assert_eq!(
+        std::fs::read(root.join(filename)).unwrap(),
+        b"\nfn f() {}\n"
+    );
+    let check = suggested_command(&report, "RECHECK ");
+    assert!(repeat_command(root, &check).status.success());
 }
 
 #[test]
