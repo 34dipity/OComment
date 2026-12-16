@@ -129,6 +129,14 @@ class DockerBuild(unittest.TestCase):
             run_step(SELECT)
         self.assertEqual(run.call_args.args[0][0], str(git / "bin/bash.exe"))
 
+    def test_both_jobs_require_a_syntax_directive(self) -> None:
+        for job in (SELECT, TAGGED):
+            with self.subTest(job=job):
+                result, output = run_step(job, DOCKERFILE.removeprefix("# syntax="))
+                self.assertNotEqual(result.returncode, 0)
+                self.assertNotIn("imagetools inspect", result.stderr)
+                self.assertEqual(output, "")
+
     def test_docker_hub_serves_both_images(self) -> None:
         self.assertIn(SELECT, COMMANDS)
         result, output = run_step(SELECT)
