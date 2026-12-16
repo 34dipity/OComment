@@ -105,7 +105,7 @@ const REVIEW: &str = r#"
   ALLOWED 1 comment this run did not report; `--explain` names the rule that kept each
 
   ──────────────────────────────────────────────────────────────────────
-   ocomment fix   removes all 5, including anything above you meant to keep
+   Review 5 removal candidates before applying changes.
 
 "#;
 
@@ -818,6 +818,25 @@ fn agent_commands_never_compete_with_an_unscoped_style_instruction() {
         suggested_command(&report, "TIDY-ALL "),
         ["ocomment", "fix", "--tidy", "--", "selected.rs"]
     );
+}
+
+#[test]
+fn a_review_of_the_index_or_a_buffer_omits_working_tree_commands() {
+    let directory = project();
+    let root = directory.path();
+    git(root, &["init", "-q", "-b", "main"]);
+    git(root, &["add", "src"]);
+    for args in [
+        &["check", "--staged"][..],
+        &["check", "--language", "rust", "src/budget.rs", "-"],
+    ] {
+        let output = run(root, args);
+        assert_eq!(output.status.code(), Some(1), "{output:?}");
+        for bytes in [&output.stdout, &output.stderr] {
+            let text = String::from_utf8_lossy(bytes);
+            assert!(!text.contains("ocomment fix"), "{args:?}: {text}");
+        }
+    }
 }
 
 #[test]

@@ -1707,9 +1707,10 @@ fn render_review(
                 "   {bold}ocomment check {path}{reset}{dim}   the {count} in one file, in full{reset}"
             ))?;
         }
+        let count = plural(removable, "removal candidate");
         wrote(writeln!(
             output,
-            "   {bold}ocomment fix{reset}{dim}   removes all {removable}, including anything above you meant to keep{reset}"
+            "   {bold}Review {count}{reset}{dim} before applying changes.{reset}"
         ))?;
     }
     wrote(writeln!(output))?;
