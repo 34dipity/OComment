@@ -4066,7 +4066,21 @@ fn argv(words: &[&str], arguments: &[String]) -> serde_json::Result<String> {
         .copied()
         .chain(arguments.iter().map(String::as_str))
         .collect();
-    serde_json::to_string(&command)
+    let json = serde_json::to_string(&command)?;
+    if !json.chars().any(is_control) {
+        return Ok(json);
+    }
+    let mut line = String::with_capacity(json.len());
+    for character in json.chars() {
+        if is_control(character) {
+            for unit in character.encode_utf16(&mut [0; 2]) {
+                line.push_str(&format!("\\u{unit:04x}"));
+            }
+        } else {
+            line.push(character);
+        }
+    }
+    Ok(line)
 }
 
 pub fn write_summary(

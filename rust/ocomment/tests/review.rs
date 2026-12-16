@@ -706,6 +706,28 @@ fn agent_commands_keep_the_language_and_removal_policy() {
     assert!(repeat_command(root, &check).status.success());
 }
 
+#[cfg(unix)]
+#[test]
+fn agent_commands_escape_control_characters_without_changing_the_path() {
+    let directory = project();
+    let root = directory.path();
+    let name = "two  spaces\"\\\n\u{85}\u{2028}\u{202e}.rs";
+    let path = root.join(name);
+    std::fs::write(&path, "fn f() {} // remove\n").unwrap();
+    let output = run(root, &["check", "--format", "agent", "--", name]);
+    assert_eq!(output.status.code(), Some(1), "{output:?}");
+    let report = String::from_utf8(output.stdout).unwrap();
+    assert!(
+        !report.contains(['\u{85}', '\u{2028}', '\u{202e}']),
+        "{report:?}"
+    );
+    let fix = suggested_command(&report, "REMOVE-ALL ");
+    assert_eq!(fix, ["ocomment", "fix", "--", name]);
+    let result = repeat_command(root, &fix);
+    assert!(result.status.success(), "{result:?}");
+    assert_eq!(std::fs::read(path).unwrap(), b"fn f() {} \n");
+}
+
 #[test]
 fn the_agent_report_is_the_one_recorded_here() {
     let directory = project();
