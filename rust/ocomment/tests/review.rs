@@ -795,6 +795,32 @@ fn the_agent_guide_quotes_the_cli_output() {
 }
 
 #[test]
+fn agent_commands_never_compete_with_an_unscoped_style_instruction() {
+    let directory = project();
+    let root = directory.path();
+    std::fs::write(
+        root.join(".ocomment.toml"),
+        "version = 1\n[style]\nspace_after_marker = true\n",
+    )
+    .unwrap();
+    std::fs::write(root.join("selected.rs"), "///Note.\npub fn f() {}\n").unwrap();
+    let run_report = |format| {
+        let output = run(root, &["check", "--format", format, "selected.rs"]);
+        assert_eq!(output.status.code(), Some(1), "{output:?}");
+        String::from_utf8(output.stdout).unwrap()
+    };
+    let structured: serde_json::Value = serde_json::from_str(&run_report("json")).unwrap();
+    let instruction = structured["decisions"][0]["instruction"].as_str().unwrap();
+    let report = run_report("agent");
+    assert!(report.contains(&format!("TIDY {instruction}")), "{report}");
+    assert!(!instruction.contains("ocomment fix"), "{instruction}");
+    assert_eq!(
+        suggested_command(&report, "TIDY-ALL "),
+        ["ocomment", "fix", "--tidy", "--", "selected.rs"]
+    );
+}
+
+#[test]
 fn the_agent_report_is_the_one_recorded_here() {
     let directory = project();
     let output = run(
