@@ -294,6 +294,26 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      - name: Select pinned Docker images
+        shell: bash
+        run: |
+          set -euo pipefail
+          read -r directive < Dockerfile
+          frontend=${directive#"# syntax="}
+          builder=
+          while read -r keyword image stage; do
+            if [[ "$keyword" == FROM && "$stage" == "AS builder" ]]; then
+              builder=$image
+              break
+            fi
+          done < Dockerfile
+
+          docker buildx imagetools inspect "docker.io/$frontend" >/dev/null
+          docker buildx imagetools inspect "docker.io/library/$builder" >/dev/null
+          {
+            echo "CI_DOCKERFILE=docker.io/$frontend"
+            echo "CI_RUST_CONTEXT=$builder=docker-image://docker.io/library/$builder"
+          } >>"$GITHUB_ENV"
       - name: Build the image from source
         shell: bash
         run: docker build -t ocomment:ci .
