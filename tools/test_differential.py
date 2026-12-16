@@ -7,7 +7,13 @@ from tempfile import TemporaryDirectory
 from typing import ClassVar
 from unittest.mock import patch
 
-from tools import check_directives, differential, fuzz_differential, gen_docs
+from tools import (
+    check_directives,
+    differential,
+    fuzz_differential,
+    gen_docs,
+    gen_selftest_corpus,
+)
 from tools.directive_samples import sample_keys
 
 
@@ -231,6 +237,22 @@ class Protocol(unittest.TestCase):
         self.assertEqual(len(failures), 2)
         self.assertIn("valid", failures[0])
         self.assertIn("diagnostics", failures[1])
+
+    def test_corpus_readers_reject_shadowed_fields(self) -> None:
+        for source in (
+            '{"version":1,"cases":[{"id":"x"}],"cases":[]}',
+            r'{"version":1,"cases":[{"id":"x","\u0069d":"y"}]}',
+        ):
+            with TemporaryDirectory() as directory:
+                path = Path(directory) / "shadowed.json"
+                path.write_text(source, encoding="utf-8")
+                for reader in (differential.load_documents, gen_selftest_corpus.corpus):
+                    with (
+                        self.subTest(source=source, reader=reader.__name__),
+                        patch.object(Path, "glob", return_value=[path]),
+                        self.assertRaisesRegex(SystemExit, "shadowed.json.*duplicate"),
+                    ):
+                        reader()
 
     def test_reject_malformed_corpus_envelopes(self) -> None:
         documents: tuple[object, ...] = (

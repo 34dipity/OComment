@@ -50,9 +50,7 @@ FLOORS = load_floor()
 def load_documents() -> Documents:
     documents = []
     for path in sorted(CORPUS.glob("*.json")):
-        document = json.loads(path.read_text(encoding="utf-8"))
-        if not isinstance(document, dict):
-            raise SystemExit(f"{path.name}: expected a corpus object")
+        document = parse_object(path.read_text(encoding="utf-8"), path.name)
         if not same_json(document.get("version"), 1):
             raise SystemExit(f"{path.name}: unsupported corpus version {document.get('version')!r}")
         if not isinstance(document.get("cases"), list):

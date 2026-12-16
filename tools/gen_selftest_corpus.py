@@ -6,6 +6,12 @@ import argparse
 import json
 import pathlib
 import sys
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING or __package__:
+    from .differential import load_documents
+else:
+    from differential import load_documents
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 CORPUS = ROOT / "spec/fixtures/v1"
@@ -44,8 +50,7 @@ def floors() -> dict[str, int]:
 
 def corpus() -> str:
     cases = []
-    for path in sorted(CORPUS.glob("*.json")):
-        document = json.loads(path.read_text(encoding="utf-8"))
+    for _, document in load_documents():
         for case in document["cases"]:
             if "expect" not in case:
                 continue
