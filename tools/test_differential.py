@@ -414,11 +414,17 @@ class Protocol(unittest.TestCase):
         first: fuzz_differential.Difference = (item, {"ok": {"valid": True}}, {"ok": {"valid": False}})
         other: fuzz_differential.Difference = (item, {"ok": {"edits": []}}, {"ok": {"edits": [1]}})
         with (
+            TemporaryDirectory() as work,
+            patch.multiple(
+                fuzz_differential, RUST=Path(work) / "ref_driver", OCAML=Path(work) / "main.exe"
+            ),
             patch.object(fuzz_differential, "built_in_languages", return_value=[("rust", [])]),
             patch.object(fuzz_differential, "sweep", return_value=(1, {"a": ["a", "b"]}, [first])),
             patch.object(fuzz_differential, "compare", return_value=[other]),
             patch("sys.stdout", new_callable=StringIO) as report,
         ):
+            fuzz_differential.RUST.touch()
+            fuzz_differential.OCAML.touch()
             self.assertEqual(fuzz_differential.main(["--cases", "1"]), 1)
             self.assertIn("source  =b'ab'", report.getvalue())
             self.assertIn('"valid": true', report.getvalue())
