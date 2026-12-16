@@ -569,7 +569,7 @@ Trace what is scanned and summarize every comment kind and skipped file
 .SH SUBCOMMANDS
 .TP
 ocomment\-check(1)
-Report removable comments (default command)
+Report removals, rewrites, and Rust summary warnings
 .TP
 ocomment\-fix(1)
 Remove comments in place through an atomic, rollback\-backed transaction
@@ -845,10 +845,15 @@ v0.1.0
 .SH EXIT STATUS
 .TP
 .B 0
-Nothing removable was found and every requested change was applied.
+The command succeeded.
 .TP
 .B 1
-Removable comments were reported, a diff was printed, \fB--tidy\fR left a removal for you, or a staged fix rewrote the index.
+At least one of the following conditions applies.
+\fBcheck\fR found a removal or rewrite, or \fBdiff\fR found a change.
+\fBcheck\fR or \fBfix\fR needs a decision on a Rust summary.
+\fBfix \-\-tidy\fR left a removal, or a staged fix rewrote the index.
+\fB\-\-deny\-skipped\fR rejected a skipped file.
+\fBratchet\fR found a difference from its ledger.
 .TP
 .B 2
 Invalid source, configuration, plugin, or I/O failure.
@@ -868,7 +873,7 @@ User configuration, merged over the built\-in defaults.
 .SH EXAMPLES
 .TP
 .B ocomment
-Check the current directory and report removable comments.
+Run the default command, \fBcheck\fR, on the current directory.
 .TP
 .B ocomment fix \-\-policy all \-\-layout compact src
 Remove every comment under src and close the gaps it leaves.

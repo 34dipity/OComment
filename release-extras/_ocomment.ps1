@@ -53,7 +53,7 @@ Register-ArgumentCompleter -Native -CommandName 'ocomment' -ScriptBlock {
             [CompletionResult]::new('--help', '--help', [CompletionResultType]::ParameterName, 'Print help (see more with ''--help'')')
             [CompletionResult]::new('-V', '-V ', [CompletionResultType]::ParameterName, 'Print version')
             [CompletionResult]::new('--version', '--version', [CompletionResultType]::ParameterName, 'Print version')
-            [CompletionResult]::new('check', 'check', [CompletionResultType]::ParameterValue, 'Report removable comments (default command)')
+            [CompletionResult]::new('check', 'check', [CompletionResultType]::ParameterValue, 'Report removals, rewrites, and Rust summary warnings')
             [CompletionResult]::new('fix', 'fix', [CompletionResultType]::ParameterValue, 'Remove comments in place through an atomic, rollback-backed transaction')
             [CompletionResult]::new('diff', 'diff', [CompletionResultType]::ParameterValue, 'Print a unified diff of the changes fix would make')
             [CompletionResult]::new('scan', 'scan', [CompletionResultType]::ParameterValue, 'List every comment with its kind, disposition and byte span')
@@ -970,7 +970,7 @@ Register-ArgumentCompleter -Native -CommandName 'ocomment' -ScriptBlock {
             break
         }
         'ocomment;help' {
-            [CompletionResult]::new('check', 'check', [CompletionResultType]::ParameterValue, 'Report removable comments (default command)')
+            [CompletionResult]::new('check', 'check', [CompletionResultType]::ParameterValue, 'Report removals, rewrites, and Rust summary warnings')
             [CompletionResult]::new('fix', 'fix', [CompletionResultType]::ParameterValue, 'Remove comments in place through an atomic, rollback-backed transaction')
             [CompletionResult]::new('diff', 'diff', [CompletionResultType]::ParameterValue, 'Print a unified diff of the changes fix would make')
             [CompletionResult]::new('scan', 'scan', [CompletionResultType]::ParameterValue, 'List every comment with its kind, disposition and byte span')

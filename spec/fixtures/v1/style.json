@@ -2,6 +2,704 @@
   "version": 1,
   "cases": [
     {
+      "id": "wrap-rust-summary-line-limit",
+      "language": "rust",
+      "operation": "transform",
+      "options": {
+        "policy": "conservative",
+        "layout": "lines",
+        "style": {
+          "wrap": "sentence"
+        },
+        "allow": {
+          "max_doc_lines": 1
+        }
+      },
+      "source_utf8": "/// Preserve the caller’s choice of line ending. A reader can later compare each paragraph with the raw source and tell which changes come from the formatter and which came from the writer of the document.\npub fn example() {}\n",
+      "note": "A one-line limit already prevents a summary split.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 208,
+            "kind": "doc-line",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "/// Preserve the caller’s choice of line ending. A reader can later compare each paragraph with the raw source and tell which changes come from the formatter and which came from the writer of the document.\npub fn example() {}\n",
+        "runs": []
+      }
+    },
+    {
+      "id": "wrap-rust-summary-extra-lines",
+      "language": "rust",
+      "operation": "transform",
+      "options": {
+        "policy": "conservative",
+        "layout": "lines",
+        "style": {
+          "wrap": "sentence"
+        },
+        "allow": {
+          "max_doc_lines": 2
+        }
+      },
+      "source_utf8": "/// A short summary sentence. And a second sentence that makes this first paragraph considerably longer than the threshold clippy uses. The remaining text explains the unusual behavior of the example and the options available for handling it.\npub fn example() {}\n",
+      "note": "A three-sentence summary would exceed a two-line limit.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 242,
+            "kind": "doc-line",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "/// A short summary sentence. And a second sentence that makes this first paragraph considerably longer than the threshold clippy uses. The remaining text explains the unusual behavior of the example and the options available for handling it.\npub fn example() {}\n",
+        "runs": []
+      }
+    },
+    {
+      "id": "wrap-rust-summary-fitting-limit",
+      "language": "rust",
+      "operation": "transform",
+      "options": {
+        "policy": "conservative",
+        "layout": "lines",
+        "style": {
+          "wrap": "sentence"
+        },
+        "allow": {
+          "max_doc_lines": 3
+        }
+      },
+      "source_utf8": "/// A short summary sentence. And a second sentence that makes this first paragraph considerably longer than the threshold clippy uses. The remaining text explains the unusual behavior of the example and the options available for handling it.\npub fn example() {}\n",
+      "note": "The three-line proposal fits the limit and needs a decision.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 242,
+            "kind": "doc-line",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": [
+          {
+            "code": "rust-summary",
+            "start": 0,
+            "end": 242
+          }
+        ],
+        "output_utf8": "/// A short summary sentence. And a second sentence that makes this first paragraph considerably longer than the threshold clippy uses. The remaining text explains the unusual behavior of the example and the options available for handling it.\npub fn example() {}\n",
+        "runs": []
+      }
+    },
+    {
+      "id": "wrap-rust-summary-room-for-body",
+      "language": "rust",
+      "operation": "transform",
+      "options": {
+        "policy": "conservative",
+        "layout": "lines",
+        "style": {
+          "wrap": "sentence"
+        },
+        "allow": {
+          "max_doc_lines": 4
+        }
+      },
+      "source_utf8": "/// A short summary sentence. And a second sentence that makes this first paragraph considerably longer than the threshold clippy uses. The remaining text explains the unusual behavior of the example and the options available for handling it.\n///\n/// The body starts here. It can wrap.\npub fn example() {}\n",
+      "note": "The limit allows the body to wrap while blocking a summary split.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 242,
+            "kind": "doc-line",
+            "action": "keep"
+          },
+          {
+            "start": 243,
+            "end": 246,
+            "kind": "doc-line",
+            "action": "keep"
+          },
+          {
+            "start": 247,
+            "end": 285,
+            "kind": "doc-line",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "/// A short summary sentence. And a second sentence that makes this first paragraph considerably longer than the threshold clippy uses. The remaining text explains the unusual behavior of the example and the options available for handling it.\n///\n/// The body starts here.\n/// It can wrap.\npub fn example() {}\n",
+        "runs": [
+          {
+            "start": 247,
+            "end": 285,
+            "origin": "comments",
+            "rule": "wrap",
+            "replacement": "/// The body starts here.\n/// It can wrap."
+          }
+        ]
+      }
+    },
+    {
+      "id": "wrap-rust-list-continuation",
+      "language": "rust",
+      "operation": "transform",
+      "options": {
+        "policy": "conservative",
+        "layout": "lines",
+        "style": {
+          "wrap": "sentence"
+        }
+      },
+      "source_utf8": "/// * First\n///  word. Next sentence.\npub fn example() {}\n",
+      "note": "A nonbreaking space can indent the second line of a list item.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 11,
+            "kind": "doc-line",
+            "action": "keep"
+          },
+          {
+            "start": 12,
+            "end": 38,
+            "kind": "doc-line",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "/// * First word.\n///   Next sentence.\npub fn example() {}\n",
+        "runs": [
+          {
+            "start": 0,
+            "end": 38,
+            "origin": "comments",
+            "rule": "wrap",
+            "replacement": "/// * First word.\n///   Next sentence."
+          }
+        ]
+      }
+    },
+    {
+      "id": "wrap-rust-list-marker-space",
+      "language": "rust",
+      "operation": "transform",
+      "options": {
+        "policy": "conservative",
+        "layout": "lines",
+        "style": {
+          "wrap": "sentence"
+        }
+      },
+      "source_utf8": "/// *  First. Second.\npub fn example() {}\n",
+      "note": "Use one continuation space per character in the marker.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 22,
+            "kind": "doc-line",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "/// *  First.\n///    Second.\npub fn example() {}\n",
+        "runs": [
+          {
+            "start": 0,
+            "end": 22,
+            "origin": "comments",
+            "rule": "wrap",
+            "replacement": "/// *  First.\n///    Second."
+          }
+        ]
+      }
+    },
+    {
+      "id": "wrap-rust-indented-list",
+      "language": "rust",
+      "operation": "transform",
+      "options": {
+        "policy": "conservative",
+        "layout": "lines",
+        "style": {
+          "wrap": "sentence"
+        }
+      },
+      "source_utf8": "///  - First. Second.\npub fn example() {}\n",
+      "note": "Keep the nonbreaking indentation on every list item line.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 22,
+            "kind": "doc-line",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "///  - First.\n///    Second.\npub fn example() {}\n",
+        "runs": [
+          {
+            "start": 0,
+            "end": 22,
+            "origin": "comments",
+            "rule": "wrap",
+            "replacement": "///  - First.\n///    Second."
+          }
+        ]
+      }
+    },
+    {
+      "id": "wrap-rust-trim-joined-whitespace",
+      "language": "rust",
+      "operation": "transform",
+      "options": {
+        "policy": "conservative",
+        "layout": "lines",
+        "style": {
+          "wrap": "unwrap"
+        }
+      },
+      "source_utf8": "//! \u000bFirst. Second.\npub fn example() {}\n",
+      "note": "Trim a vertical tab at the start of a paragraph.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 19,
+            "kind": "doc-line",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "//! First. Second.\npub fn example() {}\n",
+        "runs": [
+          {
+            "start": 0,
+            "end": 19,
+            "origin": "comments",
+            "rule": "wrap",
+            "replacement": "//! First. Second."
+          }
+        ]
+      }
+    },
+    {
+      "id": "wrap-rust-greek-initial",
+      "language": "rust",
+      "operation": "transform",
+      "options": {
+        "policy": "conservative",
+        "layout": "lines",
+        "style": {
+          "wrap": "sentence"
+        }
+      },
+      "source_utf8": "/// Use α. Continue.\npub fn example() {}\n",
+      "note": "Count a single Greek letter as an initial.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 21,
+            "kind": "doc-line",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "/// Use α. Continue.\npub fn example() {}\n",
+        "runs": []
+      }
+    },
+    {
+      "id": "wrap-rust-arabic-digit",
+      "language": "rust",
+      "operation": "transform",
+      "options": {
+        "policy": "conservative",
+        "layout": "lines",
+        "style": {
+          "wrap": "sentence"
+        }
+      },
+      "source_base64": "Ly8vIFVzZSDZoS4gQ29udGludWUuCnB1YiBmbiBleGFtcGxlKCkge30K",
+      "note": "Count a single Arabic digit as one character.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 21,
+            "kind": "doc-line",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": [],
+        "output_base64": "Ly8vIFVzZSDZoS4gQ29udGludWUuCnB1YiBmbiBleGFtcGxlKCkge30K",
+        "runs": []
+      }
+    },
+    {
+      "id": "wrap-rust-word-with-stroke",
+      "language": "rust",
+      "operation": "transform",
+      "options": {
+        "policy": "conservative",
+        "layout": "lines",
+        "style": {
+          "wrap": "sentence"
+        }
+      },
+      "source_utf8": "/// Use Ła. Continue.\npub fn example() {}\n",
+      "note": "Count both letters of a word that starts with a multibyte character.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 22,
+            "kind": "doc-line",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "/// Use Ła.\n/// Continue.\npub fn example() {}\n",
+        "runs": [
+          {
+            "start": 0,
+            "end": 22,
+            "origin": "comments",
+            "rule": "wrap",
+            "replacement": "/// Use Ła.\n/// Continue."
+          }
+        ]
+      }
+    },
+    {
+      "id": "wrap-rust-nonword-symbol",
+      "language": "rust",
+      "operation": "transform",
+      "options": {
+        "policy": "conservative",
+        "layout": "lines",
+        "style": {
+          "wrap": "sentence"
+        }
+      },
+      "source_utf8": "/// The final state is 🧭. Continue.\npub fn example() {}\n",
+      "note": "A compass symbol does not end a word before a period.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 38,
+            "kind": "doc-line",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "/// The final state is 🧭. Continue.\npub fn example() {}\n",
+        "runs": []
+      }
+    },
+    {
+      "id": "wrap-rust-abbreviation-after-tab",
+      "language": "rust",
+      "operation": "transform",
+      "options": {
+        "policy": "conservative",
+        "layout": "lines",
+        "style": {
+          "wrap": "sentence"
+        }
+      },
+      "source_utf8": "/// Use\te.g. when introducing an example.\npub fn example() {}\n",
+      "note": "A tab can precede an abbreviation without ending the sentence.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 41,
+            "kind": "doc-line",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "/// Use\te.g. when introducing an example.\npub fn example() {}\n",
+        "runs": []
+      }
+    },
+    {
+      "id": "wrap-rust-abbreviation-after-figure-space",
+      "language": "rust",
+      "operation": "transform",
+      "options": {
+        "policy": "conservative",
+        "layout": "lines",
+        "style": {
+          "wrap": "sentence"
+        }
+      },
+      "source_utf8": "/// Use e.g. when introducing an example.\npub fn example() {}\n",
+      "note": "A figure space can precede an abbreviation without ending the sentence.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 43,
+            "kind": "doc-line",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "/// Use e.g. when introducing an example.\npub fn example() {}\n",
+        "runs": []
+      }
+    },
+    {
+      "id": "wrap-rust-summary-200",
+      "language": "rust",
+      "operation": "transform",
+      "options": {
+        "policy": "conservative",
+        "layout": "lines",
+        "style": {
+          "wrap": "sentence"
+        }
+      },
+      "source_utf8": "//! Preserve the caller’s choice of line ending. A reader can then compare each paragraph with the raw source and tell which changes come from the formatter and which came from the writer of the document.\npub fn example() {}\n",
+      "note": "A nonbreaking space can separate two sentences in a 200-character summary.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 207,
+            "kind": "doc-line",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "//! Preserve the caller’s choice of line ending.\n//! A reader can then compare each paragraph with the raw source and tell which changes come from the formatter and which came from the writer of the document.\npub fn example() {}\n",
+        "runs": [
+          {
+            "start": 0,
+            "end": 207,
+            "origin": "comments",
+            "rule": "wrap",
+            "replacement": "//! Preserve the caller’s choice of line ending.\n//! A reader can then compare each paragraph with the raw source and tell which changes come from the formatter and which came from the writer of the document."
+          }
+        ]
+      }
+    },
+    {
+      "id": "wrap-rust-summary-201",
+      "language": "rust",
+      "operation": "transform",
+      "options": {
+        "policy": "conservative",
+        "layout": "lines",
+        "style": {
+          "wrap": "sentence"
+        }
+      },
+      "source_utf8": "/// Preserve the caller’s choice of line ending. A reader can later compare each paragraph with the raw source and tell which changes come from the formatter and which came from the writer of the document.\npub fn example() {}\n",
+      "note": "One more character makes the same split a decision for the writer.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 208,
+            "kind": "doc-line",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": [
+          {
+            "code": "rust-summary",
+            "start": 0,
+            "end": 208
+          }
+        ],
+        "output_utf8": "/// Preserve the caller’s choice of line ending. A reader can later compare each paragraph with the raw source and tell which changes come from the formatter and which came from the writer of the document.\npub fn example() {}\n",
+        "runs": []
+      }
+    },
+    {
+      "id": "wrap-rust-summary-trailing-unicode",
+      "language": "rust",
+      "operation": "transform",
+      "options": {
+        "policy": "conservative",
+        "layout": "lines",
+        "style": {
+          "wrap": "sentence"
+        }
+      },
+      "source_utf8": "/// One. Two.　\npub fn f() {}\n",
+      "note": "A trailing ideographic space drops out of the wrapped paragraph.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 16,
+            "kind": "doc-line",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "/// One.\n/// Two.\npub fn f() {}\n",
+        "runs": [
+          {
+            "start": 0,
+            "end": 16,
+            "origin": "comments",
+            "rule": "wrap",
+            "replacement": "/// One.\n/// Two."
+          }
+        ]
+      }
+    },
+    {
+      "id": "wrap-rust-summary-indented-unicode",
+      "language": "rust",
+      "operation": "transform",
+      "options": {
+        "policy": "conservative",
+        "layout": "lines",
+        "style": {
+          "wrap": "sentence"
+        }
+      },
+      "source_utf8": "/// 　Summary. Word Word Word Word Word Word Word Word Word Word Word Word Word Word Word Word Word Word Word Word Word Word Word Word Word Word Word Word Word Word Word Word Word Word Word Word Word Word Word More.\npub fn example() {}\n",
+      "note": "Preserve an indented example when an ideographic space follows the Rust documentation marker.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 216,
+            "kind": "doc-line",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "/// 　Summary. Word Word Word Word Word Word Word Word Word Word Word Word Word Word Word Word Word Word Word Word Word Word Word Word Word Word Word Word Word Word Word Word Word Word Word Word Word Word Word More.\npub fn example() {}\n",
+        "runs": []
+      }
+    },
+    {
+      "id": "wrap-rust-summary-before-body",
+      "language": "rust",
+      "operation": "transform",
+      "options": {
+        "policy": "conservative",
+        "layout": "lines",
+        "style": {
+          "wrap": "sentence"
+        }
+      },
+      "source_utf8": "/// A short summary sentence. And a second sentence that makes this first paragraph considerably longer than the threshold clippy uses. The remaining text explains the unusual behavior of the example and the options available for handling it.\n///\n/// The body starts here. It can wrap.\npub fn example() {}\n",
+      "note": "A summary decision leaves a later paragraph available for wrapping.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 242,
+            "kind": "doc-line",
+            "action": "keep"
+          },
+          {
+            "start": 243,
+            "end": 246,
+            "kind": "doc-line",
+            "action": "keep"
+          },
+          {
+            "start": 247,
+            "end": 285,
+            "kind": "doc-line",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": [
+          {
+            "code": "rust-summary",
+            "start": 0,
+            "end": 242
+          }
+        ],
+        "output_utf8": "/// A short summary sentence. And a second sentence that makes this first paragraph considerably longer than the threshold clippy uses. The remaining text explains the unusual behavior of the example and the options available for handling it.\n///\n/// The body starts here.\n/// It can wrap.\npub fn example() {}\n",
+        "runs": [
+          {
+            "start": 247,
+            "end": 285,
+            "origin": "comments",
+            "rule": "wrap",
+            "replacement": "/// The body starts here.\n/// It can wrap."
+          }
+        ]
+      }
+    },
+    {
+      "id": "wrap-rust-summary-decision",
+      "language": "rust",
+      "operation": "transform",
+      "options": {
+        "policy": "conservative",
+        "layout": "lines",
+        "style": {
+          "wrap": "sentence"
+        }
+      },
+      "source_utf8": "/// A short summary sentence. And a second sentence that makes this first paragraph considerably longer than the threshold clippy uses. The remaining text explains the unusual behavior of the example and the options available for handling it.\npub fn example() {}\n",
+      "note": "Splitting a long first paragraph can introduce a Clippy finding without changing its rendered text.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 242,
+            "kind": "doc-line",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": [
+          {
+            "code": "rust-summary",
+            "start": 0,
+            "end": 242
+          }
+        ],
+        "output_utf8": "/// A short summary sentence. And a second sentence that makes this first paragraph considerably longer than the threshold clippy uses. The remaining text explains the unusual behavior of the example and the options available for handling it.\npub fn example() {}\n",
+        "runs": []
+      }
+    },
+    {
       "id": "rust-padding-after-rewrite",
       "language": "rust",
       "operation": "transform",

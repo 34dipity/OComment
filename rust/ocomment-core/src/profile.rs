@@ -655,6 +655,7 @@ fn scan_profile_with(
             openers: &openers,
             closers: &closers,
         },
+        &mut diagnostics,
     );
     Ok(ScanReport {
         language: Language::Unknown,

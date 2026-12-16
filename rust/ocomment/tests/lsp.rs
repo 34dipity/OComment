@@ -661,6 +661,39 @@ fn folderless_workspace_operations_cover_all_open_documents_only() {
 }
 
 #[test]
+fn long_rust_summaries_are_warnings_without_save_edits() {
+    let workspace = tempfile::tempdir().unwrap();
+    let root = workspace.path();
+    std::fs::write(
+        root.join(".ocomment.toml"),
+        b"version = 1\n[lsp]\non_save = true\n[style]\nwrap = \"sentence\"\n",
+    )
+    .unwrap();
+    let uri = Url::from_file_path(root.join("summary.rs")).unwrap();
+    let mut client = LspClient::start(root);
+    client.initialize(root, &["utf-8"]);
+    client.send(json!({
+        "jsonrpc": "2.0", "method": "textDocument/didOpen",
+        "params": { "textDocument": {
+            "uri": uri, "languageId": "rust", "version": 1,
+            "text": format!("/// Short summary. {}\npub fn example() {{}}\n", "x".repeat(186))
+        }}
+    }));
+    let pushed = client.notification("textDocument/publishDiagnostics");
+    let diagnostics = pushed["params"]["diagnostics"].as_array().unwrap();
+    assert_eq!(diagnostics.len(), 1, "{pushed}");
+    assert_eq!(diagnostics[0]["code"], "rust-summary");
+    assert_eq!(diagnostics[0]["severity"], 2, "{pushed}");
+    client.send(json!({
+        "jsonrpc": "2.0", "id": 8, "method": "textDocument/willSaveWaitUntil",
+        "params": { "textDocument": { "uri": uri }, "reason": 1 }
+    }));
+    let response = client.response(8);
+    assert_eq!(response["result"], json!([]), "{response}");
+    client.stop();
+}
+
+#[test]
 fn diagnostics_and_hover_name_comment_kinds_in_canonical_spelling() {
     let workspace = tempfile::tempdir().unwrap();
     std::fs::write(

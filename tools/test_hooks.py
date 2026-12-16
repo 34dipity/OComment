@@ -119,6 +119,74 @@ class PublishedHooks(unittest.TestCase):
 
 @unittest.skipUnless(hasattr(os, "openpty"), "needs a pseudo-terminal")
 class InteractiveFix(unittest.TestCase):
+    def run_summary_session(
+        self, script: bytes, files: dict[str, bytes], *args: str
+    ) -> tuple[int, bytes, bytes, dict[str, bytes]]:
+        binary = ROOT / "rust/target/debug/ocomment"
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            (root / ".ocomment.toml").write_text(
+                'version = 1\n[style]\nwrap = "sentence"\n', encoding="utf-8"
+            )
+            for name, source in files.items():
+                (root / name).write_bytes(source)
+            master, slave = os.openpty()
+            try:
+                os.write(master, script)
+                result = subprocess.run(
+                    [
+                        binary, "fix", "-i", "--color", "never", "--hyperlinks", "never",
+                        "--layout", "compact", *args, *files,
+                    ],
+                    cwd=root,
+                    env={**os.environ, "XDG_CONFIG_HOME": directory},
+                    stdin=slave,
+                    stdout=slave,
+                    stderr=subprocess.PIPE,
+                    timeout=15,
+                    check=False,
+                )
+                os.set_blocking(master, False)
+                output = os.read(master, 8192)
+            finally:
+                os.close(master)
+                os.close(slave)
+            written = {name: (root / name).read_bytes() for name in files}
+            return result.returncode, output, result.stderr, written
+
+    def test_pending_summary_stops_interactive_fix(self) -> None:
+        summary = b"/// Short summary. " + b"x" * 186 + b"\npub fn example() {}\n"
+        files = {"sample.rs": summary}
+        for args in ((), ("--format", "human")):
+            with self.subTest(args=args):
+                code, output, notes, written = self.run_summary_session(b"y\n", files, *args)
+                self.assertEqual(code, 1, (output, notes))
+                self.assertIn(b"sample.rs:1:1: warning[rust-summary]", output)
+                self.assertNotIn(b"Remove?", output)
+                self.assertNotIn(b"Nothing to fix", notes)
+                self.assertEqual(written, files)
+
+    def test_summary_positions_follow_only_accepted_edits(self) -> None:
+        summary = b"/// Short summary. " + b"x" * 186 + b"\npub fn example() {}\n"
+        original = b"// remove\n" + summary
+        files = {"a.rs": original, "b.rs": summary}
+        for answer in (b"y", b"n", b"a", b"d", b"q", b"x"):
+            with self.subTest(answer=answer):
+                code, output, _, written = self.run_summary_session(answer + b"\n", files)
+                if answer == b"x":
+                    self.assertEqual(code, 0)
+                    self.assertNotIn(b"warning[rust-summary]", output)
+                    self.assertEqual(written, files)
+                    continue
+                accepted = answer in (b"y", b"a")
+                line = 1 if accepted else 2
+                self.assertEqual(code, 1, output)
+                self.assertIn(f"a.rs:{line}:1: warning[rust-summary]".encode(), output)
+                self.assertIn(b"b.rs:1:1: warning[rust-summary]", output)
+                self.assertEqual(output.count(b"warning[rust-summary]"), 2)
+                self.assertEqual(written["a.rs"], summary if accepted else original)
+                self.assertEqual(written["b.rs"], summary)
+
     def test_accepted_edits_keep_the_denied_skip_status(self) -> None:
         binary = ROOT / "rust/target/debug/ocomment"
         with tempfile.TemporaryDirectory() as directory:
@@ -159,7 +227,13 @@ class InteractiveFix(unittest.TestCase):
 
 class PublishedAction(unittest.TestCase):
     def check_counts(
-        self, source: bytes, args: str, binary: str | None = None
+        self,
+        source: bytes,
+        args: str,
+        binary: str | None = None,
+        *,
+        command: str = "check",
+        config: str | None = None,
     ) -> tuple[dict[str, str], str]:
         action = yaml.safe_load((ROOT / "action.yml").read_text(encoding="utf-8"))
         steps = action["runs"]["steps"]
@@ -167,6 +241,8 @@ class PublishedAction(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             (root / "sample.rs").write_bytes(source)
+            if config is not None:
+                (root / ".ocomment.toml").write_text(config, encoding="utf-8")
             result = subprocess.run(
                 ["bash", "-c", script],
                 cwd=root,
@@ -177,7 +253,7 @@ class PublishedAction(unittest.TestCase):
                     "GITHUB_STEP_SUMMARY": "summary",
                     "RUNNER_TEMP": directory,
                     "OCOMMENT_BIN": binary or str(ROOT / "rust/target/debug/ocomment"),
-                    "INPUT_COMMAND": "check",
+                    "INPUT_COMMAND": command,
                     "INPUT_FORMAT": "github",
                     "INPUT_POLICY": "",
                     "INPUT_PATHS": "sample.rs",
@@ -218,6 +294,22 @@ class PublishedAction(unittest.TestCase):
             text=True,
             check=False,
         )
+
+    def test_diff_counts_a_summary_decision_even_without_a_patch(self) -> None:
+        config = 'version = 1\n[style]\nwrap = "sentence"\n'
+        source = b"/// Short summary. " + b"x" * 186 + b"\npub fn example() {}\n"
+        outputs, _ = self.check_counts(source, "", command="diff", config=config)
+        self.assertEqual(outputs["exit-code"], "0")
+        self.assertEqual(outputs["files-with-findings"], "1")
+        self.assertEqual(outputs["findings-count"], "0")
+        blocked = self.verdict(outputs, "true")
+        self.assertEqual(blocked.returncode, 1, blocked.stdout)
+        self.assertIn("::error::", blocked.stdout)
+        allowed = self.verdict(outputs, "false")
+        self.assertEqual(allowed.returncode, 0, allowed.stdout)
+        self.assertIn("::notice::", allowed.stdout)
+        clean, _ = self.check_counts(b"fn main() {}\n", "", command="diff", config=config)
+        self.assertEqual(self.verdict(clean, "true").returncode, 0)
 
     def test_findings_waiver_preserves_the_coverage_gate(self) -> None:
         generated = b"// Code generated by a tool. DO NOT EDIT.\n"
@@ -260,6 +352,30 @@ class PublishedAction(unittest.TestCase):
         self.assertEqual(allowed["exit-code"], "0")
         self.assertEqual(allowed["denied-skips"], "0")
         self.assertEqual(allowed["findings-count"], "0")
+
+    def test_verdict_does_not_assume_every_finding_is_a_removal(self) -> None:
+        for code, fail, expected, message in [
+            ("0", "true", 0, "exit"),
+            ("1", "true", 1, "::error::"),
+            ("1", "false", 0, "::notice::"),
+            ("2", "false", 2, "::error::"),
+            ("0", "invalid", 2, "fail-on-findings"),
+        ]:
+            with self.subTest(code=code, fail=fail):
+                outputs = {
+                    "exit-code": code,
+                    "files-with-findings": "0",
+                    "coverage-requested": "false",
+                    "denied-skips": "",
+                }
+                result = self.verdict(outputs, fail)
+                self.assertEqual(
+                    result.returncode, expected, result.stdout + result.stderr
+                )
+                self.assertIn(message, result.stdout)
+                self.assertNotIn("removable", result.stdout)
+                if code == "1":
+                    self.assertIn("findings", result.stdout)
 
     def test_tidy_cannot_supply_a_removal_verdict_or_sarif_upload(self) -> None:
         action = yaml.safe_load((ROOT / "action.yml").read_text(encoding="utf-8"))

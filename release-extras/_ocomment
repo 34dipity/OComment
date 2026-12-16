@@ -5778,7 +5778,7 @@ esac
 (( $+functions[_ocomment_commands] )) ||
 _ocomment_commands() {
     local commands; commands=(
-'check:Report removable comments (default command)' \
+'check:Report removals, rewrites, and Rust summary warnings' \
 'fix:Remove comments in place through an atomic, rollback-backed transaction' \
 'diff:Print a unified diff of the changes fix would make' \
 'scan:List every comment with its kind, disposition and byte span' \
@@ -5839,7 +5839,7 @@ _ocomment__subcmd__fix_commands() {
 (( $+functions[_ocomment__subcmd__help_commands] )) ||
 _ocomment__subcmd__help_commands() {
     local commands; commands=(
-'check:Report removable comments (default command)' \
+'check:Report removals, rewrites, and Rust summary warnings' \
 'fix:Remove comments in place through an atomic, rollback-backed transaction' \
 'diff:Print a unified diff of the changes fix would make' \
 'scan:List every comment with its kind, disposition and byte span' \

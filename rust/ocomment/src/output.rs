@@ -194,6 +194,8 @@ impl AnnotationLevel {
 pub struct Summary {
     pub files_scanned: usize,
     pub files_with_findings: usize,
+    files_with_edits: usize,
+    summary_decisions: usize,
     pub removable_comments: usize,
     pub rewritable_comments: usize,
     pub rewritable_paragraphs: usize,
@@ -242,9 +244,19 @@ impl Summary {
                 .iter()
                 .filter(|comment| !reported(comment))
                 .count();
-            if removable > 0 || rewritable > 0 {
-                summary.files_with_findings += 1;
-            }
+            let decisions = file
+                .result
+                .report
+                .diagnostics
+                .iter()
+                .filter(|diagnostic| {
+                    diagnostic.is_rust_summary() && operation.reports_span(file, diagnostic.span)
+                })
+                .count();
+            summary.summary_decisions += decisions;
+            let editable = removable > 0 || rewritable > 0;
+            summary.files_with_edits += usize::from(editable);
+            summary.files_with_findings += usize::from(editable || decisions > 0);
             if !file.result.report.valid {
                 summary.invalid_files += 1;
             }
@@ -289,6 +301,13 @@ fn removable_count(file: &ProcessedFile) -> usize {
 
 fn reported(comment: &Comment) -> bool {
     comment.disposition().action().changes_bytes()
+}
+
+fn has_summary_decision(report: &ScanReport, comment: &Comment) -> bool {
+    report
+        .diagnostics
+        .iter()
+        .any(|diagnostic| diagnostic.is_rust_summary() && diagnostic.span == comment.span)
 }
 
 fn rewritable_comments(file: &ProcessedFile) -> usize {
@@ -1278,6 +1297,42 @@ fn concentration_of(group: &crate::advice::Group) -> Vec<(String, usize)> {
     rows
 }
 
+pub(crate) fn written_span(map: &SourceMap, span: ByteSpan) -> ByteSpan {
+    let offset = |at| {
+        map.original_to_output(at)
+            .expect("reported spans lie within the input")
+    };
+    ByteSpan::new(offset(span.start), offset(span.end))
+}
+
+fn render_fixed_spans(
+    output: &mut impl Write,
+    items: &[(&ProcessedFile, ByteSpan)],
+    options: &RenderOptions,
+) -> Result<()> {
+    let paint = options.presentation.color;
+    let blue = color("\x1b[38;5;75m", paint);
+    let dim = color("\x1b[2m", paint);
+    let reset = color("\x1b[0m", paint);
+    for group in items.chunk_by(|a, b| std::ptr::eq(a.0, b.0)) {
+        let file = group[0].0;
+        let source = file.result.output();
+        let map = SourceMap::from_edits(file.source.len(), &file.result.edits);
+        let index = LineIndex::new(source);
+        let path = display_path(&file.path, options.presentation.hyperlinks);
+        for (_, original) in group {
+            let span = written_span(&map, *original);
+            let (line, _) = index.line_column(span.start);
+            wrote(writeln!(
+                output,
+                "    {blue}{path}:{line}{reset}  {dim}{}{reset}",
+                preview(source, span, PREVIEW_COLUMNS)
+            ))?;
+        }
+    }
+    Ok(())
+}
+
 fn render_fixed(
     output: &mut impl Write,
     files: &[ProcessedFile],
@@ -1290,9 +1345,8 @@ fn render_fixed(
         color("\x1b[1m", paint),
         color("\x1b[0m", paint),
     );
-    let (green, blue, yellow) = (
+    let (green, yellow) = (
         color("\x1b[38;5;114m", paint),
-        color("\x1b[38;5;75m", paint),
         color("\x1b[38;5;179m", paint),
     );
     let summary = Summary::compute(files, skipped, options.operation);
@@ -1317,10 +1371,23 @@ fn render_fixed(
             "in",
         )
     };
-    let status = if options.denied_skips == 0 {
-        format!("{green}OK{reset}")
-    } else {
+    let summaries: Vec<_> = files
+        .iter()
+        .flat_map(|file| {
+            file.result
+                .report
+                .diagnostics
+                .iter()
+                .filter(|diagnostic| diagnostic.is_rust_summary())
+                .map(move |diagnostic| (file, diagnostic.span))
+        })
+        .collect();
+    let status = if !summaries.is_empty() {
+        format!("{yellow}REVIEW{reset}")
+    } else if options.denied_skips > 0 {
         format!("{yellow}INCOMPLETE{reset}")
+    } else {
+        format!("{green}OK{reset}")
     };
     wrote(writeln!(output))?;
     wrote(writeln!(
@@ -1329,8 +1396,17 @@ fn render_fixed(
         plural(changed, "file"),
         scanned_clause(files.len(), skipped.len()),
     ))?;
+    if !summaries.is_empty() {
+        wrote(writeln!(output))?;
+        let instruction = crate::advice::Decision::RustSummary.instruction(options.operation);
+        wrote(writeln!(
+            output,
+            "  {bold}{yellow}DECIDE{reset}  {instruction}"
+        ))?;
+        render_fixed_spans(output, &summaries, options)?;
+    }
     if !options.operation.removes() {
-        let left: Vec<(&ProcessedFile, &Comment)> = files
+        let left: Vec<(&ProcessedFile, ByteSpan)> = files
             .iter()
             .flat_map(|file| {
                 file.result
@@ -1338,7 +1414,7 @@ fn render_fixed(
                     .comments
                     .iter()
                     .filter(|comment| comment.action().removes())
-                    .map(move |comment| (file, comment))
+                    .map(move |comment| (file, comment.span))
             })
             .collect();
         if !left.is_empty() {
@@ -1348,27 +1424,22 @@ fn render_fixed(
                 "  {bold}{yellow}DECIDE{reset}  {}{dim}, left for you{reset}",
                 comments(left.len(), "")
             ))?;
-            for (file, comment) in left {
-                let index = LineIndex::new(&file.source);
-                let (line, _) = index.line_column(comment.span.start);
-                wrote(writeln!(
-                    output,
-                    "    {blue}{}:{line}{reset}  {dim}{}{reset}",
-                    display_path(&file.path, options.presentation.hyperlinks),
-                    preview(&file.source, comment.span, PREVIEW_COLUMNS)
-                ))?;
-            }
+            render_fixed_spans(output, &left, options)?;
         }
     }
-    let kept: Vec<(&ProcessedFile, &Comment)> = files
+    let kept: Vec<(&ProcessedFile, ByteSpan)> = files
         .iter()
         .flat_map(|file| {
             let report = &file.result.report;
             report
                 .comments
                 .iter()
-                .filter(|comment| !reported(comment) && !covered_by_a_run(report, comment))
-                .map(move |comment| (file, comment))
+                .filter(|comment| {
+                    !reported(comment)
+                        && !covered_by_a_run(report, comment)
+                        && !has_summary_decision(report, comment)
+                })
+                .map(move |comment| (file, comment.span))
         })
         .collect();
     if !kept.is_empty() {
@@ -1378,16 +1449,7 @@ fn render_fixed(
             "  {bold}{green}KEPT{reset}    {}{dim}, still in the files{reset}",
             comments(kept.len(), "")
         ))?;
-        for (file, comment) in kept {
-            let index = LineIndex::new(&file.source);
-            let (line, _) = index.line_column(comment.span.start);
-            wrote(writeln!(
-                output,
-                "    {blue}{}:{line}{reset}  {dim}{}{reset}",
-                display_path(&file.path, options.presentation.hyperlinks),
-                preview(&file.source, comment.span, PREVIEW_COLUMNS)
-            ))?;
-        }
+        render_fixed_spans(output, &kept, options)?;
     }
     wrote(writeln!(output))?;
     write_commentary(output, files, skipped, options)
@@ -1419,12 +1481,16 @@ fn render_review(
         color("\x1b[38;5;75m", paint),
         color("\x1b[38;5;80m", paint),
     );
-    let groups = crate::advice::plan(files, options.policy, options.operation);
+    let groups = crate::advice::plan(files, options);
     let removable: usize = groups
         .iter()
-        .filter(|group| !matches!(group.decision, crate::advice::Decision::Restyle { .. }))
+        .filter(|group| group.decision.removes())
         .map(crate::advice::Group::comments)
         .sum();
+    let summaries = groups
+        .iter()
+        .find(|group| matches!(group.decision, crate::advice::Decision::RustSummary))
+        .map_or(0, crate::advice::Group::comments);
     let kept: usize = files
         .iter()
         .map(|file| {
@@ -1432,7 +1498,9 @@ fn render_review(
                 .report
                 .comments
                 .iter()
-                .filter(|comment| !reported(comment))
+                .filter(|comment| {
+                    !reported(comment) && !has_summary_decision(&file.result.report, comment)
+                })
                 .count()
         })
         .sum();
@@ -1451,6 +1519,8 @@ fn render_review(
     };
     let mark = if removable > 0 {
         format!("{red}NO{reset}")
+    } else if summaries > 0 {
+        format!("{yellow}REVIEW{reset}")
     } else if restyled > 0 {
         format!("{blue}TIDY{reset}")
     } else if options.denied_skips > 0 {
@@ -1462,7 +1532,11 @@ fn render_review(
     wrote(writeln!(
         output,
         "  {mark}  {bold}{}{reset}{dim} in {} · {} · policy {}{reset}",
-        headline_count(removable, restyled, restyled_noun),
+        if summaries == 0 {
+            headline_count(removable, restyled, restyled_noun)
+        } else {
+            plural(removable + summaries + restyled, "finding")
+        },
         plural(
             touched.max(
                 files
@@ -1595,13 +1669,9 @@ fn render_review(
             for file in files {
                 let explainer = explanations.get(&file.path).map(Explainer::new);
                 let index = LineIndex::new(&file.source);
-                for comment in file
-                    .result
-                    .report
-                    .comments
-                    .iter()
-                    .filter(|comment| !reported(comment))
-                {
+                for comment in file.result.report.comments.iter().filter(|comment| {
+                    !reported(comment) && !has_summary_decision(&file.result.report, comment)
+                }) {
                     let (line, _) = index.line_column(comment.span.start);
                     wrote(writeln!(
                         output,
@@ -1645,6 +1715,23 @@ fn render_review(
     write_commentary(output, files, skipped, options)
 }
 
+pub(crate) fn human_diagnostic(
+    path: &Path,
+    diagnostic: &Diagnostic,
+    (line, column): (usize, usize),
+    presentation: &Presentation,
+) -> String {
+    format!(
+        "{}:{line}:{column}: {}{}[{}]{}: {}",
+        display_path(path, presentation.hyperlinks),
+        color("\x1b[31m", presentation.color),
+        diagnostic.severity,
+        sanitize_message(&diagnostic.code),
+        color("\x1b[0m", presentation.color),
+        sanitize_message(&diagnostic.message)
+    )
+}
+
 fn render_human(
     output: &mut impl Write,
     files: &[ProcessedFile],
@@ -1676,22 +1763,26 @@ fn render_human(
                     || !file.result.report.runs.is_empty()
             }
         };
-        let lines = (!file.result.report.diagnostics.is_empty() || reports_comments)
-            .then(|| LineIndex::new(&file.source));
-        for diagnostic in &file.result.report.diagnostics {
+        let diagnostics = &file.result.report.diagnostics;
+        let applied = (options.applied && file.result.changed() && !diagnostics.is_empty())
+            .then(|| SourceMap::from_edits(file.source.len(), &file.result.edits));
+        let lines = (!diagnostics.is_empty() || reports_comments).then(|| {
+            LineIndex::new(if applied.is_some() {
+                file.result.output()
+            } else {
+                &file.source
+            })
+        });
+        for diagnostic in diagnostics {
+            let at = applied
+                .as_ref()
+                .and_then(|map| map.original_to_output(diagnostic.span.start))
+                .unwrap_or(diagnostic.span.start);
             let (line, column) = lines
                 .as_ref()
                 .expect("a diagnostic requested a line index")
-                .line_column(diagnostic.span.start);
-            let message = format!(
-                "{}:{line}:{column}: {}{}[{}]{}: {}",
-                display_path(&file.path, presentation.hyperlinks),
-                color("\x1b[31m", presentation.color),
-                diagnostic.severity,
-                sanitize_message(&diagnostic.code),
-                color("\x1b[0m", presentation.color),
-                sanitize_message(&diagnostic.message)
-            );
+                .line_column(at);
+            let message = human_diagnostic(&file.path, diagnostic, (line, column), &presentation);
             if operation.is_tidy_preview() {
                 writeln!(io::stderr().lock(), "{message}")?;
             } else {
@@ -1992,6 +2083,14 @@ fn advice_for(present: &[CommentKind], current: Policy) -> Option<String> {
     None
 }
 
+pub(crate) fn review_summaries(count: usize) -> String {
+    let decisions = match count {
+        1 => "1 Rust summary".to_owned(),
+        n => format!("{n} Rust summaries"),
+    };
+    format!("Review {decisions} before wrapping.")
+}
+
 fn summary_report(summary: &Summary, options: &RenderOptions, folded: bool) -> String {
     let skips = skip_clause(summary, folded);
     let nothing = nothing_to(options);
@@ -2004,6 +2103,10 @@ fn summary_report(summary: &Summary, options: &RenderOptions, folded: bool) -> S
     } else {
         summary_line(summary, options)
     };
+    if summary.summary_decisions > 0 {
+        report.push(' ');
+        report.push_str(&review_summaries(summary.summary_decisions));
+    }
     if summary.io_errors > 0 {
         report.push_str(&format!(" {}.", plural(summary.io_errors, "I/O error")));
     }
@@ -2035,7 +2138,7 @@ fn headline_count(removable: usize, restyled: usize, noun: &str) -> String {
 
 fn summary_line(summary: &Summary, options: &RenderOptions) -> String {
     let scanned = plural(summary.files_scanned, "file");
-    let files = plural(summary.files_with_findings, "file");
+    let files = plural(summary.files_with_edits, "file");
     let found = || {
         if summary.rewritten() == 0 {
             return format!(
@@ -2120,6 +2223,9 @@ fn summary_line(summary: &Summary, options: &RenderOptions) -> String {
                         "{head}; {} left to decide on. Run `ocomment check` to see them.",
                         comments(summary.removable_comments, "removable")
                     );
+                }
+                if summary.summary_decisions > 0 {
+                    return format!("{head}.");
                 }
                 format!("{head}; each re-scanned clean and idempotent before writing.")
             } else if summary.findings() == 0 {
@@ -2290,7 +2396,7 @@ struct JsonKeep {
 }
 
 fn json_decisions(files: &[ProcessedFile], options: &RenderOptions) -> Vec<JsonDecision> {
-    crate::advice::plan(files, options.policy, options.operation)
+    crate::advice::plan(files, options)
         .into_iter()
         .map(|group| JsonDecision {
             decision: group.decision.name(),
@@ -2931,7 +3037,12 @@ fn render_github(
             let (line, column) = lines.line_column(diagnostic.span.start);
             wrote(writeln!(
                 output,
-                "::error file={},line={line},col={column},title={}::{}",
+                "::{} file={},line={line},col={column},title={}::{}",
+                match diagnostic.severity {
+                    Severity::Error => "error",
+                    Severity::Warning => "warning",
+                    Severity::Info | Severity::Hint => "notice",
+                },
                 github_path(&file.path),
                 github_escape(&diagnostic.code),
                 github_escape(&diagnostic.message)
@@ -3115,6 +3226,17 @@ pub fn changed(files: &[ProcessedFile]) -> bool {
 
 #[must_use]
 pub fn exit_code(operation: Operation, files: &[ProcessedFile], rewrote_the_index: bool) -> u8 {
+    if matches!(operation, Operation::Check | Operation::Fix(_))
+        && files.iter().any(|file| {
+            file.result
+                .report
+                .diagnostics
+                .iter()
+                .any(Diagnostic::is_rust_summary)
+        })
+    {
+        return 1;
+    }
     let left_to_decide = files.iter().any(|file| removable_count(file) > 0);
     match operation {
         Operation::Check | Operation::Diff(_) if changed(files) => 1,
@@ -3741,13 +3863,18 @@ fn write_agent(
     explanations: &Explanations,
     subject: Subject,
 ) -> Result<()> {
-    let groups = crate::advice::plan(files, options.policy, options.operation);
-    let (tidy, removable): (Vec<_>, Vec<_>) = groups
+    let groups = crate::advice::plan(files, options);
+    let findings: usize = groups.iter().map(crate::advice::Group::comments).sum();
+    let removable: usize = groups
         .iter()
-        .partition(|group| matches!(group.decision, crate::advice::Decision::Restyle { .. }));
-    let to_tidy: usize = tidy.iter().map(|group| group.comments()).sum();
-    let removable: usize = removable.iter().map(|group| group.comments()).sum();
-    let findings = to_tidy + removable;
+        .filter(|group| group.decision.removes())
+        .map(crate::advice::Group::comments)
+        .sum();
+    let to_tidy: usize = groups
+        .iter()
+        .filter(|group| matches!(group.decision, crate::advice::Decision::Restyle { .. }))
+        .map(crate::advice::Group::comments)
+        .sum();
     let broken: Vec<String> = files
         .iter()
         .flat_map(|file| {
@@ -3757,6 +3884,7 @@ fn write_agent(
                 .report
                 .diagnostics
                 .iter()
+                .filter(|diagnostic| diagnostic.severity.is_failure())
                 .map(move |diagnostic| {
                     let (line, _) = index.line_column(diagnostic.span.start);
                     format!(
@@ -3807,7 +3935,7 @@ fn write_agent(
     wrote(writeln!(
         output,
         "# ocomment: {} to answer for{tidy_clause} in {} of {} scanned{unread}, policy {}.",
-        comments(removable, ""),
+        comments(findings - to_tidy, ""),
         touched.len(),
         plural(files.len(), "file"),
         options.policy

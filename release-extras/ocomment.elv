@@ -50,7 +50,7 @@ set edit:completion:arg-completer[ocomment] = {|@words|
             cand --help 'Print help (see more with ''--help'')'
             cand -V 'Print version'
             cand --version 'Print version'
-            cand check 'Report removable comments (default command)'
+            cand check 'Report removals, rewrites, and Rust summary warnings'
             cand fix 'Remove comments in place through an atomic, rollback-backed transaction'
             cand diff 'Print a unified diff of the changes fix would make'
             cand scan 'List every comment with its kind, disposition and byte span'
@@ -933,7 +933,7 @@ set edit:completion:arg-completer[ocomment] = {|@words|
             cand --help 'Print help (see more with ''--help'')'
         }
         &'ocomment;help'= {
-            cand check 'Report removable comments (default command)'
+            cand check 'Report removals, rewrites, and Rust summary warnings'
             cand fix 'Remove comments in place through an atomic, rollback-backed transaction'
             cand diff 'Print a unified diff of the changes fix would make'
             cand scan 'List every comment with its kind, disposition and byte span'

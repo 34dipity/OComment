@@ -150,6 +150,287 @@ RECHECK ["ocomment","check"]
 REMOVE-ALL ["ocomment","fix"] removes 5 comments, including any above that were worth keeping
 "#;
 
+fn long_summary() -> TempDir {
+    let directory = tempfile::tempdir().unwrap();
+    std::fs::write(
+        directory.path().join(".ocomment.toml"),
+        b"version = 1\n[style]\nwrap = \"sentence\"\n",
+    )
+    .unwrap();
+    std::fs::write(
+        directory.path().join("summary.rs"),
+        format!(
+            "/// Short summary. {}\npub fn example() {{}}\n",
+            "x".repeat(186)
+        ),
+    )
+    .unwrap();
+    directory
+}
+
+#[test]
+fn summary_decisions_stop_checks_without_changing_source() {
+    let directory = long_summary();
+    let path = directory.path();
+    let file = path.join("summary.rs");
+    let original = std::fs::read(&file).unwrap();
+    for args in [
+        &["check", "summary.rs"][..],
+        &["fix", "--tidy", "summary.rs"],
+        &["fix", "summary.rs"],
+    ] {
+        let output = run(path, args);
+        assert_eq!(output.status.code(), Some(1), "{output:?}");
+        assert_eq!(std::fs::read(&file).unwrap(), original);
+    }
+    for operation in ["scan", "diff"] {
+        let output = run(path, &[operation, "summary.rs"]);
+        assert_eq!(output.status.code(), Some(0), "{output:?}");
+    }
+}
+
+#[test]
+fn summary_review_only_stops_a_split_the_documentation_limit_allows() {
+    let directory = long_summary();
+    let path = directory.path();
+    let file = path.join("summary.rs");
+    let original = std::fs::read(&file).unwrap();
+    for (limit, status) in [(1, 0), (2, 1)] {
+        std::fs::write(
+            path.join(".ocomment.toml"),
+            format!("version = 1\n[style]\nwrap = \"sentence\"\n[policy.allow]\nmax_doc_lines = {limit}\n"),
+        )
+        .unwrap();
+        for args in [
+            &["check", "summary.rs"][..],
+            &["fix", "--tidy", "summary.rs"],
+            &["fix", "summary.rs"],
+        ] {
+            let output = run(path, args);
+            assert_eq!(output.status.code(), Some(status), "{output:?}");
+            assert_eq!(std::fs::read(&file).unwrap(), original);
+        }
+    }
+}
+
+#[test]
+fn summary_review_keeps_automatic_marker_spacing_independent() {
+    let directory = long_summary();
+    let path = directory.path();
+    std::fs::write(
+        path.join(".ocomment.toml"),
+        b"version = 1\n[style]\nwrap = \"sentence\"\nspace_after_marker = true\n",
+    )
+    .unwrap();
+    let file = path.join("summary.rs");
+    let expected = std::fs::read_to_string(&file).unwrap();
+    std::fs::write(&file, expected.replacen("/// ", "///", 1)).unwrap();
+    for _ in 0..2 {
+        let result = run(path, &["fix", "--tidy", "summary.rs"]);
+        assert_eq!(result.status.code(), Some(1), "{result:?}");
+        assert_eq!(std::fs::read_to_string(&file).unwrap(), expected);
+    }
+}
+
+#[test]
+fn a_summary_warning_asks_for_a_decision_without_offering_a_deletion() {
+    let directory = long_summary();
+    for args in [
+        &["check", "--format", "agent", "summary.rs"][..],
+        &["check", "--format", "review", "summary.rs"],
+        &["fix", "--tidy", "summary.rs"],
+    ] {
+        let output = run(directory.path(), args);
+        let text = String::from_utf8_lossy(&output.stdout);
+        assert_eq!(output.status.code(), Some(1));
+        assert!(
+            text.lines()
+                .any(|line| line.trim_start().starts_with("DECIDE ")
+                    && line.contains("Rust summary")),
+            "{text}"
+        );
+        assert!(text.contains("summary.rs:1"), "{text}");
+        assert!(!text.contains("BROKEN summary.rs"), "{text}");
+        assert!(!text.contains("  OK  "), "{text}");
+        assert!(
+            !text.lines().any(|line| line.starts_with("REMOVE-ALL ")),
+            "{text}"
+        );
+    }
+}
+
+#[test]
+fn fixed_summaries_point_to_the_file_the_writer_opens() {
+    let directory = long_summary();
+    let root = directory.path();
+    let file = root.join("summary.rs");
+    let summary = std::fs::read_to_string(&file).unwrap();
+    let before = "/// Read the input. Return the value.\npub fn read() {}\n";
+    let after = "/// Read the input.\n/// Return the value.\npub fn read() {}\n";
+    let tail = "// TODO: review\n/// Ready.\npub fn last() {}\n";
+    std::fs::write(
+        root.join(".ocomment.toml"),
+        b"version = 1\n[style]\nwrap = \"sentence\"\nspace_after_marker = true\n",
+    )
+    .unwrap();
+    let unspaced = summary.replace("/// Short", "///Short");
+    std::fs::write(&file, format!("{before}{unspaced}{tail}")).unwrap();
+    let output = run(root, &["fix", "--tidy", "--format", "review", "summary.rs"]);
+    let text = String::from_utf8_lossy(&output.stdout);
+    assert_eq!(output.status.code(), Some(1), "{text}");
+    assert_eq!(
+        std::fs::read_to_string(&file).unwrap(),
+        format!("{after}{summary}{tail}")
+    );
+    assert!(text.contains("summary.rs:4  /// Short summary."), "{text}");
+    assert!(text.contains("summary.rs:6  // TODO: review"), "{text}");
+    assert!(text.contains("summary.rs:7  /// Ready."), "{text}");
+}
+
+#[test]
+fn agent_fixes_keep_unanswered_decisions_and_drop_applied_ones() {
+    let directory = long_summary();
+    let root = directory.path();
+    let file = root.join("summary.rs");
+    let summary = std::fs::read_to_string(&file).unwrap();
+    std::fs::write(
+        root.join(".ocomment.toml"),
+        b"version = 1\n[style]\nwrap = \"sentence\"\nspace_after_marker = true\n",
+    )
+    .unwrap();
+    let summary = summary.replace("/// Short", "///Short");
+    let input =
+        format!("/// Read input. Return it.\npub fn read() {{}}\n{summary}// TODO: review\n");
+    for (args, pending) in [
+        (
+            &["fix", "--tidy", "--format", "agent", "summary.rs"][..],
+            true,
+        ),
+        (&["fix", "--format", "agent", "summary.rs"], false),
+    ] {
+        std::fs::write(&file, &input).unwrap();
+        let output = run(root, args);
+        let text = String::from_utf8_lossy(&output.stdout);
+        assert_eq!(output.status.code(), Some(1), "{text}");
+        assert!(
+            text.contains("DECIDE choose where the Rust summary ends"),
+            "{text}"
+        );
+        assert!(!text.lines().any(|line| line.starts_with("TIDY")), "{text}");
+        assert!(
+            text.contains("FINDING summary.rs:4\n- /// Short summary."),
+            "{text}"
+        );
+        assert_eq!(
+            text.contains("FINDING summary.rs:6\n- // TODO: review"),
+            pending,
+            "{text}"
+        );
+        assert_eq!(
+            text.lines().any(|line| line.starts_with("REMOVE-ALL ")),
+            pending,
+            "{text}"
+        );
+    }
+}
+
+#[test]
+fn summary_decisions_starting_beyond_the_preview_survive() {
+    let directory = long_summary();
+    let root = directory.path();
+    let path = root.join("summary.rs");
+    let source = std::fs::read_to_string(&path).unwrap();
+    for indent in [" ".repeat(80), "\t".repeat(80)] {
+        std::fs::write(&path, format!("{indent}{source}")).unwrap();
+        let output = run(root, &["check", "--format", "json", "summary.rs"]);
+        assert_eq!(output.status.code(), Some(1), "{output:?}");
+        let report: serde_json::Value = serde_json::from_slice(&output.stdout).unwrap();
+        let decision = &report["decisions"][0];
+        assert_eq!(decision["decision"], "rust-summary", "{report}");
+        let finding = &decision["findings"][0];
+        assert_eq!(finding["column"], 81);
+        assert_eq!(finding["span"]["start"], 80);
+        for command in ["check", "fix"] {
+            let out = run(root, &[command, "--format", "agent", "summary.rs"]);
+            let text = String::from_utf8(out.stdout).unwrap();
+            assert_eq!(out.status.code(), Some(1), "{text}");
+            assert!(
+                text.contains("DECIDE choose where the Rust summary ends"),
+                "{text}"
+            );
+            assert!(text.contains("FINDING summary.rs:1\n"), "{text}");
+        }
+    }
+}
+
+#[test]
+fn the_summary_decision_has_no_replacement_or_removal_route() {
+    let directory = long_summary();
+    let output = run(
+        directory.path(),
+        &["check", "--format", "json", "summary.rs"],
+    );
+    let report: serde_json::Value = serde_json::from_slice(&output.stdout).unwrap();
+    let decision = &report["decisions"][0];
+    assert_eq!(decision["decision"], "rust-summary", "{report}");
+    assert_eq!(decision["comments"], 1);
+    assert_eq!(decision["findings"][0]["line"], 1);
+    assert!(decision.get("keep_instead").is_none());
+    assert!(decision["findings"][0].get("new").is_none());
+}
+
+#[test]
+fn rust_summary_annotations_distinguish_warnings_from_parse_errors() {
+    let directory = long_summary();
+    let github = run(
+        directory.path(),
+        &["check", "--format", "github", "summary.rs"],
+    );
+    let output = String::from_utf8_lossy(&github.stdout);
+    assert!(
+        output.contains("::warning file=summary.rs,line=1,col=1,title=rust-summary::"),
+        "{output}"
+    );
+    let sarif = run(
+        directory.path(),
+        &["check", "--format", "sarif", "summary.rs"],
+    );
+    let log: serde_json::Value = serde_json::from_slice(&sarif.stdout).unwrap();
+    let results = log["runs"][0]["results"].as_array().unwrap();
+    assert_eq!(results.len(), 1);
+    assert_eq!(results[0]["level"], "warning");
+    assert_eq!(results[0]["ruleId"], "rust-summary");
+    std::fs::write(directory.path().join("broken.rs"), b"/*").unwrap();
+    let github = run(
+        directory.path(),
+        &["check", "--format", "github", "broken.rs"],
+    );
+    let output = String::from_utf8_lossy(&github.stdout);
+    assert!(output.contains("::error file=broken.rs,"), "{output}");
+}
+
+#[test]
+fn a_summary_decision_counts_as_a_finding_without_counting_as_an_edit() {
+    let directory = long_summary();
+    for args in [
+        &["check", "--summary", "counts.json", "summary.rs"][..],
+        &["fix", "--tidy", "--summary", "counts.json", "summary.rs"],
+    ] {
+        let output = run(directory.path(), args);
+        assert_eq!(output.status.code(), Some(1), "{output:?}");
+        let bytes = std::fs::read(directory.path().join("counts.json")).unwrap();
+        let counts: serde_json::Value = serde_json::from_slice(&bytes).unwrap();
+        assert_eq!(counts["files_with_findings"], 1, "{counts}");
+        assert_eq!(counts["files_changed"], 0);
+        assert_eq!(counts["invalid_files"], 0);
+        assert_eq!(counts["removable_comments"], 0);
+        assert_eq!(counts["kept_comments"], 1);
+        let summary = String::from_utf8_lossy(&output.stderr);
+        assert!(summary.contains("1 Rust summary"), "{summary}");
+        assert!(!summary.contains("Run `ocomment fix`"), "{summary}");
+    }
+}
+
 #[test]
 fn the_review_report_is_the_one_recorded_here() {
     let directory = project();

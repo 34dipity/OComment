@@ -11,9 +11,15 @@ the current directory. Findings, patches, listings, and every machine format go
 to standard output; the run summary and every note go to standard error, so
 `ocomment diff src > fix.patch` keeps the patch clean.
 
-`check` exits `0` when nothing removable was found, `1` when removable comments
-were reported or a diff was printed, and `2` for an invalid source,
-configuration, plugin, or I/O failure.
+`check` exits with status `1` for removals, rewrites, or Rust summaries that need a decision.
+When `diff` prints a patch, it exits with status `1`.
+`fix` exits with status `1` for a Rust summary warning, a removal left by `--tidy`, or a change to the index.
+With `--deny-skipped`, a matching skip also sets the exit status to `1`.
+Each command exits with status `2` for invalid source, configuration, plugin, or I/O errors.
+Other successful runs return `0`.
+
+At the end of an interactive session, `fix -i` reports pending Rust summaries with line numbers that reflect the edits you accepted.
+Aborting with `x` leaves files unchanged and returns `0`.
 
 The `Policy` and `Output` option groups are global. Every command that can act
 on them accepts them, which is why the same two groups appear under most of the
@@ -58,7 +64,7 @@ Usage: ocomment [OPTIONS] [PATH]...
        ocomment <COMMAND>
 
 Commands:
-  check        Report removable comments (default command)
+  check        Report removals, rewrites, and Rust summary warnings
   fix          Remove comments in place through an atomic, rollback-backed transaction
   diff         Print a unified diff of the changes fix would make
   scan         List every comment with its kind, disposition and byte span
@@ -389,9 +395,13 @@ Output:
           Trace what is scanned and summarize every comment kind and skipped file
 
 EXIT STATUS
-  0  Nothing removable was found and every requested change was applied.
-  1  Removable comments were reported, a diff was printed, `--tidy` left a
-     removal for you, or a staged fix rewrote the index.
+  0  The command succeeded.
+  1  At least one of the following conditions applies.
+     `check` found a removal or rewrite, or `diff` found a change.
+     `check` or `fix` needs a decision on a Rust summary.
+     `fix --tidy` left a removal, or a staged fix rewrote the index.
+     `--deny-skipped` rejected a skipped file.
+     `ratchet` found a difference from its ledger.
   2  Invalid source, configuration, plugin, or I/O failure.
 
 FILES
@@ -403,7 +413,7 @@ FILES
 
 EXAMPLES
   ocomment
-      Check the current directory and report removable comments.
+      Run the default command, `check`, on the current directory.
   ocomment fix --policy all --layout compact src
       Remove every comment under src and close the gaps it leaves.
   ocomment fix --tidy --staged
@@ -419,7 +429,7 @@ SEE ALSO
 
 ```console
 $ ocomment check --help
-Report removable comments (default command)
+Report removals, rewrites, and Rust summary warnings
 
 Usage: ocomment check [OPTIONS] [PATH]...
 

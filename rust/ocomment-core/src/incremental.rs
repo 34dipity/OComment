@@ -130,8 +130,13 @@ impl IncrementalDocument {
             &options,
             &prepared.patterns,
         );
-        report.runs =
-            crate::scanner::apply_style_rules(&source, language, &mut report.comments, &options);
+        report.runs = crate::scanner::apply_style_rules(
+            &source,
+            language,
+            &mut report.comments,
+            &options,
+            &mut report.diagnostics,
+        );
         let checkpoints = line_checkpoints(&source);
         let last_rescan = ByteSpan::new(0, source.len());
         Self {
@@ -237,7 +242,11 @@ impl IncrementalDocument {
                 (change.span, &change.replacement)
             })
             .map_err(|_| IncrementalError::InvalidSpan)?;
-        let can_reuse = self.report.diagnostics.is_empty();
+        let can_reuse = self
+            .report
+            .diagnostics
+            .iter()
+            .all(crate::Diagnostic::is_rust_summary);
         let safe_start = if !can_reuse {
             0
         } else {
@@ -315,8 +324,13 @@ impl IncrementalDocument {
             &self.options,
             &self.prepared.patterns,
         );
-        let runs =
-            crate::scanner::apply_style_rules(&next, self.language, &mut comments, &self.options);
+        let runs = crate::scanner::apply_style_rules(
+            &next,
+            self.language,
+            &mut comments,
+            &self.options,
+            &mut suffix.diagnostics,
+        );
         let report = ScanReport {
             comments,
             runs,
@@ -1211,6 +1225,41 @@ z: 1
             ByteSpan::new(0, after_preamble)
         );
         assert_eq!(document.safe_checkpoints(), document.checkpoints());
+    }
+
+    #[test]
+    fn rust_summary_warnings_keep_lexical_checkpoints() {
+        let options = ScanOptions {
+            policy: crate::Policy::Conservative,
+            style: crate::StyleRules {
+                wrap: crate::Wrap::Sentence,
+                ..Default::default()
+            },
+            ..ScanOptions::default()
+        };
+        let prefix = format!(
+            "/// Short summary. {}\npub fn example() {{}}\n\n",
+            "x".repeat(186)
+        );
+        let local = "fn current() {}\n";
+        let source = format!("{prefix}{local}fn later() {{}}\n");
+        let mut document =
+            IncrementalDocument::new(source.into_bytes(), Language::Rust, options.clone(), 1);
+        assert_eq!(document.report().diagnostics.len(), 1);
+        assert!(document.report().diagnostics[0].is_rust_summary());
+        let change = DocumentChange {
+            span: ByteSpan::new(prefix.len() + 3, prefix.len() + 4),
+            replacement: b"C".to_vec(),
+        };
+        document.apply_changes(&[change], 2).unwrap();
+        assert_eq!(
+            document.report(),
+            &crate::scan(document.source(), Language::Rust, options)
+        );
+        assert_eq!(
+            document.last_rescan_span(),
+            ByteSpan::new(prefix.len(), prefix.len() + local.len())
+        );
     }
 
     #[test]

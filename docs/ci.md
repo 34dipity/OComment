@@ -1,7 +1,10 @@
 # Hooks and CI
 
 OComment ships two integrations: a [pre-commit](https://pre-commit.com) hook manifest at `.pre-commit-hooks.yaml`, and a composite GitHub Action at `action.yml`.
-Both drive the same CLI and the same exit codes: `0` clean, `1` something is outstanding — a removable comment, a printed diff, a removal a `--tidy` run left alone, or an index a staged fix rewrote — and `2` an invalid source, configuration, plugin, or I/O failure.
+Both integrations use the CLI exit codes.
+Status `1` can flag a removal, a rewrite, a Rust summary warning, a patch, or a change to the index.
+Status `2` indicates a command failure.
+Other successful runs return `0`.
 
 ## This repository's checks
 
@@ -178,18 +181,16 @@ mise x -- uv run --with-requirements tools/requirements-ci.txt python -m unittes
 ## GitHub Action
 
 `action.yml` at the repository root is a composite action.
-It resolves a release, downloads the archive for the runner, verifies its SHA-256 and its build provenance, runs `ocomment check` or `ocomment diff`, and turns the exit code into a verdict.
+It resolves a release, downloads the archive for the runner, verifies its SHA-256 and its build provenance, runs `ocomment check` or `ocomment diff`, and publishes the CLI result.
 
 ### Annotate a pull request
 
 `format: github` is the default and writes annotations that GitHub renders on the changed lines.
 
-The level of each one is the level its run's exit status justifies: `check` and `diff` answer a finding with exit 1, so what they report is an `::error`,
-while `scan` and `fix` end at 0 whatever they find and report a `::notice`.
-That way a job which fails on the 1 does not describe the comments it failed over as though nothing had gone wrong — and GitHub folds a notice away where it surfaces an error, so the annotation was easy to miss entirely.
-
-A job that posts annotations without gating on them, or gates without wanting the red, says so with `--annotation-level <error|warning|notice>` and is believed.
-A diagnostic — a file that would not scan at all — stays an `::error` whatever that flag says, because it is not a finding the run is offering an opinion about.
+By default, `check` and `diff` annotate removals and rewrites as errors.
+`scan` and `fix` annotate removals and rewrites as notices.
+Use `--annotation-level <error|warning|notice>` to select a different level.
+Rust summary warnings and parse errors keep their diagnostic levels.
 
 ```yaml
 name: Comments
@@ -266,6 +267,11 @@ Use a separate workflow step for style previews and leave the action variables u
 | `exit-code` | `0` for success, `1` for findings, a diff or denied skips, `2` for failure. |
 | `version` | Release tag downloaded, or the version the supplied binary reported. |
 | `sarif-file` | Absolute path of the SARIF file, empty when `format` is not `sarif`. |
+
+The action checks both the CLI exit status and the number of files with findings.
+A `diff` run can return `0` with a pending Rust summary and no patch.
+The action still fails the step when `fail-on-findings` is `"true"`.
+The `exit-code` output always records the CLI status.
 
 Use `fail-on-findings: "false"` to let a later step handle findings.
 A denied skip still fails the step.
@@ -496,6 +502,10 @@ They leave skipped files untouched.
 The GitHub Action exposes the count as `denied-skips`.
 A denied skip leaves `findings-count` and `files-with-findings` empty.
 The summary file still includes counts for the files the scanner read.
+
+The `findings-count` output counts removable comments.
+The `files-with-findings` output also includes files with rewrites or Rust summary warnings.
+Use `exit-code` to decide whether `check` passed.
 `findings-count`,
 `files-with-findings`, `files-scanned`, `removed-count` and `summary-file` are available to later steps, and the job summary carries a table of the same numbers unless `step-summary: false`:
 
@@ -507,6 +517,20 @@ The summary file still includes counts for the files the scanner read.
 ```
 
 A run that failed before it finished reports those outputs as **empty** rather than as zero: "none found" and "never looked" are different answers, and a gate downstream must not read the second as the first.
+
+### Counting Rust summary decisions
+
+Earlier versions counted files with removals or rewrites in the JSON field `files_with_findings`.
+The count now includes files with a pending `rust-summary` decision.
+A file with both a warning and an edit counts once.
+To count only files with removals or rewrites, run `ocomment check --format json` with the same targets.
+Count each file where `report.runs` contains a paragraph or a comment in `report.comments` has a `disposition.action` of `remove` or `rewrite`.
+
+When sentence wrapping would split a long Rust summary, earlier versions proposed a rewrite.
+For a file with only that change, `check` returned `1`, `diff` returned `1`, and `fix` returned `0` after writing the split.
+Now `check` and `fix` return `1` until you resolve the warning.
+Without a patch, `diff` returns `0`.
+Use `ocomment check` in CI to require a decision even when no patch remains.
 
 ## Threads
 

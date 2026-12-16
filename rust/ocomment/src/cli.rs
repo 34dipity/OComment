@@ -36,9 +36,13 @@ committed as one rollback-backed transaction.";
 
 const AFTER_LONG_HELP: &str = "\
 EXIT STATUS
-  0  Nothing removable was found and every requested change was applied.
-  1  Removable comments were reported, a diff was printed, `--tidy` left a
-     removal for you, or a staged fix rewrote the index.
+  0  The command succeeded.
+  1  At least one of the following conditions applies.
+     `check` found a removal or rewrite, or `diff` found a change.
+     `check` or `fix` needs a decision on a Rust summary.
+     `fix --tidy` left a removal, or a staged fix rewrote the index.
+     `--deny-skipped` rejected a skipped file.
+     `ratchet` found a difference from its ledger.
   2  Invalid source, configuration, plugin, or I/O failure.
 
 FILES
@@ -50,7 +54,7 @@ FILES
 
 EXAMPLES
   ocomment
-      Check the current directory and report removable comments.
+      Run the default command, `check`, on the current directory.
   ocomment fix --policy all --layout compact src
       Remove every comment under src and close the gaps it leaves.
   ocomment fix --tidy --staged
@@ -64,10 +68,15 @@ SEE ALSO
 const MAN_SECTIONS: &str = r#".SH EXIT STATUS
 .TP
 .B 0
-Nothing removable was found and every requested change was applied.
+The command succeeded.
 .TP
 .B 1
-Removable comments were reported, a diff was printed, \fB--tidy\fR left a removal for you, or a staged fix rewrote the index.
+At least one of the following conditions applies.
+\fBcheck\fR found a removal or rewrite, or \fBdiff\fR found a change.
+\fBcheck\fR or \fBfix\fR needs a decision on a Rust summary.
+\fBfix \-\-tidy\fR left a removal, or a staged fix rewrote the index.
+\fB\-\-deny\-skipped\fR rejected a skipped file.
+\fBratchet\fR found a difference from its ledger.
 .TP
 .B 2
 Invalid source, configuration, plugin, or I/O failure.
@@ -87,7 +96,7 @@ User configuration, merged over the built\-in defaults.
 .SH EXAMPLES
 .TP
 .B ocomment
-Check the current directory and report removable comments.
+Run the default command, \fBcheck\fR, on the current directory.
 .TP
 .B ocomment fix \-\-policy all \-\-layout compact src
 Remove every comment under src and close the gaps it leaves.
@@ -339,7 +348,7 @@ impl From<TraceChoice> for TraceMode {
 
 #[derive(Subcommand)]
 enum Command {
-    /// Report removable comments (default command)
+    /// Report removals, rewrites, and Rust summary warnings
     Check(TargetArgs),
     /// Remove comments in place through an atomic, rollback-backed transaction
     Fix(FixArgs),
@@ -1107,16 +1116,35 @@ fn run_interactive(
     for line in output::skip_lines(skipped, presentation, verbosity) {
         output::note(&mut report, verbosity, Detail::Normal, &line)?;
     }
-    output::note(
-        &mut report,
-        verbosity,
-        Detail::Normal,
-        &output::interactive_summary(outcome),
-    )?;
+    let pending = selection.pending.len();
+    if pending > 0 {
+        let mut findings = output::stdout();
+        for message in selection.pending {
+            output::wrote(writeln!(findings, "{message}"))?;
+        }
+        output::finish(&mut findings)?;
+    }
+    if offered > 0 || pending == 0 {
+        output::note(
+            &mut report,
+            verbosity,
+            Detail::Normal,
+            &output::interactive_summary(outcome),
+        )?;
+    }
+    if pending > 0 {
+        output::note(
+            &mut report,
+            verbosity,
+            Detail::Normal,
+            &output::review_summaries(pending),
+        )?;
+    }
     if invalid {
         return Ok(2);
     }
-    deny_exit_code(denied, verbosity, false)
+    let denied = deny_exit_code(denied, verbosity, false)?;
+    Ok(denied.max(u8::from(pending > 0)))
 }
 
 const STDIN_ARGUMENT: &str = "-";

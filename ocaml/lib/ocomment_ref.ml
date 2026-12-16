@@ -510,18 +510,23 @@ let utf8_decode text index =
     if scalar < 0x10000 || scalar > 0x10ffff then (0xfffd, 1) else (scalar, 4)
   else (0xfffd, 1)
 
-let unicode_trim text =
+let unicode_indent text =
   let length = String.length text in
   let rec front index =
     if index >= length then index
     else let scalar, width = utf8_decode text index in
       if unicode_whitespace scalar then front (index + width) else index in
-  let start = front 0 in
+  front 0
+
+let unicode_trim_from text start =
+  let length = String.length text in
   let rec back index finish =
     if index >= length then finish
     else let scalar, width = utf8_decode text index in
       back (index + width) (if unicode_whitespace scalar then finish else index + width) in
   String.sub text start (back start start - start)
+
+let unicode_trim text = unicode_trim_from text (unicode_indent text)
 
 let comment_openers =
   ["<!--"; "///"; "//!"; "//"; "/**"; "/*!"; "/*"; "(**"; "(*"; "{-"; "/-"; ";;"; ";"; "--"; "%"; "#"]
@@ -6586,40 +6591,44 @@ let written_without_spaces value =
   || (value >= 0xac00 && value <= 0xd7af) || (value >= 0xf900 && value <= 0xfaff)
   || (value >= 0xff00 && value <= 0xffef)
 
-let ascii_space value = value = 0x20 || value = 0x09 || value = 0x0c || value = 0x0b
+let rec previous_scalar text index =
+  if index <= 0 then None
+  else
+    let start = index - 1 in
+    if Char.code text.[start] land 0xc0 = 0x80 then previous_scalar text start
+    else Some (start, fst (utf8_decode text start))
+
+let alphanumeric scalar =
+  let character = Uchar.of_int scalar in
+  Uucp.Alpha.is_alphabetic character ||
+  match Uucp.Gc.general_category character with
+  | `Nd | `Nl | `No -> true
+  | _ -> false
 
 let ends_a_word text offset =
-  let rec back index =
-    if index <= 0 then None
-    else match code_point text (index - 1) with
-      | Some (value, width) when index - 1 + width = offset -> Some value
-      | _ -> back (index - 1) in
-  match back offset with
+  match previous_scalar text offset with
   | None -> false
-  | Some value ->
-    (value >= 0x30 && value <= 0x39) || (value >= 0x41 && value <= 0x5a)
-    || (value >= 0x61 && value <= 0x7a)
-    || (value >= 0x80 && not (is_clause_ender value))
-    || is_closer value || is_sentence_ender value || value = 0x60
+  | Some (_, value) ->
+    alphanumeric value || is_closer value || is_sentence_ender value
+    || written_without_spaces value || value = 0x60
 
 let abbreviations = [
   "e.g"; "i.e"; "etc"; "cf"; "vs"; "al"; "mr"; "mrs"; "ms"; "dr"; "prof";
   "fig"; "no"; "vol"; "ch"; "pp"; "st"; "approx" ]
 
 let abbreviation_before text offset =
-  let head = String.sub text 0 offset in
-  let word = match String.rindex_opt head ' ' with
-    | Some at -> String.sub head (at + 1) (String.length head - at - 1)
-    | None -> head in
-  let start = ref 0 in
-  while !start < String.length word
-        && not ((word.[!start] >= 'a' && word.[!start] <= 'z')
-                || (word.[!start] >= 'A' && word.[!start] <= 'Z')
-                || (word.[!start] >= '0' && word.[!start] <= '9')) do
-    incr start done;
-  let word = String.sub word !start (String.length word - !start) in
-  let folded = String.lowercase_ascii word in
-  String.length word = 1 || List.mem folded abbreviations
+  let rec boundary index =
+    match previous_scalar text index with
+    | Some (start, scalar) when not (unicode_whitespace scalar) -> boundary start
+    | _ -> index in
+  let rec check index =
+    if index >= offset then false
+    else
+      let scalar, width = utf8_decode text index in
+      if not (alphanumeric scalar) then check (index + width)
+      else index + width = offset ||
+        List.mem (String.lowercase_ascii (String.sub text index (offset - index))) abbreviations in
+  check (boundary offset)
 
 let in_code_span text offset =
   let rec count index total =
@@ -6631,7 +6640,7 @@ let sentences text =
   let points = Array.of_list (code_points text) in
   let out = ref [] and start = ref 0 and index = ref 0 in
   let emit cut =
-    let piece = String.trim (String.sub text !start (cut - !start)) in
+    let piece = unicode_trim (String.sub text !start (cut - !start)) in
     if piece <> "" then out := piece :: !out;
     start := cut in
   while !index < Array.length points do
@@ -6649,7 +6658,7 @@ let sentences text =
       let breaks = match value with
         | 0x2e | 0x21 | 0x3f ->
           (match after with
-           | Some value -> ascii_space value && not (abbreviation_before text offset)
+           | Some value -> unicode_whitespace value && not (abbreviation_before text offset)
            | None -> false)
         | _ -> after <> None in
       if not breaks then index := !finish
@@ -6661,14 +6670,14 @@ let sentences text =
       end
     end
   done;
-  let rest = String.trim (String.sub text !start (String.length text - !start)) in
+  let rest = unicode_trim (String.sub text !start (String.length text - !start)) in
   if rest <> "" then out := rest :: !out;
   match List.rev !out with [] -> [ "" ] | pieces -> pieces
 
 let join held =
   let buffer = Buffer.create 128 in
   List.iter (fun piece ->
-    let piece = String.trim piece in
+    let piece = unicode_trim piece in
     if piece <> "" then begin
       if Buffer.length buffer > 0 then begin
         let so_far = Buffer.contents buffer in
@@ -6765,22 +6774,18 @@ let reads_as_code trimmed =
   String.ends_with ~suffix:"{" trimmed || String.ends_with ~suffix:"}" trimmed
 
 let reads_as_prose line =
-  let trimmed = String.trim line in
-  if trimmed = "" then false
+  let leading = unicode_indent line in
+  if leading >= 2 || leading = String.length line then false
   else
-    let leading = ref 0 in
-    while !leading < String.length line
-          && (line.[!leading] = ' ' || line.[!leading] = '\t') do incr leading done;
-    if !leading >= 2 then false
-    else
-      let first = trimmed.[0] in
-      if first = '#' || first = '>' || first = '|' then false
-      else if is_rule trimmed || opens_a_list_item trimmed then false
-      else if first = '@' || first = '\\' || first = ':' then false
-      else if opens_a_named_section trimmed then false
-      else if opens_a_link_reference trimmed then false
-      else if is_aligned trimmed then false
-      else not (reads_as_code trimmed)
+    let trimmed = String.sub line leading (String.length line - leading) in
+    let first = trimmed.[0] in
+    if first = '#' || first = '>' || first = '|' then false
+    else if is_rule trimmed || opens_a_list_item trimmed then false
+    else if first = '@' || first = '\\' || first = ':' then false
+    else if opens_a_named_section trimmed then false
+    else if opens_a_link_reference trimmed then false
+    else if is_aligned trimmed then false
+    else not (reads_as_code trimmed)
 
 let ends_at_a_break line =
   let trimmed = String.trim line in
@@ -6797,29 +6802,24 @@ type marker = { first : string; rest : string }
 let no_marker = { first = ""; rest = "" }
 let is_item marker = marker.first <> ""
 
-let leading_spaces line =
-  let indent = ref 0 in
-  while !indent < String.length line && (line.[!indent] = ' ' || line.[!indent] = '\t') do
-    incr indent done;
-  !indent
-
 let opens_an_item line =
-  let indent = leading_spaces line in
+  let indent = unicode_indent line in
   let trimmed = String.sub line indent (String.length line - indent) in
-  if not (opens_a_list_item trimmed && String.contains trimmed ' ') then None
-  else
-    let width = ref 0 in
-    while !width < String.length trimmed && trimmed.[!width] <> ' ' do incr width done;
-    while !width < String.length trimmed && trimmed.[!width] = ' ' do incr width done;
+  if not (opens_a_list_item trimmed) then None
+  else match String.index_opt trimmed ' ' with
+  | None -> None
+  | Some at ->
+    let width = at + unicode_indent (String.sub trimmed at (String.length trimmed - at)) in
+    let marker = String.sub trimmed 0 width in
     let indentation = String.sub line 0 indent in
-    Some { first = indentation ^ String.sub trimmed 0 !width;
-           rest = indentation ^ String.make !width ' ' }
+    Some { first = indentation ^ marker;
+           rest = indentation ^ String.make (List.length (code_points marker)) ' ' }
 
 let continues_an_item line under =
-  let indent = leading_spaces line in
+  let indent = unicode_indent line in
   let trimmed = String.sub line indent (String.length line - indent) in
   trimmed <> "" && reads_as_prose trimmed
-  && indent >= 1 && indent <= String.length under.rest + 1
+  && indent >= 1 && indent <= List.length (code_points under.rest) + 1
 
 let reflow lines wrap =
   if not (wrap_rewrites wrap) then None
@@ -7048,11 +7048,7 @@ let take_run_apart source openers (run : comment list) =
               if String.length rest_of > 0 && (rest_of.[0] = ' ' || rest_of.[0] = '\t')
               then String.sub rest_of 1 (String.length rest_of - 1)
               else rest_of in
-            let body =
-              let stop = ref (String.length body) in
-              while !stop > 0 && (body.[!stop - 1] = ' ' || body.[!stop - 1] = '\t') do
-                decr stop done;
-              String.sub body 0 !stop in
+            let body = unicode_trim_from body 0 in
             loop (Some found) (match indent with None -> Some here | some -> some)
               (body :: bodies) rest
   in loop None None [] run
@@ -7273,7 +7269,32 @@ let safe_to_reflow source language (run : comment list) =
       comment.disposition = Keep yaml_structural_trail) run)
     && (not (reads_a_preamble language) || line_span source 0 first.span.start > 2)
 
-let apply_style_rules_with source language options openers closers (comments : comment list)
+let rust_summary_breaks source (run : comment list) rules openers closers =
+  let separator (comment : comment) =
+    let span = comment.span in
+    comment.kind = DocLine && span.finish - span.start >= 3 &&
+    String.trim (Bytes.sub_string source (span.start + 3) (span.finish - span.start - 3)) = "" in
+  match run with
+  | first :: tail when first.kind = DocLine && first.span.finish - first.span.start >= 3 &&
+      (match tail with [] -> true | next :: _ -> separator next) ->
+    let start = first.span.start + 3 in
+    let length = max 0 (first.span.finish - start) in
+    let text = String.trim (Bytes.sub_string source start length) in
+    let rec exceeds offset left =
+      if offset >= String.length text then false
+      else if left = 0 then true
+      else
+        let decoded = String.get_utf_8_uchar text offset in
+        Uchar.utf_decode_is_valid decoded &&
+        exceeds (offset + Uchar.utf_decode_length decoded) (left - 1)
+    in if is_utf8 text && exceeds 0 200 then
+      match reflow_run source [first] rules openers closers [] with
+      | Some replacement -> line_span replacement 0 (Bytes.length replacement) - 1
+      | None -> 0
+    else 0
+  | _ -> 0
+
+let apply_style_rules_with ?(warn = fun _ -> ()) source language options openers closers (comments : comment list)
     : comment list * prose_run list =
   if style_rules_empty options.style then (comments, [])
   else begin
@@ -7291,11 +7312,19 @@ let apply_style_rules_with source language options openers closers (comments : c
           ([ comment ] :: (if open_ = [] then stretches else List.rev open_ :: stretches), [])
         else (stretches, comment :: open_)) ([], []) run in
       List.rev (if open_ = [] then stretches else List.rev open_ :: stretches) in
-    let candidate run =
+    let candidate defer run =
       if preserves_layout language || run = [] || not (safe_to_reflow source language run) then None
       else
         let tags = if subject_to_shape (List.hd run).kind
           then options.allow.tags @ options.allow.expiring_tags else [] in
+        let breaks = if language = Rust && options.style.wrap = Sentence
+          then rust_summary_breaks source run options.style openers closers
+          else 0 in
+        let run = if breaks > 0 then begin
+            defer (List.hd run).span breaks;
+            match run with _ :: _ :: body -> body | _ -> []
+          end else run in
+        if run = [] then None else
         match reflow_run source run options.style openers closers tags with
         | None -> None
         | Some replacement ->
@@ -7306,16 +7335,24 @@ let apply_style_rules_with source language options openers closers (comments : c
     let bound = if options.policy = RemoveNothing then None else options.allow.max_doc_lines in
     let separate_docs = Option.is_some bound in
     let reflow_group group =
-      let runs = List.filter_map candidate (eligible group) in
+      let summaries = ref [] in
+      let defer span breaks = summaries := (span, breaks) :: !summaries in
+      let report () = List.iter (fun (span, _) ->
+        warn { code = "rust-summary"; message = "Choose where the Rust summary ends before wrapping the first paragraph.";
+               severity = Warning; span }) (List.rev !summaries) in
+      let runs = List.filter_map (candidate defer) (eligible group) in
       match bound, group with
-      | Some limit, first :: _ when joins_documentation first && runs <> [] ->
+      | Some limit, first :: _ when joins_documentation first && (runs <> [] || !summaries <> []) ->
         let original = documentation_lines source group in
         let updated = List.fold_left (fun count run ->
           let span = run.run_span and bytes = run.run_replacement in
           count - line_span source span.start span.finish + line_span bytes 0 (Bytes.length bytes)
         ) original runs in
-        if updated > max original limit then [] else runs
-      | _ -> runs in
+        let allowed = max original limit in
+        let proposed = List.fold_left (fun n (_, breaks) -> n + breaks) updated !summaries in
+        if proposed <= allowed then report ();
+        if updated > allowed then [] else runs
+      | _ -> report (); runs in
     let runs = List.concat_map reflow_group (prose_runs ~separate_docs source comments) in
     let covered (span : byte_span) =
       List.exists (fun run ->
@@ -7383,8 +7420,8 @@ let apply_style_rules_with source language options openers closers (comments : c
     (comments, runs)
   end
 
-let apply_style_rules source language options comments =
-  apply_style_rules_with source language options comment_openers comment_closers comments
+let apply_style_rules source language options comments warn =
+  apply_style_rules_with ~warn source language options comment_openers comment_closers comments
 
 let rec scan_html source language options accumulator =
   let tag_boundary = function None -> true | Some character ->
@@ -7512,7 +7549,8 @@ and scan source language options =
   let comments = List.rev accumulator.comments_rev
     |> List.map (fun (comment : comment) -> { comment with span = clamp comment.span }) in
   let comments = apply_allow_rules source options comments in
-  let comments, runs = apply_style_rules source language options comments in
+  let comments, runs = apply_style_rules source language options comments
+    (fun warning -> accumulator.diagnostics_rev <- warning :: accumulator.diagnostics_rev) in
   let diagnostics = List.rev accumulator.diagnostics_rev
     |> List.map (fun (diagnostic : diagnostic) -> { diagnostic with span = clamp diagnostic.span }) in
   { language; comments; runs; diagnostics; valid = not (List.exists (fun diagnostic -> diagnostic.severity = Error) diagnostics) }

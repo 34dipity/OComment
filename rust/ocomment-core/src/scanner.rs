@@ -49,7 +49,13 @@ impl PreparedScanner {
     pub fn scan(&self, source: &[u8], language: Language) -> ScanReport {
         let mut report = scan_prepared_internal(source, language, self, 0, false, None).0;
         apply_allow_rules(source, &mut report.comments, &self.options, &self.patterns);
-        report.runs = apply_style_rules(source, language, &mut report.comments, &self.options);
+        report.runs = apply_style_rules(
+            source,
+            language,
+            &mut report.comments,
+            &self.options,
+            &mut report.diagnostics,
+        );
         report
     }
 
@@ -427,8 +433,46 @@ pub(crate) fn apply_style_rules(
     language: Language,
     comments: &mut [Comment],
     options: &ScanOptions,
+    diagnostics: &mut Vec<Diagnostic>,
 ) -> Vec<crate::ProseRun> {
-    apply_style_rules_with(source, language, comments, options, crate::Markers::BUILTIN)
+    apply_style_rules_with(
+        source,
+        language,
+        comments,
+        options,
+        crate::Markers::BUILTIN,
+        diagnostics,
+    )
+}
+
+fn rust_summary_breaks(
+    source: &[u8],
+    run: &[Comment],
+    options: &ScanOptions,
+    markers: crate::Markers<'_>,
+) -> usize {
+    let body = |comment: &Comment| {
+        source
+            .get(comment.span.start..comment.span.end)
+            .and_then(|raw| raw.get(3..))
+            .map(<[u8]>::trim_ascii)
+    };
+    let first = &run[0];
+    let long_summary = first.kind == CommentKind::DocLine
+        && options.style.wrap == crate::Wrap::Sentence
+        && run.get(1).is_none_or(|next| {
+            next.kind == CommentKind::DocLine && body(next).is_some_and(<[u8]>::is_empty)
+        })
+        && body(first)
+            .and_then(|text| std::str::from_utf8(text).ok())
+            .is_some_and(|text| text.chars().nth(200).is_some());
+    if !long_summary {
+        return 0;
+    }
+    crate::style::reflow_run(source, &run[..1], &options.style, markers, &[])
+        .map_or(0, |replacement| {
+            line_span(&replacement, 0, replacement.len()) - 1
+        })
 }
 
 #[must_use]
@@ -438,6 +482,7 @@ pub(crate) fn apply_style_rules_with(
     comments: &mut [Comment],
     options: &ScanOptions,
     markers: crate::Markers<'_>,
+    diagnostics: &mut Vec<Diagnostic>,
 ) -> Vec<crate::ProseRun> {
     if options.style.is_empty() {
         return Vec::new();
@@ -449,11 +494,28 @@ pub(crate) fn apply_style_rules_with(
         .filter(|_| options.policy != Policy::None);
     for (start, end) in runs_by_documentation(source, comments, limit.is_some()) {
         let before = runs.len();
+        let previous_diagnostics = diagnostics.len();
+        let mut summary_breaks = 0;
         for (start, end) in eligible_stretches(source, &comments[start..end], start, markers) {
             let run = &comments[start..end];
             if !safe_to_reflow(source, language, run) {
                 continue;
             }
+            let breaks = if language == Language::Rust {
+                rust_summary_breaks(source, run, options, markers)
+            } else {
+                0
+            };
+            let run = if breaks > 0 {
+                summary_breaks += breaks;
+                diagnostics.push(Diagnostic::rust_summary(run[0].span));
+                let Some(body) = run.get(2..).filter(|body| !body.is_empty()) else {
+                    continue;
+                };
+                body
+            } else {
+                run
+            };
             let judged = subject_to_shape(run[0].kind);
             let tags = if judged {
                 options.allow.every_tag()
@@ -473,14 +535,18 @@ pub(crate) fn apply_style_rules_with(
         }
         if let Some(limit) = limit
             && joins_documentation(&comments[start])
-            && runs.len() > before
+            && (runs.len() > before || summary_breaks > 0)
         {
             let lines = documentation_lines(source, &comments[start..end]);
             let after = runs[before..].iter().fold(lines, |count, run| {
                 count + line_span(&run.replacement, 0, run.replacement.len())
                     - line_span(source, run.span.start, run.span.end)
             });
-            if after > lines.max(limit.get()) {
+            let allowed = lines.max(limit.get());
+            if after + summary_breaks > allowed {
+                diagnostics.truncate(previous_diagnostics);
+            }
+            if after > allowed {
                 runs.truncate(before);
             }
         }
