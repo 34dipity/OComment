@@ -281,6 +281,9 @@ pub fn run_staged(request: StagedRequest<'_>) -> Result<u8> {
         let mut report = full.report;
         report.comments = selected_comments;
         report.runs = selected_runs;
+        report
+            .diagnostics
+            .retain(|diagnostic| !diagnostic.is_rust_summary() || fully_added(diagnostic.span));
         if let Some(span) = conflict {
             report.valid = false;
             report.diagnostics.push(Diagnostic {
