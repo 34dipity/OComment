@@ -1044,6 +1044,33 @@ fn generated_skips_can_fail_a_staged_check_or_fix_without_writing() {
 }
 
 #[test]
+fn review_marks_denied_generated_skips_as_incomplete() {
+    let directory = repository();
+    let root = directory.path();
+    fs::write(root.join("mise.lock"), b"version = 1\n").unwrap();
+    git(root, &["add", "mise.lock"]);
+    for command in ["check", "fix"] {
+        for staged in [false, true] {
+            let mut args = vec![
+                command,
+                "--deny-skipped=generated-file",
+                "--format",
+                "review",
+                "mise.lock",
+            ];
+            if staged {
+                args.push("--staged");
+            }
+            let output = run(root, &args);
+            assert_eq!(output.status.code(), Some(1), "{args:?}: {output:?}");
+            let text = String::from_utf8(output.stdout).unwrap();
+            assert!(!text.contains("  OK  "), "{args:?}: {text}");
+            assert!(text.contains("INCOMPLETE"), "{args:?}: {text}");
+        }
+    }
+}
+
+#[test]
 fn generated_skips_use_the_selected_reasons_on_disk_and_in_coverage() {
     let directory = repository();
     let root = directory.path();

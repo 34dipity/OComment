@@ -951,10 +951,12 @@ fn run_target(
         let mut sink = stderr.lock();
         trace_decisions(&mut sink, trace_mode, &files, &explanations)?;
     }
+    let denied = coverage::denied(&discovery.skipped, common.policy.deny_skipped.as_deref());
     output::render_explained(
         &files,
         &discovery.skipped,
         &RenderOptions {
+            denied_skips: denied.len(),
             format: common.output.format,
             operation,
             presentation,
@@ -1004,11 +1006,7 @@ fn run_target(
     if invalid {
         return Ok(2);
     }
-    let denied = deny_exit_code(
-        &discovery.skipped,
-        common.policy.deny_skipped.as_deref(),
-        verbosity,
-    )?;
+    let denied = deny_exit_code(&denied, verbosity)?;
     Ok(output::exit_code(operation, &files, false).max(denied))
 }
 
@@ -1978,11 +1976,8 @@ fn run_coverage(target: &TargetArgs, common: &CommonArgs) -> Result<u8> {
     let not_walked = files::not_walked(&paths, &resolved, &reached)?;
     let coverage = coverage::Coverage::compute(&discovery.files, &discovery.skipped, &not_walked);
     coverage::render(&coverage, common.output.format)?;
-    deny_exit_code(
-        &discovery.skipped,
-        common.policy.deny_skipped.as_deref(),
-        common.verbosity(),
-    )
+    let denied = coverage::denied(&discovery.skipped, common.policy.deny_skipped.as_deref());
+    deny_exit_code(&denied, common.verbosity())
 }
 
 fn run_tags(target: &TargetArgs, common: &CommonArgs) -> Result<u8> {
@@ -2013,29 +2008,20 @@ fn run_tags(target: &TargetArgs, common: &CommonArgs) -> Result<u8> {
     Ok(0)
 }
 
-pub(crate) fn deny_exit_code(
-    skipped: &[files::SkippedFile],
-    reasons: Option<&[output::SkipReason]>,
-    verbosity: Verbosity,
-) -> Result<u8> {
-    let Some(reasons) = reasons else {
-        return Ok(0);
-    };
-    let labels: Vec<&str> = reasons.iter().map(|reason| reason.label()).collect();
-    let denied = coverage::denied(skipped, &labels);
+pub(crate) fn deny_exit_code(denied: &[&files::SkippedFile], verbosity: Verbosity) -> Result<u8> {
     if denied.is_empty() {
         return Ok(0);
     }
     let stderr = io::stderr();
     let mut report = stderr.lock();
-    for path in &denied {
+    for item in denied {
         output::note(
             &mut report,
             verbosity,
             Detail::Normal,
             &format!(
                 "{}: passed over, and --deny-skipped refuses that",
-                output::sanitize_path(&path.to_string_lossy())
+                output::sanitize_path(&item.path.to_string_lossy())
             ),
         )?;
     }

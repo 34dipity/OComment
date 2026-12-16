@@ -152,6 +152,7 @@ impl Verbosity {
 
 #[derive(Clone, Copy, Debug)]
 pub struct RenderOptions {
+    pub denied_skips: usize,
     pub format: OutputFormat,
     pub operation: Operation,
     pub presentation: Presentation,
@@ -1316,10 +1317,15 @@ fn render_fixed(
             "in",
         )
     };
+    let status = if options.denied_skips == 0 {
+        format!("{green}OK{reset}")
+    } else {
+        format!("{yellow}INCOMPLETE{reset}")
+    };
     wrote(writeln!(output))?;
     wrote(writeln!(
         output,
-        "  {green}OK{reset}  {bold}{headline}{reset}{dim} {preposition} {} · {}{reset}",
+        "  {status}  {bold}{headline}{reset}{dim} {preposition} {} · {}{reset}",
         plural(changed, "file"),
         scanned_clause(files.len(), skipped.len()),
     ))?;
@@ -1447,6 +1453,8 @@ fn render_review(
         format!("{red}NO{reset}")
     } else if restyled > 0 {
         format!("{blue}TIDY{reset}")
+    } else if options.denied_skips > 0 {
+        format!("{yellow}INCOMPLETE{reset}")
     } else {
         format!("{green}OK{reset}")
     };

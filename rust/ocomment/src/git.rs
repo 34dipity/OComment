@@ -279,10 +279,12 @@ pub fn run_staged(request: StagedRequest<'_>) -> Result<u8> {
         fix_index(&root, &entries, index_only, snapshot)?;
     }
     let files: Vec<_> = entries.into_iter().map(|entry| entry.processed).collect();
+    let denied = crate::coverage::denied(&skipped, deny_skipped);
     output::render(
         &files,
         &skipped,
         &RenderOptions {
+            denied_skips: denied.len(),
             format,
             operation,
             presentation,
@@ -300,7 +302,7 @@ pub fn run_staged(request: StagedRequest<'_>) -> Result<u8> {
     if invalid {
         return Ok(2);
     }
-    let denied = crate::cli::deny_exit_code(&skipped, deny_skipped, verbosity)?;
+    let denied = crate::cli::deny_exit_code(&denied, verbosity)?;
     Ok(output::exit_code(operation, &files, applied && output::changed(&files)).max(denied))
 }
 

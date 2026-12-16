@@ -213,6 +213,7 @@ fn judge(
         });
     }
     let options = RenderOptions {
+        denied_skips: 0,
         format: OutputFormat::Agent,
         operation: Operation::Check,
         presentation: output::Presentation::default(),
