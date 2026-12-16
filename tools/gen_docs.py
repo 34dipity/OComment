@@ -125,6 +125,7 @@ PROTECTED_SAMPLES: dict[SampleKey, tuple[str, str | None, bytes]] = {
         None,
         b"// eslint-disable-next-line no-eval\n",
     ),
+    "gitleaks:allow": ("go", None, b"const value = 7 //gitleaks:allow\n"),
     "biome-ignore": (
         "typescript",
         None,

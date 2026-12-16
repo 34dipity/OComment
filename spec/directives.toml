@@ -15,7 +15,7 @@ protected = [
   "zizmor:",
   "shebang", "encoding",
   "sourceMappingURL", "sourceURL",
-  "lint-and-formatter", "type-checker",
+  "lint-and-formatter", "type-checker", "gitleaks:allow",
   "biome-ignore", "biome-ignore-all", "biome-ignore-start", "biome-ignore-end",
   "hadolint", ":schema", "taplo:", "---@diagnostic", "luacheck:",
   "selene:", "stylua:", "luacov:", "yaml-language-server:", "yamllint",

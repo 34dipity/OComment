@@ -599,6 +599,14 @@ SAMPLES: dict[SampleKey, Sample] = {
         "// a note about eslint-disable-next-line",
         KEPT_AS_DIRECTIVE,
     ),
+    "gitleaks:allow": Sample(
+        "go",
+        None,
+        f"const value = 7 {SLOT}\n// control\n",
+        "//gitleaks:allow",
+        "//gitleaks:alloy",
+        KEPT_AS_DIRECTIVE,
+    ),
     "biome-ignore": Sample(
         "typescript",
         None,
