@@ -6586,6 +6586,53 @@ fn json_diagnostics_keep_the_lower_case_serde_severity() {
 }
 
 #[test]
+fn only_default_checks_suggest_a_bare_fix() {
+    let directory = repository();
+    let root = directory.path();
+    git(root, &["commit", "--allow-empty", "-qm", "base"]);
+    fs::write(root.join(".ocomment.toml"), "version = 1\n").unwrap();
+    fs::create_dir(root.join("src")).unwrap();
+    fs::write(root.join("src/foo.rs"), "// remove\nfn f() {}\n").unwrap();
+    git(root, &["add", "src"]);
+    for flags in [
+        &["check"][..],
+        &["check", "src"],
+        &["check", "--base", "HEAD"],
+        &["check", "--policy", "all"],
+        &["check", "--config", ".ocomment.toml"],
+        &["check", "--staged", "--index-only"],
+    ] {
+        let output = run(root, flags);
+        assert_eq!(output.status.code(), Some(1), "{flags:?}: {output:?}");
+        let summary = String::from_utf8(output.stderr).unwrap();
+        assert_eq!(
+            summary.contains("Run `ocomment fix` to remove it."),
+            flags.len() == 1,
+            "{flags:?}: {summary}"
+        );
+        assert_eq!(
+            summary.contains("with the same targets and settings"),
+            flags.len() > 1,
+            "{flags:?}: {summary}"
+        );
+    }
+}
+
+#[test]
+fn a_summary_never_suggests_an_in_place_fix_for_standard_input() {
+    let root = tempfile::tempdir().unwrap();
+    let output = run_stdin(
+        root.path(),
+        &["check", "--language", "rust", "-"],
+        b"// remove\nfn f() {}\n",
+    );
+    assert_eq!(output.status.code(), Some(1), "{output:?}");
+    let summary = String::from_utf8(output.stderr).unwrap();
+    assert!(!summary.contains("fix"), "{summary}");
+    assert!(summary.contains("Review the selected input"), "{summary}");
+}
+
+#[test]
 fn check_writes_its_summary_to_standard_error() {
     let directory = tempfile::tempdir().unwrap();
     fs::write(
@@ -6608,7 +6655,7 @@ fn check_writes_its_summary_to_standard_error() {
     assert_eq!(
         stderr,
         "Found 1 removable comment in 1 file (1 file scanned). \
-         Run `ocomment fix` to remove it.\n"
+         Use `fix` with the same targets and settings to remove it.\n"
     );
 }
 
@@ -6644,7 +6691,7 @@ fn diff_keeps_the_patch_on_stdout_and_summarizes_on_stderr() {
     assert_eq!(
         String::from_utf8(output.stderr).unwrap(),
         "Found 1 removable comment in 1 file (1 file scanned). \
-         Run `ocomment fix` to apply the patch.\n"
+         Use `fix` with the same targets and settings to apply the patch.\n"
     );
 }
 
@@ -6877,7 +6924,7 @@ fn staged_runs_also_emit_the_summary() {
     assert_eq!(
         String::from_utf8(output.stderr).unwrap(),
         "Found 1 removable comment in 1 file (1 file scanned). \
-         Run `ocomment fix` to remove it.\n"
+         Use `fix` with the same targets and settings to remove it.\n"
     );
 }
 
@@ -6953,7 +7000,7 @@ fn progress_always_draws_a_live_counter_and_keeps_the_summary() {
     assert!(
         stderr.contains(
             "Found 120 removable comments in 120 files (120 files scanned). \
-             Run `ocomment fix` to remove them.\n"
+             Use `fix` with the same targets and settings to remove them.\n"
         ),
         "summary is missing from:\n{stderr:?}"
     );
@@ -7531,7 +7578,7 @@ fn a_named_skip_is_not_counted_twice_in_the_summary() {
     assert_eq!(
         stderr,
         "Found 1 removable comment in 1 file (1 file scanned). \
-         Run `ocomment fix` to remove it.\n"
+         Use `fix` with the same targets and settings to remove it.\n"
     );
 }
 
@@ -7562,7 +7609,7 @@ fn the_summary_pluralizes_every_noun() {
     assert_eq!(
         stderr,
         "Found 3 removable comments in 2 files (2 files scanned). \
-         Run `ocomment fix` to remove them.\n"
+         Use `fix` with the same targets and settings to remove them.\n"
     );
     assert!(!stderr.contains("(s)"), "summary is:\n{stderr}");
 }

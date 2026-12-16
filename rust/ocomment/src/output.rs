@@ -2197,7 +2197,12 @@ fn summary_line(summary: &Summary, options: &RenderOptions) -> String {
             } else {
                 "remove them"
             };
-            format!("{} Run `ocomment fix` to {next}.", found())
+            let guidance = match options.agent_args.as_deref() {
+                Some([]) => format!("Run `ocomment fix` to {next}."),
+                Some(_) => format!("Use `fix` with the same targets and settings to {next}."),
+                None => "Review the selected input before editing.".to_owned(),
+            };
+            format!("{} {guidance}", found())
         }
         Operation::Fix(writes) => {
             if options.applied && summary.files_changed > 0 {

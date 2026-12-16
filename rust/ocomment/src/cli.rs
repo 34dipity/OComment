@@ -848,7 +848,9 @@ fn run_target(
         !stdin || git.base.is_none(),
         "cannot read standard input with --base"
     );
-    let agent_args = if common.output.format == OutputFormat::Agent && !stdin {
+    let agent_args = if !stdin
+        && (common.output.format.for_a_person() || common.output.format == OutputFormat::Agent)
+    {
         agent_arguments(common, &git, &paths)
     } else {
         None
