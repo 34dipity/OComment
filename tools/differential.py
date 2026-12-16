@@ -214,15 +214,30 @@ def same_json(left: object, right: object) -> bool:
     return json.dumps(left, sort_keys=True) == json.dumps(right, sort_keys=True)
 
 
+def parse_object(text: str, origin: str) -> JsonObject:
+    def unique(pairs: list[tuple[str, object]]) -> JsonObject:
+        fields: JsonObject = {}
+        for key, value in pairs:
+            if key in fields:
+                raise SystemExit(f"{origin}: duplicate JSON field {key!r}")
+            fields[key] = value
+        return fields
+
+    result = json.loads(text, object_pairs_hook=unique)
+    if not isinstance(result, dict):
+        raise SystemExit(f"{origin}: expected a JSON object")
+    return result
+
+
 def run(executable: pathlib.Path | str, requests: list[JsonObject]) -> list[JsonObject]:
     payload = "".join(json.dumps(item, separators=(",", ":")) + "\n" for item in requests)
     completed = subprocess.run([str(executable)], input=payload, text=True, capture_output=True, check=True)
-    replies = [json.loads(line) for line in completed.stdout.split("\n") if line]
+    replies = [parse_object(line, str(executable)) for line in completed.stdout.split("\n") if line]
     if len(replies) != len(requests):
         message = f"{executable}: {len(replies)} replies to {len(requests)} requests"
         raise SystemExit(message)
     for item, reply in zip(requests, replies, strict=True):
-        if not isinstance(reply, dict) or "id" not in reply or not same_json(reply["id"], item["id"]):
+        if "id" not in reply or not same_json(reply["id"], item["id"]):
             message = f"{executable}: expected reply for {item['id']!r}, got {reply!r}"
             raise SystemExit(message)
         if ("ok" in reply) == ("error" in reply):

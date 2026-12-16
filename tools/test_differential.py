@@ -174,6 +174,20 @@ class EditRefinement(unittest.TestCase):
 
 
 class Protocol(unittest.TestCase):
+    def test_duplicate_driver_fields_cannot_hide_an_outcome(self) -> None:
+        for line in (
+            '{"id":"wrong","id":"a","ok":{}}',
+            '{"id":"a","ok":null,"ok":{}}',
+            '{"id":"a","ok":{"valid":false,"valid":true}}',
+        ):
+            with (
+                self.subTest(line=line),
+                patch("subprocess.run") as driver,
+                self.assertRaisesRegex(SystemExit, "driver.*duplicate"),
+            ):
+                driver.return_value.stdout = line
+                differential.run("driver", [{"id": "a"}])
+
     def test_exactly_one_outcome_per_reply(self) -> None:
         with patch("subprocess.run") as driver:
             for reply in [{"id": "a"}, {"id": "a", "ok": {}, "error": "failure"}]:
