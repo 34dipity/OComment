@@ -4577,7 +4577,6 @@ json\:"One JSON object per line, against \`spec/trace.schema.json\`"))' \
 ;;
 (ratchet)
 _arguments "${_arguments_options[@]}" : \
-'(--staged)--base=[Check only the working-tree files that differ from this revision'\''s merge base with HEAD]:REV:_default' \
 '--config=[Read this configuration file instead of discovering \`.ocomment.toml\`]:FILE:_files' \
 '--policy=[Which classes of comment the run is allowed to remove]:POLICY:((none\:"Remove nothing. Every comment is kept, which is the mode for a repository that wants the style rules and not the removals"
 conservative\:"Remove ordinary comments; keep documentation, licence notices, directives, shebangs and encoding lines (was \`legal\`)"
@@ -4775,8 +4774,6 @@ json\:"One JSON object per line, against \`spec/trace.schema.json\`"))' \
 '--jobs=[How many threads the run uses to walk, read and scan; 0 chooses one per core]:N:_default' \
 '--summary=[Also write the end-of-run counts to this file, as one JSON object]:FILE:_files' \
 '--update[Rewrite the ledger to match the tree, rather than checking against it]' \
-'--staged[Read staged files from the Git index, which only \`fix\` can update]' \
-'--index-only[With \`--staged\`, do not attempt a uniquely mappable working-tree update]' \
 '--include-generated[Scan files another tool writes\: lock files, recorded seeds, generated output]' \
 '--force-invalid[Edit a file that failed to scan, outside the bytes the failure covers. What the scanner calls a comment inside them is a guess\: the code under an unterminated block opener is reported as part of it and is not a comment]' \
 '--force-protected[Remove protected comments\: shebangs, encoding lines, and the directives the language or its build reads]' \
@@ -4789,7 +4786,7 @@ json\:"One JSON object per line, against \`spec/trace.schema.json\`"))' \
 '--verbose[Trace what is scanned and summarize every comment kind and skipped file]' \
 '-h[Print help (see more with '\''--help'\'')]' \
 '--help[Print help (see more with '\''--help'\'')]' \
-'*::paths -- Files or directories to process; `-` reads standard input (default\: current directory):_files' \
+'*::paths -- Files or directories to compare with the ledger (default\: current directory):_files' \
 && ret=0
 ;;
 (hook)

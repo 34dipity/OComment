@@ -2276,6 +2276,37 @@ fn tree_reports_limit_a_base_comparison_to_changed_working_files() {
 }
 
 #[test]
+fn ratchet_rejects_git_selections_before_checking_or_writing_a_ledger() {
+    let directory = repository();
+    let root = directory.path();
+    fs::write(
+        root.join(".ocomment.toml"),
+        b"version = 1\n[ratchet]\nledger = '.ledger'\n",
+    )
+    .unwrap();
+    let ledger = root.join(".ledger");
+    let contents = b"ledger must stay intact\n";
+    fs::write(&ledger, contents).unwrap();
+    for flags in [&["--staged"][..], &["--base", "HEAD"]] {
+        for update in [true, false] {
+            let mut args = vec!["ratchet"];
+            args.extend_from_slice(flags);
+            if update {
+                args.push("--update");
+            }
+            let output = run(root, &args);
+            assert_eq!(fs::read(&ledger).unwrap(), contents, "{args:?}");
+            assert_eq!(output.status.code(), Some(2), "{args:?}: {output:?}");
+            let stderr = String::from_utf8(output.stderr).unwrap();
+            assert!(
+                stderr.contains("ratchet") && stderr.contains(flags[0]),
+                "{stderr}"
+            );
+        }
+    }
+}
+
+#[test]
 fn coverage_honors_an_explicit_language_over_a_disabled_plugin_route() {
     let directory = repository();
     let root = directory.path();

@@ -804,7 +804,6 @@ Register-ArgumentCompleter -Native -CommandName 'ocomment' -ScriptBlock {
             break
         }
         'ocomment;ratchet' {
-            [CompletionResult]::new('--base', '--base', [CompletionResultType]::ParameterName, 'Check only the working-tree files that differ from this revision''s merge base with HEAD')
             [CompletionResult]::new('--config', '--config', [CompletionResultType]::ParameterName, 'Read this configuration file instead of discovering `.ocomment.toml`')
             [CompletionResult]::new('--policy', '--policy', [CompletionResultType]::ParameterName, 'Which classes of comment the run is allowed to remove')
             [CompletionResult]::new('--layout', '--layout', [CompletionResultType]::ParameterName, 'How the bytes left behind by a removed comment are laid out')
@@ -824,8 +823,6 @@ Register-ArgumentCompleter -Native -CommandName 'ocomment' -ScriptBlock {
             [CompletionResult]::new('--jobs', '--jobs', [CompletionResultType]::ParameterName, 'How many threads the run uses to walk, read and scan; 0 chooses one per core')
             [CompletionResult]::new('--summary', '--summary', [CompletionResultType]::ParameterName, 'Also write the end-of-run counts to this file, as one JSON object')
             [CompletionResult]::new('--update', '--update', [CompletionResultType]::ParameterName, 'Rewrite the ledger to match the tree, rather than checking against it')
-            [CompletionResult]::new('--staged', '--staged', [CompletionResultType]::ParameterName, 'Read staged files from the Git index, which only `fix` can update')
-            [CompletionResult]::new('--index-only', '--index-only', [CompletionResultType]::ParameterName, 'With `--staged`, do not attempt a uniquely mappable working-tree update')
             [CompletionResult]::new('--include-generated', '--include-generated', [CompletionResultType]::ParameterName, 'Scan files another tool writes: lock files, recorded seeds, generated output')
             [CompletionResult]::new('--force-invalid', '--force-invalid', [CompletionResultType]::ParameterName, 'Edit a file that failed to scan, outside the bytes the failure covers. What the scanner calls a comment inside them is a guess: the code under an unterminated block opener is reported as part of it and is not a comment')
             [CompletionResult]::new('--force-protected', '--force-protected', [CompletionResultType]::ParameterName, 'Remove protected comments: shebangs, encoding lines, and the directives the language or its build reads')

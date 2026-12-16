@@ -1914,8 +1914,9 @@ struct RatchetArgs {
     /// Rewrite the ledger to match the tree, rather than checking against it.
     #[arg(long)]
     update: bool,
-    #[command(flatten)]
-    target: TargetArgs,
+    /// Files or directories to compare with the ledger (default: current directory).
+    #[arg(value_name = "PATH")]
+    paths: Vec<PathBuf>,
 }
 
 fn run_ratchet(args: &RatchetArgs, common: &CommonArgs) -> Result<u8> {
@@ -1928,7 +1929,7 @@ fn run_ratchet(args: &RatchetArgs, common: &CommonArgs) -> Result<u8> {
          (for example `ledger = \".ocomment-ledger\"`)"
     );
     let ledger = ratchet::path(&resolved.root, &configured);
-    let (paths, stdin) = target_paths(&args.target.paths, false, args.target.git.staged)?;
+    let (paths, stdin) = target_paths(&args.paths, false, false)?;
     ensure!(
         !stdin,
         "a ledger records a tree; standard input is one source with no tree around it"

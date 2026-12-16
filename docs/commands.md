@@ -6815,20 +6815,11 @@ Usage: ocomment ratchet [OPTIONS] [PATH]...
 
 Arguments:
   [PATH]...
-          Files or directories to process; `-` reads standard input (default: current directory)
+          Files or directories to compare with the ledger (default: current directory)
 
 Options:
       --update
           Rewrite the ledger to match the tree, rather than checking against it
-
-      --staged
-          Read staged files from the Git index, which only `fix` can update
-
-      --index-only
-          With `--staged`, do not attempt a uniquely mappable working-tree update
-
-      --base <REV>
-          Check only the working-tree files that differ from this revision's merge base with HEAD
 
       --config <FILE>
           Read this configuration file instead of discovering `.ocomment.toml`
