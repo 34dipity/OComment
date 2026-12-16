@@ -1005,7 +1005,7 @@ let classify source language lexical start finish =
   else if (language = C || language = Cpp || language = Java) &&
     (String.starts_with ~prefix:"//@" raw || String.starts_with ~prefix:"/*@" raw)
   then LoadBearing
-  else if lexical = LoadBearing && has_intrinsic_kinds language then lexical
+  else if lexical = LoadBearing && (language = Go || has_intrinsic_kinds language) then lexical
   else match Automation.instruction language raw with
     | Some Directive when language = Powershell && not (Powershell.leading source start) -> lexical
     | Some kind -> kind
@@ -1573,9 +1573,10 @@ let scan_slash_unmapped source language options accumulator =
 let scan_go source options accumulator =
   let size = Bytes.length source in
   let emit doc (start, finish, block) =
-    let kind = match block, doc with
-      | false, false -> Line | false, true -> DocLine
-      | true, false -> Block | true, true -> DocBlock in
+    let kind = match doc, block with
+      | `Preamble, _ -> LoadBearing
+      | `Ordinary, false -> Line | `Ordinary, true -> Block
+      | `Doc, false -> DocLine | `Doc, true -> DocBlock in
     add_comment accumulator source Go options kind start finish in
   let flush doc pending = List.iter (emit doc) (List.rev pending) in
   let letter = function
@@ -1584,12 +1585,33 @@ let scan_go source options accumulator =
   let rec word_end pos =
     if pos < size && (match Bytes.get source pos with '0'..'9' -> true | c -> letter c)
     then word_end (pos + 1) else pos in
+  let rec trivia pos line attached =
+    if pos >= size then pos, false else
+    match Bytes.get source pos with
+    | ' ' | '\t' | '\r' -> trivia (pos + 1) line attached
+    | '\n' -> trivia (pos + 1) `Blank (line = `Leading)
+    | '/' when starts source pos "//" || starts source pos "/*" ->
+      let after = if Bytes.get source (pos + 1) = '/'
+        then Lexeme.lf_line_end source (pos + 2) else fst (block_end source pos false) in
+      trivia after (if line = `Code then `Code else `Leading) false
+    | _ -> pos, attached in
+  let skip pos = fst (trivia pos `Code false) in
+  let cgo_header pos =
+    let path = skip pos in
+    if starts source path "\"C\"" then true
+    else if not (starts source path "(") then false
+    else
+      let member, attached = trivia (path + 1) `Code false in
+      if attached || not (starts source member "\"C\"") then false else
+      let last = skip (member + 3) in
+      let close = if starts source last ";" then skip (last + 1) else last in
+      starts source close ")" in
   let rec read scope depth boundary line pending i =
-    if i >= size then flush false pending else
+    if i >= size then flush `Ordinary pending else
     match Bytes.get source i with
     | ' ' | '\t' | '\r' -> read scope depth boundary line pending (i + 1)
     | '\n' ->
-      let pending = if line = `Empty then (flush false pending; []) else pending in
+      let pending = if line = `Empty then (flush `Ordinary pending; []) else pending in
       read scope depth boundary `Empty pending (i + 1)
     | '/' when starts source i "//" || starts source i "/*" ->
       let block = Bytes.get source (i + 1) = '*' in
@@ -1598,11 +1620,11 @@ let scan_go source options accumulator =
       if not closed then add_error accumulator "unterminated-comment"
         "unterminated block comment" i finish;
       let span = (i, finish, block) in
-      if boundary && depth = (if scope = `Group then 1 else 0) &&
+      if boundary && depth = (if scope = `Group || scope = `Imports then 1 else 0) &&
          (line = `Empty || line = `Comment)
       then read scope depth boundary `Comment (span :: pending) finish
       else (
-        emit false span;
+        emit `Ordinary span;
         let rec crosses_line j =
           j < finish && (Bytes.get source j = '\n' || crosses_line (j + 1)) in
         let line = if line = `Value && block && crosses_line i then `Comment else line in
@@ -1616,7 +1638,13 @@ let scan_go source options accumulator =
       let spec = token "var" || token "const" || token "type" in
       let attached = if scope = `Group then letter ch
         else spec || token "func" || token "package" in
-      flush (line = `Empty && attached) pending;
+      let attachment =
+        if line <> `Empty then `Ordinary
+        else if scope = `Imports && starts source i "\"C\"" then `Preamble
+        else if token "import" && depth = 0 && cgo_header limit
+        then `Preamble
+        else if attached then `Doc else `Ordinary in
+      flush attachment pending;
       let next = match ch with
         | '"' | '\'' -> quoted_or_error ~lf_only:true source accumulator i false "string or rune literal"
         | '`' ->
@@ -1627,9 +1655,11 @@ let scan_go source options accumulator =
              size)
         | _ -> max (i + 1) limit in
       let scope = if depth > 0 then scope else if spec then `Keyword
+        else if token "import" then `Import
+        else if scope = `Import && ch = '(' then `Imports
         else if scope = `Keyword && ch = '(' then `Group else `File in
       let boundary = match ch with
-        | '(' when scope = `Group && depth = 0 -> true
+        | '(' when (scope = `Group || scope = `Imports) && depth = 0 -> true
         | ';' | '}' | ']' | ')' | '"' | '\'' | '`' -> true
         | _ -> limit > i && not spec && not (List.exists token
           ["func"; "import"; "package"; "map"; "chan"; "struct"; "interface"]) in
@@ -1637,7 +1667,7 @@ let scan_go source options accumulator =
         | '(' | '[' | '{' -> depth + 1
         | ')' | ']' | '}' -> max 0 (depth - 1)
         | _ -> depth in
-      let scope = if depth = 0 && scope = `Group then `File else scope in
+      let scope = if depth = 0 && (scope = `Group || scope = `Imports) then `File else scope in
       let line = if boundary && ch <> ';' && ch <> '(' then `Value else `Code in
       read scope depth boundary line [] next
   in read `File 0 true `Empty [] (byte_order_mark_width source)

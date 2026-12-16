@@ -2,6 +2,325 @@
   "version": 1,
   "cases": [
     {
+      "id": "go-cgo-detached",
+      "language": "go",
+      "operation": "transform",
+      "options": {
+        "policy": "all",
+        "layout": "lines"
+      },
+      "source_utf8": "package p\n// separate note\n\n// int answer(void);\nimport \"C\"\n",
+      "note": "A blank line separates an ordinary note from the C preamble.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 10,
+            "end": 26,
+            "kind": "line",
+            "action": "remove"
+          },
+          {
+            "start": 28,
+            "end": 48,
+            "kind": "load-bearing",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "package p\n\n\n// int answer(void);\nimport \"C\"\n"
+      }
+    },
+    {
+      "id": "go-cgo-unrelated",
+      "language": "go",
+      "operation": "transform",
+      "options": {
+        "policy": "all",
+        "layout": "lines"
+      },
+      "source_utf8": "package p\n/* utilities */\nimport \"fmt\"\n// int answer(void);\nimport \"C\"\n",
+      "note": "Only the C import can use an attached comment as a preamble.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 10,
+            "end": 25,
+            "kind": "block",
+            "action": "remove"
+          },
+          {
+            "start": 39,
+            "end": 59,
+            "kind": "load-bearing",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "package p\n\nimport \"fmt\"\n// int answer(void);\nimport \"C\"\n"
+      }
+    },
+    {
+      "id": "go-cgo-multiple-imports",
+      "language": "go",
+      "operation": "transform",
+      "options": {
+        "policy": "all",
+        "layout": "lines"
+      },
+      "source_utf8": "package p\n// imports\nimport (\n// int answer(void);\n\"C\"\n// utilities\n\"fmt\"\n)\n",
+      "note": "In a group of two imports, only the comment on the C import supplies code.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 10,
+            "end": 20,
+            "kind": "line",
+            "action": "remove"
+          },
+          {
+            "start": 30,
+            "end": 50,
+            "kind": "load-bearing",
+            "action": "keep"
+          },
+          {
+            "start": 55,
+            "end": 67,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "package p\n\nimport (\n// int answer(void);\n\"C\"\n\n\"fmt\"\n)\n"
+      }
+    },
+    {
+      "id": "go-cgo-force-protected",
+      "language": "go",
+      "operation": "transform",
+      "options": {
+        "policy": "all",
+        "layout": "lines",
+        "force_protected": true
+      },
+      "source_utf8": "package p\n// int answer(void);\nimport \"C\"\n",
+      "note": "An explicit override permits removal of the protected preamble.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 10,
+            "end": 30,
+            "kind": "load-bearing",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "package p\n\nimport \"C\"\n"
+      }
+    },
+    {
+      "id": "go-cgo-cr-after-import",
+      "language": "go",
+      "operation": "transform",
+      "options": {
+        "policy": "all",
+        "layout": "lines"
+      },
+      "source_utf8": "package sample\n\n// static int answer(void) { return 42; }\nimport // text\robscured\n\"C\"\n",
+      "note": "A carriage return in an import comment leaves the path on the next line.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 16,
+            "end": 57,
+            "kind": "load-bearing",
+            "action": "keep"
+          },
+          {
+            "start": 65,
+            "end": 81,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "package sample\n\n// static int answer(void) { return 42; }\nimport \r\n\"C\"\n"
+      }
+    },
+    {
+      "id": "go-cgo-cr-before-import-group",
+      "language": "go",
+      "operation": "transform",
+      "options": {
+        "policy": "all",
+        "layout": "lines"
+      },
+      "source_utf8": "package sample\n\n// static int answer(void) { return 42; }\nimport // text\robscured\n(\n\"C\"\n)\n",
+      "note": "A comment after the import keyword can precede a single import group.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 16,
+            "end": 57,
+            "kind": "load-bearing",
+            "action": "keep"
+          },
+          {
+            "start": 65,
+            "end": 81,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "package sample\n\n// static int answer(void) { return 42; }\nimport \r\n(\n\"C\"\n)\n"
+      }
+    },
+    {
+      "id": "go-cgo-cr-after-import-member",
+      "language": "go",
+      "operation": "transform",
+      "options": {
+        "policy": "all",
+        "layout": "lines"
+      },
+      "source_utf8": "package sample\n\n// static int answer(void) { return 42; }\nimport (\n\"C\" // text\robscured\n)\n",
+      "note": "The group still has one member when a comment follows the path.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 16,
+            "end": 57,
+            "kind": "load-bearing",
+            "action": "keep"
+          },
+          {
+            "start": 71,
+            "end": 87,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "package sample\n\n// static int answer(void) { return 42; }\nimport (\n\"C\" \r\n)\n"
+      }
+    },
+    {
+      "id": "go-cgo-cr-before-note",
+      "language": "go",
+      "operation": "transform",
+      "options": {
+        "policy": "all",
+        "layout": "lines"
+      },
+      "source_utf8": "package sample\n\n// static int answer(void) { return 42; }\nimport (\r// no preamble\n\"C\"\n)\n",
+      "note": "A carriage return keeps the trailing note on the same line as the opening parenthesis.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 16,
+            "end": 57,
+            "kind": "load-bearing",
+            "action": "keep"
+          },
+          {
+            "start": 67,
+            "end": 81,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "package sample\n\n// static int answer(void) { return 42; }\nimport (\r\n\"C\"\n)\n"
+      }
+    },
+    {
+      "id": "go-cgo-cr-after-block",
+      "language": "go",
+      "operation": "transform",
+      "options": {
+        "policy": "all",
+        "layout": "lines"
+      },
+      "source_utf8": "package sample\n\n// static int answer(void) { return 42; }\nimport (\n/* member */\r\"C\"\n)\n",
+      "note": "The path stays on the same line as the block across a carriage return.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 16,
+            "end": 57,
+            "kind": "load-bearing",
+            "action": "keep"
+          },
+          {
+            "start": 67,
+            "end": 79,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "package sample\n\n// static int answer(void) { return 42; }\nimport (\n\r\"C\"\n)\n"
+      }
+    },
+    {
+      "id": "go-cgo-cr-direct",
+      "language": "go",
+      "operation": "transform",
+      "options": {
+        "policy": "all",
+        "layout": "lines"
+      },
+      "source_utf8": "package sample\n\n// static int answer(void) { return \r42; }\nimport \"C\"\n",
+      "note": "The C function continues after the carriage return in the preamble.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 16,
+            "end": 58,
+            "kind": "load-bearing",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "package sample\n\n// static int answer(void) { return \r42; }\nimport \"C\"\n"
+      }
+    },
+    {
+      "id": "go-cgo-cr-group",
+      "language": "go",
+      "operation": "transform",
+      "options": {
+        "policy": "all",
+        "layout": "lines"
+      },
+      "source_utf8": "package sample\n\nimport (\n// static int answer(void) { return \r42; }\n\"C\"\n)\n",
+      "note": "A grouped import also keeps C source across a carriage return.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 25,
+            "end": 67,
+            "kind": "load-bearing",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "package sample\n\nimport (\n// static int answer(void) { return \r42; }\n\"C\"\n)\n"
+      }
+    },
+    {
       "id": "go-compact-selective-documentation",
       "language": "go",
       "operation": "transform",
@@ -682,6 +1001,108 @@
         ],
         "diagnostics": [],
         "output_utf8": "package p\n/* Note. */\n// Do works. More details.\nfunc Do() {}\n"
+      }
+    },
+    {
+      "id": "go-cgo-direct",
+      "language": "go",
+      "operation": "transform",
+      "options": {
+        "policy": "all",
+        "layout": "lines"
+      },
+      "source_utf8": "package p\n\n/*\nstatic int answer(void) { return 42; }\n*/\nimport \"C\"\n\nfunc Answer() int { return int(C.answer()) }\n",
+      "note": "The C preamble defines a function used by Go.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 11,
+            "end": 55,
+            "kind": "load-bearing",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "package p\n\n/*\nstatic int answer(void) { return 42; }\n*/\nimport \"C\"\n\nfunc Answer() int { return int(C.answer()) }\n"
+      }
+    },
+    {
+      "id": "go-cgo-group",
+      "language": "go",
+      "operation": "transform",
+      "options": {
+        "policy": "all",
+        "layout": "lines"
+      },
+      "source_utf8": "package p\n\nimport (\n// static int answer(void) { return 42; }\n\"C\"\n)\n\nfunc Answer() int { return int(C.answer()) }\n",
+      "note": "An import specification can carry a C declaration in a line comment.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 20,
+            "end": 61,
+            "kind": "load-bearing",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "package p\n\nimport (\n// static int answer(void) { return 42; }\n\"C\"\n)\n\nfunc Answer() int { return int(C.answer()) }\n"
+      }
+    },
+    {
+      "id": "go-cgo-single-import-group",
+      "language": "go",
+      "operation": "transform",
+      "options": {
+        "policy": "all",
+        "layout": "lines"
+      },
+      "source_utf8": "package p\n// int answer(void);\nimport (\n \"C\"\n)\n",
+      "note": "A group with a single C import inherits the declaration preamble.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 10,
+            "end": 30,
+            "kind": "load-bearing",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "package p\n// int answer(void);\nimport (\n \"C\"\n)\n"
+      }
+    },
+    {
+      "id": "go-cgo-specific-preamble",
+      "language": "go",
+      "operation": "transform",
+      "options": {
+        "policy": "all",
+        "layout": "lines"
+      },
+      "source_utf8": "package p\n// group heading\nimport (\n // int answer(void);\n \"C\"\n)\n",
+      "note": "An attached comment on the C import takes precedence over the group heading.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 10,
+            "end": 26,
+            "kind": "line",
+            "action": "remove"
+          },
+          {
+            "start": 37,
+            "end": 57,
+            "kind": "load-bearing",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "package p\n\nimport (\n // int answer(void);\n \"C\"\n)\n"
       }
     }
   ]

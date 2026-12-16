@@ -670,6 +670,11 @@ fn proof_protection_names_the_reason_in_context() {
     };
     for (lang, source, name) in [
         (
+            Language::Go,
+            "package p\n// int f(void);\nimport \"C\"\n",
+            "cgo preamble",
+        ),
+        (
             Language::Lean,
             "/-- info: 2 -/\n#guard_msgs in\n#eval 2\n",
             "#guard_msgs",

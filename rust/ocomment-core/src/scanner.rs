@@ -6120,7 +6120,9 @@ fn explain_kept_or_removed(
                     }
                 } else {
                     directive_name_of(raw, language).or_else(|| {
-                        if language == Language::Powershell {
+                        if language == Language::Go {
+                            Some("cgo preamble")
+                        } else if language == Language::Powershell {
                             Some("PowerShell signature")
                         } else {
                             (language == Language::Vhdl && raw.starts_with(b"--")).then_some("PSL")
@@ -6310,7 +6312,7 @@ pub(crate) fn classify_comment(
         language,
         Language::Haskell | proof_languages!() | automation_languages!()
     );
-    if intrinsic && lexical == CommentKind::LoadBearing {
+    if (intrinsic || language == Language::Go) && lexical == CommentKind::LoadBearing {
         return lexical;
     }
     if (matches!(language, automation_languages!()) || raw.starts_with(b"#!"))
