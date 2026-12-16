@@ -9,9 +9,9 @@ import sys
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING or __package__:
-    from .differential import load_documents, load_floor
+    from .differential import load_documents, load_floor, unique_cases
 else:
-    from differential import load_documents, load_floor
+    from differential import load_documents, load_floor, unique_cases
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 TARGET = ROOT / "rust/ocomment/assets/selftest-corpus.json"
@@ -32,15 +32,14 @@ EXPECT_KEYS = ("valid", "comments", "output_utf8", "output_base64")
 
 def corpus() -> str:
     cases = []
-    for _, document in load_documents():
-        for case in document["cases"]:
-            if "expect" not in case:
-                continue
-            slim = {key: case[key] for key in CASE_KEYS if key in case}
-            slim["expect"] = {
-                key: case["expect"][key] for key in EXPECT_KEYS if key in case["expect"]
-            }
-            cases.append(slim)
+    for case in unique_cases(load_documents()):
+        if "expect" not in case:
+            continue
+        slim = {key: case[key] for key in CASE_KEYS if key in case}
+        slim["expect"] = {
+            key: case["expect"][key] for key in EXPECT_KEYS if key in case["expect"]
+        }
+        cases.append(slim)
     document = {"version": 1, "floors": load_floor(), "cases": cases}
     return json.dumps(document, separators=(",", ":"), ensure_ascii=False) + "\n"
 

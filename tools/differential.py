@@ -59,7 +59,7 @@ def load_documents() -> Documents:
     return documents
 
 
-def load_cases(documents: Documents) -> list[JsonObject]:
+def unique_cases(documents: Documents) -> list[JsonObject]:
     cases = []
     origin: dict[str, str] = {}
     for path, document in documents:
@@ -73,6 +73,11 @@ def load_cases(documents: Documents) -> list[JsonObject]:
                 )
             origin[identifier] = path.name
             cases.append(case)
+    return cases
+
+
+def load_cases(documents: Documents) -> list[JsonObject]:
+    cases = unique_cases(documents)
     minimum = load_floor()["cases"]
     if len(cases) < minimum:
         raise SystemExit(

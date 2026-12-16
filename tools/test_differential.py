@@ -318,6 +318,17 @@ class Protocol(unittest.TestCase):
                 ):
                     reader()
 
+    def test_selftest_generation_cannot_hide_duplicate_case_ids(self) -> None:
+        case = {"id": "duplicate", "language": "go", "source_utf8": "", "expect": {"valid": True}}
+        with TemporaryDirectory() as directory:
+            path = Path(directory) / "duplicates.json"
+            path.write_text(json.dumps({"version": 1, "cases": [case, case]}), encoding="utf-8")
+            with (
+                patch.object(Path, "glob", return_value=[path]),
+                self.assertRaisesRegex(SystemExit, "duplicate fixture id.*duplicate"),
+            ):
+                gen_selftest_corpus.corpus()
+
     def test_fixture_ids_must_be_nonempty_strings(self) -> None:
         cases: tuple[object, ...] = (None, {}, {"id": ""}, {"id": []}, {"id": True}, {"id": "  "})
         for case in cases:
