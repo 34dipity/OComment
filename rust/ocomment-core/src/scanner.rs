@@ -6579,6 +6579,9 @@ fn go_directive(compact: &str, raw: &[u8]) -> Option<&'static str> {
 }
 
 fn directive_name(text: &str, language: Language, raw: &[u8]) -> Option<&'static str> {
+    if find_subslice(raw, b"gitleaks:allow").is_some() {
+        return Some("gitleaks:allow");
+    }
     if let Some(name) = mise_task_header(raw) {
         return Some(name);
     }

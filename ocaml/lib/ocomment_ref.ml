@@ -672,6 +672,7 @@ let biome_suppression text raw =
 
 let is_directive language text raw =
   let compact = directive_compact text in
+  contains raw "gitleaks:allow" ||
   mise_task_header raw || biome_suppression text raw ||
   let prefixes = ["sourcemappingurl="; "sourceurl="; "#__pure__"; "@__pure__";
     "__pure__"; "#__no_side_effects__"; "__no_side_effects__"; "ts-ignore";
