@@ -118,9 +118,9 @@ impl Scanner<'_> {
                             Group::Imports if starts(bytes, pos, b"\"C\"") => {
                                 self.protect_cgo(first..self.comments.len());
                             }
-                            Group::Names if name_start(byte) => self.attach_go_docs(first),
+                            Group::Names if name_start(byte) => self.attach_go_docs(first, false),
                             Group::File if grouped || matches!(word, b"func" | b"package") => {
-                                self.attach_go_docs(first);
+                                self.attach_go_docs(first, word == b"func");
                             }
                             Group::File | Group::Names | Group::Imports => {}
                         }
@@ -179,9 +179,13 @@ impl Scanner<'_> {
         }
     }
 
-    fn attach_go_docs(&mut self, first: usize) {
+    fn attach_go_docs(&mut self, first: usize, function: bool) {
         for index in first..self.comments.len() {
             let comment = &self.comments[index];
+            if function && starts(self.source, comment.span.start - self.offset, b"//export ") {
+                self.protect_cgo(index..index + 1);
+                continue;
+            }
             let kind = match comment.kind {
                 CommentKind::Line => CommentKind::DocLine,
                 CommentKind::Block => CommentKind::DocBlock,

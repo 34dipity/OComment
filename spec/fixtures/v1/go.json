@@ -2,6 +2,106 @@
   "version": 1,
   "cases": [
     {
+      "id": "go-cgo-export-function",
+      "language": "go",
+      "operation": "transform",
+      "options": {
+        "policy": "all",
+        "layout": "lines"
+      },
+      "source_utf8": "package main\n\n// extern int Answer(void);\nimport \"C\"\n\n// Answer returns the expected value.\n//export Answer\nfunc Answer() C.int { return 42 }\n\nfunc main() { if C.Answer() != 42 { panic(\"wrong answer\") } }\n",
+      "note": "The export keeps the C symbol available after a policy removes the summary.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 14,
+            "end": 41,
+            "kind": "load-bearing",
+            "action": "keep"
+          },
+          {
+            "start": 54,
+            "end": 91,
+            "kind": "doc-line",
+            "action": "remove"
+          },
+          {
+            "start": 92,
+            "end": 107,
+            "kind": "load-bearing",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "package main\n\n// extern int Answer(void);\nimport \"C\"\n\n\n//export Answer\nfunc Answer() C.int { return 42 }\n\nfunc main() { if C.Answer() != 42 { panic(\"wrong answer\") } }\n"
+      }
+    },
+    {
+      "id": "go-cgo-export-docs",
+      "language": "go",
+      "operation": "transform",
+      "options": {
+        "policy": "conservative",
+        "layout": "lines",
+        "allow": {
+          "max_doc_lines": 1
+        }
+      },
+      "source_utf8": "package main\n\n// extern int Answer(void);\nimport \"C\"\n\n// Answer returns the expected value.\n//export Answer\nfunc Answer() C.int { return 42 }\n\nfunc main() { if C.Answer() != 42 { panic(\"wrong answer\") } }\n",
+      "note": "The export leaves room for one line of documentation.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 14,
+            "end": 41,
+            "kind": "load-bearing",
+            "action": "keep"
+          },
+          {
+            "start": 54,
+            "end": 91,
+            "kind": "doc-line",
+            "action": "keep"
+          },
+          {
+            "start": 92,
+            "end": 107,
+            "kind": "load-bearing",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "package main\n\n// extern int Answer(void);\nimport \"C\"\n\n// Answer returns the expected value.\n//export Answer\nfunc Answer() C.int { return 42 }\n\nfunc main() { if C.Answer() != 42 { panic(\"wrong answer\") } }\n"
+      }
+    },
+    {
+      "id": "go-cgo-export-force",
+      "language": "go",
+      "operation": "transform",
+      "options": {
+        "policy": "all",
+        "layout": "lines",
+        "force_protected": true
+      },
+      "source_utf8": "package p\n\nimport \"C\"\n\n//export Answer\nfunc Answer() C.int { return 42 }\n",
+      "note": "An explicit override permits removal of the export.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 23,
+            "end": 38,
+            "kind": "load-bearing",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "package p\n\nimport \"C\"\n\n\nfunc Answer() C.int { return 42 }\n"
+      }
+    },
+    {
       "id": "go-cgo-detached",
       "language": "go",
       "operation": "transform",

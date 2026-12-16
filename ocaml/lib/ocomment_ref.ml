@@ -1576,7 +1576,9 @@ let scan_go source options accumulator =
     let kind = match doc, block with
       | `Preamble, _ -> LoadBearing
       | `Ordinary, false -> Line | `Ordinary, true -> Block
-      | `Doc, false -> DocLine | `Doc, true -> DocBlock in
+      | `Function, false when starts source start "//export " -> LoadBearing
+      | (`Doc | `Function), false -> DocLine
+      | (`Doc | `Function), true -> DocBlock in
     add_comment accumulator source Go options kind start finish in
   let flush doc pending = List.iter (emit doc) (List.rev pending) in
   let letter = function
@@ -1643,6 +1645,7 @@ let scan_go source options accumulator =
         else if scope = `Imports && starts source i "\"C\"" then `Preamble
         else if token "import" && depth = 0 && cgo_header limit
         then `Preamble
+        else if token "func" && depth = 0 then `Function
         else if attached then `Doc else `Ordinary in
       flush attachment pending;
       let next = match ch with
