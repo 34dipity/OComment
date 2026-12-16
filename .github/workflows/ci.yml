@@ -89,7 +89,7 @@ jobs:
         run: python3 tools/check_advisories.py
       - run: python3 tools/sync_release_docs.py --check
       - run: cargo build --manifest-path rust/Cargo.toml --locked -p ocomment
-      - run: mise x -- uv run --with-requirements tools/requirements-ci.txt python -m unittest tools/test_differential.py tools/test_hooks.py tools/test_release_metadata.py tools/test_publish_crates.py tools/test_sync_release_docs.py tools/test_yaml_roundtrip.py
+      - run: mise x -- uv run --with-requirements tools/requirements-ci.txt python -m unittest tools/test_differential.py tools/test_hooks.py tools/test_release_metadata.py tools/test_publish_crates.py tools/test_docker_build.py tools/test_sync_release_docs.py tools/test_yaml_roundtrip.py
       - run: python3 tools/release_metadata.py --workspace --binary rust/target/debug/ocomment
       - run: python3 tools/check_directives.py
       - run: python3 tools/gen_docs.py --check
@@ -294,18 +294,57 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      - name: Select pinned Docker images
+        shell: bash
+        run: |
+          set -euo pipefail
+          read -r directive < Dockerfile
+          frontend=${directive#"# syntax="}
+          builder=
+          while read -r keyword image stage; do
+            if [[ "${keyword}" == FROM && "${stage}" == "AS builder" ]]; then
+              builder=${image}
+              break
+            fi
+          done < Dockerfile
+          if [[ "${directive}" != "# syntax=${frontend}" ||
+                ! ${frontend} =~ ^docker/dockerfile:1@sha256:[0-9a-f]{64}$ ||
+                ! ${builder} =~ ^rust:[A-Za-z0-9._-]+@sha256:[0-9a-f]{64}$ ]]; then
+            echo "::error::Pin the Dockerfile frontend and Rust builder by digest"
+            exit 1
+          fi
+
+          select_pinned_image() {
+            local reference=$1 registry
+            for registry in docker.io mirror.gcr.io; do
+              echo "Checking ${registry}/${reference}" >&2
+              if docker buildx imagetools inspect "${registry}/${reference}" >/dev/null; then
+                echo "${registry}/${reference}"
+                return 0
+              fi
+            done
+            return 1
+          }
+          syntax=$(set -e; select_pinned_image "${frontend}")
+          base=$(set -e; select_pinned_image "library/${builder}")
+          {
+            echo "CI_DOCKERFILE=${syntax}"
+            echo "CI_RUST_CONTEXT=${builder}=docker-image://${base}"
+          } >>"${GITHUB_ENV:?}"
       - name: Build the image from source
         shell: bash
-        run: docker build -t ocomment:ci .
+        run: |
+          docker buildx build --build-arg "BUILDKIT_SYNTAX=${CI_DOCKERFILE:?}" \
+            --build-context "${CI_RUST_CONTEXT:?}" --load -t ocomment:ci .
       - name: Smoke test the image
         shell: bash
         run: |
           set -euo pipefail
           docker run --rm ocomment:ci --version
           status=0
-          docker run --rm -v "$PWD/spec:/src" ocomment:ci check --format json \
+          docker run --rm -v "${PWD}/spec:/src" ocomment:ci check --format json \
             >container-report.json || status=$?
-          if [ "$status" -gt 1 ]; then
+          if [[ "${status}" -gt 1 ]]; then
             echo "::error::the image failed to scan the mounted directory (exit ${status})"
             exit 1
           fi
@@ -319,8 +358,8 @@ jobs:
           docker cp "${container}:/ocomment" release/binaries/out/amd64/ocomment
           docker rm "${container}"
           chmod 0755 release/binaries/out/amd64/ocomment
-          docker buildx build --build-context builder=release/binaries \
-            --load -t ocomment:ci-prebuilt .
+          docker buildx build --build-arg "BUILDKIT_SYNTAX=${CI_DOCKERFILE:?}" \
+            --build-context builder=release/binaries --load -t ocomment:ci-prebuilt .
           docker run --rm ocomment:ci-prebuilt --version
 
   required:
