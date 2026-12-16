@@ -2191,6 +2191,38 @@ fn routed_plugins_keep_language_patterns_on_disk_and_in_buffers() {
 }
 
 #[test]
+fn staged_coverage_classifies_index_bytes_without_a_working_tree_walk() {
+    let directory = repository();
+    let root = directory.path();
+    fs::write(root.join("picked.rs"), b"\0staged\n").unwrap();
+    git(root, &["add", "picked.rs"]);
+    fs::write(root.join("picked.rs"), b"fn clean() {}\n").unwrap();
+    fs::write(root.join("outside.rs"), b"fn other() {}\n").unwrap();
+    fs::write(root.join(".hidden.rs"), b"fn hidden() {}\n").unwrap();
+    let output = run(
+        root,
+        &[
+            "coverage",
+            "--staged",
+            "--deny-skipped=binary",
+            "--format",
+            "json",
+        ],
+    );
+    let report: serde_json::Value = serde_json::from_slice(&output.stdout).unwrap();
+    assert_eq!(report["scanned"], 0, "{report}");
+    assert_eq!(report["files"], 1);
+    assert_eq!(report["skipped"][0]["reason"], "binary");
+    assert_eq!(report["not_walked"], serde_json::json!([]));
+    assert_eq!(output.status.code(), Some(1), "{output:?}");
+    assert_eq!(git(root, &["show", ":picked.rs"]), b"\0staged\n");
+    assert_eq!(
+        fs::read(root.join("picked.rs")).unwrap(),
+        b"fn clean() {}\n"
+    );
+}
+
+#[test]
 fn coverage_honors_an_explicit_language_over_a_disabled_plugin_route() {
     let directory = repository();
     let root = directory.path();

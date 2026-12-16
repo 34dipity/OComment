@@ -1988,14 +1988,26 @@ fn run_coverage(target: &TargetArgs, common: &CommonArgs) -> Result<u8> {
         !stdin,
         "coverage reports on a walk; standard input is one source with no walk around it"
     );
-    let discovery = read_targets(&paths, stdin, &resolved, common)?;
-    let reached: Vec<PathBuf> = discovery
-        .files
-        .iter()
-        .map(|file| file.path.clone())
-        .chain(discovery.skipped.iter().map(|item| item.path.clone()))
-        .collect();
-    let not_walked = files::not_walked(&paths, &resolved, &reached)?;
+    let (discovery, not_walked) = if target.git.staged {
+        let staged = git::discover_staged(
+            &paths,
+            &mut resolved,
+            common.language(),
+            common.dialect(),
+            common.verbosity(),
+        )?;
+        (staged, Vec::new())
+    } else {
+        let discovery = read_targets(&paths, stdin, &resolved, common)?;
+        let reached: Vec<PathBuf> = discovery
+            .files
+            .iter()
+            .map(|file| file.path.clone())
+            .chain(discovery.skipped.iter().map(|item| item.path.clone()))
+            .collect();
+        let not_walked = files::not_walked(&paths, &resolved, &reached)?;
+        (discovery, not_walked)
+    };
     let coverage = coverage::Coverage::compute(&discovery.files, &discovery.skipped, &not_walked);
     coverage::render(&coverage, common.output.format)?;
     let denied = coverage::denied(&discovery.skipped, common.deny_skipped());
