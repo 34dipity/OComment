@@ -122,7 +122,9 @@ def check_sarif_uri(location: object, where: str, failures: list[str]) -> None:
         failures.append(f"{where}.uriBaseId is {base!r}, expected {SARIF_SRCROOT!r}")
 
 
-def check_sarif_rules(driver: dict, where: str, failures: list[str]) -> dict[str, int]:
+def check_sarif_rules(
+    driver: dict[str, object], where: str, failures: list[str]
+) -> dict[str, int]:
     rules = driver.get("rules")
     if not isinstance(rules, list) or not rules:
         failures.append(f"{where}.rules is not a non-empty array")
