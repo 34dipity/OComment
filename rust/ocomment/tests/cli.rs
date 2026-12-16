@@ -1044,6 +1044,43 @@ fn generated_skips_can_fail_a_staged_check_or_fix_without_writing() {
 }
 
 #[test]
+fn generated_skips_use_the_selected_reasons_on_disk_and_in_coverage() {
+    let directory = repository();
+    let root = directory.path();
+    let source = b"version = 1\n";
+    fs::write(root.join("mise.lock"), source).unwrap();
+    for command in ["check", "coverage"] {
+        for (flags, expected) in [
+            (&["--deny-skipped"][..], 0),
+            (&["--deny-skipped=unknown-language,generated-file"], 1),
+            (
+                &[
+                    "--deny-skipped=generated-file",
+                    "--include-generated",
+                    "--language",
+                    "toml",
+                ],
+                0,
+            ),
+        ] {
+            let mut args = vec![command];
+            args.extend_from_slice(flags);
+            args.push("mise.lock");
+            let output = run(root, &args);
+            assert_eq!(output.status.code(), Some(expected), "{args:?}: {output:?}");
+            if expected == 1 {
+                let notes = String::from_utf8(output.stderr).unwrap();
+                assert!(
+                    notes.contains("mise.lock") && notes.contains("--deny-skipped"),
+                    "{notes}"
+                );
+            }
+        }
+    }
+    assert_eq!(fs::read(root.join("mise.lock")).unwrap(), source);
+}
+
+#[test]
 fn staged_generated_lockfiles_preserve_index_and_working_tree() {
     let directory = repository();
     let source = b"# Tool-owned note.\nversion = 1\n";
