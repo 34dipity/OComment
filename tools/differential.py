@@ -309,14 +309,17 @@ def recorded_expect(payload: JsonObject) -> JsonObject:
 
 
 def record(documents: Documents, agreed: dict[str, JsonObject]) -> int:
-    added = 0
+    expectations = {
+        case["id"]: recorded_expect(agreed[case["id"]])
+        for case in unique_cases(documents)
+        if "expect" not in case
+    }
     for path, document in documents:
         missing = [case for case in document["cases"] if "expect" not in case]
         if not missing:
             continue
         for case in missing:
-            case["expect"] = recorded_expect(agreed[case["id"]])
-        added += len(missing)
+            case["expect"] = expectations[case["id"]]
         document["cases"] = [
             {key: case[key] for key in FIELD_ORDER if key in case} for case in document["cases"]
         ]
@@ -324,7 +327,7 @@ def record(documents: Documents, agreed: dict[str, JsonObject]) -> int:
         if text != path.read_text(encoding="utf-8"):
             path.write_text(text, encoding="utf-8")
             print(f"{path.name}: rewritten")
-    return added
+    return len(expectations)
 
 
 def check_edit_replay(case: dict[str, Any], payload: dict[str, Any]) -> str | None:

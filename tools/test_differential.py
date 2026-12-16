@@ -421,6 +421,22 @@ class Protocol(unittest.TestCase):
             self.assertEqual(result["cases"][0]["expect"], {"output_utf8": "a"})
             self.assertEqual(log.getvalue().splitlines(), ["pending.json: rewritten"])
 
+    def test_invalid_later_output_cannot_partially_record_earlier_files(self) -> None:
+        with TemporaryDirectory() as directory, patch("sys.stdout", new_callable=StringIO) as log:
+            files = [Path(directory) / f"{name}.json" for name in ("a", "b")]
+            for path in files:
+                document = {"version": 1, "cases": [{"id": path.stem}]}
+                path.write_text(json.dumps(document), encoding="utf-8")
+            original = [path.read_bytes() for path in files]
+            agreed: dict[str, differential.JsonObject] = {"a": {"output_base64": "YQ=="}, "b": {"output_base64": "bad!"}}
+            with (
+                patch.object(differential, "CORPUS", files[0].parent),
+                self.assertRaisesRegex(SystemExit, "output_base64"),
+            ):
+                differential.record(differential.load_documents(), agreed)
+            self.assertEqual([path.read_bytes() for path in files], original)
+            self.assertEqual(log.getvalue(), "")
+
     def test_request_rejects_fields_that_recording_would_lose(self) -> None:
         overrides: tuple[dict[str, object], ...] = (
             {"optins": {}},
