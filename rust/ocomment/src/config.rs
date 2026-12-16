@@ -204,7 +204,7 @@ const POLICY_KEYS: [&str; 6] = [
     "remove_regex",
 ];
 
-const ALLOW_KEYS: [&str; 5] = ["tags", "max_lines", "max_doc_lines", "trailing", "expiry"];
+const ALLOW_KEYS: [&str; 4] = ["tags", "max_lines", "max_doc_lines", "trailing"];
 
 fn style_key(rule: StyleRule) -> &'static str {
     match rule {
@@ -216,13 +216,18 @@ fn style_key(rule: StyleRule) -> &'static str {
 
 fn policy_table(key: &str) -> &'static str {
     match key {
+        "expiry" => "[policy.allow.expiry]",
         key if ALLOW_KEYS.contains(&key) => "[policy.allow]",
         key if StyleRule::ALL.map(style_key).contains(&key) => "[style]",
         _ => "[policy]",
     }
 }
 
-type PolicyOrigins = BTreeMap<&'static str, PathBuf>;
+#[derive(Clone, Debug, Default)]
+struct PolicyOrigins {
+    fields: BTreeMap<&'static str, PathBuf>,
+    expiry: BTreeMap<String, PathBuf>,
+}
 
 #[derive(Clone, Copy, Debug, Default)]
 pub struct CliOverrides {
@@ -280,8 +285,11 @@ impl PolicyTrace {
             DispositionExplanation::KeptByTag { tag } if options.allow.tags.contains(tag) => {
                 (&self.allow, "tags")
             }
-            DispositionExplanation::KeptByTag { .. }
-            | DispositionExplanation::RemovedAsExpired { .. } => (&self.allow, "expiry"),
+            DispositionExplanation::KeptByTag { tag }
+            | DispositionExplanation::RemovedAsExpired { tag, .. } => {
+                let path = self.origins.expiry.get(tag).map(PathBuf::as_path);
+                return Some(self.allow.describe("expiry", path));
+            }
             DispositionExplanation::RemovedAsTrailing => (&self.allow, "trailing"),
             DispositionExplanation::RemovedByLength { .. } => {
                 let key = if matches!(kind, CommentKind::DocLine | CommentKind::DocBlock) {
@@ -298,7 +306,7 @@ impl PolicyTrace {
             | DispositionExplanation::KeptDirective { .. }
             | DispositionExplanation::KeptStructural { .. } => return None,
         };
-        Some(source.describe(key, self.origins.get(key).map(PathBuf::as_path)))
+        Some(source.describe(key, self.origins.fields.get(key).map(PathBuf::as_path)))
     }
 
     pub fn origin_at(&self, key: &str, index: usize) -> Option<String> {
@@ -309,7 +317,7 @@ impl PolicyTrace {
             "remove_regex" => self.remove_regex.get(index),
             _ => None,
         }?;
-        Some(source.describe(key, self.origins.get(key).map(PathBuf::as_path)))
+        Some(source.describe(key, self.origins.fields.get(key).map(PathBuf::as_path)))
     }
 }
 
@@ -712,7 +720,7 @@ pub fn load_from(cwd: &Path, explicit: Option<&Path>) -> Result<ResolvedConfig> 
         .unwrap_or_else(|| cwd.clone());
     let mut merged: toml::Value = toml::from_str(&toml::to_string(&Config::default())?)?;
     let mut trace = ConfigTrace::default();
-    let mut origins = PolicyOrigins::new();
+    let mut origins = PolicyOrigins::default();
     if let Some(path) = &user_path {
         merge_layer(
             &mut merged,
@@ -803,7 +811,7 @@ fn merge_layer(
     let mut record = |table: &toml::Value, keys: &[&'static str]| {
         for &key in keys {
             if table.get(key).is_some() {
-                origins.insert(key, origin_label(path, cwd));
+                origins.fields.insert(key, origin_label(path, cwd));
             }
         }
     };
@@ -811,6 +819,11 @@ fn merge_layer(
         record(policy, &POLICY_KEYS);
         if let Some(allow) = policy.get("allow") {
             record(allow, &ALLOW_KEYS);
+            if let Some(expiry) = allow.get("expiry").and_then(toml::Value::as_table) {
+                for tag in expiry.keys() {
+                    origins.expiry.insert(tag.clone(), origin_label(path, cwd));
+                }
+            }
         }
     }
     if let Some(style) = layer.get("style") {
@@ -1121,7 +1134,7 @@ mod tests {
                 ..CliOverrides::default()
             },
             overrides,
-            origins: PolicyOrigins::new(),
+            origins: PolicyOrigins::default(),
         };
         let path = root.join("nested/a.rs");
 

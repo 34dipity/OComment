@@ -6957,6 +6957,63 @@ fn explanations_trace_each_allowance_to_its_file_even_with_equal_limits() {
 }
 
 #[test]
+fn explanations_trace_expiration_rules_by_tag() {
+    let directory = repository();
+    let root = directory.path();
+    let xdg = root.join("xdg");
+    fs::create_dir_all(xdg.join("ocomment")).unwrap();
+    fs::write(
+        xdg.join("ocomment/config.toml"),
+        "[policy.allow.expiry]\nTODO = \"30d\"\nFIXME = \"1d\"\n",
+    )
+    .unwrap();
+    fs::write(
+        root.join(".ocomment.toml"),
+        "version = 1\n[policy.allow.expiry]\nFIXME = \"7d\"\n",
+    )
+    .unwrap();
+    fs::write(
+        root.join("sample.rs"),
+        "// TODO: track\nfn f() {}\n// FIXME: decide\nfn g() {}\n",
+    )
+    .unwrap();
+    let mut settings = Vec::new();
+    for committed in [false, true] {
+        if committed {
+            git(root, &["add", "sample.rs"]);
+            let date = "2001-01-01T00:00:00 +0000";
+            let result = common::isolated(git_program())
+                .current_dir(root)
+                .env("GIT_AUTHOR_DATE", date)
+                .env("GIT_COMMITTER_DATE", date)
+                .args(["commit", "-qm", "base"])
+                .output()
+                .unwrap();
+            assert!(result.status.success(), "{result:?}");
+        }
+        let output = command()
+            .current_dir(root)
+            .env("XDG_CONFIG_HOME", &xdg)
+            .args(["check", "--format", "human", "--explain", "sample.rs"])
+            .output()
+            .unwrap();
+        assert_eq!(
+            output.status.code(),
+            Some(i32::from(committed)),
+            "{output:?}"
+        );
+        let report = String::from_utf8(output.stdout).unwrap();
+        let locations: Vec<_> = report
+            .lines()
+            .filter(|line| line.contains("[policy.allow.expiry] in "))
+            .map(|line| line.contains("config.toml)"))
+            .collect();
+        settings.push(locations);
+    }
+    assert_eq!(settings, [[true, false], [true, false]]);
+}
+
+#[test]
 fn check_writes_its_summary_to_standard_error() {
     let directory = tempfile::tempdir().unwrap();
     fs::write(
