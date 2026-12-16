@@ -20924,6 +20924,41 @@
       }
     },
     {
+      "id": "rust-reflow-four-slashes-before-nul",
+      "language": "rust",
+      "operation": "transform",
+      "options": {
+        "policy": "none",
+        "layout": "lines",
+        "style": {
+          "wrap": "sentence",
+          "space_after_marker": true,
+          "trailing_whitespace": false
+        }
+      },
+      "source_base64": "IiN7ciMiciIociIoOiB8Ci8vLy8KLy8vLwA=",
+      "note": "Rust treats four slashes as an ordinary comment. Issue #87 ends the second line with a NUL byte. Sentence wrapping must preserve both openers and every source byte.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 16,
+            "end": 20,
+            "kind": "line",
+            "action": "keep"
+          },
+          {
+            "start": 21,
+            "end": 26,
+            "kind": "line",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": [],
+        "output_base64": "IiN7ciMiciIociIoOiB8Ci8vLy8KLy8vLwA="
+      }
+    },
+    {
       "id": "wrap-keeps-a-break-after-a-clause",
       "language": "rust",
       "operation": "transform",
