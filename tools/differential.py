@@ -48,8 +48,12 @@ def load_documents():
     documents = []
     for path in sorted(CORPUS.glob("*.json")):
         document = json.loads(path.read_text(encoding="utf-8"))
-        if document.get("version") != 1:
+        if not isinstance(document, dict):
+            raise SystemExit(f"{path.name}: expected a corpus object")
+        if not same_json(document.get("version"), 1):
             raise SystemExit(f"{path.name}: unsupported corpus version {document.get('version')!r}")
+        if not isinstance(document.get("cases"), list):
+            raise SystemExit(f"{path.name}: expected an array of cases")
         documents.append((path, document))
     return documents
 

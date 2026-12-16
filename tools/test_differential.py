@@ -201,6 +201,23 @@ class Protocol(unittest.TestCase):
         self.assertIn("valid", failures[0])
         self.assertIn("diagnostics", failures[1])
 
+    def test_reject_malformed_corpus_envelopes(self) -> None:
+        for document in (
+            [],
+            {"version": True, "cases": []},
+            {"version": 1.0, "cases": []},
+            {"version": 1},
+            {"version": 1, "cases": {}},
+        ):
+            with self.subTest(document=document), TemporaryDirectory() as directory:
+                path = Path(directory) / "malformed.json"
+                path.write_text(json.dumps(document), encoding="utf-8")
+                with (
+                    patch.object(differential, "CORPUS", path.parent),
+                    self.assertRaisesRegex(SystemExit, path.name),
+                ):
+                    differential.load_documents()
+
     def test_default_policy_is_canonical(self) -> None:
         case = {"id": "a", "language": "rust", "source_utf8": ""}
         options = differential.request(case)["options"]
