@@ -409,6 +409,20 @@ class Protocol(unittest.TestCase):
                 self.assertEqual(status.exception.code, 2)
                 self.assertIn(f"error: {flag}", errors.getvalue())
 
+    def test_shrinking_cannot_substitute_a_different_mismatch(self) -> None:
+        item = fuzz_differential.request("a", "rust", b"ab", {}, "scan")
+        first: fuzz_differential.Difference = (item, {"ok": {"valid": True}}, {"ok": {"valid": False}})
+        other: fuzz_differential.Difference = (item, {"ok": {"edits": []}}, {"ok": {"edits": [1]}})
+        with (
+            patch.object(fuzz_differential, "built_in_languages", return_value=[("rust", [])]),
+            patch.object(fuzz_differential, "sweep", return_value=(1, {"a": ["a", "b"]}, [first])),
+            patch.object(fuzz_differential, "compare", return_value=[other]),
+            patch("sys.stdout", new_callable=StringIO) as report,
+        ):
+            self.assertEqual(fuzz_differential.main(["--cases", "1"]), 1)
+            self.assertIn("source  =b'ab'", report.getvalue())
+            self.assertIn('"valid": true', report.getvalue())
+
     def test_fuzz_exercises_the_removal_policies(self) -> None:
         self.assertCountEqual(
             fuzz_differential.POLICIES, ("conservative", "standard", "all")

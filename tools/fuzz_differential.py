@@ -308,31 +308,36 @@ def extract(value: object, path: str) -> object:
     return value
 
 
+def mismatch_key(difference: Difference) -> Signature:
+    item, left, right = difference
+    return signature(item["language"], left.get("ok", left), right.get("ok", right))
+
+
 def shrink(
-    item: JsonObject, tokens: Tokens, language: str, budget: int
-) -> tuple[bytes, JsonObject, JsonObject]:
+    difference: Difference, tokens: Tokens, key: Signature, budget: int
+) -> Reproduction:
     current = list(tokens)
-    probes = budget
     changed = True
-    while changed and probes > 0:
+    while changed and budget > 0:
         changed = False
         index = 0
-        while index < len(current) and probes > 0:
+        while index < len(current) and budget > 0:
             candidate = current[:index] + current[index + 1 :]
             if not candidate:
                 break
-            probes -= 1
-            probe = request(item["id"], language, assemble(candidate), item["options"],
-                            item["operation"])
-            if compare([probe]):
+            budget -= 1
+            item = difference[0]
+            probe = request(
+                item["id"], item["language"], assemble(candidate), item["options"], item["operation"]
+            )
+            results = compare([probe])
+            if results and mismatch_key(results[0]) == key:
                 current = candidate
+                difference = results[0]
                 changed = True
             else:
                 index += 1
-    probe = request(item["id"], language, assemble(current), item["options"],
-                    item["operation"])
-    _, left, right = compare([probe])[0]
-    return assemble(current), left, right
+    return assemble(current), *difference
 
 
 def sweep(
@@ -414,15 +419,14 @@ def main(argv: list[str]) -> int:
         count, sources, divergences = sweep(seed, arguments.cases, languages)
         total += count
         diverged += len(divergences)
-        for item, left, right in divergences:
-            key = signature(item["language"], left.get("ok", left), right.get("ok", right))
-            if key in found and len(assemble(sources[item["id"]])) >= len(found[key][0]):
+        for difference in divergences:
+            key = mismatch_key(difference)
+            tokens = sources[difference[0]["id"]]
+            if key in found and len(assemble(tokens)) >= len(found[key][0]):
                 continue
-            repro, shrunk_left, shrunk_right = shrink(
-                item, sources[item["id"]], item["language"], arguments.shrink_probes
-            )
-            if key not in found or len(repro) < len(found[key][0]):
-                found[key] = (repro, item, shrunk_left, shrunk_right)
+            reproduction = shrink(difference, tokens, key, arguments.shrink_probes)
+            if key not in found or len(reproduction[0]) < len(found[key][0]):
+                found[key] = reproduction
 
     print(
         f"{total} request(s) over {len(seeds)} seed(s) x {len(languages)} language(s) "
