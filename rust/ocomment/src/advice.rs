@@ -1,6 +1,5 @@
 use crate::output::{
-    Operation, OutputFormat, ProcessedFile, RenderOptions, Writes, sanitize_source_line,
-    source_excerpt, written_span,
+    Operation, OutputFormat, ProcessedFile, RenderOptions, Writes, source_excerpt, written_span,
 };
 use ocomment_core::{
     Age, ByteSpan, Comment, CommentKind, Disposition, Language, Policy, ShapeRule, SourceMap,
@@ -365,9 +364,15 @@ fn style_item(
     let head = String::from_utf8_lossy(lines[first - 1].get(..column - 1)?);
     let new = replacement.map_or_else(Vec::new, |bytes| {
         let text = String::from_utf8_lossy(bytes);
-        format!("{head}{text}")
-            .lines()
-            .map(sanitize_source_line)
+        text.lines()
+            .enumerate()
+            .map(|(index, line)| {
+                if index == 0 {
+                    source_excerpt(&head, line)
+                } else {
+                    indented_excerpt(line)
+                }
+            })
             .collect()
     });
     Some((
@@ -416,6 +421,11 @@ impl Run {
         beside: false,
         kind: CommentKind::Line,
     };
+}
+
+fn indented_excerpt(line: &str) -> String {
+    let rest = line.trim_start_matches([' ', '\t']);
+    source_excerpt(&line[..line.len() - rest.len()], rest)
 }
 
 fn excerpts(lines: &[&[u8]], column: usize) -> Vec<String> {
@@ -493,7 +503,7 @@ fn item_of(
         _ => Vec::new(),
     };
     let subject = matches!(decision, Decision::ExplainsTheItemBelow)
-        .then(|| below.as_deref().map(sanitize_source_line))
+        .then(|| below.as_deref().map(indented_excerpt))
         .flatten();
     Some((
         decision,

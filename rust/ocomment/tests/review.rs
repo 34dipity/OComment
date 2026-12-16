@@ -549,6 +549,57 @@ fn long_prefixes_leave_the_comment_visible_in_bounded_excerpts() {
 }
 
 #[test]
+fn edited_lines_and_their_subjects_keep_visible_text_after_indentation() {
+    let directory = long_summary();
+    let file = directory.path().join("summary.rs");
+    for indent in [" ".repeat(80), "\t".repeat(9)] {
+        let before = format!("{indent}/// Read input. Return it.\npub fn read() {{}}\n");
+        let tail = format!("{indent}// describe\n{indent}pub fn example() {{}}\n");
+        std::fs::write(&file, format!("{before}{tail}")).unwrap();
+        let output = run(
+            directory.path(),
+            &["check", "--format", "json", "summary.rs"],
+        );
+        assert_eq!(output.status.code(), Some(1));
+        let json: serde_json::Value = serde_json::from_slice(&output.stdout).unwrap();
+        let groups = json["decisions"].as_array().unwrap();
+        let finding = |name: &str| {
+            &groups
+                .iter()
+                .find(|group| group["decision"] == name)
+                .unwrap()["findings"][0]
+        };
+        let wrap = finding("wrap");
+        assert_eq!(
+            wrap["old"],
+            serde_json::json!(["… /// Read input. Return it."])
+        );
+        assert_eq!(
+            wrap["new"],
+            serde_json::json!(["… /// Read input.", "… /// Return it."])
+        );
+        let comment = finding("explains-the-item-below");
+        assert_eq!(comment["line"], 3);
+        assert_eq!(comment["subject"], "… pub fn example() {}");
+        for format in ["agent", "review"] {
+            std::fs::write(&file, format!("{before}{tail}")).unwrap();
+            let output = run(
+                directory.path(),
+                &["fix", "--tidy", "--format", format, "summary.rs"],
+            );
+            assert_eq!(output.status.code(), Some(1));
+            let text = String::from_utf8(output.stdout).unwrap();
+            assert!(text.contains("summary.rs:4"), "{text}");
+            assert!(text.contains("// describe"), "{text}");
+            let after = format!(
+                "{indent}/// Read input.\n{indent}/// Return it.\npub fn read() {{}}\n{tail}"
+            );
+            assert_eq!(std::fs::read_to_string(&file).unwrap(), after);
+        }
+    }
+}
+
+#[test]
 fn the_review_report_is_the_one_recorded_here() {
     let directory = project();
     let output = run(
