@@ -2439,6 +2439,27 @@ fn ratchet_rejects_a_configured_index_without_creating_a_ledger() {
 }
 
 #[test]
+fn base_report_paths_start_at_the_invocation_directory() {
+    let directory = repository();
+    let root = directory.path();
+    let sub = root.join("nested");
+    fs::create_dir(&sub).unwrap();
+    for path in [root, &sub] {
+        fs::write(path.join("a.rs"), b"fn f() {}\n").unwrap();
+    }
+    git(root, &["add", "."]);
+    git(root, &["commit", "-qm", "base"]);
+    fs::write(root.join("a.rs"), b"// ROOT: outside\n").unwrap();
+    fs::write(sub.join("a.rs"), b"// NESTED: inside\n").unwrap();
+    for path in ["a.rs", "./a.rs", "."] {
+        let output = run(&sub, &["tags", "--base", "HEAD", "--format", "json", path]);
+        assert!(output.status.success(), "{output:?}");
+        let report: serde_json::Value = serde_json::from_slice(&output.stdout).unwrap();
+        assert_eq!(report["counts"], serde_json::json!({"NESTED": 1}), "{path}");
+    }
+}
+
+#[test]
 fn coverage_honors_an_explicit_language_over_a_disabled_plugin_route() {
     let directory = repository();
     let root = directory.path();

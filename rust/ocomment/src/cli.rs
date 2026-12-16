@@ -1158,15 +1158,12 @@ fn base_targets(
     verbosity: Verbosity,
 ) -> Result<files::Discovery> {
     let (root, changed) = git::changed_since(base)?;
-    resolved.cwd = root;
     let selected: Vec<PathBuf> = if paths.is_empty() {
         changed
     } else {
         let scopes: Vec<PathBuf> = paths
             .iter()
-            .map(|path| {
-                std::path::absolute(resolved.cwd.join(path)).unwrap_or_else(|_| path.clone())
-            })
+            .map(|path| config::lexical(&resolved.cwd.join(path)))
             .collect();
         changed
             .into_iter()
@@ -1177,6 +1174,7 @@ fn base_targets(
             })
             .collect()
     };
+    resolved.cwd = root;
     if selected.is_empty() {
         let stderr = io::stderr();
         let mut sink = stderr.lock();
