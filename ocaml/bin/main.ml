@@ -193,6 +193,8 @@ let options json =
             max_doc_lines = (match Yojson.Safe.Util.member "max_doc_lines" allow with
               | `Null -> None
               | `Int value when value > 0 -> Some value
+              | `Intlit digits when Option.is_some (Nativeint.of_string_opt ("0u" ^ digits)) ->
+                Some max_int
               | _ -> failwith "max_doc_lines must be a positive integer");
             trailing = (match Yojson.Safe.Util.member "trailing" allow with
               | `Bool value -> Some value | _ -> None);
