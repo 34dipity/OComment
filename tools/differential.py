@@ -241,19 +241,36 @@ def check_edit_replay(case: dict[str, Any], payload: dict[str, Any]) -> str | No
     if case.get("operation") in {"scan", "scan-profile"}:
         return None
     source = source_bytes(case)
-    edits = case["edits"] if case.get("operation") == "apply_edits" else payload["edits"]
+    applying = case.get("operation") == "apply_edits"
+    edits = case["edits"] if applying else payload["edits"]
     output = bytearray()
+    segments = []
     cursor = 0
+
+    def append(end: int, replacement: bytes | None = None) -> None:
+        nonlocal cursor
+        offset = len(output)
+        output.extend(source[cursor:end] if replacement is None else replacement)
+        segments.append({
+            "original": {"start": cursor, "end": end},
+            "output": {"start": offset, "end": len(output)},
+            "exact": replacement is None,
+        })
+        cursor = end
+
     for edit in edits:
         start, end = edit["span"]["start"], edit["span"]["end"]
         if not cursor <= start <= end <= len(source):
             return "invalid edit order or bounds"
-        output.extend(source[cursor:start])
-        output.extend(base64.b64decode(edit["replacement_base64"], validate=True))
-        cursor = end
-    output.extend(source[cursor:])
+        if start != cursor:
+            append(start)
+        append(end, base64.b64decode(edit["replacement_base64"], validate=True))
+    if cursor < len(source) or not edits:
+        append(len(source))
     if output != base64.b64decode(payload["output_base64"], validate=True):
         return "output differs from edit replay"
+    if not applying and segments != payload.get("source_map"):
+        return "source map differs from edit replay"
     return None
 
 

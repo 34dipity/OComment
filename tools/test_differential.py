@@ -67,6 +67,15 @@ class EditRefinement(unittest.TestCase):
         self.assertIn("at-zero", message)
         self.assertIn("edit replay", message)
 
+    def test_matching_replies_must_map_the_exact_suffix(self) -> None:
+        shifted = {**self.segments[1], "output": {"start": 0, "end": 1}}
+        for segments in ([self.segments[0], shifted], self.segments[:1], [*self.segments, shifted]):
+            with self.subTest(segments=segments):
+                corrupted = {**self.result, "source_map": segments}
+                code, message = self.compare(self.case, corrupted, corrupted)
+                self.assertEqual(code, 1)
+                self.assertIn("source map", message)
+
 
 class Protocol(unittest.TestCase):
     def test_exactly_one_outcome_per_reply(self) -> None:
