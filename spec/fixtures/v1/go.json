@@ -755,6 +755,36 @@
         "diagnostics": [],
         "output_utf8": "package p\n// int answer(void);\nimport (\n \"C\"\n)\n"
       }
+    },
+    {
+      "id": "go-cgo-specific-preamble",
+      "language": "go",
+      "operation": "transform",
+      "options": {
+        "policy": "all",
+        "layout": "lines"
+      },
+      "source_utf8": "package p\n// group heading\nimport (\n // int answer(void);\n \"C\"\n)\n",
+      "note": "An attached comment on the C import takes precedence over the group heading.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 10,
+            "end": 26,
+            "kind": "line",
+            "action": "remove"
+          },
+          {
+            "start": 37,
+            "end": 57,
+            "kind": "load-bearing",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "package p\n\nimport (\n // int answer(void);\n \"C\"\n)\n"
+      }
     }
   ]
 }

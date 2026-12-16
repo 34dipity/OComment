@@ -1585,22 +1585,28 @@ let scan_go source options accumulator =
   let rec word_end pos =
     if pos < size && (match Bytes.get source pos with '0'..'9' -> true | c -> letter c)
     then word_end (pos + 1) else pos in
-  let rec import_path pos =
-    if pos >= size then pos else
+  let rec trivia pos line attached =
+    if pos >= size then pos, false else
     match Bytes.get source pos with
-    | ' ' | '\t' | '\r' | '\n' -> import_path (pos + 1)
-    | '/' when starts source pos "//" -> import_path (line_end source (pos + 2))
-    | '/' when starts source pos "/*" -> import_path (fst (block_end source pos false))
-    | _ -> pos in
+    | ' ' | '\t' -> trivia (pos + 1) line attached
+    | '\r' | '\n' ->
+      trivia (Lexeme.consume_newline source pos) `Blank (line = `Leading)
+    | '/' when starts source pos "//" || starts source pos "/*" ->
+      let after = if Bytes.get source (pos + 1) = '/'
+        then line_end source (pos + 2) else fst (block_end source pos false) in
+      trivia after (if line = `Code then `Code else `Leading) false
+    | _ -> pos, attached in
+  let skip pos = fst (trivia pos `Code false) in
   let cgo_header pos =
-    let path = import_path pos in
+    let path = skip pos in
     if starts source path "\"C\"" then true
     else if not (starts source path "(") then false
     else
-      let member = import_path (path + 1) in
-      let last = import_path (member + 3) in
-      let close = if starts source last ";" then import_path (last + 1) else last in
-      starts source member "\"C\"" && starts source close ")" in
+      let member, attached = trivia (path + 1) `Code false in
+      if attached || not (starts source member "\"C\"") then false else
+      let last = skip (member + 3) in
+      let close = if starts source last ";" then skip (last + 1) else last in
+      starts source close ")" in
   let rec read scope depth boundary line pending i =
     if i >= size then flush `Ordinary pending else
     match Bytes.get source i with
