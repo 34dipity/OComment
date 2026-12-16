@@ -367,9 +367,11 @@ runs:
         arguments+=(${INPUT_ARGS})
         set +f
 
+        coverage_requested=false
         for argument in "${arguments[@]}"; do
           case "${argument}" in
             --) break ;;
+            --deny-skipped|--deny-skipped=*) coverage_requested=true ;;
             --tidy)
               echo "::error::Run ocomment diff --tidy directly because the action checks for removable comments."
               exit 2
@@ -475,6 +477,7 @@ runs:
           findings=""
           files_with=""
         fi
+        write_output coverage-requested "${coverage_requested}"
         write_output denied-skips "${denied_skips}"
         write_output findings-count "${findings}"
         write_output files-with-findings "${files_with}"
@@ -532,6 +535,7 @@ runs:
         EXIT_CODE: ${{ steps.run.outputs.exit-code }}
         FAIL_ON_FINDINGS: ${{ inputs.fail-on-findings }}
         DENIED_SKIPS: ${{ steps.run.outputs.denied-skips }}
+        COVERAGE_REQUESTED: ${{ steps.run.outputs.coverage-requested }}
       run: |
         set -euo pipefail
 
@@ -543,6 +547,10 @@ runs:
             exit 2
             ;;
         esac
+        if [ "${COVERAGE_REQUESTED:-false}" = "true" ] && [ -z "${DENIED_SKIPS:-}" ]; then
+          echo "::error::OComment did not report the --deny-skipped result. Use a compatible binary."
+          exit 2
+        fi
         case "${code}" in
           0)
             echo "OComment found no removable comments."
