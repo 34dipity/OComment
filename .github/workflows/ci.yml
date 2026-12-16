@@ -158,7 +158,7 @@ jobs:
           toolchain: 1.100.1
           components: rustfmt
       - run: cargo build --manifest-path rust/Cargo.toml --locked -p ocomment
-      - run: python3 -m pip install --disable-pip-version-check pyyaml==6.0.3
+      - run: python3 -m pip install --disable-pip-version-check --constraint tools/requirements-ci.txt PyYAML
       - name: Removing YAML comments never changes what the document parses to
         run: python3 tools/yaml_roundtrip.py --cases 200
       - name: Report the environment and the configuration OComment resolved

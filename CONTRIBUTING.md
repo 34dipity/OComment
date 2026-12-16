@@ -93,7 +93,7 @@ mise x -- uv run --with-requirements tools/requirements-ci.txt python tools/chec
 python3 -m unittest tools/test_release_metadata.py tools/test_publish_crates.py
 python3 tools/check_directives.py
 python3 tools/validate_schemas.py
-python3 tools/yaml_roundtrip.py
+mise x -- uv run --with-requirements tools/requirements-ci.txt python tools/yaml_roundtrip.py
 cargo xtask package-list
 ocomment
 actionlint
@@ -120,11 +120,10 @@ It strips every one of them under all three layouts and all three policies — `
 A document PyYAML rejects *before* the removal is skipped: YAML has shapes a lexer cannot rule out and a parser will not take.
 
 ```sh
-python3 -m pip install pyyaml
 cargo build --manifest-path rust/Cargo.toml --locked -p ocomment
-python3 tools/yaml_roundtrip.py
-python3 tools/yaml_roundtrip.py --cases 200
-python3 tools/yaml_roundtrip.py --cases 20000 --seed 7
+mise x -- uv run --with-requirements tools/requirements-ci.txt python tools/yaml_roundtrip.py
+mise x -- uv run --with-requirements tools/requirements-ci.txt python tools/yaml_roundtrip.py --cases 200
+mise x -- uv run --with-requirements tools/requirements-ci.txt python tools/yaml_roundtrip.py --cases 20000 --seed 7
 ```
 
 CI runs `python3 tools/yaml_roundtrip.py --cases 200` in the `dogfood` job: the corpus and both enumerated sweeps run in full there — they are where the hazard lives and they are the same documents on every run — and only the pseudo-random set is cut, because its cost is linear and its value is not.

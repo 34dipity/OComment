@@ -546,6 +546,29 @@ def self_test_python_types() -> int:
     )
 
 
+def checked_yaml_install(workflow: str, requirements: str) -> bool:
+    command = (
+        "python3 -m pip install --disable-pip-version-check "
+        "--constraint tools/requirements-ci.txt PyYAML"
+    )
+    pins = re.findall(r"^PyYAML==[0-9]+(?:\.[0-9]+)+$", requirements, re.MULTILINE)
+    return len(pins) == 1 and any(block.strip() == command for _, block in run_blocks(workflow))
+
+
+def self_test_yaml_install() -> int:
+    workflow = (
+        "- run: python3 -m pip install --disable-pip-version-check "
+        "--constraint tools/requirements-ci.txt PyYAML\n"
+    )
+    requirements = "PyYAML==1.2.3\n"
+    unpinned = workflow.replace("--constraint tools/requirements-ci.txt ", "")
+    return int(
+        not checked_yaml_install(workflow, requirements)
+        or checked_yaml_install(workflow, "PyYAML\n")
+        or checked_yaml_install(unpinned, requirements)
+    )
+
+
 def main() -> int:
     lint = subprocess.run(
         [sys.executable, "-I", "-m", "ruff", "check", "--isolated", "tools"],
@@ -565,6 +588,7 @@ def main() -> int:
         self_test_docstrings,
         self_test_shell_name_rule,
         self_test_python_types,
+        self_test_yaml_install,
     )
     if any(self_test() != 0 for self_test in self_tests):
         return 1
@@ -598,6 +622,9 @@ def main() -> int:
     workflow = (ROOT / ".github/workflows/ci.yml").read_text(encoding="utf-8")
     preflight = (ROOT / "rust/xtask/src/main.rs").read_text(encoding="utf-8")
     failures.extend(check_python_types(workflow, preflight))
+    requirements = (ROOT / "tools/requirements-ci.txt").read_text(encoding="utf-8")
+    if not checked_yaml_install(workflow, requirements):
+        failures.append("CI must install PyYAML from the shared requirements constraint")
     expected = {
         test.relative_to(ROOT).as_posix()
         for test in (ROOT / "tools").glob("test_*.py")
