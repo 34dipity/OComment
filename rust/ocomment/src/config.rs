@@ -194,7 +194,7 @@ impl Source {
     }
 }
 
-const POLICY_KEYS: [&str; 8] = [
+const POLICY_KEYS: [&str; 7] = [
     "mode",
     "layout",
     "keep_kind",
@@ -202,7 +202,6 @@ const POLICY_KEYS: [&str; 8] = [
     "keep_regex",
     "remove_regex",
     "allow",
-    "style",
 ];
 
 fn policy_table(key: &str) -> &'static str {
@@ -777,6 +776,9 @@ fn merge_layer(
                 origins.insert(key, origin_label(path, cwd));
             }
         }
+    }
+    if layer.get("style").is_some() {
+        origins.insert("style", origin_label(path, cwd));
     }
     merge_value(merged, layer);
 }

@@ -6801,6 +6801,38 @@ fn a_mixed_check_distinguishes_removals_from_rewrites() {
 }
 
 #[test]
+fn style_explanations_name_the_selected_configuration() {
+    let directory = tempfile::tempdir().unwrap();
+    let root = directory.path();
+    fs::write(
+        root.join("my rules.toml"),
+        "version = 1\n[style]\nspace_after_marker = true\n",
+    )
+    .unwrap();
+    fs::write(root.join("sample.rs"), "///Docs.\npub fn f() {}\n").unwrap();
+    for format in ["human", "review", "json", "jsonl"] {
+        let output = run(
+            root,
+            &[
+                "check",
+                "--config",
+                "my rules.toml",
+                "--format",
+                format,
+                "--explain",
+                "sample.rs",
+            ],
+        );
+        assert_eq!(output.status.code(), Some(1), "{format}: {output:?}");
+        let report = String::from_utf8(output.stdout).unwrap();
+        assert!(
+            report.contains("[style] in my rules.toml"),
+            "{format}: {report}"
+        );
+    }
+}
+
+#[test]
 fn check_writes_its_summary_to_standard_error() {
     let directory = tempfile::tempdir().unwrap();
     fs::write(
