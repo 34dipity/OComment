@@ -288,8 +288,16 @@ class Cli:
             )
         return completed
 
-    def text(self, arguments: list[str], **keywords) -> str:
-        return self.run(arguments, **keywords).stdout.decode("utf-8")
+    def text(
+        self,
+        arguments: list[str],
+        *,
+        source: bytes | None = None,
+        cwd: pathlib.Path | None = None,
+        expected: tuple[int, ...] = (0,),
+    ) -> str:
+        output = self.run(arguments, source=source, cwd=cwd, expected=expected)
+        return output.stdout.decode("utf-8")
 
 
 def fence(language: str, body: str) -> str:
@@ -1292,11 +1300,12 @@ def protected_table(cli: Cli, cwd: pathlib.Path) -> list[str]:
                 f" sample in {pathlib.Path(__file__).name}"
             )
         language, dialect, source = PROTECTED_SAMPLES[key]
-        name = key
         if isinstance(key, tuple):
             name, expected = key
             if language != expected:
                 raise SystemExit(f"{key} uses a sample for {language}")
+        else:
+            name = key
         comments = scan_comments(cli, language, dialect, source, cwd)
         if len(comments) != 1:
             raise SystemExit(
