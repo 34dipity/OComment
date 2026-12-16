@@ -356,7 +356,7 @@ def main(argv):
         ):
             rewritten += output != source
             after = parse(output)
-            if after != parsed:
+            if after is None or yaml.safe_dump_all(after) != yaml.safe_dump_all(parsed):
                 failures.append(
                     (layout, policy, identifier, source, output, parsed, after)
                 )

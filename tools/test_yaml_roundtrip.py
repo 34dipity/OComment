@@ -42,3 +42,8 @@ class Transform(unittest.TestCase):
         for outputs in (["true"], ["true", "1", "2"]):
             with self.subTest(outputs=outputs), self.assertRaises(ValueError):
                 self.compare(outputs)
+
+    def test_boolean_integer_and_float_values_stay_distinct(self) -> None:
+        for outputs in (["1", "1"], ["true", "true"], ["true", "1.0"]):
+            with self.subTest(outputs=outputs):
+                self.assertEqual(self.compare(outputs), 1)
