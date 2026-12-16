@@ -2041,7 +2041,11 @@ fn run_coverage(target: &TargetArgs, common: &CommonArgs) -> Result<u8> {
     let coverage = coverage::Coverage::compute(&discovery.files, &discovery.skipped, &not_walked);
     coverage::render(&coverage, common.output.format)?;
     let denied = coverage::denied(&discovery.skipped, common.deny_skipped());
-    deny_exit_code(&denied, common.verbosity(), false)
+    deny_exit_code(
+        &denied,
+        common.verbosity(),
+        target.git.uses_index(&resolved),
+    )
 }
 
 fn run_tags(target: &TargetArgs, common: &CommonArgs) -> Result<u8> {
@@ -2065,7 +2069,11 @@ fn run_tags(target: &TargetArgs, common: &CommonArgs) -> Result<u8> {
     }
     tags::render(&inventory, common.output.format)?;
     let denied = coverage::denied(&discovery.skipped, common.deny_skipped());
-    deny_exit_code(&denied, common.verbosity(), false)
+    deny_exit_code(
+        &denied,
+        common.verbosity(),
+        target.git.uses_index(&resolved),
+    )
 }
 
 pub(crate) fn deny_exit_code(
