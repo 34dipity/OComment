@@ -140,3 +140,25 @@ class DockerBuild(unittest.TestCase):
                 )
                 self.assertIn(f"--build-context {context}", result.stderr)
                 self.assertIn("--load", result.stderr)
+
+    def test_builds_require_the_selected_inputs(self) -> None:
+        steps = (
+            ("Build the image from source", "CI_DOCKERFILE"),
+            ("Build the image from source", "CI_RUST_CONTEXT"),
+            ("Build the image again through the release path", "CI_DOCKERFILE"),
+        )
+        for step, variable in steps:
+            for value in (None, ""):
+                with self.subTest(step=step, variable=variable, value=value):
+                    settings = {
+                        "CI_DOCKERFILE": FRONTEND,
+                        "CI_RUST_CONTEXT": f"{BUILDER}=docker-image://{BUILDER}",
+                    }
+                    if value is None:
+                        del settings[variable]
+                    else:
+                        settings[variable] = value
+                    result, _ = run_step(step, **settings)
+                    self.assertNotEqual(result.returncode, 0)
+                    self.assertNotIn("buildx build", result.stderr)
+                    self.assertIn(variable, result.stderr)

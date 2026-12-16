@@ -333,8 +333,8 @@ jobs:
       - name: Build the image from source
         shell: bash
         run: |
-          docker buildx build --build-arg "BUILDKIT_SYNTAX=$CI_DOCKERFILE" \
-            --build-context "$CI_RUST_CONTEXT" --load -t ocomment:ci .
+          docker buildx build --build-arg "BUILDKIT_SYNTAX=${CI_DOCKERFILE:?}" \
+            --build-context "${CI_RUST_CONTEXT:?}" --load -t ocomment:ci .
       - name: Smoke test the image
         shell: bash
         run: |
@@ -357,7 +357,7 @@ jobs:
           docker cp "${container}:/ocomment" release/binaries/out/amd64/ocomment
           docker rm "${container}"
           chmod 0755 release/binaries/out/amd64/ocomment
-          docker buildx build --build-arg "BUILDKIT_SYNTAX=$CI_DOCKERFILE" \
+          docker buildx build --build-arg "BUILDKIT_SYNTAX=${CI_DOCKERFILE:?}" \
             --build-context builder=release/binaries --load -t ocomment:ci-prebuilt .
           docker run --rm ocomment:ci-prebuilt --version
 
