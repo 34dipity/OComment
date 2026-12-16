@@ -19,7 +19,11 @@ fn word_at(bytes: &[u8], pos: usize) -> &[u8] {
 impl Scanner<'_> {
     pub(super) fn scan_go(&mut self) {
         let bytes = self.source;
-        let mut pos = byte_order_mark_width(bytes);
+        let mut pos = if self.offset == 0 {
+            byte_order_mark_width(bytes)
+        } else {
+            0
+        };
         let mut depth = 0usize;
         let mut group = false;
         let mut grouping_keyword = false;

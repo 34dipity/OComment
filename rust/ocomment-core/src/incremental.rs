@@ -889,6 +889,45 @@ mod tests {
     }
 
     #[test]
+    fn go_rechecks_attachment_on_both_sides_of_the_comment() {
+        use crate::CommentKind::{DocLine, Line};
+
+        let prefix = b"package p\n\n";
+        let note = b"// F returns.\n";
+        let start = prefix.len();
+        let end = start + note.len();
+        let options = ScanOptions::default();
+        let mut document = IncrementalDocument::new(
+            [prefix.as_slice(), note, b"func F() {}\n"].concat(),
+            Language::Go,
+            options.clone(),
+            1,
+        );
+        assert_eq!(document.report().comments[0].kind, DocLine);
+        for (version, span, replacement, kind) in [
+            (2, ByteSpan::new(end, end), b"\n".as_slice(), Line),
+            (3, ByteSpan::new(end, end + 1), b"", DocLine),
+            (4, ByteSpan::new(start, start), b"\xef\xbb\xbf", Line),
+            (5, ByteSpan::new(start, start + 3), b"", DocLine),
+        ] {
+            document
+                .apply_changes(
+                    &[DocumentChange {
+                        span,
+                        replacement: replacement.to_vec(),
+                    }],
+                    version,
+                )
+                .unwrap();
+            let (full, checkpoints) =
+                scan_with_checkpoints(document.source(), Language::Go, options.clone(), 0);
+            assert_eq!(full.comments[0].kind, kind);
+            assert_eq!(document.report(), &full, "version {version}");
+            assert_eq!(document.safe_checkpoints(), checkpoints);
+        }
+    }
+
+    #[test]
     fn edits_to_a_preamble_line_never_reuse_a_checkpoint_the_edit_invalidates() {
         for language in Language::ALL {
             for replacement in [
