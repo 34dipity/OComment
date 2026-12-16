@@ -984,7 +984,13 @@ fn run_target(
         &explanations,
     )?;
     if let Some(path) = &common.output.summary {
-        output::write_summary(path, &files, &discovery.skipped, operation)?;
+        output::write_summary(
+            path,
+            &files,
+            &discovery.skipped,
+            operation,
+            common.deny_skipped().map(|_| denied.len()),
+        )?;
     }
     if common.output.format.for_a_person()
         && let Some(line) = overdue.note()

@@ -3930,6 +3930,7 @@ pub fn write_summary(
     files: &[ProcessedFile],
     skipped: &[SkippedFile],
     operation: Operation,
+    denied_skips: Option<usize>,
 ) -> Result<()> {
     let summary = Summary::compute(files, skipped, operation);
     let mut kinds: BTreeMap<&str, usize> = BTreeMap::new();
@@ -3948,7 +3949,7 @@ pub fn write_summary(
     }
     per_file.sort_by(|left, right| right.1.cmp(&left.1).then(left.0.cmp(&right.0)));
     per_file.truncate(TOP_FILES);
-    let document = json!({
+    let mut document = json!({
         "version": 1,
         "operation": match operation {
             Operation::Check => "check",
@@ -3973,6 +3974,9 @@ pub fn write_summary(
             .map(|(path, removable)| json!({ "path": path, "removable": removable }))
             .collect::<Vec<_>>(),
     });
+    if let Some(count) = denied_skips {
+        document["denied_skips"] = json!(count);
+    }
     let rendered =
         serde_json::to_string_pretty(&document).map_err(|error| output_failure(error.into()))?;
     std::fs::write(path, format!("{rendered}\n"))

@@ -1012,6 +1012,34 @@ fn mise_lockfiles_are_generated_inputs() {
 }
 
 #[test]
+fn summaries_count_denied_skips_only_for_requested_coverage_checks() {
+    let directory = repository();
+    let root = directory.path();
+    fs::write(root.join("mise.lock"), b"version = 1\n").unwrap();
+    for (selection, denied, code) in [
+        (None, None, 0),
+        (Some("--deny-skipped"), Some(0), 0),
+        (Some("--deny-skipped=generated-file"), Some(1), 1),
+    ] {
+        let mut args = vec!["check", "mise.lock", "--summary", "counts.json"];
+        args.extend(selection);
+        let output = run(root, &args);
+        assert_eq!(output.status.code(), Some(code), "{args:?}: {output:?}");
+        let summary: serde_json::Value =
+            serde_json::from_slice(&fs::read(root.join("counts.json")).unwrap()).unwrap();
+        assert_eq!(summary["skipped_files"], 1);
+        assert_eq!(summary["removable_comments"], 0);
+        assert_eq!(
+            summary
+                .get("denied_skips")
+                .and_then(serde_json::Value::as_u64),
+            denied,
+            "{args:?}: {summary}"
+        );
+    }
+}
+
+#[test]
 fn generated_skips_can_fail_a_staged_check_or_fix_without_writing() {
     let directory = repository();
     let root = directory.path();
