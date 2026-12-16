@@ -20,6 +20,12 @@ COMMANDS: dict[str, str] = {
     if "run" in step
 }
 SELECT = "Select pinned Docker images"
+RELEASE = yaml.safe_load((ROOT / ".github/workflows/release.yml").read_bytes())
+PUBLISH = RELEASE["jobs"]["publish-container"]["steps"]
+TAGGED = "Select the pinned Dockerfile frontend"
+COMMANDS.update(
+    {step["name"]: step["run"] for step in PUBLISH if step.get("id") == "frontend"}
+)
 
 
 def run_step(
@@ -46,7 +52,11 @@ docker() {
         result = subprocess.run(
             ["bash", "-e", "-o", "pipefail", "-c", stub + COMMANDS[name]],
             cwd=root,
-            env={"GITHUB_ENV": str(output), **settings},
+            env={
+                "GITHUB_ENV": str(output),
+                "GITHUB_OUTPUT": str(output),
+                **settings,
+            },
             capture_output=True,
             text=True,
             check=False,
@@ -60,6 +70,30 @@ class DockerBuild(unittest.TestCase):
             DOCKERFILE.splitlines()[0],
             r"^# syntax=docker/dockerfile:1@sha256:[0-9a-f]{64}$",
         )
+
+    def test_tagged_build_selects_only_the_frontend(self) -> None:
+        self.assertIn(TAGGED, COMMANDS)
+        result, output = run_step(TAGGED)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(output, f"image=docker.io/{FRONTEND}\n")
+        self.assertNotIn("mirror.gcr.io", result.stderr)
+        self.assertNotIn("library/rust", result.stderr)
+        steps = [step.get("id") for step in PUBLISH]
+        self.assertLess(steps.index("frontend"), steps.index("build"))
+        inputs = PUBLISH[steps.index("build")]["with"]
+        self.assertEqual(
+            inputs.get("build-args"),
+            "BUILDKIT_SYNTAX=${{ steps.frontend.outputs.image }}",
+        )
+        self.assertEqual(inputs["build-contexts"], "builder=release/binaries")
+
+    def test_tagged_build_rejects_an_unpinned_frontend(self) -> None:
+        result, output = run_step(
+            TAGGED, DOCKERFILE.replace(FRONTEND, "docker/dockerfile:1")
+        )
+        self.assertNotEqual(result.returncode, 0)
+        self.assertNotIn("imagetools inspect", result.stderr)
+        self.assertEqual(output, "")
 
     def test_docker_hub_serves_both_images(self) -> None:
         self.assertIn(SELECT, COMMANDS)
