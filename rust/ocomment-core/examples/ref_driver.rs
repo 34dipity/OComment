@@ -6,11 +6,72 @@ use ocomment_core::{
     TransformOptions, apply_edits, scan, scan_profile, transform, transform_profile,
     transform_spans,
 };
+use serde::de::{self, MapAccess, SeqAccess, Visitor};
 use serde_json::{Value, json};
 use std::{
     io::{self, BufRead, Write},
     str::FromStr,
 };
+
+struct RequestValue(Value);
+
+impl<'de> serde::Deserialize<'de> for RequestValue {
+    fn deserialize<D: serde::Deserializer<'de>>(decoder: D) -> Result<Self, D::Error> {
+        decoder.deserialize_any(RequestVisitor)
+    }
+}
+
+struct RequestVisitor;
+
+impl<'de> Visitor<'de> for RequestVisitor {
+    type Value = RequestValue;
+
+    fn expecting(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str("JSON with unique object keys")
+    }
+
+    fn visit_map<A: MapAccess<'de>>(self, mut fields: A) -> Result<Self::Value, A::Error> {
+        let mut object = serde_json::Map::new();
+        while let Some((key, value)) = fields.next_entry::<String, RequestValue>()? {
+            if object.insert(key, value.0).is_some() {
+                return Err(de::Error::custom("duplicate JSON field"));
+            }
+        }
+        Ok(RequestValue(Value::Object(object)))
+    }
+
+    fn visit_seq<A: SeqAccess<'de>>(self, mut items: A) -> Result<Self::Value, A::Error> {
+        let mut array = Vec::new();
+        while let Some(value) = items.next_element::<RequestValue>()? {
+            array.push(value.0);
+        }
+        Ok(RequestValue(Value::Array(array)))
+    }
+
+    fn visit_str<E>(self, value: &str) -> Result<Self::Value, E> {
+        Ok(RequestValue(value.into()))
+    }
+
+    fn visit_i64<E>(self, value: i64) -> Result<Self::Value, E> {
+        Ok(RequestValue(value.into()))
+    }
+
+    fn visit_u64<E>(self, value: u64) -> Result<Self::Value, E> {
+        Ok(RequestValue(value.into()))
+    }
+
+    fn visit_f64<E>(self, value: f64) -> Result<Self::Value, E> {
+        Ok(RequestValue(value.into()))
+    }
+
+    fn visit_bool<E>(self, value: bool) -> Result<Self::Value, E> {
+        Ok(RequestValue(value.into()))
+    }
+
+    fn visit_unit<E>(self) -> Result<Self::Value, E> {
+        Ok(RequestValue(Value::Null))
+    }
+}
 
 fn main() -> io::Result<()> {
     let stdin = io::stdin();
@@ -20,8 +81,8 @@ fn main() -> io::Result<()> {
         if line.trim_ascii().is_empty() {
             continue;
         }
-        let response = match serde_json::from_slice::<Value>(&line) {
-            Ok(request) => {
+        let response = match serde_json::from_slice::<RequestValue>(&line) {
+            Ok(RequestValue(request)) => {
                 let id = request.get("id").cloned().unwrap_or(Value::Null);
                 handle(&request).map_or_else(
                     |error| json!({"id": id, "error": error}),

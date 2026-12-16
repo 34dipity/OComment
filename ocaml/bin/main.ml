@@ -283,14 +283,23 @@ let handle id fields =
   with exn -> `Assoc ["id", id; "error", `String (Printexc.to_string exn)]
 
 let valid_json line =
+  let module Names = Set.Make (String) in
   let decoder = Jsonm.decoder ~encoding:`UTF_8 (`String line) in
-  let rec loop () =
+  let rec loop objects =
     match Jsonm.decode decoder with
+    | `Lexeme `Os -> loop (Names.empty :: objects)
+    | `Lexeme `Oe ->
+      (match objects with _ :: rest -> loop rest | [] -> false)
+    | `Lexeme (`Name name) ->
+      (match objects with
+       | fields :: rest when not (Names.mem name fields) ->
+         loop (Names.add name fields :: rest)
+       | _ -> false)
     | `Lexeme (`Float number) when not (Float.is_finite number) -> false
-    | `Lexeme _ -> loop ()
+    | `Lexeme _ -> loop objects
     | `End -> true
     | `Error _ | `Await -> false
-  in loop ()
+  in loop []
 
 let response line =
   let error message = `Assoc ["id", `Null; "error", `String message] in

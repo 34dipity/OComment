@@ -247,6 +247,15 @@ class RequestStream(unittest.TestCase):
             r'{"id":{"\ud800":1},"operation":"scan","language":"rust","source_base64":""}',
         )
 
+    def test_duplicate_names_are_malformed_at_every_depth(self) -> None:
+        scan = '"operation":"scan","language":"rust","source_base64":""}'
+        self.assert_malformed_lines(
+            '{"id":1,"id":2,' + scan,
+            r'{"id":1,"\u0069d":2,' + scan,
+            '{"id":[{"a":1,"a":1}],' + scan,
+            '{"id":1,"options":{"policy":"all","policy":"none"},' + scan,
+        )
+
     def test_invalid_utf8_has_its_own_error_reply(self) -> None:
         valid = b'{"id":"ok","operation":"scan","language":"rust","source_base64":""}'
         invalid = valid.replace(b'":""', b'":"\xff"')
