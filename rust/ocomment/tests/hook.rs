@@ -369,6 +369,37 @@ fn hook_commands_cannot_switch_policies_through_a_directory_symlink() {
     }
 }
 
+#[cfg(unix)]
+#[test]
+fn hook_commands_require_a_regular_file_even_when_checks_follow_links() {
+    let directory = project();
+    let root = directory.path();
+    let target = root.join("original.rs");
+    let source = "fn f() {} // remove\n";
+    std::fs::write(&target, source).unwrap();
+    let link = root.join("edit.rs");
+    std::os::unix::fs::symlink(&target, &link).unwrap();
+    let event = hook_payload(
+        "PostToolUse",
+        "Write",
+        json!({"file_path": "edit.rs"}),
+        root,
+    );
+    for follow in [false, true] {
+        std::fs::write(
+            root.join(".ocomment.toml"),
+            format!("version = 1\n[files]\nfollow_symlinks = {follow}\n"),
+        )
+        .unwrap();
+        let (_, report, status) = run(root, &["hook", "claude-code"], &event);
+        assert_eq!(status, 2, "{report}");
+        assert!(report.contains("FINDING edit.rs"), "{report}");
+        assert_no_commands(&report);
+        assert!(link.is_symlink());
+        assert_eq!(std::fs::read_to_string(&target).unwrap(), source);
+    }
+}
+
 #[test]
 fn a_working_file_hook_never_suggests_editing_the_index() {
     let directory = project();

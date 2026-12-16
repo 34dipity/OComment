@@ -214,12 +214,14 @@ fn judge(
         });
     }
     let cwd = cwd.unwrap_or(&resolved.cwd);
+    let target = resolved.cwd.join(path);
     let options = RenderOptions {
         agent_args: if subject == output::Subject::OnDisk
             && !resolved.config.git.staged
             && !cwd.ancestors().any(Path::is_symlink)
+            && target.symlink_metadata().is_ok_and(|meta| meta.is_file())
         {
-            common.hook_arguments(resolved.cwd.join(path))
+            common.hook_arguments(target)
         } else {
             None
         },
