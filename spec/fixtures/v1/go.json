@@ -1,0 +1,688 @@
+{
+  "version": 1,
+  "cases": [
+    {
+      "id": "go-compact-selective-documentation",
+      "language": "go",
+      "operation": "transform",
+      "options": {
+        "layout": "compact",
+        "policy": "conservative",
+        "remove_regex": [
+          "^// DROP$"
+        ]
+      },
+      "source_utf8": "package p\n\n// F returns.\n// DROP\n// More.\nfunc F() {}\n",
+      "note": "Drop the matching line without detaching the first line from the function.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 11,
+            "end": 24,
+            "kind": "doc-line",
+            "action": "keep"
+          },
+          {
+            "start": 25,
+            "end": 32,
+            "kind": "doc-line",
+            "action": "remove"
+          },
+          {
+            "start": 33,
+            "end": 41,
+            "kind": "doc-line",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "package p\n\n// F returns.\n// More.\nfunc F() {}\n"
+      }
+    },
+    {
+      "id": "go-compact-adjacent-removals",
+      "language": "go",
+      "operation": "transform",
+      "options": {
+        "layout": "compact",
+        "policy": "conservative",
+        "remove_regex": [
+          "DROP"
+        ]
+      },
+      "source_utf8": "package p\n// F returns.\n// DROP\n// DROP\n// B.\nfunc F() {}\n",
+      "note": "Removing adjacent documentation lines keeps the surviving lines together.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 10,
+            "end": 23,
+            "kind": "doc-line",
+            "action": "keep"
+          },
+          {
+            "start": 24,
+            "end": 31,
+            "kind": "doc-line",
+            "action": "remove"
+          },
+          {
+            "start": 32,
+            "end": 39,
+            "kind": "doc-line",
+            "action": "remove"
+          },
+          {
+            "start": 40,
+            "end": 45,
+            "kind": "doc-line",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "package p\n// F returns.\n// B.\nfunc F() {}\n"
+      }
+    },
+    {
+      "id": "go-length-includes-documentation-sharing-a-line",
+      "note": "Go groups consecutive comments before a declaration. The documentation limit counts physical lines across adjoining blocks and a line comment.",
+      "language": "go",
+      "operation": "transform",
+      "options": {
+        "policy": "conservative",
+        "layout": "lines",
+        "allow": {
+          "max_doc_lines": 1
+        }
+      },
+      "source_utf8": "package main\n\n/* one */ /* two */\n// F does something.\nfunc F() {}\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 14,
+            "end": 23,
+            "kind": "doc-block",
+            "action": "remove"
+          },
+          {
+            "start": 24,
+            "end": 33,
+            "kind": "doc-block",
+            "action": "remove"
+          },
+          {
+            "start": 34,
+            "end": 54,
+            "kind": "doc-line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "package main\n\n \n\nfunc F() {}\n"
+      }
+    },
+    {
+      "id": "go-doc-after-multiline-tail",
+      "language": "go",
+      "operation": "scan",
+      "options": {
+        "policy": "conservative",
+        "layout": "lines"
+      },
+      "source_utf8": "package p /* first\n  part */ // F starts here.\nfunc F() {}\n",
+      "note": "A newline in a trailing block comment ends the Go statement before the next comment.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 10,
+            "end": 28,
+            "kind": "block",
+            "action": "remove"
+          },
+          {
+            "start": 29,
+            "end": 46,
+            "kind": "doc-line",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "go-doc-after-group-value",
+      "language": "go",
+      "operation": "scan",
+      "options": {
+        "policy": "conservative",
+        "layout": "lines"
+      },
+      "source_utf8": "package p\nvar (X int /* first\n  part */ // Y starts here.\nY int\n)\n",
+      "note": "A trailing block that ends a variable specification allows documentation on the next one.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 21,
+            "end": 39,
+            "kind": "block",
+            "action": "remove"
+          },
+          {
+            "start": 40,
+            "end": 57,
+            "kind": "doc-line",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "go-no-doc-after-explicit-semicolon",
+      "language": "go",
+      "operation": "scan",
+      "options": {
+        "policy": "conservative",
+        "layout": "lines"
+      },
+      "source_utf8": "package p; /* first\n  part */ // Same group.\nfunc F() {}\n",
+      "note": "After an explicit semicolon the comments still form one trailing group.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 11,
+            "end": 29,
+            "kind": "block",
+            "action": "remove"
+          },
+          {
+            "start": 30,
+            "end": 44,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "go-no-doc-after-opening-parenthesis",
+      "language": "go",
+      "operation": "scan",
+      "options": {
+        "policy": "conservative",
+        "layout": "lines"
+      },
+      "source_utf8": "package p\nvar ( /* first\n  part */ // Same group.\nX int\n)\n",
+      "note": "An opening parenthesis keeps both trailing comments in one group.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 16,
+            "end": 34,
+            "kind": "block",
+            "action": "remove"
+          },
+          {
+            "start": 35,
+            "end": 49,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "go-doc-after-carriage-return-literals",
+      "language": "go",
+      "operation": "transform",
+      "options": {
+        "policy": "conservative",
+        "layout": "lines"
+      },
+      "source_utf8": "package p\nvar Name = \"x\ry // text\"\nvar End = '\r'\n\n// F returns a name.\nfunc F() string { return Name }\n",
+      "note": "A carriage return inside an interpreted string or rune keeps the following slashes inside the literal.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 50,
+            "end": 70,
+            "kind": "doc-line",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "package p\nvar Name = \"x\ry // text\"\nvar End = '\r'\n\n// F returns a name.\nfunc F() string { return Name }\n"
+      }
+    },
+    {
+      "id": "go-trailing-after-cr",
+      "language": "go",
+      "operation": "scan",
+      "options": {
+        "policy": "conservative",
+        "layout": "lines"
+      },
+      "source_utf8": "package p\r// a note on the package name\nfunc F() {}\n",
+      "note": "Go treats a carriage return before a trailing comment as horizontal space.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 10,
+            "end": 39,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "go-same-line-after-block",
+      "language": "go",
+      "operation": "scan",
+      "options": {
+        "policy": "conservative",
+        "layout": "lines"
+      },
+      "source_utf8": "package p\n/* Test */\rfunc F() {}\n",
+      "note": "A declaration on the same line as a block comment does not acquire documentation.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 10,
+            "end": 20,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "go-doc-cr-indentation",
+      "language": "go",
+      "operation": "scan",
+      "options": {
+        "policy": "conservative",
+        "layout": "lines"
+      },
+      "source_utf8": "package p\n// Test\r\n\r\rfunc F() {}\n",
+      "note": "Carriage returns after a CRLF pair do not insert a blank line before a declaration.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 10,
+            "end": 17,
+            "kind": "doc-line",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": []
+      }
+    },
+    {
+      "id": "go-doc-embedded-carriage-return",
+      "language": "go",
+      "operation": "transform",
+      "options": {
+        "policy": "conservative",
+        "layout": "lines"
+      },
+      "source_utf8": "package p\n// F returns the\r current value.\nfunc F() int { return 1 }\n",
+      "note": "An isolated carriage return inside a Go comment belongs to the same line of documentation.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 10,
+            "end": 42,
+            "kind": "doc-line",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "package p\n// F returns the\r current value.\nfunc F() int { return 1 }\n"
+      }
+    },
+    {
+      "id": "go-attached-line-run",
+      "language": "go",
+      "operation": "transform",
+      "options": {
+        "policy": "conservative",
+        "layout": "lines"
+      },
+      "source_utf8": "package demo\n\n// Demo is a doc comment on an item.\n// Second line of the same doc comment.\nfunc Demo() {}\n\n// an ordinary comment\nfunc other() {}\n",
+      "note": "Go doc comments attach to the following function even when the function name starts with a lowercase letter.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 14,
+            "end": 50,
+            "kind": "doc-line",
+            "action": "keep"
+          },
+          {
+            "start": 51,
+            "end": 90,
+            "kind": "doc-line",
+            "action": "keep"
+          },
+          {
+            "start": 107,
+            "end": 129,
+            "kind": "doc-line",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "package demo\n\n// Demo is a doc comment on an item.\n// Second line of the same doc comment.\nfunc Demo() {}\n\n// an ordinary comment\nfunc other() {}\n"
+      }
+    },
+    {
+      "id": "go-package-and-declarations",
+      "language": "go",
+      "operation": "transform",
+      "options": {
+        "policy": "conservative",
+        "layout": "lines"
+      },
+      "source_utf8": "//go:build linux\n\n// Package p holds values.\npackage p\n\n/* N is a number. */\ntype N int\n// Limit caps the value.\nconst Limit N = 4\n// Value is shared.\nvar Value N\n\n// Read returns n.\n//go:noinline\nfunc (n N) Read() N { return n }\n",
+      "note": "Package comments and named declarations accept both markers while build directives keep their protection.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 16,
+            "kind": "load-bearing",
+            "action": "keep"
+          },
+          {
+            "start": 18,
+            "end": 44,
+            "kind": "doc-line",
+            "action": "keep"
+          },
+          {
+            "start": 56,
+            "end": 76,
+            "kind": "doc-block",
+            "action": "keep"
+          },
+          {
+            "start": 88,
+            "end": 112,
+            "kind": "doc-line",
+            "action": "keep"
+          },
+          {
+            "start": 131,
+            "end": 150,
+            "kind": "doc-line",
+            "action": "keep"
+          },
+          {
+            "start": 164,
+            "end": 182,
+            "kind": "doc-line",
+            "action": "keep"
+          },
+          {
+            "start": 183,
+            "end": 196,
+            "kind": "load-bearing",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "//go:build linux\n\n// Package p holds values.\npackage p\n\n/* N is a number. */\ntype N int\n// Limit caps the value.\nconst Limit N = 4\n// Value is shared.\nvar Value N\n\n// Read returns n.\n//go:noinline\nfunc (n N) Read() N { return n }\n"
+      }
+    },
+    {
+      "id": "go-group-members",
+      "language": "go",
+      "operation": "transform",
+      "options": {
+        "policy": "conservative",
+        "layout": "lines"
+      },
+      "source_utf8": "package p\n// Limits for the buffer.\nconst (\n\t// Min is zero.\n\tMin = iota\n\t// Max bounds the buffer.\n\tMax\n)\nvar (\n/* N counts items. */\nN, M int\n)\ntype (\n// 値 stores an integer.\n値 int\n)\n",
+      "note": "Each specification in a declaration group can have its own documentation.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 10,
+            "end": 35,
+            "kind": "doc-line",
+            "action": "keep"
+          },
+          {
+            "start": 45,
+            "end": 60,
+            "kind": "doc-line",
+            "action": "keep"
+          },
+          {
+            "start": 74,
+            "end": 99,
+            "kind": "doc-line",
+            "action": "keep"
+          },
+          {
+            "start": 113,
+            "end": 134,
+            "kind": "doc-block",
+            "action": "keep"
+          },
+          {
+            "start": 153,
+            "end": 178,
+            "kind": "doc-line",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "package p\n// Limits for the buffer.\nconst (\n\t// Min is zero.\n\tMin = iota\n\t// Max bounds the buffer.\n\tMax\n)\nvar (\n/* N counts items. */\nN, M int\n)\ntype (\n// 値 stores an integer.\n値 int\n)\n"
+      }
+    },
+    {
+      "id": "go-exclude-expressions",
+      "language": "go",
+      "operation": "transform",
+      "options": {
+        "policy": "conservative",
+        "layout": "lines"
+      },
+      "source_utf8": "package p\nvar F =\n// closure\nfunc() int { return 2 }\nvar (\n X =\n // initializer\n F()\n)\nvar index = `// brace }\nfunc fake()`\n// gap\n\nfunc Example() {\n // local\n var z int\n _ = z\n}\n",
+      "note": "A literal, a local variable, and a continued expression do not start file declarations.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 18,
+            "end": 28,
+            "kind": "line",
+            "action": "remove"
+          },
+          {
+            "start": 65,
+            "end": 79,
+            "kind": "line",
+            "action": "remove"
+          },
+          {
+            "start": 124,
+            "end": 130,
+            "kind": "line",
+            "action": "remove"
+          },
+          {
+            "start": 150,
+            "end": 158,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "package p\nvar F =\n\nfunc() int { return 2 }\nvar (\n X =\n \n F()\n)\nvar index = `// brace }\nfunc fake()`\n\n\nfunc Example() {\n \n var z int\n _ = z\n}\n"
+      }
+    },
+    {
+      "id": "go-after-floating-point-literal",
+      "language": "go",
+      "operation": "transform",
+      "options": {
+        "policy": "conservative",
+        "layout": "lines"
+      },
+      "source_base64": "77u/Ly8gUGFja2FnZSBudW1iZXJzIGV4cG9ydHMgYSBjb25zdGFudC4NCnBhY2thZ2UgbnVtYmVycw0KY29uc3QgVW5pdCA9IDEuDQovLyBTY2FsZSByZXR1cm5zIFVuaXQuDQpmdW5jIFNjYWxlKCkgZmxvYXQ2NCB7IHJldHVybiBVbml0IH0NCg==",
+      "note": "A decimal literal ending in a period can terminate the preceding declaration.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 3,
+            "end": 41,
+            "kind": "doc-line",
+            "action": "keep"
+          },
+          {
+            "start": 77,
+            "end": 99,
+            "kind": "doc-line",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": [],
+        "output_base64": "77u/Ly8gUGFja2FnZSBudW1iZXJzIGV4cG9ydHMgYSBjb25zdGFudC4NCnBhY2thZ2UgbnVtYmVycw0KY29uc3QgVW5pdCA9IDEuDQovLyBTY2FsZSByZXR1cm5zIFVuaXQuDQpmdW5jIFNjYWxlKCkgZmxvYXQ2NCB7IHJldHVybiBVbml0IH0NCg=="
+      }
+    },
+    {
+      "id": "go-limit-documentation-runs",
+      "language": "go",
+      "operation": "transform",
+      "options": {
+        "policy": "conservative",
+        "layout": "lines",
+        "allow": {
+          "max_doc_lines": 1
+        }
+      },
+      "source_utf8": "package p\n\n// A returns one.\n// It never fails.\nfunc A() int { return 1 }\n// B returns two.\n//go:noinline\nfunc B() int { return 2 }\n",
+      "note": "The documentation limit counts adjacent lines and excludes compiler directives.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 11,
+            "end": 28,
+            "kind": "doc-line",
+            "action": "remove"
+          },
+          {
+            "start": 29,
+            "end": 47,
+            "kind": "doc-line",
+            "action": "remove"
+          },
+          {
+            "start": 74,
+            "end": 91,
+            "kind": "doc-line",
+            "action": "keep"
+          },
+          {
+            "start": 92,
+            "end": 105,
+            "kind": "load-bearing",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "package p\n\n\n\nfunc A() int { return 1 }\n// B returns two.\n//go:noinline\nfunc B() int { return 2 }\n"
+      }
+    },
+    {
+      "id": "go-wrap-with-documentation-limit",
+      "language": "go",
+      "operation": "transform",
+      "options": {
+        "policy": "conservative",
+        "layout": "lines",
+        "allow": {
+          "max_doc_lines": 1
+        },
+        "style": {
+          "wrap": "sentence"
+        }
+      },
+      "source_utf8": "package f\n// Do works. More details.\nfunc Do() {}\n",
+      "note": "Wrapping a one-line description must not cause the next pass to delete it.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 10,
+            "end": 36,
+            "kind": "doc-line",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "package f\n// Do works. More details.\nfunc Do() {}\n"
+      }
+    },
+    {
+      "id": "go-mixed-documentation-limit",
+      "language": "go",
+      "operation": "transform",
+      "options": {
+        "policy": "conservative",
+        "layout": "lines",
+        "allow": {
+          "max_doc_lines": 2
+        },
+        "style": {
+          "wrap": "sentence"
+        }
+      },
+      "source_utf8": "package p\n/* Note. */\n// Do works. More details.\nfunc Do() {}\n",
+      "note": "A block and a line comment share a budget when they document one declaration.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 10,
+            "end": 21,
+            "kind": "doc-block",
+            "action": "keep"
+          },
+          {
+            "start": 22,
+            "end": 48,
+            "kind": "doc-line",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "package p\n/* Note. */\n// Do works. More details.\nfunc Do() {}\n"
+      }
+    }
+  ]
+}

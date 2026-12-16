@@ -187,6 +187,43 @@ If the interpreter is missing, ambiguous or unsupported, pass `--language` expli
 | `xml` | `NuGet.Config`, `packages.config`, `App.config`, `Web.config` | — |
 | `bazelrc` | `.bazelrc`, `bazel.rc` | — |
 
+## Go documentation
+
+OComment follows [Go documentation conventions](https://go.dev/doc/comment) for packages, functions, methods, types, constants, and variables.
+A group of comments immediately before a declaration counts as documentation, even for an unexported name.
+A blank line or intervening code breaks the connection.
+Within a declaration group, a comment can document one specification.
+
+OComment uses tokens and nesting without running a Go parser.
+A line comment becomes `doc-line` and a block comment becomes `doc-block`.
+License notices and tool directives keep their own classifications.
+The `conservative` policy now keeps attached Go comments.
+Set [`max_doc_lines`](configuration.md#limiting-documentation) to limit their length.
+
+### Go comment rules after an upgrade
+
+Review `keep_kind` and `remove_kind` before running `fix`, even if you leave `max_doc_lines` unset.
+Ordinary `//` comments on declarations change from `line` to `doc-line`.
+Ordinary `/* … */` comments on declarations change from `block` to `doc-block`.
+
+Under `standard`, a project that kept every `line` comment can now lose documentation during `fix`.
+The example keeps both kinds of line comments in a Go project.
+
+```toml
+version = 1
+
+[policy]
+mode = "standard"
+keep_kind = ["line", "doc-line"]
+```
+
+For block comments, pair `block` with `doc-block`.
+An explicit exemption takes precedence over `max_doc_lines`.
+Use `keep_regex` to protect only specific comments.
+
+Even under `none`, `remove_kind = ["doc-line"]` can now remove a comment attached to a declaration.
+Run `ocomment diff` to check the proposed edits before applying them.
+
 ## Checking proofs and build files
 
 Preview proposed changes with `ocomment diff`.

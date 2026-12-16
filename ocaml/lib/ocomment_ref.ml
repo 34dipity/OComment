@@ -75,6 +75,7 @@ let style_rule_asked_for rules = function
 type allow_rules = {
   tags : string list;
   max_lines : int option;
+  max_doc_lines : int option;
   trailing : bool option;
   expiring_tags : string list;
 }
@@ -150,7 +151,7 @@ type declarative_profile = {
 let default_scan_options = {
   policy = Conservative; dialect = Standard; force_invalid = false; force_protected = false;
   keep_kinds = []; remove_kinds = []; keep_regex = []; remove_regex = [];
-  allow = { tags = []; max_lines = None; trailing = None; expiring_tags = [] };
+  allow = { tags = []; max_lines = None; max_doc_lines = None; trailing = None; expiring_tags = [] };
   style = no_style_rules;
   protected = [];
 }
@@ -1038,13 +1039,14 @@ let add_comment ?literate_gaps accumulator source language options lexical start
 let add_error accumulator code message start finish =
   accumulator.diagnostics_rev <- { code; message; severity = Error; span = { start; finish } } :: accumulator.diagnostics_rev
 
-let quoted_end source start multiline =
+let quoted_end ?(lf_only=false) source start multiline =
   let quote = Bytes.get source start in
   let rec loop index =
     if index >= Bytes.length source then (index, false)
     else match Bytes.get source index with
       | '\\' -> loop (min (Bytes.length source) (index + 2))
       | character when character = quote -> (index + 1, true)
+      | '\r' when lf_only && not (starts source index "\r\n") -> loop (index + 1)
       | ('\r' | '\n') when not multiline -> (index, false)
       | _ -> loop (index + 1)
   in loop (start + 1)
@@ -1249,8 +1251,8 @@ let rust_char_start source index =
        && (Bytes.get source cursor = '\'' || loop (cursor + 1)) in
      loop (index + 1))
 
-let quoted_or_error source accumulator start multiline name =
-  let finish, closed = quoted_end source start multiline in
+let quoted_or_error ?lf_only source accumulator start multiline name =
+  let finish, closed = quoted_end ?lf_only source start multiline in
   if not closed then
     add_error accumulator "unterminated-string" ("unterminated " ^ name) start finish;
   finish
@@ -1547,13 +1549,6 @@ let scan_slash_unmapped source language options accumulator =
           | Some quote ->
             loop (quoted_or_error source accumulator quote false "string or character literal")
           | None -> loop (index + 1)))
-      | Go when character = '`' ->
-        (match find_from source (index + 1) "`" with
-        | Some finish -> loop (finish + 1)
-        | None -> add_error accumulator "unterminated-string" "unterminated raw string"
-            index (Bytes.length source))
-      | Go when character = '"' || character = '\'' ->
-        loop (quoted_or_error source accumulator index false "string or rune literal")
       | Kotlin when starts source index "\"\"\"" ->
         loop (scan_kotlin_string source options accumulator index true 0)
       | Kotlin when character = '"' ->
@@ -1575,7 +1570,80 @@ let scan_slash_unmapped source language options accumulator =
       | _ -> loop (index + 1)
   in loop 0
 
+let scan_go source options accumulator =
+  let size = Bytes.length source in
+  let emit doc (start, finish, block) =
+    let kind = match block, doc with
+      | false, false -> Line | false, true -> DocLine
+      | true, false -> Block | true, true -> DocBlock in
+    add_comment accumulator source Go options kind start finish in
+  let flush doc pending = List.iter (emit doc) (List.rev pending) in
+  let letter = function
+    | 'a'..'z' | 'A'..'Z' | '_' | '\128'..'\255' -> true
+    | _ -> false in
+  let rec word_end pos =
+    if pos < size && (match Bytes.get source pos with '0'..'9' -> true | c -> letter c)
+    then word_end (pos + 1) else pos in
+  let rec read scope depth boundary line pending i =
+    if i >= size then flush false pending else
+    match Bytes.get source i with
+    | ' ' | '\t' | '\r' -> read scope depth boundary line pending (i + 1)
+    | '\n' ->
+      let pending = if line = `Empty then (flush false pending; []) else pending in
+      read scope depth boundary `Empty pending (i + 1)
+    | '/' when starts source i "//" || starts source i "/*" ->
+      let block = Bytes.get source (i + 1) = '*' in
+      let finish, closed = if block then block_end source i false
+        else (Lexeme.lf_line_end source (i + 2), true) in
+      if not closed then add_error accumulator "unterminated-comment"
+        "unterminated block comment" i finish;
+      let span = (i, finish, block) in
+      if boundary && depth = (if scope = `Group then 1 else 0) &&
+         (line = `Empty || line = `Comment)
+      then read scope depth boundary `Comment (span :: pending) finish
+      else (
+        emit false span;
+        let rec crosses_line j =
+          j < finish && (Bytes.get source j = '\n' || crosses_line (j + 1)) in
+        let line = if line = `Value && block && crosses_line i then `Comment else line in
+        read scope depth boundary line [] finish)
+    | ch ->
+      let limit = word_end i in
+      let limit = match ch with
+        | '0'..'9' when limit < size && Bytes.get source limit = '.' -> limit + 1
+        | _ -> limit in
+      let token s = limit - i = String.length s && starts source i s in
+      let spec = token "var" || token "const" || token "type" in
+      let attached = if scope = `Group then letter ch
+        else spec || token "func" || token "package" in
+      flush (line = `Empty && attached) pending;
+      let next = match ch with
+        | '"' | '\'' -> quoted_or_error ~lf_only:true source accumulator i false "string or rune literal"
+        | '`' ->
+          (match find_from source (i + 1) "`" with
+           | Some last -> last + 1
+           | None ->
+             add_error accumulator "unterminated-string" "unterminated raw string" i size;
+             size)
+        | _ -> max (i + 1) limit in
+      let scope = if depth > 0 then scope else if spec then `Keyword
+        else if scope = `Keyword && ch = '(' then `Group else `File in
+      let boundary = match ch with
+        | '(' when scope = `Group && depth = 0 -> true
+        | ';' | '}' | ']' | ')' | '"' | '\'' | '`' -> true
+        | _ -> limit > i && not spec && not (List.exists token
+          ["func"; "import"; "package"; "map"; "chan"; "struct"; "interface"]) in
+      let depth = match ch with
+        | '(' | '[' | '{' -> depth + 1
+        | ')' | ']' | '}' -> max 0 (depth - 1)
+        | _ -> depth in
+      let scope = if depth = 0 && scope = `Group then `File else scope in
+      let line = if boundary && ch <> ';' && ch <> '(' then `Value else `Code in
+      read scope depth boundary line [] next
+  in read `File 0 true `Empty [] (byte_order_mark_width source)
+
 let scan_slash source language options accumulator =
+  if language = Go then scan_go source options accumulator else
   if (language = C || language = Cpp) &&
     (find_from source 0 "\\\n" <> None || find_from source 0 "\\\r\n" <> None)
   then begin
@@ -6245,9 +6313,7 @@ let has_code_before_it source start =
   let opening = line_start limit in
   let rec loop index =
     index < limit &&
-    (match Bytes.get source index with
-     | ' ' | '\t' | '\r' | '\n' -> loop (index + 1)
-     | _ -> true)
+    (not (ascii_whitespace (Bytes.get source index)) || loop (index + 1))
   in loop opening
 
 let line_span source start finish =
@@ -6324,26 +6390,49 @@ let matching_tag source (comment : comment) tags =
   in
   List.find_opt opens_with tags
 
-let prose_runs source (comments : comment list) : comment list list =
-  let rec build (acc : comment list list) (current : comment list) = function
+let documented (comment : comment) =
+  match comment.kind with DocLine | DocBlock -> true | _ -> false
+
+let joins_documentation (comment : comment) =
+  documented comment || comment.disposition = Remove
+
+let documentation_lines source run =
+  let count (previous, total) (comment : comment) =
+    if not (documented comment) then previous, total
+    else
+      let start = comment.span.start and finish = comment.span.finish in
+      let overlap = match previous with
+        | Some stop when line_span source stop start = 1 -> 1
+        | _ -> 0 in
+      Some finish, total + line_span source start finish - overlap in
+  snd (List.fold_left count (None, 0) run)
+
+let prose_runs ?(separate_docs = false) source (comments : comment list) : comment list list =
+  let rec build last_doc (acc : comment list list) (current : comment list) = function
     | [] -> List.rev (if current = [] then acc else List.rev current :: acc)
     | (comment : comment) :: rest ->
       (match current with
-       | [] -> build acc [comment] rest
+       | [] -> build None acc [comment] rest
        | (previous : comment) :: _ ->
+         let last_doc = if separate_docs && documented previous
+           then Some previous.span.finish else last_doc in
+         let adjacent = match last_doc with
+           | Some stop when documented comment -> line_span source stop comment.span.start <= 2
+           | _ -> true in
          let gap = comment.span.start - previous.span.finish in
          let between = if gap <= 0 then ""
            else Bytes.sub_string source previous.span.finish gap in
-         let only_space = String.for_all
-             (function ' ' | '\t' | '\r' | '\n' -> true | _ -> false) between in
+         let only_space = String.for_all ascii_whitespace between in
          let newlines = String.fold_left
              (fun total character -> if character = '\n' then total + 1 else total)
              0 between in
-         if only_space && newlines <= 1
-            && not (has_code_before_it source comment.span.start)
-         then build acc (comment :: current) rest
-         else build (List.rev current :: acc) [comment] rest)
-  in build [] [] comments
+         if adjacent && only_space && newlines <= 1
+            && (if separate_docs && (joins_documentation previous || joins_documentation comment)
+                then joins_documentation previous && joins_documentation comment
+                else not (has_code_before_it source comment.span.start))
+         then build last_doc acc (comment :: current) rest
+         else build None (List.rev current :: acc) [comment] rest)
+  in build None [] [] comments
 
 let marker_bounds_with raw openers closers =
   let longest matches candidates =
@@ -6771,11 +6860,14 @@ let subject_to_shape = function
 let named_outright options kind raw =
   mem_kind kind options.keep_kinds || regex_matches options.keep_regex raw
 
-let reachable source options (comment : comment) =
+let unnamed source options (comment : comment) =
   let raw = Bytes.sub_string source comment.span.start
       (max 0 (comment.span.finish - comment.span.start)) in
-  subject_to_shape comment.kind && comment.kept_by_regex = None
+  comment.kept_by_regex = None
   && not (named_outright options comment.kind raw)
+
+let reachable source options (comment : comment) =
+  subject_to_shape comment.kind && unnamed source options comment
 
 let apply_keep_blocks source code options (comments : comment list) =
   if options.keep_regex = [] then comments else
@@ -6809,7 +6901,8 @@ let apply_keep_blocks source code options (comments : comment list) =
 let apply_allow_rules source options (comments : comment list) : comment list =
   let rules = options.allow in
   let code =
-    if options.keep_regex = [] && rules.trailing <> Some false && rules.max_lines = None then source
+    if options.keep_regex = [] && rules.trailing <> Some false
+       && rules.max_lines = None && rules.max_doc_lines = None then source
     else match Literate.project source options.dialect with
       | Ok (_, mask) when Bytes.length mask = 0 -> source
       | Ok (visible, _) ->
@@ -6821,7 +6914,8 @@ let apply_allow_rules source options (comments : comment list) : comment list =
   let comments = apply_keep_blocks source code options comments in
   let tags = rules.tags @ rules.expiring_tags in
   if options.policy = RemoveNothing then comments
-  else if tags = [] && rules.max_lines = None && rules.trailing = None then comments
+  else if tags = [] && rules.max_lines = None && rules.max_doc_lines = None
+          && rules.trailing = None then comments
   else
     let tagged comment =
       if comment.disposition <> Remove then comment
@@ -6839,21 +6933,27 @@ let apply_allow_rules source options (comments : comment list) : comment list =
       else comment
     in
     let comments = List.map untrailing comments in
-    match rules.max_lines with
-    | None -> comments
-    | Some limit ->
-      prose_runs code comments
-      |> List.concat_map (fun (run : comment list) ->
-        match run with
-        | [] -> []
-        | (first : comment) :: _ ->
-          let last : comment = List.nth run (List.length run - 1) in
-          let lines = line_span code first.span.start last.span.finish in
-          if lines <= limit then run
-          else List.map (fun (comment : comment) ->
-            if reachable source options comment
-            then decide comment (TooLong (lines, limit))
-            else comment) run)
+    let limit_runs ~separate_docs applies bound input =
+      match bound with
+      | None -> input
+      | Some limit ->
+        prose_runs ~separate_docs code input
+        |> List.concat_map (function
+          | [] -> []
+          | ((first : comment) :: _ as run) ->
+            let last : comment = List.nth run (List.length run - 1) in
+            let lines = if separate_docs then documentation_lines code run
+              else line_span code first.span.start last.span.finish in
+            if lines <= limit then run
+            else List.map (fun (comment : comment) ->
+              if applies comment && unnamed source options comment
+              then decide comment (TooLong (lines, limit))
+              else comment) run)
+    in
+    comments
+    |> limit_runs ~separate_docs:false
+      (fun (comment : comment) -> subject_to_shape comment.kind) rules.max_lines
+    |> limit_runs ~separate_docs:true documented rules.max_doc_lines
 
 let run_terminator source (first : comment) =
   let length = Bytes.length source in
@@ -7144,8 +7244,7 @@ let apply_style_rules_with source language options openers closers (comments : c
           ([ comment ] :: (if open_ = [] then stretches else List.rev open_ :: stretches), [])
         else (stretches, comment :: open_)) ([], []) run in
       List.rev (if open_ = [] then stretches else List.rev open_ :: stretches) in
-    let runs = List.concat_map eligible (prose_runs source comments)
-      |> List.filter_map (fun run ->
+    let candidate run =
       if preserves_layout language || run = [] || not (safe_to_reflow source language run) then None
       else
         let tags = if subject_to_shape (List.hd run).kind
@@ -7156,7 +7255,21 @@ let apply_style_rules_with source language options openers closers (comments : c
           let first = List.hd run and last = List.nth run (List.length run - 1) in
           Some { run_span = { start = first.span.start; finish = last.span.finish };
                  run_origin = Comments; run_rule = Wrap;
-                 run_replacement = replacement }) in
+                 run_replacement = replacement } in
+    let bound = if options.policy = RemoveNothing then None else options.allow.max_doc_lines in
+    let separate_docs = Option.is_some bound in
+    let reflow_group group =
+      let runs = List.filter_map candidate (eligible group) in
+      match bound, group with
+      | Some limit, first :: _ when joins_documentation first && runs <> [] ->
+        let original = documentation_lines source group in
+        let updated = List.fold_left (fun count run ->
+          let span = run.run_span and bytes = run.run_replacement in
+          count - line_span source span.start span.finish + line_span bytes 0 (Bytes.length bytes)
+        ) original runs in
+        if updated > max original limit then [] else runs
+      | _ -> runs in
+    let runs = List.concat_map reflow_group (prose_runs ~separate_docs source comments) in
     let covered (span : byte_span) =
       List.exists (fun run ->
         run.run_span.start <= span.start && span.finish <= run.run_span.finish) runs in
@@ -7829,9 +7942,75 @@ let collapse_created_blank_runs source edits =
     Array.to_list array |> List.map fst
   end
 
+let preserve_documentation_gaps source comments (edits : edit list) =
+  if edits = [] || not (List.exists documented comments) then edits
+  else
+    let changes = Array.of_list edits in
+    let length = Array.length changes in
+    let cursor = ref 0 in
+    let advance limit =
+      while !cursor < length && changes.(!cursor).span.start < limit do
+        incr cursor
+      done in
+    let preserve start finish =
+      advance start;
+      let first = !cursor in
+      advance finish;
+      if first < !cursor && line_span source start finish > 2 then begin
+        let missing = ref 2 in
+        let scan bytes lo hi =
+          let index = ref lo in
+          while !missing > 0 && !index < hi do
+            let c = Bytes.get bytes !index in
+            if c = '\n' then decr missing
+            else if not (ascii_whitespace c) then missing := 0;
+            incr index
+          done in
+        let offset = ref start in
+        for i = first to !cursor - 1 do
+          let edit = changes.(i) in
+          scan source !offset edit.span.start;
+          scan edit.replacement 0 (Bytes.length edit.replacement);
+          offset := edit.span.finish
+        done;
+        scan source !offset finish;
+        for i = first to !cursor - 1 do
+          if !missing > 0 then begin
+            let edit = changes.(i) in
+            let kept = ref (line_span edit.replacement 0 (Bytes.length edit.replacement) - 1) in
+            let index = ref edit.span.start in
+            while !missing > 0 && !index < edit.span.finish do
+              if Bytes.get source !index = '\n' then begin
+                if !kept > 0 then decr kept
+                else begin
+                  let cr = !index > edit.span.start && Bytes.get source (!index - 1) = '\r' in
+                  let ending = Bytes.of_string (if cr then "\r\n" else "\n") in
+                  let replacement = Bytes.cat changes.(i).replacement ending in
+                  changes.(i) <- { edit with replacement };
+                  decr missing
+                end
+              end;
+              incr index
+            done
+          end
+        done
+      end in
+    let previous = ref None in
+    let visit run =
+      let first = ref true in
+      List.iter (fun (comment : comment) ->
+        if documented comment && comment.disposition <> Remove then begin
+          if !first then
+            Option.iter (fun start -> preserve start comment.span.start) !previous;
+          first := false;
+          previous := Some comment.span.finish
+        end) run in
+    List.iter visit (prose_runs ~separate_docs:true source comments);
+    Array.to_list changes
+
 let compact_edits source comments swallowed =
   let rec loop index scan line_start floor edits = function
-    | [] -> collapse_created_blank_runs source (List.rev edits)
+    | [] -> preserve_documentation_gaps source comments (collapse_created_blank_runs source (List.rev edits))
     | (comment : comment) :: tail -> match comment.disposition with
       | Keep _ -> loop (index + 1) scan line_start floor edits tail
       | Rewrite (_, replacement) ->

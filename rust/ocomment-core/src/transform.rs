@@ -648,7 +648,69 @@ fn compact_edits(source: &[u8], comments: &[Comment], swallow: &[Option<ByteSpan
         collapsible.push(true);
     }
     collapse_created_blank_runs(source, &mut edits, &collapsible);
+    preserve_documentation_gaps(source, comments, &mut edits);
     edits
+}
+
+fn preserve_documentation_gaps(source: &[u8], comments: &[Comment], edits: &mut [Edit]) {
+    if edits.is_empty() || !comments.iter().any(crate::scanner::is_documentation) {
+        return;
+    }
+    let mut previous = None;
+    for (first, last) in crate::scanner::runs_by_documentation(source, comments, true) {
+        let mut retained = comments[first..last].iter().filter(|comment| {
+            crate::scanner::is_documentation(comment) && !comment.action().removes()
+        });
+        let Some(head) = retained.next() else {
+            continue;
+        };
+        let tail = retained.next_back().unwrap_or(head);
+        let Some(start) = previous.replace(tail.span.end) else {
+            continue;
+        };
+        let end = head.span.start;
+        let first = edits.partition_point(|edit| edit.span.start < start);
+        let last = edits.partition_point(|edit| edit.span.start < end);
+        if first < last {
+            preserve_gap(source, start, end, &mut edits[first..last]);
+        }
+    }
+}
+
+fn preserve_gap(source: &[u8], start: usize, end: usize, edits: &mut [Edit]) {
+    let gap = &source[start..end];
+    if gap.iter().filter(|&&b| b == b'\n').nth(1).is_none() {
+        return;
+    }
+    let mut breaks = 0;
+    let mut whitespace = |bytes: &[u8]| {
+        bytes.iter().all(|byte| {
+            breaks += usize::from(*byte == b'\n');
+            breaks < 2 && byte.is_ascii_whitespace()
+        })
+    };
+    let mut cursor = start;
+    for edit in edits.iter() {
+        if !whitespace(&source[cursor..edit.span.start]) || !whitespace(&edit.replacement) {
+            return;
+        }
+        cursor = edit.span.end;
+    }
+    if !whitespace(&source[cursor..end]) {
+        return;
+    }
+    for edit in edits {
+        let raw = &source[edit.span.start..edit.span.end];
+        let kept = edit.replacement.iter().filter(|&&b| b == b'\n').count();
+        for pos in memchr::memchr_iter(b'\n', raw).skip(kept) {
+            let cr = usize::from(pos > 0 && raw[pos - 1] == b'\r');
+            edit.replacement.extend_from_slice(&raw[pos - cr..=pos]);
+            breaks += 1;
+            if breaks == 2 {
+                return;
+            }
+        }
+    }
 }
 
 fn collapse_created_blank_runs(source: &[u8], edits: &mut [Edit], collapsible: &[bool]) {

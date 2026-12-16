@@ -390,6 +390,46 @@ OComment recognizes shell, Python, Ruby, Perl, R, fish, Nushell and PowerShell p
 If the interpreter is missing, ambiguous or unsupported, pass `--language` explicitly."""
 
 
+GO_DOCUMENTATION = """\
+## Go documentation
+
+OComment follows [Go documentation conventions](https://go.dev/doc/comment) for packages, functions, methods, types, constants, and variables.
+A group of comments immediately before a declaration counts as documentation, even for an unexported name.
+A blank line or intervening code breaks the connection.
+Within a declaration group, a comment can document one specification.
+
+OComment uses tokens and nesting without running a Go parser.
+A line comment becomes `doc-line` and a block comment becomes `doc-block`.
+License notices and tool directives keep their own classifications.
+The `conservative` policy now keeps attached Go comments.
+Set [`max_doc_lines`](configuration.md#limiting-documentation) to limit their length.
+
+### Go comment rules after an upgrade
+
+Review `keep_kind` and `remove_kind` before running `fix`, even if you leave `max_doc_lines` unset.
+Ordinary `//` comments on declarations change from `line` to `doc-line`.
+Ordinary `/* … */` comments on declarations change from `block` to `doc-block`.
+
+Under `standard`, a project that kept every `line` comment can now lose documentation during `fix`.
+The example keeps both kinds of line comments in a Go project.
+
+```toml
+version = 1
+
+[policy]
+mode = "standard"
+keep_kind = ["line", "doc-line"]
+```
+
+For block comments, pair `block` with `doc-block`.
+An explicit exemption takes precedence over `max_doc_lines`.
+Use `keep_regex` to protect only specific comments.
+
+Even under `none`, `remove_kind = ["doc-line"]` can now remove a comment attached to a declaration.
+Run `ocomment diff` to check the proposed edits before applying them.
+"""
+
+
 PROOF_AND_BUILD_GUIDE = """\
 ## Checking proofs and build files
 
@@ -577,6 +617,7 @@ def languages_page() -> str:
     lines.extend(
         [
             "",
+            GO_DOCUMENTATION,
             PROOF_AND_BUILD_GUIDE,
             "## Anything else",
             "",
@@ -1062,6 +1103,7 @@ def policies_page(cli: Cli, workspace: pathlib.Path) -> str:
             "A formatter may trim the resulting trailing spaces.",
             "",
             "The `compact` layout drops lines that held only a removed comment and trims whitespace exposed by a removal.",
+            "When removing a comment would join separate documentation runs, `compact` keeps a blank line between them.",
             "A surviving line keeps its original ending, including CRLF or a missing final newline.",
             "",
             "[Language rules](configuration.md#layouts) take precedence when whitespace affects the program or its output.",

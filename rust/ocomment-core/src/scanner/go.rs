@@ -1,0 +1,148 @@
+use super::{Scanner, block_end, byte_order_mark_width, lf_line_end, starts};
+use crate::{ByteSpan, CommentKind};
+
+fn name_start(byte: u8) -> bool {
+    byte.is_ascii_alphabetic() || byte == b'_' || !byte.is_ascii()
+}
+
+fn word_at(bytes: &[u8], pos: usize) -> &[u8] {
+    let mut end = pos;
+    while end < bytes.len() && (name_start(bytes[end]) || bytes[end].is_ascii_digit()) {
+        end += 1;
+    }
+    if bytes[pos].is_ascii_digit() && bytes.get(end) == Some(&b'.') {
+        end += 1;
+    }
+    &bytes[pos..end]
+}
+
+impl Scanner<'_> {
+    pub(super) fn scan_go(&mut self) {
+        let bytes = self.source;
+        let mut pos = if self.offset == 0 {
+            byte_order_mark_width(bytes)
+        } else {
+            0
+        };
+        let mut depth = 0usize;
+        let mut group = false;
+        let mut grouping_keyword = false;
+        let mut boundary = true;
+        let mut leading = None;
+        let mut line_start = true;
+        let mut last_token = None;
+        while pos < bytes.len() && !self.stopped {
+            match bytes[pos] {
+                b' ' | b'\t' | b'\r' => pos += 1,
+                b'\n' => {
+                    pos += 1;
+                    if line_start {
+                        leading = None;
+                    }
+                    if depth == 0 && boundary && leading.is_none() {
+                        self.add_safe_checkpoint(pos);
+                    }
+                    line_start = true;
+                    last_token = None;
+                }
+                b'/' if starts(bytes, pos, b"//") || starts(bytes, pos, b"/*") => {
+                    if boundary && depth == usize::from(group) && last_token.is_none() {
+                        leading.get_or_insert(self.comments.len());
+                    }
+                    line_start = false;
+                    if bytes[pos + 1] == b'/' {
+                        let end = lf_line_end(bytes, pos + 2);
+                        self.add_comment(pos, end, CommentKind::Line);
+                        pos = end;
+                    } else {
+                        let (end, closed) = block_end(bytes, pos, b"/*", b"*/", false);
+                        self.add_comment(pos, end, CommentKind::Block);
+                        if boundary
+                            && last_token.is_some_and(|token| !matches!(token, b';' | b'('))
+                            && bytes[pos..end].contains(&b'\n')
+                        {
+                            last_token = None;
+                        }
+                        if !closed {
+                            self.error(
+                                "unterminated-comment",
+                                "unterminated block comment",
+                                ByteSpan::new(pos, end),
+                            );
+                        }
+                        pos = end;
+                    }
+                }
+                byte => {
+                    let word = word_at(bytes, pos);
+                    let grouped = matches!(word, b"type" | b"const" | b"var");
+                    if let Some(first) = leading.take()
+                        && line_start
+                        && if group {
+                            name_start(byte)
+                        } else {
+                            grouped || matches!(word, b"func" | b"package")
+                        }
+                    {
+                        self.attach_go_docs(first);
+                    }
+                    last_token = Some(byte);
+                    line_start = false;
+                    if depth == 0 {
+                        group = grouping_keyword && byte == b'(';
+                    }
+                    boundary = (depth == 0 && group)
+                        || (!word.is_empty()
+                            && !grouped
+                            && !matches!(
+                                word,
+                                b"func"
+                                    | b"package"
+                                    | b"import"
+                                    | b"struct"
+                                    | b"interface"
+                                    | b"map"
+                                    | b"chan"
+                            ))
+                        || matches!(byte, b';' | b')' | b']' | b'}' | b'"' | b'\'' | b'`');
+                    grouping_keyword = depth == 0 && grouped;
+                    match byte {
+                        b'{' | b'(' | b'[' => depth += 1,
+                        b'}' | b')' | b']' => depth = depth.saturating_sub(1),
+                        _ => {}
+                    }
+                    if depth == 0 {
+                        group = false;
+                    }
+                    pos = match byte {
+                        b'`' | b'"' | b'\'' => self.special_c_string(pos).unwrap_or(pos + 1),
+                        _ => pos + word.len().max(1),
+                    };
+                }
+            }
+        }
+    }
+
+    fn attach_go_docs(&mut self, first: usize) {
+        for index in first..self.comments.len() {
+            let comment = &self.comments[index];
+            let kind = match comment.kind {
+                CommentKind::Line => CommentKind::DocLine,
+                CommentKind::Block => CommentKind::DocBlock,
+                CommentKind::DocLine
+                | CommentKind::DocBlock
+                | CommentKind::Directive
+                | CommentKind::License
+                | CommentKind::HtmlComment
+                | CommentKind::Shebang
+                | CommentKind::Encoding
+                | CommentKind::OptimizerHint
+                | CommentKind::VersionComment
+                | CommentKind::LoadBearing => continue,
+            };
+            let start = comment.span.start - self.offset;
+            let end = comment.span.end - self.offset;
+            self.comments[index] = self.comment_at(start, end, kind);
+        }
+    }
+}

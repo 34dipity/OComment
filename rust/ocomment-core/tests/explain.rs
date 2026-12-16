@@ -67,6 +67,7 @@ fn every_allow_rule_is_classified(rules: AllowRules) {
     let AllowRules {
         tags: _,
         max_lines: _,
+        max_doc_lines: _,
         trailing: _,
         expiry: _,
     } = rules;
@@ -176,6 +177,10 @@ fn allow_variants() -> Vec<AllowRules> {
     vec![
         AllowRules {
             tags: vec!["ordinary".into(), "plain".into()],
+            ..Default::default()
+        },
+        AllowRules {
+            max_doc_lines: std::num::NonZeroUsize::new(1),
             ..Default::default()
         },
         AllowRules {

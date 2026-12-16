@@ -8,6 +8,7 @@ use std::cmp::Ordering;
 use std::sync::LazyLock;
 
 mod automation;
+mod go;
 pub(crate) mod haskell;
 pub(crate) mod literate;
 mod manifests;
@@ -219,12 +220,15 @@ pub(crate) fn apply_allow_rules(
     patterns: &DispositionPatterns,
 ) {
     let rules = &options.allow;
-    let projected =
-        if patterns.keep_active || rules.trailing == Some(false) || rules.max_lines.is_some() {
-            literate::projected_code(source, options.dialect)
-        } else {
-            None
-        };
+    let projected = if patterns.keep_active
+        || rules.trailing == Some(false)
+        || rules.max_lines.is_some()
+        || rules.max_doc_lines.is_some()
+    {
+        literate::projected_code(source, options.dialect)
+    } else {
+        None
+    };
     let code = projected.as_deref().unwrap_or(source);
     apply_keep_blocks(source, code, comments, options, patterns);
     if options.policy == Policy::None {
@@ -264,17 +268,33 @@ pub(crate) fn apply_allow_rules(
 
     if let Some(limit) = rules.max_lines {
         for (start, end) in comment_runs(code, comments) {
+            let lines = line_span(code, comments[start].span.start, comments[end - 1].span.end);
+            limit_lines(&mut comments[start..end], lines, limit, |comment| {
+                reachable(source, comment, options, patterns)
+            });
+        }
+    }
+    if let Some(limit) = rules.max_doc_lines {
+        for (start, end) in runs_by_documentation(code, comments, true) {
             let run = &mut comments[start..end];
-            let first = run[0].span.start;
-            let last = run[run.len() - 1].span.end;
-            let lines = line_span(code, first, last);
-            if lines <= limit {
-                continue;
-            }
-            for comment in run {
-                if reachable(source, comment, options, patterns) {
-                    decide(comment, ShapeRule::TooLong { lines, limit });
-                }
+            let lines = documentation_lines(code, run);
+            limit_lines(run, lines, limit.get(), |comment| {
+                is_documentation(comment) && unnamed(source, comment, options, patterns)
+            });
+        }
+    }
+}
+
+fn limit_lines(
+    run: &mut [Comment],
+    lines: usize,
+    limit: usize,
+    applies: impl Fn(&Comment) -> bool,
+) {
+    if lines > limit {
+        for comment in run {
+            if applies(comment) {
+                decide(comment, ShapeRule::TooLong { lines, limit });
             }
         }
     }
@@ -286,8 +306,16 @@ fn reachable(
     options: &ScanOptions,
     patterns: &DispositionPatterns,
 ) -> bool {
-    subject_to_shape(comment.kind)
-        && comment.kept_by_regex().is_none()
+    subject_to_shape(comment.kind) && unnamed(source, comment, options, patterns)
+}
+
+fn unnamed(
+    source: &[u8],
+    comment: &Comment,
+    options: &ScanOptions,
+    patterns: &DispositionPatterns,
+) -> bool {
+    comment.kept_by_regex().is_none()
         && !named_outright(
             source
                 .get(comment.span.start..comment.span.end)
@@ -415,7 +443,12 @@ pub(crate) fn apply_style_rules_with(
         return Vec::new();
     }
     let mut runs = Vec::new();
-    for (start, end) in comment_runs(source, comments) {
+    let limit = options
+        .allow
+        .max_doc_lines
+        .filter(|_| options.policy != Policy::None);
+    for (start, end) in runs_by_documentation(source, comments, limit.is_some()) {
+        let before = runs.len();
         for (start, end) in eligible_stretches(source, &comments[start..end], start, markers) {
             let run = &comments[start..end];
             if !safe_to_reflow(source, language, run) {
@@ -436,6 +469,19 @@ pub(crate) fn apply_style_rules_with(
                     rule: crate::StyleRule::Wrap,
                     replacement,
                 });
+            }
+        }
+        if let Some(limit) = limit
+            && joins_documentation(&comments[start])
+            && runs.len() > before
+        {
+            let lines = documentation_lines(source, &comments[start..end]);
+            let after = runs[before..].iter().fold(lines, |count, run| {
+                count + line_span(&run.replacement, 0, run.replacement.len())
+                    - line_span(source, run.span.start, run.span.end)
+            });
+            if after > lines.max(limit.get()) {
+                runs.truncate(before);
             }
         }
     }
@@ -597,16 +643,55 @@ fn line_span(source: &[u8], start: usize, end: usize) -> usize {
 }
 
 pub(crate) fn comment_runs(source: &[u8], comments: &[Comment]) -> Vec<(usize, usize)> {
+    runs_by_documentation(source, comments, false)
+}
+
+pub(crate) fn is_documentation(comment: &Comment) -> bool {
+    matches!(comment.kind, CommentKind::DocLine | CommentKind::DocBlock)
+}
+
+fn joins_documentation(comment: &Comment) -> bool {
+    is_documentation(comment) || comment.action().removes()
+}
+
+fn documentation_lines(source: &[u8], run: &[Comment]) -> usize {
+    let mut lines = 0;
+    let mut end = 0;
+    for comment in run.iter().filter(|comment| is_documentation(comment)) {
+        let span = comment.span;
+        let shared = lines > 0 && !source[end..span.start].contains(&b'\n');
+        lines += line_span(source, span.start, span.end) - usize::from(shared);
+        end = span.end;
+    }
+    lines
+}
+
+pub(crate) fn runs_by_documentation(
+    source: &[u8],
+    comments: &[Comment],
+    separate: bool,
+) -> Vec<(usize, usize)> {
     let mut runs = Vec::new();
     let mut index = 0;
     while index < comments.len() {
         let mut end = index + 1;
+        let doc_run = separate && joins_documentation(&comments[index]);
+        let mut last_doc = None;
         while end < comments.len() {
-            let between = &source[comments[end - 1].span.end..comments[end].span.start];
+            let previous = &comments[end - 1];
+            if doc_run && is_documentation(previous) {
+                last_doc = Some(previous.span.end);
+            }
+            let between = &source[previous.span.end..comments[end].span.start];
             let newlines = between.iter().filter(|byte| **byte == b'\n').count();
-            if !between.iter().all(u8::is_ascii_whitespace)
+            let separated = is_documentation(&comments[end])
+                && last_doc
+                    .is_some_and(|from| line_span(source, from, comments[end].span.start) > 2);
+            if separated
+                || (separate && doc_run != joins_documentation(&comments[end]))
+                || !between.iter().all(u8::is_ascii_whitespace)
                 || newlines > 1
-                || has_code_before_it(source, comments[end].span.start)
+                || (!doc_run && has_code_before_it(source, comments[end].span.start))
             {
                 break;
             }
@@ -914,6 +999,10 @@ impl<'a> Scanner<'a> {
     }
 
     fn scan_c_family(&mut self) {
+        if self.language == Language::Go {
+            self.scan_go();
+            return;
+        }
         if !self.restart_rules.splicing_permits_restarts {
             let mapped = MappedBytes::without_c_line_splices(self.source);
             let mut child = Scanner::child(
@@ -1455,7 +1544,12 @@ impl<'a> Scanner<'a> {
                 }
             } else if self.source[index] == quote {
                 return index + 1;
-            } else if !multiline && matches!(self.source[index], b'\r' | b'\n') {
+            } else if !multiline
+                && (self.source[index] == b'\n'
+                    || (self.source[index] == b'\r'
+                        && (self.language != Language::Go
+                            || self.source.get(index + 1) == Some(&b'\n'))))
+            {
                 self.error(
                     "unterminated-string",
                     &format!("unterminated {name}"),

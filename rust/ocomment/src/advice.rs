@@ -15,6 +15,7 @@ pub enum Decision {
     AmongStatements,
     Expired { age: Age, limit: Age },
     TooLong { limit: usize },
+    DocumentationTooLong { limit: usize },
     StricterThanTheKind { kind: CommentKind, keeps: Policy },
     Restyle { rule: StyleRule },
 }
@@ -32,6 +33,10 @@ impl Decision {
             Self::Expired { age, limit } => {
                 format!("do it or drop it ({age} old, {limit} allowed)")
             }
+            Self::DocumentationTooLong { limit } => format!(
+                "shorten the documentation to {}",
+                crate::output::plural(*limit, "line")
+            ),
             Self::TooLong { limit } => format!(
                 "shorten to {}, or move the rest into documentation",
                 crate::output::plural(*limit, "line")
@@ -58,7 +63,7 @@ impl Decision {
             Self::AtTheTopOfTheFile => "top-of-the-file",
             Self::AmongStatements => "among-statements",
             Self::Expired { .. } => "expired",
-            Self::TooLong { .. } => "too-long",
+            Self::TooLong { .. } | Self::DocumentationTooLong { .. } => "too-long",
             Self::StricterThanTheKind { .. } => "stricter-than-the-kind",
             Self::Restyle { rule } => rule.as_str(),
         }
@@ -80,6 +85,9 @@ impl Decision {
                 "[policy.allow.expiry]\n{} = \"...\"  # longer than the oldest above",
                 tags.iter().next().map_or("TODO", String::as_str)
             )),
+            Self::DocumentationTooLong { .. } => {
+                Some(format!("[policy.allow]\nmax_doc_lines = {longest}"))
+            }
             Self::TooLong { limit } => Some(format!(
                 "[policy.allow]\nmax_lines = {longest}  # {limit} now, {longest} is the longest above"
             )),
@@ -106,6 +114,7 @@ pub struct Item {
     pub first_line: usize,
     pub last_line: usize,
     pub comments: usize,
+    counted_lines: Option<usize>,
     pub old: Vec<String>,
     pub new: Vec<String>,
     pub subject: Option<String>,
@@ -134,7 +143,7 @@ impl Group {
         let longest = self
             .items
             .iter()
-            .map(|item| item.old.len())
+            .filter_map(|item| item.counted_lines)
             .max()
             .unwrap_or(1);
         self.decision.keep_route(&tags, longest)
@@ -294,6 +303,7 @@ fn rewrite_item(
             first_line: first,
             last_line: last,
             comments: 1,
+            counted_lines: None,
             old,
             new,
             subject: None,
@@ -352,6 +362,11 @@ fn item_of(
                 age: *age,
                 limit: *limit,
             },
+            ShapeRule::TooLong { limit, .. }
+                if matches!(run.kind, CommentKind::DocLine | CommentKind::DocBlock) =>
+            {
+                Decision::DocumentationTooLong { limit: *limit }
+            }
             ShapeRule::TooLong { limit, .. } => Decision::TooLong { limit: *limit },
             ShapeRule::Trailing => Decision::BesideCode,
             ShapeRule::Tagged { .. } => Decision::AmongStatements,
@@ -396,6 +411,11 @@ fn item_of(
             first_line: run.first,
             last_line: run.last,
             comments: run.comments,
+            counted_lines: if let Some(ShapeRule::TooLong { lines, .. }) = run.shape {
+                Some(lines)
+            } else {
+                None
+            },
             old,
             new,
             subject,

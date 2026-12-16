@@ -3650,6 +3650,12 @@ fn accepted_here(files: &[ProcessedFile], explanations: &Explanations) -> Option
             plural(limit, "line")
         ));
     }
+    if let Some(limit) = options.allow.max_doc_lines {
+        allowances.push(format!(
+            "at most {} of documentation",
+            plural(limit.get(), "line")
+        ));
+    }
     if options.allow.trailing == Some(false) {
         allowances.push("never beside code".to_owned());
     }

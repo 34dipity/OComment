@@ -169,6 +169,68 @@ fn the_review_report_is_the_one_recorded_here() {
 }
 
 #[test]
+fn the_agent_distinguishes_documentation_limits_from_ordinary_limits() {
+    let directory = tempfile::tempdir().unwrap();
+    std::fs::write(
+        directory.path().join(".ocomment.toml"),
+        b"version = 1\n[policy]\nmode = \"legal\"\n[policy.allow]\nmax_lines = 1\nmax_doc_lines = 1\n",
+    )
+    .unwrap();
+    std::fs::write(
+        directory.path().join("demo.go"),
+        b"package demo\n// A returns one.\n// It never fails.\nfunc A() int { return 1 }\n\n// first\n// second\n// third\n",
+    )
+    .unwrap();
+    let output = run(directory.path(), &["check", "--format", "agent", "demo.go"]);
+    assert_eq!(output.status.code(), Some(1));
+    let report = String::from_utf8_lossy(&output.stdout);
+    assert!(report.contains("max_doc_lines = 2"), "{report}");
+    assert!(
+        report.contains("at most 1 line of documentation"),
+        "{report}"
+    );
+    assert!(report.contains("max_lines = 3"), "{report}");
+    assert!(
+        report.contains("shorten the documentation to 1 line"),
+        "{report}"
+    );
+}
+
+#[test]
+fn keep_routes_use_the_longest_counted_run_across_mixed_markers() {
+    let directory = tempfile::tempdir().unwrap();
+    let config = directory.path().join(".ocomment.toml");
+    let settings =
+        "version = 1\n[policy]\nmode = \"conservative\"\n[policy.allow]\ntags = [\"NOTE\"]\n";
+    std::fs::write(
+        &config,
+        format!("{settings}max_lines = 1\nmax_doc_lines = 1\n"),
+    )
+    .unwrap();
+    std::fs::write(
+        directory.path().join("demo.rs"),
+        b"/// First.\n/** Second. */\nfn f() {}\n\
+          /// Third.\n/** Fourth. */\n/// Fifth.\nfn g() {}\n\
+          // NOTE: Sixth.\n/* NOTE: Seventh. */\nfn h() {}\n",
+    )
+    .unwrap();
+    for format in ["agent", "review", "json"] {
+        let output = run(directory.path(), &["check", "--format", format, "demo.rs"]);
+        assert_eq!(output.status.code(), Some(1));
+        let report = String::from_utf8_lossy(&output.stdout);
+        assert!(report.contains("max_doc_lines = 3"), "{format}: {report}");
+        assert!(report.contains("max_lines = 2"), "{format}: {report}");
+    }
+    std::fs::write(
+        config,
+        format!("{settings}max_lines = 2\nmax_doc_lines = 3\n"),
+    )
+    .unwrap();
+    let output = run(directory.path(), &["check", "demo.rs"]);
+    assert_eq!(output.status.code(), Some(0), "{output:?}");
+}
+
+#[test]
 fn the_agent_report_is_the_one_recorded_here() {
     let directory = project();
     let output = run(

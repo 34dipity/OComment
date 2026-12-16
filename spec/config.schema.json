@@ -627,6 +627,10 @@
           "type": "integer",
           "minimum": 1
         },
+        "max_doc_lines": {
+          "type": "integer",
+          "minimum": 1
+        },
         "trailing": {
           "type": "boolean"
         },
