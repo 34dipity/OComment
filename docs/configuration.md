@@ -202,6 +202,7 @@ A formatter that starts reformatting a repository because it was installed is a 
   The `space_after_marker` and `trailing_whitespace` rules can still change spacing on the summary line.
   The check counts Unicode characters in the source after the comment marker.
   A proposed split in a summary longer than 200 characters produces a `rust-summary` warning.
+  If `max_doc_lines` blocks the split, OComment skips the warning.
   Choose a shorter summary or start a separate paragraph.
   Later paragraphs still wrap.
   Use `--tidy` to fix formatting and leave removals for review.
