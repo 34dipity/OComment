@@ -1295,32 +1295,36 @@ def protected_table(cli: Cli, cwd: pathlib.Path) -> list[str]:
     ]
     for key in keys:
         if key not in PROTECTED_SAMPLES:
-            raise SystemExit(
+            message = (
                 f"`{key}` is protected by {DIRECTIVES.relative_to(ROOT)} and has no"
                 f" sample in {pathlib.Path(__file__).name}"
             )
+            raise SystemExit(message)
         language, dialect, source = PROTECTED_SAMPLES[key]
         if isinstance(key, tuple):
             name, expected = key
             if language != expected:
-                raise SystemExit(f"{key} uses a sample for {language}")
+                message = f"{key} uses a sample for {language}"
+                raise SystemExit(message)
         else:
             name = key
         comments = scan_comments(cli, language, dialect, source, cwd)
         if len(comments) != 1:
-            raise SystemExit(
+            message = (
                 f"the sample for `{name}` holds {count(len(comments), 'comment')},"
                 " so the row would describe the wrong one"
             )
+            raise SystemExit(message)
         comment = comments[0]
         span = comment["span"]
         text = source[span["start"] : span["end"]].decode("utf-8")
         disposition = comment["disposition"]
         if disposition.get("action") != "keep":
-            raise SystemExit(
+            message = (
                 f"`{name}` is listed as protected but the binary reports"
                 f" {disposition} for {text!r}"
             )
+            raise SystemExit(message)
         lines.append(
             f"| `{cell(name)}` | `{cell(language if dialect is None else dialect)}` |"
             f" `{cell(text)}` | `{cell(comment['kind'])}` |"

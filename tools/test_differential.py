@@ -54,6 +54,48 @@ class DirectiveSamples(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "^duplicate marker 'lint' in protected$"):
             sample_keys(table, "protected", [])
 
+    def test_missing_samples_name_the_marker_and_both_sources(self) -> None:
+        cli = gen_docs.Cli(Path("ocomment"), Path.cwd())
+        with (
+            patch.object(gen_docs, "sample_keys", side_effect=[["missing"], []]),
+            self.assertRaises(SystemExit) as failure,
+        ):
+            gen_docs.protected_table(cli, Path.cwd())
+        self.assertEqual(
+            str(failure.exception),
+            f"`missing` is protected by {Path('spec', 'directives.toml')}"
+            " and has no sample in gen_docs.py",
+        )
+
+    def test_the_reported_language_has_to_match_the_marker_key(self) -> None:
+        cli = gen_docs.Cli(Path("ocomment"), Path.cwd())
+        key = ("lint", "go")
+        samples = {key: ("rust", None, b"// lint")}
+        with (
+            patch.object(gen_docs, "sample_keys", side_effect=[[key], []]),
+            patch.object(gen_docs, "PROTECTED_SAMPLES", samples),
+            self.assertRaises(SystemExit) as failure,
+        ):
+            gen_docs.protected_table(cli, Path.cwd())
+        self.assertEqual(str(failure.exception), "('lint', 'go') uses a sample for rust")
+
+    def test_sample_diagnostics_include_the_marker_and_scan_result(self) -> None:
+        cli = gen_docs.Cli(Path("ocomment"), Path.cwd())
+        sample = {"probe": ("rust", None, b"// probe")}
+        removed = {"span": {"start": 0, "end": 8}, "disposition": {"action": "remove"}}
+        for comments, reason in (
+            ([], "sample for `probe` holds 0 comments"),
+            ([removed], "`probe` is listed as protected.*remove.*// probe"),
+        ):
+            with (
+                self.subTest(reason=reason),
+                patch.object(gen_docs, "sample_keys", side_effect=[["probe"], []]),
+                patch.object(gen_docs, "PROTECTED_SAMPLES", sample),
+                patch.object(gen_docs, "scan_comments", return_value=comments),
+                self.assertRaisesRegex(SystemExit, reason),
+            ):
+                gen_docs.protected_table(cli, Path.cwd())
+
     def test_interrupted_directive_probes_remove_their_temporary_home(self) -> None:
         sample = check_directives.SAMPLES["fish line continuation"]
         with (
