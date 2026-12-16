@@ -1,7 +1,7 @@
 use super::{Scanner, block_end, byte_order_mark_width, lf_line_end, starts};
 use crate::{ByteSpan, CommentKind};
 
-fn cgo_export(raw: &[u8]) -> bool {
+pub(super) fn cgo_export(raw: &[u8]) -> bool {
     let mut bytes = raw.iter().copied().filter(|byte| *byte != b'\r');
     b"//export ".iter().all(|&byte| bytes.next() == Some(byte))
 }

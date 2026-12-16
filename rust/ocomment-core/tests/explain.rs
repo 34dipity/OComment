@@ -663,6 +663,21 @@ fn html_comments_are_kept_by_both_conservative_policies() {
 }
 
 #[test]
+fn comments_that_keep_a_cgo_export_attached_are_not_import_preambles() {
+    let source = b"package p\nimport \"C\"\n//export F\n// Keep the attachment.\nfunc F() {}\n";
+    let options = ScanOptions::default();
+    let report = scan(source, Language::Go, options.clone());
+    assert_eq!(report.comments.len(), 2);
+    for (comment, name) in report.comments.iter().zip(["cgo export", "cgo attachment"]) {
+        let raw = &source[comment.span.start..comment.span.end];
+        assert_eq!(
+            explain_comment(comment, raw, Language::Go, &options),
+            DispositionExplanation::KeptLoadBearing { name: Some(name) }
+        );
+    }
+}
+
+#[test]
 fn proof_protection_names_the_reason_in_context() {
     let options = ScanOptions {
         policy: Policy::All,
@@ -672,7 +687,12 @@ fn proof_protection_names_the_reason_in_context() {
         (
             Language::Go,
             "package p\n// int f(void);\nimport \"C\"\n",
-            "cgo preamble",
+            "cgo attachment",
+        ),
+        (
+            Language::Go,
+            "package p\nimport \"C\"\n//export F\nfunc F() {}\n",
+            "cgo export",
         ),
         (
             Language::Lean,
