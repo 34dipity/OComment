@@ -237,6 +237,10 @@ def record(documents, agreed):
     return added
 
 
+def same_json(left: object, right: object) -> bool:
+    return json.dumps(left, sort_keys=True) == json.dumps(right, sort_keys=True)
+
+
 def check_edit_replay(case: dict[str, Any], payload: dict[str, Any]) -> str | None:
     if case.get("operation") in {"scan", "scan-profile"}:
         return None
@@ -260,6 +264,8 @@ def check_edit_replay(case: dict[str, Any], payload: dict[str, Any]) -> str | No
 
     for edit in edits:
         start, end = edit["span"]["start"], edit["span"]["end"]
+        if type(start) is not int or type(end) is not int:
+            return "non-integer edit offset"
         if not cursor <= start <= end <= len(source):
             return "invalid edit order or bounds"
         if start != cursor:
@@ -269,7 +275,7 @@ def check_edit_replay(case: dict[str, Any], payload: dict[str, Any]) -> str | No
         append(len(source))
     if output != base64.b64decode(payload["output_base64"], validate=True):
         return "output differs from edit replay"
-    if not applying and segments != payload.get("source_map"):
+    if not applying and not same_json(segments, payload.get("source_map")):
         return "source map differs from edit replay"
     return None
 
@@ -288,7 +294,7 @@ def main(argv):
     expected = 0
     for case, left, right in zip(cases, rust, ocaml, strict=True):
         label = f"{case['id']} ({case['language']})"
-        if left != right:
+        if not same_json(left, right):
             failures += 1
             print(f"mismatch: {label}", file=sys.stderr)
             print(json.dumps({"rust": left, "ocaml": right}, indent=2), file=sys.stderr)

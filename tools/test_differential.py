@@ -76,6 +76,15 @@ class EditRefinement(unittest.TestCase):
                 self.assertEqual(code, 1)
                 self.assertIn("source map", message)
 
+    def test_boolean_coordinates_cannot_pass_as_offsets(self) -> None:
+        invalid = {**self.edit, "span": {"start": False, "end": True}}
+        corrupted = {**self.result, "edits": [invalid]}
+        for reply, other in [(corrupted, self.result), (corrupted, corrupted)]:
+            with self.subTest(other=other):
+                code, message = self.compare(self.case, reply, other)
+                self.assertEqual(code, 1)
+                self.assertIn("at-zero", message)
+
 
 class Protocol(unittest.TestCase):
     def test_exactly_one_outcome_per_reply(self) -> None:
