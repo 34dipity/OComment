@@ -190,6 +190,8 @@ def advisories(packages: list[tuple[str, str, str]]) -> Affected:
         try:
             results = fetch_page([queries[index] for index in pending])
         except (urllib.error.URLError, TimeoutError) as error:
+            if isinstance(error, urllib.error.HTTPError):
+                error.close()
             raise UnavailableError(error, found) from error
         following = []
         for index, (identifiers, token) in zip(pending, results, strict=True):

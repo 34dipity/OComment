@@ -101,6 +101,7 @@ class BatchReplies(unittest.TestCase):
                 patch("sys.stdout", new_callable=StringIO),
             ):
                 self.assertEqual(check_advisories.main(), status)
+                self.assertTrue(error.closed)
 
     def test_best_effort_still_reports_known_failures_when_the_next_page_times_out(self) -> None:
         first = BytesIO(b'{"results":[{"vulns":[{"id":"advisory"}],"next_page_token":"a"}]}')
