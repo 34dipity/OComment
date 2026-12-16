@@ -171,6 +171,13 @@ def observed_diagnostics(report):
 
 def check_expect(case, payload):
     expect = case["expect"]
+    if not isinstance(expect, dict):
+        raise SystemExit("expect: expected an object")
+    fields = {"valid", "comments", "runs", "diagnostics", "output_utf8", "output_base64"}
+    if unknown := expect.keys() - fields:
+        raise SystemExit(f"expect: unknown fields {sorted(unknown)}")
+    if "output_base64" in expect and "output_utf8" in expect:
+        raise SystemExit("expect: choose either output_base64 or output_utf8")
     report = payload.get("report", payload)
     failures = []
     if "valid" in expect and not same_json(report["valid"], expect["valid"]):

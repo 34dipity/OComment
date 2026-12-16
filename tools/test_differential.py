@@ -264,6 +264,18 @@ class Protocol(unittest.TestCase):
             ):
                 differential.expected_bytes({"output_utf8": value})
 
+    def test_expectations_cannot_ignore_or_shadow_a_field(self) -> None:
+        for expect in (
+            [],
+            {"coments": []},
+            {"output_utf8": "wrong", "output_base64": "YQ=="},
+        ):
+            with (
+                self.subTest(expect=expect),
+                self.assertRaisesRegex(SystemExit, "expect"),
+            ):
+                differential.check_expect({"expect": expect}, {"output_base64": "YQ=="})
+
     def test_default_policy_is_canonical(self) -> None:
         case = {"id": "a", "language": "rust", "source_utf8": ""}
         options = differential.request(case)["options"]
