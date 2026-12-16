@@ -2,6 +2,78 @@
   "version": 1,
   "cases": [
     {
+      "id": "wrap-rust-list-marker-space",
+      "language": "rust",
+      "operation": "transform",
+      "options": {
+        "policy": "conservative",
+        "layout": "lines",
+        "style": {
+          "wrap": "sentence"
+        }
+      },
+      "source_utf8": "/// *  First. Second.\npub fn example() {}\n",
+      "note": "Use one continuation space per character in the marker.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 22,
+            "kind": "doc-line",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "/// *  First.\n///    Second.\npub fn example() {}\n",
+        "runs": [
+          {
+            "start": 0,
+            "end": 22,
+            "origin": "comments",
+            "rule": "wrap",
+            "replacement": "/// *  First.\n///    Second."
+          }
+        ]
+      }
+    },
+    {
+      "id": "wrap-rust-indented-list",
+      "language": "rust",
+      "operation": "transform",
+      "options": {
+        "policy": "conservative",
+        "layout": "lines",
+        "style": {
+          "wrap": "sentence"
+        }
+      },
+      "source_utf8": "///  - First. Second.\npub fn example() {}\n",
+      "note": "Keep the nonbreaking indentation on every list item line.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 22,
+            "kind": "doc-line",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "///  - First.\n///    Second.\npub fn example() {}\n",
+        "runs": [
+          {
+            "start": 0,
+            "end": 22,
+            "origin": "comments",
+            "rule": "wrap",
+            "replacement": "///  - First.\n///    Second."
+          }
+        ]
+      }
+    },
+    {
       "id": "wrap-rust-trim-joined-whitespace",
       "language": "rust",
       "operation": "transform",

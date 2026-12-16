@@ -6809,16 +6809,17 @@ let leading_spaces line =
   !indent
 
 let opens_an_item line =
-  let indent = leading_spaces line in
+  let indent = unicode_indent line in
   let trimmed = String.sub line indent (String.length line - indent) in
-  if not (opens_a_list_item trimmed && String.contains trimmed ' ') then None
-  else
-    let width = ref 0 in
-    while !width < String.length trimmed && trimmed.[!width] <> ' ' do incr width done;
-    while !width < String.length trimmed && trimmed.[!width] = ' ' do incr width done;
+  if not (opens_a_list_item trimmed) then None
+  else match String.index_opt trimmed ' ' with
+  | None -> None
+  | Some at ->
+    let width = at + unicode_indent (String.sub trimmed at (String.length trimmed - at)) in
+    let marker = String.sub trimmed 0 width in
     let indentation = String.sub line 0 indent in
-    Some { first = indentation ^ String.sub trimmed 0 !width;
-           rest = indentation ^ String.make !width ' ' }
+    Some { first = indentation ^ marker;
+           rest = indentation ^ String.make (List.length (code_points marker)) ' ' }
 
 let continues_an_item line under =
   let indent = leading_spaces line in
