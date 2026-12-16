@@ -113,10 +113,30 @@ def source_bytes(case: JsonObject) -> bytes:
     return text_bytes("source_utf8", case["source_utf8"])
 
 
+def operation_payload(case: JsonObject, operation: str) -> JsonObject:
+    match operation:
+        case "scan" | "transform":
+            required = None
+        case "transform-spans":
+            required = "spans"
+        case "apply_edits":
+            required = "edits"
+        case "scan-profile" | "transform-profile":
+            required = "profile"
+        case _:
+            raise SystemExit(f"{case['id']}: unknown operation {operation!r}")
+    payload = {key: case[key] for key in PAYLOAD_KEYS if key in case}
+    if payload.keys() - {required}:
+        raise SystemExit(f"{case['id']}: unexpected payload for {operation}")
+    if required and not isinstance(payload.get(required), dict if required == "profile" else list):
+        raise SystemExit(f"{case['id']}: expected {required} for {operation}")
+    return payload
+
+
 def request(case: JsonObject) -> JsonObject:
     if unknown := case.keys() - FIELD_ORDER:
         raise SystemExit(f"{case['id']}: unknown fixture fields {sorted(unknown)}")
-    for name in ("language", "operation", "dialect"):
+    for name in ("language", "operation", "dialect", "note"):
         if (name == "language" or name in case) and not isinstance(case.get(name), str):
             raise SystemExit(f"{case['id']}: expected a string for {name}")
     overrides = case.get("options", {})
@@ -125,18 +145,18 @@ def request(case: JsonObject) -> JsonObject:
     options = dict(DEFAULT_OPTIONS)
     options.update(overrides)
     if "dialect" in case:
+        if "dialect" in overrides:
+            raise SystemExit(f"{case['id']}: define dialect only once")
         options["dialect"] = case["dialect"]
-    value: JsonObject = {
+    operation = case.get("operation", "transform")
+    return {
         "id": case["id"],
-        "operation": case.get("operation", "transform"),
+        "operation": operation,
         "language": case["language"],
         "source_base64": base64.b64encode(source_bytes(case)).decode(),
         "options": options,
+        **operation_payload(case, operation),
     }
-    for key in PAYLOAD_KEYS:
-        if key in case:
-            value[key] = case[key]
-    return value
 
 
 def expected_bytes(expect: JsonObject) -> bytes | None:

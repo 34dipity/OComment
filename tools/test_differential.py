@@ -445,6 +445,17 @@ class Protocol(unittest.TestCase):
             {"language": 1},
             {"operation": False},
             {"dialect": None},
+            {"note": False},
+            {"dialect": "standard", "options": {"dialect": "jsx"}},
+            {"operation": "scna"},
+            {"operation": "scan", "edits": []},
+            {"operation": "transform", "spans": []},
+            {"operation": "apply_edits"},
+            {"operation": "apply_edits", "edits": [], "profile": {}},
+            {"operation": "apply_edits", "edits": None},
+            {"operation": "transform-spans", "spans": {}},
+            {"operation": "scan-profile", "profile": []},
+            {"operation": "transform-profile"},
         )
         for invalid in overrides:
             with (
