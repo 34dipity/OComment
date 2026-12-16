@@ -281,7 +281,12 @@ impl Backend {
         for diagnostic in &result.report.diagnostics {
             diagnostics.push(tower_lsp::lsp_types::Diagnostic {
                 range: span_to_range(document.text.as_bytes(), diagnostic.span, &encoding),
-                severity: Some(DiagnosticSeverity::ERROR),
+                severity: Some(match diagnostic.severity {
+                    Severity::Error => DiagnosticSeverity::ERROR,
+                    Severity::Warning => DiagnosticSeverity::WARNING,
+                    Severity::Info => DiagnosticSeverity::INFORMATION,
+                    Severity::Hint => DiagnosticSeverity::HINT,
+                }),
                 code: Some(NumberOrString::String(diagnostic.code.clone())),
                 code_description: None,
                 source: Some("ocomment".into()),
