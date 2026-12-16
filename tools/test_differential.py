@@ -329,6 +329,22 @@ class Protocol(unittest.TestCase):
             ):
                 gen_selftest_corpus.corpus()
 
+    def test_generator_checks_both_floors_after_omitting_unrecorded_cases(self) -> None:
+        cases = [{"id": "one", "expect": {"valid": True}}, {"id": "two"}]
+        with TemporaryDirectory() as directory:
+            path = Path(directory) / "subset.json"
+            path.write_text(json.dumps({"version": 1, "cases": cases}), encoding="utf-8")
+            for name in ("cases", "expectations"):
+                bounds = {"cases": 1, "expectations": 1}
+                bounds[name] = 2
+                with (
+                    self.subTest(name=name),
+                    patch.object(Path, "glob", return_value=[path]),
+                    patch.object(gen_selftest_corpus, "load_floor", return_value=bounds),
+                    self.assertRaisesRegex(SystemExit, f"{name}.*2"),
+                ):
+                    gen_selftest_corpus.corpus()
+
     def test_fixture_ids_must_be_nonempty_strings(self) -> None:
         cases: tuple[object, ...] = (None, {}, {"id": ""}, {"id": []}, {"id": True}, {"id": "  "})
         for case in cases:

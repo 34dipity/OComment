@@ -40,7 +40,13 @@ def corpus() -> str:
             key: case["expect"][key] for key in EXPECT_KEYS if key in case["expect"]
         }
         cases.append(slim)
-    document = {"version": 1, "floors": load_floor(), "cases": cases}
+    floors = load_floor()
+    for name in ("cases", "expectations"):
+        if len(cases) < floors[name]:
+            raise SystemExit(
+                f"The {name} floor is {floors[name]}, but the embedded count is {len(cases)}."
+            )
+    document = {"version": 1, "floors": floors, "cases": cases}
     return json.dumps(document, separators=(",", ":"), ensure_ascii=False) + "\n"
 
 
