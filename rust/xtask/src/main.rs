@@ -338,6 +338,7 @@ fn preflight(arguments: &[String]) -> Result<()> {
         [
             "-m",
             "unittest",
+            "tools/test_action_pins.py",
             "tools/test_differential.py",
             "tools/test_hooks.py",
             "tools/test_release_metadata.py",
