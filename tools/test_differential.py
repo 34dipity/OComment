@@ -49,6 +49,11 @@ class DirectiveSamples(unittest.TestCase):
                     [("lint", "go")],
                 )
 
+    def test_duplicate_marker_identifies_the_marker_and_tier(self) -> None:
+        table = {"protected": ["lint", "lint"], "protected_by_language": {}}
+        with self.assertRaisesRegex(ValueError, "^duplicate marker 'lint' in protected$"):
+            sample_keys(table, "protected", [])
+
     def test_interrupted_directive_probes_remove_their_temporary_home(self) -> None:
         sample = check_directives.SAMPLES["fish line continuation"]
         with (

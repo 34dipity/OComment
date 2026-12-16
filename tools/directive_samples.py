@@ -49,7 +49,8 @@ def sample_keys(
     seen: set[str] = set()
     for marker in marker_names(table.get(tier), tier):
         if marker in seen:
-            raise ValueError(f"duplicate marker {marker!r} in {tier}")
+            message = f"duplicate marker {marker!r} in {tier}"
+            raise ValueError(message)
         seen.add(marker)
         if marker in variants:
             result.extend(
