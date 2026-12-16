@@ -85,6 +85,22 @@ class EditRefinement(unittest.TestCase):
                 self.assertEqual(code, 1)
                 self.assertIn("at-zero", message)
 
+    def test_unchanged_output_still_requires_an_array_of_edits(self) -> None:
+        span = {"start": 0, "end": 2}
+        payload: dict[str, object] = {
+            "output_base64": "YWI=",
+            "source_map": [{"original": span, "output": span, "exact": True}],
+            "edits": [],
+        }
+        self.assertEqual(self.compare(self.case, payload, payload), (0, ""))
+        for edits in ("", {}):
+            with self.subTest(edits=edits):
+                malformed = {**payload, "edits": edits}
+                code, message = self.compare(self.case, malformed, malformed)
+                self.assertEqual(code, 1)
+                self.assertIn("refinement: at-zero", message)
+                self.assertIn("array", message)
+
     def test_malformed_edits_report_the_case(self) -> None:
         duplicate = [self.edit, self.edit]
         invalid = {**self.edit, "replacement_base64": "!"}

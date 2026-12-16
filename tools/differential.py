@@ -254,6 +254,8 @@ def _replay(case: dict[str, Any], payload: dict[str, Any]) -> str | None:
     source = source_bytes(case)
     applying = case.get("operation") == "apply_edits"
     edits = case["edits"] if applying else payload["edits"]
+    if not isinstance(edits, list):
+        return "edits must be an array"
     output = bytearray()
     segments = []
     cursor = 0
