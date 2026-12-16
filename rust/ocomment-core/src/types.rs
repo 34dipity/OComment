@@ -2372,7 +2372,8 @@ pub struct AllowRules {
     /// A run is measured rather than a single token because four consecutive `//` lines are four comments to a scanner and one paragraph to a reader, and the reader is right.
     pub max_lines: Option<usize>,
     /// The maximum line count for adjacent documentation comments.
-    /// A blank line, code, or a comment outside the documentation ends the run.
+    /// A blank line, code, or a retained comment outside the documentation ends the run.
+    /// The count skips removable notes between documentation comments.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub max_doc_lines: Option<std::num::NonZeroUsize>,
     /// Whether a comment may sit after code on the same line.
