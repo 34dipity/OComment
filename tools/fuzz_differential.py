@@ -372,6 +372,10 @@ def main(argv):
         help="single-token removals the shrinker may try per signature (default: 400)",
     )
     arguments = parser.parse_args(argv)
+    if arguments.cases <= 0:
+        parser.error("--cases must be positive")
+    if arguments.shrink_probes < 0:
+        parser.error("--shrink-probes cannot be negative")
     for executable, command in (
         (
             RUST,

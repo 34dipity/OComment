@@ -361,6 +361,19 @@ class Protocol(unittest.TestCase):
         with patch.object(fuzz_differential, "run", side_effect=[[left], [right]]):
             self.assertEqual(fuzz_differential.compare([item]), [(item, left, right)])
 
+    def test_fuzz_rejects_empty_runs_and_negative_shrinking_budgets(self) -> None:
+        for flag, value in (("--cases", "0"), ("--cases", "-1"), ("--shrink-probes", "-1")):
+            with (
+                self.subTest(flag=flag, value=value),
+                patch.object(fuzz_differential, "built_in_languages", return_value=[]),
+                patch("sys.stdout", new_callable=StringIO),
+                patch("sys.stderr", new_callable=StringIO) as errors,
+            ):
+                with self.assertRaises(SystemExit) as status:
+                    fuzz_differential.main([flag, value])
+                self.assertEqual(status.exception.code, 2)
+                self.assertIn(f"error: {flag}", errors.getvalue())
+
     def test_fuzz_exercises_the_removal_policies(self) -> None:
         self.assertCountEqual(
             fuzz_differential.POLICIES, ("conservative", "standard", "all")
