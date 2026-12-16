@@ -255,9 +255,8 @@ fn preflight(arguments: &[String]) -> Result<()> {
             "-m",
             "mypy",
             "--strict",
-            "tools/check_ci_contracts.py",
-            "tools/sync_release_docs.py",
-            "tools/test_sync_release_docs.py",
+            "--explicit-package-bases",
+            "tools",
         ],
     )?;
 
