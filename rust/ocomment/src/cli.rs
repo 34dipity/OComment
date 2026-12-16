@@ -279,6 +279,10 @@ impl CommonArgs {
         self.config.as_deref()
     }
 
+    pub(crate) fn deny_skipped(&self) -> Option<&[output::SkipReason]> {
+        self.policy.deny_skipped.as_deref()
+    }
+
     pub(crate) fn preview(&self) -> bool {
         !self.output.no_preview
     }
@@ -771,7 +775,7 @@ fn run_target(
             preview: !common.output.no_preview,
             json: common.json_options(),
             annotation_level: common.output.annotation_level.map(AnnotationLevel::from),
-            deny_skipped: common.policy.deny_skipped.as_deref(),
+            deny_skipped: common.deny_skipped(),
             dry_run: flags.dry_run,
         });
     }
@@ -930,7 +934,7 @@ fn run_target(
     let io_invalid = discovery.skipped.iter().any(|item| item.error);
     let invalid = report_invalid || io_invalid;
     let may_fix = !io_invalid && (!report_invalid || resolved.config.policy.force_invalid);
-    let denied = coverage::denied(&discovery.skipped, common.policy.deny_skipped.as_deref());
+    let denied = coverage::denied(&discovery.skipped, common.deny_skipped());
     if flags.interactive && may_fix {
         return run_interactive(
             &files,
@@ -1987,7 +1991,7 @@ fn run_coverage(target: &TargetArgs, common: &CommonArgs) -> Result<u8> {
     let not_walked = files::not_walked(&paths, &resolved, &reached)?;
     let coverage = coverage::Coverage::compute(&discovery.files, &discovery.skipped, &not_walked);
     coverage::render(&coverage, common.output.format)?;
-    let denied = coverage::denied(&discovery.skipped, common.policy.deny_skipped.as_deref());
+    let denied = coverage::denied(&discovery.skipped, common.deny_skipped());
     deny_exit_code(&denied, common.verbosity(), false)
 }
 
