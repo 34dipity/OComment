@@ -170,6 +170,10 @@ def check_expect(case, payload):
     return failures
 
 
+def same_json(left: object, right: object) -> bool:
+    return json.dumps(left, sort_keys=True) == json.dumps(right, sort_keys=True)
+
+
 def run(executable, requests):
     payload = "".join(json.dumps(item, separators=(",", ":")) + "\n" for item in requests)
     completed = subprocess.run([str(executable)], input=payload, text=True, capture_output=True, check=True)
@@ -178,7 +182,7 @@ def run(executable, requests):
         message = f"{executable}: {len(replies)} replies to {len(requests)} requests"
         raise SystemExit(message)
     for item, reply in zip(requests, replies, strict=True):
-        if not isinstance(reply, dict) or reply.get("id") != item["id"]:
+        if not isinstance(reply, dict) or "id" not in reply or not same_json(reply["id"], item["id"]):
             message = f"{executable}: expected reply for {item['id']!r}, got {reply!r}"
             raise SystemExit(message)
         if ("ok" in reply) == ("error" in reply):
@@ -239,10 +243,6 @@ def record(documents, agreed):
             path.write_text(text, encoding="utf-8")
             print(f"{path.name}: rewritten")
     return added
-
-
-def same_json(left: object, right: object) -> bool:
-    return json.dumps(left, sort_keys=True) == json.dumps(right, sort_keys=True)
 
 
 def check_edit_replay(case: dict[str, Any], payload: dict[str, Any]) -> str | None:

@@ -175,6 +175,20 @@ class Protocol(unittest.TestCase):
                 driver.return_value.stdout = json.dumps({"id": "a", **outcome})
                 differential.run("driver", [{"id": "a"}])
 
+    def test_identifiers_preserve_json_types_and_null_requires_a_key(self) -> None:
+        for request_id, reply in (
+            (1, {"id": True}),
+            ({"number": [0]}, {"id": {"number": [False]}}),
+            (None, {}),
+        ):
+            with (
+                self.subTest(request_id=request_id),
+                patch("subprocess.run") as driver,
+                self.assertRaisesRegex(SystemExit, "expected reply"),
+            ):
+                driver.return_value.stdout = json.dumps({**reply, "ok": {}})
+                differential.run("driver", [{"id": request_id}])
+
     def test_default_policy_is_canonical(self) -> None:
         case = {"id": "a", "language": "rust", "source_utf8": ""}
         options = differential.request(case)["options"]
