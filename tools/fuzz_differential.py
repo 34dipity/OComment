@@ -264,19 +264,20 @@ def compare(requests: list[JsonObject]) -> list[Difference]:
 
 def field_differences(left: object, right: object, prefix: str = "") -> list[FieldDifference]:
     if type(left) is not type(right):
-        return [(f"{prefix}:type", "", "")]
+        return [(f"{prefix}:type", type(left).__name__, type(right).__name__)]
     if isinstance(left, dict) and isinstance(right, dict):
         differences: list[FieldDifference] = []
         for key in sorted(set(left) | set(right)):
             field = f"{prefix}.{key}"
             if key not in left or key not in right:
-                differences.append((f"{field}:absent", "", ""))
+                differences.append((f"{field}:absent", str(key in left), str(key in right)))
             else:
                 differences.extend(field_differences(left[key], right[key], field))
         return differences
     if isinstance(left, list) and isinstance(right, list):
         if len(left) != len(right):
-            return [(f"{prefix}:length", "", "")]
+            longer = "left" if len(left) > len(right) else "right"
+            return [(f"{prefix}:length", longer, "")]
         return [
             difference
             for item, other in zip(left, right, strict=True)

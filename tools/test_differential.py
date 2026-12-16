@@ -433,6 +433,17 @@ class Protocol(unittest.TestCase):
         self.assertEqual(signature("line"), signature("tag"))
         self.assertIn(signature({"value": "line"}), {signature("line")})
 
+    def test_signature_keeps_the_side_of_a_structural_disagreement(self) -> None:
+        for left, right in (
+            ({"valid": True}, {"valid": 1}),
+            ({"code": "missing"}, {}),
+            ({"edits": [1]}, {"edits": []}),
+        ):
+            with self.subTest(left=left, right=right):
+                forward = fuzz_differential.signature("go", left, right)
+                reverse = fuzz_differential.signature("go", right, left)
+                self.assertNotEqual(forward, reverse)
+
     def test_shrinking_cannot_substitute_a_different_mismatch(self) -> None:
         item = fuzz_differential.request("a", "rust", b"ab", {}, "scan")
         first: fuzz_differential.Difference = (item, {"ok": {"valid": True}}, {"ok": {"valid": False}})
