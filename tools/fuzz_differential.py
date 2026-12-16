@@ -24,7 +24,8 @@ Languages = list[tuple[str, list[str]]]
 Tokens = list[str | bytes]
 Options = dict[str, str | bool]
 Difference = tuple[JsonObject, JsonObject, JsonObject]
-Signature = tuple[str, tuple[str, ...], tuple[tuple[str, object, object], ...]]
+FieldDifference = tuple[str, str, str]
+Signature = tuple[str, tuple[str, ...], tuple[FieldDifference, ...]]
 Reproduction = tuple[bytes, JsonObject, JsonObject, JsonObject]
 
 COMMENT_MARKERS = [
@@ -261,51 +262,37 @@ def compare(requests: list[JsonObject]) -> list[Difference]:
     ]
 
 
-def difference_paths(left: object, right: object, prefix: str = "") -> list[str]:
+def field_differences(left: object, right: object, prefix: str = "") -> list[FieldDifference]:
     if type(left) is not type(right):
-        return [f"{prefix}:type"]
+        return [(f"{prefix}:type", "", "")]
     if isinstance(left, dict) and isinstance(right, dict):
-        paths = []
+        differences: list[FieldDifference] = []
         for key in sorted(set(left) | set(right)):
+            field = f"{prefix}.{key}"
             if key not in left or key not in right:
-                paths.append(f"{prefix}.{key}:absent")
+                differences.append((f"{field}:absent", "", ""))
             else:
-                paths.extend(difference_paths(left[key], right[key], f"{prefix}.{key}"))
-        return paths
+                differences.extend(field_differences(left[key], right[key], field))
+        return differences
     if isinstance(left, list) and isinstance(right, list):
         if len(left) != len(right):
-            return [f"{prefix}:length"]
-        paths = []
-        for item, other in zip(left, right, strict=True):
-            paths.extend(difference_paths(item, other, f"{prefix}[]"))
-        return sorted(set(paths))
-    return [] if left == right else [prefix]
+            return [(f"{prefix}:length", "", "")]
+        return [
+            difference
+            for item, other in zip(left, right, strict=True)
+            for difference in field_differences(item, other, f"{prefix}[]")
+        ]
+    if left == right:
+        return []
+    if prefix.endswith((".message", ".kind", ".code", ".action", ".reason")):
+        return [(prefix, json.dumps(left), json.dumps(right))]
+    return [(prefix, "", "")]
 
 
 def signature(language: str, left: object, right: object) -> Signature:
-    paths = tuple(sorted(set(difference_paths(left, right))))
-    named = []
-    for path in paths:
-        if path.endswith((".message", ".kind", ".code", ".action", ".reason")):
-            named.append((path, extract(left, path), extract(right, path)))
-    return (language, paths, tuple(named))
-
-
-def extract(value: object, path: str) -> object:
-    for step in path.lstrip(".").split("."):
-        if step.endswith("[]"):
-            step = step[:-2]
-            if not isinstance(value, dict) or step not in value:
-                return None
-            value = value[step]
-            if not isinstance(value, list) or not value:
-                return None
-            value = value[0]
-        elif isinstance(value, dict) and step in value:
-            value = value[step]
-        else:
-            return None
-    return value
+    differences = field_differences(left, right)
+    paths = tuple(sorted({field for field, _, _ in differences}))
+    return language, paths, tuple(differences)
 
 
 def mismatch_key(difference: Difference) -> Signature:

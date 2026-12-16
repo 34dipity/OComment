@@ -409,6 +409,30 @@ class Protocol(unittest.TestCase):
                 self.assertEqual(status.exception.code, 2)
                 self.assertIn(f"error: {flag}", errors.getvalue())
 
+    def test_shrinking_keeps_the_mismatched_kind_after_a_shared_comment(self) -> None:
+        item = fuzz_differential.request("a", "rust", b"ab", {}, "scan")
+
+        def response(kind: str) -> differential.JsonObject:
+            return {"ok": {"comments": [{"kind": "line"}, {"kind": kind}]}}
+
+        first = (item, response("block"), response("doc"))
+        other = (item, response("block"), response("directive"))
+        key = fuzz_differential.mismatch_key(first)
+        with patch.object(fuzz_differential, "compare", return_value=[other]):
+            reduced = fuzz_differential.shrink(first, ["a", "b"], key, 2)
+        self.assertEqual(reduced, (b"ab", *first))
+
+    def test_signatures_ignore_unchanged_list_prefixes(self) -> None:
+        def signature(shared: object) -> fuzz_differential.Signature:
+            return fuzz_differential.signature(
+                "lean",
+                {"comments": [{"kind": shared}, {"kind": "block"}]},
+                {"comments": [{"kind": shared}, {"kind": "doc"}]},
+            )
+
+        self.assertEqual(signature("line"), signature("tag"))
+        self.assertIn(signature({"value": "line"}), {signature("line")})
+
     def test_shrinking_cannot_substitute_a_different_mismatch(self) -> None:
         item = fuzz_differential.request("a", "rust", b"ab", {}, "scan")
         first: fuzz_differential.Difference = (item, {"ok": {"valid": True}}, {"ok": {"valid": False}})
