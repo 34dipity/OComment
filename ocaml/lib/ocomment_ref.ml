@@ -670,7 +670,7 @@ let biome_suppression text raw =
       && (String.length line = size || unicode_whitespace (fst (utf8_decode line size))))
       ["biome-ignore"; "biome-ignore-all"; "biome-ignore-start"; "biome-ignore-end"])
 
-let is_directive language text raw =
+let has_directive_marker language text raw =
   let compact = directive_compact text in
   mise_task_header raw || biome_suppression text raw ||
   let prefixes = ["sourcemappingurl="; "sourceurl="; "#__pure__"; "@__pure__";
@@ -772,6 +772,10 @@ let is_directive language text raw =
     || compact = "> using" || String.starts_with ~prefix:"> using " compact
     || String.starts_with ~prefix:"> using\t" compact
   | _ -> false
+
+let is_directive language text raw =
+  has_directive_marker language text raw ||
+  (String.contains raw ':' && contains raw "gitleaks:allow")
 
 let bundler_is_load_bearing compact =
   bundler_directive compact ||

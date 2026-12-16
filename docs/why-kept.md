@@ -208,6 +208,7 @@ is the only way to give one up.
 | `sourceURL` | `javascript` | `//# sourceURL=bundle.js` | `directive` | tool or language directive |
 | `lint-and-formatter` | `javascript` | `// eslint-disable-next-line no-eval` | `directive` | tool or language directive |
 | `type-checker` | `python` | `# type: ignore` | `directive` | tool or language directive |
+| `gitleaks:allow` | `go` | `//gitleaks:allow` | `directive` | tool or language directive |
 | `biome-ignore` | `typescript` | `// biome-ignore lint/suspicious/noExplicitAny: external data` | `directive` | tool or language directive |
 | `biome-ignore-all` | `javascript` | `// biome-ignore-all lint: fixture` | `directive` | tool or language directive |
 | `biome-ignore-start` | `css` | `/* biome-ignore-start lint: fixture */` | `directive` | tool or language directive |
