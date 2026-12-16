@@ -311,11 +311,12 @@ def recorded_expect(payload: JsonObject) -> JsonObject:
 def record(documents: Documents, agreed: dict[str, JsonObject]) -> int:
     added = 0
     for path, document in documents:
-        for case in document["cases"]:
-            if "expect" in case:
-                continue
+        missing = [case for case in document["cases"] if "expect" not in case]
+        if not missing:
+            continue
+        for case in missing:
             case["expect"] = recorded_expect(agreed[case["id"]])
-            added += 1
+        added += len(missing)
         document["cases"] = [
             {key: case[key] for key in FIELD_ORDER if key in case} for case in document["cases"]
         ]

@@ -405,6 +405,22 @@ class Protocol(unittest.TestCase):
             ):
                 differential.check_expect({"expect": expect}, {"output_base64": "YQ=="})
 
+    def test_recording_preserves_files_with_no_missing_expectation(self) -> None:
+        with TemporaryDirectory() as directory, patch("sys.stdout", new_callable=StringIO) as log:
+            ready = Path(directory) / "ready.json"
+            pending = Path(directory) / "pending.json"
+            original = b'{"version":1,"cases":[{"id":"a","expect":{"valid":true}}]}\r\n'
+            ready.write_bytes(original)
+            pending.write_text('{"version":1,"cases":[{"id":"b"}]}', encoding="utf-8")
+            with patch.object(differential, "CORPUS", ready.parent):
+                documents = differential.load_documents()
+                self.assertEqual(differential.record(documents, {"b": {"output_base64": "YQ=="}}), 1)
+                self.assertEqual(differential.record(differential.load_documents(), {}), 0)
+            self.assertEqual(ready.read_bytes(), original)
+            result = json.loads(pending.read_text(encoding="utf-8"))
+            self.assertEqual(result["cases"][0]["expect"], {"output_utf8": "a"})
+            self.assertEqual(log.getvalue().splitlines(), ["pending.json: rewritten"])
+
     def test_request_rejects_fields_that_recording_would_lose(self) -> None:
         overrides: tuple[dict[str, object], ...] = (
             {"optins": {}},
