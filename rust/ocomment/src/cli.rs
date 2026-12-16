@@ -1999,6 +1999,8 @@ fn report_targets(
             common.dialect(),
             common.verbosity(),
         )
+    } else if let Some(base) = &target.git.base {
+        base_targets(base, &paths, resolved, common, common.verbosity())
     } else {
         read_targets(&paths, stdin, resolved, common)
     }
@@ -2008,7 +2010,7 @@ fn run_coverage(target: &TargetArgs, common: &CommonArgs) -> Result<u8> {
     let mut resolved = config::load(common.config.as_deref())?;
     apply_cli_overrides(&mut resolved, common);
     let discovery = report_targets("coverage", target, &mut resolved, common)?;
-    let not_walked = if target.git.staged {
+    let not_walked = if target.git.staged || target.git.base.is_some() {
         Vec::new()
     } else {
         let reached: Vec<PathBuf> = discovery

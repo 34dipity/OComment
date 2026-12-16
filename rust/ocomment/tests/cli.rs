@@ -2241,6 +2241,41 @@ fn staged_tags_count_only_indexed_files_matching_the_pathspec() {
 }
 
 #[test]
+fn tree_reports_limit_a_base_comparison_to_changed_working_files() {
+    let directory = repository();
+    let root = directory.path();
+    for name in ["changed.rs", "same.rs"] {
+        fs::write(root.join(name), b"// SAME: untouched\n").unwrap();
+    }
+    git(root, &["add", "."]);
+    git(root, &["commit", "-qm", "base"]);
+    fs::write(root.join("changed.rs"), b"// CHANGED: working\n").unwrap();
+    let run_base = |command: &str| {
+        let output = run(root, &[command, "--base", "HEAD", "--format", "json"]);
+        assert!(output.status.success(), "{output:?}");
+        serde_json::from_slice::<serde_json::Value>(&output.stdout).unwrap()
+    };
+    assert_eq!(run_base("coverage")["files"], 1);
+    assert_eq!(
+        run_base("tags")["counts"],
+        serde_json::json!({"CHANGED": 1})
+    );
+    let selected = run(
+        root,
+        &["coverage", "--base", "HEAD", "same.rs", "--format", "json"],
+    );
+    assert!(selected.status.success(), "{selected:?}");
+    let report: serde_json::Value = serde_json::from_slice(&selected.stdout).unwrap();
+    assert_eq!(report["files"], 0);
+    assert_eq!(report["not_walked"], serde_json::json!([]));
+    for command in ["coverage", "tags"] {
+        let invalid = run(root, &[command, "--base", "never-committed"]);
+        assert_eq!(invalid.status.code(), Some(2), "{invalid:?}");
+        assert!(invalid.stdout.is_empty());
+    }
+}
+
+#[test]
 fn coverage_honors_an_explicit_language_over_a_disabled_plugin_route() {
     let directory = repository();
     let root = directory.path();
