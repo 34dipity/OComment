@@ -2392,7 +2392,7 @@ fn ratchet_leaves_the_ledger_alone_after_a_denied_skip() {
 }
 
 #[test]
-fn tree_reports_use_the_configured_index_selection() {
+fn explicit_staged_reports_read_files_missing_from_disk() {
     let directory = repository();
     let root = directory.path();
     fs::write(
@@ -2405,7 +2405,7 @@ fn tree_reports_use_the_configured_index_selection() {
     fs::remove_file(root.join("source.rs")).unwrap();
     fs::write(root.join(".extra.rs"), b"// EXTRA: hidden\n").unwrap();
     let report = |command: &str| {
-        let output = run(root, &[command, "--format", "json"]);
+        let output = run(root, &[command, "--staged", "--format", "json"]);
         assert!(output.status.success(), "{output:?}");
         serde_json::from_slice::<serde_json::Value>(&output.stdout).unwrap()
     };
@@ -2414,6 +2414,41 @@ fn tree_reports_use_the_configured_index_selection() {
     assert_eq!(coverage["scanned"], 1, "{coverage}");
     assert_eq!(coverage["read_by"][0]["names"][0]["name"], ".rs");
     assert_eq!(coverage["not_walked"], serde_json::json!([]));
+}
+
+#[test]
+fn coverage_gate_keeps_the_working_tree_with_configured_staging() {
+    let directory = repository();
+    let root = directory.path();
+    fs::write(
+        root.join(".ocomment.toml"),
+        b"version = 1\n[git]\nstaged = true\n",
+    )
+    .unwrap();
+    fs::write(root.join("data.parquet"), b"unknown\n").unwrap();
+    let gate = run(root, &["coverage", "--deny-skipped", "--quiet"]);
+    assert_eq!(gate.status.code(), Some(1), "{gate:?}");
+    let explicit = run(root, &["coverage", "--deny-skipped", "--quiet", "--staged"]);
+    assert!(explicit.status.success(), "{explicit:?}");
+}
+
+#[test]
+fn tags_keep_working_files_with_configured_staging() {
+    let directory = repository();
+    let root = directory.path();
+    fs::write(
+        root.join(".ocomment.toml"),
+        b"version = 1\n[git]\nstaged = true\n[policy.allow]\ntags = ['NOTE']\n",
+    )
+    .unwrap();
+    fs::write(root.join("source.rs"), b"// NOTE: allowed\n").unwrap();
+    git(root, &["add", "source.rs"]);
+    git(root, &["commit", "-qm", "base"]);
+    let output = run(root, &["tags", "--format", "json"]);
+    assert!(output.status.success(), "{output:?}");
+    let report: serde_json::Value = serde_json::from_slice(&output.stdout).unwrap();
+    assert_eq!(report["counts"]["NOTE"], 1, "{report}");
+    assert_eq!(report["unused"], serde_json::json!([]));
 }
 
 #[test]

@@ -414,12 +414,6 @@ struct GitArgs {
     base: Option<String>,
 }
 
-impl GitArgs {
-    fn uses_index(&self, resolved: &config::ResolvedConfig) -> bool {
-        self.staged || (self.base.is_none() && resolved.config.git.staged)
-    }
-}
-
 #[derive(Args)]
 struct FixArgs {
     /// Files or directories to rewrite (default: current directory).
@@ -2002,7 +1996,7 @@ fn report_targets(
     resolved: &mut config::ResolvedConfig,
     common: &CommonArgs,
 ) -> Result<files::Discovery> {
-    let staged = target.git.uses_index(resolved);
+    let staged = target.git.staged;
     let (paths, stdin) = target_paths(&target.paths, false, staged)?;
     ensure!(
         !stdin,
@@ -2027,7 +2021,7 @@ fn run_coverage(target: &TargetArgs, common: &CommonArgs) -> Result<u8> {
     let mut resolved = config::load(common.config.as_deref())?;
     apply_cli_overrides(&mut resolved, common);
     let discovery = report_targets("coverage", target, &mut resolved, common)?;
-    let not_walked = if target.git.uses_index(&resolved) || target.git.base.is_some() {
+    let not_walked = if target.git.staged || target.git.base.is_some() {
         Vec::new()
     } else {
         let reached: Vec<PathBuf> = discovery
@@ -2041,11 +2035,7 @@ fn run_coverage(target: &TargetArgs, common: &CommonArgs) -> Result<u8> {
     let coverage = coverage::Coverage::compute(&discovery.files, &discovery.skipped, &not_walked);
     coverage::render(&coverage, common.output.format)?;
     let denied = coverage::denied(&discovery.skipped, common.deny_skipped());
-    deny_exit_code(
-        &denied,
-        common.verbosity(),
-        target.git.uses_index(&resolved),
-    )
+    deny_exit_code(&denied, common.verbosity(), target.git.staged)
 }
 
 fn run_tags(target: &TargetArgs, common: &CommonArgs) -> Result<u8> {
@@ -2069,11 +2059,7 @@ fn run_tags(target: &TargetArgs, common: &CommonArgs) -> Result<u8> {
     }
     tags::render(&inventory, common.output.format)?;
     let denied = coverage::denied(&discovery.skipped, common.deny_skipped());
-    deny_exit_code(
-        &denied,
-        common.verbosity(),
-        target.git.uses_index(&resolved),
-    )
+    deny_exit_code(&denied, common.verbosity(), target.git.staged)
 }
 
 pub(crate) fn deny_exit_code(
