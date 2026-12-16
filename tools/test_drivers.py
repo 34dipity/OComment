@@ -283,6 +283,9 @@ class RequestStream(unittest.TestCase):
                 self.assertEqual(reply["id"], [1, 2, "\r"])
                 self.assertTrue(reply["ok"]["valid"])
 
+    def test_only_json_whitespace_counts_as_blank(self) -> None:
+        self.assert_malformed_lines("\f", "\v", " \t\f\r")
+
     def test_invalid_utf8_has_its_own_error_reply(self) -> None:
         valid = b'{"id":"ok","operation":"scan","language":"rust","source_base64":""}'
         invalid = valid.replace(b'":""', b'":"\xff"')

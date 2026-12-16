@@ -116,7 +116,7 @@ fn main() -> io::Result<()> {
     let mut stdout = io::stdout().lock();
     for line in stdin.lock().split(b'\n') {
         let mut line = line?;
-        if line.trim_ascii().is_empty() {
+        if line.iter().all(|byte| matches!(byte, b' ' | b'\t' | b'\r')) {
             continue;
         }
         let response = reply(&mut line).unwrap_or_else(|error| Reply {

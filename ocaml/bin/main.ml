@@ -316,7 +316,8 @@ let response line =
 let () =
   try while true do
     let line = input_line stdin in
-    if String.trim line <> "" then (
+    let blank = function ' ' | '\t' | '\r' -> true | _ -> false in
+    if not (String.for_all blank line) then (
       Yojson.Safe.to_channel stdout (response line);
       output_char stdout '\n';
       flush stdout)
