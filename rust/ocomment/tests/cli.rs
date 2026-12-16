@@ -6776,6 +6776,31 @@ fn keep_hints_omit_configuration_paths_that_would_break_a_report_line() {
 }
 
 #[test]
+fn a_mixed_check_distinguishes_removals_from_rewrites() {
+    let directory = tempfile::tempdir().unwrap();
+    let root = directory.path();
+    fs::write(
+        root.join(".ocomment.toml"),
+        "version = 1\n[style]\nspace_after_marker = true\n",
+    )
+    .unwrap();
+    fs::write(
+        root.join("sample.rs"),
+        "///Docs.\npub fn f() {} // remove\n",
+    )
+    .unwrap();
+    for command in [&["check"][..], &["check", "sample.rs"]] {
+        let output = run(root, command);
+        assert_eq!(output.status.code(), Some(1), "{command:?}: {output:?}");
+        let summary = String::from_utf8(output.stderr).unwrap();
+        assert!(
+            summary.contains("to apply the removals and rewrites."),
+            "{summary}"
+        );
+    }
+}
+
+#[test]
 fn check_writes_its_summary_to_standard_error() {
     let directory = tempfile::tempdir().unwrap();
     fs::write(

@@ -2203,6 +2203,8 @@ fn summary_line(summary: &Summary, options: &RenderOptions) -> String {
                 "apply the patch"
             } else if summary.removable_comments == 0 {
                 "apply the rewrites"
+            } else if summary.rewritten() > 0 {
+                "apply the removals and rewrites"
             } else if summary.findings() == 1 {
                 "remove it"
             } else {
