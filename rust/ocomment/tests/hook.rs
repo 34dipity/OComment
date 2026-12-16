@@ -345,6 +345,7 @@ fn hook_commands_cannot_switch_policies_through_a_directory_symlink() {
     for (folder, config) in [
         ("link", "../.ocomment.toml"),
         ("link/src", "../../.ocomment.toml"),
+        ("link/..", ".ocomment.toml"),
     ] {
         let cwd = root.join(folder);
         let file = cwd.join("sample.rs");
