@@ -125,7 +125,34 @@ trailing = false
 - **`trailing = false`** removes a comment sitting after code on the same line.
   It closes the obvious way around a rule about comments above code, which is to put the comment beside it instead.
 
-### What these rules reach, and what they do not
+### Limiting documentation
+
+Set `max_doc_lines` to a positive integer to limit documentation in any language that recognizes it.
+For example, the configuration keeps at most one line of documentation per run.
+
+```toml
+version = 1
+
+[policy]
+mode = "conservative"
+
+[policy.allow]
+max_doc_lines = 1
+```
+
+OComment counts consecutive `doc-line` and `doc-block` comments together.
+A blank line, code, or a non-documentation comment ends the run.
+A directive beside the documentation keeps its own protection and doesn't count toward the limit.
+If a run exceeds the limit, `check` reports the entire run and `fix` removes the comments subject to the limit.
+Wrapping respects the limit so a later pass can keep the text.
+
+The default leaves documentation length unrestricted.
+The `none` policy ignores the limit.
+An explicit `keep_kind` or `keep_regex` still takes precedence.
+Use `conservative` without an explicit documentation exemption to enforce the limit.
+The ordinary `max_lines` and `trailing` rules still exempt documentation.
+
+### Which comments the limits cover
 
 They cut across the policy rather than under it: a comment failing one is removed whatever the *policy* said about its kind, a tag included.
 A tagged comment still has to be short enough and still may not sit beside code.
@@ -139,7 +166,7 @@ These named comments remain outside shape rules.
 Style rules still apply to their surviving text.
 This repository pins every GitHub Action to a SHA and writes the version beside it as a comment that Renovate rewrites — a `keep_regex` names it, and it has to sit beside the line it annotates.
 
-**A comment that is not prose.** Documentation comments and licence notices are as long as their content requires.
+**Protected comments.** License notices remain outside the line limits.
 A directive is *addressed* to a tool, and a tool reads it where it sits: `x = 1  # noqa` silences a warning about that line and silences nothing a line above it.
 The protections no policy reaches — a shebang, an encoding line, a directive the language or its build reads — are out for the reason they are always out.
 

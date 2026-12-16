@@ -390,6 +390,22 @@ OComment recognizes shell, Python, Ruby, Perl, R, fish, Nushell and PowerShell p
 If the interpreter is missing, ambiguous or unsupported, pass `--language` explicitly."""
 
 
+GO_DOCUMENTATION = """\
+## Go documentation
+
+OComment follows [Go documentation conventions](https://go.dev/doc/comment) for packages, functions, methods, types, constants, and variables.
+A group of comments immediately before a declaration counts as documentation, even for an unexported name.
+A blank line or intervening code breaks the connection.
+Within a declaration group, a comment can document one specification.
+
+OComment uses tokens and nesting without running a Go parser.
+A line comment becomes `doc-line` and a block comment becomes `doc-block`.
+License notices and tool directives keep their own classifications.
+The `conservative` policy now keeps attached Go comments.
+Set [`max_doc_lines`](configuration.md#limiting-documentation) to limit their length.
+"""
+
+
 PROOF_AND_BUILD_GUIDE = """\
 ## Checking proofs and build files
 
@@ -577,6 +593,7 @@ def languages_page() -> str:
     lines.extend(
         [
             "",
+            GO_DOCUMENTATION,
             PROOF_AND_BUILD_GUIDE,
             "## Anything else",
             "",
