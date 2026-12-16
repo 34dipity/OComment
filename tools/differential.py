@@ -242,6 +242,8 @@ def same_json(left: object, right: object) -> bool:
 
 
 def check_edit_replay(case: dict[str, Any], payload: dict[str, Any]) -> str | None:
+    if case.get("operation") in {"scan", "scan-profile"}:
+        return None
     try:
         return _replay(case, payload)
     except (KeyError, TypeError, ValueError) as error:
@@ -261,8 +263,6 @@ def canonical_bytes(field: str, value: object) -> bytes:
 
 
 def _replay(case: dict[str, Any], payload: dict[str, Any]) -> str | None:
-    if case.get("operation") in {"scan", "scan-profile"}:
-        return None
     source = source_bytes(case)
     applying = case.get("operation") == "apply_edits"
     edits = case["edits"] if applying else payload["edits"]
