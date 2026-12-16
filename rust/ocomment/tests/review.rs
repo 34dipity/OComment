@@ -1,6 +1,10 @@
 //! The two formats a reader decides from, pinned byte for byte.
 
+#[path = "common/agent.rs"]
+mod agent;
 mod common;
+
+use agent::{assert_no_commands, suggested_command};
 
 use std::{path::Path, process::Output};
 use tempfile::TempDir;
@@ -511,17 +515,6 @@ fn keep_routes_use_the_longest_counted_run_across_mixed_markers() {
     assert_eq!(output.status.code(), Some(0), "{output:?}");
 }
 
-fn suggested_command(report: &str, marker: &str) -> Vec<String> {
-    let line = report
-        .lines()
-        .find_map(|line| line.strip_prefix(marker))
-        .unwrap_or_else(|| panic!("no {marker} in {report}"));
-    let mut commands = serde_json::Deserializer::from_str(line).into_iter::<Vec<String>>();
-    let command = commands.next().unwrap().unwrap();
-    assert_eq!(command[0], "ocomment");
-    command
-}
-
 fn repeat_command(root: &Path, command: &[String]) -> Output {
     let arguments: Vec<_> = command[1..].iter().map(String::as_str).collect();
     run(root, &arguments)
@@ -732,12 +725,7 @@ fn assert_findings_without_commands(output: &Output) {
     assert_eq!(output.status.code(), Some(1), "{output:?}");
     let report = std::str::from_utf8(&output.stdout).unwrap();
     assert!(report.contains("FINDING "), "{report}");
-    for marker in ["RECHECK ", "TIDY-ALL ", "REMOVE-ALL "] {
-        assert!(
-            !report.lines().any(|line| line.starts_with(marker)),
-            "{report}"
-        );
-    }
+    assert_no_commands(report);
 }
 
 #[test]
