@@ -2417,7 +2417,33 @@ fn tree_reports_use_the_configured_index_selection() {
 }
 
 #[test]
-fn explicit_base_overrides_a_configured_index() {
+fn a_base_does_not_redirect_configured_index_only_fixes() {
+    let directory = repository();
+    let root = directory.path();
+    let path = root.join("selected.rs");
+    fs::write(
+        root.join(".ocomment.toml"),
+        b"version = 1\n[git]\nstaged = true\nindex_only = true\n",
+    )
+    .unwrap();
+    fs::write(&path, b"fn f() {} // keep\n").unwrap();
+    git(root, &["add", "selected.rs"]);
+    git(root, &["commit", "-qm", "base"]);
+    fs::write(&path, b"fn f() {} // keep\nfn g() {} // staged\n").unwrap();
+    git(root, &["add", "selected.rs"]);
+    let working = b"fn f() {} // keep\nfn g() {} // working\n";
+    fs::write(&path, working).unwrap();
+    let output = run(root, &["fix", "--base", "HEAD"]);
+    assert_eq!(fs::read(&path).unwrap(), working, "{output:?}");
+    assert_eq!(output.status.code(), Some(1), "{output:?}");
+    assert_eq!(
+        git(root, &["show", ":selected.rs"]),
+        b"fn f() {} // keep\nfn g() {} \n"
+    );
+}
+
+#[test]
+fn explicit_base_selects_changed_reports_and_preserves_staged_scans() {
     let directory = repository();
     let root = directory.path();
     let path = root.join("selected.rs");
@@ -2438,7 +2464,7 @@ fn explicit_base_overrides_a_configured_index() {
         match command {
             "tags" => assert_eq!(report["counts"], serde_json::json!({"WORKING": 1})),
             "coverage" => assert_eq!(report["scanned"], 1),
-            _ => assert_eq!(report["files"].as_array().unwrap().len(), 1),
+            _ => assert_eq!(report["files"].as_array().unwrap().len(), 0),
         }
     }
     assert_eq!(fs::read(&path).unwrap(), source);

@@ -750,7 +750,7 @@ fn run_target(
         trace_run(&resolved, &args.paths, verbosity)?;
     }
     let progress = progress_enabled(common);
-    let staged = args.git.uses_index(&resolved);
+    let staged = args.git.staged || resolved.config.git.staged;
     if operation.writes() && !staged && args.paths.is_empty() {
         note_fix_scope(&resolved, common)?;
     }
