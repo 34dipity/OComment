@@ -752,6 +752,26 @@ fn diff_starts_a_replacement_before_the_first_blank_line_at_one() {
 }
 
 #[test]
+fn compact_diff_retains_the_first_of_two_matching_blank_lines() {
+    let directory = tempfile::tempdir().unwrap();
+    let path = directory.path().join("test.rs");
+    for ending in ["\n", "\r\n"] {
+        let source = ["// c", "x", "", "// c", "", "// c", ""].join(ending);
+        fs::write(&path, source).unwrap();
+        let result = run(
+            directory.path(),
+            &["diff", "--layout", "compact", "test.rs"],
+        );
+        assert_eq!(result.status.code(), Some(1));
+        let body = ["-// c", " x", " ", "-// c", "-", "-// c", ""].join(ending);
+        assert_eq!(
+            String::from_utf8(result.stdout).unwrap(),
+            format!("--- a/test.rs\n+++ b/test.rs\n@@ -1,6 +1,2 @@\n{body}")
+        );
+    }
+}
+
+#[test]
 fn check_diff_and_fix_follow_the_exit_contract() {
     let directory = tempfile::tempdir().unwrap();
     let path = directory.path().join("sample.rs");
