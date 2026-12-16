@@ -308,11 +308,22 @@ jobs:
             fi
           done < Dockerfile
 
-          docker buildx imagetools inspect "docker.io/$frontend" >/dev/null
-          docker buildx imagetools inspect "docker.io/library/$builder" >/dev/null
+          select_pinned_image() {
+            local reference=$1 registry
+            for registry in docker.io mirror.gcr.io; do
+              echo "Checking $registry/$reference" >&2
+              if docker buildx imagetools inspect "$registry/$reference" >/dev/null; then
+                echo "$registry/$reference"
+                return 0
+              fi
+            done
+            return 1
+          }
+          syntax=$(select_pinned_image "$frontend")
+          base=$(select_pinned_image "library/$builder")
           {
-            echo "CI_DOCKERFILE=docker.io/$frontend"
-            echo "CI_RUST_CONTEXT=$builder=docker-image://docker.io/library/$builder"
+            echo "CI_DOCKERFILE=$syntax"
+            echo "CI_RUST_CONTEXT=$builder=docker-image://$base"
           } >>"$GITHUB_ENV"
       - name: Build the image from source
         shell: bash

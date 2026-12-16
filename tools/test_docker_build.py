@@ -33,7 +33,8 @@ def run_step(
         stub = """
 docker() {
     printf '%s\\n' "$*" >&2
-    [[ $1 == buildx && $2 == imagetools && $3 == inspect ]]
+    [[ $1 == buildx && $2 == imagetools && $3 == inspect ]] || return 1
+    [[ $4 != "${DENIED:-}" && $4 != "${MISSING:-}" ]]
 }
 """
         result = subprocess.run(
@@ -66,3 +67,32 @@ class DockerBuild(unittest.TestCase):
             f"CI_RUST_CONTEXT={BUILDER}=docker-image://docker.io/library/{BUILDER}\n",
             output,
         )
+
+    def test_cache_only_replaces_the_unavailable_lookup(self) -> None:
+        for image, other in (
+            (FRONTEND, f"library/{BUILDER}"),
+            (f"library/{BUILDER}", FRONTEND),
+        ):
+            with self.subTest(image=image):
+                result, output = run_step(SELECT, DENIED=f"docker.io/{image}")
+                self.assertEqual(result.returncode, 0, result.stderr)
+                self.assertIn(
+                    f"imagetools inspect mirror.gcr.io/{image}", result.stderr
+                )
+                self.assertIn(f"mirror.gcr.io/{image}\n", output)
+                self.assertIn(f"docker.io/{other}\n", output)
+                self.assertNotIn(f"mirror.gcr.io/{other}", result.stderr)
+
+    def test_cache_miss_stops_the_job(self) -> None:
+        for image in (FRONTEND, f"library/{BUILDER}"):
+            with self.subTest(image=image):
+                result, output = run_step(
+                    SELECT,
+                    DENIED=f"docker.io/{image}",
+                    MISSING=f"mirror.gcr.io/{image}",
+                )
+                self.assertNotEqual(result.returncode, 0)
+                self.assertIn(
+                    f"imagetools inspect mirror.gcr.io/{image}", result.stderr
+                )
+                self.assertEqual(output, "")
