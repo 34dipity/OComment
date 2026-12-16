@@ -286,6 +286,18 @@ class RequestStream(unittest.TestCase):
     def test_only_json_whitespace_counts_as_blank(self) -> None:
         self.assert_malformed_lines("\f", "\v", " \t\f\r")
 
+    def test_both_drivers_allow_127_nested_containers_including_the_request(self) -> None:
+        for opening, closing in (("[", "]"), ('{"v":', "}"), ('[{"v":', "}]")):
+            levels = 126 // len(closing)
+            value = json.loads(opening * levels + "1" + closing * levels)
+            request = {"id": value, "operation": "scan", "language": "rust", "source_base64": ""}
+            self.assert_malformed_lines(json.dumps({**request, "id": [value]}))
+            for driver in (RUST, OCAML):
+                with self.subTest(driver=driver, opening=opening):
+                    reply, = run(driver, [request])
+                    self.assertEqual(reply["id"], value)
+                    self.assertTrue(reply["ok"]["valid"])
+
     def test_invalid_utf8_has_its_own_error_reply(self) -> None:
         valid = b'{"id":"ok","operation":"scan","language":"rust","source_base64":""}'
         invalid = valid.replace(b'":""', b'":"\xff"')

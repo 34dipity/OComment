@@ -285,21 +285,24 @@ let handle id fields =
 let valid_json line =
   let module Names = Set.Make (String) in
   let decoder = Jsonm.decoder ~encoding:`UTF_8 (`String line) in
-  let rec loop objects =
+  let rec loop remaining objects =
     match Jsonm.decode decoder with
-    | `Lexeme `Os -> loop (Names.empty :: objects)
+    | `Lexeme (`Os | `As) when remaining = 0 -> false
+    | `Lexeme `As -> loop (remaining - 1) objects
+    | `Lexeme `Ae -> loop (remaining + 1) objects
+    | `Lexeme `Os -> loop (remaining - 1) (Names.empty :: objects)
     | `Lexeme `Oe ->
-      (match objects with _ :: rest -> loop rest | [] -> false)
+      (match objects with _ :: rest -> loop (remaining + 1) rest | [] -> false)
     | `Lexeme (`Name name) ->
       (match objects with
        | fields :: rest when not (Names.mem name fields) ->
-         loop (Names.add name fields :: rest)
+         loop remaining (Names.add name fields :: rest)
        | _ -> false)
     | `Lexeme (`Float number) when not (Float.is_finite number) -> false
-    | `Lexeme _ -> loop objects
+    | `Lexeme _ -> loop remaining objects
     | `End -> true
     | `Error _ | `Await -> false
-  in loop []
+  in loop 127 []
 
 let response line =
   let error message = `Assoc ["id", `Null; "error", `String message] in
