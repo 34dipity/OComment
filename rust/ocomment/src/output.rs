@@ -1297,6 +1297,42 @@ fn concentration_of(group: &crate::advice::Group) -> Vec<(String, usize)> {
     rows
 }
 
+fn written_span(map: &SourceMap, span: ByteSpan) -> ByteSpan {
+    let offset = |at| {
+        map.original_to_output(at)
+            .expect("reported spans lie within the input")
+    };
+    ByteSpan::new(offset(span.start), offset(span.end))
+}
+
+fn render_fixed_spans(
+    output: &mut impl Write,
+    items: &[(&ProcessedFile, ByteSpan)],
+    options: &RenderOptions,
+) -> Result<()> {
+    let paint = options.presentation.color;
+    let blue = color("\x1b[38;5;75m", paint);
+    let dim = color("\x1b[2m", paint);
+    let reset = color("\x1b[0m", paint);
+    for group in items.chunk_by(|a, b| std::ptr::eq(a.0, b.0)) {
+        let file = group[0].0;
+        let source = file.result.output();
+        let map = SourceMap::from_edits(file.source.len(), &file.result.edits);
+        let index = LineIndex::new(source);
+        let path = display_path(&file.path, options.presentation.hyperlinks);
+        for (_, original) in group {
+            let span = written_span(&map, *original);
+            let (line, _) = index.line_column(span.start);
+            wrote(writeln!(
+                output,
+                "    {blue}{path}:{line}{reset}  {dim}{}{reset}",
+                preview(source, span, PREVIEW_COLUMNS)
+            ))?;
+        }
+    }
+    Ok(())
+}
+
 fn render_fixed(
     output: &mut impl Write,
     files: &[ProcessedFile],
@@ -1309,9 +1345,8 @@ fn render_fixed(
         color("\x1b[1m", paint),
         color("\x1b[0m", paint),
     );
-    let (green, blue, yellow) = (
+    let (green, yellow) = (
         color("\x1b[38;5;114m", paint),
-        color("\x1b[38;5;75m", paint),
         color("\x1b[38;5;179m", paint),
     );
     let summary = Summary::compute(files, skipped, options.operation);
@@ -1368,18 +1403,10 @@ fn render_fixed(
             output,
             "  {bold}{yellow}DECIDE{reset}  {instruction}"
         ))?;
-        for (file, span) in summaries {
-            let (line, _) = LineIndex::new(&file.source).line_column(span.start);
-            wrote(writeln!(
-                output,
-                "    {blue}{}:{line}{reset}  {dim}{}{reset}",
-                display_path(&file.path, options.presentation.hyperlinks),
-                preview(&file.source, span, PREVIEW_COLUMNS)
-            ))?;
-        }
+        render_fixed_spans(output, &summaries, options)?;
     }
     if !options.operation.removes() {
-        let left: Vec<(&ProcessedFile, &Comment)> = files
+        let left: Vec<(&ProcessedFile, ByteSpan)> = files
             .iter()
             .flat_map(|file| {
                 file.result
@@ -1387,7 +1414,7 @@ fn render_fixed(
                     .comments
                     .iter()
                     .filter(|comment| comment.action().removes())
-                    .map(move |comment| (file, comment))
+                    .map(move |comment| (file, comment.span))
             })
             .collect();
         if !left.is_empty() {
@@ -1397,19 +1424,10 @@ fn render_fixed(
                 "  {bold}{yellow}DECIDE{reset}  {}{dim}, left for you{reset}",
                 comments(left.len(), "")
             ))?;
-            for (file, comment) in left {
-                let index = LineIndex::new(&file.source);
-                let (line, _) = index.line_column(comment.span.start);
-                wrote(writeln!(
-                    output,
-                    "    {blue}{}:{line}{reset}  {dim}{}{reset}",
-                    display_path(&file.path, options.presentation.hyperlinks),
-                    preview(&file.source, comment.span, PREVIEW_COLUMNS)
-                ))?;
-            }
+            render_fixed_spans(output, &left, options)?;
         }
     }
-    let kept: Vec<(&ProcessedFile, &Comment)> = files
+    let kept: Vec<(&ProcessedFile, ByteSpan)> = files
         .iter()
         .flat_map(|file| {
             let report = &file.result.report;
@@ -1421,7 +1439,7 @@ fn render_fixed(
                         && !covered_by_a_run(report, comment)
                         && !has_summary_decision(report, comment)
                 })
-                .map(move |comment| (file, comment))
+                .map(move |comment| (file, comment.span))
         })
         .collect();
     if !kept.is_empty() {
@@ -1431,16 +1449,7 @@ fn render_fixed(
             "  {bold}{green}KEPT{reset}    {}{dim}, still in the files{reset}",
             comments(kept.len(), "")
         ))?;
-        for (file, comment) in kept {
-            let index = LineIndex::new(&file.source);
-            let (line, _) = index.line_column(comment.span.start);
-            wrote(writeln!(
-                output,
-                "    {blue}{}:{line}{reset}  {dim}{}{reset}",
-                display_path(&file.path, options.presentation.hyperlinks),
-                preview(&file.source, comment.span, PREVIEW_COLUMNS)
-            ))?;
-        }
+        render_fixed_spans(output, &kept, options)?;
     }
     wrote(writeln!(output))?;
     write_commentary(output, files, skipped, options)

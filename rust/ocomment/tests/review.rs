@@ -260,6 +260,34 @@ fn a_summary_warning_asks_for_a_decision_without_offering_a_deletion() {
 }
 
 #[test]
+fn fixed_summaries_point_to_the_file_the_writer_opens() {
+    let directory = long_summary();
+    let root = directory.path();
+    let file = root.join("summary.rs");
+    let summary = std::fs::read_to_string(&file).unwrap();
+    let before = "/// Read the input. Return the value.\npub fn read() {}\n";
+    let after = "/// Read the input.\n/// Return the value.\npub fn read() {}\n";
+    let tail = "// TODO: review\n/// Ready.\npub fn last() {}\n";
+    std::fs::write(
+        root.join(".ocomment.toml"),
+        b"version = 1\n[style]\nwrap = \"sentence\"\nspace_after_marker = true\n",
+    )
+    .unwrap();
+    let unspaced = summary.replace("/// Short", "///Short");
+    std::fs::write(&file, format!("{before}{unspaced}{tail}")).unwrap();
+    let output = run(root, &["fix", "--tidy", "--format", "review", "summary.rs"]);
+    let text = String::from_utf8_lossy(&output.stdout);
+    assert_eq!(output.status.code(), Some(1), "{text}");
+    assert_eq!(
+        std::fs::read_to_string(&file).unwrap(),
+        format!("{after}{summary}{tail}")
+    );
+    assert!(text.contains("summary.rs:4  /// Short summary."), "{text}");
+    assert!(text.contains("summary.rs:6  // TODO: review"), "{text}");
+    assert!(text.contains("summary.rs:7  /// Ready."), "{text}");
+}
+
+#[test]
 fn the_summary_decision_has_no_replacement_or_removal_route() {
     let directory = long_summary();
     let output = run(
