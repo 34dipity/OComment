@@ -364,6 +364,15 @@ fn hook_commands_cannot_switch_policies_through_a_directory_symlink() {
             assert_eq!(status, 2, "{args:?} {report}");
             assert!(report.contains("FINDING "), "{report}");
             assert_no_commands(&report);
+            let keep = report
+                .lines()
+                .find_map(|line| line.strip_prefix("KEEP "))
+                .unwrap();
+            assert_eq!(
+                cwd.join(keep).canonicalize().unwrap(),
+                root.join(".ocomment.toml"),
+                "{args:?} {report}"
+            );
             assert_eq!(std::fs::read_to_string(&file).unwrap(), source);
         }
     }

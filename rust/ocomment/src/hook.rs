@@ -214,12 +214,17 @@ fn judge(
         });
     }
     let cwd = cwd.unwrap_or(&resolved.cwd);
+    let through_link = cwd.ancestors().any(Path::is_symlink);
     let target = resolved.cwd.join(path);
     let options = RenderOptions {
-        settings_file: resolved.settings_file.clone(),
+        settings_file: if through_link {
+            config::lexical(&resolved.cwd.join(&resolved.settings_file))
+        } else {
+            resolved.settings_file.clone()
+        },
         command_args: if subject == output::Subject::OnDisk
             && !resolved.config.git.staged
-            && !cwd.ancestors().any(Path::is_symlink)
+            && !through_link
             && target.symlink_metadata().is_ok_and(|meta| meta.is_file())
         {
             common.hook_arguments(target)
