@@ -1980,33 +1980,44 @@ fn scan_for_counts(
     Ok(files)
 }
 
-fn run_coverage(target: &TargetArgs, common: &CommonArgs) -> Result<u8> {
-    let mut resolved = config::load(common.config.as_deref())?;
-    apply_cli_overrides(&mut resolved, common);
+fn report_targets(
+    command: &str,
+    target: &TargetArgs,
+    resolved: &mut config::ResolvedConfig,
+    common: &CommonArgs,
+) -> Result<files::Discovery> {
     let (paths, stdin) = target_paths(&target.paths, false, target.git.staged)?;
     ensure!(
         !stdin,
-        "coverage reports on a walk; standard input is one source with no walk around it"
+        "{command} reports on a walk; standard input is one source with no walk around it"
     );
-    let (discovery, not_walked) = if target.git.staged {
-        let staged = git::discover_staged(
+    if target.git.staged {
+        git::discover_staged(
             &paths,
-            &mut resolved,
+            resolved,
             common.language(),
             common.dialect(),
             common.verbosity(),
-        )?;
-        (staged, Vec::new())
+        )
     } else {
-        let discovery = read_targets(&paths, stdin, &resolved, common)?;
+        read_targets(&paths, stdin, resolved, common)
+    }
+}
+
+fn run_coverage(target: &TargetArgs, common: &CommonArgs) -> Result<u8> {
+    let mut resolved = config::load(common.config.as_deref())?;
+    apply_cli_overrides(&mut resolved, common);
+    let discovery = report_targets("coverage", target, &mut resolved, common)?;
+    let not_walked = if target.git.staged {
+        Vec::new()
+    } else {
         let reached: Vec<PathBuf> = discovery
             .files
             .iter()
             .map(|file| file.path.clone())
             .chain(discovery.skipped.iter().map(|item| item.path.clone()))
             .collect();
-        let not_walked = files::not_walked(&paths, &resolved, &reached)?;
-        (discovery, not_walked)
+        files::not_walked(&target.paths, &resolved, &reached)?
     };
     let coverage = coverage::Coverage::compute(&discovery.files, &discovery.skipped, &not_walked);
     coverage::render(&coverage, common.output.format)?;
@@ -2017,22 +2028,7 @@ fn run_coverage(target: &TargetArgs, common: &CommonArgs) -> Result<u8> {
 fn run_tags(target: &TargetArgs, common: &CommonArgs) -> Result<u8> {
     let mut resolved = config::load(common.config.as_deref())?;
     apply_cli_overrides(&mut resolved, common);
-    let (paths, stdin) = target_paths(&target.paths, false, target.git.staged)?;
-    ensure!(
-        !stdin,
-        "tags reports on a walk; standard input is one source with no walk around it"
-    );
-    let discovery = if target.git.staged {
-        git::discover_staged(
-            &paths,
-            &mut resolved,
-            common.language(),
-            common.dialect(),
-            common.verbosity(),
-        )?
-    } else {
-        read_targets(&paths, stdin, &resolved, common)?
-    };
+    let discovery = report_targets("tags", target, &mut resolved, common)?;
     let plugin_host = plugin::PluginHost::load(&resolved.root, &resolved.config.plugins)?;
     let mut inventory = tags::Inventory::new(&resolved.config.policy.allow);
     let mut scanners = HashMap::new();
