@@ -23,16 +23,26 @@ fn reject_unknown_and_multiple_suites_before_preparing_a_container() {
 }
 
 #[cfg(unix)]
-#[test]
-fn prepare_shared_tools_before_the_first_build() {
+fn mock_commands(docker: &str) -> tempfile::TempDir {
     use std::{fs, os::unix::fs::PermissionsExt};
 
     let tools = tempfile::tempdir().unwrap();
     for (name, body) in [
         ("git", r"printf 'spec/fixtures/v1/haskell.json\000'"),
-        (
-            "docker",
-            r#"case "$*" in
+        ("docker", docker),
+    ] {
+        let file = tools.path().join(name);
+        fs::write(&file, format!("#!/bin/sh\n{body}\n")).unwrap();
+        fs::set_permissions(file, fs::Permissions::from_mode(0o755)).unwrap();
+    }
+    tools
+}
+
+#[cfg(unix)]
+#[test]
+fn prepare_shared_tools_before_the_first_build() {
+    let tools = mock_commands(
+        r#"case "$*" in
   "volume create "*) printf '%064d\n' 1 ;;
   "volume rm "*) ;;
   "run "*)
@@ -42,12 +52,7 @@ fn prepare_shared_tools_before_the_first_build() {
     esac ;;
   *) exit 2 ;;
 esac"#,
-        ),
-    ] {
-        let file = tools.path().join(name);
-        fs::write(&file, format!("#!/bin/sh\n{body}\n")).unwrap();
-        fs::set_permissions(file, fs::Permissions::from_mode(0o755)).unwrap();
-    }
+    );
     for args in [&[][..], &["ghc"][..]] {
         let result = Command::new(env!("CARGO_BIN_EXE_xtask"))
             .env("PATH", tools.path())
@@ -76,14 +81,8 @@ esac"#,
 #[cfg(unix)]
 #[test]
 fn properties_require_the_edit_batch_check_on_every_pass() {
-    use std::{fs, os::unix::fs::PermissionsExt};
-
-    let tools = tempfile::tempdir().unwrap();
-    for (name, body) in [
-        ("git", r"printf 'spec/fixtures/v1/haskell.json\000'"),
-        (
-            "docker",
-            r#"case "$*" in
+    let tools = mock_commands(
+        r#"case "$*" in
   "volume create "*) printf '%064d\n' 1 ;;
   *" cargo test "*)
     printf '%s\n' \
@@ -97,12 +96,7 @@ fn properties_require_the_edit_batch_check_on_every_pass() {
         fi ;;
     esac ;;
 esac"#,
-        ),
-    ] {
-        let file = tools.path().join(name);
-        fs::write(&file, format!("#!/bin/sh\n{body}\n")).unwrap();
-        fs::set_permissions(file, fs::Permissions::from_mode(0o755)).unwrap();
-    }
+    );
     for (batch, passes) in [("no", false), ("yes", true)] {
         let output = Command::new(env!("CARGO_BIN_EXE_xtask"))
             .env("PATH", tools.path())
