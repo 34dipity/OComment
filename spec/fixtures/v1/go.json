@@ -2,6 +2,66 @@
   "version": 1,
   "cases": [
     {
+      "id": "go-cgo-cr-before-note",
+      "language": "go",
+      "operation": "transform",
+      "options": {
+        "policy": "all",
+        "layout": "lines"
+      },
+      "source_utf8": "package sample\n\n// static int answer(void) { return 42; }\nimport (\r// no preamble\n\"C\"\n)\n",
+      "note": "A carriage return keeps the trailing note on the same line as the opening parenthesis.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 16,
+            "end": 57,
+            "kind": "load-bearing",
+            "action": "keep"
+          },
+          {
+            "start": 67,
+            "end": 81,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "package sample\n\n// static int answer(void) { return 42; }\nimport (\r\n\"C\"\n)\n"
+      }
+    },
+    {
+      "id": "go-cgo-cr-after-block",
+      "language": "go",
+      "operation": "transform",
+      "options": {
+        "policy": "all",
+        "layout": "lines"
+      },
+      "source_utf8": "package sample\n\n// static int answer(void) { return 42; }\nimport (\n/* member */\r\"C\"\n)\n",
+      "note": "The path stays on the same line as the block across a carriage return.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 16,
+            "end": 57,
+            "kind": "load-bearing",
+            "action": "keep"
+          },
+          {
+            "start": 67,
+            "end": 79,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "package sample\n\n// static int answer(void) { return 42; }\nimport (\n\r\"C\"\n)\n"
+      }
+    },
+    {
       "id": "go-cgo-cr-direct",
       "language": "go",
       "operation": "transform",

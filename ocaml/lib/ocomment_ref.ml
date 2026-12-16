@@ -1588,9 +1588,8 @@ let scan_go source options accumulator =
   let rec trivia pos line attached =
     if pos >= size then pos, false else
     match Bytes.get source pos with
-    | ' ' | '\t' -> trivia (pos + 1) line attached
-    | '\r' | '\n' ->
-      trivia (Lexeme.consume_newline source pos) `Blank (line = `Leading)
+    | ' ' | '\t' | '\r' -> trivia (pos + 1) line attached
+    | '\n' -> trivia (pos + 1) `Blank (line = `Leading)
     | '/' when starts source pos "//" || starts source pos "/*" ->
       let after = if Bytes.get source (pos + 1) = '/'
         then line_end source (pos + 2) else fst (block_end source pos false) in
