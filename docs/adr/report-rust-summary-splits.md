@@ -17,7 +17,7 @@ A blank line would change the paragraph structure.
 ## Decision
 
 Preserve a Rust documentation summary if sentence wrapping would split a line longer than 200 characters.
-Report a warning for the proposed split.
+Warn only when the documentation limit permits the split across the whole run.
 Use the source text after the comment marker as a conservative estimate.
 Count Unicode characters.
 Leave the paragraph boundary to the writer.
