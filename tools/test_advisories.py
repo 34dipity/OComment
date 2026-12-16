@@ -1,8 +1,36 @@
+import json
 import unittest
 from io import BytesIO
 from unittest.mock import patch
 
 from tools import check_advisories
+
+
+class BatchReplies(unittest.TestCase):
+    def test_bad_replies_fail_with_a_diagnostic(self) -> None:
+        replies: tuple[object, ...] = (
+            None,
+            [],
+            {},
+            {"results": {}},
+            {"results": []},
+            {"results": [{}, {}]},
+            {"results": [None]},
+            {"results": [{"error": "offline"}]},
+            {"results": [{"vulns": {}}]},
+            {"results": [{"vulns": [None]}]},
+            {"results": [{"vulns": [{}]}]},
+            {"results": [{"vulns": [{"id": False}]}]},
+            {"results": [{"vulns": [{"id": " "}]}]},
+            {"results": [{"next_page_token": True}]},
+        )
+        for reply in replies:
+            with (
+                self.subTest(reply=reply),
+                patch("urllib.request.urlopen", return_value=BytesIO(json.dumps(reply).encode())),
+                self.assertRaisesRegex(ValueError, "OSV"),
+            ):
+                check_advisories.advisories([("npm", "one", "1.0.0")])
 
 
 class AdvisoryExceptions(unittest.TestCase):

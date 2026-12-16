@@ -71,6 +71,10 @@ ACCEPTED: dict[str, tuple[Package, str]] = {
 }
 
 
+class InvalidResponseError(ValueError):
+    pass
+
+
 class Unreadable(Exception):
     pass
 
@@ -96,6 +100,33 @@ def npm_packages() -> list[tuple[str, str, str]]:
     return found
 
 
+def result_page(result: object) -> tuple[list[str], str]:
+    if not isinstance(result, dict) or "error" in result:
+        raise InvalidResponseError("OSV returned an invalid package result")
+    vulnerabilities = result.get("vulns", [])
+    if not isinstance(vulnerabilities, list):
+        raise InvalidResponseError("OSV returned an invalid vulnerability list")
+    identifiers = []
+    for item in vulnerabilities:
+        identifier = item.get("id") if isinstance(item, dict) else None
+        if not isinstance(identifier, str) or not identifier.strip():
+            raise InvalidResponseError("OSV returned an invalid advisory identifier")
+        identifiers.append(identifier)
+    token = result.get("next_page_token", "")
+    if not isinstance(token, str):
+        raise InvalidResponseError("OSV returned an invalid continuation token")
+    return identifiers, token
+
+
+def batch_results(document: object, count: int) -> list[tuple[list[str], str]]:
+    if not isinstance(document, dict) or "error" in document:
+        raise InvalidResponseError("OSV returned an invalid batch")
+    results = document.get("results")
+    if not isinstance(results, list) or len(results) != count:
+        raise InvalidResponseError(f"OSV must return exactly {count} package results")
+    return [result_page(result) for result in results]
+
+
 def advisories(packages: list[tuple[str, str, str]]) -> Affected:
     queries = [
         {"package": {"name": name, "ecosystem": ecosystem}, "version": version}
@@ -108,13 +139,13 @@ def advisories(packages: list[tuple[str, str, str]]) -> Affected:
     )
     try:
         with urllib.request.urlopen(request, timeout=60) as response:
-            results = json.load(response)["results"]
-    except (urllib.error.URLError, TimeoutError, KeyError) as error:
+            results = batch_results(json.load(response), len(packages))
+    except (urllib.error.URLError, TimeoutError) as error:
         raise Unreadable(str(error)) from error
     found: Affected = {}
-    for query, result in zip(packages, results, strict=True):
-        for vulnerability in result.get("vulns", []):
-            found.setdefault(vulnerability["id"], set()).add((query[0], query[1]))
+    for query, (identifiers, _) in zip(packages, results, strict=True):
+        for identifier in identifiers:
+            found.setdefault(identifier, set()).add((query[0], query[1]))
     return found
 
 
@@ -175,6 +206,9 @@ def main() -> int:
     packages = crates() + npm_packages()
     try:
         found = advisories(packages)
+    except (InvalidResponseError, json.JSONDecodeError, UnicodeDecodeError) as error:
+        print(f"invalid OSV response ({error})", file=sys.stderr)
+        return 1
     except Unreadable as error:
         if arguments.best_effort:
             print(f"not checked: OSV could not be read ({error})")
