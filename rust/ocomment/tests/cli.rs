@@ -9015,12 +9015,12 @@ fn doctor_strips_control_sequences_from_a_probed_tools_version_line() {
 #[test]
 fn doctor_reports_the_environment_it_resolved() {
     let directory = tempfile::tempdir().unwrap();
-    let cwd = dunce::canonicalize(directory.path()).unwrap();
+    let cwd = directory.path();
     let empty = tempfile::tempdir().unwrap();
     let doctor = |no_color: Option<&str>| {
         let mut command = command();
         command
-            .current_dir(&cwd)
+            .current_dir(cwd)
             .env("PATH", test_path())
             .env("XDG_CONFIG_HOME", empty.path())
             .arg("doctor");
@@ -9040,11 +9040,11 @@ fn doctor_reports_the_environment_it_resolved() {
 
     let report = doctor(None);
     assert!(
-        report.contains(&format!("cwd: {}", cwd.display())),
+        reports_path(&report, "cwd: ", "", cwd),
         "doctor never said where it was standing:\n{report}"
     );
     assert!(
-        report.contains("root: "),
+        reports_path(&report, "root: ", "", cwd),
         "doctor never said what it took as the root:\n{report}"
     );
     assert!(
@@ -9064,18 +9064,15 @@ fn doctor_reports_the_environment_it_resolved() {
         "doctor ignored the NO_COLOR that silences its colour"
     );
 
-    let created = run(&cwd, &["init", "config"]);
+    let created = run(cwd, &["init", "config"]);
     assert_eq!(created.status.code(), Some(0));
     let report = doctor(None);
     assert!(
-        report.contains(&format!(
-            "config: project {}",
-            cwd.join(".ocomment.toml").display()
-        )),
+        reports_path(&report, "config: project ", "", &cwd.join(".ocomment.toml")),
         "doctor did not name the project configuration it found:\n{report}"
     );
     assert!(
-        report.contains(&format!("root: {}", cwd.display())),
+        reports_path(&report, "root: ", "", cwd),
         "the project file did not move the root with it:\n{report}"
     );
 }
