@@ -730,13 +730,22 @@ pub fn load_from(cwd: &Path, explicit: Option<&Path>) -> Result<ResolvedConfig> 
     validate_languages(&config)?;
     validate_policy_regexes(&config)?;
     let overrides = compile_overrides(&config.overrides)?;
+    let settings_file = if let Some(path) = explicit {
+        path.to_path_buf()
+    } else if trace.project.is_some() {
+        cwd.strip_prefix(&root)?
+            .components()
+            .map(|_| "..")
+            .collect::<PathBuf>()
+            .join(CONFIG_FILE)
+    } else {
+        CONFIG_FILE.into()
+    };
     Ok(ResolvedConfig {
         config,
         configured_profiles,
         trace,
-        settings_file: explicit
-            .unwrap_or_else(|| Path::new(CONFIG_FILE))
-            .to_path_buf(),
+        settings_file,
         root,
         cwd,
         cli_overrides: CliOverrides::default(),

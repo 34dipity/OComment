@@ -6738,6 +6738,27 @@ fn keep_hints_name_the_explicit_configuration() {
 }
 
 #[test]
+fn keep_hints_resolve_parent_configuration_from_the_invocation_directory() {
+    let directory = repository();
+    let root = directory.path();
+    git(root, &["commit", "--allow-empty", "-qm", "base"]);
+    let child = root.join("src/module");
+    fs::create_dir_all(&child).unwrap();
+    fs::write(root.join(".ocomment.toml"), "version = 1\n").unwrap();
+    fs::write(child.join("sample.rs"), "fn f() {} // remove\n").unwrap();
+    git(root, &["add", "src"]);
+    let file = Path::new("..").join("..").join(".ocomment.toml");
+    let expected = file.to_str().unwrap();
+    for selection in [&["--staged"][..], &["--base", "HEAD"], &["sample.rs"]] {
+        assert_eq!(
+            keep_hints(&child, selection),
+            [expected, expected],
+            "{selection:?}"
+        );
+    }
+}
+
+#[test]
 fn check_writes_its_summary_to_standard_error() {
     let directory = tempfile::tempdir().unwrap();
     fs::write(
