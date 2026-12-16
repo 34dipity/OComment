@@ -1746,13 +1746,25 @@ fn render_human(
                     || !file.result.report.runs.is_empty()
             }
         };
-        let lines = (!file.result.report.diagnostics.is_empty() || reports_comments)
-            .then(|| LineIndex::new(&file.source));
-        for diagnostic in &file.result.report.diagnostics {
+        let diagnostics = &file.result.report.diagnostics;
+        let applied = (options.applied && file.result.changed() && !diagnostics.is_empty())
+            .then(|| SourceMap::from_edits(file.source.len(), &file.result.edits));
+        let lines = (!diagnostics.is_empty() || reports_comments).then(|| {
+            LineIndex::new(if applied.is_some() {
+                file.result.output()
+            } else {
+                &file.source
+            })
+        });
+        for diagnostic in diagnostics {
+            let at = applied
+                .as_ref()
+                .and_then(|map| map.original_to_output(diagnostic.span.start))
+                .unwrap_or(diagnostic.span.start);
             let (line, column) = lines
                 .as_ref()
                 .expect("a diagnostic requested a line index")
-                .line_column(diagnostic.span.start);
+                .line_column(at);
             let message = format!(
                 "{}:{line}:{column}: {}{}[{}]{}: {}",
                 display_path(&file.path, presentation.hyperlinks),

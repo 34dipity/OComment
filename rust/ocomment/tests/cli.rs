@@ -1241,6 +1241,41 @@ fn staged_generated_lockfiles_preserve_index_and_working_tree() {
 }
 
 #[test]
+fn staged_summary_locations_follow_applied_edits() {
+    let directory = repository();
+    let root = directory.path();
+    fs::write(
+        root.join(".ocomment.toml"),
+        b"version = 1\n[style]\nwrap = \"sentence\"\n",
+    )
+    .unwrap();
+    let path = root.join("api.rs");
+    let staged = format!(
+        "/// Read input. Return it.\npub fn read() {{}}\n/// Short summary. {}\npub fn other() {{}}\n",
+        "x".repeat(186)
+    );
+    fs::write(&path, &staged).unwrap();
+    git(root, &["add", "api.rs"]);
+    let working = format!("{staged}pub fn local() {{}}\n");
+    fs::write(&path, &working).unwrap();
+    for (command, line) in [("check", 3), ("fix", 4)] {
+        let output = run(root, &[command, "--staged", "--format", "human", "api.rs"]);
+        assert_eq!(output.status.code(), Some(1), "{output:?}");
+        let text = String::from_utf8_lossy(&output.stdout);
+        assert!(
+            text.contains(&format!("api.rs:{line}:1: warning[rust-summary]")),
+            "{text}"
+        );
+    }
+    let written = staged.replace("input. Return", "input.\n/// Return");
+    assert_eq!(git(root, &["show", ":api.rs"]), written.as_bytes());
+    assert_eq!(
+        fs::read_to_string(&path).unwrap(),
+        format!("{written}pub fn local() {{}}\n")
+    );
+}
+
+#[test]
 fn staged_summary_warnings_only_cover_added_lines() {
     let directory = repository();
     let root = directory.path();
