@@ -276,12 +276,13 @@ fn file_items(
         .filter(|run| run.comments > 0)
         .filter_map(|run| item_of(file, &lines, run, policy))
         .collect();
-    items.extend(style_decisions(file, &lines, &index, map.as_ref()));
+    items.extend(style_decisions(file, source, &lines, &index, map.as_ref()));
     items
 }
 
 fn style_decisions(
     file: &ProcessedFile,
+    source: &[u8],
     lines: &[String],
     index: &crate::output::LineIndex,
     map: Option<&SourceMap>,
@@ -292,6 +293,7 @@ fn style_decisions(
         if diagnostic.is_rust_summary()
             && let Some(item) = style_item(
                 file,
+                source,
                 lines,
                 index,
                 map.map_or(diagnostic.span, |m| written_span(m, diagnostic.span)),
@@ -308,6 +310,7 @@ fn style_decisions(
     for run in &report.runs {
         if let Some(item) = style_item(
             file,
+            source,
             lines,
             index,
             run.span,
@@ -330,6 +333,7 @@ fn style_decisions(
         }
         if let Some(item) = style_item(
             file,
+            source,
             lines,
             index,
             comment.span,
@@ -345,6 +349,7 @@ fn style_decisions(
 
 fn style_item(
     file: &ProcessedFile,
+    source: &[u8],
     lines: &[String],
     index: &crate::output::LineIndex,
     span: ocomment_core::ByteSpan,
@@ -362,7 +367,8 @@ fn style_item(
         return None;
     }
     let old: Vec<String> = lines.get(first - 1..last)?.to_vec();
-    let head = lines.get(first - 1)?.get(..column.saturating_sub(1))?;
+    let start = span.start.checked_sub(column - 1)?;
+    let head = String::from_utf8_lossy(source.get(start..span.start)?);
     let new = replacement.map_or_else(Vec::new, |bytes| {
         let text = String::from_utf8_lossy(bytes);
         format!("{head}{text}")

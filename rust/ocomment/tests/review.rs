@@ -335,6 +335,35 @@ fn agent_fixes_keep_unanswered_decisions_and_drop_applied_ones() {
 }
 
 #[test]
+fn summary_decisions_starting_beyond_the_preview_survive() {
+    let directory = long_summary();
+    let root = directory.path();
+    let path = root.join("summary.rs");
+    let source = std::fs::read_to_string(&path).unwrap();
+    for indent in [" ".repeat(80), "\t".repeat(80)] {
+        std::fs::write(&path, format!("{indent}{source}")).unwrap();
+        let output = run(root, &["check", "--format", "json", "summary.rs"]);
+        assert_eq!(output.status.code(), Some(1), "{output:?}");
+        let report: serde_json::Value = serde_json::from_slice(&output.stdout).unwrap();
+        let decision = &report["decisions"][0];
+        assert_eq!(decision["decision"], "rust-summary", "{report}");
+        let finding = &decision["findings"][0];
+        assert_eq!(finding["column"], 81);
+        assert_eq!(finding["span"]["start"], 80);
+        for command in ["check", "fix"] {
+            let out = run(root, &[command, "--format", "agent", "summary.rs"]);
+            let text = String::from_utf8(out.stdout).unwrap();
+            assert_eq!(out.status.code(), Some(1), "{text}");
+            assert!(
+                text.contains("DECIDE choose where the Rust summary ends"),
+                "{text}"
+            );
+            assert!(text.contains("FINDING summary.rs:1\n"), "{text}");
+        }
+    }
+}
+
+#[test]
 fn the_summary_decision_has_no_replacement_or_removal_route() {
     let directory = long_summary();
     let output = run(
