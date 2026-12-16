@@ -9,9 +9,9 @@ import tomllib
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING or __package__:
-    from .differential import run, same_json
+    from .differential import JsonObject, run, same_json
 else:
-    from differential import run, same_json
+    from differential import JsonObject, run, same_json
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 RUST = ROOT / "rust/target/debug/examples/ref_driver"
@@ -19,6 +19,13 @@ OCAML = ROOT / "ocaml/_build/default/bin/main.exe"
 LANGUAGES = ROOT / "spec/languages.toml"
 
 DEFAULT_CASES = 2000
+
+Languages = list[tuple[str, list[str]]]
+Tokens = list[str | bytes]
+Options = dict[str, str | bool]
+Difference = tuple[JsonObject, JsonObject, JsonObject]
+Signature = tuple[str, tuple[str, ...], tuple[tuple[str, object, object], ...]]
+Reproduction = tuple[bytes, JsonObject, JsonObject, JsonObject]
 
 COMMENT_MARKERS = [
     "//", "///", "//!", "/*", "*/", "/**", "/*!", "(*", "*)", "<!--", "-->",
@@ -203,25 +210,27 @@ POLICIES = ["conservative", "standard", "all"]
 LAYOUTS = ["lines", "columns", "compact"]
 
 
-def built_in_languages():
+def built_in_languages() -> Languages:
     table = tomllib.loads(LANGUAGES.read_text(encoding="utf-8"))
     return [(entry["name"], entry["dialects"]) for entry in table["languages"]]
 
 
-def random_tokens(rng):
-    tokens = [rng.choice(TOKENS) for _ in range(rng.randint(1, 24))]
+def random_tokens(rng: random.Random) -> Tokens:
+    tokens: Tokens = [rng.choice(TOKENS) for _ in range(rng.randint(1, 24))]
     if rng.random() < 0.1:
         tokens[rng.randrange(len(tokens))] = rng.choice(INVALID_UTF8)
     return tokens
 
 
-def assemble(tokens):
+def assemble(tokens: Tokens) -> bytes:
     return b"".join(
         token if isinstance(token, bytes) else token.encode("utf-8") for token in tokens
     )
 
 
-def request(identifier, language, source, options, operation):
+def request(
+    identifier: str, language: str, source: bytes, options: Options, operation: str
+) -> JsonObject:
     return {
         "id": identifier,
         "operation": operation,
@@ -231,8 +240,8 @@ def request(identifier, language, source, options, operation):
     }
 
 
-def random_options(rng, dialects):
-    options = {"policy": rng.choice(POLICIES), "layout": rng.choice(LAYOUTS)}
+def random_options(rng: random.Random, dialects: list[str]) -> Options:
+    options: Options = {"policy": rng.choice(POLICIES), "layout": rng.choice(LAYOUTS)}
     if len(dialects) > 1:
         options["dialect"] = rng.choice(dialects)
     if rng.random() < 0.1:
@@ -242,7 +251,7 @@ def random_options(rng, dialects):
     return options
 
 
-def compare(requests):
+def compare(requests: list[JsonObject]) -> list[Difference]:
     rust = run(RUST, requests)
     ocaml = run(OCAML, requests)
     return [
@@ -252,10 +261,10 @@ def compare(requests):
     ]
 
 
-def difference_paths(left, right, prefix=""):
+def difference_paths(left: object, right: object, prefix: str = "") -> list[str]:
     if type(left) is not type(right):
         return [f"{prefix}:type"]
-    if isinstance(left, dict):
+    if isinstance(left, dict) and isinstance(right, dict):
         paths = []
         for key in sorted(set(left) | set(right)):
             if key not in left or key not in right:
@@ -263,17 +272,17 @@ def difference_paths(left, right, prefix=""):
             else:
                 paths.extend(difference_paths(left[key], right[key], f"{prefix}.{key}"))
         return paths
-    if isinstance(left, list):
+    if isinstance(left, list) and isinstance(right, list):
         if len(left) != len(right):
             return [f"{prefix}:length"]
         paths = []
-        for item, other in zip(left, right):
+        for item, other in zip(left, right, strict=True):
             paths.extend(difference_paths(item, other, f"{prefix}[]"))
         return sorted(set(paths))
     return [] if left == right else [prefix]
 
 
-def signature(language, left, right):
+def signature(language: str, left: object, right: object) -> Signature:
     paths = tuple(sorted(set(difference_paths(left, right))))
     named = []
     for path in paths:
@@ -282,7 +291,7 @@ def signature(language, left, right):
     return (language, paths, tuple(named))
 
 
-def extract(value, path):
+def extract(value: object, path: str) -> object:
     for step in path.lstrip(".").split("."):
         if step.endswith("[]"):
             step = step[:-2]
@@ -299,7 +308,9 @@ def extract(value, path):
     return value
 
 
-def shrink(item, tokens, language, budget):
+def shrink(
+    item: JsonObject, tokens: Tokens, language: str, budget: int
+) -> tuple[bytes, JsonObject, JsonObject]:
     current = list(tokens)
     probes = budget
     changed = True
@@ -324,7 +335,9 @@ def shrink(item, tokens, language, budget):
     return assemble(current), left, right
 
 
-def sweep(seed, cases, languages):
+def sweep(
+    seed: int, cases: int, languages: Languages
+) -> tuple[int, dict[str, Tokens], list[Difference]]:
     rng = random.Random(seed)
     total = 0
     divergences = []
@@ -354,7 +367,7 @@ def sweep(seed, cases, languages):
     return total, sources, divergences
 
 
-def main(argv):
+def main(argv: list[str]) -> int:
     parser = argparse.ArgumentParser(
         description="Fuzz the Rust engine against the OCaml reference.",
         epilog="An on-demand check. What it finds belongs in spec/fixtures/v1/hazards.json.",
@@ -394,7 +407,7 @@ def main(argv):
     seeds = arguments.seed or [1]
     languages = built_in_languages()
 
-    found = {}
+    found: dict[Signature, Reproduction] = {}
     total = 0
     diverged = 0
     for seed in seeds:
