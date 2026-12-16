@@ -61,7 +61,7 @@ Usage: ocomment [OPTIONS] [PATH]...
        ocomment <COMMAND>
 
 Commands:
-  check        Report removable comments (default command)
+  check        Report removals, rewrites, and Rust summary warnings
   fix          Remove comments in place through an atomic, rollback-backed transaction
   diff         Print a unified diff of the changes fix would make
   scan         List every comment with its kind, disposition and byte span
@@ -410,7 +410,7 @@ FILES
 
 EXAMPLES
   ocomment
-      Check the current directory and report removable comments.
+      Run the default command, `check`, on the current directory.
   ocomment fix --policy all --layout compact src
       Remove every comment under src and close the gaps it leaves.
   ocomment fix --tidy --staged
@@ -426,7 +426,7 @@ SEE ALSO
 
 ```console
 $ ocomment check --help
-Report removable comments (default command)
+Report removals, rewrites, and Rust summary warnings
 
 Usage: ocomment check [OPTIONS] [PATH]...
 

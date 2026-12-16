@@ -54,7 +54,7 @@ FILES
 
 EXAMPLES
   ocomment
-      Check the current directory and report removable comments.
+      Run the default command, `check`, on the current directory.
   ocomment fix --policy all --layout compact src
       Remove every comment under src and close the gaps it leaves.
   ocomment fix --tidy --staged
@@ -96,7 +96,7 @@ User configuration, merged over the built\-in defaults.
 .SH EXAMPLES
 .TP
 .B ocomment
-Check the current directory and report removable comments.
+Run the default command, \fBcheck\fR, on the current directory.
 .TP
 .B ocomment fix \-\-policy all \-\-layout compact src
 Remove every comment under src and close the gaps it leaves.
@@ -348,7 +348,7 @@ impl From<TraceChoice> for TraceMode {
 
 #[derive(Subcommand)]
 enum Command {
-    /// Report removable comments (default command)
+    /// Report removals, rewrites, and Rust summary warnings
     Check(TargetArgs),
     /// Remove comments in place through an atomic, rollback-backed transaction
     Fix(FixArgs),

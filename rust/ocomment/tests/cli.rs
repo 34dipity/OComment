@@ -5289,7 +5289,10 @@ fn help_describes_every_subcommand() {
         );
     }
     let expected = [
-        ("check", "Report removable comments (default command)"),
+        (
+            "check",
+            "Report removals, rewrites, and Rust summary warnings",
+        ),
         (
             "fix",
             "Remove comments in place through an atomic, rollback-backed transaction",
@@ -5344,6 +5347,7 @@ fn help_documents_exit_status_files_and_examples() {
     assert_eq!(output.status.code(), Some(0));
     let help = String::from_utf8(output.stdout).unwrap();
     for needle in [
+        "Run the default command, `check`, on the current directory.",
         "EXIT STATUS",
         "`check` or `fix` needs a decision on a Rust summary.",
         "FILES",
@@ -7472,6 +7476,7 @@ fn man_page_renders_real_sections_instead_of_one_extra_blob() {
         r"\fBcheck\fR or \fBfix\fR needs a decision on a Rust summary.",
         ".SH FILES",
         ".SH EXAMPLES",
+        r"Run the default command, \fBcheck\fR, on the current directory.",
         ".SH SEE ALSO",
     ] {
         assert!(page.contains(needle), "man page lacks {needle}:\n{page}");

@@ -569,7 +569,7 @@ Trace what is scanned and summarize every comment kind and skipped file
 .SH SUBCOMMANDS
 .TP
 ocomment\-check(1)
-Report removable comments (default command)
+Report removals, rewrites, and Rust summary warnings
 .TP
 ocomment\-fix(1)
 Remove comments in place through an atomic, rollback\-backed transaction
@@ -873,7 +873,7 @@ User configuration, merged over the built\-in defaults.
 .SH EXAMPLES
 .TP
 .B ocomment
-Check the current directory and report removable comments.
+Run the default command, \fBcheck\fR, on the current directory.
 .TP
 .B ocomment fix \-\-policy all \-\-layout compact src
 Remove every comment under src and close the gaps it leaves.
