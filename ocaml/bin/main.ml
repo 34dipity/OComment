@@ -180,6 +180,23 @@ let read_fields label json read =
   | [] -> result
   | (name, _) :: _ -> failwith ("unknown " ^ label ^ " field " ^ name)
 
+let allow_rules json = read_fields "allow" json (fun get ->
+  let open Yojson.Safe.Util in
+  let max_lines = match get "max_lines" `Null with
+    | `Null -> None
+    | `Int value when value >= 0 -> Some value
+    | _ -> failwith "invalid max_lines" in
+  { tags = get "tags" (`List []) |> to_list |> List.map to_string;
+    max_lines;
+    max_doc_lines = (match get "max_doc_lines" `Null with
+      | `Null -> None
+      | `Int value when value > 0 -> Some value
+      | `Intlit digits when Option.is_some (Nativeint.of_string_opt ("0u" ^ digits)) ->
+        Some max_int
+      | _ -> failwith "max_doc_lines must be a positive integer");
+    trailing = get "trailing" `Null |> to_bool_option;
+    expiring_tags = get "expiry" (`Assoc []) |> to_assoc |> List.map fst })
+
 let options json = read_fields "options" json (fun get ->
   let open Yojson.Safe.Util in
   let policy = match get "policy" (`String "conservative") with
@@ -203,25 +220,7 @@ let options json = read_fields "options" json (fun get ->
   let remove_regex = strings "remove_regex" in
   ({ scan = { policy; dialect; force_invalid; force_protected; keep_kinds;
       remove_kinds; keep_regex; remove_regex;
-      allow = (match get "allow" (`Assoc []) with
-        | `Assoc _ as allow ->
-          { tags = (match Yojson.Safe.Util.member "tags" allow with
-              | `List items -> List.filter_map (function `String s -> Some s | _ -> None) items
-              | _ -> []);
-            max_lines = (match Yojson.Safe.Util.member "max_lines" allow with
-              | `Int value -> Some value | _ -> None);
-            max_doc_lines = (match Yojson.Safe.Util.member "max_doc_lines" allow with
-              | `Null -> None
-              | `Int value when value > 0 -> Some value
-              | `Intlit digits when Option.is_some (Nativeint.of_string_opt ("0u" ^ digits)) ->
-                Some max_int
-              | _ -> failwith "max_doc_lines must be a positive integer");
-            trailing = (match Yojson.Safe.Util.member "trailing" allow with
-              | `Bool value -> Some value | _ -> None);
-            expiring_tags = (match Yojson.Safe.Util.member "expiry" allow with
-              | `Assoc entries -> List.map fst entries
-              | _ -> []) }
-        | _ -> failwith "invalid allow");
+      allow = allow_rules (get "allow" (`Assoc []));
       style = (match get "style" (`Assoc []) with
         | `Assoc _ as style ->
           { wrap = (match Yojson.Safe.Util.member "wrap" style with

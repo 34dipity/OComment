@@ -83,6 +83,15 @@ class DriverOptions(unittest.TestCase):
         ):
             self.assert_refused(options)
 
+    def test_reject_invalid_allow(self) -> None:
+        self.assert_refused({"allow": {"max_lins": 1}})
+        self.assert_refused({"allow": {"max_lines": -1}})
+        self.assert_refused({"allow": {"max_lines": 1.25}})
+        self.assert_refused({"allow": {"trailing": 0}})
+        self.assert_refused({"allow": {"tags": ["TODO", 0]}})
+        self.assert_refused({"allow": {"tags": None}})
+        self.assert_refused({"allow": {"expiry": []}})
+
 
 class BinaryFields(unittest.TestCase):
     def test_binary_payloads(self) -> None:
