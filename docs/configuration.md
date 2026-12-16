@@ -141,6 +141,8 @@ max_doc_lines = 1
 ```
 
 OComment counts consecutive `doc-line` and `doc-block` comments together.
+The count includes each physical line once, even when two blocks share a line.
+Adjacent comments can have spaces, horizontal tabs, form feeds, carriage returns, and at most one line feed between them.
 A blank line, code, or a non-documentation comment ends the run.
 A directive beside the documentation keeps its own protection and doesn't count toward the limit.
 If a run exceeds the limit, `check` reports the entire run and `fix` removes the comments subject to the limit.
