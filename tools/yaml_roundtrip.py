@@ -244,7 +244,7 @@ def generated_documents(count, seed):
 def parse(text):
     try:
         return list(yaml.safe_load_all(text))
-    except Exception:
+    except (yaml.YAMLError, ValueError, OverflowError):
         return None
 
 
