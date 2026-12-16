@@ -307,6 +307,13 @@ def main() -> int:
     jsonschema.Draft202012Validator.check_schema(result_schema)
     jsonschema.Draft202012Validator.check_schema(trace_schema)
     jsonschema.Draft202012Validator.check_schema(summary_schema)
+    limits = jsonschema.Draft202012Validator(config_schema)
+    for value in (0, -1, 1.5, "1", True):
+        policy = {"allow": {"max_doc_lines": value}}
+        if limits.is_valid({"version": 1, "policy": policy}):
+            print(f"max_doc_lines accepted {value!r}", file=sys.stderr)
+            return 1
+    limits.validate({"version": 1, "policy": {"allow": {"max_doc_lines": 1}}})
 
     with (ROOT / "spec/default-config.toml").open("rb") as stream:
         jsonschema.validate(tomllib.load(stream), config_schema)

@@ -220,12 +220,15 @@ pub(crate) fn apply_allow_rules(
     patterns: &DispositionPatterns,
 ) {
     let rules = &options.allow;
-    let projected =
-        if patterns.keep_active || rules.trailing == Some(false) || rules.max_lines.is_some() {
-            literate::projected_code(source, options.dialect)
-        } else {
-            None
-        };
+    let projected = if patterns.keep_active
+        || rules.trailing == Some(false)
+        || rules.max_lines.is_some()
+        || rules.max_doc_lines.is_some()
+    {
+        literate::projected_code(source, options.dialect)
+    } else {
+        None
+    };
     let code = projected.as_deref().unwrap_or(source);
     apply_keep_blocks(source, code, comments, options, patterns);
     if options.policy == Policy::None {
@@ -263,19 +266,37 @@ pub(crate) fn apply_allow_rules(
         }
     }
 
-    if let Some(limit) = rules.max_lines {
-        for (start, end) in comment_runs(code, comments) {
-            let run = &mut comments[start..end];
-            let first = run[0].span.start;
-            let last = run[run.len() - 1].span.end;
-            let lines = line_span(code, first, last);
-            if lines <= limit {
-                continue;
+    if rules.max_lines.is_none() && rules.max_doc_lines.is_none() {
+        return;
+    }
+    for (start, end) in comment_runs(code, comments) {
+        let run = &mut comments[start..end];
+        if let Some(limit) = rules.max_lines {
+            limit_lines(code, run, limit, |comment| {
+                reachable(source, comment, options, patterns)
+            });
+        }
+        if let Some(limit) = rules.max_doc_lines {
+            for docs in run.split_mut(|comment| {
+                !matches!(comment.kind, CommentKind::DocLine | CommentKind::DocBlock)
+            }) {
+                limit_lines(code, docs, limit.get(), |comment| {
+                    unnamed(source, comment, options, patterns)
+                });
             }
-            for comment in run {
-                if reachable(source, comment, options, patterns) {
-                    decide(comment, ShapeRule::TooLong { lines, limit });
-                }
+        }
+    }
+}
+
+fn limit_lines(code: &[u8], run: &mut [Comment], limit: usize, applies: impl Fn(&Comment) -> bool) {
+    let (Some(first), Some(last)) = (run.first(), run.last()) else {
+        return;
+    };
+    let lines = line_span(code, first.span.start, last.span.end);
+    if lines > limit {
+        for comment in run {
+            if applies(comment) {
+                decide(comment, ShapeRule::TooLong { lines, limit });
             }
         }
     }
@@ -287,8 +308,16 @@ fn reachable(
     options: &ScanOptions,
     patterns: &DispositionPatterns,
 ) -> bool {
-    subject_to_shape(comment.kind)
-        && comment.kept_by_regex().is_none()
+    subject_to_shape(comment.kind) && unnamed(source, comment, options, patterns)
+}
+
+fn unnamed(
+    source: &[u8],
+    comment: &Comment,
+    options: &ScanOptions,
+    patterns: &DispositionPatterns,
+) -> bool {
+    comment.kept_by_regex().is_none()
         && !named_outright(
             source
                 .get(comment.span.start..comment.span.end)

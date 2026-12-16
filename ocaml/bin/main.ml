@@ -190,12 +190,16 @@ let options json =
               | _ -> []);
             max_lines = (match Yojson.Safe.Util.member "max_lines" allow with
               | `Int value -> Some value | _ -> None);
+            max_doc_lines = (match Yojson.Safe.Util.member "max_doc_lines" allow with
+              | `Null -> None
+              | `Int value when value > 0 -> Some value
+              | _ -> failwith "max_doc_lines must be a positive integer");
             trailing = (match Yojson.Safe.Util.member "trailing" allow with
               | `Bool value -> Some value | _ -> None);
             expiring_tags = (match Yojson.Safe.Util.member "expiry" allow with
               | `Assoc entries -> List.map fst entries
               | _ -> []) }
-        | _ -> { tags = []; max_lines = None; trailing = None; expiring_tags = [] });
+        | _ -> { tags = []; max_lines = None; max_doc_lines = None; trailing = None; expiring_tags = [] });
       style = (match Yojson.Safe.Util.member "style" json with
         | `Assoc _ as style ->
           { wrap = (match Yojson.Safe.Util.member "wrap" style with

@@ -70,6 +70,7 @@ type style_rules = {
 type allow_rules = {
   tags : string list;
   max_lines : int option;
+  max_doc_lines : int option;
   trailing : bool option;
   expiring_tags : string list;
 }

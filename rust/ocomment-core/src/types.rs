@@ -1291,11 +1291,11 @@ pub enum ShapeRule {
     },
     /// [`AllowRules::trailing`] is `false`: removed for sitting after code.
     Trailing,
-    /// [`AllowRules::max_lines`]: removed with the run of comments it belongs to, because that run is longer than the limit.
+    /// The run exceeds [`AllowRules::max_lines`] or [`AllowRules::max_doc_lines`].
     TooLong {
         /// How many lines the run covers.
         lines: usize,
-        /// How many [`AllowRules::max_lines`] permits.
+        /// The configured line limit for the run.
         limit: usize,
     },
 }
@@ -1489,7 +1489,7 @@ pub enum DispositionExplanation {
         /// How old the configuration lets it get.
         limit: Age,
     },
-    /// The run of adjacent comments this one belongs to is longer than [`AllowRules::max_lines`].
+    /// The comment run exceeds [`AllowRules::max_lines`] or [`AllowRules::max_doc_lines`].
     RemovedByLength {
         /// How many lines the run covers.
         lines: usize,
@@ -2371,6 +2371,10 @@ pub struct AllowRules {
     ///
     /// A run is measured rather than a single token because four consecutive `//` lines are four comments to a scanner and one paragraph to a reader, and the reader is right.
     pub max_lines: Option<usize>,
+    /// The maximum line count for adjacent documentation comments.
+    /// A blank line, code, or a different kind of comment ends the run.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub max_doc_lines: Option<std::num::NonZeroUsize>,
     /// Whether a comment may sit after code on the same line.
     ///
     /// `Some(false)` removes them.
@@ -2409,6 +2413,7 @@ impl AllowRules {
     pub fn is_empty(&self) -> bool {
         self.tags.is_empty()
             && self.max_lines.is_none()
+            && self.max_doc_lines.is_none()
             && self.trailing.is_none()
             && self.expiry.is_empty()
     }

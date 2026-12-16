@@ -216,6 +216,51 @@
         "diagnostics": [],
         "output_base64": "77u/Ly8gUGFja2FnZSBudW1iZXJzIGV4cG9ydHMgYSBjb25zdGFudC4NCnBhY2thZ2UgbnVtYmVycw0KY29uc3QgVW5pdCA9IDEuDQovLyBTY2FsZSByZXR1cm5zIFVuaXQuDQpmdW5jIFNjYWxlKCkgZmxvYXQ2NCB7IHJldHVybiBVbml0IH0NCg=="
       }
+    },
+    {
+      "id": "go-limit-documentation-runs",
+      "language": "go",
+      "operation": "transform",
+      "options": {
+        "policy": "conservative",
+        "layout": "lines",
+        "allow": {
+          "max_doc_lines": 1
+        }
+      },
+      "source_utf8": "package p\n\n// A returns one.\n// It never fails.\nfunc A() int { return 1 }\n// B returns two.\n//go:noinline\nfunc B() int { return 2 }\n",
+      "note": "The documentation limit counts adjacent lines and excludes compiler directives.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 11,
+            "end": 28,
+            "kind": "doc-line",
+            "action": "remove"
+          },
+          {
+            "start": 29,
+            "end": 47,
+            "kind": "doc-line",
+            "action": "remove"
+          },
+          {
+            "start": 74,
+            "end": 91,
+            "kind": "doc-line",
+            "action": "keep"
+          },
+          {
+            "start": 92,
+            "end": 105,
+            "kind": "load-bearing",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "package p\n\n\n\nfunc A() int { return 1 }\n// B returns two.\n//go:noinline\nfunc B() int { return 2 }\n"
+      }
     }
   ]
 }

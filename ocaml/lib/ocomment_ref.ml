@@ -75,6 +75,7 @@ let style_rule_asked_for rules = function
 type allow_rules = {
   tags : string list;
   max_lines : int option;
+  max_doc_lines : int option;
   trailing : bool option;
   expiring_tags : string list;
 }
@@ -150,7 +151,7 @@ type declarative_profile = {
 let default_scan_options = {
   policy = Conservative; dialect = Standard; force_invalid = false; force_protected = false;
   keep_kinds = []; remove_kinds = []; keep_regex = []; remove_regex = [];
-  allow = { tags = []; max_lines = None; trailing = None; expiring_tags = [] };
+  allow = { tags = []; max_lines = None; max_doc_lines = None; trailing = None; expiring_tags = [] };
   style = no_style_rules;
   protected = [];
 }
@@ -6383,7 +6384,7 @@ let matching_tag source (comment : comment) tags =
   in
   List.find_opt opens_with tags
 
-let prose_runs source (comments : comment list) : comment list list =
+let prose_runs ?(join = fun _ _ -> true) source (comments : comment list) : comment list list =
   let rec build (acc : comment list list) (current : comment list) = function
     | [] -> List.rev (if current = [] then acc else List.rev current :: acc)
     | (comment : comment) :: rest ->
@@ -6398,7 +6399,7 @@ let prose_runs source (comments : comment list) : comment list list =
          let newlines = String.fold_left
              (fun total character -> if character = '\n' then total + 1 else total)
              0 between in
-         if only_space && newlines <= 1
+         if only_space && newlines <= 1 && join previous comment
             && not (has_code_before_it source comment.span.start)
          then build acc (comment :: current) rest
          else build (List.rev current :: acc) [comment] rest)
@@ -6830,11 +6831,14 @@ let subject_to_shape = function
 let named_outright options kind raw =
   mem_kind kind options.keep_kinds || regex_matches options.keep_regex raw
 
-let reachable source options (comment : comment) =
+let unnamed source options (comment : comment) =
   let raw = Bytes.sub_string source comment.span.start
       (max 0 (comment.span.finish - comment.span.start)) in
-  subject_to_shape comment.kind && comment.kept_by_regex = None
+  comment.kept_by_regex = None
   && not (named_outright options comment.kind raw)
+
+let reachable source options (comment : comment) =
+  subject_to_shape comment.kind && unnamed source options comment
 
 let apply_keep_blocks source code options (comments : comment list) =
   if options.keep_regex = [] then comments else
@@ -6868,7 +6872,8 @@ let apply_keep_blocks source code options (comments : comment list) =
 let apply_allow_rules source options (comments : comment list) : comment list =
   let rules = options.allow in
   let code =
-    if options.keep_regex = [] && rules.trailing <> Some false && rules.max_lines = None then source
+    if options.keep_regex = [] && rules.trailing <> Some false
+       && rules.max_lines = None && rules.max_doc_lines = None then source
     else match Literate.project source options.dialect with
       | Ok (_, mask) when Bytes.length mask = 0 -> source
       | Ok (visible, _) ->
@@ -6880,7 +6885,8 @@ let apply_allow_rules source options (comments : comment list) : comment list =
   let comments = apply_keep_blocks source code options comments in
   let tags = rules.tags @ rules.expiring_tags in
   if options.policy = RemoveNothing then comments
-  else if tags = [] && rules.max_lines = None && rules.trailing = None then comments
+  else if tags = [] && rules.max_lines = None && rules.max_doc_lines = None
+          && rules.trailing = None then comments
   else
     let tagged comment =
       if comment.disposition <> Remove then comment
@@ -6898,21 +6904,29 @@ let apply_allow_rules source options (comments : comment list) : comment list =
       else comment
     in
     let comments = List.map untrailing comments in
-    match rules.max_lines with
-    | None -> comments
-    | Some limit ->
-      prose_runs code comments
-      |> List.concat_map (fun (run : comment list) ->
-        match run with
-        | [] -> []
-        | (first : comment) :: _ ->
-          let last : comment = List.nth run (List.length run - 1) in
-          let lines = line_span code first.span.start last.span.finish in
-          if lines <= limit then run
-          else List.map (fun (comment : comment) ->
-            if reachable source options comment
-            then decide comment (TooLong (lines, limit))
-            else comment) run)
+    let limit_runs ~join applies bound input =
+      match bound with
+      | None -> input
+      | Some limit ->
+        prose_runs ~join code input
+        |> List.concat_map (function
+          | [] -> []
+          | ((first : comment) :: _ as run) ->
+            let last : comment = List.nth run (List.length run - 1) in
+            let lines = line_span code first.span.start last.span.finish in
+            if lines <= limit then run
+            else List.map (fun (comment : comment) ->
+              if applies comment && unnamed source options comment
+              then decide comment (TooLong (lines, limit))
+              else comment) run)
+    in
+    let documented (comment : comment) =
+      match comment.kind with DocLine | DocBlock -> true | _ -> false in
+    comments
+    |> limit_runs ~join:(fun _ _ -> true)
+      (fun (comment : comment) -> subject_to_shape comment.kind) rules.max_lines
+    |> limit_runs ~join:(fun a b -> documented a && documented b)
+      documented rules.max_doc_lines
 
 let run_terminator source (first : comment) =
   let length = Bytes.length source in
