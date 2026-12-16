@@ -1,4 +1,6 @@
+import sys
 import unittest
+from io import StringIO
 from unittest.mock import patch
 
 from tools import yaml_roundtrip
@@ -19,3 +21,24 @@ class Parse(unittest.TestCase):
             self.assertRaisesRegex(RuntimeError, "loader"),
         ):
             yaml_roundtrip.parse("valid")
+
+
+class Transform(unittest.TestCase):
+    def compare(self, outputs: list[str]) -> int:
+        inputs = [("a", "true # first"), ("b", "1 # second")]
+        with (
+            patch.object(yaml_roundtrip, "corpus_documents", return_value=inputs),
+            patch.object(yaml_roundtrip, "swept_documents", return_value=[]),
+            patch.object(yaml_roundtrip, "structural_documents", return_value=[]),
+            patch.object(yaml_roundtrip, "strip_chunk", return_value=outputs),
+            patch("sys.stdout", new=StringIO()),
+        ):
+            return yaml_roundtrip.main(
+                ["--cases", "0", "--jobs", "1", "--binary", sys.executable]
+            )
+
+    def test_each_input_needs_exactly_one_output(self) -> None:
+        self.assertEqual(self.compare(["true", "1"]), 0)
+        for outputs in (["true"], ["true", "1", "2"]):
+            with self.subTest(outputs=outputs), self.assertRaises(ValueError):
+                self.compare(outputs)

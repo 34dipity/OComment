@@ -351,7 +351,9 @@ def main(argv):
             arguments.binary, runs, sources, pathlib.Path(room), arguments.jobs
         )
     for layout, policy in runs:
-        for (identifier, source, parsed), output in zip(live, stripped[layout, policy]):
+        for (identifier, source, parsed), output in zip(
+            live, stripped[layout, policy], strict=True
+        ):
             rewritten += output != source
             after = parse(output)
             if after != parsed:
