@@ -6738,6 +6738,34 @@ fn keep_hints_name_the_explicit_configuration() {
 }
 
 #[test]
+fn keep_hints_skip_missing_directories_removed_by_config_resolution() {
+    let directory = repository();
+    let root = directory.path();
+    fs::write(root.join("settings.toml"), "version = 1\n").unwrap();
+    fs::write(root.join("sample.rs"), "fn f() {} // remove\n").unwrap();
+    let selection = ["--config", "missing/../settings.toml", "sample.rs"];
+    assert_eq!(keep_hints(root, &selection), ["settings.toml"; 2]);
+}
+
+#[cfg(unix)]
+#[test]
+fn keep_hints_follow_the_same_parent_as_config_resolution() {
+    let directory = repository();
+    let root = directory.path();
+    fs::create_dir_all(root.join("other/work")).unwrap();
+    std::os::unix::fs::symlink(root.join("other/work"), root.join("link")).unwrap();
+    fs::write(root.join("settings.toml"), "version = 1\n").unwrap();
+    fs::write(
+        root.join("other/settings.toml"),
+        "version = 1\n[policy]\nmode = 'none'\n",
+    )
+    .unwrap();
+    fs::write(root.join("sample.rs"), "fn f() {} // remove\n").unwrap();
+    let selection = ["--config", "link/../settings.toml", "sample.rs"];
+    assert_eq!(keep_hints(root, &selection), ["settings.toml"; 2]);
+}
+
+#[test]
 fn keep_hints_resolve_parent_configuration_from_the_invocation_directory() {
     let directory = repository();
     let root = directory.path();

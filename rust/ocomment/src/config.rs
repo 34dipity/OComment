@@ -768,7 +768,7 @@ pub fn load_from(cwd: &Path, explicit: Option<&Path>) -> Result<ResolvedConfig> 
     validate_policy_regexes(&config)?;
     let overrides = compile_overrides(&config.overrides)?;
     let settings_file = if let Some(path) = explicit {
-        path.to_path_buf()
+        lexical(path)
     } else if trace.project.is_some() {
         cwd.strip_prefix(&root)?
             .components()
