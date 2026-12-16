@@ -29,6 +29,7 @@ impl Scanner<'_> {
         let mut grouping_keyword = false;
         let mut boundary = true;
         let mut leading = None;
+        let mut import_doc = None;
         let mut line_start = true;
         let mut last_token = None;
         while pos < bytes.len() && !self.stopped {
@@ -74,17 +75,23 @@ impl Scanner<'_> {
                     }
                 }
                 byte => {
+                    if let Some(span) = import_doc.take()
+                        && starts(bytes, pos, b"\"C\"")
+                    {
+                        self.protect_cgo(span);
+                    }
                     let word = word_at(bytes, pos);
                     let grouped = matches!(word, b"type" | b"const" | b"var");
                     if let Some(first) = leading.take()
                         && line_start
-                        && if group {
-                            name_start(byte)
-                        } else {
-                            grouped || matches!(word, b"func" | b"package")
-                        }
                     {
-                        self.attach_go_docs(first);
+                        if !group && word == b"import" {
+                            import_doc = Some(first..self.comments.len());
+                        } else if (group && name_start(byte))
+                            || (!group && (grouped || matches!(word, b"func" | b"package")))
+                        {
+                            self.attach_go_docs(first);
+                        }
                     }
                     last_token = Some(byte);
                     line_start = false;
@@ -120,6 +127,17 @@ impl Scanner<'_> {
                     };
                 }
             }
+        }
+    }
+
+    fn protect_cgo(&mut self, indices: std::ops::Range<usize>) {
+        for index in indices {
+            let span = self.comments[index].span;
+            self.comments[index] = self.comment_at(
+                span.start - self.offset,
+                span.end - self.offset,
+                CommentKind::LoadBearing,
+            );
         }
     }
 

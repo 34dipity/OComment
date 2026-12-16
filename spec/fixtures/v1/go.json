@@ -683,6 +683,30 @@
         "diagnostics": [],
         "output_utf8": "package p\n/* Note. */\n// Do works. More details.\nfunc Do() {}\n"
       }
+    },
+    {
+      "id": "go-cgo-direct",
+      "language": "go",
+      "operation": "transform",
+      "options": {
+        "policy": "all",
+        "layout": "lines"
+      },
+      "source_utf8": "package p\n\n/*\nstatic int answer(void) { return 42; }\n*/\nimport \"C\"\n\nfunc Answer() int { return int(C.answer()) }\n",
+      "note": "The C preamble defines a function used by Go.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 11,
+            "end": 55,
+            "kind": "load-bearing",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "package p\n\n/*\nstatic int answer(void) { return 42; }\n*/\nimport \"C\"\n\nfunc Answer() int { return int(C.answer()) }\n"
+      }
     }
   ]
 }

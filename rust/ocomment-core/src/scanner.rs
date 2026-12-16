@@ -6310,7 +6310,7 @@ pub(crate) fn classify_comment(
         language,
         Language::Haskell | proof_languages!() | automation_languages!()
     );
-    if intrinsic && lexical == CommentKind::LoadBearing {
+    if (intrinsic || language == Language::Go) && lexical == CommentKind::LoadBearing {
         return lexical;
     }
     if (matches!(language, automation_languages!()) || raw.starts_with(b"#!"))
