@@ -77,6 +77,7 @@ The CLI prevents older action releases from treating a style preview as a remova
 Go comments that document declarations now count as `doc-line` or `doc-block`.
 The `conservative` policy keeps them.
 Set `policy.allow.max_doc_lines` to limit adjacent documentation lines.
+Check [Go comment rules](docs/languages.md#go-comment-rules-after-an-upgrade) before running `fix` with `keep_kind` or `remove_kind`.
 
 Rust code that lists every field in `AllowRules` must add `max_doc_lines: None` to keep the previous behavior.
 The OCaml `allow_rules` record adds `max_doc_lines = None` for the same purpose.
