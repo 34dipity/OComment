@@ -126,6 +126,40 @@ fn a_one_sided_blank_run_is_left_alone() {
 }
 
 #[test]
+fn repeated_rewrites_leave_disjoint_compact_removals() {
+    let options = TransformOptions {
+        scan: ScanOptions {
+            policy: Policy::Conservative,
+            style: ocomment_core::StyleRules {
+                space_after_marker: Some(true),
+                ..Default::default()
+            },
+            ..ScanOptions::default()
+        },
+        layout: Layout::Compact,
+    };
+    let expected = b"/// Alpha.\n\n/// Beta.\n\nfn f() {}\n";
+    for source in [
+        b"///Alpha.\n\n// remove\n\n///Beta.\n\n// remove\n\nfn f() {}\n".as_slice(),
+        b"/// Alpha.\n\n// remove\n\n/// Beta.\n\n// remove\n\nfn f() {}\n",
+    ] {
+        let result = transform(source, Language::Rust, options.clone());
+        assert!(result.report.valid);
+        assert_eq!(result.output, expected);
+        assert!(
+            result
+                .edits
+                .windows(2)
+                .all(|pair| pair[0].span.end <= pair[1].span.start)
+        );
+        assert_eq!(apply_edits(source, &result.edits), result.output);
+        let again = transform(&result.output, Language::Rust, options.clone());
+        assert!(again.report.valid);
+        assert!(again.edits.is_empty());
+    }
+}
+
+#[test]
 fn comments_separated_by_blanks_collapse_as_one_block() {
     assert_eq!(compact("a\n\n// one\n\n// two\n\nb\n"), "a\n\nb\n");
     assert_eq!(compact("a\n\n// one\n// two\n\nb\n"), "a\n\nb\n");

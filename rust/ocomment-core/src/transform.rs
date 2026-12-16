@@ -612,7 +612,11 @@ fn compact_edits(source: &[u8], comments: &[Comment], swallow: &[Option<ByteSpan
         match comment.disposition().action() {
             Action::Keep => continue,
             Action::Rewrite => {
-                edits.extend(rewrite_edit(comment));
+                if let Some(edit) = rewrite_edit(comment) {
+                    floor = edit.span.end;
+                    edits.push(edit);
+                    collapsible.push(false);
+                }
                 continue;
             }
             Action::Remove => {}
@@ -647,6 +651,7 @@ fn compact_edits(source: &[u8], comments: &[Comment], swallow: &[Option<ByteSpan
         edits.push(edit);
         collapsible.push(true);
     }
+    debug_assert_eq!(edits.len(), collapsible.len());
     collapse_created_blank_runs(source, &mut edits, &collapsible);
     preserve_documentation_gaps(source, comments, &mut edits);
     edits

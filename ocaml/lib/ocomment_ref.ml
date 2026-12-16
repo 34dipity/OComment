@@ -8288,7 +8288,7 @@ let transform_report source report options =
         | (comment : comment) :: tail -> (match comment.disposition with
           | Keep _ -> loop (index + 1) cursor column edits tail
           | Rewrite (_, replacement) ->
-            loop (index + 1) comment.span.finish column
+            loop (index + 1) cursor column
               ({ span = comment.span; replacement } :: edits) tail
           | Remove -> match swallowed index with
             | Some line ->
