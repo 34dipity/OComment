@@ -8678,24 +8678,17 @@ fn diagnostic_paths_recognize_a_temporary_directory_through_a_symlink() {
     let target = root.path().join("source files");
     fs::create_dir(&target).unwrap();
     std::os::unix::fs::symlink(&target, &alias).unwrap();
-    let output = run(&alias, &["check", "missing.rs"]);
-    assert_eq!(output.status.code(), Some(2));
-    let stdout = String::from_utf8(output.stdout).unwrap();
-    assert!(
-        reports_path(
-            &stdout,
-            "missing.rs: error: path does not exist (checked relative to ",
-            ")",
-            &alias
-        ),
-        "{stdout}"
-    );
+    assert_missing_path(&alias);
 }
 
 #[test]
 fn a_missing_path_says_where_it_was_looked_for() {
     let directory = tempfile::tempdir().unwrap();
-    let output = run(directory.path(), &["check", "missing.rs"]);
+    assert_missing_path(directory.path());
+}
+
+fn assert_missing_path(directory: &Path) {
+    let output = run(directory, &["check", "missing.rs"]);
     assert_eq!(output.status.code(), Some(2));
     let stdout = String::from_utf8(output.stdout).unwrap();
     assert!(
@@ -8703,7 +8696,7 @@ fn a_missing_path_says_where_it_was_looked_for() {
             &stdout,
             "missing.rs: error: path does not exist (checked relative to ",
             ")",
-            directory.path(),
+            directory,
         ),
         "check output is:\n{stdout}"
     );
