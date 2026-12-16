@@ -6,7 +6,6 @@ edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
 repository.workspace = true
-homepage = "https://github.com/P4suta/OComment"
 documentation = "https://docs.rs/ocomment-plugin-sdk"
 readme = "README.md"
 keywords = ["comments", "plugin", "wasm", "component-model"]
