@@ -98,6 +98,7 @@ PROTECTED_SAMPLES: dict[SampleKey, tuple[str, str | None, bytes]] = {
     "ACSL": ("c", None, b"//@ requires n > 0;\n"),
     "shebang": ("shell", None, b"#!/bin/sh\n"),
     "encoding": ("python", None, b"# -*- coding: utf-8 -*-\n"),
+    "cgo preamble": ("go", None, b'package p\n// int f(void);\nimport "C"\n'),
     "go:": ("go", None, b"//go:build linux\n"),
     "+build": ("go", None, b"// +build linux\n"),
     "triple-slash-reference": (
@@ -401,6 +402,9 @@ Within a declaration group, a comment can document one specification.
 OComment uses tokens and nesting without running a Go parser.
 A line comment becomes `doc-line` and a block comment becomes `doc-block`.
 License notices and tool directives keep their own classifications.
+OComment protects a [cgo preamble](https://pkg.go.dev/cmd/cgo) as `load-bearing` because `import "C"` uses the preceding comment as C source.
+For grouped imports, a comment on the `"C"` specification takes precedence over the group header.
+The header can serve as a preamble only when `"C"` is the sole import in the group.
 The `conservative` policy now keeps attached Go comments.
 Set [`max_doc_lines`](configuration.md#limiting-documentation) to limit their length.
 
