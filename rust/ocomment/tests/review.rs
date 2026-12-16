@@ -669,6 +669,44 @@ fn agent_commands_reuse_the_style_configuration_without_writing_a_summary() {
 }
 
 #[test]
+fn agent_commands_keep_the_language_and_removal_policy() {
+    let directory = project();
+    let root = directory.path();
+    let path = root.join("snippet");
+    std::fs::write(&path, "/// Remove.\n// keep\npub fn f() {}\n").unwrap();
+    let options = [
+        "--policy=all",
+        "--layout=compact",
+        "--language=rust",
+        "--dialect=standard",
+        "--keep-kind=line,block",
+        "--remove-kind=doc-line,doc-block",
+        "--include-generated",
+        "--deny-skipped=unreadable,unknown-language",
+        "--force-invalid",
+        "--force-protected",
+    ];
+    let mut arguments = vec!["check", "--format", "agent"];
+    arguments.extend(options);
+    arguments.push("snippet");
+    let output = run(root, &arguments);
+    assert_eq!(output.status.code(), Some(1), "{output:?}");
+    let report = String::from_utf8(output.stdout).unwrap();
+    let fix = suggested_command(&report, "REMOVE-ALL ");
+    let check = suggested_command(&report, "RECHECK ");
+    for command in [&check, &fix] {
+        assert!(
+            command[2..].starts_with(&options.map(String::from)),
+            "{command:?}"
+        );
+    }
+    let result = repeat_command(root, &fix);
+    assert!(result.status.success(), "{result:?}");
+    assert_eq!(std::fs::read(path).unwrap(), b"// keep\npub fn f() {}\n");
+    assert!(repeat_command(root, &check).status.success());
+}
+
+#[test]
 fn the_agent_report_is_the_one_recorded_here() {
     let directory = project();
     let output = run(

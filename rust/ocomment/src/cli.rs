@@ -738,11 +738,63 @@ pub(crate) fn scan_bytes(
     })
 }
 
+fn agent_values(args: &mut Vec<String>, name: &str, values: &[impl ValueEnum]) -> Option<()> {
+    if !values.is_empty() {
+        let mut names = Vec::with_capacity(values.len());
+        for value in values {
+            names.push(value.to_possible_value()?.get_name().to_owned());
+        }
+        args.push(format!("--{name}={}", names.join(",")));
+    }
+    Some(())
+}
+
+impl PolicyArgs {
+    fn append_agent_options(&self, args: &mut Vec<String>) -> Option<()> {
+        let Self {
+            policy,
+            layout,
+            language,
+            stdin_filename,
+            dialect,
+            keep_kind,
+            remove_kind,
+            include_generated,
+            deny_skipped,
+            force_invalid,
+            force_protected,
+        } = self;
+        if stdin_filename.is_some() {
+            return None;
+        }
+        agent_values(args, "policy", policy.as_slice())?;
+        agent_values(args, "layout", layout.as_slice())?;
+        agent_values(args, "language", language.as_slice())?;
+        agent_values(args, "dialect", dialect.as_slice())?;
+        agent_values(args, "keep-kind", keep_kind)?;
+        agent_values(args, "remove-kind", remove_kind)?;
+        if *include_generated {
+            args.push("--include-generated".to_owned());
+        }
+        if let Some(reasons) = deny_skipped {
+            agent_values(args, "deny-skipped", reasons)?;
+        }
+        if *force_invalid {
+            args.push("--force-invalid".to_owned());
+        }
+        if *force_protected {
+            args.push("--force-protected".to_owned());
+        }
+        Some(())
+    }
+}
+
 fn agent_arguments(common: &CommonArgs, git: &GitArgs, paths: &[PathBuf]) -> Option<Vec<String>> {
     let mut arguments = Vec::new();
     if let Some(config) = common.config() {
         arguments.push(format!("--config={}", config.to_str()?));
     }
+    common.policy.append_agent_options(&mut arguments)?;
     let GitArgs {
         staged,
         index_only,
