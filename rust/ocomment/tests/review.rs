@@ -293,6 +293,12 @@ fn agent_fixes_keep_unanswered_decisions_and_drop_applied_ones() {
     let root = directory.path();
     let file = root.join("summary.rs");
     let summary = std::fs::read_to_string(&file).unwrap();
+    std::fs::write(
+        root.join(".ocomment.toml"),
+        b"version = 1\n[style]\nwrap = \"sentence\"\nspace_after_marker = true\n",
+    )
+    .unwrap();
+    let summary = summary.replace("/// Short", "///Short");
     let input =
         format!("/// Read input. Return it.\npub fn read() {{}}\n{summary}// TODO: review\n");
     for (args, pending) in [
@@ -311,7 +317,15 @@ fn agent_fixes_keep_unanswered_decisions_and_drop_applied_ones() {
             "{text}"
         );
         assert!(!text.lines().any(|line| line.starts_with("TIDY")), "{text}");
-        assert_eq!(text.contains("// TODO: review"), pending, "{text}");
+        assert!(
+            text.contains("FINDING summary.rs:4\n- /// Short summary."),
+            "{text}"
+        );
+        assert_eq!(
+            text.contains("FINDING summary.rs:6\n- // TODO: review"),
+            pending,
+            "{text}"
+        );
         assert_eq!(
             text.lines().any(|line| line.starts_with("REMOVE-ALL ")),
             pending,

@@ -1,6 +1,10 @@
-use crate::output::{Operation, OutputFormat, ProcessedFile, RenderOptions, sanitize_source_line};
+use crate::output::{
+    Operation, OutputFormat, ProcessedFile, RenderOptions, Writes, sanitize_source_line,
+    written_span,
+};
 use ocomment_core::{
-    Age, ByteSpan, Comment, CommentKind, Disposition, Language, Policy, ShapeRule, StyleRule,
+    Age, ByteSpan, Comment, CommentKind, Disposition, Language, Policy, ShapeRule, SourceMap,
+    StyleRule,
 };
 use std::collections::BTreeSet;
 use std::path::PathBuf;
@@ -185,15 +189,13 @@ const DOC_PREFIX: [(Language, &str); 8] = [
 #[must_use]
 pub fn plan(files: &[ProcessedFile], options: &RenderOptions) -> Vec<Group> {
     let mut groups: Vec<Group> = Vec::new();
-    let applied = options.applied && options.format == OutputFormat::Agent;
+    let written = if options.applied && options.format == OutputFormat::Agent {
+        options.operation.half()
+    } else {
+        None
+    };
     for file in files {
-        for (decision, item) in file_items(file, options.policy) {
-            if applied
-                && (matches!(decision, Decision::Restyle { .. })
-                    || options.operation.removes() && decision.removes())
-            {
-                continue;
-            }
+        for (decision, item) in file_items(file, options.policy, written) {
             if !options
                 .operation
                 .reports_span(file, ByteSpan::new(item.start, item.end))
@@ -213,16 +215,29 @@ pub fn plan(files: &[ProcessedFile], options: &RenderOptions) -> Vec<Group> {
     groups
 }
 
-fn file_items(file: &ProcessedFile, policy: Policy) -> Vec<(Decision, Item)> {
-    let lines = source_lines(&file.source);
-    let index = crate::output::LineIndex::new(&file.source);
+fn file_items(
+    file: &ProcessedFile,
+    policy: Policy,
+    written: Option<Writes>,
+) -> Vec<(Decision, Item)> {
+    let map = written.map(|_| SourceMap::from_edits(file.source.len(), &file.result.edits));
+    let source = if written.is_some() {
+        file.result.output()
+    } else {
+        &file.source
+    };
+    let lines = source_lines(source);
+    let index = crate::output::LineIndex::new(source);
     let mut runs: Vec<Run> = Vec::new();
     for comment in &file.result.report.comments {
-        if !comment.action().removes() {
+        if written == Some(Writes::Everything) || !comment.action().removes() {
             runs.push(Run::BREAK);
             continue;
         }
-        let Some(placed) = place(&lines, &index, comment) else {
+        let span = map
+            .as_ref()
+            .map_or(comment.span, |m| written_span(m, comment.span));
+        let Some(placed) = place(&lines, &index, comment, span) else {
             runs.push(Run::BREAK);
             continue;
         };
@@ -261,7 +276,7 @@ fn file_items(file: &ProcessedFile, policy: Policy) -> Vec<(Decision, Item)> {
         .filter(|run| run.comments > 0)
         .filter_map(|run| item_of(file, &lines, run, policy))
         .collect();
-    items.extend(style_decisions(file, &lines, &index));
+    items.extend(style_decisions(file, &lines, &index, map.as_ref()));
     items
 }
 
@@ -269,6 +284,7 @@ fn style_decisions(
     file: &ProcessedFile,
     lines: &[String],
     index: &crate::output::LineIndex,
+    map: Option<&SourceMap>,
 ) -> Vec<(Decision, Item)> {
     let report = &file.result.report;
     let mut items: Vec<(usize, (Decision, Item))> = Vec::new();
@@ -278,13 +294,16 @@ fn style_decisions(
                 file,
                 lines,
                 index,
-                diagnostic.span,
+                map.map_or(diagnostic.span, |m| written_span(m, diagnostic.span)),
                 Decision::RustSummary,
                 None,
             )
         {
             items.push((diagnostic.span.start, item));
         }
+    }
+    if map.is_some() {
+        return items.into_iter().map(|(_, item)| item).collect();
     }
     for run in &report.runs {
         if let Some(item) = style_item(
@@ -495,9 +514,14 @@ struct Placed {
     kind: CommentKind,
 }
 
-fn place(lines: &[String], index: &crate::output::LineIndex, comment: &Comment) -> Option<Placed> {
-    let (first, column) = index.line_column(comment.span.start);
-    let (last_line, last_column) = index.line_column(comment.span.end);
+fn place(
+    lines: &[String],
+    index: &crate::output::LineIndex,
+    comment: &Comment,
+    span: ByteSpan,
+) -> Option<Placed> {
+    let (first, column) = index.line_column(span.start);
+    let (last_line, last_column) = index.line_column(span.end);
     let last = if last_column == 1 {
         last_line.saturating_sub(1)
     } else {
@@ -513,8 +537,8 @@ fn place(lines: &[String], index: &crate::output::LineIndex, comment: &Comment) 
         .trim()
         .is_empty();
     Some(Placed {
-        start: comment.span.start,
-        end: comment.span.end,
+        start: span.start,
+        end: span.end,
         first,
         last,
         column,

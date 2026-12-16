@@ -1297,7 +1297,7 @@ fn concentration_of(group: &crate::advice::Group) -> Vec<(String, usize)> {
     rows
 }
 
-fn written_span(map: &SourceMap, span: ByteSpan) -> ByteSpan {
+pub(crate) fn written_span(map: &SourceMap, span: ByteSpan) -> ByteSpan {
     let offset = |at| {
         map.original_to_output(at)
             .expect("reported spans lie within the input")
