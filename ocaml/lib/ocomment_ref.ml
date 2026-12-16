@@ -7269,7 +7269,7 @@ let safe_to_reflow source language (run : comment list) =
       comment.disposition = Keep yaml_structural_trail) run)
     && (not (reads_a_preamble language) || line_span source 0 first.span.start > 2)
 
-let splits_rust_summary source (run : comment list) rules openers closers =
+let rust_summary_breaks source (run : comment list) rules openers closers =
   let separator (comment : comment) =
     let span = comment.span in
     comment.kind = DocLine && span.finish - span.start >= 3 &&
@@ -7287,11 +7287,12 @@ let splits_rust_summary source (run : comment list) rules openers closers =
         let decoded = String.get_utf_8_uchar text offset in
         Uchar.utf_decode_is_valid decoded &&
         exceeds (offset + Uchar.utf_decode_length decoded) (left - 1)
-    in is_utf8 text && exceeds 0 200 &&
-      (match reflow_run source [first] rules openers closers [] with
-       | Some replacement -> Bytes.contains replacement '\n'
-       | None -> false)
-  | _ -> false
+    in if is_utf8 text && exceeds 0 200 then
+      match reflow_run source [first] rules openers closers [] with
+      | Some replacement -> line_span replacement 0 (Bytes.length replacement) - 1
+      | None -> 0
+    else 0
+  | _ -> 0
 
 let apply_style_rules_with ?(warn = fun _ -> ()) source language options openers closers (comments : comment list)
     : comment list * prose_run list =
@@ -7311,16 +7312,16 @@ let apply_style_rules_with ?(warn = fun _ -> ()) source language options openers
           ([ comment ] :: (if open_ = [] then stretches else List.rev open_ :: stretches), [])
         else (stretches, comment :: open_)) ([], []) run in
       List.rev (if open_ = [] then stretches else List.rev open_ :: stretches) in
-    let candidate run =
+    let candidate defer run =
       if preserves_layout language || run = [] || not (safe_to_reflow source language run) then None
       else
         let tags = if subject_to_shape (List.hd run).kind
           then options.allow.tags @ options.allow.expiring_tags else [] in
-        let run = if language = Rust && options.style.wrap = Sentence &&
-            splits_rust_summary source run options.style openers closers
-          then begin
-            warn { code = "rust-summary"; message = "Choose where the Rust summary ends before wrapping the first paragraph.";
-              severity = Warning; span = (List.hd run).span };
+        let breaks = if language = Rust && options.style.wrap = Sentence
+          then rust_summary_breaks source run options.style openers closers
+          else 0 in
+        let run = if breaks > 0 then begin
+            defer (List.hd run).span breaks;
             match run with _ :: _ :: body -> body | _ -> []
           end else run in
         if run = [] then None else
@@ -7334,16 +7335,24 @@ let apply_style_rules_with ?(warn = fun _ -> ()) source language options openers
     let bound = if options.policy = RemoveNothing then None else options.allow.max_doc_lines in
     let separate_docs = Option.is_some bound in
     let reflow_group group =
-      let runs = List.filter_map candidate (eligible group) in
+      let summaries = ref [] in
+      let defer span breaks = summaries := (span, breaks) :: !summaries in
+      let report () = List.iter (fun (span, _) ->
+        warn { code = "rust-summary"; message = "Choose where the Rust summary ends before wrapping the first paragraph.";
+               severity = Warning; span }) (List.rev !summaries) in
+      let runs = List.filter_map (candidate defer) (eligible group) in
       match bound, group with
-      | Some limit, first :: _ when joins_documentation first && runs <> [] ->
+      | Some limit, first :: _ when joins_documentation first && (runs <> [] || !summaries <> []) ->
         let original = documentation_lines source group in
         let updated = List.fold_left (fun count run ->
           let span = run.run_span and bytes = run.run_replacement in
           count - line_span source span.start span.finish + line_span bytes 0 (Bytes.length bytes)
         ) original runs in
-        if updated > max original limit then [] else runs
-      | _ -> runs in
+        let allowed = max original limit in
+        let proposed = List.fold_left (fun n (_, breaks) -> n + breaks) updated !summaries in
+        if proposed <= allowed then report ();
+        if updated > allowed then [] else runs
+      | _ -> report (); runs in
     let runs = List.concat_map reflow_group (prose_runs ~separate_docs source comments) in
     let covered (span : byte_span) =
       List.exists (fun run ->

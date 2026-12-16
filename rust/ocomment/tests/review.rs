@@ -190,6 +190,30 @@ fn summary_decisions_stop_checks_without_changing_source() {
 }
 
 #[test]
+fn summary_review_only_stops_a_split_the_documentation_limit_allows() {
+    let directory = long_summary();
+    let path = directory.path();
+    let file = path.join("summary.rs");
+    let original = std::fs::read(&file).unwrap();
+    for (limit, status) in [(1, 0), (2, 1)] {
+        std::fs::write(
+            path.join(".ocomment.toml"),
+            format!("version = 1\n[style]\nwrap = \"sentence\"\n[policy.allow]\nmax_doc_lines = {limit}\n"),
+        )
+        .unwrap();
+        for args in [
+            &["check", "summary.rs"][..],
+            &["fix", "--tidy", "summary.rs"],
+            &["fix", "summary.rs"],
+        ] {
+            let output = run(path, args);
+            assert_eq!(output.status.code(), Some(status), "{output:?}");
+            assert_eq!(std::fs::read(&file).unwrap(), original);
+        }
+    }
+}
+
+#[test]
 fn summary_review_keeps_automatic_marker_spacing_independent() {
     let directory = long_summary();
     let path = directory.path();

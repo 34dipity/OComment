@@ -2,6 +2,156 @@
   "version": 1,
   "cases": [
     {
+      "id": "wrap-rust-summary-line-limit",
+      "language": "rust",
+      "operation": "transform",
+      "options": {
+        "policy": "conservative",
+        "layout": "lines",
+        "style": {
+          "wrap": "sentence"
+        },
+        "allow": {
+          "max_doc_lines": 1
+        }
+      },
+      "source_utf8": "/// Preserve the caller’s choice of line ending. A reader can later compare each paragraph with the raw source and tell which changes come from the formatter and which came from the writer of the document.\npub fn example() {}\n",
+      "note": "A one-line limit already prevents a summary split.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 208,
+            "kind": "doc-line",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "/// Preserve the caller’s choice of line ending. A reader can later compare each paragraph with the raw source and tell which changes come from the formatter and which came from the writer of the document.\npub fn example() {}\n",
+        "runs": []
+      }
+    },
+    {
+      "id": "wrap-rust-summary-extra-lines",
+      "language": "rust",
+      "operation": "transform",
+      "options": {
+        "policy": "conservative",
+        "layout": "lines",
+        "style": {
+          "wrap": "sentence"
+        },
+        "allow": {
+          "max_doc_lines": 2
+        }
+      },
+      "source_utf8": "/// A short summary sentence. And a second sentence that makes this first paragraph considerably longer than the threshold clippy uses. The remaining text explains the unusual behavior of the example and the options available for handling it.\npub fn example() {}\n",
+      "note": "A three-sentence summary would exceed a two-line limit.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 242,
+            "kind": "doc-line",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "/// A short summary sentence. And a second sentence that makes this first paragraph considerably longer than the threshold clippy uses. The remaining text explains the unusual behavior of the example and the options available for handling it.\npub fn example() {}\n",
+        "runs": []
+      }
+    },
+    {
+      "id": "wrap-rust-summary-fitting-limit",
+      "language": "rust",
+      "operation": "transform",
+      "options": {
+        "policy": "conservative",
+        "layout": "lines",
+        "style": {
+          "wrap": "sentence"
+        },
+        "allow": {
+          "max_doc_lines": 3
+        }
+      },
+      "source_utf8": "/// A short summary sentence. And a second sentence that makes this first paragraph considerably longer than the threshold clippy uses. The remaining text explains the unusual behavior of the example and the options available for handling it.\npub fn example() {}\n",
+      "note": "The three-line proposal fits the limit and needs a decision.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 242,
+            "kind": "doc-line",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": [
+          {
+            "code": "rust-summary",
+            "start": 0,
+            "end": 242
+          }
+        ],
+        "output_utf8": "/// A short summary sentence. And a second sentence that makes this first paragraph considerably longer than the threshold clippy uses. The remaining text explains the unusual behavior of the example and the options available for handling it.\npub fn example() {}\n",
+        "runs": []
+      }
+    },
+    {
+      "id": "wrap-rust-summary-room-for-body",
+      "language": "rust",
+      "operation": "transform",
+      "options": {
+        "policy": "conservative",
+        "layout": "lines",
+        "style": {
+          "wrap": "sentence"
+        },
+        "allow": {
+          "max_doc_lines": 4
+        }
+      },
+      "source_utf8": "/// A short summary sentence. And a second sentence that makes this first paragraph considerably longer than the threshold clippy uses. The remaining text explains the unusual behavior of the example and the options available for handling it.\n///\n/// The body starts here. It can wrap.\npub fn example() {}\n",
+      "note": "The limit allows the body to wrap while blocking a summary split.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 242,
+            "kind": "doc-line",
+            "action": "keep"
+          },
+          {
+            "start": 243,
+            "end": 246,
+            "kind": "doc-line",
+            "action": "keep"
+          },
+          {
+            "start": 247,
+            "end": 285,
+            "kind": "doc-line",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "/// A short summary sentence. And a second sentence that makes this first paragraph considerably longer than the threshold clippy uses. The remaining text explains the unusual behavior of the example and the options available for handling it.\n///\n/// The body starts here.\n/// It can wrap.\npub fn example() {}\n",
+        "runs": [
+          {
+            "start": 247,
+            "end": 285,
+            "origin": "comments",
+            "rule": "wrap",
+            "replacement": "/// The body starts here.\n/// It can wrap."
+          }
+        ]
+      }
+    },
+    {
       "id": "wrap-rust-list-continuation",
       "language": "rust",
       "operation": "transform",
