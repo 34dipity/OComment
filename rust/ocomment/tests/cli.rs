@@ -6670,6 +6670,33 @@ fn style_explanations_do_not_suggest_adding_removals_or_widening_the_selection()
 }
 
 #[test]
+fn tidy_keeps_the_same_selection_for_remaining_removals() {
+    let directory = tempfile::tempdir().unwrap();
+    let root = directory.path();
+    fs::write(
+        root.join("settings.toml"),
+        "version = 1\n[style]\nspace_after_marker = true\n",
+    )
+    .unwrap();
+    fs::write(
+        root.join("sample.rs"),
+        "///Docs.\npub fn f() {} // remove\n",
+    )
+    .unwrap();
+    let output = run(
+        root,
+        &["fix", "--tidy", "--config", "settings.toml", "sample.rs"],
+    );
+    assert_eq!(output.status.code(), Some(1), "{output:?}");
+    let summary = String::from_utf8(output.stderr).unwrap();
+    assert!(!summary.contains("ocomment check"), "{summary}");
+    assert!(
+        summary.contains("Repeat `check` with the same targets and settings"),
+        "{summary}"
+    );
+}
+
+#[test]
 fn check_writes_its_summary_to_standard_error() {
     let directory = tempfile::tempdir().unwrap();
     fs::write(

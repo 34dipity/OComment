@@ -2228,7 +2228,7 @@ fn summary_line(summary: &Summary, options: &RenderOptions) -> String {
                 }
                 if writes == Writes::RewritesOnly && summary.removable_comments > 0 {
                     return format!(
-                        "{head}; {} left to decide on. Run `ocomment check` to see them.",
+                        "{head}. {} left to review. Repeat `check` with the same targets and settings to see them.",
                         comments(summary.removable_comments, "removable")
                     );
                 }
