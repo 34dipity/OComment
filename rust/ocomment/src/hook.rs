@@ -214,7 +214,10 @@ fn judge(
         });
     }
     let options = RenderOptions {
-        agent_args: if subject == output::Subject::OnDisk && !resolved.config.git.staged {
+        agent_args: if subject == output::Subject::OnDisk
+            && !resolved.config.git.staged
+            && !resolved.cwd.ancestors().any(Path::is_symlink)
+        {
             common.hook_arguments(resolved.cwd.join(path))
         } else {
             None

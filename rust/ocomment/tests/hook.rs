@@ -29,7 +29,10 @@ fn no_user_config() -> &'static std::path::Path {
 }
 
 fn project() -> tempfile::TempDir {
-    let directory = tempfile::tempdir().expect("a temporary directory");
+    let base = std::env::temp_dir();
+    #[cfg(unix)]
+    let base = base.canonicalize().expect("the temporary directory exists");
+    let directory = tempfile::tempdir_in(base).expect("a temporary directory");
     std::fs::write(
         directory.path().join(".ocomment.toml"),
         b"version = 1\n\n[policy]\nmode = \"conservative\"\n\n[policy.allow]\ntags = [\"NOTE\"]\nmax_lines = 1\ntrailing = false\n",
@@ -324,6 +327,45 @@ fn a_comment_that_lands_is_reported_back_after_the_fact() {
     assert_eq!(std::fs::read(&path).unwrap(), b"\n\nfn a() {}\n");
     let check = suggested_command(&stderr, "RECHECK ");
     assert_eq!(check, ["ocomment", "check", "--", path.to_str().unwrap()]);
+}
+
+#[cfg(unix)]
+#[test]
+fn hook_commands_cannot_switch_policies_through_a_directory_symlink() {
+    let directory = project();
+    let root = directory.path();
+    let physical = root.join("other/work");
+    std::fs::create_dir_all(physical.join("src")).unwrap();
+    std::os::unix::fs::symlink(&physical, root.join("link")).unwrap();
+    std::fs::write(
+        root.join("other/.ocomment.toml"),
+        "version = 1\n[policy]\nmode = 'none'\n",
+    )
+    .unwrap();
+    for (folder, config) in [
+        ("link", "../.ocomment.toml"),
+        ("link/src", "../../.ocomment.toml"),
+    ] {
+        let cwd = root.join(folder);
+        let file = cwd.join("sample.rs");
+        let source = "fn a() {} // remove\n";
+        std::fs::write(&file, source).unwrap();
+        let event = hook_payload(
+            "PostToolUse",
+            "Edit",
+            json!({"file_path": "sample.rs"}),
+            &cwd,
+        );
+        for options in [&[][..], &["--config", config][..]] {
+            let mut args = vec!["hook", "claude-code"];
+            args.extend_from_slice(options);
+            let (_, report, status) = run(root, &args, &event);
+            assert_eq!(status, 2, "{args:?} {report}");
+            assert!(report.contains("FINDING "), "{report}");
+            assert_no_commands(&report);
+            assert_eq!(std::fs::read_to_string(&file).unwrap(), source);
+        }
+    }
 }
 
 #[test]
