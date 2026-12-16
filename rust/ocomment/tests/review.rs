@@ -767,7 +767,7 @@ fn agent_commands_require_lossless_path_arguments() {
 
 #[test]
 fn the_agent_guide_quotes_the_cli_output() {
-    let guide = include_str!("../../../docs/agents.md");
+    let guide = include_str!("../../../docs/agents.md").replace("\r\n", "\n");
     let summary = long_summary();
     let output = run(
         summary.path(),
