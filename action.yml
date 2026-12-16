@@ -34,7 +34,7 @@ inputs:
     required: false
     default: check
   fail-on-findings:
-    description: Fail the step when OComment exits 1 because removable comments exist. Exit 2 always fails.
+    description: Fail the step on findings or a diff. Denied skips and command failures always fail the step.
     required: false
     default: "true"
   upload-sarif:
@@ -68,7 +68,7 @@ inputs:
 
 outputs:
   exit-code:
-    description: Exit code of the OComment run; 0 clean, 1 removable comments, 2 failure.
+    description: OComment returns 0 for success, 1 for findings, a diff or denied skips, and 2 for failure.
     value: ${{ steps.run.outputs.exit-code }}
   version:
     description: Release tag that was downloaded, or the version the supplied binary reported.
@@ -531,6 +531,7 @@ runs:
       env:
         EXIT_CODE: ${{ steps.run.outputs.exit-code }}
         FAIL_ON_FINDINGS: ${{ inputs.fail-on-findings }}
+        DENIED_SKIPS: ${{ steps.run.outputs.denied-skips }}
       run: |
         set -euo pipefail
 
@@ -547,6 +548,10 @@ runs:
             echo "OComment found no removable comments."
             ;;
           1)
+            if [ -n "${DENIED_SKIPS:-}" ] && [ "${DENIED_SKIPS}" != "0" ]; then
+              echo "::error::OComment rejected ${DENIED_SKIPS} skipped file(s) under --deny-skipped."
+              exit 1
+            fi
             if [ "${FAIL_ON_FINDINGS}" = "true" ]; then
               echo "::error::OComment reported removable comments (exit 1)."
               exit 1
