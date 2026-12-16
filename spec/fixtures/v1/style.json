@@ -2,6 +2,76 @@
   "version": 1,
   "cases": [
     {
+      "id": "wrap-rust-summary-200",
+      "language": "rust",
+      "operation": "transform",
+      "options": {
+        "policy": "conservative",
+        "layout": "lines",
+        "style": {
+          "wrap": "sentence"
+        }
+      },
+      "source_utf8": "//! Preserve the caller’s choice of line ending. A reader can then compare each paragraph with the raw source and tell which changes come from the formatter and which came from the writer of the document.\npub fn example() {}\n",
+      "note": "A nonbreaking space can separate two sentences in a 200-character summary.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 207,
+            "kind": "doc-line",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "//! Preserve the caller’s choice of line ending.\n//! A reader can then compare each paragraph with the raw source and tell which changes come from the formatter and which came from the writer of the document.\npub fn example() {}\n",
+        "runs": [
+          {
+            "start": 0,
+            "end": 207,
+            "origin": "comments",
+            "rule": "wrap",
+            "replacement": "//! Preserve the caller’s choice of line ending.\n//! A reader can then compare each paragraph with the raw source and tell which changes come from the formatter and which came from the writer of the document."
+          }
+        ]
+      }
+    },
+    {
+      "id": "wrap-rust-summary-201",
+      "language": "rust",
+      "operation": "transform",
+      "options": {
+        "policy": "conservative",
+        "layout": "lines",
+        "style": {
+          "wrap": "sentence"
+        }
+      },
+      "source_utf8": "/// Preserve the caller’s choice of line ending. A reader can later compare each paragraph with the raw source and tell which changes come from the formatter and which came from the writer of the document.\npub fn example() {}\n",
+      "note": "One more character makes the same split a decision for the writer.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 208,
+            "kind": "doc-line",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": [
+          {
+            "code": "rust-summary",
+            "start": 0,
+            "end": 208
+          }
+        ],
+        "output_utf8": "/// Preserve the caller’s choice of line ending. A reader can later compare each paragraph with the raw source and tell which changes come from the formatter and which came from the writer of the document.\npub fn example() {}\n",
+        "runs": []
+      }
+    },
+    {
       "id": "wrap-rust-summary-trailing-unicode",
       "language": "rust",
       "operation": "transform",

@@ -6591,8 +6591,6 @@ let written_without_spaces value =
   || (value >= 0xac00 && value <= 0xd7af) || (value >= 0xf900 && value <= 0xfaff)
   || (value >= 0xff00 && value <= 0xffef)
 
-let ascii_space value = value = 0x20 || value = 0x09 || value = 0x0c || value = 0x0b
-
 let ends_a_word text offset =
   let rec back index =
     if index <= 0 then None
@@ -6636,7 +6634,7 @@ let sentences text =
   let points = Array.of_list (code_points text) in
   let out = ref [] and start = ref 0 and index = ref 0 in
   let emit cut =
-    let piece = String.trim (String.sub text !start (cut - !start)) in
+    let piece = unicode_trim (String.sub text !start (cut - !start)) in
     if piece <> "" then out := piece :: !out;
     start := cut in
   while !index < Array.length points do
@@ -6654,7 +6652,7 @@ let sentences text =
       let breaks = match value with
         | 0x2e | 0x21 | 0x3f ->
           (match after with
-           | Some value -> ascii_space value && not (abbreviation_before text offset)
+           | Some value -> unicode_whitespace value && not (abbreviation_before text offset)
            | None -> false)
         | _ -> after <> None in
       if not breaks then index := !finish
@@ -6666,7 +6664,7 @@ let sentences text =
       end
     end
   done;
-  let rest = String.trim (String.sub text !start (String.length text - !start)) in
+  let rest = unicode_trim (String.sub text !start (String.length text - !start)) in
   if rest <> "" then out := rest :: !out;
   match List.rev !out with [] -> [ "" ] | pieces -> pieces
 
