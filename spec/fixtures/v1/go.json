@@ -2,6 +2,54 @@
   "version": 1,
   "cases": [
     {
+      "id": "go-cgo-cr-direct",
+      "language": "go",
+      "operation": "transform",
+      "options": {
+        "policy": "all",
+        "layout": "lines"
+      },
+      "source_utf8": "package sample\n\n// static int answer(void) { return \r42; }\nimport \"C\"\n",
+      "note": "The C function continues after the carriage return in the preamble.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 16,
+            "end": 58,
+            "kind": "load-bearing",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "package sample\n\n// static int answer(void) { return \r42; }\nimport \"C\"\n"
+      }
+    },
+    {
+      "id": "go-cgo-cr-group",
+      "language": "go",
+      "operation": "transform",
+      "options": {
+        "policy": "all",
+        "layout": "lines"
+      },
+      "source_utf8": "package sample\n\nimport (\n// static int answer(void) { return \r42; }\n\"C\"\n)\n",
+      "note": "A grouped import also keeps C source across a carriage return.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 25,
+            "end": 67,
+            "kind": "load-bearing",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "package sample\n\nimport (\n// static int answer(void) { return \r42; }\n\"C\"\n)\n"
+      }
+    },
+    {
       "id": "go-compact-selective-documentation",
       "language": "go",
       "operation": "transform",
