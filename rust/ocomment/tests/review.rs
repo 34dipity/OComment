@@ -595,6 +595,43 @@ fn agent_commands_respect_the_index_and_unstaged_edits() {
 }
 
 #[test]
+fn agent_commands_respect_the_comparison_base() {
+    let directory = project();
+    let root = directory.path();
+    git(root, &["init", "-q", "-b", "main"]);
+    let path = root.join("src/changed.rs");
+    let other = root.join("src/budget.rs");
+    let original = std::fs::read(&other).unwrap();
+    std::fs::write(&path, "fn f() {}\n").unwrap();
+    git(root, &["add", "src"]);
+    git(
+        root,
+        &[
+            "-c",
+            "user.name=Test",
+            "-c",
+            "user.email=test@example.com",
+            "commit",
+            "-qm",
+            "base",
+        ],
+    );
+    std::fs::write(&path, "// remove\nfn f() {}\n").unwrap();
+    let output = run(
+        root,
+        &["check", "--format", "agent", "--base", "HEAD", "src"],
+    );
+    assert_eq!(output.status.code(), Some(1), "{output:?}");
+    let report = String::from_utf8(output.stdout).unwrap();
+    let result = repeat_command(root, &suggested_command(&report, "REMOVE-ALL "));
+    assert!(result.status.success(), "{result:?}");
+    assert_eq!(std::fs::read(&other).unwrap(), original);
+    assert_eq!(std::fs::read(path).unwrap(), b"\nfn f() {}\n");
+    let check = suggested_command(&report, "RECHECK ");
+    assert!(repeat_command(root, &check).status.success());
+}
+
+#[test]
 fn the_agent_report_is_the_one_recorded_here() {
     let directory = project();
     let output = run(

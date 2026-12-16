@@ -740,11 +740,18 @@ pub(crate) fn scan_bytes(
 
 fn agent_arguments(git: &GitArgs, paths: &[PathBuf]) -> Option<Vec<String>> {
     let mut arguments = Vec::new();
-    if git.staged {
+    let GitArgs {
+        staged,
+        index_only,
+        base,
+    } = git;
+    if *staged {
         arguments.push("--staged".to_owned());
-        if git.index_only {
+        if *index_only {
             arguments.push("--index-only".to_owned());
         }
+    } else if let Some(base) = base {
+        arguments.push(format!("--base={base}"));
     }
     if !paths.is_empty() {
         arguments.push("--".to_owned());
