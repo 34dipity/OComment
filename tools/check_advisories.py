@@ -41,23 +41,29 @@ OSV = "https://api.osv.dev/v1/querybatch"
 ACCEPTED: dict[str, tuple[str, str]] = {
     "RUSTSEC-2025-0141": (
         "bincode",
-        "Unmaintained, not a vulnerability. Reached through `wasmtime-environ`, "
-        "which this crate uses to read component-model metadata and never to "
-        "execute anything. Replacing it means replacing that dependency, which "
-        "is a change to how plugins are parsed rather than a patch.",
+        (
+            "Unmaintained, not a vulnerability. Reached through `wasmtime-environ`, "
+            "which this crate uses to read component-model metadata and never to "
+            "execute anything. Replacing it means replacing that dependency, which "
+            "is a change to how plugins are parsed rather than a patch."
+        ),
     ),
     "RUSTSEC-2025-0057": (
         "fxhash",
-        "Unmaintained, not a vulnerability. Used only by the vendored "
-        "`wasm_component_layer` and `wasm_runtime_layer` under "
-        "`rust/ocomment/src/runtime/`, which is kept close to upstream on "
-        "purpose; swapping the hasher there is a divergence with no security "
-        "argument behind it.",
+        (
+            "Unmaintained, not a vulnerability. Used only by the vendored "
+            "`wasm_component_layer` and `wasm_runtime_layer` under "
+            "`rust/ocomment/src/runtime/`, which is kept close to upstream on "
+            "purpose; swapping the hasher there is a divergence with no security "
+            "argument behind it."
+        ),
     ),
     "RUSTSEC-2024-0436": (
         "paste",
-        "Unmaintained, not a vulnerability. A proc-macro reached through "
-        "`wasmi_core`, so it runs at build time and ships nothing.",
+        (
+            "Unmaintained, not a vulnerability. A proc-macro reached through "
+            "`wasmi_core`, so it runs at build time and ships nothing."
+        ),
     ),
 }
 

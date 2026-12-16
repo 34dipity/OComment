@@ -98,10 +98,12 @@ esac
             command = [
                 shell,
                 "-c",
-                'fake_bin=$(cd "$FAKE_CARGO_BIN" && pwd) || exit 92; '
-                'export PATH="$fake_bin:$PATH"; '
-                'test "$(command -v cargo)" = "$fake_bin/cargo" || exit 93; '
-                'exec sh ./tools/publish-crates.sh',
+                (
+                    'fake_bin=$(cd "$FAKE_CARGO_BIN" && pwd) || exit 92; '
+                    'export PATH="$fake_bin:$PATH"; '
+                    'test "$(command -v cargo)" = "$fake_bin/cargo" || exit 93; '
+                    'exec sh ./tools/publish-crates.sh'
+                ),
             ]
             first = subprocess.run(
                 command, cwd=ROOT, env=environment, check=False
