@@ -1251,7 +1251,7 @@ def scan_comments(
     arguments = ["scan", "--format", "json", "--language", language]
     if dialect is not None:
         arguments += ["--dialect", dialect]
-    return scan_report(cli.text(arguments + ["-"], source=source, cwd=cwd))
+    return scan_report(cli.text([*arguments, "-"], source=source, cwd=cwd))
 
 
 def policy_matrix() -> list[str]:
