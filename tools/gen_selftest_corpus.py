@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Build the corpus `ocomment selftest` carries inside the binary."""
 
 from __future__ import annotations

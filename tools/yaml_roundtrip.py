@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Removing a comment from a YAML document must not change what it parses to."""
 
 import argparse

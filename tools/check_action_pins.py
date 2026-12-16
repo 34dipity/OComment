@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Ask the upstream repositories whether the reviewed action pins are true.
 
 `check_ci_contracts.py` holds every third-party action to a reviewed table:

@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Hold both lockfiles to a ledger of advisories somebody decided about.
 
 GitHub raises Dependabot alerts on this repository and they are worth having,
