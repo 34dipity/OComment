@@ -263,6 +263,28 @@ fn rust_summary_annotations_distinguish_warnings_from_parse_errors() {
 }
 
 #[test]
+fn a_summary_decision_counts_as_a_finding_without_counting_as_an_edit() {
+    let directory = long_summary();
+    for args in [
+        &["check", "--summary", "counts.json", "summary.rs"][..],
+        &["fix", "--tidy", "--summary", "counts.json", "summary.rs"],
+    ] {
+        let output = run(directory.path(), args);
+        assert_eq!(output.status.code(), Some(1), "{output:?}");
+        let bytes = std::fs::read(directory.path().join("counts.json")).unwrap();
+        let counts: serde_json::Value = serde_json::from_slice(&bytes).unwrap();
+        assert_eq!(counts["files_with_findings"], 1, "{counts}");
+        assert_eq!(counts["files_changed"], 0);
+        assert_eq!(counts["invalid_files"], 0);
+        assert_eq!(counts["removable_comments"], 0);
+        assert_eq!(counts["kept_comments"], 1);
+        let summary = String::from_utf8_lossy(&output.stderr);
+        assert!(summary.contains("1 Rust summary"), "{summary}");
+        assert!(!summary.contains("Run `ocomment fix`"), "{summary}");
+    }
+}
+
+#[test]
 fn the_review_report_is_the_one_recorded_here() {
     let directory = project();
     let output = run(

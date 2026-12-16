@@ -194,6 +194,8 @@ impl AnnotationLevel {
 pub struct Summary {
     pub files_scanned: usize,
     pub files_with_findings: usize,
+    files_with_edits: usize,
+    summary_decisions: usize,
     pub removable_comments: usize,
     pub rewritable_comments: usize,
     pub rewritable_paragraphs: usize,
@@ -242,9 +244,19 @@ impl Summary {
                 .iter()
                 .filter(|comment| !reported(comment))
                 .count();
-            if removable > 0 || rewritable > 0 {
-                summary.files_with_findings += 1;
-            }
+            let decisions = file
+                .result
+                .report
+                .diagnostics
+                .iter()
+                .filter(|diagnostic| {
+                    diagnostic.is_rust_summary() && operation.reports_span(file, diagnostic.span)
+                })
+                .count();
+            summary.summary_decisions += decisions;
+            let editable = removable > 0 || rewritable > 0;
+            summary.files_with_edits += usize::from(editable);
+            summary.files_with_findings += usize::from(editable || decisions > 0);
             if !file.result.report.valid {
                 summary.invalid_files += 1;
             }
@@ -2053,6 +2065,13 @@ fn summary_report(summary: &Summary, options: &RenderOptions, folded: bool) -> S
     } else {
         summary_line(summary, options)
     };
+    if summary.summary_decisions > 0 {
+        let count = match summary.summary_decisions {
+            1 => "1 Rust summary".to_owned(),
+            n => format!("{n} Rust summaries"),
+        };
+        report.push_str(&format!(" Review {count} before wrapping."));
+    }
     if summary.io_errors > 0 {
         report.push_str(&format!(" {}.", plural(summary.io_errors, "I/O error")));
     }
@@ -2084,7 +2103,7 @@ fn headline_count(removable: usize, restyled: usize, noun: &str) -> String {
 
 fn summary_line(summary: &Summary, options: &RenderOptions) -> String {
     let scanned = plural(summary.files_scanned, "file");
-    let files = plural(summary.files_with_findings, "file");
+    let files = plural(summary.files_with_edits, "file");
     let found = || {
         if summary.rewritten() == 0 {
             return format!(
@@ -2169,6 +2188,9 @@ fn summary_line(summary: &Summary, options: &RenderOptions) -> String {
                         "{head}; {} left to decide on. Run `ocomment check` to see them.",
                         comments(summary.removable_comments, "removable")
                     );
+                }
+                if summary.summary_decisions > 0 {
+                    return format!("{head}.");
                 }
                 format!("{head}; each re-scanned clean and idempotent before writing.")
             } else if summary.findings() == 0 {
