@@ -50,6 +50,8 @@ The runners use `id` to identify a failure.
 The optional `dialect` selects a grammar within the language.
 Choose the policy and layout in `options`.
 The defaults are `conservative` and `lines`.
+Use either `dialect` or `options.dialect` to select a grammar.
+Both drivers reject unknown option names and values of the wrong type.
 
 The default `operation` is `transform`.
 Use `scan` to inspect the report alone.

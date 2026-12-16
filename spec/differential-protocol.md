@@ -1,23 +1,44 @@
-# Differential protocol v1
+# Differential protocol
 
-Each JSONL request is one object with `id`, `operation` (`scan`, `transform`,
-`apply_edits`, `transform-spans`, `scan-profile`, or `transform-profile`),
-`language`, byte-preserving `source_base64`, and options.
-External-span requests add ordered `{start,end,kind}` entries; profile requests add a declarative profile object; `apply_edits` requests add ordered `{span:{start,end},replacement_base64}` entries.
-Each response repeats `id` and contains either `ok` with the normalized result or `error`.
-Spans are half-open byte offsets; comments and edits are ordered by `(start,end)`; object keys are serialized in protocol order.
+The Rust driver and `ocomment-ref` read one JSON object per nonblank line.
+Each request requires `id`, `operation`, `language`, and `source_base64`.
+The drivers copy the JSON value of `id` into the reply.
+An explicit `null` is valid.
+A missing `id` is an error.
+
+The optional `options` object defaults to policy `conservative` and layout `lines`.
+Use a string for each policy, dialect, layout, and comment kind.
+Use JSON booleans for the two force flags.
+The drivers reject unknown fields, malformed options, and fields for a different operation.
+
+## Operations
+
+Use `scan` for a report or `transform` for a report and edits.
+Both operations use only the common request fields.
+The corresponding profile operations, `scan-profile` and `transform-profile`, require a declarative `profile` object.
+
+For `transform-spans`, include a `spans` array.
+Each entry needs `start`, `end`, and `kind`.
+For `apply_edits`, include an `edits` array.
+Each entry needs `replacement_base64` and a `span` object with `start` and `end`.
+Order comments and edits by start offset and then by end offset.
+Offsets count bytes and exclude the byte at `end`.
+
 Binary fields use canonical [RFC 4648 Base64](https://www.rfc-editor.org/rfc/rfc4648#section-4) with padding.
 Drivers reject whitespace, nonzero pad bits, and data after padding, including `YQ==Yg==`.
-Each driver replies once per request in input order, including after a refusal.
 
-`id` is echoed back unchanged and is not interpreted.
-`tools/differential.py` sends the fixture id, so a response names the case it belongs to.
+## Replies
 
-The Rust conformance driver and `ocomment-ref` must compare comment spans,
-classification, dispositions, diagnostics, edits, conservative/all output, and source map segments byte-for-byte.
+Each driver replies once per request in input order and continues after a refusal.
+Each reply contains `id` and either an `ok` object or an `error` string.
+For a malformed JSON line or a missing request ID, the error reply uses `null` as the ID.
 
-`kept_by_regex` records an inherited block keep on a comment.
-Its `index` is the zero-based position in `keep_regex`, and `pattern` is that configured pattern's text.
+The comparison checks JSON types, values, and array order.
+Object key order has no effect.
+The checks cover comment spans, classifications, dispositions, diagnostics, edits, output bytes, and source map segments.
+The `kept_by_regex` field records a comment that a regular expression protects as part of a block.
+Its `index` identifies the pattern in `keep_regex`, counting from zero.
+Its `pattern` contains the configured text.
 
 ## Checking support for documentation limits
 
@@ -36,21 +57,12 @@ Reject the driver if the probe fails.
 
 ## Where the requests come from
 
-Every request is built from one case of the fixture corpus in `spec/fixtures/v1/*.json`, which is the single source of truth for what the two implementations are asked and what they are expected to answer.
-No fixture bytes live in `tools/differential.py`, in the Rust test suite, or in the OCaml reference; adding a hazard to a runner instead of to the corpus hides it from the other runner.
+The version 1 cases in `spec/fixtures/v1/*.json` supply the inputs and expected results for both implementations.
+The Python runner in `tools/differential.py` copies each case ID and language into the request.
+It defaults the operation to `transform`, places the case dialect in `options.dialect`, and converts the source to `source_base64`.
+It passes through the operation fields and omits `note` and `expect`.
 
-A case maps onto a request directly, under the same names:
-
-| Case field | Request |
-| --- | --- |
-| `id` | `id` |
-| `language` | `language` |
-| `dialect` | `options.dialect` |
-| `operation` | `operation`, defaulting to `transform` |
-| `options` | `options`, over the defaults `{"policy": "conservative", "layout": "lines"}` |
-| `source_utf8` or `source_base64` | `source_base64` |
-| `spans`, `edits`, `profile` | the same key, unchanged |
-
-`note` and `expect` are not sent.
-`expect` is the result the corpus has recorded for the case: `tools/differential.py` checks it against the agreed response, so the corpus pins absolute behaviour and not only agreement, and `rust/ocomment-core/tests/spec_fixtures.rs` checks the same blocks with no OCaml toolchain in sight.
-`spec/fixtures/README.md` documents the schema and how a block is recorded.
+The runner compares the replies from both drivers.
+The agreed result must match `expect`.
+The Rust tests in `rust/ocomment-core/tests/spec_fixtures.rs` check the recorded results independently.
+See the [shared fixtures guide](fixtures/README.md) for the schema and recording procedure.
