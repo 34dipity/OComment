@@ -10,6 +10,9 @@ fn word_at(bytes: &[u8], pos: usize) -> &[u8] {
     while end < bytes.len() && (name_start(bytes[end]) || bytes[end].is_ascii_digit()) {
         end += 1;
     }
+    if bytes[pos].is_ascii_digit() && bytes.get(end) == Some(&b'.') {
+        end += 1;
+    }
     &bytes[pos..end]
 }
 

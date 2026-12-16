@@ -1601,6 +1601,9 @@ let scan_go source options accumulator =
       else (emit false span; read scope depth boundary `Code [] finish)
     | ch ->
       let limit = word_end i in
+      let limit = match ch with
+        | '0'..'9' when limit < size && Bytes.get source limit = '.' -> limit + 1
+        | _ -> limit in
       let token s = limit - i = String.length s && starts source i s in
       let spec = token "var" || token "const" || token "type" in
       let attached = if scope = `Group then letter ch

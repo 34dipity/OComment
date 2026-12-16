@@ -186,6 +186,36 @@
         "diagnostics": [],
         "output_utf8": "package p\nvar F =\n\nfunc() int { return 2 }\nvar (\n X =\n \n F()\n)\nvar index = `// brace }\nfunc fake()`\n\n\nfunc Example() {\n \n var z int\n _ = z\n}\n"
       }
+    },
+    {
+      "id": "go-after-floating-point-literal",
+      "language": "go",
+      "operation": "transform",
+      "options": {
+        "policy": "conservative",
+        "layout": "lines"
+      },
+      "source_base64": "77u/Ly8gUGFja2FnZSBudW1iZXJzIGV4cG9ydHMgYSBjb25zdGFudC4NCnBhY2thZ2UgbnVtYmVycw0KY29uc3QgVW5pdCA9IDEuDQovLyBTY2FsZSByZXR1cm5zIFVuaXQuDQpmdW5jIFNjYWxlKCkgZmxvYXQ2NCB7IHJldHVybiBVbml0IH0NCg==",
+      "note": "A decimal literal ending in a period can terminate the preceding declaration.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 3,
+            "end": 41,
+            "kind": "doc-line",
+            "action": "keep"
+          },
+          {
+            "start": 77,
+            "end": 99,
+            "kind": "doc-line",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": [],
+        "output_base64": "77u/Ly8gUGFja2FnZSBudW1iZXJzIGV4cG9ydHMgYSBjb25zdGFudC4NCnBhY2thZ2UgbnVtYmVycw0KY29uc3QgVW5pdCA9IDEuDQovLyBTY2FsZSByZXR1cm5zIFVuaXQuDQpmdW5jIFNjYWxlKCkgZmxvYXQ2NCB7IHJldHVybiBVbml0IH0NCg=="
+      }
     }
   ]
 }
