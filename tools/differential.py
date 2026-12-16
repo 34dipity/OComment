@@ -7,6 +7,9 @@ import sys
 import unicodedata
 from typing import Any
 
+JsonObject = dict[str, Any]
+Documents = list[tuple[pathlib.Path, JsonObject]]
+
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 RUST = ROOT / "rust/target/debug/examples/ref_driver"
 OCAML = ROOT / "ocaml/_build/default/bin/main.exe"
@@ -25,7 +28,7 @@ TEXT_SAFE_CONTROL = frozenset("\n\r\t")
 TEXT_UNSAFE = frozenset("\u2028\u2029")
 
 
-def load_floor():
+def load_floor() -> dict[str, int]:
     floor = {}
     for number, line in enumerate(FLOOR.read_text(encoding="utf-8").splitlines(), start=1):
         stripped = line.strip()
@@ -44,7 +47,7 @@ def load_floor():
 FLOORS = load_floor()
 
 
-def load_documents():
+def load_documents() -> Documents:
     documents = []
     for path in sorted(CORPUS.glob("*.json")):
         document = json.loads(path.read_text(encoding="utf-8"))
@@ -58,9 +61,9 @@ def load_documents():
     return documents
 
 
-def load_cases(documents):
+def load_cases(documents: Documents) -> list[JsonObject]:
     cases = []
-    origin = {}
+    origin: dict[str, str] = {}
     for path, document in documents:
         for position, case in enumerate(document["cases"], start=1):
             identifier = case.get("id") if isinstance(case, dict) else None
@@ -81,15 +84,10 @@ def load_cases(documents):
 
 
 def decode_binary(field: str, value: object) -> bytes:
-    if not isinstance(value, str):
-        raise SystemExit(f"{field}: expected a Base64 string")
     try:
-        raw = base64.b64decode(value, validate=True)
-    except ValueError as error:
-        raise SystemExit(f"{field}: invalid Base64 ({error})") from error
-    if base64.b64encode(raw).decode("ascii") != value:
-        raise SystemExit(f"{field}: expected canonical Base64")
-    return raw
+        return canonical_bytes(field, value)
+    except (ValueError, TypeError) as error:
+        raise SystemExit(str(error)) from error
 
 
 def text_bytes(field: str, value: object) -> bytes:
@@ -101,7 +99,7 @@ def text_bytes(field: str, value: object) -> bytes:
         raise SystemExit(f"{field}: invalid UTF-8 ({error})") from error
 
 
-def source_bytes(case):
+def source_bytes(case: JsonObject) -> bytes:
     encoded = "source_base64" in case
     text = "source_utf8" in case
     if encoded == text:
@@ -111,7 +109,7 @@ def source_bytes(case):
     return text_bytes("source_utf8", case["source_utf8"])
 
 
-def request(case):
+def request(case: JsonObject) -> JsonObject:
     if unknown := case.keys() - FIELD_ORDER:
         raise SystemExit(f"{case['id']}: unknown fixture fields {sorted(unknown)}")
     for name in ("language", "operation", "dialect"):
@@ -124,7 +122,7 @@ def request(case):
     options.update(overrides)
     if "dialect" in case:
         options["dialect"] = case["dialect"]
-    value = {
+    value: JsonObject = {
         "id": case["id"],
         "operation": case.get("operation", "transform"),
         "language": case["language"],
@@ -137,7 +135,7 @@ def request(case):
     return value
 
 
-def expected_bytes(expect):
+def expected_bytes(expect: JsonObject) -> bytes | None:
     if "output_base64" in expect:
         return decode_binary("output_base64", expect["output_base64"])
     if "output_utf8" in expect:
@@ -145,7 +143,7 @@ def expected_bytes(expect):
     return None
 
 
-def observed_comments(report):
+def observed_comments(report: JsonObject) -> list[JsonObject]:
     return [
         {
             "start": comment["span"]["start"],
@@ -157,7 +155,7 @@ def observed_comments(report):
     ]
 
 
-def observed_runs(report):
+def observed_runs(report: JsonObject) -> list[JsonObject]:
     return [
         {
             "start": run["span"]["start"],
@@ -170,14 +168,14 @@ def observed_runs(report):
     ]
 
 
-def observed_diagnostics(report):
+def observed_diagnostics(report: JsonObject) -> list[JsonObject]:
     return [
         {"code": item["code"], "start": item["span"]["start"], "end": item["span"]["end"]}
         for item in report["diagnostics"]
     ]
 
 
-def check_expect(case, payload):
+def check_expect(case: JsonObject, payload: JsonObject) -> list[str]:
     expect = case["expect"]
     if not isinstance(expect, dict):
         raise SystemExit("expect: expected an object")
@@ -206,9 +204,9 @@ def check_expect(case, payload):
         if "output_base64" not in payload:
             failures.append("output: this operation writes no bytes to pin")
         else:
-            actual = decode_binary("output_base64", payload["output_base64"])
-            if actual != wanted:
-                failures.append(f"output: expected {wanted!r}, got {actual!r}")
+            output = decode_binary("output_base64", payload["output_base64"])
+            if output != wanted:
+                failures.append(f"output: expected {wanted!r}, got {output!r}")
     return failures
 
 
@@ -216,7 +214,7 @@ def same_json(left: object, right: object) -> bool:
     return json.dumps(left, sort_keys=True) == json.dumps(right, sort_keys=True)
 
 
-def run(executable, requests):
+def run(executable: pathlib.Path | str, requests: list[JsonObject]) -> list[JsonObject]:
     payload = "".join(json.dumps(item, separators=(",", ":")) + "\n" for item in requests)
     completed = subprocess.run([str(executable)], input=payload, text=True, capture_output=True, check=True)
     replies = [json.loads(line) for line in completed.stdout.split("\n") if line]
@@ -237,7 +235,7 @@ def run(executable, requests):
     return replies
 
 
-def text_safe(raw):
+def text_safe(raw: bytes) -> bool:
     try:
         text = raw.decode("utf-8")
     except UnicodeDecodeError:
@@ -249,9 +247,9 @@ def text_safe(raw):
     )
 
 
-def recorded_expect(payload):
+def recorded_expect(payload: JsonObject) -> JsonObject:
     report = payload.get("report", payload)
-    expect = {}
+    expect: JsonObject = {}
     if "comments" in report:
         expect["valid"] = report["valid"]
         expect["comments"] = observed_comments(report)
@@ -269,7 +267,7 @@ def recorded_expect(payload):
     return expect
 
 
-def record(documents, agreed):
+def record(documents: Documents, agreed: dict[str, JsonObject]) -> int:
     added = 0
     for path, document in documents:
         for case in document["cases"]:
@@ -350,7 +348,7 @@ def _replay(case: dict[str, Any], payload: dict[str, Any]) -> str | None:
     return None
 
 
-def main(argv):
+def main(argv: list[str]) -> int:
     unknown = [argument for argument in argv if argument != "--record"]
     if unknown:
         print(f"unsupported argument(s): {' '.join(unknown)}", file=sys.stderr)
