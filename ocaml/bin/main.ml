@@ -59,8 +59,6 @@ let transform_json result = `Assoc [
   "report", scan_json result.report;
   "source_map", `List (List.map source_map_json result.source_map)]
 
-let member_string name json = Yojson.Safe.Util.member name json |> Yojson.Safe.Util.to_string
-
 let comment_kind_of_string = function
   | "line" -> Line | "block" -> Block | "doc-line" -> DocLine
   | "doc-block" -> DocBlock | "directive" -> Directive | "license" -> License
@@ -113,14 +111,14 @@ let byte_span get =
 
 let external_spans json =
   let open Yojson.Safe.Util in
-  member "spans" json |> to_list |> List.map (fun item ->
+  to_list json |> List.map (fun item ->
     read_fields "span" item (fun get ->
       let kind = get "kind" `Null |> to_string |> comment_kind_of_string in
       byte_span get, kind))
 
 let edits_of_json source_length json =
   let open Yojson.Safe.Util in
-  let edits = member "edits" json |> to_list |> List.map (fun item ->
+  let edits = to_list json |> List.map (fun item ->
     read_fields "edit" item (fun get ->
       let span = read_fields "edit span" (get "span" `Null) byte_span in
       let replacement = get "replacement_base64" `Null |> to_string |> base64_decode in
@@ -256,36 +254,41 @@ let options json = read_fields "options" json (fun get ->
       remove_kinds; keep_regex; remove_regex; allow; style; protected };
      layout } : transform_options))
 
-let handle json =
-  let id = Yojson.Safe.Util.member "id" json in
+let handle id fields =
   try
-    let operation = member_string "operation" json in
-    let language = match language_of_string (member_string "language" json) with Ok value -> value | Error message -> failwith message in
-    let source = base64_decode (member_string "source_base64" json) in
-    let options = List.assoc_opt "options" (Yojson.Safe.Util.to_assoc json)
-      |> Option.value ~default:(`Assoc []) |> options in
-    let ok = match operation with
+    let ok = read_fields "request" fields (fun get ->
+      let text name = get name `Null |> Yojson.Safe.Util.to_string in
+      let operation = text "operation" in
+      let language = match language_of_string (text "language") with
+        | Ok value -> value
+        | Error message -> failwith message in
+      let source = base64_decode (text "source_base64") in
+      let options = options (get "options" (`Assoc [])) in
+      match operation with
       | "apply_edits" ->
-        let edits = edits_of_json (Bytes.length source) json in
+        let edits = edits_of_json (Bytes.length source) (get "edits" `Null) in
         `Assoc ["output_base64", `String (base64_encode (apply_edits source edits))]
       | "scan" -> scan_json (scan source language options.scan)
       | "transform" -> transform_json (transform source language options)
-      | "transform-spans" -> (match transform_spans source language (external_spans json) options with
+      | "transform-spans" -> (match transform_spans source language (external_spans (get "spans" `Null)) options with
           | Ok result -> transform_json result | Error message -> failwith message)
       | "scan-profile" -> (match scan_profile source
-          (profile_of_json (Yojson.Safe.Util.member "profile" json)) options.scan with
+          (profile_of_json (get "profile" `Null)) options.scan with
           | Ok report -> scan_json report | Error message -> failwith message)
       | "transform-profile" -> (match transform_profile source
-          (profile_of_json (Yojson.Safe.Util.member "profile" json)) options with
+          (profile_of_json (get "profile" `Null)) options with
           | Ok result -> transform_json result | Error message -> failwith message)
-      | _ -> failwith ("unsupported operation `" ^ operation ^ "`")
+      | _ -> failwith ("unsupported operation `" ^ operation ^ "`"))
     in `Assoc ["id", id; "ok", ok]
   with exn -> `Assoc ["id", id; "error", `String (Printexc.to_string exn)]
 
 let response line =
   let error message = `Assoc ["id", `Null; "error", `String message] in
   match Yojson.Safe.from_string line with
-  | `Assoc _ as json -> handle json
+  | `Assoc fields ->
+    (match List.assoc_opt "id" fields with
+     | Some id -> handle id (`Assoc (List.remove_assoc "id" fields))
+     | None -> error "missing id")
   | _ -> error "expected a request object"
   | exception Yojson.Json_error message -> error message
 

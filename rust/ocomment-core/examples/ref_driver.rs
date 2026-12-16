@@ -103,6 +103,19 @@ fn handle(request: &Value) -> Result<Value, String> {
         .get("operation")
         .and_then(Value::as_str)
         .ok_or("missing operation")?;
+    let fields = request.as_object().ok_or("expected a request object")?;
+    if !fields.contains_key("id") {
+        return Err("missing id".into());
+    }
+    for name in fields.keys() {
+        match name.as_str() {
+            "id" | "language" | "operation" | "source_base64" | "options" => {}
+            "spans" if operation == "transform-spans" => {}
+            "profile" if matches!(operation, "scan-profile" | "transform-profile") => {}
+            "edits" if operation == "apply_edits" => {}
+            _ => return Err(format!("unexpected field {name} for {operation}")),
+        }
+    }
     let language = Language::from_str(
         request
             .get("language")

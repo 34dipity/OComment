@@ -235,6 +235,28 @@ class RequestStream(unittest.TestCase):
                 self.assertTrue(replies[3]["ok"]["valid"])
 
 
+    def test_require_named_request_fields(self) -> None:
+        request = {"operation": "scan", "language": "rust", "source_base64": ""}
+        valid = {**request, "id": None}
+        for driver in (RUST, OCAML):
+            with self.subTest(driver=driver):
+                payload = [request, {**valid, "optons": {}}, {**valid, "spans": []}, valid]
+                completed = subprocess.run(
+                    [str(driver)],
+                    input="".join(json.dumps(item) + "\n" for item in payload),
+                    text=True,
+                    capture_output=True,
+                    check=True,
+                )
+                replies = [json.loads(line) for line in completed.stdout.splitlines()]
+                self.assertEqual(len(replies), len(payload))
+                for index, reply in enumerate(replies[:-1]):
+                    with self.subTest(index=index):
+                        self.assertIsNone(reply["id"])
+                        self.assertIn("error", reply)
+                self.assertTrue(replies[-1]["ok"]["valid"])
+
+
 class BinaryFields(unittest.TestCase):
     def test_binary_payloads(self) -> None:
         for driver in (RUST, OCAML):
