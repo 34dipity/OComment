@@ -302,7 +302,7 @@ pub fn run_staged(request: StagedRequest<'_>) -> Result<u8> {
     if invalid {
         return Ok(2);
     }
-    let denied = crate::cli::deny_exit_code(&denied, verbosity)?;
+    let denied = crate::cli::deny_exit_code(&denied, verbosity, true)?;
     Ok(output::exit_code(operation, &files, applied && output::changed(&files)).max(denied))
 }
 

@@ -1037,7 +1037,7 @@ fn generated_skips_can_fail_a_staged_check_or_fix_without_writing() {
         assert!(
             notes.contains("sample.rs")
                 && notes.contains("--deny-skipped")
-                && notes.contains("ocomment check --include-generated")
+                && notes.contains("ocomment check --include-generated --staged")
                 && !notes.contains("teach the language"),
             "{notes}"
         );

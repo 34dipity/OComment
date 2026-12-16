@@ -1006,7 +1006,7 @@ fn run_target(
     if invalid {
         return Ok(2);
     }
-    let denied = deny_exit_code(&denied, verbosity)?;
+    let denied = deny_exit_code(&denied, verbosity, false)?;
     Ok(output::exit_code(operation, &files, false).max(denied))
 }
 
@@ -1977,7 +1977,7 @@ fn run_coverage(target: &TargetArgs, common: &CommonArgs) -> Result<u8> {
     let coverage = coverage::Coverage::compute(&discovery.files, &discovery.skipped, &not_walked);
     coverage::render(&coverage, common.output.format)?;
     let denied = coverage::denied(&discovery.skipped, common.policy.deny_skipped.as_deref());
-    deny_exit_code(&denied, common.verbosity())
+    deny_exit_code(&denied, common.verbosity(), false)
 }
 
 fn run_tags(target: &TargetArgs, common: &CommonArgs) -> Result<u8> {
@@ -2008,7 +2008,11 @@ fn run_tags(target: &TargetArgs, common: &CommonArgs) -> Result<u8> {
     Ok(0)
 }
 
-pub(crate) fn deny_exit_code(denied: &[&files::SkippedFile], verbosity: Verbosity) -> Result<u8> {
+pub(crate) fn deny_exit_code(
+    denied: &[&files::SkippedFile],
+    verbosity: Verbosity,
+    staged: bool,
+) -> Result<u8> {
     if denied.is_empty() {
         return Ok(0);
     }
@@ -2029,7 +2033,11 @@ pub(crate) fn deny_exit_code(denied: &[&files::SkippedFile], verbosity: Verbosit
         .iter()
         .any(|item| !item.error && item.reason == crate::generated::REASON)
     {
-        "Run ocomment check --include-generated with the same targets to inspect generated files."
+        if staged {
+            "Run ocomment check --include-generated --staged to inspect the index."
+        } else {
+            "Run ocomment check --include-generated with the same targets."
+        }
     } else {
         "Teach the language, exclude the path, or drop the reason from --deny-skipped."
     };
