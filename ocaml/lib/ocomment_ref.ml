@@ -6823,6 +6823,9 @@ let restyle raw rules openers closers =
     | (_, None) -> None
     | (bytes, Some rule) -> Some (rule, bytes)
 
+let documented (comment : comment) =
+  match comment.kind with DocLine | DocBlock -> true | _ -> false
+
 let subject_to_shape = function
   | Line | Block | HtmlComment -> true
   | DocLine | DocBlock | License | Directive | Shebang | Encoding
@@ -6920,8 +6923,6 @@ let apply_allow_rules source options (comments : comment list) : comment list =
               then decide comment (TooLong (lines, limit))
               else comment) run)
     in
-    let documented (comment : comment) =
-      match comment.kind with DocLine | DocBlock -> true | _ -> false in
     comments
     |> limit_runs ~join:(fun _ _ -> true)
       (fun (comment : comment) -> subject_to_shape comment.kind) rules.max_lines
@@ -7217,8 +7218,7 @@ let apply_style_rules_with source language options openers closers (comments : c
           ([ comment ] :: (if open_ = [] then stretches else List.rev open_ :: stretches), [])
         else (stretches, comment :: open_)) ([], []) run in
       List.rev (if open_ = [] then stretches else List.rev open_ :: stretches) in
-    let runs = List.concat_map eligible (prose_runs source comments)
-      |> List.filter_map (fun run ->
+    let candidate run =
       if preserves_layout language || run = [] || not (safe_to_reflow source language run) then None
       else
         let tags = if subject_to_shape (List.hd run).kind
@@ -7229,7 +7229,22 @@ let apply_style_rules_with source language options openers closers (comments : c
           let first = List.hd run and last = List.nth run (List.length run - 1) in
           Some { run_span = { start = first.span.start; finish = last.span.finish };
                  run_origin = Comments; run_rule = Wrap;
-                 run_replacement = replacement }) in
+                 run_replacement = replacement } in
+    let bound = if options.policy = RemoveNothing then None else options.allow.max_doc_lines in
+    let join left right = bound = None || documented left = documented right in
+    let reflow_group group =
+      let runs = List.filter_map candidate (eligible group) in
+      match bound, group with
+      | Some limit, first :: _ when documented first && runs <> [] ->
+        let last : comment = List.nth group (List.length group - 1) in
+        let original = line_span source first.span.start last.span.finish in
+        let updated = List.fold_left (fun count run ->
+          let span = run.run_span and bytes = run.run_replacement in
+          count - line_span source span.start span.finish + line_span bytes 0 (Bytes.length bytes)
+        ) original runs in
+        if updated > max original limit then [] else runs
+      | _ -> runs in
+    let runs = List.concat_map reflow_group (prose_runs ~join source comments) in
     let covered (span : byte_span) =
       List.exists (fun run ->
         run.run_span.start <= span.start && span.finish <= run.run_span.finish) runs in

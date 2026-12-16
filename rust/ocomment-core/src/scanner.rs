@@ -277,9 +277,7 @@ pub(crate) fn apply_allow_rules(
             });
         }
         if let Some(limit) = rules.max_doc_lines {
-            for docs in run.split_mut(|comment| {
-                !matches!(comment.kind, CommentKind::DocLine | CommentKind::DocBlock)
-            }) {
+            for docs in run.split_mut(|comment| !is_documentation(comment)) {
                 limit_lines(code, docs, limit.get(), |comment| {
                     unnamed(source, comment, options, patterns)
                 });
@@ -445,7 +443,12 @@ pub(crate) fn apply_style_rules_with(
         return Vec::new();
     }
     let mut runs = Vec::new();
-    for (start, end) in comment_runs(source, comments) {
+    let limit = options
+        .allow
+        .max_doc_lines
+        .filter(|_| options.policy != Policy::None);
+    for (start, end) in runs_by_documentation(source, comments, limit.is_some()) {
+        let before = runs.len();
         for (start, end) in eligible_stretches(source, &comments[start..end], start, markers) {
             let run = &comments[start..end];
             if !safe_to_reflow(source, language, run) {
@@ -466,6 +469,23 @@ pub(crate) fn apply_style_rules_with(
                     rule: crate::StyleRule::Wrap,
                     replacement,
                 });
+            }
+        }
+        if let Some(limit) = limit
+            && is_documentation(&comments[start])
+            && runs.len() > before
+        {
+            let lines = line_span(
+                source,
+                comments[start].span.start,
+                comments[end - 1].span.end,
+            );
+            let after = runs[before..].iter().fold(lines, |count, run| {
+                count + line_span(&run.replacement, 0, run.replacement.len())
+                    - line_span(source, run.span.start, run.span.end)
+            });
+            if after > lines.max(limit.get()) {
+                runs.truncate(before);
             }
         }
     }
@@ -627,6 +647,18 @@ fn line_span(source: &[u8], start: usize, end: usize) -> usize {
 }
 
 pub(crate) fn comment_runs(source: &[u8], comments: &[Comment]) -> Vec<(usize, usize)> {
+    runs_by_documentation(source, comments, false)
+}
+
+fn is_documentation(comment: &Comment) -> bool {
+    matches!(comment.kind, CommentKind::DocLine | CommentKind::DocBlock)
+}
+
+fn runs_by_documentation(
+    source: &[u8],
+    comments: &[Comment],
+    separate: bool,
+) -> Vec<(usize, usize)> {
     let mut runs = Vec::new();
     let mut index = 0;
     while index < comments.len() {
@@ -634,7 +666,8 @@ pub(crate) fn comment_runs(source: &[u8], comments: &[Comment]) -> Vec<(usize, u
         while end < comments.len() {
             let between = &source[comments[end - 1].span.end..comments[end].span.start];
             let newlines = between.iter().filter(|byte| **byte == b'\n').count();
-            if !between.iter().all(u8::is_ascii_whitespace)
+            if (separate && is_documentation(&comments[index]) != is_documentation(&comments[end]))
+                || !between.iter().all(u8::is_ascii_whitespace)
                 || newlines > 1
                 || has_code_before_it(source, comments[end].span.start)
             {

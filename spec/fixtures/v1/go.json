@@ -261,6 +261,72 @@
         "diagnostics": [],
         "output_utf8": "package p\n\n\n\nfunc A() int { return 1 }\n// B returns two.\n//go:noinline\nfunc B() int { return 2 }\n"
       }
+    },
+    {
+      "id": "go-wrap-with-documentation-limit",
+      "language": "go",
+      "operation": "transform",
+      "options": {
+        "policy": "conservative",
+        "layout": "lines",
+        "allow": {
+          "max_doc_lines": 1
+        },
+        "style": {
+          "wrap": "sentence"
+        }
+      },
+      "source_utf8": "package f\n// Do works. More details.\nfunc Do() {}\n",
+      "note": "Wrapping a one-line description must not cause the next pass to delete it.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 10,
+            "end": 36,
+            "kind": "doc-line",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "package f\n// Do works. More details.\nfunc Do() {}\n"
+      }
+    },
+    {
+      "id": "go-mixed-documentation-limit",
+      "language": "go",
+      "operation": "transform",
+      "options": {
+        "policy": "conservative",
+        "layout": "lines",
+        "allow": {
+          "max_doc_lines": 2
+        },
+        "style": {
+          "wrap": "sentence"
+        }
+      },
+      "source_utf8": "package p\n/* Note. */\n// Do works. More details.\nfunc Do() {}\n",
+      "note": "A block and a line comment share a budget when they document one declaration.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 10,
+            "end": 21,
+            "kind": "doc-block",
+            "action": "keep"
+          },
+          {
+            "start": 22,
+            "end": 48,
+            "kind": "doc-line",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "package p\n/* Note. */\n// Do works. More details.\nfunc Do() {}\n"
+      }
     }
   ]
 }
