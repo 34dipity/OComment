@@ -7,6 +7,34 @@ from tools import check_advisories
 
 
 class BatchReplies(unittest.TestCase):
+    def test_pages_stay_with_each_package_version(self) -> None:
+        packages = [("npm", "a", "1"), ("crates.io", "b", "1"), ("npm", "a", "2")]
+        pages = [
+            [
+                {},
+                {"vulns": [{"id": "first"}], "next_page_token": "b2"},
+                {"next_page_token": "a2"},
+            ],
+            [{"vulns": [{"id": "second"}]}, {"next_page_token": "a3"}],
+            [{"vulns": [{"id": "third"}]}],
+        ]
+        replies = [BytesIO(json.dumps({"results": page}).encode()) for page in pages]
+        with patch("urllib.request.urlopen", side_effect=replies) as request:
+            found = check_advisories.advisories(packages)
+        self.assertEqual(
+            found,
+            {
+                "first": {("crates.io", "b")},
+                "second": {("crates.io", "b")},
+                "third": {("npm", "a")},
+            },
+        )
+        sent = [json.loads(call.args[0].data)["queries"] for call in request.call_args_list]
+        self.assertEqual([len(batch) for batch in sent], [3, 2, 1])
+        self.assertEqual(sent[1][0], {**sent[0][1], "page_token": "b2"})
+        self.assertEqual(sent[1][1], {**sent[0][2], "page_token": "a2"})
+        self.assertEqual(sent[2][0], {**sent[0][2], "page_token": "a3"})
+
     def test_bad_replies_fail_with_a_diagnostic(self) -> None:
         replies: tuple[object, ...] = (
             None,

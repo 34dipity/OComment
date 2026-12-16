@@ -127,11 +127,7 @@ def batch_results(document: object, count: int) -> list[tuple[list[str], str]]:
     return [result_page(result) for result in results]
 
 
-def advisories(packages: list[tuple[str, str, str]]) -> Affected:
-    queries = [
-        {"package": {"name": name, "ecosystem": ecosystem}, "version": version}
-        for ecosystem, name, version in packages
-    ]
+def fetch_page(queries: list[dict[str, object]]) -> list[tuple[list[str], str]]:
     request = urllib.request.Request(
         OSV,
         data=json.dumps({"queries": queries}).encode("utf-8"),
@@ -139,13 +135,29 @@ def advisories(packages: list[tuple[str, str, str]]) -> Affected:
     )
     try:
         with urllib.request.urlopen(request, timeout=60) as response:
-            results = batch_results(json.load(response), len(packages))
+            return batch_results(json.load(response), len(queries))
     except (urllib.error.URLError, TimeoutError) as error:
         raise Unreadable(str(error)) from error
+
+
+def advisories(packages: list[tuple[str, str, str]]) -> Affected:
+    queries: list[dict[str, object]] = [
+        {"package": {"name": name, "ecosystem": ecosystem}, "version": version}
+        for ecosystem, name, version in packages
+    ]
+    pending = list(range(len(packages)))
     found: Affected = {}
-    for query, (identifiers, _) in zip(packages, results, strict=True):
-        for identifier in identifiers:
-            found.setdefault(identifier, set()).add((query[0], query[1]))
+    while pending:
+        results = fetch_page([queries[index] for index in pending])
+        following = []
+        for index, (identifiers, token) in zip(pending, results, strict=True):
+            ecosystem, name, _ = packages[index]
+            for identifier in identifiers:
+                found.setdefault(identifier, set()).add((ecosystem, name))
+            if token:
+                queries[index]["page_token"] = token
+                following.append(index)
+        pending = following
     return found
 
 
