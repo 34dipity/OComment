@@ -213,6 +213,28 @@ class Protocol(unittest.TestCase):
                 with self.assertRaisesRegex(SystemExit, "one outcome"):
                     differential.run("driver", [{"id": "a"}])
 
+    def test_success_requires_the_report_for_the_requested_operation(self) -> None:
+        report = {"language": "rust", "comments": [], "diagnostics": [], "valid": False}
+        malformed: tuple[dict[str, object], ...] = (
+            {},
+            {**report, "language": None},
+            {**report, "comments": {}},
+            {**report, "diagnostics": False},
+            {**report, "valid": 0},
+            {**report, "runs": None},
+        )
+        for operation in ("scan", "scan-profile", "transform", "transform-profile", "transform-spans"):
+            request = {"id": "one", "operation": operation}
+            for invalid in malformed:
+                result = invalid if operation.startswith("scan") else {"report": invalid}
+                with (
+                    self.subTest(operation=operation, invalid=invalid),
+                    patch("subprocess.run") as driver,
+                    self.assertRaisesRegex(SystemExit, "driver.*report.*one"),
+                ):
+                    driver.return_value.stdout = json.dumps({"id": "one", "ok": result})
+                    differential.run("driver", [request])
+
     def test_outcome_values_must_match_the_driver_protocol(self) -> None:
         outcomes: tuple[dict[str, object], ...] = ({"ok": True}, {"ok": []}, {"error": None}, {"error": {}})
         for outcome in outcomes:

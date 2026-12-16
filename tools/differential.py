@@ -234,6 +234,20 @@ def parse_object(text: str, origin: str) -> JsonObject:
     return result
 
 
+def complete_report(operation: str | None, payload: JsonObject) -> bool:
+    if operation in (None, "apply_edits"):
+        return True
+    report = payload if operation in ("scan", "scan-profile") else payload.get("report")
+    return (
+        isinstance(report, dict)
+        and isinstance(report.get("language"), str)
+        and isinstance(report.get("valid"), bool)
+        and isinstance(report.get("comments"), list)
+        and isinstance(report.get("diagnostics"), list)
+        and isinstance(report.get("runs", []), list)
+    )
+
+
 def run(executable: pathlib.Path | str, requests: list[JsonObject]) -> list[JsonObject]:
     payload = "".join(json.dumps(item, separators=(",", ":")) + "\n" for item in requests)
     completed = subprocess.run([str(executable)], input=payload, text=True, capture_output=True, check=True)
@@ -252,6 +266,8 @@ def run(executable: pathlib.Path | str, requests: list[JsonObject]) -> list[Json
             "error" in reply and not isinstance(reply["error"], str)
         ):
             raise SystemExit(f"{executable}: invalid outcome for {item['id']!r}")
+        if "ok" in reply and not complete_report(item.get("operation"), reply["ok"]):
+            raise SystemExit(f"{executable}: malformed report for {item['id']!r}")
     return replies
 
 
