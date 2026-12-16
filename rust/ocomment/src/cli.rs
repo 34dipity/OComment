@@ -2022,7 +2022,17 @@ fn run_tags(target: &TargetArgs, common: &CommonArgs) -> Result<u8> {
         !stdin,
         "tags reports on a walk; standard input is one source with no walk around it"
     );
-    let discovery = read_targets(&paths, stdin, &resolved, common)?;
+    let discovery = if target.git.staged {
+        git::discover_staged(
+            &paths,
+            &mut resolved,
+            common.language(),
+            common.dialect(),
+            common.verbosity(),
+        )?
+    } else {
+        read_targets(&paths, stdin, &resolved, common)?
+    };
     let plugin_host = plugin::PluginHost::load(&resolved.root, &resolved.config.plugins)?;
     let mut inventory = tags::Inventory::new(&resolved.config.policy.allow);
     let mut scanners = HashMap::new();

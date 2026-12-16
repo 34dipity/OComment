@@ -2223,6 +2223,24 @@ fn staged_coverage_classifies_index_bytes_without_a_working_tree_walk() {
 }
 
 #[test]
+fn staged_tags_count_only_indexed_files_matching_the_pathspec() {
+    let directory = repository();
+    let root = directory.path();
+    fs::write(root.join("selected.rs"), b"// INDEX: staged\n").unwrap();
+    fs::write(root.join("other.rs"), b"// OTHER: staged\n").unwrap();
+    git(root, &["add", "selected.rs", "other.rs"]);
+    fs::write(root.join("selected.rs"), b"// WORKING: later\n").unwrap();
+
+    let output = run(
+        root,
+        &["tags", "--staged", "--format", "json", "selected.rs"],
+    );
+    assert!(output.status.success(), "{output:?}");
+    let report: serde_json::Value = serde_json::from_slice(&output.stdout).unwrap();
+    assert_eq!(report["counts"], serde_json::json!({"INDEX": 1}));
+}
+
+#[test]
 fn coverage_honors_an_explicit_language_over_a_disabled_plugin_route() {
     let directory = repository();
     let root = directory.path();
