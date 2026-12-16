@@ -2,6 +2,39 @@
   "version": 1,
   "cases": [
     {
+      "id": "rust-padding-after-rewrite",
+      "language": "rust",
+      "operation": "transform",
+      "options": {
+        "layout": "columns",
+        "policy": "conservative",
+        "style": {
+          "space_after_marker": true
+        }
+      },
+      "source_utf8": "/**word*/ /* \t */ x\n",
+      "note": "The removal starts after ten display columns and covers nine columns.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 9,
+            "kind": "doc-block",
+            "action": "rewrite"
+          },
+          {
+            "start": 10,
+            "end": 17,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "/** word*/           x\n"
+      }
+    },
+    {
       "id": "rust-compact-removal-after-rewrite",
       "language": "rust",
       "operation": "transform",
