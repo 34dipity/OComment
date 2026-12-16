@@ -17,6 +17,7 @@ class DocumentationLimits(unittest.TestCase):
                 "source_base64": "Ly8vIEEuCi8vLyBCLgpmbiBmKCkge30K",
                 "options": {
                     "policy": "conservative",
+                    "layout": "lines",
                     "allow": {"max_doc_lines": limit},
                 },
             }
@@ -26,6 +27,8 @@ class DocumentationLimits(unittest.TestCase):
                 if limit is None or 1 <= limit <= largest:
                     self.assertIn("ok", rust)
                     self.assertIn("ok", ocaml)
+                    expected = "CgpmbiBmKCkge30K" if limit == 1 else request["source_base64"]
+                    self.assertEqual(ocaml["ok"]["output_base64"], expected)
                     self.assertEqual(ocaml, rust)
                 else:
                     self.assertIn("error", rust)

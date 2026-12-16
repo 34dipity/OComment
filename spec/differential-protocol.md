@@ -19,6 +19,21 @@ classification, dispositions, diagnostics, edits, conservative/all output, and s
 `kept_by_regex` records an inherited block keep on a comment.
 Its `index` is the zero-based position in `keep_regex`, and `pattern` is that configured pattern's text.
 
+## Checking support for documentation limits
+
+Build both drivers from the same revision that supports `options.allow.max_doc_lines`.
+An earlier OCaml driver can return `ok` with the expected `id` while ignoring the limit.
+
+When the driver revision is unknown, send the following request before relying on a documentation limit.
+
+```json
+{"id":"docs","operation":"transform","language":"rust","source_base64":"Ly8vIEEuCi8vLyBCLgpmbiBmKCkge30K","options":{"policy":"conservative","layout":"lines","allow":{"max_doc_lines":1}}}
+```
+
+Require a reply with `id` equal to `docs` and `ok.output_base64` equal to `CgpmbiBmKCkge30K`.
+The output preserves the two line feeds and the function after removing both documentation lines.
+Reject the driver if the probe fails.
+
 ## Where the requests come from
 
 Every request is built from one case of the fixture corpus in `spec/fixtures/v1/*.json`, which is the single source of truth for what the two implementations are asked and what they are expected to answer.
