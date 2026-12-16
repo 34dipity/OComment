@@ -549,6 +549,18 @@ def main() -> int:
     LOCALLY_UNREACHABLE = frozenset({"tools/package_artifacts.py"})
     workflow = (ROOT / ".github/workflows/ci.yml").read_text(encoding="utf-8")
     preflight = (ROOT / "rust/xtask/src/main.rs").read_text(encoding="utf-8")
+    expected = {
+        test.relative_to(ROOT).as_posix()
+        for test in (ROOT / "tools").glob("test_*.py")
+        if test.name != "test_drivers.py"
+    }
+    for job, command in (
+        ("CI", workflow.partition("python -m unittest ")[2].partition("\n")[0]),
+        ("preflight", preflight.partition('"Tool tests"')[2].partition("]")[0]),
+    ):
+        selected = set(re.findall(r"tools/test_\w+\.py", command))
+        for script in sorted(expected ^ selected):
+            failures.append(f"{job} tool tests disagree with the test inventory for {script}")
     for tool in sorted(set(re.findall(r"tools/[a-z_]+\.py", workflow))):
         if tool in LOCALLY_UNREACHABLE:
             continue
