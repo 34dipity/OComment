@@ -19,7 +19,6 @@ struct Prepared<'a> {
     backup: PathBuf,
 }
 
-/// Prepare every file first, then commit with rollback backups in each source directory.
 pub fn apply_transaction(plans: Vec<WritePlan<'_>>) -> Result<()> {
     if plans.is_empty() {
         return Ok(());
@@ -46,8 +45,6 @@ pub fn apply_transaction(plans: Vec<WritePlan<'_>>) -> Result<()> {
         let permissions = fs::metadata(&plan.path)?.permissions();
         temporary.as_file().set_permissions(permissions)?;
         temporary.as_file_mut().sync_all()?;
-        /* NOTE: Holding every NamedTempFile handle until commit makes the prepare-before-commit guarantee consume one descriptor per file.
-         * TempPath retains cleanup ownership while closing the descriptor. */
         let temporary = temporary.into_temp_path();
         let name = plan
             .path
@@ -59,7 +56,6 @@ pub fn apply_transaction(plans: Vec<WritePlan<'_>>) -> Result<()> {
             std::process::id()
         ));
         if backup.symlink_metadata().is_ok() {
-            /* INVARIANT: The journal holds the file as it was before the interrupted run, so deleting it unread can be the loss the rollback existed to prevent. */
             bail!(
                 "rollback path {} already exists; a previous ocomment run may have been \
                  interrupted — inspect and delete it before retrying",
@@ -76,7 +72,6 @@ pub fn apply_transaction(plans: Vec<WritePlan<'_>>) -> Result<()> {
     for index in 0..prepared.len() {
         if let Err(error) = commit_one(&mut prepared[index]) {
             let failed_path = prepared[index].plan.path.clone();
-            /* INVARIANT: Include the failing item: a rename may have created its backup before installing or syncing the replacement failed. */
             let rollback_error = rollback(&prepared[..=index]);
             return Err(match rollback_error {
                 Ok(()) => anyhow!(
@@ -140,8 +135,6 @@ fn rollback(items: &[Prepared<'_>]) -> Result<()> {
     Ok(())
 }
 
-/// Refuse to turn a symbolic link into an ordinary file.
-/// Reads may opt into following links, but an in-place rewrite would replace the directory entry rather than atomically update its target, which is neither interpretation a caller can safely assume.
 fn reject_symlink(path: &Path, phase: &str) -> Result<()> {
     let metadata = path
         .symlink_metadata()
@@ -155,9 +148,6 @@ fn reject_symlink(path: &Path, phase: &str) -> Result<()> {
     Ok(())
 }
 
-/// Flush the directory entry, so a rename survives a power cut.
-///
-/// Split by system rather than guarded inside one body: the parameter is unused on the arm that does nothing, and a warning a platform emits and nobody reads is one more line of noise between a reader and the warning that matters.
 #[cfg(unix)]
 fn sync_parent(path: &Path) -> Result<()> {
     let directory = fs::File::open(parent_directory(path))?;
@@ -165,7 +155,6 @@ fn sync_parent(path: &Path) -> Result<()> {
     Ok(())
 }
 
-/// Windows has no directory handle to flush; the rename is durable on its own.
 #[cfg(not(unix))]
 fn sync_parent(_: &Path) -> Result<()> {
     Ok(())
@@ -180,6 +169,46 @@ fn parent_directory(path: &Path) -> &Path {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn rollback_restores_the_batch_and_allows_a_retry() {
+        let directory = tempfile::tempdir().unwrap();
+        let first = directory.path().join("Math.hs");
+        let second = directory.path().join("Main.hs");
+        fs::write(&first, b"x = 1 -- one").unwrap();
+        fs::write(&second, b"y = 2 -- two").unwrap();
+        let plans = || {
+            vec![
+                WritePlan {
+                    path: first.clone(),
+                    original: Cow::Borrowed(b"x = 1 -- one"),
+                    replacement: Cow::Borrowed(b"x = 1 "),
+                },
+                WritePlan {
+                    path: second.clone(),
+                    original: Cow::Borrowed(b"y = 2 -- two"),
+                    replacement: Cow::Borrowed(b"y = 2 "),
+                },
+            ]
+        };
+        let mut stale = plans();
+        stale.push(plans().remove(0));
+        let error = apply_transaction(stale).unwrap_err().to_string();
+        assert!(
+            error.contains("changed after transaction preparation"),
+            "{error}"
+        );
+        assert!(error.contains("was rolled back"), "{error}");
+        assert_eq!(fs::read(&first).unwrap(), b"x = 1 -- one");
+        assert_eq!(fs::read(&second).unwrap(), b"y = 2 -- two");
+        assert_eq!(fs::read_dir(directory.path()).unwrap().count(), 2);
+
+        apply_transaction(plans()).unwrap();
+        assert_eq!(fs::read(first).unwrap(), b"x = 1 ");
+        assert_eq!(fs::read(second).unwrap(), b"y = 2 ");
+        assert_eq!(fs::read_dir(directory.path()).unwrap().count(), 2);
+    }
+
     #[test]
     fn writes_and_preserves_permissions() {
         let directory = tempfile::tempdir().unwrap();
@@ -199,10 +228,6 @@ mod tests {
         );
     }
 
-    /// A journal left over from an interrupted run is the only thing standing between the caller and a retry, and it holds the pre-run contents of a file.
-    /// The refusal has to say both: what the file is, and that reading it before deleting it is the point.
-    ///
-    /// The name carries this process's own id, so the test can plant exactly the journal the transaction is about to reach for.
     #[test]
     fn an_existing_rollback_journal_says_what_to_do_about_it() {
         let directory = tempfile::tempdir().unwrap();

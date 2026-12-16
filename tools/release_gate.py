@@ -1,6 +1,4 @@
 #!/usr/bin/env python3
-"""Enforce the reproducible OComment release size and performance contract."""
-
 from __future__ import annotations
 
 import argparse
@@ -72,7 +70,6 @@ def no_op_ratio(binary: pathlib.Path, typos: str) -> float:
 def peak_rss_mib(
     command: list[str], runs: int, accepted: set[int], cwd: pathlib.Path
 ) -> float:
-    """Median GNU time maximum RSS for an otherwise silenced command."""
     time_binary = pathlib.Path("/usr/bin/time")
     if not time_binary.is_file():
         raise RuntimeError("the fixed Linux runner needs /usr/bin/time for RSS gates")

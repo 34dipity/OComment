@@ -1,56 +1,20 @@
 use serde::{Deserialize, Serialize};
 use std::{collections::BTreeMap, fmt, str::FromStr};
 
-/// A half-open byte range `[start, end)`.
-#[derive(Clone, Copy, Debug, Default, Eq, Hash, PartialEq, Serialize, Deserialize)]
-pub struct ByteSpan {
-    /// The first byte of the range.
-    pub start: usize,
-    /// One byte past the last byte of the range.
-    pub end: usize,
-}
+use crate::{ByteSpan, Edit, SourceMap};
 
-impl ByteSpan {
-    /// The span running from `start` up to, but not including, `end`.
-    pub const fn new(start: usize, end: usize) -> Self {
-        Self { start, end }
-    }
-    /// The number of bytes covered, or `0` when `end` precedes `start`.
-    pub const fn len(self) -> usize {
-        self.end.saturating_sub(self.start)
-    }
-    /// Whether the span covers no bytes at all.
-    pub const fn is_empty(self) -> bool {
-        self.start == self.end
-    }
-    /// Whether `offset` falls inside the span.
-    /// The `end` offset does not.
-    pub const fn contains(self, offset: usize) -> bool {
-        self.start <= offset && offset < self.end
-    }
-    /// Whether the two spans overlap: each starts before the other ends.
-    /// For two non-empty spans that is exactly sharing at least one byte.
-    pub const fn intersects(self, other: Self) -> bool {
-        self.start < other.end && other.start < self.end
-    }
-}
-
-/// Fold a spelling to lower case and drop every `-` and `_`.
 fn fold_compact(value: &str) -> String {
     value.to_ascii_lowercase().replace(['_', '-'], "")
 }
 
-/// Fold a spelling to lower case and normalise `_` to the canonical `-`.
 fn fold_kebab(value: &str) -> String {
     value.to_ascii_lowercase().replace('_', "-")
 }
 
-/// Fold a spelling to lower case.
 fn fold_lower(value: &str) -> String {
     value.to_ascii_lowercase()
 }
 
-/// Find the variant whose canonical name or alias equals the folded spelling.
 fn lookup<T: Copy>(
     all: &[T],
     folded: &str,
@@ -90,7 +54,7 @@ pub enum Language {
     TypeScript,
     /// Python, detected from `.py`, `.pyw` and `.pyi`.
     Python,
-    /// Shell, detected from `.sh`, `.bash` and `.zsh`, and from a `Dockerfile` or `Makefile` name.
+    /// Shell, detected from `.sh`, `.bash` and `.zsh`.
     Shell,
     /// HTML, detected from `.html` and its siblings.
     /// `<script>` and `<style>` bodies are scanned as JavaScript and CSS.
@@ -146,6 +110,154 @@ pub enum Language {
     /// Perl, detected from `.pl`, `.pm` and `.t`, and from a `perl` `#!` line.
     /// Its quote words, here-documents and regular expressions hide a `#`, its POD blocks are opaque, and a `/` the parse context alone settles is reported as lexically ambiguous.
     Perl,
+    /// Haskell source, boot modules and signatures.
+    Haskell,
+    /// Lean proofs, programs, and Lake build definitions.
+    Lean,
+    /// Rocq and Coq vernacular files.
+    Rocq,
+    /// Agda modules, pragmas, and literate proofs.
+    Agda,
+    /// Idris modules, packages, and Bird-style literate sources.
+    Idris,
+    /// Isabelle theories with nested cartouches.
+    Isabelle,
+    /// Standard ML and HOL4 sources.
+    Sml,
+    /// F* modules and interfaces.
+    Fstar,
+    /// Why3 theories and WhyML programs.
+    Whyml,
+    /// Dafny programs and specifications.
+    Dafny,
+    /// Boogie verification programs.
+    Boogie,
+    /// Viper verification programs.
+    Viper,
+    /// TLA+ specifications with embedded PlusCal algorithms.
+    Tla,
+    /// Quint specifications.
+    Quint,
+    /// Alloy models.
+    Alloy,
+    /// SMT-LIB scripts and SyGuS problems.
+    Smtlib,
+    /// PVS theories and embedded proof scripts.
+    Pvs,
+    /// ACL2 books and Common Lisp sources.
+    Acl2,
+    /// Metamath databases with delimited comments.
+    Metamath,
+    /// Mizar articles.
+    Mizar,
+    /// Twelf signatures and logic programs.
+    Twelf,
+    /// TPTP problems and axioms.
+    Tptp,
+    /// NuSMV and nuXmv models.
+    Nusmv,
+    /// Promela models for SPIN.
+    Promela,
+    /// Ada programs, SPARK contracts, and GPR projects.
+    Ada,
+    /// SystemVerilog and Verilog hardware descriptions.
+    Systemverilog,
+    /// Cryptol specifications.
+    Cryptol,
+    /// SAWScript verification scripts.
+    Saw,
+    /// Dedukti signatures and rewrite rules.
+    Dedukti,
+    /// Lambdapi modules and proof scripts.
+    Lambdapi,
+    /// Abella proofs and theorem declarations.
+    Abella,
+    /// Beluga and Harpoon proofs.
+    Beluga,
+    /// EasyCrypt theories.
+    Easycrypt,
+    /// ProVerif source and library files.
+    Proverif,
+    /// Tamarin theory files.
+    Tamarin,
+    /// PRISM probabilistic models and properties.
+    Prism,
+    /// B machines, refinements, and implementations.
+    Bmethod,
+    /// VHDL with embedded property specifications.
+    Vhdl,
+    /// DIMACS and quantified constraint files.
+    Dimacs,
+    /// Cabal packages and project files.
+    Cabal,
+    /// Ninja build descriptions.
+    Ninja,
+    /// Java and Gradle properties.
+    Properties,
+    /// INI configuration and section files.
+    Ini,
+    /// Windows batch scripts.
+    Batch,
+    /// Dockerfiles and Containerfiles with parser directives.
+    Dockerfile,
+    /// Makefiles with continued lines and recipe bodies.
+    Makefile,
+    /// CMake lists, scripts, and bracket arguments.
+    Cmake,
+    /// Meson builds and option declarations.
+    Meson,
+    /// GN build descriptions.
+    Gn,
+    /// Bazel, Buck, and Tilt build definitions.
+    Starlark,
+    /// Just recipes and expressions.
+    Just,
+    /// Git configuration and submodule files.
+    Gitconfig,
+    /// opam packages with quoted fields and nested block comments.
+    Opam,
+    /// Dune build files with semicolon comments and quoted arguments.
+    Dune,
+    /// Environment files with quoted values.
+    Dotenv,
+    /// Earthly build recipes.
+    Earthly,
+    /// fish shell scripts.
+    Fish,
+    /// Nushell pipelines and scripts.
+    Nushell,
+    /// Protocol Buffers definitions.
+    Protobuf,
+    /// Rego policies and metadata.
+    Rego,
+    /// Terraform, OpenTofu, Terragrunt, and HCL configuration.
+    Hcl,
+    /// Nix expressions and derivations.
+    Nix,
+    /// Dhall configuration expressions.
+    Dhall,
+    /// Jsonnet templates and libraries.
+    Jsonnet,
+    /// CUE configuration and constraints.
+    Cue,
+    /// Bicep deployments and parameters.
+    Bicep,
+    /// Groovy scripts, Jenkins pipelines, and Gradle builds.
+    Groovy,
+    /// PowerShell scripts, modules, and data files.
+    Powershell,
+    /// Puppet manifests with regular expressions and heredocs.
+    Puppet,
+    /// XML files including Maven, Ant, MSBuild, and NuGet projects.
+    Xml,
+    /// Jinja templates with raw blocks.
+    Jinja,
+    /// Go templates and Helm helper definitions.
+    Gotemplate,
+    /// Bazel options and configuration files.
+    Bazelrc,
+    /// Xcode build configuration files.
+    Xcconfig,
     /// No built-in scanner, and the default.
     ///
     /// Scanning it yields no comments and one `unknown-language` error diagnostic.
@@ -155,8 +267,190 @@ pub enum Language {
 }
 
 impl Language {
+    pub(crate) const fn preserves_layout(self) -> bool {
+        matches!(
+            self,
+            Self::Haskell
+                | Self::Lean
+                | Self::Agda
+                | Self::Idris
+                | Self::Fstar
+                | Self::Cryptol
+                | Self::Saw
+                | Self::Cabal
+                | Self::Ninja
+                | Self::Properties
+                | Self::Ini
+                | Self::Batch
+                | Self::Dockerfile
+                | Self::Makefile
+                | Self::Just
+                | Self::Gitconfig
+                | Self::Dune
+                | Self::Dotenv
+                | Self::Earthly
+                | Self::Fish
+                | Self::Powershell
+                | Self::Puppet
+                | Self::Xml
+                | Self::Jinja
+                | Self::Gotemplate
+                | Self::Bazelrc
+                | Self::Xcconfig
+        )
+    }
+
+    /// The dialects supported by this scanner, including the default.
+    pub const fn dialects(self) -> &'static [Dialect] {
+        match self {
+            Self::JavaScript => &[Dialect::Standard, Dialect::Jsx],
+            Self::TypeScript => &[Dialect::Standard, Dialect::Tsx],
+            Self::C => &[Dialect::Standard, Dialect::ObjectiveC, Dialect::GnuC],
+            Self::Cpp => &[
+                Dialect::Standard,
+                Dialect::ObjectiveCpp,
+                Dialect::GnuCpp,
+                Dialect::Cuda,
+            ],
+            Self::Css => &[Dialect::Standard, Dialect::Scss, Dialect::Sass],
+            Self::Haskell => &[Dialect::Standard, Dialect::LiterateHaskell],
+            Self::Idris => &[
+                Dialect::Standard,
+                Dialect::LiterateIdris,
+                Dialect::IdrisMarkdown,
+                Dialect::IdrisTypst,
+                Dialect::IdrisOrg,
+                Dialect::IdrisTex,
+                Dialect::IdrisPackage,
+            ],
+            Self::Agda => &[
+                Dialect::Standard,
+                Dialect::LiterateAgda,
+                Dialect::AgdaMarkdown,
+                Dialect::AgdaTypst,
+                Dialect::AgdaOrg,
+                Dialect::AgdaRst,
+                Dialect::AgdaForester,
+            ],
+            Self::Cryptol => &[
+                Dialect::Standard,
+                Dialect::CryptolTex,
+                Dialect::CryptolRst,
+                Dialect::CryptolMarkdown,
+            ],
+            Self::Shell => &[
+                Dialect::Standard,
+                Dialect::PosixSh,
+                Dialect::Bash53,
+                Dialect::Zsh,
+            ],
+            Self::Sql => &[
+                Dialect::Standard,
+                Dialect::PostgreSql,
+                Dialect::MySql,
+                Dialect::Sqlite,
+                Dialect::TSql,
+                Dialect::Oracle,
+            ],
+            Self::Rust
+            | Self::Ocaml
+            | Self::Go
+            | Self::Java
+            | Self::Python
+            | Self::Html
+            | Self::Jsonc
+            | Self::Kotlin
+            | Self::Toml
+            | Self::Lua
+            | Self::Yaml
+            | Self::Php
+            | Self::Ruby
+            | Self::Zig
+            | Self::R
+            | Self::Dart
+            | Self::Swift
+            | Self::CSharp
+            | Self::Scala
+            | Self::Vue
+            | Self::Svelte
+            | Self::Markdown
+            | Self::Perl
+            | Self::Lean
+            | Self::Rocq
+            | Self::Isabelle
+            | Self::Sml
+            | Self::Fstar
+            | Self::Whyml
+            | Self::Dafny
+            | Self::Boogie
+            | Self::Viper
+            | Self::Tla
+            | Self::Quint
+            | Self::Alloy
+            | Self::Smtlib
+            | Self::Pvs
+            | Self::Acl2
+            | Self::Metamath
+            | Self::Mizar
+            | Self::Twelf
+            | Self::Tptp
+            | Self::Nusmv
+            | Self::Promela
+            | Self::Ada
+            | Self::Systemverilog
+            | Self::Saw
+            | Self::Dedukti
+            | Self::Lambdapi
+            | Self::Abella
+            | Self::Beluga
+            | Self::Easycrypt
+            | Self::Proverif
+            | Self::Tamarin
+            | Self::Prism
+            | Self::Bmethod
+            | Self::Vhdl
+            | Self::Dimacs
+            | Self::Cabal
+            | Self::Ninja
+            | Self::Properties
+            | Self::Ini
+            | Self::Batch
+            | Self::Dockerfile
+            | Self::Makefile
+            | Self::Cmake
+            | Self::Meson
+            | Self::Gn
+            | Self::Starlark
+            | Self::Just
+            | Self::Gitconfig
+            | Self::Opam
+            | Self::Dune
+            | Self::Dotenv
+            | Self::Earthly
+            | Self::Fish
+            | Self::Nushell
+            | Self::Protobuf
+            | Self::Rego
+            | Self::Hcl
+            | Self::Nix
+            | Self::Dhall
+            | Self::Jsonnet
+            | Self::Cue
+            | Self::Bicep
+            | Self::Groovy
+            | Self::Powershell
+            | Self::Puppet
+            | Self::Xml
+            | Self::Jinja
+            | Self::Gotemplate
+            | Self::Bazelrc
+            | Self::Xcconfig
+            | Self::Unknown => &[Dialect::Standard],
+        }
+    }
+
     /// Every CLI-visible language; `Unknown` is deliberately excluded.
-    pub const ALL: [Self; 30] = [
+    pub const ALL: [Self; 104] = [
         Self::Rust,
         Self::Ocaml,
         Self::C,
@@ -187,6 +481,80 @@ impl Language {
         Self::Svelte,
         Self::Markdown,
         Self::Perl,
+        Self::Haskell,
+        Self::Lean,
+        Self::Rocq,
+        Self::Agda,
+        Self::Idris,
+        Self::Isabelle,
+        Self::Sml,
+        Self::Fstar,
+        Self::Whyml,
+        Self::Dafny,
+        Self::Boogie,
+        Self::Viper,
+        Self::Tla,
+        Self::Quint,
+        Self::Alloy,
+        Self::Smtlib,
+        Self::Pvs,
+        Self::Acl2,
+        Self::Metamath,
+        Self::Mizar,
+        Self::Twelf,
+        Self::Tptp,
+        Self::Nusmv,
+        Self::Promela,
+        Self::Ada,
+        Self::Systemverilog,
+        Self::Cryptol,
+        Self::Saw,
+        Self::Dedukti,
+        Self::Lambdapi,
+        Self::Abella,
+        Self::Beluga,
+        Self::Easycrypt,
+        Self::Proverif,
+        Self::Tamarin,
+        Self::Prism,
+        Self::Bmethod,
+        Self::Vhdl,
+        Self::Dimacs,
+        Self::Cabal,
+        Self::Ninja,
+        Self::Properties,
+        Self::Ini,
+        Self::Batch,
+        Self::Dockerfile,
+        Self::Makefile,
+        Self::Cmake,
+        Self::Meson,
+        Self::Gn,
+        Self::Starlark,
+        Self::Just,
+        Self::Gitconfig,
+        Self::Opam,
+        Self::Dune,
+        Self::Dotenv,
+        Self::Earthly,
+        Self::Fish,
+        Self::Nushell,
+        Self::Protobuf,
+        Self::Rego,
+        Self::Hcl,
+        Self::Nix,
+        Self::Dhall,
+        Self::Jsonnet,
+        Self::Cue,
+        Self::Bicep,
+        Self::Groovy,
+        Self::Powershell,
+        Self::Puppet,
+        Self::Xml,
+        Self::Jinja,
+        Self::Gotemplate,
+        Self::Bazelrc,
+        Self::Xcconfig,
     ];
 
     /// The canonical name, identical to the serde representation.
@@ -222,6 +590,80 @@ impl Language {
             Self::Svelte => "svelte",
             Self::Markdown => "markdown",
             Self::Perl => "perl",
+            Self::Haskell => "haskell",
+            Self::Lean => "lean",
+            Self::Rocq => "rocq",
+            Self::Agda => "agda",
+            Self::Idris => "idris",
+            Self::Isabelle => "isabelle",
+            Self::Sml => "sml",
+            Self::Fstar => "fstar",
+            Self::Whyml => "whyml",
+            Self::Dafny => "dafny",
+            Self::Boogie => "boogie",
+            Self::Viper => "viper",
+            Self::Tla => "tla",
+            Self::Quint => "quint",
+            Self::Alloy => "alloy",
+            Self::Smtlib => "smtlib",
+            Self::Pvs => "pvs",
+            Self::Acl2 => "acl2",
+            Self::Metamath => "metamath",
+            Self::Mizar => "mizar",
+            Self::Twelf => "twelf",
+            Self::Tptp => "tptp",
+            Self::Nusmv => "nusmv",
+            Self::Promela => "promela",
+            Self::Ada => "ada",
+            Self::Systemverilog => "systemverilog",
+            Self::Cryptol => "cryptol",
+            Self::Saw => "saw",
+            Self::Dedukti => "dedukti",
+            Self::Lambdapi => "lambdapi",
+            Self::Abella => "abella",
+            Self::Beluga => "beluga",
+            Self::Easycrypt => "easycrypt",
+            Self::Proverif => "proverif",
+            Self::Tamarin => "tamarin",
+            Self::Prism => "prism",
+            Self::Bmethod => "bmethod",
+            Self::Vhdl => "vhdl",
+            Self::Dimacs => "dimacs",
+            Self::Cabal => "cabal",
+            Self::Ninja => "ninja",
+            Self::Properties => "properties",
+            Self::Ini => "ini",
+            Self::Batch => "batch",
+            Self::Dockerfile => "dockerfile",
+            Self::Makefile => "makefile",
+            Self::Cmake => "cmake",
+            Self::Meson => "meson",
+            Self::Gn => "gn",
+            Self::Starlark => "starlark",
+            Self::Just => "just",
+            Self::Gitconfig => "gitconfig",
+            Self::Opam => "opam",
+            Self::Dune => "dune",
+            Self::Dotenv => "dotenv",
+            Self::Earthly => "earthly",
+            Self::Fish => "fish",
+            Self::Nushell => "nushell",
+            Self::Protobuf => "protobuf",
+            Self::Rego => "rego",
+            Self::Hcl => "hcl",
+            Self::Nix => "nix",
+            Self::Dhall => "dhall",
+            Self::Jsonnet => "jsonnet",
+            Self::Cue => "cue",
+            Self::Bicep => "bicep",
+            Self::Groovy => "groovy",
+            Self::Powershell => "powershell",
+            Self::Puppet => "puppet",
+            Self::Xml => "xml",
+            Self::Jinja => "jinja",
+            Self::Gotemplate => "gotemplate",
+            Self::Bazelrc => "bazelrc",
+            Self::Xcconfig => "xcconfig",
             Self::Unknown => "unknown",
         }
     }
@@ -229,11 +671,12 @@ impl Language {
     /// Accepted spellings besides [`Self::as_str`], already case- and separator-folded.
     pub const fn aliases(self) -> &'static [&'static str] {
         match self {
-            Self::Rust => &["rs"],
+            Self::Rust => &["rs", "verus", "kani", "creusot"],
             Self::Ocaml => &["ml"],
-            Self::C
-            | Self::Java
-            | Self::Css
+            Self::C => &["acsl"],
+            Self::Java => &["jml"],
+            Self::Haskell => &["liquidhaskell"],
+            Self::Css
             | Self::Sql
             | Self::Toml
             | Self::Lua
@@ -246,7 +689,87 @@ impl Language {
             | Self::Svelte
             | Self::Markdown
             | Self::Perl
+            | Self::Agda
+            | Self::Dafny
+            | Self::Boogie
+            | Self::Quint
+            | Self::Alloy
+            | Self::Pvs
+            | Self::Metamath
+            | Self::Mizar
+            | Self::Tptp
+            | Self::Cryptol
+            | Self::Dedukti
+            | Self::Lambdapi
+            | Self::Abella
+            | Self::Easycrypt
+            | Self::Proverif
+            | Self::Prism
+            | Self::Cabal
+            | Self::Ninja
+            | Self::Ini
+            | Self::Cmake
+            | Self::Meson
+            | Self::Gn
+            | Self::Opam
+            | Self::Fish
+            | Self::Nix
+            | Self::Dhall
+            | Self::Jsonnet
+            | Self::Cue
+            | Self::Bicep
+            | Self::Puppet
+            | Self::Bazelrc
+            | Self::Xcconfig
             | Self::Unknown => &[],
+            Self::Lean => &["lean4"],
+            Self::Rocq => &["coq"],
+            Self::Idris => &["idris2"],
+            Self::Isabelle => &["isar"],
+            Self::Sml => &["standardml", "hol4"],
+            Self::Fstar => &["f*"],
+            Self::Whyml => &["why3"],
+            Self::Viper => &["silver"],
+            Self::Tla => &["tlaplus", "tla+", "pluscal"],
+            Self::Smtlib => &["smt2", "smtlib2", "smt", "sygus", "z3"],
+            Self::Acl2 => &["lisp", "commonlisp"],
+            Self::Twelf => &["lf"],
+            Self::Nusmv => &["smv", "nuxmv"],
+            Self::Promela => &["spin"],
+            Self::Ada => &["spark"],
+            Self::Systemverilog => &["verilog"],
+            Self::Saw => &["sawscript"],
+            Self::Beluga => &["harpoon"],
+            Self::Tamarin => &["spthy"],
+            Self::Bmethod => &["prob"],
+            Self::Vhdl => &["vhdl2008"],
+            Self::Dimacs => &["cnf", "qdimacs"],
+            Self::Properties => &["javaproperties"],
+            Self::Batch => &["bat", "cmd"],
+            Self::Dockerfile => &["docker", "containerfile"],
+            Self::Makefile => &["make", "gnumake"],
+            Self::Starlark => &["bazel", "buck", "tilt"],
+            Self::Just => &["justfile"],
+            Self::Gitconfig => &["gitmodules"],
+            Self::Dune => &["duneproject", "duneworkspace"],
+            Self::Dotenv => &["env"],
+            Self::Earthly => &["earthfile"],
+            Self::Nushell => &["nu"],
+            Self::Protobuf => &["proto", "proto3"],
+            Self::Rego => &["opa"],
+            Self::Hcl => &[
+                "terraform",
+                "tf",
+                "opentofu",
+                "terragrunt",
+                "tfvars",
+                "terraformvars",
+            ],
+            Self::Groovy => &["jenkinsfile", "jenkins", "gradle"],
+            Self::Powershell => &["pwsh", "ps1"],
+            Self::Xml => &["maven", "msbuild", "ant"],
+            Self::Jinja => &["jinja2"],
+            Self::Gotemplate => &["gotmpl", "helm"],
             Self::Cpp => &["c++", "cxx"],
             Self::Go => &["golang"],
             Self::JavaScript => &["js", "jsx", "ecmascript"],
@@ -256,13 +779,20 @@ impl Language {
             Self::Html => &["htm"],
             Self::Jsonc => &["json5"],
             Self::Kotlin => &["kt", "kts"],
-            Self::Yaml => &["yml"],
+            Self::Yaml => &[
+                "yml",
+                "githubactionsworkflow",
+                "githubactions",
+                "gitlabci",
+                "azurepipelines",
+                "ansible",
+                "circleci",
+                "buildkite",
+                "travisci",
+                "bitbucketpipelines",
+            ],
             Self::Ruby => &["rb"],
-            /* NOTE: `Rscript` is the front end that runs an R script and the name a `#!` line carries, so someone naming the language after the command they type reaches the same scanner.
-             * GitHub Linguist publishes it as an alias of R for the same reason. */
             Self::R => &["rscript"],
-            /* NOTE: `c#` is the language's own name, and `cs` the suffix its files carry and the identifier every editor knows it by.
-             * The third spelling a project writes, `c-sharp`, needs no row of its own: [`FromStr`] folds `-` and `_` out of a spelling before it looks it up, so those letters already reach the canonical name. */
             Self::CSharp => &["cs", "c#"],
         }
     }
@@ -348,11 +878,43 @@ pub enum Dialect {
     /// The indentation-based Sass syntax.
     /// Silent comments also own their more-deeply-indented body lines.
     Sass,
+    /// Bird tracks and LaTeX code blocks in literate Haskell.
+    LiterateHaskell,
+    /// Idris code in visible and hidden Bird tracks.
+    LiterateIdris,
+    /// Agda code in TeX environments.
+    LiterateAgda,
+    /// Agda code in Markdown fences.
+    AgdaMarkdown,
+    /// Idris code in Markdown or Djot.
+    IdrisMarkdown,
+    /// Agda code in Typst fences.
+    AgdaTypst,
+    /// Idris code in Typst blocks.
+    IdrisTypst,
+    /// Agda code in Org source blocks.
+    AgdaOrg,
+    /// Idris code in Org source and comment blocks.
+    IdrisOrg,
+    /// Idris code in TeX environments.
+    IdrisTex,
+    /// Idris package descriptions in `.ipkg` files.
+    IdrisPackage,
+    /// Agda code in reStructuredText literal blocks.
+    AgdaRst,
+    /// Agda code in Forester documents.
+    AgdaForester,
+    /// Cryptol code in TeX environments.
+    CryptolTex,
+    /// Cryptol code in reStructuredText directives.
+    CryptolRst,
+    /// Cryptol code in Markdown blocks.
+    CryptolMarkdown,
 }
 
 impl Dialect {
     /// Every CLI-visible dialect.
-    pub const ALL: [Self; 18] = [
+    pub const ALL: [Self; 34] = [
         Self::Standard,
         Self::Jsx,
         Self::Tsx,
@@ -371,6 +933,22 @@ impl Dialect {
         Self::Oracle,
         Self::Scss,
         Self::Sass,
+        Self::LiterateHaskell,
+        Self::LiterateIdris,
+        Self::LiterateAgda,
+        Self::AgdaMarkdown,
+        Self::IdrisMarkdown,
+        Self::AgdaTypst,
+        Self::IdrisTypst,
+        Self::AgdaOrg,
+        Self::IdrisOrg,
+        Self::IdrisTex,
+        Self::IdrisPackage,
+        Self::AgdaRst,
+        Self::AgdaForester,
+        Self::CryptolTex,
+        Self::CryptolRst,
+        Self::CryptolMarkdown,
     ];
 
     /// The canonical name, identical to the serde representation.
@@ -394,6 +972,22 @@ impl Dialect {
             Self::Oracle => "oracle",
             Self::Scss => "scss",
             Self::Sass => "sass",
+            Self::LiterateHaskell => "literate-haskell",
+            Self::LiterateIdris => "literate-idris",
+            Self::LiterateAgda => "literate-agda",
+            Self::AgdaMarkdown => "agda-markdown",
+            Self::IdrisMarkdown => "idris-markdown",
+            Self::AgdaTypst => "agda-typst",
+            Self::IdrisTypst => "idris-typst",
+            Self::AgdaOrg => "agda-org",
+            Self::IdrisOrg => "idris-org",
+            Self::IdrisTex => "idris-tex",
+            Self::IdrisPackage => "idris-package",
+            Self::AgdaRst => "agda-rst",
+            Self::AgdaForester => "agda-forester",
+            Self::CryptolTex => "cryptol-tex",
+            Self::CryptolRst => "cryptol-rst",
+            Self::CryptolMarkdown => "cryptol-markdown",
         }
     }
 
@@ -409,7 +1003,23 @@ impl Dialect {
             | Self::Sqlite
             | Self::Oracle
             | Self::Scss
-            | Self::Sass => &[],
+            | Self::Sass
+            | Self::LiterateHaskell
+            | Self::LiterateIdris
+            | Self::LiterateAgda
+            | Self::AgdaMarkdown
+            | Self::IdrisMarkdown
+            | Self::AgdaTypst
+            | Self::IdrisTypst
+            | Self::AgdaOrg
+            | Self::IdrisOrg
+            | Self::IdrisTex
+            | Self::IdrisPackage
+            | Self::AgdaRst
+            | Self::AgdaForester
+            | Self::CryptolTex
+            | Self::CryptolRst
+            | Self::CryptolMarkdown => &[],
             Self::ObjectiveC => &["objc"],
             Self::ObjectiveCpp => &["objective-c++", "objcpp"],
             Self::GnuC => &["gnuc"],
@@ -526,7 +1136,6 @@ impl CommentKind {
     pub const fn protection(self) -> Protection {
         match self {
             Self::Shebang | Self::Encoding => Protection::Preamble,
-            // NOTE: The SQL pair is here because the server reads them as part of the statement: one is executed and one decides the plan.
             Self::LoadBearing | Self::OptimizerHint | Self::VersionComment => {
                 Protection::LoadBearing
             }
@@ -652,9 +1261,6 @@ impl fmt::Display for Disposition {
     }
 }
 
-/// The reason a comment kept for where it sits carries.
-///
-/// Part of the wire format: the differential compares keep reasons between the two implementations byte for byte, so this string is a shared contract and not a message.
 pub(crate) const STRUCTURAL_TRAIL: &str = "structural in a YAML block scalar trail";
 
 /// A rule about a comment's *shape* rather than its kind, and the verdict it reached.
@@ -936,15 +1542,6 @@ impl DispositionExplanation {
     }
 }
 
-/// What a policy decided about, named as the kind rather than as "comments".
-///
-/// A policy default reaches more than one kind and reaches them for different reasons, and a reader who is told only that "the policy removes ordinary comments" cannot tell whether the comment in front of them was ordinary.
-/// Naming the kind is what makes the sentence checkable against the kind the same line already reports.
-///
-/// The kinds a policy default cannot reach — a shebang, a load-bearing directive — are spelled generically rather than omitted, so that adding a kind cannot silently produce a sentence with a hole in it.
-///
-/// Was `removed_noun`, which named the only verdict a policy default could reach at the time.
-/// [`Policy::None`] reaches the other one with the same nouns.
 const fn kind_noun(kind: CommentKind) -> &'static str {
     match kind {
         CommentKind::Line | CommentKind::Block => "ordinary comments",
@@ -986,7 +1583,6 @@ impl fmt::Display for DispositionExplanation {
                 Some(name) => write!(f, "kept: tool or language directive `{name}`"),
                 None => write!(f, "kept: `{kind}` is a tool or language directive"),
             },
-            /* NOTE: The policy is spelled through `Policy` rather than written out, so that renaming one cannot leave this sentence naming a policy the binary no longer accepts. */
             Self::KeptDocumentation { kind } => write!(
                 f,
                 "kept: policy {} protects documentation comments, and this is a `{kind}`",
@@ -1059,25 +1655,55 @@ pub struct Comment {
     pub span: ByteSpan,
     /// What the comment turned out to be.
     pub kind: CommentKind,
-    /// Whether it is removed, and why if it is not.
-    ///
-    /// Private, with [`Self::disposition`] and [`Self::action`] to read it and [`Self::decide_by_shape`] and [`Self::restyle`] to write it.
-    /// A public field is a public invitation to set it without setting the rule that justifies it, and the two then serialise a comment whose verdict and whose explanation say different things.
     disposition: Disposition,
-    /// The shape rule that settled it, when one did.
-    ///
-    /// `None` is the ordinary case: the policy, the kind lists and the pattern lists decided, and all three can be read back off the comment's own bytes.
-    /// A [`ShapeRule`] cannot, so it is carried rather than guessed at.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     shape: Option<ShapeRule>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     kept_by_regex: Option<RegexKeep>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub(crate) literate_gaps: Option<Box<[ByteSpan]>>,
+    #[serde(flatten, with = "layout_fields")]
+    pub(crate) embedded_layout: Option<Language>,
+}
+
+mod layout_fields {
+    use super::Language;
+    use serde::{Deserialize, Deserializer, Serialize, Serializer};
+
+    #[derive(Serialize, Deserialize)]
+    struct Fields {
+        #[serde(skip_serializing_if = "Option::is_none")]
+        embedded_layout: Option<Language>,
+        #[serde(skip_serializing_if = "Option::is_none")]
+        embedded_haskell: Option<bool>,
+    }
+
+    pub(super) fn serialize<S: Serializer>(
+        layout: &Option<Language>,
+        serializer: S,
+    ) -> Result<S::Ok, S::Error> {
+        Fields {
+            embedded_layout: *layout,
+            embedded_haskell: (*layout == Some(Language::Haskell)).then_some(true),
+        }
+        .serialize(serializer)
+    }
+
+    pub(super) fn deserialize<'de, D: Deserializer<'de>>(
+        deserializer: D,
+    ) -> Result<Option<Language>, D::Error> {
+        let fields = Fields::deserialize(deserializer)?;
+        match (fields.embedded_layout, fields.embedded_haskell) {
+            (None, Some(true)) => Ok(Some(Language::Haskell)),
+            (Some(language), Some(flag)) if flag != (language == Language::Haskell) => Err(
+                serde::de::Error::custom("embedded_layout contradicts embedded_haskell"),
+            ),
+            (layout, _) => Ok(layout),
+        }
+    }
 }
 
 impl Comment {
-    /// One comment as the scan first found it, before any rule about its shape or its spelling has been asked.
-    ///
-    /// Crate-private, because outside the crate there is no such thing as a comment somebody found: a [`Comment`] is what a scan produces, and one built by hand could carry a [`Disposition::Rewrite`] whose replacement nothing computed.
     pub(crate) const fn new(span: ByteSpan, kind: CommentKind, disposition: Disposition) -> Self {
         Self {
             span,
@@ -1085,6 +1711,8 @@ impl Comment {
             disposition,
             shape: None,
             kept_by_regex: None,
+            literate_gaps: None,
+            embedded_layout: None,
         }
     }
 
@@ -1157,15 +1785,6 @@ impl Comment {
         matches!(&self.disposition, Disposition::Keep { reason } if reason == STRUCTURAL_TRAIL)
     }
 
-    /// Settle a comment that is staying with the style rules, reading its own bytes out of the source it was found in.
-    ///
-    /// The replacement is not a parameter.
-    /// It was, and a parameter is a way to record a verdict whose bytes nothing computed: the rule would say one thing, the bytes another, and the file on disk would follow the bytes.
-    /// Given a source and a set of rules there is now exactly one verdict this can reach, and the span it reads is its own.
-    ///
-    /// Exhaustive on purpose, and the two arms that do nothing are the invariant: a comment that is going has no spelling to correct, and a comment already being rewritten has been through this once.
-    /// A style rule therefore cannot contradict the verdict the policy reached,
-    /// because it cannot reach a comment the policy took.
     pub(crate) fn restyle(
         &mut self,
         source: &[u8],
@@ -1451,19 +2070,6 @@ impl ScanReport {
     }
 }
 
-/// One replacement of a byte range.
-///
-/// The edits of a [`TransformResult`] are sorted and non-overlapping, so [`apply_edits`](crate::apply_edits) can walk them once.
-#[derive(Clone, Debug, Default, Eq, PartialEq, Serialize, Deserialize)]
-pub struct Edit {
-    /// The bytes to replace.
-    pub span: ByteSpan,
-    /// The bytes to put there, empty to delete.
-    /// Serde renders these as a lossy UTF-8 string.
-    #[serde(with = "bytes_serde")]
-    pub replacement: Vec<u8>,
-}
-
 /// Validation failure for comments supplied by an external scanner.
 #[derive(Clone, Debug, Eq, PartialEq, thiserror::Error)]
 pub enum ExternalSpanError {
@@ -1508,18 +2114,13 @@ pub enum Policy {
     ///
     /// It takes less than [`Self::Conservative`], so it sits at the weak end of the scale the other three already form.
     None,
-    /// The default.
-    /// Removes ordinary and documentation comments; keeps license notices, directives, HTML comments, SQL hints and version comments, and the shebang or encoding preamble.
-    /// A [`CommentKind::LoadBearing`] directive is kept under every policy.
-    ///
-    /// Was spelled `legal`, which named the one kind it adds rather than where it sits, and which left the weaker-sounding `safe` as the default that removed licence notices.
+    /// Removes ordinary line and block comments by default.
+    /// Keeps documentation and license notices, directives, and HTML comments.
     #[default]
     #[serde(alias = "legal")]
     Conservative,
-    /// As [`Self::Conservative`], and license and copyright notices go too.
-    ///
-    /// Was spelled `safe` and was the default.
-    /// It is neither the safest policy nor a safe default for a repository that states its licence in its sources: REUSE compliance does not survive it.
+    /// Also removes documentation and license notices, including copyright notices.
+    /// Keeps directives and HTML comments like [`Self::Conservative`].
     #[serde(alias = "safe")]
     Standard,
     /// Removes every comment, directives and HTML comments included.
@@ -1570,8 +2171,6 @@ impl Policy {
     ///
     /// The match is exhaustive, which is the point: a new [`CommentKind`] does not compile until every policy has an answer for it.
     pub const fn keeps(self, kind: CommentKind) -> bool {
-        /* NOTE: `none` answers before the table rather than inside it.
-         * Every row would otherwise have to name it, and a row that forgot would be a policy that removes something under the mode whose whole meaning is that it removes nothing. */
         if matches!(self, Self::None) {
             return true;
         }
@@ -1581,9 +2180,6 @@ impl Policy {
                 matches!(self, Self::Conservative)
             }
             CommentKind::Directive | CommentKind::HtmlComment => !matches!(self, Self::All),
-            /* NOTE: False, and not "true because every policy keeps them".
-             * The protection keeps them and is tested first; this is what the policy would do if the protection were lifted, which is exactly what `--force-protected` asks for.
-             * Answering `true` closed that door, and the test comparing this table against the explanation branch table is what said so. */
             CommentKind::Shebang
             | CommentKind::Encoding
             | CommentKind::LoadBearing
@@ -1635,35 +2231,31 @@ impl FromStr for Policy {
     }
 }
 
-/// What a removal leaves behind in place of the comment.
+/// What a removal leaves in place of a comment.
 ///
-/// The choice is only about the hole: no layout moves a byte the comment did not cover, except where the hole itself would say something.
-/// That happens in one place, and it is YAML.
+/// Language rules take precedence over the requested layout.
+/// All layouts preserve significant indentation and line boundaries in Haskell and layout-sensitive proof languages.
+/// Makefile comments leave their line endings without padding that could change a variable value.
+/// XML, Jinja, and Go template comments can consume multiple lines even under [`Self::Lines`] and [`Self::Columns`].
+/// A continued Bazel configuration comment can consume several physical lines under [`Self::Lines`] and [`Self::Compact`].
 ///
-/// A block scalar decides where its body ends from the lines *below* it (YAML 1.2.2, 8.1.1), so a whole-line comment under a body is what terminates it — and the hole a removal would leave on that line is read back as content.
-/// A line of spaces as wide as the comment, which `columns` writes, is indented at least as deep as the body whenever the comment was wide enough; an empty line, which `lines` writes, is content under `|+` and `>+`, which keep every empty line trailing a body (8.1.1.2).
-/// So in YAML a whole-line comment sitting in the run of blank and comment lines under a block scalar body is removed by taking its whole line, terminator and all,
-/// under **every** layout: `lines` gives up that line's number and `columns` its columns, rather than give up the value.
-/// Under `|+` and `>+` the removal also takes the blank lines the comment was sheltering — they are content the moment it is gone — and never the blank lines above the first comment,
-/// which were content already.
+/// A YAML block scalar can absorb a blank or padded line left by a removal.
+/// All layouts remove a whole comment line that terminates a scalar body.
+/// With `|+` or `>+`, OComment also removes the following blank lines that would become part of the scalar.
+/// Blank lines already in the body stay in place.
 #[derive(Clone, Copy, Debug, Default, Eq, Hash, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "kebab-case")]
 pub enum Layout {
-    /// The default.
-    /// The line terminators inside the comment are kept, so every following line keeps its number, and a comment with code on both sides leaves a single space so the two tokens stay apart.
-    /// The YAML exception above is the one place a line does not keep its number.
+    /// Keep the line terminators inside a comment and insert a separator where two tokens would join.
+    /// The language rules on [`Layout`] apply to all three variants.
     #[default]
     Lines,
-    /// As [`Self::Lines`], but the comment is replaced by spaces of the same display width, so every following column on the line keeps its number as well.
-    /// Tabs are expanded to the next multiple of eight.
-    /// A line of spaces under a YAML block scalar body is indented into it, so the YAML exception above applies here too — and reaches further, because it applies whatever the block scalar chomps.
+    /// Pad removals to preserve following columns where the language permits spaces.
+    /// Ordinary display-width calculations expand tabs to the next multiple of eight.
     Columns,
-    /// As [`Self::Lines`], except that a line which held nothing but a removed comment goes away instead of staying behind as a blank one,
-    /// and the whitespace a removal would leave at the end of a line is trimmed away with it.
-    ///
-    /// Code keeps its own lines.
-    /// A comment that shared a line with code leaves that line, its terminator and its CRLF or LF style exactly as they were, so a comment running across several lines with code before or after it closes up to one line rather than joining two statements.
-    /// A surviving line keeps the ending it had in the source — the same LF or CRLF, from inside the comment if that is where it was — or no ending at all if the file stopped there without one.
+    /// Drop a line that contains only one removed comment and trim whitespace exposed by the removal.
+    /// Preserve the original line ending on a surviving line, including the absence of a final newline.
+    /// The language rules on [`Layout`] can retain padding and line endings or remove a complete comment span.
     ///
     /// Being alone on a line is judged from the original bytes, so a line holding two comments and nothing else keeps its terminator: neither comment was alone on it.
     ///
@@ -1985,10 +2577,20 @@ impl fmt::Display for StyleRule {
     }
 }
 
-/// How long a promise has, in days.
+/// A deadline measured in days.
 ///
-/// Written `"14d"` or `"2w"` in a configuration, and `"0d"` for a deadline that starts at the next commit.
-/// Days are the smallest unit because the clock this is measured against is a commit date, and nobody writes a `TODO` with an afternoon in mind.
+/// The parser accepts days (`"14d"`), weeks (`"2w"`), or a number of days without a suffix.
+/// Use `"0d"` for a deadline that starts at the next commit.
+/// Deserialization also accepts an unsigned integer as a day count.
+///
+/// ```
+/// use ocomment_core::Age;
+///
+/// let limit = Age::from_days(14);
+/// assert_eq!("14".parse::<Age>(), Ok(limit));
+/// assert_eq!("2w".parse::<Age>(), Ok(limit));
+/// assert_eq!(serde_json::from_str::<Age>("14").unwrap(), limit);
+/// ```
 #[derive(Clone, Copy, Debug, Default, Eq, Hash, Ord, PartialEq, PartialOrd)]
 pub struct Age {
     days: u32,
@@ -2018,10 +2620,6 @@ impl fmt::Display for Age {
 impl FromStr for Age {
     type Err = String;
 
-    /// `14d`, `2w`, or a bare number of days.
-    ///
-    /// The unit is required to be one a commit date can answer: an hour is not a meaningful deadline for a line of source, and a month is not a fixed number of days.
-    /// Weeks are offered because that is how the deadline is usually said out loud.
     fn from_str(value: &str) -> Result<Self, Self::Err> {
         let trimmed = value.trim();
         let (digits, multiplier) = match trimmed.strip_suffix(['d', 'D']) {
@@ -2047,7 +2645,6 @@ impl Serialize for Age {
 }
 
 impl<'de> Deserialize<'de> for Age {
-    /// Read from a string, and from a bare integer for the configuration that writes `TODO = 14`.
     fn deserialize<D: serde::Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
         #[derive(Deserialize)]
         #[serde(untagged)]
@@ -2096,127 +2693,6 @@ impl Default for TransformOptions {
             scan: ScanOptions::default(),
             layout: Layout::Lines,
         }
-    }
-}
-
-/// One unchanged or replaced source-map section.
-#[derive(Clone, Debug, Default, Eq, PartialEq, Serialize, Deserialize)]
-pub struct SourceMapSegment {
-    /// The bytes in the original source.
-    pub original: ByteSpan,
-    /// The bytes they became in the output.
-    pub output: ByteSpan,
-    /// True when the section is unchanged, so an offset maps through it byte for byte; false for a replaced section, where every original offset maps to the start of the replacement.
-    pub exact: bool,
-}
-
-/// Where each byte of the original source ended up in the output.
-///
-/// This is what lets an editor keep a cursor, a diagnostic, or a breakpoint pointing at the right place after a removal.
-///
-/// # Examples
-///
-/// ```
-/// use ocomment_core::{Language, TransformOptions, transform};
-///
-/// let source = b"let x = 1; // note\nlet y = 2;\n";
-/// let result = transform(source, Language::Rust, TransformOptions::default());
-/// let map = &result.source_map;
-///
-/// // The `let y` on the second line survived, at a lower offset.
-/// let original = source.windows(5).position(|w| w == b"let y").unwrap();
-/// let moved = map.original_to_output(original).unwrap();
-/// assert_eq!(&result.output[moved..moved + 5], b"let y");
-/// assert_eq!(map.output_to_original(moved), Some(original));
-/// ```
-#[derive(Clone, Debug, Default, Eq, PartialEq, Serialize, Deserialize)]
-pub struct SourceMap {
-    /// The sections, in order, covering the whole of both sides.
-    pub segments: Vec<SourceMapSegment>,
-}
-
-impl SourceMap {
-    /// Build a byte source map for sorted, non-overlapping edits.
-    ///
-    /// # Panics
-    ///
-    /// Panics if an edit has `start > end`, starts before its predecessor ends, or reaches past `source_len` — the same contract [`apply_edits`](crate::apply_edits) enforces, so a map is never built for edits that could not be applied.
-    pub fn from_edits(source_len: usize, edits: &[Edit]) -> Self {
-        let mut original = 0;
-        let mut output = 0;
-        let mut segments = Vec::with_capacity(edits.len() * 2 + 1);
-        for edit in edits {
-            assert!(
-                edit.span.start <= edit.span.end,
-                "edit has an inverted span"
-            );
-            assert!(
-                edit.span.start >= original,
-                "edits overlap or are not sorted"
-            );
-            assert!(edit.span.end <= source_len, "edit is outside the source");
-            if original < edit.span.start {
-                let length = edit.span.start - original;
-                segments.push(SourceMapSegment {
-                    original: ByteSpan::new(original, edit.span.start),
-                    output: ByteSpan::new(output, output + length),
-                    exact: true,
-                });
-                output += length;
-            }
-            segments.push(SourceMapSegment {
-                original: edit.span,
-                output: ByteSpan::new(output, output + edit.replacement.len()),
-                exact: false,
-            });
-            output += edit.replacement.len();
-            original = edit.span.end;
-        }
-        if original < source_len || segments.is_empty() {
-            segments.push(SourceMapSegment {
-                original: ByteSpan::new(original, source_len),
-                output: ByteSpan::new(output, output + source_len - original),
-                exact: true,
-            });
-        }
-        Self { segments }
-    }
-
-    /// Where an original offset landed in the output.
-    ///
-    /// An offset inside a replaced section maps to the start of that replacement, and the end of the source maps to the end of the output.
-    /// `None` when `offset` is past the end of the original.
-    pub fn original_to_output(&self, offset: usize) -> Option<usize> {
-        for segment in &self.segments {
-            if segment.original.contains(offset) {
-                return if segment.exact {
-                    Some(segment.output.start + offset - segment.original.start)
-                } else {
-                    Some(segment.output.start)
-                };
-            }
-        }
-        self.segments
-            .last()
-            .and_then(|segment| (offset == segment.original.end).then_some(segment.output.end))
-    }
-
-    /// Where an output offset came from in the original.
-    ///
-    /// The mirror of [`Self::original_to_output`], with the same rule for replaced sections and the same `None` past the end.
-    pub fn output_to_original(&self, offset: usize) -> Option<usize> {
-        for segment in &self.segments {
-            if segment.output.contains(offset) {
-                return if segment.exact {
-                    Some(segment.original.start + offset - segment.output.start)
-                } else {
-                    Some(segment.original.start)
-                };
-            }
-        }
-        self.segments
-            .last()
-            .and_then(|segment| (offset == segment.output.end).then_some(segment.original.end))
     }
 }
 

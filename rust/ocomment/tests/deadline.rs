@@ -1,7 +1,4 @@
 //! Deadlines on the tags that are promises.
-//!
-//! `[policy.allow] tags` and `[policy.allow.expiry]` differ in one thing and it is the thing that needs a repository: whether the tag runs out.
-//! These tests build one, commit at a date of their choosing, and check that the run reaches the verdict the dates call for — and, just as importantly, that it leaves a comment alone when it cannot read them.
 
 mod common;
 
@@ -12,10 +9,6 @@ fn binary() -> &'static str {
     env!("CARGO_BIN_EXE_ocomment")
 }
 
-/// A scratch directory with no `ocomment/config.toml` in it.
-///
-/// `ocomment` reads `$XDG_CONFIG_HOME/ocomment/config.toml`, which is a real setting on a real machine and is meant to reach every run.
-/// A suite that let it through is a suite whose answers depend on whose machine it ran on.
 fn no_user_config() -> &'static std::path::Path {
     static EMPTY: std::sync::OnceLock<tempfile::TempDir> = std::sync::OnceLock::new();
     EMPTY
@@ -39,9 +32,6 @@ fn git(directory: &Path, arguments: &[&str], date: Option<&str>) {
     );
 }
 
-/// Run the binary, naming `--format human` unless the test names a format.
-///
-/// These assert on the one-line-per-finding stream, which is `human`; `review` became the default while they were written against the other one.
 fn run(directory: &Path, arguments: &[&str]) -> Output {
     let mut arguments: Vec<&str> = arguments.to_vec();
     if !arguments.contains(&"--format") {
@@ -56,7 +46,6 @@ fn run(directory: &Path, arguments: &[&str]) -> Output {
         .expect("the binary runs")
 }
 
-/// A repository whose configuration gives `TODO` a fortnight and lets `NOTE` stand indefinitely.
 fn repository() -> TempDir {
     let directory = tempfile::tempdir().expect("a temporary directory");
     let path = directory.path();
@@ -70,6 +59,72 @@ fn repository() -> TempDir {
     )
     .expect("the fixture is writable");
     directory
+}
+
+fn buffer(directory: &Path, arguments: &[&str], source: &[u8]) -> Output {
+    use std::io::Write;
+    use std::process::Stdio;
+
+    let mut child = common::isolated(binary())
+        .env("XDG_CONFIG_HOME", no_user_config())
+        .current_dir(directory)
+        .args(arguments)
+        .stdin(Stdio::piped())
+        .stdout(Stdio::piped())
+        .stderr(Stdio::piped())
+        .spawn()
+        .unwrap();
+    child.stdin.take().unwrap().write_all(source).unwrap();
+    child.wait_with_output().unwrap()
+}
+
+#[test]
+fn named_buffers_use_the_tracked_history_and_the_supplied_bytes() {
+    let directory = repository();
+    let root = directory.path();
+    let cwd = root.join("src");
+    fs::create_dir(&cwd).unwrap();
+    let file = cwd.join("sample.rs");
+    let old = b"// TODO: old promise\nfn f() {}\n";
+    fs::write(&file, old).unwrap();
+    git(root, &["add", "-A"], None);
+    git(
+        root,
+        &["commit", "-qm", "old"],
+        Some("2000-01-01T00:00:00 +0000"),
+    );
+    let disk = b"fn changed() {}\n";
+    fs::write(&file, disk).unwrap();
+    for name in ["sample.rs", "../src/sample.rs", file.to_str().unwrap()] {
+        let args = ["check", "--format", "human", "--stdin-filename", name, "-"];
+        let output = buffer(&cwd, &args, old);
+        assert_eq!(output.status.code(), Some(1), "{name}: {output:?}");
+        let findings = String::from_utf8(output.stdout).unwrap();
+        assert!(findings.contains("<stdin>:1:1:"), "{findings}");
+        assert!(findings.contains("old promise"), "{findings}");
+        let fresh = buffer(&cwd, &args, b"// TODO: new promise\nfn f() {}\n");
+        assert!(fresh.status.success(), "{fresh:?}");
+    }
+    assert_eq!(fs::read(&file).unwrap(), disk);
+}
+
+#[cfg(unix)]
+#[test]
+fn an_unnamed_buffer_has_no_history_even_when_the_report_label_is_tracked() {
+    let directory = repository();
+    let root = directory.path();
+    let source = b"// TODO: tracked label\n";
+    fs::write(root.join("<stdin>"), source).unwrap();
+    git(root, &["add", "-A"], None);
+    git(
+        root,
+        &["commit", "-qm", "old"],
+        Some("2000-01-01T00:00:00 +0000"),
+    );
+    let output = buffer(root, &["check", "--language", "rust", "-"], source);
+    assert!(output.status.success(), "{output:?}");
+    let tracked = run(root, &["check", "--language", "rust", "<stdin>"]);
+    assert_eq!(tracked.status.code(), Some(1), "{tracked:?}");
 }
 
 #[test]
@@ -104,7 +159,6 @@ fn a_promise_is_fine_until_its_time_is_up() {
         stdout.contains("; do it, or delete the comment"),
         "the reason does not say what to do about it:\n{stdout}"
     );
-    /* NOTE: The other tag has no deadline, so no amount of age reaches it. */
     assert!(
         stdout.contains("kept line comment: // NOTE: a rationale"),
         "a tag with no deadline was given one:\n{stdout}"
@@ -115,8 +169,6 @@ fn a_promise_is_fine_until_its_time_is_up() {
     );
 }
 
-/// Writing one costs nothing.
-/// The deadline starts at the commit that adds the line, so a `TODO` written a moment ago is attributed to no commit and has not started counting.
 #[test]
 fn a_promise_written_just_now_has_not_started_counting() {
     let directory = repository();
@@ -144,8 +196,6 @@ fn a_promise_written_just_now_has_not_started_counting() {
     );
 }
 
-/// No repository, no clock.
-/// A deadline nobody can measure has not passed, and the run says nothing rather than removing a comment on a guess.
 #[test]
 fn a_tree_that_is_not_a_repository_leaves_every_promise_alone() {
     let directory = tempfile::tempdir().expect("a temporary directory");
@@ -164,8 +214,6 @@ fn a_tree_that_is_not_a_repository_leaves_every_promise_alone() {
     assert_eq!(output.status.code(), Some(0), "{stdout}{stderr}");
 }
 
-/// `fix` removes one, because the rule is the same rule and `fix` applies the rules.
-/// That is the half of "do it or delete it" a machine can do.
 #[test]
 fn fix_deletes_a_promise_whose_time_is_up() {
     let directory = repository();
@@ -196,7 +244,6 @@ fn fix_deletes_a_promise_whose_time_is_up() {
     );
 }
 
-/// The age is read from the bytes under judgement rather than from the file on disk, so an editing hook asked about an edit that has not happened yet gets the same answer a check would give once it had.
 #[test]
 fn a_proposed_edit_is_judged_against_the_history_of_the_file_it_would_change() {
     let directory = repository();
@@ -246,8 +293,6 @@ fn a_proposed_edit_is_judged_against_the_history_of_the_file_it_would_change() {
     let reason = decision["hookSpecificOutput"]["permissionDecisionReason"]
         .as_str()
         .expect("a reason the model can read");
-    /* NOTE: The edit adds no comment.
-     * The one already in the file is over its deadline, and the line it sits on is unchanged by the edit, so the history still answers for it. */
     assert!(
         reason.contains("do it or drop it"),
         "a promise the edit left in place stopped being overdue:\n{reason}"

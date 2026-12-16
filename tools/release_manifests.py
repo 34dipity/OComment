@@ -1,6 +1,4 @@
 #!/usr/bin/env python3
-"""Generate package-manager definitions from completed release archives."""
-
 from __future__ import annotations
 
 import argparse
@@ -143,7 +141,6 @@ def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--release-dir", required=True, type=pathlib.Path)
     parser.add_argument("--version", required=True)
-    # NOTE: The release workflow passes $GITHUB_REPOSITORY; the default is for a person generating the definitions by hand, and it has to name the repository the archives are actually published from.
     parser.add_argument("--repository", default="P4suta/OComment")
     args = parser.parse_args()
 

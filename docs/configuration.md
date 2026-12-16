@@ -19,8 +19,8 @@ include = []
 exclude = ["vendor/**"]
 
 [policy]
-mode = "conservative"         # NOTE: conservative, standard, all
-layout = "lines"              # NOTE: lines, columns, compact
+mode = "conservative"
+layout = "lines"
 keep_kind = ["directive"]
 remove_kind = []
 keep_regex = ["(?i)generated"]
@@ -74,15 +74,22 @@ no comment is kept or removed because of it.
 | `columns` | As `lines`, plus spaces of the comment's own display width, so every following column keeps its number as well. A tab counts to the next multiple of eight. |
 | `compact` | As `lines`, except that a line which held nothing but a removed comment goes away with it, terminator included, and the whitespace a removal would leave at the end of a line is trimmed. |
 
-`compact` never touches a line that code survives on.
-Such a line keeps its terminator and its CRLF or LF style, and a comment running across several lines with code before or after it closes up to a single line rather than joining two statements.
-A surviving line keeps the ending it had in the source — the same LF or CRLF, from inside the comment if that is where it was — or no ending at all if the file stopped there without one.
-Being alone on a line is judged from the original bytes, so a line holding two comments and nothing else keeps its terminator: neither of them was alone on it.
+The table describes ordinary removals.
+When code shares a line with a comment, `compact` normally keeps the line ending, including CRLF or a missing final newline.
+A line with two removed comments keeps its terminator because neither comment was alone on the original line.
 
-YAML has one exception, and it is the only one in any language: a block scalar decides where its body ends from the lines *below* it, so a whole-line comment under a body is what terminates it and anything a removal writes on that line is read back as part of the value.
-There every layout takes the whole line —
-`lines` gives up that line's number and `columns` its columns rather than give up the value.
-[Languages](languages.md#anything-else) states the rule in full.
+Language rules take precedence when replacing a comment with whitespace would change the value or the parse.
+
+- A YAML block scalar can absorb the line left behind by a comment that ends the scalar.
+  Every layout removes the complete line in that case.
+  See the [YAML rules](languages.md#anything-else) for the effect of trailing blank lines.
+- Haskell and layout-sensitive proof languages preserve significant indentation and line breaks even under `compact`.
+- Makefile comments leave line endings without padding that could change a variable value.
+  In Bazel configuration files, `lines` and `compact` can remove a comment spanning multiple physical lines.
+- XML, Jinja, and Go template comments leave no padding in any layout.
+  Removing a multiline comment can change the next line number.
+
+See [layout and migration](languages.md#layout-and-migration) for format-specific guidance.
 
 [Policies and layouts](policies.md) shows all three on one sample.
 
@@ -183,12 +190,19 @@ An `[[overrides]]` entry may carry its own `[style]`, which replaces the global 
 
 Almost the mirror of the rules above, and the one place they disagree is the point.
 
-| Kind | `[policy.allow]` | `[style]` |
+| Kind | `max_lines` and `trailing` | `[style]` |
 | --- | --- | --- |
 | `line`, `block`, `html-comment` | yes | yes |
 | `doc-line`, `doc-block` | no | **yes** |
 | `license` | no | no |
 | `directive`, `shebang`, `encoding`, `load-bearing`, `optimizer-hint`, `version-comment` | no | no |
+
+The formatter preserves Rocq and EasyCrypt documentation blocks, including the EasyCrypt delimiters `(*& … &*)` and `(*^ … ^*)`.
+In Rust, wrapping keeps `/*!` for inner documentation and leaves `/***` on ordinary blocks.
+The formatter skips wrapping a block that contains a lone carriage return or would change again on a second pass.
+
+An allowed tag can keep a documentation comment when the active policy would remove it.
+For example, `||| NOTE: public API` in Idris starts with the tag `NOTE`.
 
 A documentation comment is exempt from the length rule *because* it is documentation — it is as long as its content requires.
 That same fact is why it is the first thing the style rules should reach: it is the prose in a repository that most readers actually read, and it is the prose nobody has a tool for.
@@ -342,14 +356,27 @@ A generated file declares itself at the top, where the reader it is warning will
 
 ```toml
 [files]
-include_generated = true      # NOTE: scan them anyway
+include_generated = true
 ```
 
 `--include-generated` does the same for one run.
 
+## Language exclusions
+
+Set `enabled = false` for a language to exclude its files, even when a [plugin](plugins.md) handles the extension.
+The [migration guide](languages.md#layout-and-migration) explains how shell exclusions affect Dockerfiles and Makefiles.
+
 ## Declarative language profiles
 
 Profiles cover delimiter-based syntaxes.
+An explicit language setting takes precedence over a configured profile.
+A configured profile takes precedence over automatic detection, including the editor language identifier.
+Within each set of profiles, an exact filename takes precedence over an extension.
+A `filenames` entry can include directories, as in `.github/CODEOWNERS`.
+Use `/` between components and omit empty components, `.`, and `..`.
+OComment resolves relative filenames from the working directory and removes `.` and `..` components before matching.
+Staged paths start at the Git worktree root.
+The longest matching sequence of complete components at the end of the path wins.
 Empty definitions are rejected while loading configuration, and so are two delimiters spelled the same way — nothing could choose between them.
 
 One comment token being the *start* of another is not ambiguous and is not refused.
@@ -398,17 +425,13 @@ A plugin returns the comment kind itself, so it can return `load-bearing` direct
 
 ### The profiles OComment ships with
 
-`spec/profiles.toml` carries a few, and `ocomment profiles` lists them — with the ones this project declared or replaced marked as its own.
-They have a listing of their own rather than a place in `ocomment languages` because they are not built-in languages and are not meant to become one: a built-in language is a hand-written scanner, and a format earns that when its lexical form has something a delimiter list cannot say — a string that hides a comment token, a nesting rule, an embedded language.
-The formats here have none of that, so a profile says everything there is to say, and says it in data rather than in a `match` arm that would then have to be written twice, once in Rust and once in OCaml.
+`spec/profiles.toml` defines the bundled profiles.
+Run `ocomment profiles` to list the bundled and project profiles.
+Run `ocomment coverage` to see which scanner or profile handled each file.
 
-They exist because of what `ocomment coverage` reported without them.
-A gate that says "no removable comments in 143 files" while 25 files were never opened is a gate over 85% of a repository, and the files it was missing here were `.gitignore`, `CODEOWNERS`, `dune` and OComment's own `.wit` interface — every one of which holds comments.
-
-**A profile added to a build changes what a gate covers.** Files the previous version passed over in silence are read by the next one, and the comments in them are reported against the same policy as everything else — the reader does not change the verdict, and a `#` line of prose is prose wherever it sits.
-That is deliberate: a rule that softened for files a profile happened to read would mean the same bytes getting different answers from different readers.
-What must not be silent is the change in what is *read*, so `ocomment coverage` names the reader for every file it scanned, and the count that moves out of `no built-in language for this file` and into `read by the \`hash-line\` profile` is the size of the change.
-A project that wants the prose in those files kept says so where every other such decision is said:
+A profile can bring files into a check for the first time.
+The configured policy applies to their comments.
+For example, an override can preserve comments in selected pattern files.
 
 ```toml
 [[overrides]]
@@ -416,16 +439,18 @@ paths = [".gitignore", ".gitattributes", ".github/CODEOWNERS"]
 keep_kind = ["line"]
 ```
 
-- **`hash-line`** is the pattern-list family: `CODEOWNERS`, the `ignore` files,
-  `.editorconfig`, and OComment's own ledger.
-  A `#` opens a comment here only as the first byte of its line.
-  Anywhere else it belongs to the pattern —
-  `file#name` names a file with one in it, `\#literal` is how a pattern that starts with one is written, and a `#` after the pattern is still the pattern.
-  Reading any of those as a comment wrote a shorter pattern back, so a default `fix` quietly stopped ignoring what the line named.
-- **`hash-anywhere`** is the other half: `.gitmodules` and `.opam`, whose syntaxes do let a comment open after a value.
-  It is separate rather than sharing the rule above because the two rules disagree about the same byte,
-  and a profile that has to be right about both is right about neither.
-- **`dune`** is a Lisp: `;` opens a line comment, `"..."` is a string with backslash escapes so a `;` inside one is text, and `#|...|#` nests.
+- **`github-codeowners`** recognizes [inline comments](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-code-owners) after whitespace in `.github/CODEOWNERS`.
+  In other locations, `CODEOWNERS` uses the `hash-line` profile because [GitLab](https://docs.gitlab.com/user/project/codeowners/reference/) can read names after a hash on the same line.
+- **`editorconfig`** reads `#` and `;` after spaces or tabs at the start of a line in [EditorConfig files](https://spec.editorconfig.org/#file-format).
+  Markers inside a value stay in the value.
+- **`indented-hash`** accepts spaces and tabs before `#` in `.gitattributes` and [`.helmignore`](https://helm.sh/docs/chart_template_guide/helm_ignore_file/).
+- **`hash-line`** requires `#` in the first column.
+  The profile covers `.gitignore`, `.ignore`, `.rgignore`, `.bazelignore`, and the OComment ledger.
+  [Docker exclusions](https://docs.docker.com/build/concepts/context/#dockerignore-files) include `.dockerignore` and names such as `Dockerfile.prod.dockerignore`.
+  Patterns such as `file#name` and `\#literal` keep their hashes.
+- **`rocq-project`** handles `_RocqProject` and `_CoqProject`.
+  A hash starts a comment outside a double-quoted argument.
+  Quoted arguments can span lines.
 - **`go-module`** is `go.mod` and `go.work`: `//` to end of line, no block comment, no string form a `//` could hide inside.
   Two markers in them are kept, at the strength each has earned.
   `// indirect` is addressed to `go mod tidy`, which puts it back, so it is a directive — every policy but `all` keeps it.
@@ -438,11 +463,41 @@ keep_kind = ["line"]
 - **`gleam`** has three line comment forms and nothing else: `//` is a remark,
   `///` documents the item below it, and `////` documents the module.
   All three share a prefix, which is exactly what the longest-token rule exists for.
-- **`haskell`** is the one that needed new vocabulary.
-  Its comment opener is a *run* of dashes, and whether it opens a comment depends on what follows the run: `-- x` is a comment, `-->` and `---->` are operators, and `---x` is a comment again.
-  `forbidden_after` states that clause (Haskell 2010 §2.2).
-  Haddock marks only the first line of a documentation comment and continues it with the plain opener, so the profile sets `doc_continuation`; without it the conservative policy would keep the first line of a published page and remove the rest.
-  `{-|` and `{-` both close with `-}` and both nest, and the nesting count is kept against the closing token rather than the opener — a remark nested inside documentation still has to be got past.
-  Literate Haskell is deliberately absent: a `.lhs` file is a different format, where code is what is marked up rather than prose.
 
-A `[profiles.<name>]` entry in your configuration wins over the shipped profile of the same name, so a project that disagrees with one can replace it rather than work around it.
+Reports now identify `.editorconfig` and `.gitattributes` with the `editorconfig` and `indented-hash` profiles.
+Update filters that expected `hash-line` for either filename.
+The human output of `ocomment profiles` lists `.dockerignore` for the exact name and `*.dockerignore` for the extension.
+
+A `[profiles.<name>]` entry in your configuration wins over the shipped profile of the same name.
+
+### Migrating from the bundled Haskell profile
+
+OComment now detects `.hs`, `.hs-boot`, `.hsig` and scripts with a `runghc` or `runhaskell` shebang as `haskell`.
+The `.lhs` and `.lhs-boot` extensions select the `literate-haskell` dialect.
+Selecting `--language haskell` keeps the dialect inferred from the filename.
+Use `--dialect standard` to read a literate file as plain Haskell.
+Use `ocomment strip --language haskell --dialect literate-haskell` for literate source on standard input.
+OComment runs without GHC.
+
+OComment reads `TemplateHaskell`, `TemplateHaskellQuotes`, `QuasiQuotes`, and `MultilineStrings` in leading `LANGUAGE` pragmas.
+It reads `-X` flags in order in `OPTIONS_GHC` pragmas, even when other options appear between them.
+Pragma names can use any letter case, including the deprecated spelling `OPTIONS`.
+The scanner recognizes quoted arguments and lists such as `["-Wall", "-XMultilineStrings"]`.
+A flag passed to another tool through `-optP` leaves the Haskell extensions unchanged.
+An option at the end of a pragma can take its argument from the next `OPTIONS_GHC` or `LANGUAGE` pragma.
+`TemplateHaskell` and `TemplateHaskellQuotes` enable [Template Haskell brackets](https://downloads.haskell.org/ghc/9.14.1/docs/users_guide/exts/template_haskell.html) such as `[e| … |]`.
+A qualified quasiquoter such as `[QQ.e| … |]` takes raw text.
+A compact list comprehension such as `[x|x <- xs]` can start like a quasiquotation.
+
+[MultilineStrings](https://downloads.haskell.org/~ghc/9.14.1/docs/users_guide/exts/multiline_strings.html) gives three consecutive double quotes a single role as a delimiter.
+With `NoMultilineStrings`, adjacent quoted strings remain separate.
+When project settings could change the interpretation, OComment edits only comments shared by the valid readings.
+
+The line count, trailing comment, and `keep_regex` rules ignore Bird prefixes when deciding which comments belong together or share a line with code.
+External scanners determine the comment boundaries for their compiler settings.
+External scanner spans preserve line endings even when a span includes a line terminator.
+
+Reports from the built-in scanner use `haskell` in place of `unknown`.
+Update language filters and exhaustive Rust matches for `Language::Haskell` and `Dialect::LiterateHaskell`.
+A project profile for the same paths still wins over automatic detection.
+Remove that profile to use the built-in scanner, or select `--language haskell` explicitly.

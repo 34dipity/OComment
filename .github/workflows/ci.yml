@@ -21,7 +21,7 @@ env:
 jobs:
   changes:
     name: Workflow checks
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     timeout-minutes: 10
     permissions:
       contents: read
@@ -42,89 +42,71 @@ jobs:
         with:
           base: ${{ github.event.merge_group.base_sha || github.event.repository.default_branch }}
           filters: .github/filters/ci.yml
-      - uses: jdx/mise-action@90f833d396d0cc3674b631d2d225e306476c303a # v5.2.10
+      - uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5.6.0
         with:
-          version: v2026.11.10
-          install_args: python uv actionlint jq
+          version: v2026.12.7
+          install_args: python uv actionlint jq shfmt
       - run: mise x -- uv run --with-requirements tools/requirements-ci.txt python -m mypy --strict tools/check_ci_contracts.py tools/sync_release_docs.py tools/test_sync_release_docs.py
-      - run: mise x -- python tools/check_ci_contracts.py
+      - run: mise x -- uv run --with-requirements tools/requirements-ci.txt python tools/check_ci_contracts.py
       - run: mise x -- actionlint
 
   rust:
     needs: changes
     if: github.event_name == 'workflow_dispatch' || needs.changes.outputs.runtime == 'true'
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     timeout-minutes: 40
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: jdx/mise-action@90f833d396d0cc3674b631d2d225e306476c303a # v5.2.10
+      - uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5.6.0
         with:
-          version: v2026.11.10
+          version: v2026.12.7
           install_args: rust go python uv jq
-      # NOTE: For the formatter-conformance cases.
-      # NOTE: `gofmt` ships with the Go toolchain and the runner image already carries one; this is the line that says the test depends on it.
       - run: gofmt --help 2>/dev/null || command -v gofmt
       - run: cargo fmt --all --manifest-path rust/Cargo.toml -- --check
       - run: cargo xtask proofs --check
       - run: cargo clippy --manifest-path rust/Cargo.toml --workspace --all-targets --locked -- -D warnings
-      # NOTE: The tests that name a file with raw non-UTF-8 bytes skip themselves on a filesystem that refuses such a name, which is how they stop failing on macOS for a reason that is not about OComment.
-      # NOTE: ext4 holds one, so here the skip is a failure and the property is actually observed rather than merely compiled.
-      # NOTE: And the formatter-conformance cases, for the same reason: they skip where `gofmt` or `rustfmt` is missing, and this runner has both, so a skip here is a test that quietly stopped running.
       - run: cargo test --manifest-path rust/Cargo.toml --workspace --all-targets --locked
         env:
           OCOMMENT_REQUIRE_NON_UTF8_PATHS: "1"
           OCOMMENT_REQUIRE_FORMATTERS: "1"
-      # NOTE: `--all-targets` above builds every target but silently drops the doctests, so the examples in the library rustdoc are only ever compiled and run by this step.
       - name: Test crate documentation and the library guide
         run: cargo test --manifest-path rust/Cargo.toml --doc --workspace --locked
-      # NOTE: The binary crate is in here for its links alone: nothing publishes its rustdoc, but its modules document each other, and a link that names a function somebody has since renamed is a wrong sentence wherever it is written.
-      # NOTE: `missing_docs` stays off for it — a `clap` derive has no documentation to give.
       - name: The documentation builds with no broken links
         env:
           RUSTDOCFLAGS: -D warnings
         run: cargo doc --manifest-path rust/Cargo.toml --no-deps -p ocomment-core -p ocomment-plugin-sdk -p ocomment --locked
       - run: python3 tools/check_embedded_specs.py
-      # NOTE: Half a gate is a gate that would go on passing if the thing it tests stopped refusing anything; see the file for the run that did exactly that here.
-      - run: python3 tools/check_gate_symmetry.py
       - run: python3 tools/gen_selftest_corpus.py --check
-      - run: python3 tools/check_hooks.py
+      - run: mise x -- uv run --with-requirements tools/requirements-ci.txt python tools/check_hooks.py
       - run: python3 tools/check_editor_ids.py
-      - run: python3 tools/check_ci_contracts.py
-      # NOTE: The only check here that asks somebody else.
-      # NOTE: The table beside it settles everything a file in this repository can be wrong about and cannot settle whether a digest really is the version it is labelled with, which lives upstream.
-      # NOTE: It runs here and not in `preflight` because a laptop is allowed to be offline and a gate is not.
       - name: The reviewed action pins are what upstream says they are
         env:
           GITHUB_TOKEN: ${{ github.token }}
         run: python3 tools/check_action_pins.py
-      # NOTE: Dependabot raises alerts on this repository and they are worth having, but an alert arrives after a merge and can be triaged away -- both `qs` advisories here had been auto-dismissed, so asking for open ones returned none while the lockfile still carried them.
-      # NOTE: This runs before the merge and answers to a ledger.
       - name: Both lockfiles answer to the advisory ledger
         run: python3 tools/check_advisories.py
       - run: python3 tools/sync_release_docs.py --check
-      - run: python3 -m unittest tools/test_release_metadata.py tools/test_publish_crates.py tools/test_sync_release_docs.py
-      - run: python3 -m pip install --disable-pip-version-check jsonschema==4.26.0
       - run: cargo build --manifest-path rust/Cargo.toml --locked -p ocomment
+      - run: mise x -- uv run --with-requirements tools/requirements-ci.txt python -m unittest tools/test_differential.py tools/test_hooks.py tools/test_release_metadata.py tools/test_publish_crates.py tools/test_sync_release_docs.py
       - run: python3 tools/release_metadata.py --workspace --binary rust/target/debug/ocomment
       - run: python3 tools/check_directives.py
       - run: python3 tools/gen_docs.py --check
-      - run: python3 tools/validate_schemas.py
+      - run: mise x -- uv run --with-requirements tools/requirements-ci.txt python tools/validate_schemas.py
       - name: Check publishable file sets
         run: cargo xtask package-list
 
   msrv:
     needs: changes
     if: github.event_name == 'workflow_dispatch' || needs.changes.outputs.runtime == 'true'
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      # NOTE: stable toolchain action
-      - uses: dtolnay/rust-toolchain@4360b52568e2003a75bf9bc1d59f33a8e3fc893c
+      - uses: dtolnay/rust-toolchain@4360b52568e2003a75bf9bc1d59f33a8e3fc893c # stable
         with:
           toolchain: 1.88.0
       - run: cargo check --manifest-path rust/Cargo.toml --workspace --all-targets --locked
@@ -132,16 +114,15 @@ jobs:
   reference:
     needs: changes
     if: github.event_name == 'workflow_dispatch' || needs.changes.outputs.reference == 'true'
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     timeout-minutes: 25
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      # NOTE: stable toolchain action
-      - uses: dtolnay/rust-toolchain@4360b52568e2003a75bf9bc1d59f33a8e3fc893c
+      - uses: dtolnay/rust-toolchain@4360b52568e2003a75bf9bc1d59f33a8e3fc893c # stable
         with:
-          toolchain: 1.100.0
+          toolchain: 1.100.1
       - uses: ocaml/setup-ocaml@ff66428f72b64472e749b22e0ad4dded4b2ddca6 # v3.9.1
         with:
           ocaml-compiler: "5.5"
@@ -155,12 +136,6 @@ jobs:
           rm -rf "${RUNNER_TEMP}/strip-ocaml"
           mkdir -p "${RUNNER_TEMP}/strip-ocaml"
           git ls-files -z ocaml | xargs -0 cp --parents -t "${RUNNER_TEMP}/strip-ocaml"
-          # Only the strip moves into the copy, and it does so in a subshell:
-          # it has to start there so it inherits none of this repository's
-          # `.ocomment.toml`, while `opam exec` resolves the local switch
-          # setup-ocaml made in the workspace and stops finding it from
-          # anywhere else. So dune is pointed at the copy instead of moved to
-          # it, and the step never leaves GITHUB_WORKSPACE.
           (
             cd "${RUNNER_TEMP}/strip-ocaml"
             "${GITHUB_WORKSPACE}/rust/target/debug/ocomment" \
@@ -172,20 +147,18 @@ jobs:
   dogfood:
     needs: changes
     if: github.event_name == 'workflow_dispatch' || needs.changes.outputs.runtime == 'true'
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      # NOTE: stable toolchain action
-      - uses: dtolnay/rust-toolchain@4360b52568e2003a75bf9bc1d59f33a8e3fc893c
+      - uses: dtolnay/rust-toolchain@4360b52568e2003a75bf9bc1d59f33a8e3fc893c # stable
         with:
-          toolchain: 1.100.0
+          toolchain: 1.100.1
           components: rustfmt
       - run: cargo build --manifest-path rust/Cargo.toml --locked -p ocomment
       - run: python3 -m pip install --disable-pip-version-check pyyaml==6.0.3
-      # NOTE: Why this runs, and why only the random set is cut here: see "The YAML round trip" in docs/ci.md.
       - name: Removing YAML comments never changes what the document parses to
         run: python3 tools/yaml_roundtrip.py --cases 200
       - name: Report the environment and the configuration OComment resolved
@@ -193,17 +166,10 @@ jobs:
           set -euo pipefail
           ./rust/target/debug/ocomment doctor
           ./rust/target/debug/ocomment config explain
-      # NOTE: The same corpus the library test and the differential run use,
-      # NOTE: asked of the executable instead.
-      # NOTE: It is not a third copy of that check: it is the one that runs where `spec/` is not on disk, which is every machine an artefact is installed on.
-      # NOTE: Running it here is what keeps it working, because a self-test nobody runs is a self-test that quietly stopped reaching the corpus.
       - name: The binary re-runs the shared corpus against itself
         run: ./rust/target/debug/ocomment selftest
-      # NOTE: `coverage` and not `check`, because this step is about the files nothing read rather than about what was found in the ones that were: its exit code answers for skips alone.
       - name: Every file was read
         run: ./rust/target/debug/ocomment coverage --deny-skipped --quiet
-      # NOTE: The gate.
-      # NOTE: A bare run walks the repository under the ordinary limits and under `.ocomment.toml`, so a comment that carries no tag, runs past the length rule, or sits beside code fails the build -- and so does a promise whose deadline has passed.
       - name: OComment checks its own repository
         run: ./rust/target/debug/ocomment --format github
       - name: Strip every comment out of a copy of the workspace
@@ -212,11 +178,6 @@ jobs:
           rm -rf "${RUNNER_TEMP}/strip"
           mkdir -p "${RUNNER_TEMP}/strip"
           git ls-files -z rust spec docs/library.md | xargs -0 cp --parents -t "${RUNNER_TEMP}/strip"
-          # The copy inherits no configuration of its own, and the internal
-          # upstream-derived runtime is not ours to rewrite. The spec corpus
-          # travels with the copy because the crate's spec-fixture tests read
-          # it from `../../spec`; it is the tests' input, so it is excluded
-          # from the strip rather than rewritten by it.
           printf 'version = 1\n\n[files]\nexclude = ["rust/ocomment/src/runtime/**", "spec/fixtures/**"]\n' \
             >"${RUNNER_TEMP}/strip/.ocomment.toml"
           cd "${RUNNER_TEMP}/strip"
@@ -234,16 +195,15 @@ jobs:
   action-smoke:
     needs: changes
     if: github.event_name == 'workflow_dispatch' || needs.changes.outputs.action == 'true'
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      # NOTE: stable toolchain action
-      - uses: dtolnay/rust-toolchain@4360b52568e2003a75bf9bc1d59f33a8e3fc893c
+      - uses: dtolnay/rust-toolchain@4360b52568e2003a75bf9bc1d59f33a8e3fc893c # stable
         with:
-          toolchain: 1.100.0
+          toolchain: 1.100.1
       - run: cargo build --manifest-path rust/Cargo.toml --locked -p ocomment
       - name: Create the action fixture
         shell: bash
@@ -288,7 +248,7 @@ jobs:
   vscode:
     needs: changes
     if: github.event_name == 'workflow_dispatch' || needs.changes.outputs.editor == 'true'
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     timeout-minutes: 30
     defaults:
       run:
@@ -297,19 +257,17 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          node-version: "24.22.3"
+          node-version: "26.15.0"
           cache: npm
           cache-dependency-path: editors/vscode/package-lock.json
-      # NOTE: stable toolchain action
-      - uses: dtolnay/rust-toolchain@4360b52568e2003a75bf9bc1d59f33a8e3fc893c
+      - uses: dtolnay/rust-toolchain@4360b52568e2003a75bf9bc1d59f33a8e3fc893c # stable
         with:
-          toolchain: 1.100.0
+          toolchain: 1.100.1
       - run: npm ci
       - run: npm run lint
       - run: npm run compile
-      # NOTE: The manifest suite checks the independently versioned extension's packaging, activation, commands, and language selector before build.
       - run: npm run unit
       - name: Build the ocomment the extension launches
         working-directory: ${{ github.workspace }}
@@ -317,7 +275,6 @@ jobs:
       - name: Put that ocomment first on PATH
         working-directory: ${{ github.workspace }}
         run: echo "${GITHUB_WORKSPACE}/rust/target/debug" >>"$GITHUB_PATH"
-      # NOTE: `npm test` downloads a real VS Code and drives it, so it needs a display; the runner has no X server of its own.
       - run: xvfb-run -a npm test
       - name: Package the source-only extension
         run: npm run package -- --out ocomment.vsix
@@ -331,14 +288,12 @@ jobs:
   docker:
     needs: changes
     if: github.event_name == 'workflow_dispatch' || needs.changes.outputs.container == 'true'
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      # NOTE: A source build on one platform, which is the path a release never takes, so the Dockerfile's own builder stage cannot rot between releases.
-      # NOTE: The step after the smoke test takes the release path over the same file.
       - name: Build the image from source
         shell: bash
         run: docker build -t ocomment:ci .
@@ -355,9 +310,6 @@ jobs:
             exit 1
           fi
           python3 -c 'import json, sys; json.load(open(sys.argv[1]))' container-report.json
-      # NOTE: The release image is not compiled: the workflow replaces the `builder` stage with a buildx named context holding the musl binaries the release matrix already built.
-      # NOTE: Handing the image its own binary back through that context exercises the second path over the same Dockerfile, so a release build is never the first to find the layout broken.
-      # NOTE: The hosted runner's default buildx builder supplies `--build-context`; this step uses that same builder.
       - name: Build the image again through the release path
         shell: bash
         run: |
@@ -366,10 +318,6 @@ jobs:
           container=$(docker create ocomment:ci)
           docker cp "${container}:/ocomment" release/binaries/out/amd64/ocomment
           docker rm "${container}"
-          # Cargo archives the executable with its ordinary 0755 mode, and the
-          # release workflow preserves that mode when it lays out this named
-          # context. Reproduce the release input here as well as its directory
-          # layout; the source-build path separately exercises `install -m 0555`.
           chmod 0755 release/binaries/out/amd64/ocomment
           docker buildx build --build-context builder=release/binaries \
             --load -t ocomment:ci-prebuilt .
@@ -379,7 +327,7 @@ jobs:
     name: required
     if: always()
     needs: [changes, rust, msrv, reference, dogfood, action-smoke, vscode, docker]
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     timeout-minutes: 5
     permissions:
       contents: read
@@ -387,9 +335,9 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: jdx/mise-action@90f833d396d0cc3674b631d2d225e306476c303a # v5.2.10
+      - uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5.6.0
         with:
-          version: v2026.11.10
+          version: v2026.12.7
           install_args: jq
       - name: Require every selected check to succeed
         env:

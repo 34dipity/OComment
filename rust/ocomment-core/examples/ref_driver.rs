@@ -1,9 +1,6 @@
-//! Test tooling: the driver `tools/differential.py` speaks to.
-//!
-//! It reads one JSON request per line on standard input and answers on standard output, so the OCaml reference implementation and this one can be compared byte for byte.
-//! It is not an example of how to use the library;
-//! `strip.rs` is.
+//! Drive the Rust side of the differential tests.
 
+use base64::{Engine as _, engine::general_purpose::STANDARD};
 use ocomment_core::{
     ByteSpan, CommentKind, DeclarativeProfile, Dialect, Edit, Language, Layout, Policy,
     ScanOptions, TransformOptions, apply_edits, scan, scan_profile, transform, transform_profile,
@@ -64,8 +61,6 @@ fn handle(request: &Value) -> Result<Value, String> {
             .ok_or("missing source_base64")?,
     )?;
     let options_value = request.get("options").unwrap_or(&Value::Null);
-    /* NOTE: Read through the enums' own deserializers rather than matched here.
-     * The hand-written match had a `_` arm, so a spelling it did not list became the default instead of an error, and the driver went on to compare the reference against a policy the fixture never asked for. */
     let policy = option_enum::<Policy>(options_value, "policy")?.unwrap_or_default();
     let layout = option_enum::<Layout>(options_value, "layout")?.unwrap_or_default();
     let dialect = option_enum::<Dialect>(options_value, "dialect")?.unwrap_or_default();
@@ -88,7 +83,6 @@ fn handle(request: &Value) -> Result<Value, String> {
         remove_kinds,
         keep_regex,
         remove_regex,
-        /* NOTE: Read through the type's own deserializer, so a fixture can ask for these and the OCaml reference is held to the same answer. */
         allow: option_enum(options_value, "allow")?.unwrap_or_default(),
         style: option_enum(options_value, "style")?.unwrap_or_default(),
         protected: option_enum(options_value, "protected")?.unwrap_or_default(),
@@ -249,59 +243,10 @@ fn option_strings(value: &Value, name: &str) -> Result<Vec<String>, String> {
     option_list(value, name)
 }
 
-const TABLE: &[u8; 64] = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
-
 fn encode(bytes: &[u8]) -> String {
-    let mut output = String::with_capacity(bytes.len().div_ceil(3) * 4);
-    for chunk in bytes.chunks(3) {
-        let a = chunk[0];
-        let b = *chunk.get(1).unwrap_or(&0);
-        let c = *chunk.get(2).unwrap_or(&0);
-        output.push(TABLE[(a >> 2) as usize] as char);
-        output.push(TABLE[(((a & 3) << 4) | (b >> 4)) as usize] as char);
-        output.push(if chunk.len() > 1 {
-            TABLE[(((b & 15) << 2) | (c >> 6)) as usize] as char
-        } else {
-            '='
-        });
-        output.push(if chunk.len() > 2 {
-            TABLE[(c & 63) as usize] as char
-        } else {
-            '='
-        });
-    }
-    output
+    STANDARD.encode(bytes)
 }
 
 fn decode(text: &str) -> Result<Vec<u8>, String> {
-    let cleaned: Vec<_> = text
-        .bytes()
-        .filter(|byte| !byte.is_ascii_whitespace())
-        .collect();
-    if cleaned.len() % 4 != 0 {
-        return Err("invalid base64 length".into());
-    }
-    let mut output = Vec::with_capacity(cleaned.len() / 4 * 3);
-    for chunk in cleaned.chunks(4) {
-        let a = decode_byte(chunk[0])?;
-        let b = decode_byte(chunk[1])?;
-        output.push((a << 2) | (b >> 4));
-        if chunk[2] != b'=' {
-            let c = decode_byte(chunk[2])?;
-            output.push((b << 4) | (c >> 2));
-            if chunk[3] != b'=' {
-                let d = decode_byte(chunk[3])?;
-                output.push((c << 6) | d);
-            }
-        }
-    }
-    Ok(output)
-}
-
-fn decode_byte(byte: u8) -> Result<u8, String> {
-    TABLE
-        .iter()
-        .position(|candidate| *candidate == byte)
-        .map(|index| index as u8)
-        .ok_or_else(|| "invalid base64 byte".into())
+    STANDARD.decode(text).map_err(|error| error.to_string())
 }

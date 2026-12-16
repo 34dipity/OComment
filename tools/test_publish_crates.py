@@ -1,6 +1,4 @@
 #!/usr/bin/env python3
-"""Exercise publish-crates.sh with a stateful fake Cargo registry."""
-
 from __future__ import annotations
 
 import os

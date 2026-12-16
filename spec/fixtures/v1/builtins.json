@@ -1628,6 +1628,52 @@
       }
     },
     {
+      "id": "markdown-golang-alias",
+      "language": "markdown",
+      "operation": "transform",
+      "note": "A Markdown fence selects the scanner by its language alias.",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "```golang\ncall() // drop\n```\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 17,
+            "end": 24,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "```golang\ncall() \n```\n"
+      }
+    },
+    {
+      "id": "markdown-ecmascript-alias",
+      "language": "markdown",
+      "operation": "transform",
+      "note": "A Markdown fence selects the scanner by its language alias.",
+      "options": {
+        "layout": "lines"
+      },
+      "source_utf8": "```ecmascript\ncall() // drop\n```\n",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 21,
+            "end": 28,
+            "kind": "line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "```ecmascript\ncall() \n```\n"
+      }
+    },
+    {
       "id": "markdown-builtin-safe",
       "language": "markdown",
       "operation": "transform",

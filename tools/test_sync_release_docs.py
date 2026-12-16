@@ -1,6 +1,4 @@
 #!/usr/bin/env python3
-"""Exercise stable release-document version synchronization."""
-
 from __future__ import annotations
 
 import pathlib

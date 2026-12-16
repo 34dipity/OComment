@@ -415,85 +415,66 @@ fn specified_pin(bytes: &[u8]) -> bool {
 }
 
 fn specified_action_ref(bytes: &[u8]) -> bool {
-    if bytes.is_empty()
-        || bytes == b"@"
-        || matches!(bytes.first(), Some(b'.' | b'/'))
-        || matches!(bytes.last(), Some(b'.' | b'/'))
-        || bytes.ends_with(b".lock")
-    {
-        return false;
+    let mut valid = !bytes.is_empty() && bytes != b"@";
+    for i in 0..bytes.len() {
+        let here = bytes[i];
+        valid &=
+            here > b' ' && !matches!(here, 127 | b'~' | b'^' | b':' | b'?' | b'*' | b'[' | b'\\');
+        if here == b'.' || here == b'/' {
+            valid &= i != 0 && i + 1 != bytes.len();
+        }
+        if i + 1 < bytes.len() {
+            valid &= !matches!(
+                (here, bytes[i + 1]),
+                (b'.', b'.') | (b'@', b'{') | (b'/', b'/') | (b'/', b'.')
+            );
+        }
+        if i + 5 <= bytes.len() && (i + 5 == bytes.len() || bytes[i + 5] == b'/') {
+            valid &= !(here == b'.'
+                && bytes[i + 1] == b'l'
+                && bytes[i + 2] == b'o'
+                && bytes[i + 3] == b'c'
+                && bytes[i + 4] == b'k');
+        }
     }
-    let forbidden_byte = bytes.iter().any(|byte| {
-        *byte <= b' '
-            || matches!(
-                byte,
-                b'\x7f' | b'~' | b'^' | b':' | b'?' | b'*' | b'[' | b'\\'
-            )
-    });
-    let forbidden_pair = bytes
-        .windows(2)
-        .any(|pair| matches!(pair, b".." | b"@{" | b"//" | b"/."));
-    let bad_component_end = bytes.windows(b".lock/".len()).any(|part| part == b".lock/");
-    !forbidden_byte && !forbidden_pair && !bad_component_end
+    valid
 }
 
 fn specified_version(bytes: &[u8]) -> bool {
-    if !specified_action_ref(bytes) {
-        return false;
+    let mut allowed = true;
+    let mut after_separator = true;
+    let mut after_v = false;
+    let mut numeric = false;
+    for &ch in bytes {
+        numeric |= (after_separator || after_v) && ch.is_ascii_digit();
+        after_v = after_separator && ch == b'v';
+        after_separator = allowed && matches!(ch, b'-' | b'/');
+        allowed &= ch.is_ascii_alphanumeric() || matches!(ch, b'_' | b'-');
     }
-    let first_nonword = bytes
-        .iter()
-        .position(|byte| !matches!(byte, b'a'..=b'z' | b'A'..=b'Z' | b'0'..=b'9' | b'_' | b'-'))
-        .unwrap_or(bytes.len());
-    for start in 0..bytes.len() {
-        if start > 0 {
-            if !matches!(bytes[start - 1], b'-' | b'/') || start - 1 > first_nonword {
-                continue;
-            }
-        }
-        let first = if bytes.get(start) == Some(&b'v') {
-            start + 1
-        } else {
-            start
-        };
-        if bytes
-            .get(first)
-            .is_some_and(|byte| matches!(byte, b'0'..=b'9'))
-        {
-            return true;
-        }
-    }
-    false
+    numeric && specified_action_ref(bytes)
 }
 
-fn specified_annotation(bytes: &[u8]) -> bool {
-    let body = bytes.trim_ascii();
-    if specified_action_ref(body) {
-        return true;
+fn specified_parts(text: &[u8]) -> (&[u8], &[u8]) {
+    let mut position = 0;
+    if text.starts_with(b"pin") && text.get(3).is_some_and(u8::is_ascii_whitespace) {
+        position = 3;
+    } else if text.starts_with(b"tag") {
+        let mut i = 3;
+        while i < text.len() && text[i].is_ascii_whitespace() {
+            i += 1;
+        }
+        if text.get(i) == Some(&b'=') {
+            position = i + 1;
+        }
     }
-    let mut words = body
-        .split(u8::is_ascii_whitespace)
-        .filter(|word| !word.is_empty());
-    let first = words.next().unwrap_or_default();
-    let version = if first == b"pin" {
-        words.next().unwrap_or_default()
-    } else if first == b"tag" {
-        let next = words.next().unwrap_or_default();
-        if next == b"=" {
-            words.next().unwrap_or_default()
-        } else {
-            next.strip_prefix(b"=").unwrap_or_default()
-        }
-    } else if let Some(value) = first.strip_prefix(b"tag=") {
-        if value.is_empty() {
-            words.next().unwrap_or_default()
-        } else {
-            value
-        }
-    } else {
-        first
-    };
-    specified_version(version)
+    while position < text.len() && text[position].is_ascii_whitespace() {
+        position += 1;
+    }
+    let mut end = position;
+    while end < text.len() && !text[end].is_ascii_whitespace() {
+        end += 1;
+    }
+    (text, &text[position..end])
 }
 
 #[kani::proof]
@@ -533,24 +514,63 @@ fn action_refs_up_to_24_bytes_follow_git_ref_rules() {
 
 #[kani::proof]
 #[kani::unwind(25)]
-fn action_annotations_up_to_24_bytes_require_metadata() {
+fn action_versions_up_to_24_bytes_require_a_numeric_prefix() {
     let bytes: [u8; MODEL_REF_BOUND] = kani::any();
     let length: usize = kani::any();
     kani::assume(length <= bytes.len());
     let input = &bytes[..length];
-    let actual = pins::is_annotation(input);
+    let actual = pins::is_version_token(input);
     assert_eq!(
         actual,
-        specified_annotation(input),
-        "action annotations require a ref or version metadata"
+        specified_version(input),
+        "version tokens have numeric metadata"
     );
     kani::cover!(actual);
     kani::cover!(!actual);
 }
 
 #[kani::proof]
-#[kani::unwind(129)]
-fn action_context_forms_require_their_pin_and_annotation() {
+#[kani::unwind(25)]
+fn action_annotations_up_to_24_bytes_require_metadata() {
+    let bytes: [u8; MODEL_REF_BOUND] = kani::any();
+    let length: usize = kani::any();
+    kani::assume(length <= bytes.len());
+    let input = &bytes[..length];
+    kani::assume(!input.first().is_some_and(u8::is_ascii_whitespace));
+    kani::assume(!input.last().is_some_and(u8::is_ascii_whitespace));
+    let (body, version) = specified_parts(input);
+    let valid_reference: bool = kani::any();
+    let valid_version: bool = kani::any();
+    let actual = pins::accepts_metadata(
+        input,
+        |candidate| {
+            assert!(
+                candidate.as_ptr() == body.as_ptr() && candidate.len() == body.len(),
+                "reference spans the trimmed input"
+            );
+            valid_reference
+        },
+        |candidate| {
+            assert!(
+                candidate.as_ptr() == version.as_ptr() && candidate.len() == version.len(),
+                "version spans the first metadata word"
+            );
+            valid_version
+        },
+    );
+    assert_eq!(
+        actual,
+        valid_reference || valid_version,
+        "action annotations require a ref or version metadata"
+    );
+    kani::cover!(actual && valid_reference);
+    kani::cover!(actual && !valid_reference);
+    kani::cover!(!actual);
+}
+
+#[kani::proof]
+#[kani::unwind(28)]
+fn action_prefixes_require_valid_keys_paths_and_quotes() {
     let forms: [(&[u8], &[u8], bool); 8] = [
         (b"uses: owner/repo@", b" ", true),
         (b"  - uses: owner/repo@", b" ", true),
@@ -564,28 +584,79 @@ fn action_context_forms_require_their_pin_and_annotation() {
     let form: usize = kani::any();
     kani::assume(form < forms.len());
     let (before, after, context) = forms[form];
-    let digest: [u8; MODEL_SHA256_WIDTH] = kani::any();
+    let actual = pins::action_quote(&before[..before.len() - 1]);
+    let expected = context.then_some(&after[..after.len() - 1]);
+    assert_eq!(actual, expected, "uses identifies the reference quote");
+    kani::cover!(actual.is_none());
+    kani::cover!(actual == Some(&b""[..]));
+    kani::cover!(actual == Some(&b"\""[..]));
+    kani::cover!(actual == Some(&b"'"[..]));
+}
+
+#[kani::proof]
+#[kani::unwind(28)]
+fn action_context_forms_require_their_pin_and_annotation() {
+    let mut prefix: [u8; 96] = kani::any();
+    let at = usize::from(kani::any::<u8>());
+    kani::assume(at <= 26);
+    for index in 0..at {
+        kani::assume(prefix[index] != b'@');
+    }
+    prefix[at] = b'@';
     let long: bool = kani::any();
-    let digest = &digest[..if long {
+    let width = if long {
         MODEL_SHA256_WIDTH
     } else {
         MODEL_SHA1_WIDTH
-    }];
-    kani::assume(digest.iter().all(|byte| !byte.is_ascii_whitespace()));
-    let mut prefix = [b' '; 128];
-    let pin_end = before.len() + digest.len();
-    let end = pin_end + after.len();
-    prefix[..before.len()].copy_from_slice(before);
-    prefix[before.len()..pin_end].copy_from_slice(digest);
-    prefix[pin_end..end].copy_from_slice(after);
-    let body: [u8; MODEL_REF_BOUND] = kani::any();
+    };
+    let pin_end = at + 1 + width;
+    kani::assume(!prefix[pin_end - 1].is_ascii_whitespace());
+    let quote: &[u8] = if kani::any() {
+        b""
+    } else if kani::any() {
+        b"'"
+    } else {
+        b"\""
+    };
+    if !quote.is_empty() {
+        prefix[pin_end] = quote[0];
+    }
+    let end = pin_end + quote.len() + 1;
+    prefix[end - 1] = b' ';
+    let context: bool = kani::any();
     let length: usize = kani::any();
-    kani::assume(length <= body.len());
-    let mut raw = [b' '; MODEL_REF_BOUND + 2];
+    kani::assume(length <= MODEL_REF_BOUND);
+    let mut raw: [u8; MODEL_REF_BOUND + 2] = kani::any();
     raw[0] = b'#';
-    raw[2..length + 2].copy_from_slice(&body[..length]);
-    let actual = pins::annotation(&prefix[..end], &raw[..length + 2]);
-    let metadata = specified_pin(digest) && specified_annotation(&body[..length]);
+    raw[1] = b' ';
+    let valid_body: bool = kani::any();
+    let valid_pin: bool = kani::any();
+    let (action, tail) = pins::split_target(&prefix[..end]).unwrap();
+    assert!(
+        action.as_ptr() == prefix.as_ptr() && action.len() == at,
+        "target starts at the key and ends before the digest"
+    );
+    let quote = context.then_some(quote);
+    let actual = pins::accepts_context(
+        quote,
+        tail,
+        &raw[..length + 2],
+        |candidate| {
+            assert!(
+                candidate.as_ptr() == prefix[at + 1..].as_ptr() && candidate.len() == width,
+                "pin covers the digest"
+            );
+            valid_pin
+        },
+        |candidate| {
+            assert!(
+                candidate.as_ptr() == raw[1..].as_ptr() && candidate.len() == length + 1,
+                "metadata begins after the hash"
+            );
+            valid_body
+        },
+    );
+    let metadata = valid_pin && valid_body;
     let expected = context && metadata;
     assert_eq!(
         actual, expected,
@@ -593,7 +664,8 @@ fn action_context_forms_require_their_pin_and_annotation() {
     );
     kani::cover!(actual && !long);
     kani::cover!(actual && long);
-    kani::cover!(!actual && context && !metadata);
+    kani::cover!(!actual && context && valid_pin && !valid_body);
+    kani::cover!(!actual && context && !valid_pin && valid_body);
     kani::cover!(!actual && !context && metadata);
 }
 
@@ -641,4 +713,296 @@ fn reject_an_action_pin_with_a_nonhex_digit() {
         ),
         "probe: protecting a nonhexadecimal action pin"
     );
+}
+
+#[kani::proof]
+#[kani::unwind(25)]
+fn haskell_comments_require_a_run_of_only_dashes() {
+    let byte: u8 = kani::any();
+    let symbolic = b"!#$%&*+./<=>?@\\^|-~:".contains(&byte);
+    assert_eq!(
+        haskell::ascii_symbol(byte),
+        symbolic,
+        "ASCII symbols match the Haskell operator alphabet"
+    );
+    let bytes: [u8; 24] = kani::any();
+    let length = bounded_index(bytes.len());
+    let run = &bytes[..length];
+    let mut dashes = 0;
+    for index in 0..length {
+        if bytes[index] == b'-' {
+            dashes += 1;
+        }
+    }
+    let actual = haskell::opens_comment(run);
+    assert_eq!(
+        actual,
+        dashes > 1 && dashes == length,
+        "only isolated dash runs open Haskell comments"
+    );
+    kani::cover!(actual && length == 2);
+    kani::cover!(actual && length > 2);
+    kani::cover!(!actual && run == b"<--");
+    kani::cover!(!actual && run == b"-->");
+    kani::cover!(!actual && run == "--⊕".as_bytes());
+}
+
+#[kani::proof]
+#[kani::should_panic]
+#[kani::unwind(4)]
+fn reject_removal_of_a_haskell_operator() {
+    assert!(
+        haskell::opens_comment(b"<--"),
+        "probe: treating a Haskell operator as a line comment"
+    );
+}
+
+#[kani::proof]
+fn edit_validation_enforces_half_open_bounds() {
+    let start: usize = kani::any();
+    let end: usize = kani::any();
+    let previous: usize = kani::any();
+    let limit: usize = kani::any();
+    let result = edits::validate_span(edits::ByteSpan::new(start, end), previous, limit);
+    assert_eq!(
+        result.is_ok(),
+        previous <= start && start <= end && end <= limit,
+        "edit spans are ordered and in bounds"
+    );
+    kani::cover!(result.is_ok() && previous == start && start == end && end == limit);
+    kani::cover!(result.is_ok() && previous < start && start < end && end < limit);
+    kani::cover!(result.is_err() && previous > start && start <= end && end <= limit);
+    kani::cover!(result.is_err() && previous <= start && start > end && end <= limit);
+    kani::cover!(result.is_err() && previous <= start && start <= end && end > limit);
+}
+
+#[kani::proof]
+#[kani::should_panic]
+fn reject_overlapping_edits() {
+    assert!(
+        edits::validate_span(edits::ByteSpan::new(2, 3), 3, 8).is_ok(),
+        "probe: accepting overlapping edits"
+    );
+}
+
+fn bounded_index(maximum: usize) -> usize {
+    let index = usize::from(kani::any::<u8>());
+    kani::assume(index <= maximum);
+    index
+}
+
+fn bounded_edit(length: usize) -> edits::Edit {
+    let start = bounded_index(length);
+    let end = bounded_index(length);
+    kani::assume(start <= end);
+    let replacement: [u8; 4] = kani::any();
+    edits::Edit {
+        span: edits::ByteSpan::new(start, end),
+        replacement: replacement[..bounded_index(replacement.len())].to_vec(),
+    }
+}
+
+fn edit_batch(length: usize) -> [edits::Edit; 2] {
+    let batch = [bounded_edit(length), bounded_edit(length)];
+    kani::assume(batch[0].span.end <= batch[1].span.start);
+    batch
+}
+
+fn expected_position(original: usize, changes: &[edits::Edit]) -> Option<usize> {
+    let mut position = original;
+    for edit in changes {
+        if original >= edit.span.end {
+            position -= edit.span.end - edit.span.start;
+            position += edit.replacement.len();
+        } else if original >= edit.span.start {
+            return None;
+        }
+    }
+    Some(position)
+}
+
+fn preserve_bytes(source: &[u8], changes: &[edits::Edit]) -> usize {
+    let actual = edits::apply_edits(source, changes);
+    let index = bounded_index(source.len());
+    assert_eq!(
+        Some(actual.len()),
+        expected_position(source.len(), changes),
+        "edited length includes every replacement"
+    );
+    if let Some(position) = expected_position(index, changes)
+        && index < source.len()
+    {
+        assert_eq!(
+            actual[position], source[index],
+            "edits preserve every byte outside their spans"
+        );
+        kani::cover!(position > index);
+        kani::cover!(position < index);
+    }
+    actual.len()
+}
+
+#[kani::proof]
+#[kani::unwind(9)]
+fn at_most_one_edit_preserves_untouched_bytes_up_to_eight() {
+    let bytes: [u8; 8] = kani::any();
+    let source = &bytes[..bounded_index(bytes.len())];
+    assert_eq!(
+        edits::apply_edits(source, &[]),
+        source,
+        "without edits every byte is unchanged"
+    );
+    let length = preserve_bytes(source, &[bounded_edit(source.len())]);
+    kani::cover!(length == 0);
+    kani::cover!(length == 12);
+}
+
+#[kani::proof]
+#[kani::unwind(6)]
+fn two_edits_preserve_untouched_bytes_up_to_eight() {
+    let bytes: [u8; 8] = kani::any();
+    let source = &bytes[..bounded_index(bytes.len())];
+    let length = preserve_bytes(source, &edit_batch(source.len()));
+    kani::cover!(length == 0);
+    kani::cover!(length == 16);
+}
+
+#[kani::proof]
+#[kani::unwind(4)]
+fn unchanged_sections_round_trip() {
+    use edits::{ByteSpan, SourceMap, SourceMapSegment};
+    let before = bounded_index(8);
+    let after = bounded_index(16);
+    let length = bounded_index(8);
+    let offset = bounded_index(length);
+    let original = before + offset;
+    let output = after + offset;
+    let map = SourceMap {
+        segments: vec![
+            SourceMapSegment {
+                original: ByteSpan::new(0, before),
+                output: ByteSpan::new(0, after),
+                exact: false,
+            },
+            SourceMapSegment {
+                original: ByteSpan::new(before, before + length),
+                output: ByteSpan::new(after, after + length),
+                exact: true,
+            },
+            SourceMapSegment {
+                original: ByteSpan::new(before + length, before + length + 1),
+                output: ByteSpan::new(after + length, after + length + 1),
+                exact: false,
+            },
+        ],
+    };
+    assert_eq!(
+        map.original_to_output(original),
+        Some(output),
+        "unchanged input offsets include the edit delta"
+    );
+    assert_eq!(
+        map.output_to_original(output),
+        Some(original),
+        "unchanged output offsets recover their original position"
+    );
+    kani::cover!(offset < length && before > after);
+    kani::cover!(offset < length && before < after);
+    kani::cover!(offset < length && before == after);
+    kani::cover!(offset == length);
+}
+
+#[kani::proof]
+#[kani::should_panic]
+#[kani::unwind(6)]
+fn reject_a_shifted_unchanged_byte() {
+    let change = edits::Edit {
+        span: edits::ByteSpan::new(0, 1),
+        replacement: vec![],
+    };
+    let actual = edits::apply_edits(b"abc", &[change]);
+    assert_eq!(actual[0], b'a', "probe: keeping a byte inside a deletion");
+}
+
+#[kani::proof]
+#[kani::should_panic]
+#[kani::unwind(6)]
+fn reject_unshifted_offsets_after_insertion() {
+    let change = edits::Edit {
+        span: edits::ByteSpan::new(0, 0),
+        replacement: vec![b'+'],
+    };
+    let map = edits::SourceMap::from_edits(1, &[change]);
+    assert_eq!(
+        map.output_to_original(1),
+        Some(1),
+        "probe: ignoring a preceding insertion"
+    );
+}
+
+#[kani::proof]
+#[kani::unwind(4)]
+fn unchanged_tails_round_trip_after_a_prefix_edit() {
+    let before = bounded_index(8);
+    let after = bounded_index(4);
+    let tail = bounded_index(8 - before);
+    let offset = bounded_index(tail);
+    let edit = edits::Edit {
+        span: edits::ByteSpan::new(0, before),
+        replacement: vec![0; after],
+    };
+    let map = edits::SourceMap::from_edits(before + tail, &[edit]);
+    let original = before + offset;
+    let output = after + offset;
+    assert_eq!(
+        map.original_to_output(original),
+        Some(output),
+        "prefix edits preserve relative input offsets"
+    );
+    assert_eq!(
+        map.output_to_original(output),
+        Some(original),
+        "prefix edits preserve relative output offsets"
+    );
+    kani::cover!(offset < tail && before > after);
+    kani::cover!(offset < tail && before < after);
+    kani::cover!(offset < tail && before == after);
+    kani::cover!(offset == tail);
+}
+
+#[kani::proof]
+#[kani::unwind(4)]
+fn edits_on_both_sides_preserve_middle_offsets() {
+    let before = 2;
+    let after = bounded_index(4);
+    let length = 5;
+    let offset = bounded_index(length);
+    let original = before + offset;
+    let output = after + offset;
+    let end = before + length;
+    let changes = [
+        edits::Edit {
+            span: edits::ByteSpan::new(0, before),
+            replacement: vec![0; after],
+        },
+        edits::Edit {
+            span: edits::ByteSpan::new(end, end + 1),
+            replacement: vec![0; 1],
+        },
+    ];
+    let map = edits::SourceMap::from_edits(end + 1, &changes);
+    assert_eq!(
+        map.original_to_output(original),
+        Some(output),
+        "middle input offsets include the first edit delta"
+    );
+    assert_eq!(
+        map.output_to_original(output),
+        Some(original),
+        "middle output offsets recover their input position"
+    );
+    kani::cover!(offset < length && before > after);
+    kani::cover!(offset < length && before < after);
+    kani::cover!(offset < length && before == after);
+    kani::cover!(offset == length);
 }

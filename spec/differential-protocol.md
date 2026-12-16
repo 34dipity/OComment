@@ -6,7 +6,9 @@ Each JSONL request is one object with `id`, `operation` (`scan`, `transform`,
 External-span requests add ordered `{start,end,kind}` entries; profile requests add a declarative profile object; `apply_edits` requests add ordered `{span:{start,end},replacement_base64}` entries.
 Each response repeats `id` and contains either `ok` with the normalized result or `error`.
 Spans are half-open byte offsets; comments and edits are ordered by `(start,end)`; object keys are serialized in protocol order.
-Binary payloads use base64 so invalid UTF-8 is never normalized by a JSON implementation.
+Binary fields use canonical [RFC 4648 Base64](https://www.rfc-editor.org/rfc/rfc4648#section-4) with padding.
+Drivers reject whitespace, nonzero pad bits, and data after padding, including `YQ==Yg==`.
+Each driver replies once per request in input order, including after a refusal.
 
 `id` is echoed back unchanged and is not interpreted.
 `tools/differential.py` sends the fixture id, so a response names the case it belongs to.

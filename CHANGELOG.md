@@ -7,6 +7,26 @@ All notable changes to OComment will be documented here. The project follows
 
 ### Added
 
+`ocomment diff --tidy` previews style changes in files, staged content, and standard input.
+Run the preview in a separate step from the [GitHub Action](docs/ci.md#inputs).
+The CLI prevents older action releases from treating a style preview as a removal check.
+
+- OComment scans 104 built-in languages.
+  [Proof files](docs/languages.md#checking-proofs-and-build-files) include Lean, Rocq, Agda, Idris, Isabelle, TLA+, and SMT-LIB.
+  The CLI and editors recognize GitHub Actions, GitLab CI/CD, Jenkins, Dockerfile, Makefile, Bazel, and Terraform inputs.
+  [Shell exclusions](docs/languages.md#layout-and-migration) still protect `Dockerfile`, `Containerfile`, `Makefile`, and `GNUmakefile`.
+  Xcode support covers build settings, schemes, workspaces, test plans, and XML property lists.
+  The `idris-package` dialect preserves dashes in package and dependency names in `.ipkg` files.
+  Rust callers can list supported dialects with `Language::dialects()`.
+  [Plugin routes](docs/plugins.md) preserve the comment rules for the detected language.
+  Rust callers can use `PreparedScanner::scan_plugin_spans` to protect directives and preserve layout for matching comments.
+  Staged fixes stop when a comment edit would cross an unchanged line.
+  The `ratchet` command counts comments from the selected plugin.
+- OComment recognizes `.ignore`, `.rgignore`, `.helmignore`, and Dockerfile-specific ignore files.
+- The VS Code extension recognizes 154 language identifiers.
+- Use `--stdin-filename` with `check`, `scan`, `diff`, and `strip` to select a language and configuration for a buffer.
+  The command reads standard input and leaves the named file untouched.
+
 - A second axis: what a comment *says*, as well as whether it stays.
   `[style]` is a table beside `[policy.allow]` rather than inside it, because
   the two have different consequences — a comment that fails a condition of
@@ -47,13 +67,54 @@ All notable changes to OComment will be documented here. The project follows
   a page's own paragraphs, which are not comments, and `docs/` is where the rule
   was first proved on something other than a comment.
 
-- Haskell and Gleam, as declarative profiles rather than as hand-written
-  scanners. Haskell needed the rule that a run of dashes opens a comment only
-  when what follows it is not an operator character (Haskell 2010 §2.2) and the
-  rule that keeps the rest of a Haddock page from being read as a remark; both
-  are now things a profile can state, so the next language costs a table entry.
+- Haskell has a built-in scanner for scripts, modules, signatures, and literate source.
+  GHC pragmas, script metadata, and Haddock documentation survive the default policy.
+  Reports and Rust enums have changed as described in the [migration guide](docs/configuration.md#migrating-from-the-bundled-haskell-profile).
+- The Gleam profile distinguishes ordinary, item, and module comments.
+
+### Changed
+
+[Style previews](docs/reports.md#previewing-style-edits) with `ocomment fix --tidy --dry-run` now report only planned style edits and diagnostics.
+The `human` and `review` formats reserve standard output for the patch and send parse errors to standard error.
+The summary counts files with style edits and omits removal advice.
+JSON `decisions` and SARIF results omit removal findings, as do GitHub annotations.
+The scan report still lists removal candidates.
+JSON and agent instructions now label excerpts and point to the full patch.
+Match the file and byte span to `files[].edits` for the complete replacement.
+The agent format omits `RECHECK`, `TIDY-ALL`, and `REMOVE-ALL`.
+In the `github` and `agent` formats, a valid working file with only removal candidates now yields exit status 0 instead of 1.
 
 ### Fixed
+
+The `--staged` option batches Git object reads and treats each selected filename literally.
+A staged fix ignores display settings when selecting added lines and stops if the index changes during the scan.
+When Git detects a rename or copy, staged checks preserve comments on unchanged lines.
+Staged commands respect relative `GIT_DIR` and `GIT_WORK_TREE` paths in subdirectories.
+
+- The `editorconfig` and `indented-hash` profiles recognize comments after spaces and tabs.
+  [The configuration guide](docs/configuration.md#the-profiles-ocomment-ships-with) lists affected files and report changes.
+  Rust callers can use [the updated `LineDelimiter` fields](docs/library.md#versioning).
+- The Dune scanner preserves `#|...|#` inside names.
+- Git configuration files and opam manifests now use dedicated scanners that preserve comment markers in quoted values.
+- Git and unified diff headers in `.patch` and `.diff` files prevent accidental detection of HTML in patch hunks.
+- The Perl scanner recognizes the defined-or operator after array indexing and parenthesized expressions.
+- Sentence wrapping keeps an isolated list marker separate from the following paragraph.
+- The differential runner now uses `conservative` for fixtures that omit the policy.
+- The previous policy table incorrectly listed `doc-line` and `doc-block` for removal under `conservative`.
+  The CLI kept both kinds and license notices by default.
+  The corrected table matches the existing behavior of the CLI and `Policy::default()`.
+  To remove documentation and keep license notices, pass `--remove-kind doc-line --remove-kind doc-block`.
+  `ScanOptions::default()` and `TransformOptions::default()` still use `standard` and remove both.
+  To remove both with the CLI, pass `--policy standard`.
+
+- The language server now honors explicit language and dialect settings when a file also matches a configured profile.
+- Vue template scans now respect nested templates, quoted attributes, HTML comments, and `v-pre` regions.
+  The scanner preserves markup displayed as text and recognizes child elements in SVG and MathML.
+  It leaves Vue custom blocks and expressions with possible HTML character references unchanged.
+  The HTML comment policy still applies inside a root `<template v-pre>`.
+  Incomplete block end tags and mismatched template elements prevent edits by default.
+  An unfinished expression can no longer produce overlapping comment ranges in a later block.
+- The Rust scanner recognizes a vertical tab after a Perl POD directive, matching the OCaml scanner.
 
 Compact layout now retains the longer whitespace run around an inline block comment.
 Removing `1 + /* note */ 2` produces `1 + 2` while preserving indentation, token boundaries, and the other layouts.
@@ -129,6 +190,9 @@ HTML comments keep their existing whitespace behavior.
   which is how this passed 509 differential fixtures.
 
 ### Changed
+
+The repository permits only comments required for builds, public APIs, CLI help, licenses, or tool behavior.
+Tests and specifications keep their input comments.
 
 - The three dependency groups Dependabot proposed, taken after checking them
   rather than because a bot asked.
@@ -223,12 +287,10 @@ HTML comments keep their existing whitespace behavior.
   passed, because the result still lexed and was still idempotent: nothing in
   it could know the file now means something else.
 
-  `LineDelimiter` gains `requires_line_start`, in both implementations and in
-  the shared corpus, and the shipped profile is split. `hash-line` is the
-  pattern-list family — `CODEOWNERS`, the `ignore` files, `.editorconfig`, the
-  ledger — and `hash-anywhere` is `.gitmodules` and `.opam`, whose syntaxes do
-  let a comment open after a value. They are two profiles because the two rules
-  disagree about the same byte.
+  Both scanners support `requires_line_start` on `LineDelimiter`.
+  The `hash-line` profile applies the rule to ignore files, the ledger, and most `CODEOWNERS` files.
+  The `github-codeowners` profile recognizes inline comments in `.github/CODEOWNERS`.
+  Git configuration and opam scanners handle inline comments in `.gitmodules` and `.opam`.
 
   **If you ran `ocomment fix` over a pattern file with a build that had the
   bundled profiles, check it.** The lines at risk are the ones with a `#` in
@@ -426,12 +488,8 @@ HTML comments keep their existing whitespace behavior.
   directions, so a layout that stopped conforming fails and so does one that
   started.
 
-- `tools/check_gate_symmetry.py` fails when a test suite has never once watched
-  anything be refused. A gate observed only accepting is half a gate, and the
-  half nobody watched is the half that silently stops working — which has
-  happened here. It found one suite: the property tests, which now carry
-  witnesses that their generators reach the case each property is about, and a
-  negative control for the one property whose claim is that nothing was found.
+- `cargo xtask verify-local` checks edits, comment protection, incremental scans, and write recovery with targeted mutations.
+  Rejection tests exercise invalid inputs and incomplete results directly.
 
 - `cargo xtask preflight` runs everything CI checks that a laptop can, in the
   order that fails soonest, and `lefthook install` wires it into `pre-push`.
@@ -690,8 +748,7 @@ HTML comments keep their existing whitespace behavior.
   guess.
 
 
-- Byte-oriented scanners and transformations for 30 built-in languages and the
-  documented dialects.
+- Byte-oriented scanners and transformations for 30 built-in languages and the documented dialects.
 - CLI, staged Git fixes, LSP 3.18 server, declarative profiles, and sandboxed
   WASM component plugins.
 - Independent OCaml reference implementation and byte-for-byte differential

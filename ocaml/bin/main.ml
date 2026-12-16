@@ -1,40 +1,13 @@
 open Ocomment_ref
 
-let base64_table = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/"
-
 let base64_decode input =
-  let value character =
-    match String.index_opt base64_table character with Some index -> index | None -> -1 in
-  let cleaned = String.to_seq input |> Seq.filter (fun character -> character <> '\r' && character <> '\n' && character <> ' ') |> String.of_seq in
-  let output = Buffer.create (String.length cleaned * 3 / 4) in
-  let rec loop index =
-    if index >= String.length cleaned then () else
-    let a = value cleaned.[index] and b = value cleaned.[index + 1] in
-    let c = if index + 2 < String.length cleaned && cleaned.[index + 2] <> '=' then value cleaned.[index + 2] else -1 in
-    let d = if index + 3 < String.length cleaned && cleaned.[index + 3] <> '=' then value cleaned.[index + 3] else -1 in
-    if a < 0 || b < 0 then invalid_arg "invalid base64";
-    Buffer.add_char output (Char.chr ((a lsl 2) lor (b lsr 4)));
-    if c >= 0 then Buffer.add_char output (Char.chr (((b land 15) lsl 4) lor (c lsr 2)));
-    if d >= 0 then Buffer.add_char output (Char.chr (((c land 3) lsl 6) lor d));
-    loop (index + 4)
-  in loop 0; Bytes.of_string (Buffer.contents output)
+  match Base64.decode ~pad:true input with
+  | Ok decoded when Base64.encode_string decoded = input -> Bytes.of_string decoded
+  | Ok _ | Error _ -> invalid_arg "invalid base64"
 
-let base64_encode bytes =
-  let output = Buffer.create ((Bytes.length bytes + 2) / 3 * 4) in
-  let rec loop index =
-    if index >= Bytes.length bytes then () else
-    let a = Char.code (Bytes.get bytes index) in
-    let b = if index + 1 < Bytes.length bytes then Char.code (Bytes.get bytes (index + 1)) else 0 in
-    let c = if index + 2 < Bytes.length bytes then Char.code (Bytes.get bytes (index + 2)) else 0 in
-    Buffer.add_char output base64_table.[a lsr 2];
-    Buffer.add_char output base64_table.[((a land 3) lsl 4) lor (b lsr 4)];
-    Buffer.add_char output (if index + 1 < Bytes.length bytes then base64_table.[((b land 15) lsl 2) lor (c lsr 6)] else '=');
-    Buffer.add_char output (if index + 2 < Bytes.length bytes then base64_table.[c land 63] else '=');
-    loop (index + 3)
-  in loop 0; Buffer.contents output
+let base64_encode bytes = Base64.encode_string (Bytes.to_string bytes)
 
 let span_json (span : byte_span) = `Assoc ["start", `Int span.start; "end", `Int span.finish]
-(* NOTE: The replacement is rendered as a string, exactly as the Rust field is: a rewrite only ever reaches a comment whose bytes decode, so there is nothing lossy about it on either side. *)
 let disposition_json = function
   | Remove -> `Assoc ["action", `String "remove"]
   | Keep reason -> `Assoc ["action", `String "keep"; "reason", `String reason]
@@ -42,7 +15,6 @@ let disposition_json = function
     `Assoc ["action", `String "rewrite"; "rule", `String (style_rule_name rule);
             "replacement", `String (Bytes.to_string replacement)]
 
-(** Absent when no shape rule settled the comment, exactly as the Rust field is skipped when it is None, so the two encodings stay byte-comparable. *)
 let shape_json = function
   | Tagged tag -> `Assoc ["rule", `String "tagged"; "tag", `String tag]
   | Trailing -> `Assoc ["rule", `String "trailing"]
@@ -57,9 +29,14 @@ let comment_json (comment : comment) =
   `Assoc (["span", span_json comment.span; "kind", `String (string_of_comment_kind comment.kind);
     "disposition", disposition_json comment.disposition]
     @ (match comment.shape with None -> [] | Some rule -> ["shape", shape_json rule])
+    @ (match comment.embedded_layout with
+       | None -> []
+       | Some Haskell -> ["embedded_layout", `String "haskell"; "embedded_haskell", `Bool true]
+       | Some lang -> ["embedded_layout", `String (string_of_language lang)])
+    @ (match comment.literate_gaps with [] -> [] | gaps ->
+        ["literate_gaps", `List (List.map span_json gaps)])
     @ inherited)
 
-(* NOTE: Absent when nothing rewrote a run, exactly as the Rust field is skipped when the list is empty, so the two encodings stay comparable. *)
 let run_json (run : prose_run) =
   `Assoc ["span", span_json run.run_span;
           "origin", `String (prose_origin_name run.run_origin);
@@ -98,6 +75,22 @@ let dialect_of_string = function
   | "posix-sh" -> PosixSh | "bash53" -> Bash53 | "zsh" -> Zsh
   | "postgresql" -> PostgreSql | "mysql" -> MySql | "sqlite" -> Sqlite
   | "t-sql" -> TSql | "oracle" -> Oracle | "scss" -> Scss | "sass" -> Sass
+  | "literate-haskell" -> LiterateHaskell
+  | "literate-idris" -> LiterateIdris
+  | "literate-agda" -> LiterateAgda
+  | "agda-markdown" -> AgdaMarkdown
+  | "idris-markdown" -> IdrisMarkdown
+  | "agda-typst" -> AgdaTypst
+  | "idris-typst" -> IdrisTypst
+  | "agda-org" -> AgdaOrg
+  | "idris-org" -> IdrisOrg
+  | "idris-tex" -> IdrisTex
+  | "idris-package" -> IdrisPackage
+  | "agda-rst" -> AgdaRst
+  | "agda-forester" -> AgdaForester
+  | "cryptol-tex" -> CryptolTex
+  | "cryptol-rst" -> CryptolRst
+  | "cryptol-markdown" -> CryptolMarkdown
   | value -> failwith ("unknown dialect `" ^ value ^ "`")
 
 let strings name json =
@@ -148,6 +141,8 @@ let profile_of_json json =
     ({ line_start = member_string "start" item;
        requires_boundary = bool_or false "requires_boundary" item;
        requires_line_start = bool_or false "requires_line_start" item;
+       requires_first_nonblank = bool_or false "requires_first_nonblank" item;
+       ends_at_lf = bool_or false "ends_at_lf" item;
        forbidden_after = string_or "" "forbidden_after" item;
        line_kind = comment_kind_of_string (string_or "line" "kind" item) } : line_delimiter)) in
   let block_comments = list_or_empty "block_comments" json |> List.map (fun item ->
@@ -188,7 +183,6 @@ let options json =
   let remove_regex = strings "remove_regex" json in
   ({ scan = { policy; dialect; force_invalid; force_protected; keep_kinds;
       remove_kinds; keep_regex; remove_regex;
-      (* NOTE: Read from the same JSON the Rust driver reads, so a fixture can ask for these and both sides are held to the same answer. *)
       allow = (match Yojson.Safe.Util.member "allow" json with
         | `Assoc _ as allow ->
           { tags = (match Yojson.Safe.Util.member "tags" allow with
@@ -198,13 +192,10 @@ let options json =
               | `Int value -> Some value | _ -> None);
             trailing = (match Yojson.Safe.Util.member "trailing" allow with
               | `Bool value -> Some value | _ -> None);
-            (* NOTE: Only the names are read.
-               The deadline itself is measured against a repository, which neither implementation touches. *)
             expiring_tags = (match Yojson.Safe.Util.member "expiry" allow with
               | `Assoc entries -> List.map fst entries
               | _ -> []) }
         | _ -> { tags = []; max_lines = None; trailing = None; expiring_tags = [] });
-      (* NOTE: The other axis, read from the same JSON the Rust driver reads. *)
       style = (match Yojson.Safe.Util.member "style" json with
         | `Assoc _ as style ->
           { wrap = (match Yojson.Safe.Util.member "wrap" style with
@@ -216,7 +207,6 @@ let options json =
             trailing_whitespace = (match Yojson.Safe.Util.member "trailing_whitespace" style with
               | `Bool value -> Some value | _ -> None) }
         | _ -> { wrap = Preserve; space_after_marker = None; trailing_whitespace = None });
-      (* NOTE: Read from the same JSON the Rust driver reads; `contains` is the field name the shared schema uses. *)
       protected = list_or_empty "protected" json |> List.map (fun item ->
         ({ pattern = member_string "contains" item; reason = member_string "reason" item;
            tier = (match Yojson.Safe.Util.member "tier" item with

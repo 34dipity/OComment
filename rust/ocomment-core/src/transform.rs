@@ -1,6 +1,7 @@
 use crate::{
     Action, ByteSpan, Comment, CommentKind, Edit, ExternalSpanError, Language, Layout,
     PreparedScanner, ScanReport, SourceMap, TransformOptions, TransformPlan, TransformResult,
+    apply_edits,
     scanner::{
         disposition, keep_yaml_structural_trails, lines_a_removal_must_swallow, scan,
         unicode_line_terminator_width,
@@ -32,7 +33,6 @@ use unicode_width::UnicodeWidthChar;
 /// assert_eq!(result.report.comments.len(), 1);
 /// assert_eq!(result.edits.len(), 1);
 ///
-/// // An unterminated comment leaves the file alone.
 /// let broken = transform(b"x /* no end", Language::C, TransformOptions::default());
 /// assert!(!broken.report.valid);
 /// assert_eq!(broken.output, b"x /* no end");
@@ -96,7 +96,27 @@ impl PreparedScanner {
         language: Language,
         spans: &[(ByteSpan, CommentKind)],
     ) -> Result<ScanReport, ExternalSpanError> {
-        external_report(source, language, spans, self)
+        external_report(source, language, spans, self, None)
+    }
+
+    /// Check plugin spans against the detected language and set the report language to [`Language::Unknown`].
+    /// Spans that match native comments retain their layout rules.
+    /// Protected syntax also covers partial overlaps.
+    /// Only matching spans can cross a gap in literate code.
+    pub fn scan_plugin_spans(
+        &self,
+        source: &[u8],
+        language: Language,
+        spans: &[(ByteSpan, CommentKind)],
+    ) -> Result<ScanReport, ExternalSpanError> {
+        let native = (language != Language::Unknown && !spans.is_empty())
+            .then(|| self.scan(source, language));
+        let mut report = external_report(source, language, spans, self, native.as_ref())?;
+        report
+            .comments
+            .retain(|comment| comment.literate_gaps.is_none() || comment.embedded_layout.is_some());
+        report.language = Language::Unknown;
+        Ok(report)
     }
 }
 
@@ -104,6 +124,8 @@ impl PreparedScanner {
 ///
 /// This is the safe hand-off point for declarative or WASM scanners.
 /// Spans must be non-empty, sorted, non-overlapping, and contained in `source`.
+/// The OCaml script marker at the start of a Dune file becomes [`CommentKind::LoadBearing`].
+/// Haskell comments that affect line splicing or contain GHC line markers become [`CommentKind::LoadBearing`].
 ///
 /// The report that comes back carries no diagnostics and is always valid: the external scanner, not this crate, judged whether the source lexed.
 ///
@@ -131,7 +153,6 @@ impl PreparedScanner {
 ///     TransformOptions::default(),
 /// )
 /// .unwrap();
-/// // The same policy the built-in scanners get: the directive is kept.
 /// assert_eq!(result.output, b"a b/* directive */");
 ///
 /// let bad = transform_spans(
@@ -160,7 +181,9 @@ fn external_report(
     language: Language,
     spans: &[(ByteSpan, CommentKind)],
     prepared: &PreparedScanner,
+    native: Option<&ScanReport>,
 ) -> Result<ScanReport, ExternalSpanError> {
+    let mut candidates = native.map_or(&[][..], |report| report.comments.as_slice());
     let mut cursor = 0;
     let mut comments = Vec::with_capacity(spans.len());
     for (index, (span, kind)) in spans.iter().copied().enumerate() {
@@ -177,19 +200,54 @@ fn external_report(
             return Err(ExternalSpanError::OrderOrOverlap { index });
         }
         cursor = span.end;
-        comments.push(Comment::new(
+        let raw = &source[span.start..span.end];
+        let mut kind = if crate::scanner::dune_script_marker(language, span.start, raw)
+            || (language == Language::Haskell
+                && (crate::scanner::haskell::guards_line_splice(source, span.start, span.end)
+                    || (raw.starts_with(b"{-")
+                        && crate::scanner::haskell::line_marker(raw).is_some())))
+        {
+            CommentKind::LoadBearing
+        } else {
+            kind
+        };
+        while candidates
+            .first()
+            .is_some_and(|item| item.span.end <= span.start)
+        {
+            candidates = &candidates[1..];
+        }
+        let mut layout = None;
+        for item in candidates
+            .iter()
+            .take_while(|item| item.span.start < span.end)
+        {
+            if item.span == span {
+                layout = item
+                    .embedded_layout
+                    .or_else(|| language.preserves_layout().then_some(language));
+            }
+            if item.kind.protection() != crate::Protection::None
+                && kind.protection() == crate::Protection::None
+            {
+                kind = item.kind;
+            }
+        }
+        let mut comment = Comment::new(
             span,
             kind,
-            disposition(
-                kind,
-                prepared.options(),
-                &source[span.start..span.end],
-                &prepared.patterns,
-            ),
-        ));
+            disposition(kind, prepared.options(), raw, &prepared.patterns),
+        );
+        comment.embedded_layout = layout;
+        comments.push(comment);
     }
-    /* NOTE: The one verdict a comment's own bytes cannot reach, so it is applied to the hand-off as a built-in scan applies it: a YAML block scalar leaning on the comment that ends it keeps that comment, whoever found it.
-     * Without this the report would promise a removal that `lines_a_removal_must_swallow` cannot make safe. */
+    if crate::scanner::literate::applies(language, prepared.options().dialect) {
+        crate::scanner::literate::project_literate_spans(
+            source,
+            &mut comments,
+            prepared.options().dialect,
+        );
+    }
     keep_yaml_structural_trails(source, language, &mut comments);
     Ok(ScanReport {
         language,
@@ -236,13 +294,9 @@ pub fn plan_rewrites(
     plan_edits(source, report, force_invalid, Edits::Rewrites)
 }
 
-/// Which of the two axes' verdicts a plan turns into edits.
 #[derive(Clone, Copy)]
 enum Edits {
-    /// Both.
-    /// [`Layout`] rides on this variant rather than beside it because it describes what a removal leaves behind, and the other variant has no removals for it to describe.
     All(Layout),
-    /// The style rules alone.
     Rewrites,
 }
 
@@ -253,9 +307,6 @@ fn plan_edits(
     plan: Edits,
 ) -> TransformPlan {
     let edits = if report.valid || force_invalid {
-        /* NOTE: A forced run is a run over a file the scanner could not finish,
-         * so the comments it reported are not all worth the same.
-         * It asks for the edits a broken file still supports, not for every edit a broken report happens to name. */
         let considered: Cow<'_, [Comment]> = if report.established_everything() {
             Cow::Borrowed(report.comments.as_slice())
         } else {
@@ -269,21 +320,24 @@ fn plan_edits(
             )
         };
         let mut edits = match plan {
-            Edits::All(layout) => {
-                /* NOTE: The one hole whose own bytes carry meaning, so every layout has to be told where not to leave one.
-                 * `compact` takes the line already;
-                 * what it does not know on its own is how far past the line to go under a `|+` body. */
-                let swallow = lines_a_removal_must_swallow(source, report.language, &considered);
-                match layout {
-                    Layout::Lines => line_edits(source, &considered, &swallow),
-                    Layout::Columns => column_edits(source, &considered, &swallow),
-                    Layout::Compact => compact_edits(source, &considered, &swallow),
-                }
+            Edits::All(layout) if report.language.preserves_layout() => {
+                layout_edits(source, report.language, &considered, layout)
             }
+            Edits::All(layout)
+                if matches!(report.language, Language::Markdown | Language::Unknown)
+                    && considered.iter().any(|c| c.embedded_layout.is_some()) =>
+            {
+                let (code, other): (Vec<_>, Vec<_>) = considered
+                    .iter()
+                    .cloned()
+                    .partition(|c| c.embedded_layout.is_some());
+                let mut edits = layout_edits(source, report.language, &code, layout);
+                edits.extend(ordinary_edits(source, report.language, &other, layout));
+                edits
+            }
+            Edits::All(layout) => ordinary_edits(source, report.language, &considered, layout),
             Edits::Rewrites => considered.iter().filter_map(rewrite_edit).collect(),
         };
-        /* NOTE: A run's edit cannot collide with a comment's.
-         * A run is only recorded over comments the policy kept and no other rule touched, so the layouts above have nothing to say about any of them, and the two sets are disjoint by construction rather than by a check here. */
         edits.extend(
             report
                 .runs
@@ -330,17 +384,6 @@ impl TransformPlan {
     }
 }
 
-/// The edit a rewritten comment plans: its own span, and the bytes the style rules make of it.
-///
-/// Not a layout question, which is why all three layouts build it the same way.
-/// A layout decides what is left *where a comment used to be*, and a rewritten comment has not been anywhere: it is still there, spelled differently.
-///
-/// [`Layout::Columns`] is the one layout this costs something.
-/// Its promise is that every column after an edit keeps its number, and a replacement of a different width cannot keep it.
-/// The promise is kept for removals, which is what the layout exists for; a caller that has asked for both is asking for two things that contradict each other, and the CLI refuses the pair rather than picking one silently.
-///
-/// The bytes are the verdict's own.
-/// Nothing is recomputed here and there is nothing to recompute it from: the rules that decided are not in scope, and that is the point — a planner holding the rules is a planner that can plan with different ones than the scan used.
 fn rewrite_edit(comment: &Comment) -> Option<Edit> {
     Some(Edit {
         span: comment.span,
@@ -348,57 +391,138 @@ fn rewrite_edit(comment: &Comment) -> Option<Edit> {
     })
 }
 
-/// Apply sorted, non-overlapping half-open edits.
-///
-/// The bytes outside the edited spans are copied through untouched, which is what makes a transformation byte-preserving: a BOM, CRLF line endings, a missing final newline, and bytes that are not UTF-8 at all all survive.
-///
-/// # Panics
-///
-/// Panics if an edit has `start > end`, starts before its predecessor ends, or reaches past the end of `source`.
-/// The edits of a [`TransformResult`] always satisfy that contract; edits assembled by hand have to be sorted first.
-///
-/// # Examples
-///
-/// ```
-/// use ocomment_core::{ByteSpan, Edit, Language, TransformOptions, apply_edits, transform};
-///
-/// let edits = [Edit {
-///     span: ByteSpan::new(3, 8),
-///     replacement: b"there".to_vec(),
-/// }];
-/// assert_eq!(apply_edits(b"hi world", &edits), b"hi there");
-///
-/// // Re-applying a transformation's own edits reproduces its output.
-/// let source = b"let x = 1; // note\n";
-/// let result = transform(source, Language::Rust, TransformOptions::default());
-/// assert_eq!(apply_edits(source, &result.edits), result.output);
-/// ```
-pub fn apply_edits(source: &[u8], edits: &[Edit]) -> Vec<u8> {
-    let mut cursor = 0;
-    let output_len = edits.iter().fold(source.len(), |length, edit| {
-        length
-            .saturating_sub(edit.span.len())
-            .saturating_add(edit.replacement.len())
-    });
-    let mut output = Vec::with_capacity(output_len);
-    for edit in edits {
-        assert!(
-            edit.span.start <= edit.span.end,
-            "edit has an inverted span"
-        );
-        assert!(edit.span.start >= cursor, "edits overlap or are not sorted");
-        assert!(edit.span.end <= source.len(), "edit is outside the source");
-        output.extend_from_slice(&source[cursor..edit.span.start]);
-        output.extend_from_slice(&edit.replacement);
-        cursor = edit.span.end;
+fn ordinary_edits(
+    source: &[u8],
+    language: Language,
+    comments: &[Comment],
+    layout: Layout,
+) -> Vec<Edit> {
+    let swallow = lines_a_removal_must_swallow(source, language, comments);
+    match layout {
+        Layout::Lines => line_edits(source, comments, &swallow),
+        Layout::Columns => column_edits(source, comments, &swallow),
+        Layout::Compact => compact_edits(source, comments, &swallow),
     }
-    output.extend_from_slice(&source[cursor..]);
-    output
 }
 
-/// The edits [`Layout::Lines`] makes: one per removed comment, over exactly the bytes that comment covers — save where `swallow` names a whole line,
-/// because there the hole itself would say something (see [`lines_a_removal_must_swallow`]).
-/// This is the layout that promises line numbers and those lines are the one place it cannot keep that promise.
+fn layout_edits(
+    source: &[u8],
+    language: Language,
+    comments: &[Comment],
+    layout: Layout,
+) -> Vec<Edit> {
+    let mut edits = Vec::new();
+    for comment in comments {
+        match comment.action() {
+            Action::Keep => continue,
+            Action::Rewrite => {
+                edits.extend(rewrite_edit(comment));
+                continue;
+            }
+            Action::Remove => {}
+        }
+        let span = comment.span;
+        let raw = &source[span.start..span.end];
+        let selected = comment.embedded_layout.unwrap_or(language);
+        if matches!(
+            selected,
+            Language::Xml | Language::Jinja | Language::Gotemplate
+        ) {
+            edits.push(Edit {
+                span,
+                replacement: Vec::new(),
+            });
+            continue;
+        }
+        if selected == Language::Bazelrc && layout != Layout::Columns {
+            let replacement = if source[..span.start].ends_with(b"\\") {
+                vec![b' ']
+            } else {
+                Vec::new()
+            };
+            edits.push(Edit { span, replacement });
+            continue;
+        }
+        if selected == Language::Makefile {
+            edits.push(Edit {
+                span,
+                replacement: raw
+                    .iter()
+                    .copied()
+                    .filter(|b| matches!(b, b'\r' | b'\n'))
+                    .collect(),
+            });
+            continue;
+        }
+        let lf_only = selected == Language::Lean
+            || (selected == Language::Idris && (raw.starts_with(b"--") || raw.starts_with(b"|||")));
+        let pad = layout == Layout::Columns
+            || [b"{-", b"/-", b"(*", b"/*", b"<#"]
+                .iter()
+                .any(|opener| raw.starts_with(*opener));
+        let mut push_segment = |start, end| {
+            push_layout_edit(
+                source,
+                selected,
+                ByteSpan::new(start, end),
+                pad,
+                lf_only,
+                &mut edits,
+            );
+        };
+        let mut from = span.start;
+        for gap in comment.literate_gaps.as_deref().unwrap_or_default() {
+            push_segment(from, span.start + gap.start);
+            from = span.start + gap.end;
+        }
+        push_segment(from, span.end);
+    }
+    edits
+}
+
+fn push_layout_edit(
+    source: &[u8],
+    language: Language,
+    span: ByteSpan,
+    pad: bool,
+    lf_only: bool,
+    edits: &mut Vec<Edit>,
+) {
+    let ByteSpan { start, end } = span;
+    if start >= end {
+        return;
+    }
+    let mut replacement = Vec::new();
+    if pad {
+        let mut pos = start;
+        while pos < end {
+            if language == Language::Agda
+                && let Some(width) = crate::scanner::non_ascii_line_break_width(&source[..end], pos)
+            {
+                replacement.extend_from_slice(&source[pos..pos + width]);
+                pos += width;
+                continue;
+            }
+            replacement.push(match source[pos] {
+                b'\t' if matches!(language, Language::Lean | Language::Agda) => b' ',
+                12 if lf_only => b' ',
+                b'\r' if lf_only && source.get(pos + 1) != Some(&b'\n') => b' ',
+                byte @ (b'\r' | b'\n' | b'\t' | 12) => byte,
+                _ => b' ',
+            });
+            pos += utf8_character(source, pos, end).map_or(1, |(_, width)| width);
+        }
+    } else if !lf_only {
+        replacement.extend(
+            source[start..end]
+                .iter()
+                .copied()
+                .filter(|b| matches!(b, b'\r' | b'\n' | 12)),
+        );
+    }
+    edits.push(Edit { span, replacement });
+}
+
 fn line_edits(source: &[u8], comments: &[Comment], swallow: &[Option<ByteSpan>]) -> Vec<Edit> {
     let mut edits = Vec::new();
     let mut floor = 0usize;
@@ -431,9 +555,6 @@ fn line_edits(source: &[u8], comments: &[Comment], swallow: &[Option<ByteSpan>])
     edits
 }
 
-/// What [`Layout::Lines`] leaves in place of a removed comment: the line terminators the comment spanned, so every following line keeps its number,
-/// and a single space when the comment was all that kept two tokens apart.
-/// A comment that spanned a terminator needs no space of its own, because a newline is a lexical separator already.
 fn line_replacement(source: &[u8], span: ByteSpan) -> Vec<u8> {
     let mut output = newline_sequence(&source[span.start..span.end]);
     if output.is_empty() && has_non_whitespace_neighbors(source, span) {
@@ -442,11 +563,6 @@ fn line_replacement(source: &[u8], span: ByteSpan) -> Vec<u8> {
     output
 }
 
-/// The edits [`Layout::Columns`] makes: one per removed comment, of spaces as wide as the comment was — save where `swallow` names a line, because a line of spaces under a YAML block scalar body is indented into it (see [`lines_a_removal_must_swallow`]).
-/// This is the layout that promises columns and those lines are the one place it cannot keep that promise.
-///
-/// The display column is threaded from one edit to the next so every source byte is inspected at most once.
-/// It also reflects an explicitly removed HTML comment: because that edit emits no bytes, the newlines it covered do not move the column the edits after it are measured from.
 fn column_edits(source: &[u8], comments: &[Comment], swallow: &[Option<ByteSpan>]) -> Vec<Edit> {
     let mut edits = Vec::new();
     let mut cursor = 0usize;
@@ -460,7 +576,6 @@ fn column_edits(source: &[u8], comments: &[Comment], swallow: &[Option<ByteSpan>
             }
             Action::Remove => {}
         }
-        /* NOTE: A swallowed line takes its terminator with it, so what follows starts a line of its own in the output as it did in the source and the column count begins again there. */
         if let Some(line) = swallow.get(index).copied().flatten() {
             let span = ByteSpan::new(line.start.max(cursor), line.end);
             cursor = span.end;
@@ -487,20 +602,8 @@ fn column_edits(source: &[u8], comments: &[Comment], swallow: &[Option<ByteSpan>
     edits
 }
 
-/// The edits [`Layout::Compact`] makes: [`Layout::Lines`], plus the promise that a line which held nothing but a removed comment goes away instead of staying behind as a blank one.
-///
-/// Whether a comment was alone on its line is judged from the bytes of the original source, so a line holding two comments and nothing else keeps its terminator: neither of them was alone on it.
-///
-/// The start of the current line is tracked forward through the whole source,
-/// comment bodies included, so a comment beginning on a line that an earlier comment ended is still measured from that line's real beginning.
-///
-/// `swallow` names the lines whose hole would carry meaning, and it reaches further than a line: under a `|+` body it takes the empty lines the comment was sheltering too (see [`lines_a_removal_must_swallow`]).
-/// Taking the line is what `compact` does anyway, so this only ever widens what it takes, and it is what keeps all three layouts writing the same bytes there.
 fn compact_edits(source: &[u8], comments: &[Comment], swallow: &[Option<ByteSpan>]) -> Vec<Edit> {
     let mut edits = Vec::new();
-    /* NOTE: Which edits the blank-run pass below may widen.
-     * A swallowed line is the one place all three layouts are required to write the same bytes,
-     * so it is left exactly where the other two put it. */
     let mut collapsible = Vec::new();
     let mut scan = 0usize;
     let mut line_start = 0usize;
@@ -535,7 +638,6 @@ fn compact_edits(source: &[u8], comments: &[Comment], swallow: &[Option<ByteSpan
                 _ => scan += 1,
             }
         }
-        /* NOTE: The next comment of any disposition, kept ones included: the blanks an edit swallows must never reach into one. */
         let ceiling = comments
             .get(index + 1)
             .map_or(source.len(), |next| next.span.start)
@@ -549,18 +651,6 @@ fn compact_edits(source: &[u8], comments: &[Comment], swallow: &[Option<ByteSpan
     edits
 }
 
-/// Take back the blank lines a removal *created*.
-///
-/// Dropping the line a comment held is what `compact` is for, and it is not the whole of what the comment occupied.
-/// A comment set off by a blank line above and another below is three lines of file for one comment, and taking only the middle one leaves the two blanks touching — a run one line longer than the file ever had, in a place where the file had never put one.
-/// Every formatter with an opinion says so: `swift-format` reports `[RemoveLine]`,
-/// `gofmt` closes the gap, `rustfmt` collapses it.
-/// A tool that has to be followed by a formatter to finish its own edit has not finished it.
-///
-/// The rule is the narrow one, because widening it would mean reflowing a file rather than removing a comment from it: **a removal never leaves more consecutive blank lines than the longest run it was already standing next to.** With `before` blanks above and `after` below, the removal takes `min(before, after)` of the ones below it, which leaves `max(before,
-/// after)`. Blank lines above a removal are never touched, and the count taken can never exceed the count that followed the comment, so two lines of code that had a blank line between them still do.
-///
-/// Only a removal that took whole lines is eligible: an edit that begins in the middle of a line is a comment with code beside it, and the line it sits on is staying.
 fn collapse_created_blank_runs(source: &[u8], edits: &mut [Edit], collapsible: &[bool]) {
     if edits.is_empty() {
         return;
@@ -578,8 +668,6 @@ fn collapse_created_blank_runs(source: &[u8], edits: &mut [Edit], collapsible: &
             index += 1;
             continue;
         }
-        /* NOTE: Comments written on consecutive lines are separate comments and separate edits, and the blank runs either side belong to the block they make together rather than to any one of them.
-         * So the touching edits are treated as one removal. */
         let mut last = index;
         while last + 1 < edits.len()
             && collapsible.get(last + 1).copied().unwrap_or(false)
@@ -609,8 +697,6 @@ fn collapse_created_blank_runs(source: &[u8], edits: &mut [Edit], collapsible: &
                     None => break,
                 }
             }
-            /* INVARIANT: The blanks a removal takes must not reach the next edit.
-             * They cannot in fact -- the line that edit is on holds a comment and so is not blank -- but the clamp is what keeps the edits provably sorted and non-overlapping. */
             let ceiling = edits
                 .get(last + 1)
                 .map_or(source.len(), |next| next.span.start);
@@ -620,9 +706,6 @@ fn collapse_created_blank_runs(source: &[u8], edits: &mut [Edit], collapsible: &
     }
 }
 
-/// Where every line of `source` begins, in order, starting at `0`.
-///
-/// A source that ends with a terminator has a final entry at its length: the empty last line, which is a line start with nothing on it and which [`line_is_blank`] therefore refuses to call a blank line.
 fn line_starts(source: &[u8]) -> Vec<usize> {
     let mut starts = vec![0usize];
     let mut index = 0;
@@ -638,9 +721,6 @@ fn line_starts(source: &[u8]) -> Vec<usize> {
     starts
 }
 
-/// Whether line `line` holds nothing but blanks and its terminator.
-///
-/// The position past the last terminator is not a line at all: there is no line there to take, and counting it would let a removal at the end of a file swallow the terminator that ends it.
 fn line_is_blank(source: &[u8], starts: &[usize], line: usize) -> bool {
     let Some(&start) = starts.get(line) else {
         return false;
@@ -660,9 +740,6 @@ fn line_is_blank(source: &[u8], starts: &[usize], line: usize) -> bool {
     true
 }
 
-/// One [`Layout::Compact`] edit.
-///
-/// `line_start` is where the line holding `comment` begins, `floor` is the end of the previous edit and `ceiling` the start of the next comment, so the span that comes back is sorted and non-overlapping with its neighbours however a scanner laid the comments out.
 fn compact_edit(
     source: &[u8],
     comment: &Comment,
@@ -671,7 +748,6 @@ fn compact_edit(
     ceiling: usize,
 ) -> Edit {
     let span = comment.span;
-    /* NOTE: An HTML comment closes up completely under every layout, the newlines it spanned included, so it never counts as ending a line by spanning one and never puts a terminator back. */
     let html = comment.kind == CommentKind::HtmlComment;
     let interior = first_line_terminator(source, span);
     let tail = line_tail(source, span.end);
@@ -711,13 +787,10 @@ fn compact_edit(
     let replacement = if html {
         Vec::new()
     } else if !ends_the_line {
-        /* NOTE: The surviving whitespace or this replacement keeps the tokens apart. */
         line_replacement(source, span)
     } else if let Some(terminator) = interior.filter(|_| head_code) {
-        /* NOTE: The code before the comment keeps its own line, and the terminator that ended that line was inside the comment. */
         terminator.to_vec()
     } else {
-        /* NOTE: Nothing that survives on this line follows the comment, so the line terminator - the one kept after it or the one that ended the code line - is separator enough. */
         Vec::new()
     };
     Edit {
@@ -726,8 +799,6 @@ fn compact_edit(
     }
 }
 
-/// The first line terminator inside a comment, as the bytes that wrote it, so a CRLF file keeps its CRLF.
-/// A terminator that would reach past the end of the comment is not one: the same rule [`newline_sequence`] applies.
 fn first_line_terminator(source: &[u8], span: ByteSpan) -> Option<&[u8]> {
     let mut index = span.start;
     while index < span.end {
@@ -739,9 +810,6 @@ fn first_line_terminator(source: &[u8], span: ByteSpan) -> Option<&[u8]> {
     None
 }
 
-/// How the line a comment ended on runs out: where the blanks after the comment stop, and how wide the line terminator there is — `0` at the end of the source.
-/// `None` when something other than blanks follows on that line,
-/// which is what makes the comment an interior one rather than the last thing on its line.
 fn line_tail(source: &[u8], from: usize) -> Option<(usize, usize)> {
     let mut index = from;
     loop {
@@ -756,8 +824,6 @@ fn line_tail(source: &[u8], from: usize) -> Option<(usize, usize)> {
     }
 }
 
-/// Where the run of blanks that ends at `at` begins.
-/// It never reaches before `floor` and never crosses a line terminator, so trimming what a removal left at the end of a line can never touch the line before it.
 fn blank_start(source: &[u8], at: usize, floor: usize) -> usize {
     let mut index = at;
     while index > floor
@@ -823,7 +889,6 @@ fn column_replacement(source: &[u8], span: ByteSpan, mut column: usize) -> (Vec<
                     column += width;
                     index += length;
                 } else {
-                    // NOTE: Invalid source bytes each occupy one conservative display column.
                     output.push(b' ');
                     column += 1;
                     index += 1;
@@ -860,7 +925,7 @@ fn advance_display_column(source: &[u8], mut index: usize, end: usize, mut colum
     column
 }
 
-fn utf8_character(source: &[u8], index: usize, end: usize) -> Option<(char, usize)> {
+pub(crate) fn utf8_character(source: &[u8], index: usize, end: usize) -> Option<(char, usize)> {
     let length = match *source.get(index)? {
         0xc2..=0xdf => 2,
         0xe0..=0xef => 3,

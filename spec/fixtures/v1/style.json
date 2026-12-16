@@ -1,0 +1,1420 @@
+{
+  "version": 1,
+  "cases": [
+    {
+      "id": "wrap-rust-indented-example",
+      "language": "rust",
+      "operation": "transform",
+      "options": {
+        "policy": "none",
+        "layout": "lines",
+        "style": {
+          "wrap": "sentence",
+          "space_after_marker": true,
+          "trailing_whitespace": false
+        }
+      },
+      "source_utf8": "{{/*::\n   <<~EOS\n//go:build.. sourcecode:: cryptol\n*/}}",
+      "note": "Splitting the next sentence would change the shared indentation and join an example to prose on the second pass.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 2,
+            "end": 53,
+            "kind": "block",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "{{/*::\n   <<~EOS\n//go:build.. sourcecode:: cryptol\n*/}}",
+        "runs": []
+      }
+    },
+    {
+      "id": "wrap-block-lone-carriage",
+      "language": "dafny",
+      "operation": "transform",
+      "options": {
+        "policy": "none",
+        "layout": "lines",
+        "style": {
+          "wrap": "sentence",
+          "space_after_marker": true,
+          "trailing_whitespace": false
+        }
+      },
+      "source_utf8": "/* Alpha\n * B.\n  \rB */\n",
+      "note": "A standalone carriage return in the block keeps the continuation text in place.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 22,
+            "kind": "block",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "/* Alpha\n * B.\n  \rB */\n",
+        "runs": []
+      }
+    },
+    {
+      "id": "wrap-mixed-star-bullet",
+      "language": "rust",
+      "operation": "transform",
+      "options": {
+        "policy": "none",
+        "layout": "lines",
+        "style": {
+          "wrap": "sentence",
+          "space_after_marker": true,
+          "trailing_whitespace": false
+        }
+      },
+      "source_utf8": "/* Alpha\n continues\n * A list item. */\n",
+      "note": "Joining the paragraph would turn a bullet into a continuation marker on the next pass.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 38,
+            "kind": "block",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "/* Alpha\n continues\n * A list item. */\n",
+        "runs": []
+      }
+    },
+    {
+      "id": "rust-inner-doc-agda-fence",
+      "language": "rust",
+      "operation": "transform",
+      "options": {
+        "policy": "none",
+        "layout": "lines",
+        "style": {
+          "wrap": "sentence",
+          "space_after_marker": true,
+          "trailing_whitespace": false
+        }
+      },
+      "source_utf8": "{{/*!```agda\n'*/}}",
+      "note": "An opening fence in an inner documentation block starts after the exclamation mark.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 2,
+            "end": 16,
+            "kind": "doc-block",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "{{/*!```agda\n'*/}}",
+        "runs": []
+      }
+    },
+    {
+      "id": "wrap-inner-doc-exclamation",
+      "language": "rust",
+      "operation": "transform",
+      "options": {
+        "policy": "none",
+        "layout": "lines",
+        "style": {
+          "wrap": "sentence",
+          "space_after_marker": true,
+          "trailing_whitespace": false
+        }
+      },
+      "source_utf8": "/*! Alpha\n !beta. */\n",
+      "note": "A leading exclamation mark on a continuation line belongs to the prose.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 20,
+            "kind": "doc-block",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "/*! Alpha !beta. */\n",
+        "runs": [
+          {
+            "start": 0,
+            "end": 20,
+            "origin": "comments",
+            "rule": "wrap",
+            "replacement": "/*! Alpha !beta. */"
+          }
+        ]
+      }
+    },
+    {
+      "id": "wrap-rust-repeated-block-marker",
+      "language": "rust",
+      "operation": "transform",
+      "options": {
+        "policy": "none",
+        "layout": "lines",
+        "style": {
+          "wrap": "sentence",
+          "space_after_marker": true,
+          "trailing_whitespace": false
+        }
+      },
+      "source_utf8": "/*** Alpha\n * more. A word. */\n",
+      "note": "A decorative run of stars keeps an ordinary comment from becoming documentation.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 30,
+            "kind": "block",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "/*** Alpha\n * more. A word. */\n",
+        "runs": []
+      }
+    },
+    {
+      "id": "wrap-whyml-repeated-block-marker",
+      "language": "whyml",
+      "operation": "transform",
+      "options": {
+        "policy": "none",
+        "layout": "lines",
+        "style": {
+          "wrap": "sentence",
+          "space_after_marker": true,
+          "trailing_whitespace": false
+        }
+      },
+      "source_utf8": "(*** Alpha\n * more. A word. *)\n",
+      "note": "A decorative run of stars keeps an ordinary comment from becoming documentation.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 30,
+            "kind": "block",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "(*** Alpha\n * more. A word. *)\n",
+        "runs": []
+      }
+    },
+    {
+      "id": "wrap-rocq-repeated-block-marker",
+      "language": "rocq",
+      "operation": "transform",
+      "options": {
+        "policy": "none",
+        "layout": "lines",
+        "style": {
+          "wrap": "sentence",
+          "space_after_marker": true,
+          "trailing_whitespace": false
+        }
+      },
+      "source_utf8": "(*** Alpha\n * more. A word. *)\n",
+      "note": "A decorative run of stars keeps an ordinary comment from becoming documentation.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 30,
+            "kind": "block",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "(*** Alpha\n * more. A word. *)\n",
+        "runs": []
+      }
+    },
+    {
+      "id": "wrap-c-repeated-block-marker",
+      "language": "c",
+      "operation": "transform",
+      "options": {
+        "policy": "none",
+        "layout": "lines",
+        "style": {
+          "wrap": "sentence",
+          "space_after_marker": true,
+          "trailing_whitespace": false
+        }
+      },
+      "source_utf8": "/*** Alpha\n * more. A word. */\n",
+      "note": "A decorative run of stars keeps an ordinary comment from becoming documentation.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 30,
+            "kind": "block",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "/*** Alpha\n * more. A word. */\n",
+        "runs": []
+      }
+    },
+    {
+      "id": "wrap-easycrypt-item-doc",
+      "language": "easycrypt",
+      "operation": "transform",
+      "options": {
+        "policy": "none",
+        "layout": "lines",
+        "style": {
+          "wrap": "sentence",
+          "space_after_marker": true,
+          "trailing_whitespace": false
+        }
+      },
+      "source_utf8": "(*& Alpha\n beta. &*)\n",
+      "note": "EasyCrypt documentation uses the punctuation beside each delimiter.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 20,
+            "kind": "doc-block",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "(*& Alpha\n beta. &*)\n",
+        "runs": []
+      }
+    },
+    {
+      "id": "wrap-easycrypt-global-doc",
+      "language": "easycrypt",
+      "operation": "transform",
+      "options": {
+        "policy": "none",
+        "layout": "lines",
+        "style": {
+          "wrap": "sentence",
+          "space_after_marker": true,
+          "trailing_whitespace": false
+        }
+      },
+      "source_utf8": "(*^ Alpha\n beta. ^*)\n",
+      "note": "EasyCrypt documentation uses the punctuation beside each delimiter.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 20,
+            "kind": "doc-block",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "(*^ Alpha\n beta. ^*)\n",
+        "runs": []
+      }
+    },
+    {
+      "id": "space-after-inner-doc-lf",
+      "language": "rust",
+      "operation": "transform",
+      "options": {
+        "policy": "none",
+        "layout": "lines",
+        "style": {
+          "space_after_marker": true
+        }
+      },
+      "source_utf8": "/*!\n alpha. */\n",
+      "note": "Whitespace after the opening marker needs no additional space.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 14,
+            "kind": "doc-block",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "/*!\n alpha. */\n"
+      }
+    },
+    {
+      "id": "space-after-inner-doc-crlf",
+      "language": "rust",
+      "operation": "transform",
+      "options": {
+        "policy": "none",
+        "layout": "lines",
+        "style": {
+          "space_after_marker": true
+        }
+      },
+      "source_utf8": "/*!\r\n alpha. */\n",
+      "note": "Whitespace after the opening marker needs no additional space.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 15,
+            "kind": "doc-block",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "/*!\r\n alpha. */\n"
+      }
+    },
+    {
+      "id": "space-after-inner-doc-form-feed",
+      "language": "rust",
+      "operation": "transform",
+      "options": {
+        "policy": "none",
+        "layout": "lines",
+        "style": {
+          "space_after_marker": true
+        }
+      },
+      "source_utf8": "/*!\f alpha. */\n",
+      "note": "Whitespace after the opening marker needs no additional space.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 14,
+            "kind": "doc-block",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "/*!\f alpha. */\n"
+      }
+    },
+    {
+      "id": "space-after-inner-doc-cr",
+      "language": "rust",
+      "operation": "transform",
+      "options": {
+        "policy": "none",
+        "layout": "lines",
+        "style": {
+          "space_after_marker": true
+        }
+      },
+      "source_utf8": "/*!\r alpha. */\n",
+      "note": "Whitespace after the opening marker needs no additional space.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 14,
+            "kind": "doc-block",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "/*!\r alpha. */\n"
+      }
+    },
+    {
+      "id": "wrap-twelf-delimiters",
+      "language": "twelf",
+      "operation": "transform",
+      "options": {
+        "policy": "none",
+        "layout": "lines",
+        "style": {
+          "wrap": "sentence",
+          "space_after_marker": true
+        }
+      },
+      "source_utf8": "%{ An ordinary sentence starts here. Another ordinary sentence follows and more words finish it. }%\n",
+      "note": "Reflow keeps a complete block inside its original delimiters.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 99,
+            "kind": "block",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "%{ An ordinary sentence starts here. Another ordinary sentence follows and more words finish it. }%\n",
+        "runs": []
+      }
+    },
+    {
+      "id": "wrap-beluga-delimiters",
+      "language": "beluga",
+      "operation": "transform",
+      "options": {
+        "policy": "none",
+        "layout": "lines",
+        "style": {
+          "wrap": "sentence",
+          "space_after_marker": true
+        }
+      },
+      "source_utf8": "%{ An ordinary sentence starts here. Another ordinary sentence follows and more words finish it. }%\n",
+      "note": "Reflow keeps a complete block inside its original delimiters.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 99,
+            "kind": "block",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "%{ An ordinary sentence starts here. Another ordinary sentence follows and more words finish it. }%\n",
+        "runs": []
+      }
+    },
+    {
+      "id": "wrap-beluga-doc-delimiters",
+      "language": "beluga",
+      "operation": "transform",
+      "options": {
+        "policy": "none",
+        "layout": "lines",
+        "style": {
+          "wrap": "sentence",
+          "space_after_marker": true
+        }
+      },
+      "source_utf8": "%{{ An ordinary sentence starts here. Another ordinary sentence follows and more words finish it. }}%\n",
+      "note": "Reflow keeps a complete block inside its original delimiters.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 101,
+            "kind": "doc-block",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "%{{ An ordinary sentence starts here. Another ordinary sentence follows and more words finish it. }}%\n",
+        "runs": []
+      }
+    },
+    {
+      "id": "wrap-cmake-bracket-delimiters",
+      "language": "cmake",
+      "operation": "transform",
+      "options": {
+        "policy": "none",
+        "layout": "lines",
+        "style": {
+          "wrap": "sentence",
+          "space_after_marker": true
+        }
+      },
+      "source_utf8": "#[==[ An ordinary sentence starts here. Another ordinary sentence follows and more words finish it. ]==]\n",
+      "note": "Reflow keeps a complete block inside its original delimiters.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 104,
+            "kind": "block",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "#[==[ An ordinary sentence starts here. Another ordinary sentence follows and more words finish it. ]==]\n",
+        "runs": []
+      }
+    },
+    {
+      "id": "wrap-lua-bracket-delimiters",
+      "language": "lua",
+      "operation": "transform",
+      "options": {
+        "policy": "none",
+        "layout": "lines",
+        "style": {
+          "wrap": "sentence",
+          "space_after_marker": true
+        }
+      },
+      "source_utf8": "--[=[ An ordinary sentence starts here. Another ordinary sentence follows and more words finish it. ]=]\n",
+      "note": "Reflow keeps a complete block inside its original delimiters.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 103,
+            "kind": "block",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "--[=[ An ordinary sentence starts here. Another ordinary sentence follows and more words finish it. ]=]\n",
+        "runs": []
+      }
+    },
+    {
+      "id": "wrap-twelf-nested-delimiters",
+      "language": "twelf",
+      "operation": "transform",
+      "options": {
+        "policy": "none",
+        "layout": "lines",
+        "style": {
+          "wrap": "sentence",
+          "space_after_marker": true
+        }
+      },
+      "source_utf8": "%{ Before. %{ The nested comment. More text. }% After. }%\n",
+      "note": "Reflow keeps a complete block inside its original delimiters.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 57,
+            "kind": "block",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "%{ Before. %{ The nested comment. More text. }% After. }%\n",
+        "runs": []
+      }
+    },
+    {
+      "id": "shell-preserves-line-tag-boundaries",
+      "language": "shell",
+      "operation": "transform",
+      "options": {
+        "allow": {
+          "tags": [
+            "NOTE"
+          ]
+        },
+        "layout": "lines"
+      },
+      "source_utf8": "#| NOTE: separate |#\n# NOTE: allowed\n",
+      "note": "Matching punctuation in a shell line does not turn it into a block.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 20,
+            "kind": "line",
+            "action": "remove"
+          },
+          {
+            "start": 21,
+            "end": 36,
+            "kind": "line",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "\n# NOTE: allowed\n"
+      }
+    },
+    {
+      "id": "acl2-block-tag",
+      "language": "acl2",
+      "operation": "transform",
+      "options": {
+        "allow": {
+          "tags": [
+            "NOTE"
+          ]
+        },
+        "layout": "lines"
+      },
+      "source_utf8": "#| NOTE: protect |#\n#| NOTED: strip |#\n",
+      "note": "The allowed tag starts inside the complete block delimiter.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 19,
+            "kind": "block",
+            "action": "keep"
+          },
+          {
+            "start": 20,
+            "end": 38,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "#| NOTE: protect |#\n\n"
+      }
+    },
+    {
+      "id": "twelf-block-tag",
+      "language": "twelf",
+      "operation": "transform",
+      "options": {
+        "allow": {
+          "tags": [
+            "NOTE"
+          ]
+        },
+        "layout": "lines"
+      },
+      "source_utf8": "%{ NOTE: protect }%\n%{ NOTED: strip }%\n",
+      "note": "The allowed tag starts inside the complete block delimiter.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 19,
+            "kind": "block",
+            "action": "keep"
+          },
+          {
+            "start": 20,
+            "end": 38,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "%{ NOTE: protect }%\n\n"
+      }
+    },
+    {
+      "id": "beluga-block-tag",
+      "language": "beluga",
+      "operation": "transform",
+      "options": {
+        "allow": {
+          "tags": [
+            "NOTE"
+          ]
+        },
+        "layout": "lines"
+      },
+      "source_utf8": "%{ NOTE: protect }%\n%{ NOTED: strip }%\n",
+      "note": "The allowed tag starts inside the complete block delimiter.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 19,
+            "kind": "block",
+            "action": "keep"
+          },
+          {
+            "start": 20,
+            "end": 38,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "%{ NOTE: protect }%\n\n"
+      }
+    },
+    {
+      "id": "metamath-block-tag",
+      "language": "metamath",
+      "operation": "transform",
+      "options": {
+        "allow": {
+          "tags": [
+            "NOTE"
+          ]
+        },
+        "layout": "lines"
+      },
+      "source_utf8": "$( NOTE: protect $)\n$( NOTED: strip $)\n",
+      "note": "The allowed tag starts inside the complete block delimiter.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 19,
+            "kind": "block",
+            "action": "keep"
+          },
+          {
+            "start": 20,
+            "end": 38,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "$( NOTE: protect $)\n\n"
+      }
+    },
+    {
+      "id": "dedukti-block-tag",
+      "language": "dedukti",
+      "operation": "transform",
+      "options": {
+        "allow": {
+          "tags": [
+            "NOTE"
+          ]
+        },
+        "layout": "lines"
+      },
+      "source_utf8": "(; NOTE: protect ;)\n(; NOTED: strip ;)\n",
+      "note": "The allowed tag starts inside the complete block delimiter.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 19,
+            "kind": "block",
+            "action": "keep"
+          },
+          {
+            "start": 20,
+            "end": 38,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "(; NOTE: protect ;)\n\n"
+      }
+    },
+    {
+      "id": "powershell-block-tag",
+      "language": "powershell",
+      "operation": "transform",
+      "options": {
+        "allow": {
+          "tags": [
+            "NOTE"
+          ]
+        },
+        "layout": "lines"
+      },
+      "source_utf8": "<# NOTE: protect #>\n<# NOTED: strip #>\n",
+      "note": "The allowed tag starts inside the complete block delimiter.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 19,
+            "kind": "block",
+            "action": "keep"
+          },
+          {
+            "start": 20,
+            "end": 38,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "<# NOTE: protect #>\n                  \n"
+      }
+    },
+    {
+      "id": "gotemplate-block-tag",
+      "language": "gotemplate",
+      "operation": "transform",
+      "options": {
+        "allow": {
+          "tags": [
+            "NOTE"
+          ]
+        },
+        "layout": "lines"
+      },
+      "source_utf8": "{{/* NOTE: protect */}}\n{{/* NOTED: strip */}}\n",
+      "note": "The allowed tag starts inside the complete block delimiter.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 23,
+            "kind": "block",
+            "action": "keep"
+          },
+          {
+            "start": 24,
+            "end": 46,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "{{/* NOTE: protect */}}\n\n"
+      }
+    },
+    {
+      "id": "cmake-block-tag",
+      "language": "cmake",
+      "operation": "transform",
+      "options": {
+        "allow": {
+          "tags": [
+            "NOTE"
+          ]
+        },
+        "layout": "lines"
+      },
+      "source_utf8": "#[==[ NOTE: protect ]==]\n#[==[ NOTED: strip ]==]\n",
+      "note": "The allowed tag starts inside the complete block delimiter.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 24,
+            "kind": "block",
+            "action": "keep"
+          },
+          {
+            "start": 25,
+            "end": 48,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "#[==[ NOTE: protect ]==]\n\n"
+      }
+    },
+    {
+      "id": "lua-block-tag",
+      "language": "lua",
+      "operation": "transform",
+      "options": {
+        "allow": {
+          "tags": [
+            "NOTE"
+          ]
+        },
+        "layout": "lines"
+      },
+      "source_utf8": "--[=[ NOTE: protect ]=]\n--[=[ NOTED: strip ]=]\n",
+      "note": "The allowed tag starts inside the complete block delimiter.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 23,
+            "kind": "block",
+            "action": "keep"
+          },
+          {
+            "start": 24,
+            "end": 46,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "--[=[ NOTE: protect ]=]\n\n"
+      }
+    },
+    {
+      "id": "idris-doc-line-tag",
+      "language": "idris",
+      "operation": "transform",
+      "options": {
+        "policy": "all",
+        "layout": "lines",
+        "allow": {
+          "tags": [
+            "NOTE"
+          ]
+        }
+      },
+      "source_utf8": "||| NOTE: keep\n\n||| NOTED: remove\n",
+      "note": "The allowed word follows the documentation marker.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 14,
+            "kind": "doc-line",
+            "action": "keep"
+          },
+          {
+            "start": 16,
+            "end": 33,
+            "kind": "doc-line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "||| NOTE: keep\n\n\n"
+      }
+    },
+    {
+      "id": "easycrypt-ampersand-doc-block-tag",
+      "language": "easycrypt",
+      "operation": "transform",
+      "options": {
+        "policy": "all",
+        "layout": "lines",
+        "allow": {
+          "tags": [
+            "NOTE"
+          ]
+        }
+      },
+      "source_utf8": "(*& NOTE: keep *)\n\n(*& NOTED: remove *)\n",
+      "note": "The allowed word follows the documentation marker.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 17,
+            "kind": "doc-block",
+            "action": "keep"
+          },
+          {
+            "start": 19,
+            "end": 39,
+            "kind": "doc-block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "(*& NOTE: keep *)\n\n\n"
+      }
+    },
+    {
+      "id": "easycrypt-caret-doc-block-tag",
+      "language": "easycrypt",
+      "operation": "transform",
+      "options": {
+        "policy": "all",
+        "layout": "lines",
+        "allow": {
+          "tags": [
+            "NOTE"
+          ]
+        }
+      },
+      "source_utf8": "(*^ NOTE: keep *)\n\n(*^ NOTED: remove *)\n",
+      "note": "The allowed word follows the documentation marker.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 17,
+            "kind": "doc-block",
+            "action": "keep"
+          },
+          {
+            "start": 19,
+            "end": 39,
+            "kind": "doc-block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "(*^ NOTE: keep *)\n\n\n"
+      }
+    },
+    {
+      "id": "agda-doc-block-tag",
+      "language": "agda",
+      "operation": "transform",
+      "options": {
+        "policy": "all",
+        "layout": "lines",
+        "allow": {
+          "tags": [
+            "NOTE"
+          ]
+        }
+      },
+      "source_utf8": "{- | NOTE: keep -}\n\n{- | NOTED: remove -}\n",
+      "note": "The allowed word follows the documentation marker.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 18,
+            "kind": "doc-block",
+            "action": "keep"
+          },
+          {
+            "start": 20,
+            "end": 41,
+            "kind": "doc-block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "{- | NOTE: keep -}\n\n                     \n"
+      }
+    },
+    {
+      "id": "haddock-before-doc-block-tag",
+      "language": "haskell",
+      "operation": "transform",
+      "options": {
+        "policy": "all",
+        "layout": "lines",
+        "allow": {
+          "tags": [
+            "NOTE"
+          ]
+        }
+      },
+      "source_utf8": "{-| NOTE: keep -}\n\n{-| NOTED: remove -}\n",
+      "note": "The allowed word follows the documentation marker.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 17,
+            "kind": "doc-block",
+            "action": "keep"
+          },
+          {
+            "start": 19,
+            "end": 39,
+            "kind": "doc-block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "{-| NOTE: keep -}\n\n                    \n"
+      }
+    },
+    {
+      "id": "haddock-after-doc-block-tag",
+      "language": "haskell",
+      "operation": "transform",
+      "options": {
+        "policy": "all",
+        "layout": "lines",
+        "allow": {
+          "tags": [
+            "NOTE"
+          ]
+        }
+      },
+      "source_utf8": "{- ^ NOTE: keep -}\n\n{- ^ NOTED: remove -}\n",
+      "note": "The allowed word follows the documentation marker.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 18,
+            "kind": "doc-block",
+            "action": "keep"
+          },
+          {
+            "start": 20,
+            "end": 41,
+            "kind": "doc-block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "{- ^ NOTE: keep -}\n\n                     \n"
+      }
+    },
+    {
+      "id": "haddock-before-doc-line-tag",
+      "language": "haskell",
+      "operation": "transform",
+      "options": {
+        "policy": "all",
+        "layout": "lines",
+        "allow": {
+          "tags": [
+            "NOTE"
+          ]
+        }
+      },
+      "source_utf8": "-- | NOTE: keep\n\n-- | NOTED: remove\n",
+      "note": "The allowed word follows the documentation marker.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 15,
+            "kind": "doc-line",
+            "action": "keep"
+          },
+          {
+            "start": 17,
+            "end": 35,
+            "kind": "doc-line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "-- | NOTE: keep\n\n\n"
+      }
+    },
+    {
+      "id": "haddock-after-doc-line-tag",
+      "language": "haskell",
+      "operation": "transform",
+      "options": {
+        "policy": "all",
+        "layout": "lines",
+        "allow": {
+          "tags": [
+            "NOTE"
+          ]
+        }
+      },
+      "source_utf8": "-- ^ NOTE: keep\n\n-- ^ NOTED: remove\n",
+      "note": "The allowed word follows the documentation marker.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 15,
+            "kind": "doc-line",
+            "action": "keep"
+          },
+          {
+            "start": 17,
+            "end": 35,
+            "kind": "doc-line",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "-- ^ NOTE: keep\n\n\n"
+      }
+    },
+    {
+      "id": "ocaml-ampersand-is-content",
+      "language": "ocaml",
+      "operation": "transform",
+      "options": {
+        "policy": "all",
+        "layout": "lines",
+        "allow": {
+          "tags": [
+            "NOTE"
+          ]
+        }
+      },
+      "source_utf8": "(*& NOTE: keep *)\n\n(*& NOTED: remove *)\n",
+      "note": "An ampersand in an ordinary OCaml comment is part of the text.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 17,
+            "kind": "block",
+            "action": "remove"
+          },
+          {
+            "start": 19,
+            "end": 39,
+            "kind": "block",
+            "action": "remove"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "\n\n\n"
+      }
+    },
+    {
+      "id": "wrap-isolated-dash",
+      "language": "html",
+      "operation": "transform",
+      "options": {
+        "policy": "none",
+        "layout": "lines",
+        "style": {
+          "wrap": "sentence"
+        }
+      },
+      "source_utf8": "<!--\n-\nword\n    example -->",
+      "note": "An isolated list marker must stay separate from the following text and indented example.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 27,
+            "kind": "html-comment",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "<!--\n-\nword\n    example -->",
+        "runs": []
+      }
+    },
+    {
+      "id": "wrap-isolated-plus",
+      "language": "html",
+      "operation": "transform",
+      "options": {
+        "policy": "none",
+        "layout": "lines",
+        "style": {
+          "wrap": "sentence"
+        }
+      },
+      "source_utf8": "<!--\n+\nword\n    example -->",
+      "note": "An isolated list marker must stay separate from the following text and indented example.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 27,
+            "kind": "html-comment",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "<!--\n+\nword\n    example -->",
+        "runs": []
+      }
+    },
+    {
+      "id": "wrap-isolated-star",
+      "language": "html",
+      "operation": "transform",
+      "options": {
+        "policy": "none",
+        "layout": "lines",
+        "style": {
+          "wrap": "sentence"
+        }
+      },
+      "source_utf8": "<!--\n*\nword\n    example -->",
+      "note": "An isolated list marker must stay separate from the following text and indented example.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 27,
+            "kind": "html-comment",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "<!--\n*\nword\n    example -->",
+        "runs": []
+      }
+    },
+    {
+      "id": "wrap-isolated-ordinal",
+      "language": "html",
+      "operation": "transform",
+      "options": {
+        "policy": "none",
+        "layout": "lines",
+        "style": {
+          "wrap": "sentence"
+        }
+      },
+      "source_utf8": "<!--\n1.\nword\n    example -->",
+      "note": "An isolated list marker must stay separate from the following text and indented example.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 28,
+            "kind": "html-comment",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "<!--\n1.\nword\n    example -->",
+        "runs": []
+      }
+    },
+    {
+      "id": "wrap-isolated-parenthesis",
+      "language": "html",
+      "operation": "transform",
+      "options": {
+        "policy": "none",
+        "layout": "lines",
+        "style": {
+          "wrap": "sentence"
+        }
+      },
+      "source_utf8": "<!--\n12)\nword\n    example -->",
+      "note": "An isolated list marker must stay separate from the following text and indented example.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 0,
+            "end": 29,
+            "kind": "html-comment",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "<!--\n12)\nword\n    example -->",
+        "runs": []
+      }
+    }
+  ]
+}

@@ -83,8 +83,8 @@ comment out of the column its kind lands in.
 | --- | --- | --- | --- | --- |
 | `line` | kept | removed | removed | removed |
 | `block` | kept | removed | removed | removed |
-| `doc-line` | kept | removed | removed | removed |
-| `doc-block` | kept | removed | removed | removed |
+| `doc-line` | kept | kept | removed | removed |
+| `doc-block` | kept | kept | removed | removed |
 | `license` | kept | kept | removed | removed |
 | `directive` | kept | kept | kept | removed |
 | `load-bearing` | kept | kept | kept | kept unless `--force-protected` |
@@ -116,6 +116,55 @@ is the only way to give one up.
 
 | Marker | Language | Written as | Kind | Kept because |
 | --- | --- | --- | --- | --- |
+| `fish line continuation` | `fish` | `# continued` | `load-bearing` | required by the language or its build |
+| `Makefile backslash pair` | `makefile` | `# after a backslash pair` | `load-bearing` | required by the language or its build |
+| `Go template whitespace control` | `gotemplate` | `{{- /* trim */ -}}` | `load-bearing` | required by the language or its build |
+| `Jinja whitespace control` | `jinja` | `{#- trim -#}` | `load-bearing` | required by the language or its build |
+| `XML conditional` | `xml` | `<!--[if IE]-->` | `load-bearing` | required by the language or its build |
+| `PowerShell signature` | `powershell` | `# SIG # Begin signature block\n# ZGF0YQ==\n# SIG # End signature block` | `load-bearing` | required by the language or its build |
+| `#Requires` | `powershell` | `#Requires -Version 7.0` | `load-bearing` | required by the language or its build |
+| `#restore-diagnostics` | `bicep` | `#restore-diagnostics no-unused-vars` | `load-bearing` | required by the language or its build |
+| `#disable-diagnostics` | `bicep` | `#disable-diagnostics no-unused-vars` | `load-bearing` | required by the language or its build |
+| `#disable-next-line` | `bicep` | `#disable-next-line no-unused-vars` | `load-bearing` | required by the language or its build |
+| `nix-shell` | `ruby` | `#! nix-shell -i ruby -p git` | `load-bearing` | required by the language or its build |
+| `nix-shell` | `shell` | `#! nix-shell -i bash -p git` | `load-bearing` | required by the language or its build |
+| `nix-shell` | `perl` | `#! nix-shell -i perl -p git` | `load-bearing` | required by the language or its build |
+| `nix-shell` | `powershell` | `#! nix-shell -i pwsh -p git` | `load-bearing` | required by the language or its build |
+| `nix-shell` | `nix` | `#! nix-shell -i bash -p git` | `load-bearing` | required by the language or its build |
+| `nix-shell` | `nushell` | `#! nix-shell -i nu -p git` | `load-bearing` | required by the language or its build |
+| `nix-shell` | `fish` | `#! nix-shell -i fish -p git` | `load-bearing` | required by the language or its build |
+| `nix-shell` | `python` | `#! nix-shell -i python3 -p git` | `load-bearing` | required by the language or its build |
+| `nix-shell` | `r` | `#! nix-shell -i Rscript -p git` | `load-bearing` | required by the language or its build |
+| `Rego metadata` | `rego` | `# METADATA` | `load-bearing` | required by the language or its build |
+| `keep` | `starlark` | `# keep` | `load-bearing` | required by the language or its build |
+| `gazelle:` | `starlark` | `# gazelle:prefix example.test/app` | `load-bearing` | required by the language or its build |
+| `check=` | `dockerfile` | `# check=error=true` | `load-bearing` | required by the language or its build |
+| `escape=` | `dockerfile` | `# escape=`` | `load-bearing` | required by the language or its build |
+| `model counting` | `dimacs` | `c p show 1 0` | `load-bearing` | required by the language or its build |
+| `independent support` | `dimacs` | `c ind 1 0` | `load-bearing` | required by the language or its build |
+| `VUnit` | `vhdl` | `-- vunit: run_all_in_same_sim` | `load-bearing` | required by the language or its build |
+| `PSL` | `vhdl` | `-- psl assert always ready;` | `load-bearing` | required by the language or its build |
+| `ProB pragma` | `bmethod` | `/*@symbolic */` | `load-bearing` | required by the language or its build |
+| `Abella clause` | `abella` | `%:step:` | `load-bearing` | required by the language or its build |
+| `synthesis` | `systemverilog` | `// synthesis translate_off` | `load-bearing` | required by the language or its build |
+| `Libadalang test` | `ada` | `--% node.kind_name` | `load-bearing` | required by the language or its build |
+| `SPARK` | `ada` | `--# global in A;` | `load-bearing` | required by the language or its build |
+| `TPTP command` | `tptp` | `%$ set options` | `load-bearing` | required by the language or its build |
+| `Metamath command` | `metamath` | `$( $t htmldef "x" as "x"; $)` | `load-bearing` | required by the language or its build |
+| `PVS proof` | `pvs` | `%\|- example: PROOF (grind) QED` | `load-bearing` | required by the language or its build |
+| `SMT-LIB test` | `smtlib` | `; EXPECT: sat` | `load-bearing` | required by the language or its build |
+| `TLA+ annotation` | `tla` | `\* @type: Int;` | `load-bearing` | required by the language or its build |
+| `PlusCal` | `tla` | `(* --algorithm Example begin skip; end algorithm; *)` | `load-bearing` | required by the language or its build |
+| `TLA+ translation` | `tla` | `\* BEGIN TRANSLATION` | `load-bearing` | required by the language or its build |
+| `#line` | `sml` | `(*#line 20.1 "file.sml"*)` | `load-bearing` | required by the language or its build |
+| `Isabelle document` | `isabelle` | `(*<*)` | `load-bearing` | required by the language or its build |
+| `Rocq visibility` | `rocq` | `(* begin hide *)` | `load-bearing` | required by the language or its build |
+| `Rocq printing` | `rocq` | `(** printing nat #Number# *)` | `load-bearing` | required by the language or its build |
+| `proof test` | `lean` | `-- RUN: lean %s` | `load-bearing` | required by the language or its build |
+| `#guard_msgs` | `lean` | `/-- info: 2 -/` | `load-bearing` | required by the language or its build |
+| `{-@` | `haskell` | `{-@ measure size @-}` | `load-bearing` | required by the language or its build |
+| `JML` | `java` | `/*@ ensures true; @*/` | `load-bearing` | required by the language or its build |
+| `ACSL` | `c` | `//@ requires n > 0;` | `load-bearing` | required by the language or its build |
 | `go:` | `go` | `//go:build linux` | `load-bearing` | required by the language or its build |
 | `+build` | `go` | `// +build linux` | `load-bearing` | required by the language or its build |
 | `triple-slash-reference` | `typescript` | `/// <reference path="types.d.ts" />` | `load-bearing` | required by the language or its build |
@@ -126,6 +175,12 @@ is the only way to give one up.
 | `@dart` | `dart` | `// @dart = 2.12` | `load-bearing` | required by the language or its build |
 | `swift-tools-version:` | `swift` | `// swift-tools-version:5.9` | `load-bearing` | required by the language or its build |
 | `//> using` | `scala` | `//> using scala "3.3.0"` | `load-bearing` | required by the language or its build |
+| `Dune OCaml script` | `dune` | `(* -*- tuareg -*- *)` | `load-bearing` | required by the language or its build |
+| `{-#` | `haskell` | `{-# LANGUAGE LambdaCase #-}` | `load-bearing` | required by the language or its build |
+| `GHC line marker` | `haskell` | `{-\n#line 42 "Source.hs"\n-}` | `load-bearing` | required by the language or its build |
+| `cabal:` | `haskell` | `{- cabal: build-depends: base -}` | `load-bearing` | required by the language or its build |
+| `project:` | `haskell` | `{- project: packages: . -}` | `load-bearing` | required by the language or its build |
+| `stack` | `haskell` | `-- stack script --snapshot lts-22.0` | `load-bearing` | required by the language or its build |
 | `optimizer-hint` | `oracle` | `/*+ index(t) */` | `optimizer-hint` | required by the language or its build |
 | `version-comment` | `mysql` | `/*!40101 SET NAMES utf8 */` | `version-comment` | required by the language or its build |
 | `webpack` | `javascript` | `/* webpackChunkName: "x" */` | `load-bearing` | required by the language or its build |
@@ -135,6 +190,18 @@ is the only way to give one up.
 | `#__NO_SIDE_EFFECTS__` | `javascript` | `/*#__NO_SIDE_EFFECTS__*/` | `load-bearing` | required by the language or its build |
 | `MISE` | `shell` | `#MISE description="Audit the signing posture"` | `load-bearing` | required by the language or its build |
 | `USAGE` | `shell` | `#USAGE flag "--fix" help="Repair what the audit finds"` | `load-bearing` | required by the language or its build |
+| `#region` | `powershell` | `#region Helpers` | `directive` | tool or language directive |
+| `groovylint` | `groovy` | `// groovylint-disable-next-line LineLength` | `directive` | tool or language directive |
+| `tfsec:ignore` | `hcl` | `# tfsec:ignore:example` | `directive` | tool or language directive |
+| `terrascan:skip` | `hcl` | `# terrascan:skip=example` | `directive` | tool or language directive |
+| `tflint-ignore` | `hcl` | `# tflint-ignore: terraform_unused_declarations` | `directive` | tool or language directive |
+| `regal` | `rego` | `# regal ignore:prefer-some-in-iteration` | `directive` | tool or language directive |
+| `buf:lint:ignore` | `protobuf` | `// buf:lint:ignore PACKAGE_VERSION_SUFFIX` | `directive` | tool or language directive |
+| `buildifier:` | `starlark` | `# buildifier: disable=unused-variable` | `directive` | tool or language directive |
+| `KEEPDUPS` | `gn` | `# KEEPDUPS` | `directive` | tool or language directive |
+| `NOSORT` | `gn` | `# NOSORT` | `directive` | tool or language directive |
+| `cmake-format:` | `cmake` | `# cmake-format: off` | `directive` | tool or language directive |
+| `zizmor:` | `yaml` | `# zizmor: ignore[artipacked]` | `directive` | tool or language directive |
 | `shebang` | `shell` | `#!/bin/sh` | `shebang` | required source preamble |
 | `encoding` | `python` | `# -*- coding: utf-8 -*-` | `encoding` | required source preamble |
 | `sourceMappingURL` | `javascript` | `//# sourceMappingURL=bundle.js.map` | `directive` | tool or language directive |
@@ -191,6 +258,7 @@ is the only way to give one up.
 | `use critic` | `perl` | `## use critic` | `directive` | tool or language directive |
 | `cppcheck-suppress` | `c` | `// cppcheck-suppress nullPointer` | `directive` | tool or language directive |
 | `lint:ignore` | `go` | `//lint:ignore SA1000 the pattern is checked` | `directive` | tool or language directive |
+| `lint:ignore` | `puppet` | `# lint:ignore:140chars` | `directive` | tool or language directive |
 | `format:` | `scala` | `// format: off` | `directive` | tool or language directive |
 
 `--remove-kind directive` or `--policy all` removes a directive anyway.
@@ -259,13 +327,11 @@ paths = ["vendor/**"]
 policy = "conservative"
 ```
 
-`keep_kind` names whole kinds from the first column of the table above,
-so `keep_kind = ["doc-line", "doc-block"]` takes documentation out of
-reach of every policy. `keep_regex` matches the comment token itself,
-delimiters included, which is what lets `^//` anchor a rule to the start
-of the comment; this repository uses exactly that to require a tag on
-every explanatory comment it keeps. Both are lists, and `--explain`
-reports the index it matched, so `keep_regex #0` is the first entry.
+`keep_kind` matches whole kinds from the first column of the table above.
+For example, `keep_kind = ["doc-line", "doc-block"]` keeps documentation under every policy.
+`keep_regex` matches the entire token, including delimiters, so `^//` matches the start of a line comment.
+Both settings take lists.
+`--explain` reports the matching index, starting with `keep_regex #0` for the first pattern.
 
 That the pattern is matched against the whole token is the detail
 worth reading twice, because a pattern written against the text

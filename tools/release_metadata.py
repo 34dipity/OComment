@@ -1,6 +1,4 @@
 #!/usr/bin/env python3
-"""Validate every version-bearing input before release artifacts are built."""
-
 from __future__ import annotations
 
 import argparse

@@ -1,16 +1,10 @@
-//! Test tooling: a scanning throughput measurement.
-//!
-//! It exists to catch a performance regression in CI, not to demonstrate the API; `strip.rs` is the example to read.
+//! Measure scanner throughput.
 
 use ocomment_core::{Dialect, Language, ScanOptions, scan};
 use std::{env, hint::black_box, process::ExitCode, time::Instant};
 
-/// One filler line, one removable comment, and the dialect to lex them under.
 type Sample = (&'static [u8], &'static [u8], Dialect);
 
-/// The languages whose lexical surface needs a sample of its own.
-///
-/// A table rather than a `match`, so that a language added later takes [`C_FAMILY`] because nobody wrote it an entry -- which is a decision a reader can see -- rather than because it fell into a wildcard arm.
 const SAMPLES: &[(Language, &[u8], &[u8], Dialect)] = &[
     (
         Language::JavaScript,
@@ -38,7 +32,6 @@ const SAMPLES: &[(Language, &[u8], &[u8], Dialect)] = &[
     ),
 ];
 
-/// What a language with no entry of its own lexes as.
 const C_FAMILY: Sample = (
     b"const char *text = \"opaque /* text */\"; value = value + 1;\n",
     b"/* removable */\n",
@@ -82,8 +75,6 @@ fn run() -> Result<(), String> {
         .map_or(C_FAMILY, |(_, filler, comment, dialect)| {
             (*filler, *comment, *dialect)
         });
-    /* PERF: Keep comment allocation realistic: one span per 4 KiB rather than one span per source line.
-     * The filler still exercises each language's string and other lexically sensitive states. */
     let mut fragment = Vec::with_capacity(4096 + filler.len());
     while fragment.len() + filler.len() + comment.len() <= 4096 {
         fragment.extend_from_slice(filler);

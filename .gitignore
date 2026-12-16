@@ -21,8 +21,9 @@ __pycache__/
 /editors/vscode/.vscode-test/
 *.vsix
 /rust/target*/
+/rust/fuzz/artifacts/
+/rust/fuzz/corpus/
+/rust/fuzz/coverage/
 
-# NOTE: A global ignore commonly hides an agent instruction file, because in most repositories it is somebody's private scratch.
-# NOTE: Here it is a published page: AGENTS.md is the entry point for an agent working on OComment, docs/agents.md is a chapter of the book, and the docs build fails without it.
 !AGENTS.md
 !docs/agents.md

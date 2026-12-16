@@ -7,8 +7,7 @@ use crate::runtime::{
 use crate::{config::PluginsConfig, output::wrote};
 use anyhow::{Context, Result, anyhow, bail, ensure};
 use ocomment_core::{
-    ByteSpan, CommentKind, Language, PreparedScanner, ScanReport, TransformOptions, TransformPlan,
-    TransformResult,
+    ByteSpan, CommentKind, Language, PreparedScanner, ScanReport, TransformOptions, TransformResult,
 };
 use ocomment_plugin_sdk::{API_VERSION, PluginComment, validate_comments};
 use serde::{Deserialize, Serialize};
@@ -73,12 +72,14 @@ impl Drop for TemporaryPath {
     }
 }
 
-/// Offline, prevalidated set of configured scanner components.
-///
-/// The engine is only constructed when at least one plugin is enabled.
-/// Each scan gets a fresh store so fuel and memory accounting cannot leak between files, while parsed components are shared across worker threads.
+#[derive(Default)]
 pub struct PluginHost {
     runtime: Option<PluginRuntime>,
+}
+
+pub struct PluginLanguage<'a> {
+    pub id: &'a str,
+    pub policy: Language,
 }
 
 struct PluginRuntime {
@@ -201,46 +202,32 @@ impl PluginHost {
         &self,
         name: &str,
         source: &[u8],
-        language: &str,
+        language: PluginLanguage<'_>,
         path: &Path,
         options: TransformOptions,
     ) -> Result<TransformResult> {
         let prepared = PreparedScanner::new(options.scan.clone())
             .context("cannot prepare plugin comment policy")?;
-        Ok(self
-            .transform_plan(name, source, language, path, &options, &prepared)?
-            .finish(source))
-    }
-
-    pub fn transform_plan(
-        &self,
-        name: &str,
-        source: &[u8],
-        language: &str,
-        path: &Path,
-        options: &TransformOptions,
-        prepared: &PreparedScanner,
-    ) -> Result<TransformPlan> {
-        debug_assert_eq!(prepared.options(), &options.scan);
-        let spans = self.scan_plugin_spans(name, source, language, path, options)?;
-        prepared
-            .transform_spans_plan(source, Language::Unknown, &spans, options.layout)
-            .with_context(|| format!("plugin `{name}` spans failed host validation"))
+        let report = self.scan_report(name, source, language, path, &options, &prepared)?;
+        Ok(
+            ocomment_core::plan_report(source, report, options.layout, options.scan.force_invalid)
+                .finish(source),
+        )
     }
 
     pub fn scan_report(
         &self,
         name: &str,
         source: &[u8],
-        language: &str,
+        language: PluginLanguage<'_>,
         path: &Path,
         options: &TransformOptions,
         prepared: &PreparedScanner,
     ) -> Result<ScanReport> {
         debug_assert_eq!(prepared.options(), &options.scan);
-        let spans = self.scan_plugin_spans(name, source, language, path, options)?;
+        let spans = self.scan_plugin_spans(name, source, language.id, path, options)?;
         prepared
-            .scan_spans(source, Language::Unknown, &spans)
+            .scan_plugin_spans(source, language.policy, &spans)
             .with_context(|| format!("plugin `{name}` spans failed host validation"))
     }
 
@@ -749,8 +736,6 @@ pub fn update(output: &mut impl Write, root: &Path, selected: Option<&str>) -> R
         if !is_remote_source(&plugin.source) {
             add(output, root, &plugin.source, Some(&name), None, None)?;
         } else {
-            /* INVARIANT: The existing signature identity authorizes a freshly fetched artifact.
-             * Its new digest is then written to the lockfile. */
             install(
                 output,
                 root,
@@ -813,7 +798,6 @@ impl Guest for Plugin {
     }
 
     fn scan(source: Vec<u8>, _options: ScanOptions) -> Result<Vec<Comment>, ScanError> {
-        // Minimal example: replace this with a byte-oriented scanner for your language.
         let mut comments = Vec::new();
         let mut index = 0;
         while index + 1 < source.len() {
@@ -843,8 +827,10 @@ export!(Plugin);
         r#"# OComment scanner plugin
 
 This crate implements the versioned `ocomment:scanner@1.0.0` component world.
-The generated scanner is intentionally tiny; replace its byte loop with the lexical rules for
-your language. Plugins return spans only. OComment validates them and owns every edit.
+The sample treats every `//` as the start of a line comment.
+Replace the byte loop with the lexical rules for your language.
+Return the spans of the comments.
+OComment validates the spans and applies the edits.
 
 ```sh
 rustup target add wasm32-unknown-unknown
@@ -856,8 +842,9 @@ wasm-tools component new \
 ocomment plugin add scanner.component.wasm --name example
 ```
 
-The host provides no WASI, filesystem, network, clock, or random imports. Keep the component
-self-contained and return sorted, non-overlapping, non-empty byte spans.
+Keep the component self-contained.
+The host provides no imports, including WebAssembly System Interface (WASI) functions for files, networking, clocks, or random numbers.
+Return nonempty byte spans in sorted order without overlaps.
 "#,
     )?;
     wrote(writeln!(
@@ -868,17 +855,11 @@ self-contained and return sorted, non-overlapping, non-empty byte spans.
     Ok(())
 }
 
-/// What each external tool is needed for, in the words the command line uses.
-/// One constant per purpose keeps the four spawn sites and `doctor` naming the same thing: the line `doctor` prints for a tool that is missing has to be the line the failure would have printed once something needed it.
 pub const HTTPS_SOURCES: &str = "https:// plugin sources";
 pub const GH_SOURCES: &str = "gh: plugin sources";
 pub const OCI_SOURCES: &str = "oci: plugin sources";
 pub const SIGNATURE_VERIFICATION: &str = "--identity verification";
 
-/// Why a tool OComment shells out to could not be started.
-///
-/// The operating system says only "No such file or directory", which names neither the missing binary nor the part of the run that wanted it.
-/// This says both, and sends the reader to the command that reports every tool at once instead of making them rediscover the next gap one failure at a time.
 fn missing_tool(tool: &str, purpose: &str) -> String {
     format!("cannot run `{tool}` (needed for {purpose}); run `ocomment doctor`")
 }
@@ -1150,11 +1131,19 @@ fn source_version(source: &str) -> String {
 }
 
 #[cfg(test)]
+#[path = "plugin_fixture.rs"]
+mod scanner_fixture;
+
+#[cfg(test)]
 mod tests {
+    use super::scanner_fixture::{comment_component, scanner_component};
     use super::*;
     use std::path::Path;
-    use wit_component::{ComponentEncoder, StringEncoding, embed_component_metadata};
-    use wit_parser::{Resolve, UnresolvedPackage};
+
+    const FIXTURE: PluginLanguage<'static> = PluginLanguage {
+        id: "fixture",
+        policy: Language::Unknown,
+    };
 
     #[test]
     fn sha256_uses_standard_lowercase_hex_values() {
@@ -1187,50 +1176,6 @@ mod tests {
         }
     }
 
-    fn scanner_component(scan_body: &str, memory_pages: u32) -> Vec<u8> {
-        let module_text = r#"(module
-                (memory (export "memory") MEMORY_PAGES)
-                (global $heap (mut i32) (i32.const 1024))
-                (func (export "cabi_realloc")
-                    (param $old i32) (param $old-size i32) (param $align i32) (param $size i32)
-                    (result i32)
-                    (local $result i32)
-                    global.get $heap
-                    local.tee $result
-                    local.get $size
-                    i32.add
-                    global.set $heap
-                    local.get $result)
-                (func (export "api-version") (result i32)
-                    i32.const 1)
-                (func (export "scan")
-                    (param i32 i32 i32 i32 i32 i32 i32 i32) (result i32)
-                    SCAN_BODY)
-                (func (export "cabi_post_scan") (param i32))
-            )"#
-        .replace("SCAN_BODY", scan_body)
-        .replace("MEMORY_PAGES", &memory_pages.to_string());
-        let mut module = wat::parse_str(module_text).unwrap();
-        let mut resolve = Resolve::default();
-        let package = resolve
-            .push(
-                UnresolvedPackage::parse(
-                    Path::new("ocomment-scanner.wit"),
-                    include_str!("../assets/ocomment-scanner.wit"),
-                )
-                .unwrap(),
-            )
-            .unwrap();
-        let world = resolve.select_world(package, Some("scanner")).unwrap();
-        embed_component_metadata(&mut module, &resolve, world, StringEncoding::UTF8).unwrap();
-        ComponentEncoder::default()
-            .module(&module)
-            .unwrap()
-            .validate(true)
-            .encode()
-            .unwrap()
-    }
-
     fn empty_scanner_component() -> Vec<u8> {
         scanner_component(
             r#"i32.const 512
@@ -1242,31 +1187,6 @@ mod tests {
                 i32.const 520
                 i32.const 0
                 i32.store
-                i32.const 512"#,
-            1,
-        )
-    }
-
-    fn one_comment_component() -> Vec<u8> {
-        scanner_component(
-            r#"i32.const 512
-                i32.const 0
-                i32.store8
-                i32.const 516
-                i32.const 600
-                i32.store
-                i32.const 520
-                i32.const 1
-                i32.store
-                i32.const 600
-                i64.const 1
-                i64.store
-                i32.const 608
-                i64.const 3
-                i64.store
-                i32.const 616
-                i32.const 0
-                i32.store8
                 i32.const 512"#,
             1,
         )
@@ -1330,7 +1250,7 @@ mod tests {
             .transform(
                 "empty",
                 source,
-                "fixture",
+                FIXTURE,
                 Path::new("sample.fixture"),
                 TransformOptions::default(),
             )
@@ -1339,11 +1259,6 @@ mod tests {
         assert!(result.report.comments.is_empty());
     }
 
-    /// A tool that is not installed is the most common way a plugin command fails, and the shell's "No such file or directory" names neither the binary nor the reason this run wanted it.
-    /// Every spawn site says both,
-    /// and points at the one command that reports the whole environment.
-    ///
-    /// `cosign` runs only after an artifact has already been fetched and validated, which no offline test can arrange, so its wording is pinned here rather than through the command line.
     #[test]
     fn a_missing_tool_names_itself_its_purpose_and_doctor() {
         for (tool, purpose) in [
@@ -1376,7 +1291,7 @@ mod tests {
 
     #[test]
     fn component_spans_flow_through_the_core_transformer() {
-        let bytes = one_comment_component();
+        let bytes = comment_component("i32.const 1");
         let temporary = tempfile::tempdir().unwrap();
         let artifact_dir = temporary.path().join(".ocomment/plugins");
         fs::create_dir_all(&artifact_dir).unwrap();
@@ -1409,7 +1324,7 @@ mod tests {
             .transform(
                 "one",
                 b"a##b",
-                "fixture",
+                FIXTURE,
                 Path::new("sample.fixture"),
                 TransformOptions::default(),
             )
@@ -1421,7 +1336,7 @@ mod tests {
             .transform(
                 "one",
                 b"x",
-                "fixture",
+                FIXTURE,
                 Path::new("sample.fixture"),
                 TransformOptions::default(),
             )
@@ -1471,7 +1386,7 @@ mod tests {
             .transform(
                 "limit",
                 b"x",
-                "fixture",
+                FIXTURE,
                 Path::new("x.fixture"),
                 TransformOptions::default(),
             )
@@ -1496,7 +1411,7 @@ mod tests {
             .transform(
                 "limit",
                 b"x",
-                "fixture",
+                FIXTURE,
                 Path::new("x.fixture"),
                 TransformOptions::default(),
             )
