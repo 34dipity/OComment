@@ -414,6 +414,12 @@ struct GitArgs {
     base: Option<String>,
 }
 
+impl GitArgs {
+    fn uses_index(&self, resolved: &config::ResolvedConfig) -> bool {
+        self.staged || resolved.config.git.staged
+    }
+}
+
 #[derive(Args)]
 struct FixArgs {
     /// Files or directories to rewrite (default: current directory).
@@ -744,7 +750,7 @@ fn run_target(
         trace_run(&resolved, &args.paths, verbosity)?;
     }
     let progress = progress_enabled(common);
-    let staged = args.git.staged || resolved.config.git.staged;
+    let staged = args.git.uses_index(&resolved);
     if operation.writes() && !staged && args.paths.is_empty() {
         note_fix_scope(&resolved, common)?;
     }
@@ -1994,12 +2000,13 @@ fn report_targets(
     resolved: &mut config::ResolvedConfig,
     common: &CommonArgs,
 ) -> Result<files::Discovery> {
-    let (paths, stdin) = target_paths(&target.paths, false, target.git.staged)?;
+    let staged = target.git.uses_index(resolved);
+    let (paths, stdin) = target_paths(&target.paths, false, staged)?;
     ensure!(
         !stdin,
         "{command} reports on a walk; standard input is one source with no walk around it"
     );
-    if target.git.staged {
+    if staged {
         git::discover_staged(
             &paths,
             resolved,
@@ -2018,7 +2025,7 @@ fn run_coverage(target: &TargetArgs, common: &CommonArgs) -> Result<u8> {
     let mut resolved = config::load(common.config.as_deref())?;
     apply_cli_overrides(&mut resolved, common);
     let discovery = report_targets("coverage", target, &mut resolved, common)?;
-    let not_walked = if target.git.staged || target.git.base.is_some() {
+    let not_walked = if target.git.uses_index(&resolved) || target.git.base.is_some() {
         Vec::new()
     } else {
         let reached: Vec<PathBuf> = discovery

@@ -2366,6 +2366,31 @@ fn ratchet_leaves_the_ledger_alone_after_a_denied_skip() {
 }
 
 #[test]
+fn tree_reports_use_the_configured_index_selection() {
+    let directory = repository();
+    let root = directory.path();
+    fs::write(
+        root.join(".ocomment.toml"),
+        b"version = 1\n[git]\nstaged = true\n",
+    )
+    .unwrap();
+    fs::write(root.join("source.rs"), b"// INDEX: staged\n").unwrap();
+    git(root, &["add", "source.rs"]);
+    fs::remove_file(root.join("source.rs")).unwrap();
+    fs::write(root.join(".extra.rs"), b"// EXTRA: hidden\n").unwrap();
+    let report = |command: &str| {
+        let output = run(root, &[command, "--format", "json"]);
+        assert!(output.status.success(), "{output:?}");
+        serde_json::from_slice::<serde_json::Value>(&output.stdout).unwrap()
+    };
+    assert_eq!(report("tags")["counts"], serde_json::json!({"INDEX": 1}));
+    let coverage = report("coverage");
+    assert_eq!(coverage["scanned"], 1, "{coverage}");
+    assert_eq!(coverage["read_by"][0]["names"][0]["name"], ".rs");
+    assert_eq!(coverage["not_walked"], serde_json::json!([]));
+}
+
+#[test]
 fn coverage_honors_an_explicit_language_over_a_disabled_plugin_route() {
     let directory = repository();
     let root = directory.path();
