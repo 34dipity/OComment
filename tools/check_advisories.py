@@ -75,8 +75,10 @@ class InvalidResponseError(ValueError):
     pass
 
 
-class Unreadable(Exception):
-    pass
+class UnavailableError(Exception):
+    def __init__(self, error: OSError, found: Affected) -> None:
+        super().__init__(str(error))
+        self.found = found
 
 
 def crates() -> list[tuple[str, str, str]]:
@@ -133,11 +135,8 @@ def fetch_page(queries: list[dict[str, object]]) -> list[tuple[list[str], str]]:
         data=json.dumps({"queries": queries}).encode("utf-8"),
         headers={"Content-Type": "application/json"},
     )
-    try:
-        with urllib.request.urlopen(request, timeout=60) as response:
-            return batch_results(json.load(response), len(queries))
-    except (urllib.error.URLError, TimeoutError) as error:
-        raise Unreadable(str(error)) from error
+    with urllib.request.urlopen(request, timeout=60) as response:
+        return batch_results(json.load(response), len(queries))
 
 
 def advisories(packages: list[tuple[str, str, str]]) -> Affected:
@@ -149,7 +148,10 @@ def advisories(packages: list[tuple[str, str, str]]) -> Affected:
     seen: set[tuple[int, str]] = set()
     found: Affected = {}
     while pending:
-        results = fetch_page([queries[index] for index in pending])
+        try:
+            results = fetch_page([queries[index] for index in pending])
+        except (urllib.error.URLError, TimeoutError) as error:
+            raise UnavailableError(error, found) from error
         following = []
         for index, (identifiers, token) in zip(pending, results, strict=True):
             ecosystem, name, _ = packages[index]
@@ -165,7 +167,7 @@ def advisories(packages: list[tuple[str, str, str]]) -> Affected:
     return found
 
 
-def judge(found: Affected) -> list[str]:
+def reported_failures(found: Affected) -> list[str]:
     failures = []
     for identifier, packages in sorted(found.items()):
         names = ", ".join(f"{system}:{name}" for system, name in sorted(packages))
@@ -181,6 +183,11 @@ def judge(found: Affected) -> list[str]:
                 f"{identifier} is accepted here for `{package[0]}:{package[1]}` and OSV now "
                 f"reports it against {names}"
             )
+    return failures
+
+
+def judge(found: Affected) -> list[str]:
+    failures = reported_failures(found)
     for identifier, (package, _) in sorted(ACCEPTED.items()):
         if identifier not in found:
             failures.append(
@@ -225,8 +232,11 @@ def main() -> int:
     except (InvalidResponseError, json.JSONDecodeError, UnicodeDecodeError) as error:
         print(f"invalid OSV response ({error})", file=sys.stderr)
         return 1
-    except Unreadable as error:
-        if arguments.best_effort:
+    except UnavailableError as error:
+        failures = reported_failures(error.found)
+        for failure in failures:
+            print(failure, file=sys.stderr)
+        if arguments.best_effort and not failures:
             print(f"not checked: OSV could not be read ({error})")
             return 0
         print(

@@ -1,12 +1,37 @@
 import json
 import unittest
-from io import BytesIO
+from io import BytesIO, StringIO
 from unittest.mock import patch
 
 from tools import check_advisories
 
 
 class BatchReplies(unittest.TestCase):
+    def test_best_effort_still_reports_known_failures_when_the_next_page_times_out(self) -> None:
+        first = BytesIO(b'{"results":[{"vulns":[{"id":"advisory"}],"next_page_token":"a"}]}')
+        with (
+            patch("sys.argv", ["check_advisories.py", "--best-effort"]),
+            patch.object(check_advisories, "crates", return_value=[]),
+            patch.object(check_advisories, "npm_packages", return_value=[("npm", "a", "1")]),
+            patch("urllib.request.urlopen", side_effect=[first, TimeoutError("offline")]),
+            patch("sys.stderr", new_callable=StringIO) as errors,
+        ):
+            self.assertEqual(check_advisories.main(), 1)
+        self.assertIn("advisory is reported against npm:a", errors.getvalue())
+        self.assertIn("offline", errors.getvalue())
+        self.assertNotIn("no longer reports", errors.getvalue())
+
+    def test_only_best_effort_allows_an_unreachable_service(self) -> None:
+        for flags, status in (([], 1), (["--best-effort"], 0)):
+            with (
+                self.subTest(flags=flags),
+                patch("sys.argv", ["check_advisories.py", *flags]),
+                patch("urllib.request.urlopen", side_effect=TimeoutError("offline")),
+                patch("sys.stderr", new_callable=StringIO),
+                patch("sys.stdout", new_callable=StringIO),
+            ):
+                self.assertEqual(check_advisories.main(), status)
+
     def test_a_cycle_of_continuation_tokens_fails(self) -> None:
         pages = [
             BytesIO(b'{"results":[{"next_page_token":"a"}]}'),
