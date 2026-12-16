@@ -3212,6 +3212,22 @@ impl LineIndex {
         }
     }
 
+    pub(crate) fn line_ranges(&self) -> impl Iterator<Item = std::ops::Range<usize>> {
+        let mut start = 0;
+        self.breaks
+            .iter()
+            .map(|&encoded| {
+                let after_first = encoded >> 1;
+                (after_first - 1, after_first + (encoded & 1))
+            })
+            .chain(std::iter::once((self.source_len, self.source_len)))
+            .map(move |(end, next)| {
+                let range = start..end;
+                start = next;
+                range
+            })
+    }
+
     pub(crate) fn line_column(&self, offset: usize) -> (usize, usize) {
         let offset = offset.min(self.source_len);
         let line_breaks = self

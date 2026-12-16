@@ -226,8 +226,11 @@ fn file_items(
     } else {
         &file.source
     };
-    let lines = source_lines(source);
     let index = crate::output::LineIndex::new(source);
+    let lines: Vec<_> = index
+        .line_ranges()
+        .map(|range| sanitize_source_line(&String::from_utf8_lossy(&source[range])))
+        .collect();
     let mut runs: Vec<Run> = Vec::new();
     for comment in &file.result.report.comments {
         if written == Some(Writes::Everything) || !comment.action().removes() {
@@ -632,13 +635,6 @@ pub fn doc_prefix(language: Language) -> Option<&'static str> {
         .iter()
         .find(|(candidate, _)| *candidate == language)
         .map(|(_, prefix)| *prefix)
-}
-
-fn source_lines(source: &[u8]) -> Vec<String> {
-    String::from_utf8_lossy(source)
-        .split('\n')
-        .map(|line| sanitize_source_line(line.strip_suffix('\r').unwrap_or(line)))
-        .collect()
 }
 
 #[must_use]

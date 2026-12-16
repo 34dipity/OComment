@@ -436,6 +436,44 @@ fn a_summary_decision_counts_as_a_finding_without_counting_as_an_edit() {
 }
 
 #[test]
+fn decisions_use_the_same_line_breaks_as_diagnostics() {
+    let directory = long_summary();
+    let file = directory.path().join("summary.rs");
+    let summary = std::fs::read_to_string(&file).unwrap();
+    for newline in ["\n", "\r\n", "\r"] {
+        let prefix = format!("fn a() {{}}{newline}fn b() {{}}\n");
+        let note = "// TODO: check";
+        let source = format!("{prefix}{note}\n{summary}");
+        std::fs::write(&file, &source).unwrap();
+        let result = run(
+            directory.path(),
+            &["check", "--format", "json", "summary.rs"],
+        );
+        assert_eq!(result.status.code(), Some(1));
+        let report: serde_json::Value = serde_json::from_slice(&result.stdout).unwrap();
+        let groups = report["decisions"].as_array().unwrap();
+        for (name, line, beginning) in [
+            ("promise", 3, note),
+            ("rust-summary", 4, "/// Short summary."),
+        ] {
+            let decision = groups
+                .iter()
+                .find(|group| group["decision"] == name)
+                .unwrap_or_else(|| panic!("{groups:?}"));
+            let finding = &decision["findings"][0];
+            assert_eq!(finding["line"], line);
+            assert_eq!(finding["end_line"], line);
+            assert_eq!(finding["column"], 1);
+            assert!(
+                finding["old"][0].as_str().unwrap().starts_with(beginning),
+                "{finding}"
+            );
+            assert_eq!(finding["span"]["start"], source.find(beginning).unwrap());
+        }
+    }
+}
+
+#[test]
 fn the_review_report_is_the_one_recorded_here() {
     let directory = project();
     let output = run(
