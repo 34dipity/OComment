@@ -183,8 +183,8 @@ impl Scanner<'_> {
         for index in first..self.comments.len() {
             let comment = &self.comments[index];
             if function && starts(self.source, comment.span.start - self.offset, b"//export ") {
-                self.protect_cgo(index..index + 1);
-                continue;
+                self.protect_cgo(index..self.comments.len());
+                break;
             }
             let kind = match comment.kind {
                 CommentKind::Line => CommentKind::DocLine,

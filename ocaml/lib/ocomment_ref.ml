@@ -1574,13 +1574,19 @@ let scan_go source options accumulator =
   let size = Bytes.length source in
   let emit doc (start, finish, block) =
     let kind = match doc, block with
-      | `Preamble, _ -> LoadBearing
+      | `Cgo, _ -> LoadBearing
       | `Ordinary, false -> Line | `Ordinary, true -> Block
-      | `Function, false when starts source start "//export " -> LoadBearing
       | (`Doc | `Function), false -> DocLine
       | (`Doc | `Function), true -> DocBlock in
     add_comment accumulator source Go options kind start finish in
-  let flush doc pending = List.iter (emit doc) (List.rev pending) in
+  let flush doc pending =
+    let rec write doc = function
+      | [] -> ()
+      | ((start, _, _) as span) :: rest ->
+        let doc = if doc = `Function && starts source start "//export " then `Cgo else doc in
+        emit doc span;
+        write doc rest in
+    write doc (List.rev pending) in
   let letter = function
     | 'a'..'z' | 'A'..'Z' | '_' | '\128'..'\255' -> true
     | _ -> false in
@@ -1642,9 +1648,9 @@ let scan_go source options accumulator =
         else spec || token "func" || token "package" in
       let attachment =
         if line <> `Empty then `Ordinary
-        else if scope = `Imports && starts source i "\"C\"" then `Preamble
+        else if scope = `Imports && starts source i "\"C\"" then `Cgo
         else if token "import" && depth = 0 && cgo_header limit
-        then `Preamble
+        then `Cgo
         else if token "func" && depth = 0 then `Function
         else if attached then `Doc else `Ordinary in
       flush attachment pending;

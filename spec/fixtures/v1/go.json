@@ -2,6 +2,66 @@
   "version": 1,
   "cases": [
     {
+      "id": "go-cgo-export-successor",
+      "language": "go",
+      "operation": "transform",
+      "options": {
+        "policy": "all",
+        "layout": "lines"
+      },
+      "source_utf8": "package p\n\nimport \"C\"\n\n//export Answer\n// Still attached.\nfunc Answer() C.int { return 42 }\n",
+      "note": "An intervening line keeps the marker attached to the function.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 23,
+            "end": 38,
+            "kind": "load-bearing",
+            "action": "keep"
+          },
+          {
+            "start": 39,
+            "end": 57,
+            "kind": "load-bearing",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "package p\n\nimport \"C\"\n\n//export Answer\n// Still attached.\nfunc Answer() C.int { return 42 }\n"
+      }
+    },
+    {
+      "id": "go-cgo-export-block",
+      "language": "go",
+      "operation": "transform",
+      "options": {
+        "policy": "all",
+        "layout": "columns"
+      },
+      "source_utf8": "package p\n\nimport \"C\"\n\n//export Answer\n/* Also\n   attached. */\nfunc Answer() C.int { return 42 }\n",
+      "note": "A block after the export keeps the function in the same group.",
+      "expect": {
+        "valid": true,
+        "comments": [
+          {
+            "start": 23,
+            "end": 38,
+            "kind": "load-bearing",
+            "action": "keep"
+          },
+          {
+            "start": 39,
+            "end": 62,
+            "kind": "load-bearing",
+            "action": "keep"
+          }
+        ],
+        "diagnostics": [],
+        "output_utf8": "package p\n\nimport \"C\"\n\n//export Answer\n/* Also\n   attached. */\nfunc Answer() C.int { return 42 }\n"
+      }
+    },
+    {
       "id": "go-cgo-export-function",
       "language": "go",
       "operation": "transform",
