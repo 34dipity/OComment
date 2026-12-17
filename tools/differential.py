@@ -108,7 +108,7 @@ def source_bytes(case: JsonObject) -> bytes:
     encoded = "source_base64" in case
     text = "source_utf8" in case
     if encoded == text:
-        raise SystemExit(f"{case['id']}: exactly one of `source_utf8` and `source_base64`")
+        sys.exit(f"{case['id']}: exactly one of `source_utf8` and `source_base64`")
     if encoded:
         return decode_binary("source_base64", case["source_base64"])
     return text_bytes("source_utf8", case["source_utf8"])
