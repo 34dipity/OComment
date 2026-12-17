@@ -125,12 +125,12 @@ def operation_payload(case: JsonObject, operation: str) -> JsonObject:
         case "scan-profile" | "transform-profile":
             required = "profile"
         case _:
-            raise SystemExit(f"{case['id']}: unknown operation {operation!r}")
+            sys.exit(f"{case['id']}: unknown operation {operation!r}")
     payload = {key: case[key] for key in PAYLOAD_KEYS if key in case}
     if payload.keys() - {required}:
-        raise SystemExit(f"{case['id']}: unexpected payload for {operation}")
+        sys.exit(f"{case['id']}: unexpected payload for {operation}")
     if required and not isinstance(payload.get(required), dict if required == "profile" else list):
-        raise SystemExit(f"{case['id']}: expected {required} for {operation}")
+        sys.exit(f"{case['id']}: expected {required} for {operation}")
     return payload
 
 
