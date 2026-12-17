@@ -213,7 +213,8 @@ def advisories(packages: list[tuple[str, str, str]]) -> Affected:
                 found.setdefault(identifier, set()).add((ecosystem, name))
             if token:
                 if (index, token) in seen:
-                    raise InvalidResponseError("OSV repeated a continuation token")
+                    message = "OSV repeated a continuation token"
+                    raise InvalidResponseError(message)
                 seen.add((index, token))
                 queries[index]["page_token"] = token
                 following.append(index)
