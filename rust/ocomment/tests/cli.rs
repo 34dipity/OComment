@@ -6586,6 +6586,462 @@ fn json_diagnostics_keep_the_lower_case_serde_severity() {
 }
 
 #[test]
+fn only_default_checks_suggest_a_bare_fix() {
+    let directory = repository();
+    let root = directory.path();
+    git(root, &["commit", "--allow-empty", "-qm", "base"]);
+    fs::write(root.join(".ocomment.toml"), "version = 1\n").unwrap();
+    fs::create_dir(root.join("src")).unwrap();
+    fs::write(root.join("src/foo.rs"), "// remove\nfn f() {}\n").unwrap();
+    git(root, &["add", "src"]);
+    for flags in [
+        &["check"][..],
+        &["check", "src"],
+        &["check", "--base", "HEAD"],
+        &["check", "--policy", "all"],
+        &["check", "--config", ".ocomment.toml"],
+        &["check", "--staged", "--index-only"],
+    ] {
+        let output = run(root, flags);
+        assert_eq!(output.status.code(), Some(1), "{flags:?}: {output:?}");
+        let summary = String::from_utf8(output.stderr).unwrap();
+        assert_eq!(
+            summary.contains("Run `ocomment fix` to remove it."),
+            flags.len() == 1,
+            "{flags:?}: {summary}"
+        );
+        assert_eq!(
+            summary.contains("with the same targets and settings"),
+            flags.len() > 1,
+            "{flags:?}: {summary}"
+        );
+    }
+}
+
+#[test]
+fn a_summary_never_suggests_an_in_place_fix_for_standard_input() {
+    let root = tempfile::tempdir().unwrap();
+    let output = run_stdin(
+        root.path(),
+        &["check", "--language", "rust", "-"],
+        b"// remove\nfn f() {}\n",
+    );
+    assert_eq!(output.status.code(), Some(1), "{output:?}");
+    let summary = String::from_utf8(output.stderr).unwrap();
+    assert!(!summary.contains("fix"), "{summary}");
+    assert!(summary.contains("Review the selected input"), "{summary}");
+}
+
+#[test]
+fn style_explanations_do_not_suggest_adding_removals_or_widening_the_selection() {
+    let directory = tempfile::tempdir().unwrap();
+    let root = directory.path();
+    fs::write(
+        root.join("settings.toml"),
+        "version = 1\n[style]\nspace_after_marker = true\n",
+    )
+    .unwrap();
+    fs::write(
+        root.join("sample.rs"),
+        "///Docs.\npub fn f() {} // remove\n",
+    )
+    .unwrap();
+    for format in ["human", "review", "json", "jsonl"] {
+        let output = run(
+            root,
+            &[
+                "check",
+                "--explain",
+                "--format",
+                format,
+                "--config",
+                "settings.toml",
+                "sample.rs",
+            ],
+        );
+        assert_eq!(output.status.code(), Some(1), "{format}: {output:?}");
+        let text = String::from_utf8(output.stdout).unwrap();
+        assert!(!text.contains("ocomment fix"), "{format}: {text}");
+        assert!(
+            text.contains("review the suggested style change"),
+            "{format}: {text}"
+        );
+    }
+}
+
+#[test]
+fn tidy_keeps_the_same_selection_for_remaining_removals() {
+    let directory = tempfile::tempdir().unwrap();
+    let root = directory.path();
+    fs::write(
+        root.join("settings.toml"),
+        "version = 1\n[style]\nspace_after_marker = true\n",
+    )
+    .unwrap();
+    fs::write(
+        root.join("sample.rs"),
+        "///Docs.\npub fn f() {} // remove\n",
+    )
+    .unwrap();
+    let output = run(
+        root,
+        &["fix", "--tidy", "--config", "settings.toml", "sample.rs"],
+    );
+    assert_eq!(output.status.code(), Some(1), "{output:?}");
+    let summary = String::from_utf8(output.stderr).unwrap();
+    assert!(!summary.contains("ocomment check"), "{summary}");
+    assert!(
+        summary.contains("Repeat `check` with the same targets and settings"),
+        "{summary}"
+    );
+}
+
+fn keep_hints(root: &Path, selection: &[&str]) -> Vec<String> {
+    let mut files = Vec::new();
+    for format in ["agent", "json"] {
+        let mut arguments = vec!["check", "--format", format];
+        arguments.extend(selection);
+        let output = run(root, &arguments);
+        assert_eq!(output.status.code(), Some(1), "{arguments:?}: {output:?}");
+        let text = String::from_utf8(output.stdout).unwrap();
+        if format == "agent" {
+            files.extend(
+                text.lines()
+                    .filter_map(|line| line.strip_prefix("KEEP ").map(String::from)),
+            );
+        } else {
+            let document: serde_json::Value = serde_json::from_str(&text).unwrap();
+            let groups = document["decisions"].as_array().unwrap();
+            assert_eq!(groups.len(), 1, "{text}");
+            if let Some(hint) = groups[0].get("keep_instead") {
+                files.push(hint["file"].as_str().unwrap().to_owned());
+            }
+        }
+    }
+    files
+}
+
+#[test]
+fn keep_hints_name_the_explicit_configuration() {
+    let directory = repository();
+    let root = directory.path();
+    let file = "my policy.toml";
+    fs::write(root.join(file), "version = 1\n").unwrap();
+    fs::write(root.join("sample.rs"), "fn f() {} // remove\n").unwrap();
+    git(root, &["add", "sample.rs"]);
+    for selection in [
+        ["--config", file, "sample.rs"],
+        ["--config", file, "--staged"],
+    ] {
+        assert_eq!(keep_hints(root, &selection), [file, file], "{selection:?}");
+    }
+}
+
+#[test]
+fn keep_hints_skip_missing_directories_removed_by_config_resolution() {
+    let directory = repository();
+    let root = directory.path();
+    fs::write(root.join("settings.toml"), "version = 1\n").unwrap();
+    fs::write(root.join("sample.rs"), "fn f() {} // remove\n").unwrap();
+    let selection = ["--config", "missing/../settings.toml", "sample.rs"];
+    assert_eq!(keep_hints(root, &selection), ["settings.toml"; 2]);
+}
+
+#[cfg(unix)]
+#[test]
+fn keep_hints_follow_the_same_parent_as_config_resolution() {
+    let directory = repository();
+    let root = directory.path();
+    fs::create_dir_all(root.join("other/work")).unwrap();
+    std::os::unix::fs::symlink(root.join("other/work"), root.join("link")).unwrap();
+    fs::write(root.join("settings.toml"), "version = 1\n").unwrap();
+    fs::write(
+        root.join("other/settings.toml"),
+        "version = 1\n[policy]\nmode = 'none'\n",
+    )
+    .unwrap();
+    fs::write(root.join("sample.rs"), "fn f() {} // remove\n").unwrap();
+    let selection = ["--config", "link/../settings.toml", "sample.rs"];
+    assert_eq!(keep_hints(root, &selection), ["settings.toml"; 2]);
+}
+
+#[test]
+fn keep_hints_resolve_parent_configuration_from_the_invocation_directory() {
+    let directory = repository();
+    let root = directory.path();
+    git(root, &["commit", "--allow-empty", "-qm", "base"]);
+    let child = root.join("src/module");
+    fs::create_dir_all(&child).unwrap();
+    fs::write(root.join(".ocomment.toml"), "version = 1\n").unwrap();
+    fs::write(child.join("sample.rs"), "fn f() {} // remove\n").unwrap();
+    git(root, &["add", "src"]);
+    let file = Path::new("..").join("..").join(".ocomment.toml");
+    let expected = file.to_str().unwrap();
+    for selection in [&["--staged"][..], &["--base", "HEAD"], &["sample.rs"]] {
+        assert_eq!(
+            keep_hints(&child, selection),
+            [expected, expected],
+            "{selection:?}"
+        );
+    }
+}
+
+#[cfg(unix)]
+#[test]
+fn keep_hints_omit_configuration_paths_that_would_break_a_report_line() {
+    let directory = tempfile::tempdir().unwrap();
+    let root = directory.path();
+    fs::write(root.join("sample.rs"), "fn f() {} // remove\n").unwrap();
+    for file in [
+        "my\npolicy.toml",
+        "my\u{85}policy.toml",
+        "my\u{202e}policy.toml",
+    ] {
+        fs::write(root.join(file), "version = 1\n").unwrap();
+        let hints = keep_hints(root, &["--config", file, "sample.rs"]);
+        assert!(hints.is_empty(), "{hints:?}");
+    }
+}
+
+#[test]
+fn a_mixed_check_distinguishes_removals_from_rewrites() {
+    let directory = tempfile::tempdir().unwrap();
+    let root = directory.path();
+    fs::write(
+        root.join(".ocomment.toml"),
+        "version = 1\n[style]\nspace_after_marker = true\n",
+    )
+    .unwrap();
+    fs::write(
+        root.join("sample.rs"),
+        "///Docs.\npub fn f() {} // remove\n",
+    )
+    .unwrap();
+    for command in [&["check"][..], &["check", "sample.rs"]] {
+        let output = run(root, command);
+        assert_eq!(output.status.code(), Some(1), "{command:?}: {output:?}");
+        let summary = String::from_utf8(output.stderr).unwrap();
+        assert!(
+            summary.contains("to apply the removals and rewrites."),
+            "{summary}"
+        );
+    }
+}
+
+#[test]
+fn style_explanations_name_the_selected_configuration() {
+    let directory = tempfile::tempdir().unwrap();
+    let root = directory.path();
+    fs::write(
+        root.join("my rules.toml"),
+        "version = 1\n[style]\nspace_after_marker = true\n",
+    )
+    .unwrap();
+    fs::write(root.join("sample.rs"), "///Docs.\npub fn f() {}\n").unwrap();
+    for format in ["human", "review", "json", "jsonl"] {
+        let output = run(
+            root,
+            &[
+                "check",
+                "--config",
+                "my rules.toml",
+                "--format",
+                format,
+                "--explain",
+                "sample.rs",
+            ],
+        );
+        assert_eq!(output.status.code(), Some(1), "{format}: {output:?}");
+        let report = String::from_utf8(output.stdout).unwrap();
+        assert!(
+            report.contains("[style] in my rules.toml"),
+            "{format}: {report}"
+        );
+    }
+}
+
+#[test]
+fn style_explanations_trace_each_rule_across_configuration_layers() {
+    let directory = tempfile::tempdir().unwrap();
+    let root = directory.path();
+    let xdg = root.join("xdg");
+    fs::create_dir_all(xdg.join("ocomment")).unwrap();
+    fs::write(
+        xdg.join("ocomment/config.toml"),
+        "[style]\nspace_after_marker = true\n",
+    )
+    .unwrap();
+    fs::write(
+        root.join(".ocomment.toml"),
+        "version = 1\n[style]\ntrailing_whitespace = false\n",
+    )
+    .unwrap();
+    fs::write(
+        root.join("sample.rs"),
+        "///Docs.\npub fn f() {}\n/// More.  \npub fn g() {}\n",
+    )
+    .unwrap();
+    let output = command()
+        .current_dir(root)
+        .env("XDG_CONFIG_HOME", xdg)
+        .args(["check", "--format", "human", "--explain", "sample.rs"])
+        .output()
+        .unwrap();
+    assert_eq!(output.status.code(), Some(1), "{output:?}");
+    let report = String::from_utf8(output.stdout).unwrap();
+    let sources: Vec<_> = report
+        .lines()
+        .filter(|line| line.contains("rewritten:"))
+        .collect();
+    assert_eq!(sources.len(), 2, "{report}");
+    assert!(sources[0].contains("config.toml)"), "{report}");
+    assert!(sources[1].contains("[style] in .ocomment.toml"), "{report}");
+}
+
+#[test]
+fn explanations_identify_the_last_override_for_each_settings_table() {
+    let directory = tempfile::tempdir().unwrap();
+    let root = directory.path();
+    fs::write(
+        root.join(".ocomment.toml"),
+        r#"version = 1
+[[overrides]]
+paths = ["*.rs"]
+[overrides.style]
+space_after_marker = false
+[overrides.allow]
+tags = ["NOTE"]
+
+[[overrides]]
+paths = ["sample.rs"]
+[overrides.style]
+space_after_marker = true
+"#,
+    )
+    .unwrap();
+    fs::write(
+        root.join("sample.rs"),
+        "///Docs.\npub fn f() {} // NOTE: keep\n",
+    )
+    .unwrap();
+    let output = run(root, &["check", "--explain", "sample.rs"]);
+    assert_eq!(output.status.code(), Some(1), "{output:?}");
+    let report = String::from_utf8(output.stdout).unwrap();
+    assert!(
+        report.contains("comment marker ([[overrides]] #1, paths = [\"sample.rs\"])"),
+        "{report}"
+    );
+    assert!(
+        report.contains("allowed tag `NOTE` ([[overrides]] #0, paths = [\"*.rs\"])"),
+        "{report}"
+    );
+}
+
+#[test]
+fn explanations_trace_each_allowance_to_its_file_even_with_equal_limits() {
+    let directory = tempfile::tempdir().unwrap();
+    let root = directory.path();
+    let xdg = root.join("xdg");
+    fs::create_dir_all(xdg.join("ocomment")).unwrap();
+    fs::write(
+        xdg.join("ocomment/config.toml"),
+        "[policy.allow]\ntags = [\"NOTE\"]\nmax_doc_lines = 1\n",
+    )
+    .unwrap();
+    fs::write(
+        root.join(".ocomment.toml"),
+        "version = 1\n[policy.allow]\nmax_lines = 1\ntrailing = false\n",
+    )
+    .unwrap();
+    fs::write(root.join("sample.rs"), "// NOTE: keep\nfn f() {} // NOTE: trailing\n\n// a\n// b\nfn g() {}\n/// x\n/// y\npub fn h() {}\n").unwrap();
+    let output = command()
+        .current_dir(root)
+        .env("XDG_CONFIG_HOME", xdg)
+        .args([
+            "check",
+            "--format",
+            "human",
+            "--explain",
+            "--trace",
+            "human",
+            "sample.rs",
+        ])
+        .output()
+        .unwrap();
+    assert_eq!(output.status.code(), Some(1), "{output:?}");
+    for bytes in [output.stdout, output.stderr] {
+        let report = String::from_utf8(bytes).unwrap();
+        let locations: Vec<_> = report
+            .lines()
+            .filter(|line| line.contains("[policy.allow] in "))
+            .map(|line| line.contains("config.toml)"))
+            .collect();
+        assert_eq!(
+            locations,
+            [true, false, false, false, true, true],
+            "{report}"
+        );
+    }
+}
+
+#[test]
+fn explanations_trace_expiration_rules_by_tag() {
+    let directory = repository();
+    let root = directory.path();
+    let xdg = root.join("xdg");
+    fs::create_dir_all(xdg.join("ocomment")).unwrap();
+    fs::write(
+        xdg.join("ocomment/config.toml"),
+        "[policy.allow.expiry]\nTODO = \"30d\"\nFIXME = \"1d\"\n",
+    )
+    .unwrap();
+    fs::write(
+        root.join(".ocomment.toml"),
+        "version = 1\n[policy.allow.expiry]\nFIXME = \"7d\"\n",
+    )
+    .unwrap();
+    fs::write(
+        root.join("sample.rs"),
+        "// TODO: track\nfn f() {}\n// FIXME: decide\nfn g() {}\n",
+    )
+    .unwrap();
+    let mut settings = Vec::new();
+    for committed in [false, true] {
+        if committed {
+            git(root, &["add", "sample.rs"]);
+            let date = "2001-01-01T00:00:00 +0000";
+            let result = common::isolated(git_program())
+                .current_dir(root)
+                .env("GIT_AUTHOR_DATE", date)
+                .env("GIT_COMMITTER_DATE", date)
+                .args(["commit", "-qm", "base"])
+                .output()
+                .unwrap();
+            assert!(result.status.success(), "{result:?}");
+        }
+        let output = command()
+            .current_dir(root)
+            .env("XDG_CONFIG_HOME", &xdg)
+            .args(["check", "--format", "human", "--explain", "sample.rs"])
+            .output()
+            .unwrap();
+        assert_eq!(
+            output.status.code(),
+            Some(i32::from(committed)),
+            "{output:?}"
+        );
+        let report = String::from_utf8(output.stdout).unwrap();
+        let locations: Vec<_> = report
+            .lines()
+            .filter(|line| line.contains("[policy.allow.expiry] in "))
+            .map(|line| line.contains("config.toml)"))
+            .collect();
+        settings.push(locations);
+    }
+    assert_eq!(settings, [[true, false], [true, false]]);
+}
+
+#[test]
 fn check_writes_its_summary_to_standard_error() {
     let directory = tempfile::tempdir().unwrap();
     fs::write(
@@ -6608,7 +7064,7 @@ fn check_writes_its_summary_to_standard_error() {
     assert_eq!(
         stderr,
         "Found 1 removable comment in 1 file (1 file scanned). \
-         Run `ocomment fix` to remove it.\n"
+         Use `fix` with the same targets and settings to remove it.\n"
     );
 }
 
@@ -6644,7 +7100,7 @@ fn diff_keeps_the_patch_on_stdout_and_summarizes_on_stderr() {
     assert_eq!(
         String::from_utf8(output.stderr).unwrap(),
         "Found 1 removable comment in 1 file (1 file scanned). \
-         Run `ocomment fix` to apply the patch.\n"
+         Use `fix` with the same targets and settings to apply the patch.\n"
     );
 }
 
@@ -6877,7 +7333,7 @@ fn staged_runs_also_emit_the_summary() {
     assert_eq!(
         String::from_utf8(output.stderr).unwrap(),
         "Found 1 removable comment in 1 file (1 file scanned). \
-         Run `ocomment fix` to remove it.\n"
+         Use `fix` with the same targets and settings to remove it.\n"
     );
 }
 
@@ -6953,7 +7409,7 @@ fn progress_always_draws_a_live_counter_and_keeps_the_summary() {
     assert!(
         stderr.contains(
             "Found 120 removable comments in 120 files (120 files scanned). \
-             Run `ocomment fix` to remove them.\n"
+             Use `fix` with the same targets and settings to remove them.\n"
         ),
         "summary is missing from:\n{stderr:?}"
     );
@@ -7531,7 +7987,7 @@ fn a_named_skip_is_not_counted_twice_in_the_summary() {
     assert_eq!(
         stderr,
         "Found 1 removable comment in 1 file (1 file scanned). \
-         Run `ocomment fix` to remove it.\n"
+         Use `fix` with the same targets and settings to remove it.\n"
     );
 }
 
@@ -7562,7 +8018,7 @@ fn the_summary_pluralizes_every_noun() {
     assert_eq!(
         stderr,
         "Found 3 removable comments in 2 files (2 files scanned). \
-         Run `ocomment fix` to remove them.\n"
+         Use `fix` with the same targets and settings to remove them.\n"
     );
     assert!(!stderr.contains("(s)"), "summary is:\n{stderr}");
 }

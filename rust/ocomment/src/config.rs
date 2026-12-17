@@ -2,7 +2,8 @@ use anyhow::{Context, Result, anyhow, bail, ensure};
 use globset::{Glob, GlobMatcher};
 use ocomment_core::{
     AllowRules, CommentKind, DeclarativeProfile, Dialect, DispositionExplanation, Language, Layout,
-    Policy, ProtectedPattern, ScanOptions, StyleRules, TransformOptions, validate_profile,
+    Policy, ProtectedPattern, ScanOptions, StyleRule, StyleRules, TransformOptions,
+    validate_profile,
 };
 use serde::{Deserialize, Serialize};
 use std::{
@@ -194,26 +195,39 @@ impl Source {
     }
 }
 
-const POLICY_KEYS: [&str; 8] = [
+const POLICY_KEYS: [&str; 6] = [
     "mode",
     "layout",
     "keep_kind",
     "remove_kind",
     "keep_regex",
     "remove_regex",
-    "allow",
-    "style",
 ];
+
+const ALLOW_KEYS: [&str; 4] = ["tags", "max_lines", "max_doc_lines", "trailing"];
+
+fn style_key(rule: StyleRule) -> &'static str {
+    match rule {
+        StyleRule::Wrap => "wrap",
+        StyleRule::SpaceAfterMarker => "space_after_marker",
+        StyleRule::TrailingWhitespace => "trailing_whitespace",
+    }
+}
 
 fn policy_table(key: &str) -> &'static str {
     match key {
-        "allow" => "[policy.allow]",
-        "style" => "[style]",
+        "expiry" => "[policy.allow.expiry]",
+        key if ALLOW_KEYS.contains(&key) => "[policy.allow]",
+        key if StyleRule::ALL.map(style_key).contains(&key) => "[style]",
         _ => "[policy]",
     }
 }
 
-type PolicyOrigins = BTreeMap<&'static str, PathBuf>;
+#[derive(Clone, Debug, Default)]
+struct PolicyOrigins {
+    fields: BTreeMap<&'static str, PathBuf>,
+    expiry: BTreeMap<String, PathBuf>,
+}
 
 #[derive(Clone, Copy, Debug, Default)]
 pub struct CliOverrides {
@@ -242,6 +256,7 @@ impl PolicyTrace {
         &self,
         explanation: &DispositionExplanation,
         options: &ScanOptions,
+        kind: CommentKind,
     ) -> Option<String> {
         let position = |kinds: &[CommentKind], kind: &CommentKind| {
             kinds.iter().position(|value| value == kind)
@@ -267,18 +282,31 @@ impl PolicyTrace {
             | DispositionExplanation::KeptByPolicy { .. }
             | DispositionExplanation::KeptDocumentation { .. }
             | DispositionExplanation::KeptLicense { .. } => (&self.policy, "mode"),
-            DispositionExplanation::KeptByTag { .. }
-            | DispositionExplanation::RemovedAsTrailing
-            | DispositionExplanation::RemovedAsExpired { .. }
-            | DispositionExplanation::RemovedByLength { .. } => (&self.allow, "allow"),
-            DispositionExplanation::RewrittenByStyle { .. } => (&self.style, "style"),
+            DispositionExplanation::KeptByTag { tag } if options.allow.tags.contains(tag) => {
+                (&self.allow, "tags")
+            }
+            DispositionExplanation::KeptByTag { tag }
+            | DispositionExplanation::RemovedAsExpired { tag, .. } => {
+                let path = self.origins.expiry.get(tag).map(PathBuf::as_path);
+                return Some(self.allow.describe("expiry", path));
+            }
+            DispositionExplanation::RemovedAsTrailing => (&self.allow, "trailing"),
+            DispositionExplanation::RemovedByLength { .. } => {
+                let key = if matches!(kind, CommentKind::DocLine | CommentKind::DocBlock) {
+                    "max_doc_lines"
+                } else {
+                    "max_lines"
+                };
+                (&self.allow, key)
+            }
+            DispositionExplanation::RewrittenByStyle { rule } => (&self.style, style_key(*rule)),
             DispositionExplanation::ProtectedPreamble
             | DispositionExplanation::KeptLoadBearing { .. }
             | DispositionExplanation::KeptHtml
             | DispositionExplanation::KeptDirective { .. }
             | DispositionExplanation::KeptStructural { .. } => return None,
         };
-        Some(source.describe(key, self.origins.get(key).map(PathBuf::as_path)))
+        Some(source.describe(key, self.origins.fields.get(key).map(PathBuf::as_path)))
     }
 
     pub fn origin_at(&self, key: &str, index: usize) -> Option<String> {
@@ -289,7 +317,7 @@ impl PolicyTrace {
             "remove_regex" => self.remove_regex.get(index),
             _ => None,
         }?;
-        Some(source.describe(key, self.origins.get(key).map(PathBuf::as_path)))
+        Some(source.describe(key, self.origins.fields.get(key).map(PathBuf::as_path)))
     }
 }
 
@@ -354,6 +382,7 @@ pub struct ResolvedConfig {
     pub config: Config,
     pub configured_profiles: BTreeSet<String>,
     pub trace: ConfigTrace,
+    pub settings_file: PathBuf,
     pub root: PathBuf,
     pub cwd: PathBuf,
     pub cli_overrides: CliOverrides,
@@ -560,6 +589,8 @@ impl ResolvedConfig {
         let (chosen_language, options) = self.for_path(path, language, dialect)?;
         let normalized = self.relative_to_root(path);
         let mut layers = Vec::new();
+        let mut allow = Source::Global;
+        let mut style = Source::Global;
         if let Some(config) = self.config.languages.get(chosen_language.as_str()) {
             layers.push(TracedLayer {
                 source: Source::Language(chosen_language.as_str().to_owned()),
@@ -579,11 +610,18 @@ impl ResolvedConfig {
                 continue;
             }
             let value = &compiled.value;
+            let source = Source::Override {
+                index,
+                paths: value.paths.clone(),
+            };
+            if value.allow.is_some() {
+                allow = source.clone();
+            }
+            if value.style.is_some() {
+                style = source.clone();
+            }
             layers.push(TracedLayer {
-                source: Source::Override {
-                    index,
-                    paths: value.paths.clone(),
-                },
+                source,
                 policy: value.policy,
                 keep_kind: &value.keep_kind,
                 remove_kind: &value.remove_kind,
@@ -624,8 +662,8 @@ impl ResolvedConfig {
             ),
             keep_regex: attribute(&self.config.policy.keep_regex, None, "", &keep_patterns),
             remove_regex: attribute(&self.config.policy.remove_regex, None, "", &remove_patterns),
-            allow: Source::Global,
-            style: Source::Global,
+            allow,
+            style,
             origins: self.origins.clone(),
         };
         for layer in &layers {
@@ -682,7 +720,7 @@ pub fn load_from(cwd: &Path, explicit: Option<&Path>) -> Result<ResolvedConfig> 
         .unwrap_or_else(|| cwd.clone());
     let mut merged: toml::Value = toml::from_str(&toml::to_string(&Config::default())?)?;
     let mut trace = ConfigTrace::default();
-    let mut origins = PolicyOrigins::new();
+    let mut origins = PolicyOrigins::default();
     if let Some(path) = &user_path {
         merge_layer(
             &mut merged,
@@ -729,10 +767,22 @@ pub fn load_from(cwd: &Path, explicit: Option<&Path>) -> Result<ResolvedConfig> 
     validate_languages(&config)?;
     validate_policy_regexes(&config)?;
     let overrides = compile_overrides(&config.overrides)?;
+    let settings_file = if let Some(path) = explicit {
+        lexical(path)
+    } else if trace.project.is_some() {
+        cwd.strip_prefix(&root)?
+            .components()
+            .map(|_| "..")
+            .collect::<PathBuf>()
+            .join(CONFIG_FILE)
+    } else {
+        CONFIG_FILE.into()
+    };
     Ok(ResolvedConfig {
         config,
         configured_profiles,
         trace,
+        settings_file,
         root,
         cwd,
         cli_overrides: CliOverrides::default(),
@@ -758,12 +808,26 @@ fn merge_layer(
     path: &Path,
     cwd: &Path,
 ) {
-    if let Some(policy) = layer.get("policy") {
-        for key in POLICY_KEYS {
-            if policy.get(key).is_some() {
-                origins.insert(key, origin_label(path, cwd));
+    let mut record = |table: &toml::Value, keys: &[&'static str]| {
+        for &key in keys {
+            if table.get(key).is_some() {
+                origins.fields.insert(key, origin_label(path, cwd));
             }
         }
+    };
+    if let Some(policy) = layer.get("policy") {
+        record(policy, &POLICY_KEYS);
+        if let Some(allow) = policy.get("allow") {
+            record(allow, &ALLOW_KEYS);
+            if let Some(expiry) = allow.get("expiry").and_then(toml::Value::as_table) {
+                for tag in expiry.keys() {
+                    origins.expiry.insert(tag.clone(), origin_label(path, cwd));
+                }
+            }
+        }
+    }
+    if let Some(style) = layer.get("style") {
+        record(style, &StyleRule::ALL.map(style_key));
     }
     merge_value(merged, layer);
 }
@@ -1062,6 +1126,7 @@ mod tests {
             config,
             configured_profiles: BTreeSet::new(),
             trace: ConfigTrace::default(),
+            settings_file: CONFIG_FILE.into(),
             root: root.clone(),
             cwd: root.clone(),
             cli_overrides: CliOverrides {
@@ -1069,7 +1134,7 @@ mod tests {
                 ..CliOverrides::default()
             },
             overrides,
-            origins: PolicyOrigins::new(),
+            origins: PolicyOrigins::default(),
         };
         let path = root.join("nested/a.rs");
 

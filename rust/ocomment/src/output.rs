@@ -152,7 +152,8 @@ impl Verbosity {
 
 #[derive(Clone, Debug)]
 pub struct RenderOptions {
-    pub agent_args: Option<Vec<String>>,
+    pub settings_file: PathBuf,
+    pub command_args: Option<Vec<String>>,
     pub denied_skips: usize,
     pub format: OutputFormat,
     pub operation: Operation,
@@ -166,6 +167,14 @@ pub struct RenderOptions {
     pub applied: bool,
     pub policy: Policy,
     pub annotation_level: Option<AnnotationLevel>,
+}
+
+impl RenderOptions {
+    fn settings_hint(&self) -> Option<&str> {
+        self.settings_file
+            .to_str()
+            .filter(|path| !path.chars().any(is_control))
+    }
 }
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
@@ -825,10 +834,11 @@ fn json_explanation(
     JsonExplanation {
         rule: explanation_rule(&verdict),
         detail: verdict.to_string(),
-        setting: explainer
-            .material
-            .trace
-            .origin_of(&verdict, &explainer.material.options),
+        setting: explainer.material.trace.origin_of(
+            &verdict,
+            &explainer.material.options,
+            comment.kind,
+        ),
         next_step: (!step.is_empty()).then(|| step.trim_start_matches("; ").to_owned()),
     }
 }
@@ -957,7 +967,10 @@ fn explanation_line(
         &material.options,
     );
     let step = next_step(&verdict);
-    let tail = match material.trace.origin_of(&verdict, &material.options) {
+    let tail = match material
+        .trace
+        .origin_of(&verdict, &material.options, comment.kind)
+    {
         Some(origin) => format!(" ({origin}){step}"),
         None => step,
     };
@@ -1017,7 +1030,7 @@ fn next_step(verdict: &DispositionExplanation) -> String {
             format!("; cut the run to {}", plural(*limit, "line"))
         }
         DispositionExplanation::RewrittenByStyle { .. } => {
-            "; run `ocomment fix` to apply it".to_owned()
+            "; review the suggested style change".to_owned()
         }
         DispositionExplanation::KeptStructural { .. } => {
             "; the comment under it has to go first".to_owned()
@@ -1704,12 +1717,14 @@ fn render_review(
         if summarise && let Some((path, count)) = busiest(&groups) {
             wrote(writeln!(
                 output,
-                "   {bold}ocomment check {path}{reset}{dim}   the {count} in one file, in full{reset}"
+                "   {bold}Start with {path}{reset}{dim}   {} to review{reset}",
+                comments(count, "")
             ))?;
         }
+        let count = plural(removable, "removal candidate");
         wrote(writeln!(
             output,
-            "   {bold}ocomment fix{reset}{dim}   removes all {removable}, including anything above you meant to keep{reset}"
+            "   {bold}Review {count}{reset}{dim} before applying changes.{reset}"
         ))?;
     }
     wrote(writeln!(output))?;
@@ -2192,12 +2207,19 @@ fn summary_line(summary: &Summary, options: &RenderOptions) -> String {
                 "apply the patch"
             } else if summary.removable_comments == 0 {
                 "apply the rewrites"
+            } else if summary.rewritten() > 0 {
+                "apply the removals and rewrites"
             } else if summary.findings() == 1 {
                 "remove it"
             } else {
                 "remove them"
             };
-            format!("{} Run `ocomment fix` to {next}.", found())
+            let guidance = match options.command_args.as_deref() {
+                Some([]) => format!("Run `ocomment fix` to {next}."),
+                Some(_) => format!("Use `fix` with the same targets and settings to {next}."),
+                None => "Review the selected input before editing.".to_owned(),
+            };
+            format!("{} {guidance}", found())
         }
         Operation::Fix(writes) => {
             if options.applied && summary.files_changed > 0 {
@@ -2221,7 +2243,7 @@ fn summary_line(summary: &Summary, options: &RenderOptions) -> String {
                 }
                 if writes == Writes::RewritesOnly && summary.removable_comments > 0 {
                     return format!(
-                        "{head}; {} left to decide on. Run `ocomment check` to see them.",
+                        "{head}. {} left to review. Repeat `check` with the same targets and settings to see them.",
                         comments(summary.removable_comments, "removable")
                     );
                 }
@@ -2392,7 +2414,7 @@ struct JsonFinding {
 
 #[derive(Serialize)]
 struct JsonKeep {
-    file: &'static str,
+    file: String,
     add: String,
 }
 
@@ -2403,9 +2425,11 @@ fn json_decisions(files: &[ProcessedFile], options: &RenderOptions) -> Vec<JsonD
             decision: group.decision.name(),
             instruction: group.decision.instruction(options.operation),
             comments: group.comments(),
-            keep_instead: group.keep_route().map(|add| JsonKeep {
-                file: ".ocomment.toml",
-                add,
+            keep_instead: group.keep_route().and_then(|add| {
+                Some(JsonKeep {
+                    file: options.settings_hint()?.to_owned(),
+                    add,
+                })
             }),
             findings: group
                 .items
@@ -3975,8 +3999,10 @@ fn write_agent(
                 wrote(writeln!(output, "= {}", code.trim_end()))?;
             }
         }
-        if let Some(route) = group.keep_route() {
-            wrote(writeln!(output, "KEEP .ocomment.toml"))?;
+        if let Some(route) = group.keep_route()
+            && let Some(file) = options.settings_hint()
+        {
+            wrote(writeln!(output, "KEEP {file}"))?;
             for row in route.lines() {
                 wrote(writeln!(output, "| {row}"))?;
             }
@@ -4014,7 +4040,7 @@ fn write_agent(
     if on_disk
         && !options.operation.removes()
         && !options.operation.is_tidy_preview()
-        && let Some(arguments) = &options.agent_args
+        && let Some(arguments) = &options.command_args
     {
         wrote(writeln!(
             output,

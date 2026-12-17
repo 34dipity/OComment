@@ -293,7 +293,7 @@ impl CommonArgs {
     }
 
     pub(crate) fn hook_arguments(&self, path: PathBuf) -> Option<Vec<String>> {
-        agent_arguments(self, &GitArgs::default(), &[path])
+        command_arguments(self, &GitArgs::default(), &[path])
     }
 
     pub(crate) fn preview(&self) -> bool {
@@ -742,7 +742,11 @@ pub(crate) fn scan_bytes(
     })
 }
 
-fn agent_values(args: &mut Vec<String>, name: &str, values: &[impl ValueEnum]) -> Option<()> {
+fn append_option_values(
+    args: &mut Vec<String>,
+    name: &str,
+    values: &[impl ValueEnum],
+) -> Option<()> {
     if !values.is_empty() {
         let mut names = Vec::with_capacity(values.len());
         for value in values {
@@ -754,7 +758,7 @@ fn agent_values(args: &mut Vec<String>, name: &str, values: &[impl ValueEnum]) -
 }
 
 impl PolicyArgs {
-    fn append_agent_options(&self, args: &mut Vec<String>) -> Option<()> {
+    fn append_policy_options(&self, args: &mut Vec<String>) -> Option<()> {
         let Self {
             policy,
             layout,
@@ -771,17 +775,17 @@ impl PolicyArgs {
         if stdin_filename.is_some() {
             return None;
         }
-        agent_values(args, "policy", policy.as_slice())?;
-        agent_values(args, "layout", layout.as_slice())?;
-        agent_values(args, "language", language.as_slice())?;
-        agent_values(args, "dialect", dialect.as_slice())?;
-        agent_values(args, "keep-kind", keep_kind)?;
-        agent_values(args, "remove-kind", remove_kind)?;
+        append_option_values(args, "policy", policy.as_slice())?;
+        append_option_values(args, "layout", layout.as_slice())?;
+        append_option_values(args, "language", language.as_slice())?;
+        append_option_values(args, "dialect", dialect.as_slice())?;
+        append_option_values(args, "keep-kind", keep_kind)?;
+        append_option_values(args, "remove-kind", remove_kind)?;
         if *include_generated {
             args.push("--include-generated".to_owned());
         }
         if let Some(reasons) = deny_skipped {
-            agent_values(args, "deny-skipped", reasons)?;
+            append_option_values(args, "deny-skipped", reasons)?;
         }
         if *force_invalid {
             args.push("--force-invalid".to_owned());
@@ -793,12 +797,12 @@ impl PolicyArgs {
     }
 }
 
-fn agent_arguments(common: &CommonArgs, git: &GitArgs, paths: &[PathBuf]) -> Option<Vec<String>> {
+fn command_arguments(common: &CommonArgs, git: &GitArgs, paths: &[PathBuf]) -> Option<Vec<String>> {
     let mut arguments = Vec::new();
     if let Some(config) = common.config() {
         arguments.push(format!("--config={}", config.to_str()?));
     }
-    common.policy.append_agent_options(&mut arguments)?;
+    common.policy.append_policy_options(&mut arguments)?;
     let GitArgs {
         staged,
         index_only,
@@ -848,8 +852,10 @@ fn run_target(
         !stdin || git.base.is_none(),
         "cannot read standard input with --base"
     );
-    let agent_args = if common.output.format == OutputFormat::Agent && !stdin {
-        agent_arguments(common, &git, &paths)
+    let command_args = if !stdin
+        && (common.output.format.for_a_person() || common.output.format == OutputFormat::Agent)
+    {
+        command_arguments(common, &git, &paths)
     } else {
         None
     };
@@ -864,7 +870,7 @@ fn run_target(
             operation,
             paths: &paths,
             format: common.output.format,
-            agent_args,
+            command_args,
             index_only: git.index_only,
             resolved: &mut resolved,
             plugin_host: &plugin_host,
@@ -1068,7 +1074,8 @@ fn run_target(
         &files,
         &discovery.skipped,
         &RenderOptions {
-            agent_args,
+            settings_file: resolved.settings_file.clone(),
+            command_args,
             denied_skips: denied.len(),
             format: common.output.format,
             operation,

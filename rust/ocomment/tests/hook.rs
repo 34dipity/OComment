@@ -364,6 +364,15 @@ fn hook_commands_cannot_switch_policies_through_a_directory_symlink() {
             assert_eq!(status, 2, "{args:?} {report}");
             assert!(report.contains("FINDING "), "{report}");
             assert_no_commands(&report);
+            let keep = report
+                .lines()
+                .find_map(|line| line.strip_prefix("KEEP "))
+                .unwrap();
+            assert_eq!(
+                cwd.join(keep).canonicalize().unwrap(),
+                root.join(".ocomment.toml"),
+                "{args:?} {report}"
+            );
             assert_eq!(std::fs::read_to_string(&file).unwrap(), source);
         }
     }
@@ -447,6 +456,28 @@ fn hooks_read_relative_edits_from_the_reported_directory() {
     assert_eq!(status, 0, "{errors}");
     assert_eq!(std::fs::read(&target).unwrap(), b"fn a() {}\n");
     assert_eq!(std::fs::read(&other).unwrap(), b"fn b() {}\n");
+}
+
+#[test]
+fn hook_keep_hints_name_the_configuration_read_from_the_event_directory() {
+    let directory = project();
+    let process = project();
+    let root = directory.path();
+    let file = "my policy.toml";
+    std::fs::write(root.join(file), "version = 1\n").unwrap();
+    let path = root.join("sample.rs");
+    std::fs::write(&path, "fn f() {} // remove\n").unwrap();
+    let payload = hook_payload("PostToolUse", "Write", json!({"file_path": path}), root);
+    let (_, report, status) = run(
+        process.path(),
+        &["hook", "claude-code", "--config", file],
+        &payload,
+    );
+    assert_eq!(status, 2, "{report}");
+    assert!(
+        report.lines().any(|line| line == "KEEP my policy.toml"),
+        "{report}"
+    );
 }
 
 #[test]

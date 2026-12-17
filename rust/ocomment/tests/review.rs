@@ -105,7 +105,7 @@ const REVIEW: &str = r#"
   ALLOWED 1 comment this run did not report; `--explain` names the rule that kept each
 
   ──────────────────────────────────────────────────────────────────────
-   ocomment fix   removes all 5, including anything above you meant to keep
+   Review 5 removal candidates before applying changes.
 
 "#;
 
@@ -821,6 +821,58 @@ fn agent_commands_never_compete_with_an_unscoped_style_instruction() {
 }
 
 #[test]
+fn a_review_of_the_index_or_a_buffer_omits_working_tree_commands() {
+    let directory = project();
+    let root = directory.path();
+    git(root, &["init", "-q", "-b", "main"]);
+    git(root, &["add", "src"]);
+    for args in [
+        &["check", "--staged"][..],
+        &["check", "--language", "rust", "src/budget.rs", "-"],
+    ] {
+        let output = run(root, args);
+        assert_eq!(output.status.code(), Some(1), "{output:?}");
+        for bytes in [&output.stdout, &output.stderr] {
+            let text = String::from_utf8_lossy(bytes);
+            assert!(!text.contains("ocomment fix"), "{args:?}: {text}");
+        }
+    }
+}
+
+#[test]
+fn report_examples_match_the_selected_file_and_settings() {
+    let guide = include_str!("../../../docs/reports.md").replace("\r\n", "\n");
+    let directory = project();
+    for format in ["review", "human", "agent", "json"] {
+        let output = run(
+            directory.path(),
+            &["check", "--format", format, "src/budget.rs"],
+        );
+        assert_eq!(output.status.code(), Some(1), "{format}: {output:?}");
+        let report = String::from_utf8(output.stdout).unwrap();
+        let command = format!("$ ocomment check --format {format} src/budget.rs\n");
+        if format == "json" {
+            let document: serde_json::Value = serde_json::from_str(&report).unwrap();
+            let sample = guide
+                .split("```json\n")
+                .skip(1)
+                .filter_map(|block| block.split_once("\n```"))
+                .map(|(code, _)| serde_json::from_str::<serde_json::Value>(code).unwrap())
+                .find(|value| value["decision"] == "explains-the-item-below")
+                .unwrap();
+            assert_eq!(sample, document["decisions"][0]);
+        } else {
+            let (_, rest) = guide
+                .split_once(&command)
+                .unwrap_or_else(|| panic!("missing {command}"));
+            let (excerpt, _) = rest.split_once("\n```").unwrap();
+            assert!(!excerpt.trim().is_empty());
+            assert!(report.contains(excerpt), "{format}: {excerpt}");
+        }
+    }
+}
+
+#[test]
 fn the_agent_report_is_the_one_recorded_here() {
     let directory = project();
     let output = run(
@@ -958,7 +1010,7 @@ fn a_report_too_large_to_read_becomes_one_to_navigate() {
         "the report does not say where they are:\n{stdout}"
     );
     assert!(
-        stdout.contains("ocomment check crowded.rs"),
+        stdout.contains("Start with crowded.rs") && !stdout.contains("ocomment check crowded.rs"),
         "the report does not say where to start:\n{stdout}"
     );
     assert!(
