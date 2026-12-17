@@ -257,7 +257,8 @@ def canonical_bytes(field: str, value: object) -> bytes:
     try:
         raw = base64.b64decode(value, validate=True)
     except ValueError as error:
-        raise ValueError(f"{field}: invalid Base64 ({error})") from error
+        message = f"{field}: invalid Base64 ({error})"
+        raise ValueError(message) from error
     if base64.b64encode(raw).decode("ascii") != value:
         raise ValueError(f"{field}: expected canonical Base64")
     return raw
