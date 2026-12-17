@@ -1,6 +1,5 @@
 use crate::output::{
-    Operation, OutputFormat, ProcessedFile, RenderOptions, Writes, sanitize_source_line,
-    written_span,
+    Operation, OutputFormat, ProcessedFile, RenderOptions, Writes, source_excerpt, written_span,
 };
 use ocomment_core::{
     Age, ByteSpan, Comment, CommentKind, Disposition, Language, Policy, ShapeRule, SourceMap,
@@ -226,8 +225,8 @@ fn file_items(
     } else {
         &file.source
     };
-    let lines = source_lines(source);
     let index = crate::output::LineIndex::new(source);
+    let lines: Vec<_> = index.line_ranges().map(|range| &source[range]).collect();
     let mut runs: Vec<Run> = Vec::new();
     for comment in &file.result.report.comments {
         if written == Some(Writes::Everything) || !comment.action().removes() {
@@ -237,7 +236,7 @@ fn file_items(
         let span = map
             .as_ref()
             .map_or(comment.span, |m| written_span(m, comment.span));
-        let Some(placed) = place(&lines, &index, comment, span) else {
+        let Some(placed) = place(&lines, &index, comment, span, &file.source) else {
             runs.push(Run::BREAK);
             continue;
         };
@@ -248,8 +247,8 @@ fn file_items(
                     && open.last + 1 == placed.first
                     && open.tag.is_none()
                     && placed.tag.is_none()
-                    && !open.beside
-                    && !placed.beside
+                    && open.placement == Placement::Standalone
+                    && placed.placement == Placement::Standalone
                     && open.shape == placed.shape
                     && open.kind == placed.kind =>
             {
@@ -257,18 +256,7 @@ fn file_items(
                 open.end = placed.end;
                 open.comments += 1;
             }
-            _ => runs.push(Run {
-                start: placed.start,
-                end: placed.end,
-                first: placed.first,
-                last: placed.last,
-                column: placed.column,
-                comments: 1,
-                tag: placed.tag,
-                shape: placed.shape,
-                beside: placed.beside,
-                kind: placed.kind,
-            }),
+            _ => runs.push(placed),
         }
     }
     let mut items: Vec<(Decision, Item)> = runs
@@ -276,14 +264,13 @@ fn file_items(
         .filter(|run| run.comments > 0)
         .filter_map(|run| item_of(file, &lines, run, policy))
         .collect();
-    items.extend(style_decisions(file, source, &lines, &index, map.as_ref()));
+    items.extend(style_decisions(file, &lines, &index, map.as_ref()));
     items
 }
 
 fn style_decisions(
     file: &ProcessedFile,
-    source: &[u8],
-    lines: &[String],
+    lines: &[&[u8]],
     index: &crate::output::LineIndex,
     map: Option<&SourceMap>,
 ) -> Vec<(Decision, Item)> {
@@ -293,7 +280,6 @@ fn style_decisions(
         if diagnostic.is_rust_summary()
             && let Some(item) = style_item(
                 file,
-                source,
                 lines,
                 index,
                 map.map_or(diagnostic.span, |m| written_span(m, diagnostic.span)),
@@ -310,7 +296,6 @@ fn style_decisions(
     for run in &report.runs {
         if let Some(item) = style_item(
             file,
-            source,
             lines,
             index,
             run.span,
@@ -333,7 +318,6 @@ fn style_decisions(
         }
         if let Some(item) = style_item(
             file,
-            source,
             lines,
             index,
             comment.span,
@@ -349,8 +333,7 @@ fn style_decisions(
 
 fn style_item(
     file: &ProcessedFile,
-    source: &[u8],
-    lines: &[String],
+    lines: &[&[u8]],
     index: &crate::output::LineIndex,
     span: ocomment_core::ByteSpan,
     decision: Decision,
@@ -366,14 +349,19 @@ fn style_item(
     if first == 0 || last < first || last > lines.len() {
         return None;
     }
-    let old: Vec<String> = lines.get(first - 1..last)?.to_vec();
-    let start = span.start.checked_sub(column - 1)?;
-    let head = String::from_utf8_lossy(source.get(start..span.start)?);
+    let old = excerpts(lines.get(first - 1..last)?, column);
+    let head = String::from_utf8_lossy(lines[first - 1].get(..column - 1)?);
     let new = replacement.map_or_else(Vec::new, |bytes| {
         let text = String::from_utf8_lossy(bytes);
-        format!("{head}{text}")
-            .lines()
-            .map(sanitize_source_line)
+        text.lines()
+            .enumerate()
+            .map(|(index, line)| {
+                if index == 0 {
+                    source_excerpt(&head, line)
+                } else {
+                    indented_excerpt(line)
+                }
+            })
             .collect()
     });
     Some((
@@ -396,6 +384,13 @@ fn style_item(
     ))
 }
 
+#[derive(Eq, PartialEq)]
+enum Placement {
+    Standalone,
+    AfterText,
+    BeforeText,
+}
+
 struct Run {
     start: usize,
     end: usize,
@@ -405,7 +400,8 @@ struct Run {
     comments: usize,
     tag: Option<String>,
     shape: Option<ShapeRule>,
-    beside: bool,
+    placement: Placement,
+    reads_as_code: bool,
     kind: CommentKind,
 }
 
@@ -419,27 +415,49 @@ impl Run {
         comments: 0,
         tag: None,
         shape: None,
-        beside: false,
+        placement: Placement::Standalone,
+        reads_as_code: false,
         kind: CommentKind::Line,
     };
 }
 
+fn indented_excerpt(line: &str) -> String {
+    let rest = line.trim_start_matches([' ', '\t']);
+    source_excerpt(&line[..line.len() - rest.len()], rest)
+}
+
+fn excerpts(lines: &[&[u8]], column: usize) -> Vec<String> {
+    lines
+        .iter()
+        .enumerate()
+        .map(|(index, line)| {
+            let offset = if index == 0 {
+                column - 1
+            } else {
+                line.iter().take_while(|b| b.is_ascii_whitespace()).count()
+            };
+            let (head, body) = line.split_at(offset);
+            source_excerpt(
+                &String::from_utf8_lossy(head),
+                &String::from_utf8_lossy(body),
+            )
+        })
+        .collect()
+}
+
 fn item_of(
     file: &ProcessedFile,
-    lines: &[String],
+    lines: &[&[u8]],
     run: Run,
     policy: Policy,
 ) -> Option<(Decision, Item)> {
-    let old: Vec<String> = lines.get(run.first - 1..run.last)?.to_vec();
+    let source = lines.get(run.first - 1..run.last)?;
+    let old = excerpts(source, run.column);
     let below = lines
         .get(run.last..)?
         .iter()
+        .map(|line| String::from_utf8_lossy(line))
         .find(|line| !line.trim().is_empty());
-    let before = lines
-        .get(run.first - 1)?
-        .get(..run.column.saturating_sub(1))?
-        .trim();
-    let body = body_of(lines.get(run.first - 1)?, run.column);
     let decision = if let Some(shape) = &run.shape {
         match shape {
             ShapeRule::Expired { age, limit, .. } => Decision::Expired {
@@ -462,27 +480,31 @@ fn item_of(
         }
     } else if run.tag.is_some() {
         Decision::Promise
-    } else if !before.is_empty() {
+    } else if run.placement == Placement::AfterText {
         Decision::BesideCode
-    } else if reads_as_code(&body) {
+    } else if run.placement == Placement::BeforeText {
+        Decision::AmongStatements
+    } else if run.reads_as_code {
         Decision::CommentedOutCode
-    } else if below.is_some_and(|line| opens_an_item(line)) {
+    } else if below.as_deref().is_some_and(opens_an_item) {
         Decision::ExplainsTheItemBelow
     } else if lines
         .get(..run.first - 1)?
         .iter()
-        .all(|line| line.trim().is_empty())
+        .all(|line| String::from_utf8_lossy(line).trim().is_empty())
     {
         Decision::AtTheTopOfTheFile
     } else {
         Decision::AmongStatements
     };
-    let new = match (&decision, doc_prefix(file.language)) {
-        (Decision::ExplainsTheItemBelow, Some(prefix)) => promote(&old, prefix),
+    let new = match (&decision, run.kind, doc_prefix(file.language)) {
+        (Decision::ExplainsTheItemBelow, CommentKind::Line, Some(prefix)) => {
+            promote(source, prefix)
+        }
         _ => Vec::new(),
     };
     let subject = matches!(decision, Decision::ExplainsTheItemBelow)
-        .then(|| below.cloned())
+        .then(|| below.as_deref().map(indented_excerpt))
         .flatten();
     Some((
         decision,
@@ -491,7 +513,7 @@ fn item_of(
             start: run.start,
             end: run.end,
             column: run.column,
-            beside: run.beside,
+            beside: run.placement != Placement::Standalone,
             first_line: run.first,
             last_line: run.last,
             comments: run.comments,
@@ -508,24 +530,13 @@ fn item_of(
     ))
 }
 
-struct Placed {
-    start: usize,
-    end: usize,
-    first: usize,
-    last: usize,
-    column: usize,
-    tag: Option<String>,
-    shape: Option<ShapeRule>,
-    beside: bool,
-    kind: CommentKind,
-}
-
 fn place(
-    lines: &[String],
+    lines: &[&[u8]],
     index: &crate::output::LineIndex,
     comment: &Comment,
     span: ByteSpan,
-) -> Option<Placed> {
+    original: &[u8],
+) -> Option<Run> {
     let (first, column) = index.line_column(span.start);
     let (last_line, last_column) = index.line_column(span.end);
     let last = if last_column == 1 {
@@ -536,21 +547,36 @@ fn place(
     if first == 0 || last < first || last > lines.len() {
         return None;
     }
-    let tag = promise_tag(&body_of(lines.get(first - 1)?, column));
-    let beside = !lines
-        .get(first - 1)?
-        .get(..column.saturating_sub(1))?
+    let line = lines[first - 1];
+    let text = String::from_utf8_lossy(comment.text(original)?);
+    let body = text.trim_start_matches(|ch: char| {
+        ch.is_whitespace() || matches!(ch, '*' | '!' | '-' | '/' | '#')
+    });
+    let placement = if !String::from_utf8_lossy(line.get(..column - 1)?)
         .trim()
-        .is_empty();
-    Some(Placed {
+        .is_empty()
+    {
+        Placement::AfterText
+    } else if last_column > 1
+        && !String::from_utf8_lossy(lines[last - 1].get(last_column - 1..)?)
+            .trim()
+            .is_empty()
+    {
+        Placement::BeforeText
+    } else {
+        Placement::Standalone
+    };
+    Some(Run {
+        comments: 1,
         start: span.start,
         end: span.end,
         first,
         last,
         column,
-        tag,
+        tag: promise_tag(body),
+        reads_as_code: reads_as_code(body),
         shape: comment.shape().cloned(),
-        beside,
+        placement,
         kind: comment.kind,
     })
 }
@@ -560,14 +586,6 @@ fn gentler_policy(kind: CommentKind, policy: Policy) -> Option<Policy> {
     (keeps != policy && !policy.keeps(kind)).then_some(keeps)
 }
 
-fn body_of(line: &str, column: usize) -> String {
-    line.get(column.saturating_sub(1)..)
-        .unwrap_or("")
-        .trim_start_matches(['/', '*', '#', '-', '<', '!', ';', '%', '\'', ' '])
-        .trim()
-        .to_owned()
-}
-
 fn promise_tag(body: &str) -> Option<String> {
     let word: String = body
         .chars()
@@ -575,8 +593,9 @@ fn promise_tag(body: &str) -> Option<String> {
         .collect::<String>()
         .to_ascii_uppercase();
     let rest = body.get(word.len()..).unwrap_or("");
-    let bounded =
-        rest.is_empty() || rest.starts_with([':', '(', '-', ' ', '!']) || rest.starts_with('\t');
+    let bounded = rest.is_empty()
+        || rest.starts_with([':', '(', '-', '!'])
+        || rest.starts_with(char::is_whitespace);
     (bounded && PROMISES.contains(&word.as_str())).then_some(word)
 }
 
@@ -634,28 +653,19 @@ pub fn doc_prefix(language: Language) -> Option<&'static str> {
         .map(|(_, prefix)| *prefix)
 }
 
-fn source_lines(source: &[u8]) -> Vec<String> {
-    String::from_utf8_lossy(source)
-        .split('\n')
-        .map(|line| sanitize_source_line(line.strip_suffix('\r').unwrap_or(line)))
-        .collect()
-}
-
-#[must_use]
-pub fn promote(lines: &[String], prefix: &str) -> Vec<String> {
+fn promote(lines: &[&[u8]], prefix: &str) -> Vec<String> {
     lines
         .iter()
         .map(|line| {
-            let indent: String = line.chars().take_while(|c| c.is_whitespace()).collect();
+            let line = String::from_utf8_lossy(line);
             let rest = line.trim_start();
-            let opener: String = rest
-                .chars()
-                .take_while(|c| !c.is_whitespace() && !c.is_alphanumeric())
-                .collect();
-            if opener.is_empty() {
-                line.clone()
+            let indent = &line[..line.len() - rest.len()];
+            let body =
+                rest.trim_start_matches(|c: char| !c.is_whitespace() && !c.is_alphanumeric());
+            if body.len() == rest.len() {
+                source_excerpt(indent, rest)
             } else {
-                format!("{indent}{prefix}{}", &rest[opener.len()..])
+                source_excerpt(indent, &format!("{prefix}{body}"))
             }
         })
         .collect()
@@ -710,7 +720,7 @@ mod tests {
 
     #[test]
     fn a_rewrite_keeps_the_indent_and_replaces_the_opener() {
-        let lines = vec!["    // a note".to_owned(), "// another".to_owned()];
+        let lines = [b"    // a note".as_slice(), b"// another"];
         assert_eq!(
             promote(&lines, "///"),
             vec!["    /// a note".to_owned(), "/// another".to_owned()]

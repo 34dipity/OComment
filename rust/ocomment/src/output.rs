@@ -1080,12 +1080,37 @@ pub(crate) fn sanitize_path(text: &str) -> String {
 }
 
 pub(crate) fn sanitize_source_line(text: &str) -> String {
-    let mut line = String::with_capacity(text.len());
-    let mut column = 0usize;
+    source_excerpt("", text)
+}
+
+pub(crate) fn source_excerpt(head: &str, body: &str) -> String {
+    let mut line = String::new();
+    let column = append_source(&mut line, 0, head);
+    let max_chars = PREVIEW_COLUMNS * PREVIEW_CHARS_PER_COLUMN;
+    let long_prefix = column > PREVIEW_COLUMNS / 2 || line.chars().count() > max_chars / 2;
+    let width = append_source(&mut line, column, body);
+    if long_prefix
+        && !body.is_empty()
+        && (width > PREVIEW_COLUMNS || line.chars().count() > max_chars)
+    {
+        line.clear();
+        line.push_str("… ");
+        append_source(&mut line, 2, body);
+    }
+    truncate(line, PREVIEW_COLUMNS)
+}
+
+fn append_source(line: &mut String, mut column: usize, text: &str) -> usize {
+    let mut chars = line.chars().count();
     for character in text.chars() {
+        if column > PREVIEW_COLUMNS || chars > PREVIEW_COLUMNS * PREVIEW_CHARS_PER_COLUMN {
+            break;
+        }
+        chars += 1;
         if character == '\t' {
             let width = TAB_WIDTH - (column % TAB_WIDTH);
             line.extend(std::iter::repeat_n(' ', width));
+            chars += width - 1;
             column += width;
         } else if is_control(character) {
             line.push('\u{fffd}');
@@ -1095,7 +1120,7 @@ pub(crate) fn sanitize_source_line(text: &str) -> String {
             column += columns(character);
         }
     }
-    truncate(line, PREVIEW_COLUMNS)
+    column
 }
 
 const TAB_WIDTH: usize = 8;
@@ -3212,6 +3237,22 @@ impl LineIndex {
         }
     }
 
+    pub(crate) fn line_ranges(&self) -> impl Iterator<Item = std::ops::Range<usize>> {
+        let mut start = 0;
+        self.breaks
+            .iter()
+            .map(|&encoded| {
+                let after_first = encoded >> 1;
+                (after_first - 1, after_first + (encoded & 1))
+            })
+            .chain(std::iter::once((self.source_len, self.source_len)))
+            .map(move |(end, next)| {
+                let range = start..end;
+                start = next;
+                range
+            })
+    }
+
     pub(crate) fn line_column(&self, offset: usize) -> (usize, usize) {
         let offset = offset.min(self.source_len);
         let line_breaks = self
@@ -3642,6 +3683,41 @@ mod tests {
             rendered.chars().count()
         );
         assert!(rendered.ends_with('\u{2026}'), "truncation is unmarked");
+    }
+
+    #[test]
+    fn source_excerpts_bound_the_intermediate_text_as_well_as_the_result() {
+        let budget = PREVIEW_COLUMNS * PREVIEW_CHARS_PER_COLUMN;
+        for unit in ["x", "字", "\t", "\u{301}"] {
+            let raw = unit.repeat(budget * 32);
+            let mut buffer = String::new();
+            append_source(&mut buffer, 0, &raw);
+            assert!(
+                buffer.chars().count() <= budget + TAB_WIDTH,
+                "{}",
+                buffer.len()
+            );
+            assert_eq!(source_excerpt("", &raw), truncate(buffer, PREVIEW_COLUMNS));
+            assert_eq!(source_excerpt(&raw, "// read"), "… // read");
+        }
+    }
+
+    #[test]
+    fn a_long_prefix_yields_to_the_comment_only_when_the_line_overflows() {
+        let tail = "// TODO: review";
+        let prefix = " ".repeat(PREVIEW_COLUMNS - tail.len());
+        assert_eq!(source_excerpt(&prefix, tail), format!("{prefix}{tail}"));
+        let zero_width = "\u{301}".repeat(PREVIEW_COLUMNS * PREVIEW_CHARS_PER_COLUMN - 2);
+        for head in [" ".repeat(69), "字".repeat(35), "\t".repeat(9), zero_width] {
+            let preview = source_excerpt(&head, tail);
+            assert_eq!(preview, "… // TODO: review");
+            let raw = format!("{tail} \u{1b} \u{202e} {}", "語".repeat(90));
+            let shown = source_excerpt(&head, &raw);
+            assert!(shown.starts_with("… // TODO: review � � "));
+            assert!(shown.ends_with('…'));
+            assert!(shown.chars().map(columns).sum::<usize>() <= PREVIEW_COLUMNS);
+            assert!(shown.chars().count() <= PREVIEW_COLUMNS * PREVIEW_CHARS_PER_COLUMN);
+        }
     }
 
     #[test]

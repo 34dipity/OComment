@@ -436,6 +436,276 @@ fn a_summary_decision_counts_as_a_finding_without_counting_as_an_edit() {
 }
 
 #[test]
+fn decisions_use_the_same_line_breaks_as_diagnostics() {
+    let directory = long_summary();
+    let file = directory.path().join("summary.rs");
+    let summary = std::fs::read_to_string(&file).unwrap();
+    for newline in ["\n", "\r\n", "\r"] {
+        let prefix = format!("fn a() {{}}{newline}fn b() {{}}\n");
+        let note = "// TODO: check";
+        let source = format!("{prefix}{note}\n{summary}");
+        std::fs::write(&file, &source).unwrap();
+        let result = run(
+            directory.path(),
+            &["check", "--format", "json", "summary.rs"],
+        );
+        assert_eq!(result.status.code(), Some(1));
+        let report: serde_json::Value = serde_json::from_slice(&result.stdout).unwrap();
+        let groups = report["decisions"].as_array().unwrap();
+        for (name, line, beginning) in [
+            ("promise", 3, note),
+            ("rust-summary", 4, "/// Short summary."),
+        ] {
+            let decision = groups
+                .iter()
+                .find(|group| group["decision"] == name)
+                .unwrap_or_else(|| panic!("{groups:?}"));
+            let finding = &decision["findings"][0];
+            assert_eq!(finding["line"], line);
+            assert_eq!(finding["end_line"], line);
+            assert_eq!(finding["column"], 1);
+            assert!(
+                finding["old"][0].as_str().unwrap().starts_with(beginning),
+                "{finding}"
+            );
+            assert_eq!(finding["span"]["start"], source.find(beginning).unwrap());
+        }
+    }
+}
+
+#[test]
+fn a_comment_beyond_the_preview_keeps_its_decision() {
+    let directory = tempfile::tempdir().unwrap();
+    let file = directory.path().join("example.rs");
+    let cases = [
+        (" ".repeat(80), "// TODO: check", "promise"),
+        ("\t".repeat(80), "// check", "explains-the-item-below"),
+        (
+            format!("let name = \"{}\"; ", "字".repeat(70)),
+            "// check",
+            "beside-code",
+        ),
+        ("\tfn f() {} ".to_owned(), "// TODO: check", "promise"),
+    ];
+    for (prefix, comment, expected) in cases {
+        let source = format!("{prefix}{comment}\npub fn example() {{}}\n");
+        std::fs::write(&file, &source).unwrap();
+        let output = run(
+            directory.path(),
+            &["check", "--format", "json", "example.rs"],
+        );
+        assert_eq!(output.status.code(), Some(1));
+        let json: serde_json::Value = serde_json::from_slice(&output.stdout).unwrap();
+        let token = &json["files"][0]["report"]["comments"][0];
+        assert_eq!(token["disposition"]["action"], "remove");
+        let group = &json["decisions"][0];
+        assert_eq!(group["decision"], expected, "{json}");
+        let finding = &group["findings"][0];
+        assert_eq!(finding["line"], 1);
+        assert_eq!(finding["end_line"], 1);
+        assert_eq!(finding["column"], prefix.len() + 1);
+        assert_eq!(finding["span"], token["span"]);
+        assert_eq!(finding["span"]["start"], prefix.len());
+        assert_eq!(finding["span"]["end"], prefix.len() + comment.len());
+    }
+}
+
+#[test]
+fn a_label_after_a_block_cannot_supply_its_promise_tag() {
+    let directory = tempfile::tempdir().unwrap();
+    let file = directory.path().join("labels.c");
+    for (content, expected) in [
+        ("/* */TODO: for (;;) {}", false),
+        ("/* TODO: stop */ for (;;) {}", true),
+    ] {
+        std::fs::write(&file, format!("void f(void) {{\n{content}\n}}\n")).unwrap();
+        let output = run(directory.path(), &["check", "--format", "json", "labels.c"]);
+        assert_eq!(output.status.code(), Some(1));
+        let json: serde_json::Value = serde_json::from_slice(&output.stdout).unwrap();
+        let group = &json["decisions"][0];
+        assert_eq!(group["decision"] == "promise", expected, "{group}");
+        assert_eq!(group["findings"][0]["line"], 2);
+    }
+}
+
+#[test]
+fn blocks_sharing_a_line_with_code_keep_their_own_decision() {
+    let directory = tempfile::tempdir().unwrap();
+    let file = directory.path().join("items.rs");
+    for block in ["/* explain */", "/* explain\n   the type */"] {
+        let code = format!("{block} pub struct Item;\n/* next */\npub fn next() {{}}\n");
+        std::fs::write(&file, &code).unwrap();
+        let output = run(directory.path(), &["check", "--format", "json", "items.rs"]);
+        assert_eq!(output.status.code(), Some(1));
+        let json: serde_json::Value = serde_json::from_slice(&output.stdout).unwrap();
+        let groups = json["decisions"].as_array().unwrap();
+        let first = groups
+            .iter()
+            .find(|group| group["findings"][0]["span"]["start"] == 0)
+            .unwrap();
+        assert_eq!(first["decision"], "among-statements", "{groups:?}");
+        let finding = &first["findings"][0];
+        assert_eq!(finding["span"]["end"], block.len());
+        assert!(finding.get("new").is_none());
+        assert_eq!(groups.len(), 2);
+    }
+}
+
+#[test]
+fn documentation_hints_do_not_replace_block_delimiters_with_line_markers() {
+    let directory = tempfile::tempdir().unwrap();
+    let file = directory.path().join("items.rs");
+    for block in ["/* explain */", "/* explain\n   the type */"] {
+        std::fs::write(&file, format!("{block}\nstruct Item;\n")).unwrap();
+        let output = run(directory.path(), &["check", "--format", "json", "items.rs"]);
+        assert_eq!(output.status.code(), Some(1));
+        let json: serde_json::Value = serde_json::from_slice(&output.stdout).unwrap();
+        let group = &json["decisions"][0];
+        assert_eq!(group["decision"], "explains-the-item-below");
+        let finding = &group["findings"][0];
+        assert!(finding.get("new").is_none(), "{finding}");
+        assert_eq!(finding["span"]["end"], block.len());
+    }
+}
+
+#[test]
+fn promise_tags_use_the_block_text_from_the_scanner() {
+    let directory = tempfile::tempdir().unwrap();
+    for (name, token) in [
+        ("proof.v", "(* TODO: verify *)"),
+        ("guide.thy", "(* TODO: verify *)"),
+        ("logic.tla", "(* TODO: verify *)"),
+        ("model.hs", "{- TODO: verify -}"),
+        ("proof.agda", "{- TODO: verify -}"),
+        ("proof.idr", "{- TODO: verify -}"),
+        ("proof.lean", "/- TODO: verify -/"),
+        ("task.ml", "(* TODO: verify *)"),
+        ("task.lua", "--[=[ TODO: verify ]=]"),
+        ("task.acl2", "#| TODO: verify |#"),
+        ("task.cmake", "#[=[ TODO: verify ]=]"),
+        ("task.ps1", "<# TODO: verify #>"),
+    ] {
+        std::fs::write(directory.path().join(name), token).unwrap();
+        let output = run(directory.path(), &["check", "--format", "json", name]);
+        assert_eq!(output.status.code(), Some(1), "{name}");
+        let json: serde_json::Value = serde_json::from_slice(&output.stdout).unwrap();
+        let group = &json["decisions"][0];
+        assert_eq!(group["decision"], "promise", "{name}: {group}");
+        assert_eq!(group["findings"][0]["span"]["end"], token.len());
+        assert_eq!(
+            group["keep_instead"]["add"],
+            "[policy.allow]\ntags = [\"TODO\"]"
+        );
+    }
+}
+
+#[test]
+fn a_line_break_ends_a_promise_tag_in_a_block() {
+    let directory = tempfile::tempdir().unwrap();
+    let file = directory.path().join("block.rs");
+    for newline in ["\n", "\r\n", "\r"] {
+        let token = format!("/* TODO{newline}   finish */");
+        std::fs::write(&file, &token).unwrap();
+        let output = run(directory.path(), &["check", "--format", "json", "block.rs"]);
+        assert_eq!(output.status.code(), Some(1));
+        let json: serde_json::Value = serde_json::from_slice(&output.stdout).unwrap();
+        let group = &json["decisions"][0];
+        assert_eq!(group["decision"], "promise", "{token:?}: {group}");
+        assert_eq!(group["findings"][0]["end_line"], 2);
+        assert_eq!(group["findings"][0]["span"]["end"], token.len());
+    }
+}
+
+#[test]
+fn long_prefixes_leave_the_comment_visible_in_bounded_excerpts() {
+    let directory = tempfile::tempdir().unwrap();
+    let file = directory.path().join("wide.rs");
+    let note = "// check \u{1b}[2J\u{202e} output";
+    for prefix in [
+        " ".repeat(80),
+        "\t".repeat(9),
+        format!("let language = \"{}\"; ", "日".repeat(44)),
+    ] {
+        std::fs::write(&file, format!("{prefix}{note}\npub fn f() {{}}\n")).unwrap();
+        for format in ["json", "agent", "review"] {
+            let result = run(
+                directory.path(),
+                &["check", "--format", format, "--color", "never", "wide.rs"],
+            );
+            let text = String::from_utf8(result.stdout).unwrap();
+            assert_eq!(result.status.code(), Some(1), "{text}");
+            let text = if format == "json" {
+                let json: serde_json::Value = serde_json::from_str(&text).unwrap();
+                let finding = &json["decisions"][0]["findings"][0];
+                ["old", "new"]
+                    .iter()
+                    .filter_map(|key| finding[*key][0].as_str())
+                    .collect::<Vec<_>>()
+                    .join("\n")
+            } else {
+                text
+            };
+            assert!(text.contains("… // check �[2J� output"), "{text}");
+            assert!(!text.contains(['\u{1b}', '\u{202e}']), "{text}");
+            if prefix.trim().is_empty() {
+                assert!(text.contains("… /// check �[2J� output"), "{text}");
+            }
+        }
+    }
+}
+
+#[test]
+fn edited_lines_and_their_subjects_keep_visible_text_after_indentation() {
+    let directory = long_summary();
+    let file = directory.path().join("summary.rs");
+    for indent in [" ".repeat(80), "\t".repeat(9)] {
+        let before = format!("{indent}/// Read input. Return it.\npub fn read() {{}}\n");
+        let tail = format!("{indent}// describe\n{indent}pub fn example() {{}}\n");
+        std::fs::write(&file, format!("{before}{tail}")).unwrap();
+        let output = run(
+            directory.path(),
+            &["check", "--format", "json", "summary.rs"],
+        );
+        assert_eq!(output.status.code(), Some(1));
+        let json: serde_json::Value = serde_json::from_slice(&output.stdout).unwrap();
+        let groups = json["decisions"].as_array().unwrap();
+        let finding = |name: &str| {
+            &groups
+                .iter()
+                .find(|group| group["decision"] == name)
+                .unwrap()["findings"][0]
+        };
+        let wrap = finding("wrap");
+        assert_eq!(
+            wrap["old"],
+            serde_json::json!(["… /// Read input. Return it."])
+        );
+        assert_eq!(
+            wrap["new"],
+            serde_json::json!(["… /// Read input.", "… /// Return it."])
+        );
+        let comment = finding("explains-the-item-below");
+        assert_eq!(comment["line"], 3);
+        assert_eq!(comment["subject"], "… pub fn example() {}");
+        for format in ["agent", "review"] {
+            std::fs::write(&file, format!("{before}{tail}")).unwrap();
+            let output = run(
+                directory.path(),
+                &["fix", "--tidy", "--format", format, "summary.rs"],
+            );
+            assert_eq!(output.status.code(), Some(1));
+            let text = String::from_utf8(output.stdout).unwrap();
+            assert!(text.contains("summary.rs:4"), "{text}");
+            assert!(text.contains("// describe"), "{text}");
+            let after = format!(
+                "{indent}/// Read input.\n{indent}/// Return it.\npub fn read() {{}}\n{tail}"
+            );
+            assert_eq!(std::fs::read_to_string(&file).unwrap(), after);
+        }
+    }
+}
+
+#[test]
 fn the_review_report_is_the_one_recorded_here() {
     let directory = project();
     let output = run(
