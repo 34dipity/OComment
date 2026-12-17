@@ -66,9 +66,9 @@ def unique_cases(documents: Documents) -> list[JsonObject]:
         for position, case in enumerate(document["cases"], start=1):
             identifier = case.get("id") if isinstance(case, dict) else None
             if not isinstance(identifier, str) or not identifier.strip():
-                raise SystemExit(f"{path.name}: expected a fixture id in case {position}")
+                sys.exit(f"{path.name}: expected a fixture id in case {position}")
             if identifier in origin:
-                raise SystemExit(
+                sys.exit(
                     f"duplicate fixture id `{identifier}` in {origin[identifier]} and {path.name}"
                 )
             origin[identifier] = path.name
