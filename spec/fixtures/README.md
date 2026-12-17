@@ -55,9 +55,9 @@ Both drivers reject unknown option names and values of the wrong type.
 
 The default `operation` is `transform`.
 Use `scan` to inspect the report alone.
-For `scan-profile` and `transform-profile`, supply a declarative `profile`.
-For `transform-spans`, supply ordered `spans` with `start`, `end`, and `kind`.
-For `apply_edits`, supply ordered `edits` with a half-open byte `span` and a `replacement_base64` value.
+The `scan-profile` and `transform-profile` operations require a declarative `profile`.
+Give `transform-spans` an ordered list of `spans` with `start`, `end`, and `kind`.
+Each `apply_edits` request needs ordered `edits` with a half-open byte `span` and a `replacement_base64` value.
 Each span includes the byte at `start` and excludes the byte at `end`.
 
 ### Source encoding
