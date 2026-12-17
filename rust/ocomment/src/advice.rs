@@ -593,8 +593,9 @@ fn promise_tag(body: &str) -> Option<String> {
         .collect::<String>()
         .to_ascii_uppercase();
     let rest = body.get(word.len()..).unwrap_or("");
-    let bounded =
-        rest.is_empty() || rest.starts_with([':', '(', '-', ' ', '!']) || rest.starts_with('\t');
+    let bounded = rest.is_empty()
+        || rest.starts_with([':', '(', '-', '!'])
+        || rest.starts_with(char::is_whitespace);
     (bounded && PROMISES.contains(&word.as_str())).then_some(word)
 }
 

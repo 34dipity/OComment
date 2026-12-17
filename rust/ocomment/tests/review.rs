@@ -600,6 +600,23 @@ fn promise_tags_use_the_block_text_from_the_scanner() {
 }
 
 #[test]
+fn a_line_break_ends_a_promise_tag_in_a_block() {
+    let directory = tempfile::tempdir().unwrap();
+    let file = directory.path().join("block.rs");
+    for newline in ["\n", "\r\n", "\r"] {
+        let token = format!("/* TODO{newline}   finish */");
+        std::fs::write(&file, &token).unwrap();
+        let output = run(directory.path(), &["check", "--format", "json", "block.rs"]);
+        assert_eq!(output.status.code(), Some(1));
+        let json: serde_json::Value = serde_json::from_slice(&output.stdout).unwrap();
+        let group = &json["decisions"][0];
+        assert_eq!(group["decision"], "promise", "{token:?}: {group}");
+        assert_eq!(group["findings"][0]["end_line"], 2);
+        assert_eq!(group["findings"][0]["span"]["end"], token.len());
+    }
+}
+
+#[test]
 fn long_prefixes_leave_the_comment_visible_in_bounded_excerpts() {
     let directory = tempfile::tempdir().unwrap();
     let file = directory.path().join("wide.rs");
