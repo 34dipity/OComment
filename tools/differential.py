@@ -37,13 +37,13 @@ def load_floor() -> dict[str, int]:
             continue
         parts = stripped.split()
         if len(parts) != 2 or not parts[1].isdigit():
-            raise SystemExit(f"{FLOOR.name}:{number}: expected `name count`, got {line!r}")
+            sys.exit(f"{FLOOR.name}:{number}: expected `name count`, got {line!r}")
         if parts[0] in floor:
-            raise SystemExit(f"{FLOOR.name}:{number}: duplicate floor {parts[0]!r}")
+            sys.exit(f"{FLOOR.name}:{number}: duplicate floor {parts[0]!r}")
         floor[parts[0]] = int(parts[1])
     for name in ("cases", "expectations"):
         if name not in floor:
-            raise SystemExit(f"{FLOOR.name}: no `{name}` floor")
+            sys.exit(f"{FLOOR.name}: no `{name}` floor")
     return floor
 
 
