@@ -73,7 +73,9 @@ ACCEPTED: dict[str, tuple[Package, str]] = {
 
 
 class InvalidLockError(ValueError):
-    pass
+    @classmethod
+    def npm_entry(cls, field: str, path: str) -> InvalidLockError:
+        return cls(f"package-lock.json has an invalid {field} for {path}")
 
 
 class InvalidResponseError(ValueError):
@@ -122,25 +124,26 @@ def npm_packages() -> list[tuple[str, str, str]]:
     )
     packages = lock.get("packages") if isinstance(lock, dict) else None
     if not isinstance(packages, dict):
-        raise InvalidLockError("package-lock.json has no package map")
+        message = "package-lock.json has no package map"
+        raise InvalidLockError(message)
     found = []
     for path, meta in packages.items():
         if not path:
             continue
         if not isinstance(meta, dict):
-            raise InvalidLockError(f"package-lock.json has an invalid record for {path}")
+            raise InvalidLockError.npm_entry("record", path)
         if meta.get("link") is True:
             target = meta.get("resolved")
             record = packages.get(target) if isinstance(target, str) and target else None
             if not isinstance(record, dict) or record.get("link") is True:
-                raise InvalidLockError(f"package-lock.json has an invalid link for {path}")
+                raise InvalidLockError.npm_entry("link", path)
             continue
         name = meta.get("name", path.rsplit("node_modules/", 1)[-1])
         version = meta.get("version")
         if not isinstance(name, str) or not name.strip():
-            raise InvalidLockError(f"package-lock.json has an invalid name for {path}")
+            raise InvalidLockError.npm_entry("name", path)
         if not isinstance(version, str) or not version.strip():
-            raise InvalidLockError(f"package-lock.json has an invalid version for {path}")
+            raise InvalidLockError.npm_entry("version", path)
         found.append(("npm", name, version))
     return found
 
