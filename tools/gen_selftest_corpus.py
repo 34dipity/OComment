@@ -43,7 +43,7 @@ def corpus() -> str:
     floors = load_floor()
     for name in ("cases", "expectations"):
         if len(cases) < floors[name]:
-            raise SystemExit(
+            sys.exit(
                 f"The {name} floor is {floors[name]}, but the embedded count is {len(cases)}."
             )
     document = {"version": 1, "floors": floors, "cases": cases}
