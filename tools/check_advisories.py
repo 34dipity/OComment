@@ -45,6 +45,7 @@ else:
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 OSV = "https://api.osv.dev/v1/querybatch"
+MAX_BATCH_PAGES = 10
 
 Package = tuple[str, str]
 Affected = dict[str, set[Package]]
@@ -212,7 +213,12 @@ def advisories(packages: list[tuple[str, str, str]]) -> Affected:
     pending = list(range(len(packages)))
     seen: set[tuple[int, str]] = set()
     found: Affected = {}
+    pages = 0
     while pending:
+        if pages >= MAX_BATCH_PAGES:
+            message = f"OSV exceeded the page limit of {MAX_BATCH_PAGES}"
+            raise InvalidResponseError(message, found)
+        pages += 1
         try:
             results = fetch_page([queries[index] for index in pending])
         except (ValueError, HTTPException) as error:

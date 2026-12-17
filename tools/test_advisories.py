@@ -218,6 +218,27 @@ class BatchReplies(unittest.TestCase):
         ):
             check_advisories.advisories([("npm", "one", "1")])
 
+    def test_fresh_tokens_cannot_extend_a_scan_indefinitely(self) -> None:
+        for token, expected in (("", 0), ("b", 1)):
+            replies = [
+                BytesIO(b'{"results":[{"next_page_token":"a"}]}'),
+                BytesIO(json.dumps({"results": [{"next_page_token": token}]}).encode()),
+                BytesIO(b'{"results":[{}]}'),
+            ]
+            with (
+                self.subTest(token=token),
+                patch.object(check_advisories, "MAX_BATCH_PAGES", 2, create=True),
+                patch.dict(check_advisories.ACCEPTED, clear=True),
+                patch("urllib.request.urlopen", side_effect=replies) as request,
+                patch("sys.stderr", new_callable=StringIO) as errors,
+                patch("sys.stdout", new_callable=StringIO),
+            ):
+                status = check_advisories.check_packages([("npm", "a", "1")], best_effort=True)
+                self.assertEqual(status, expected)
+                self.assertEqual(request.call_count, 2)
+                if token:
+                    self.assertIn("page limit", errors.getvalue())
+
     def test_identical_tokens_on_separate_queries_are_independent(self) -> None:
         pages = [
             BytesIO(b'{"results":[{"next_page_token":"a"},{"next_page_token":"a"}]}'),
