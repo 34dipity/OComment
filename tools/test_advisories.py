@@ -90,6 +90,19 @@ class LockedPackages(unittest.TestCase):
 
 
 class BatchReplies(unittest.TestCase):
+    def test_duplicate_fields_cannot_hide_an_advisory(self) -> None:
+        reply = rb'{"results":[{"vulns":[{"id":"unexpected"}],"vuln\u0073":[]}]}'
+        with (
+            patch.dict(check_advisories.ACCEPTED, clear=True),
+            patch("urllib.request.urlopen", return_value=BytesIO(reply)),
+            patch("sys.stderr", new_callable=StringIO) as errors,
+            patch("sys.stdout", new_callable=StringIO),
+        ):
+            result = check_advisories.check_packages([("npm", "one", "1.0.0")], best_effort=True)
+            self.assertEqual(result, 1)
+            self.assertIn("invalid OSV response", errors.getvalue())
+            self.assertIn("duplicate JSON field 'vulns'", errors.getvalue())
+
     def test_best_effort_does_not_waive_an_invalid_query(self) -> None:
         for code, status in ((400, 1), (422, 1), (429, 0), (503, 0)):
             error = HTTPError(check_advisories.OSV, code, "rejected", Message(), None)

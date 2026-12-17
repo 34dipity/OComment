@@ -35,6 +35,12 @@ import tomllib
 import urllib.error
 import urllib.request
 from http import HTTPStatus
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING or __package__:
+    from .json_fields import decode_json
+else:
+    from json_fields import decode_json
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 OSV = "https://api.osv.dev/v1/querybatch"
@@ -188,7 +194,7 @@ def fetch_page(queries: list[dict[str, object]]) -> list[tuple[list[str], str]]:
         headers={"Content-Type": "application/json"},
     )
     with urllib.request.urlopen(request, timeout=60) as response:
-        return batch_results(json.load(response), len(queries))
+        return batch_results(decode_json(response.read(), "OSV"), len(queries))
 
 
 def advisories(packages: list[tuple[str, str, str]]) -> Affected:
@@ -298,7 +304,7 @@ def main() -> int:
 def check_packages(packages: list[tuple[str, str, str]], *, best_effort: bool) -> int:
     try:
         found = advisories(packages)
-    except (InvalidResponseError, json.JSONDecodeError, UnicodeDecodeError) as error:
+    except ValueError as error:
         print(f"invalid OSV response ({error})", file=sys.stderr)
         return 1
     except UnavailableError as error:
