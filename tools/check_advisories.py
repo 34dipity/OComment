@@ -150,19 +150,23 @@ def npm_packages() -> list[tuple[str, str, str]]:
 
 def result_page(result: object) -> tuple[list[str], str]:
     if not isinstance(result, dict) or "error" in result:
-        raise InvalidResponseError("OSV returned an invalid package result")
+        message = "OSV returned an invalid package result"
+        raise InvalidResponseError(message)
     vulnerabilities = result.get("vulns", [])
     if not isinstance(vulnerabilities, list):
-        raise InvalidResponseError("OSV returned an invalid vulnerability list")
+        message = "OSV returned an invalid vulnerability list"
+        raise InvalidResponseError(message)
     identifiers = []
     for item in vulnerabilities:
         identifier = item.get("id") if isinstance(item, dict) else None
         if not isinstance(identifier, str) or not identifier.strip():
-            raise InvalidResponseError("OSV returned an invalid advisory identifier")
+            message = "OSV returned an invalid advisory identifier"
+            raise InvalidResponseError(message)
         identifiers.append(identifier)
     token = result.get("next_page_token", "")
     if not isinstance(token, str):
-        raise InvalidResponseError("OSV returned an invalid continuation token")
+        message = "OSV returned an invalid continuation token"
+        raise InvalidResponseError(message)
     return identifiers, token
 
 
