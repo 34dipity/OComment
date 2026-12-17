@@ -153,6 +153,10 @@ def npm_packages() -> list[tuple[str, str, str]]:
             raise InvalidLockError.npm_entry("name", path)
         if not isinstance(version, str) or not version.strip():
             raise InvalidLockError.npm_entry("version", path)
+        if "node_modules" in path.split("/"):
+            archive = f"{name.rsplit('/', 1)[-1]}-{version}.tgz"
+            if meta.get("resolved") != f"https://registry.npmjs.org/{name}/-/{archive}":
+                raise InvalidLockError.npm_entry("resolved", path)
         found.append(("npm", name, version))
     return found
 

@@ -90,12 +90,37 @@ class LockedPackages(unittest.TestCase):
         with patch("pathlib.Path.read_text", return_value=json.dumps(lock)):
             self.assertEqual(check_advisories.npm_packages(), [("npm", "a", "1.0.0")])
 
+    def test_registry_queries_must_match_the_downloaded_package(self) -> None:
+        url = "https://registry.npmjs.org/semver/-/semver-7.8.6.tgz"
+        records = (
+            {"name": "other", "version": "7.8.6", "resolved": url},
+            {"version": "7.8.5", "resolved": url},
+            {"version": "7.8.6", "resolved": url.replace("semver", "other")},
+            {"name": "other", "version": "7.8.6"},
+            {"version": "7.8.6"},
+        )
+        for record in records:
+            lock = {"packages": {"node_modules/semver": record}}
+            with (
+                self.subTest(record=record),
+                patch("pathlib.Path.read_text", return_value=json.dumps(lock)),
+                self.assertRaisesRegex(ValueError, "resolved.*node_modules/semver"),
+            ):
+                check_advisories.npm_packages()
+
     def test_aliases_resolve_to_the_published_name(self) -> None:
         lock = {
             "packages": {
                 "": {"version": "1.0.0"},
-                "node_modules/other-name": {"name": "semver", "version": "7.8.6"},
-                "node_modules/other-name/node_modules/@scope/pkg": {"version": "2.0.0"},
+                "node_modules/other-name": {
+                    "name": "semver",
+                    "version": "7.8.6",
+                    "resolved": "https://registry.npmjs.org/semver/-/semver-7.8.6.tgz",
+                },
+                "node_modules/other-name/node_modules/@scope/pkg": {
+                    "version": "2.0.0",
+                    "resolved": "https://registry.npmjs.org/@scope/pkg/-/pkg-2.0.0.tgz",
+                },
             },
         }
         with patch("pathlib.Path.read_text", return_value=json.dumps(lock)):
