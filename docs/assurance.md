@@ -146,7 +146,8 @@ Run `mise x -- cargo xtask verify-local` from a Git checkout with Docker availab
 The command copies the working tree contents of tracked files into a temporary directory.
 Add new inputs to the Git index before running the checks.
 Each tracked path must name a regular file and contain no symbolic links.
-The verifier opens each directory separately and copies from the same file handle it checks.
+The verifier opens each directory in the path in turn.
+It copies the file through the same handle it checks.
 The containers use disposable volumes and never edit the checkout.
 The runner labels both Docker volumes with `io.github.p4suta.ocomment.verify-local` and prints the value for the run.
 It removes the volumes on exit and reports removal failures.
