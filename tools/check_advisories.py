@@ -95,19 +95,23 @@ def crates() -> list[tuple[str, str, str]]:
     lock = tomllib.loads((ROOT / "rust/Cargo.lock").read_text(encoding="utf-8"))
     packages = lock.get("package")
     if not isinstance(packages, list):
-        raise InvalidLockError("Cargo.lock has no package list")
+        message = "Cargo.lock has no package list"
+        raise InvalidLockError(message)
     found = []
     for package in packages:
         if not isinstance(package, dict):
-            raise InvalidLockError("Cargo.lock has an invalid package")
+            message = "Cargo.lock has an invalid package"
+            raise InvalidLockError(message)
         if "source" not in package:
             continue
         name = package.get("name")
         version = package.get("version")
         if not isinstance(name, str) or not name.strip():
-            raise InvalidLockError("Cargo.lock has an invalid crate name")
+            message = "Cargo.lock has an invalid crate name"
+            raise InvalidLockError(message)
         if not isinstance(version, str) or not version.strip():
-            raise InvalidLockError(f"Cargo.lock has an invalid version for {name}")
+            message = f"Cargo.lock has an invalid version for {name}"
+            raise InvalidLockError(message)
         found.append(("crates.io", name, version))
     return found
 
