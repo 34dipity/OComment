@@ -96,11 +96,12 @@ def decode_binary(field: str, value: object) -> bytes:
 
 def text_bytes(field: str, value: object) -> bytes:
     if not isinstance(value, str):
-        raise SystemExit(f"{field}: expected a string")
+        sys.exit(f"{field}: expected a string")
     try:
         return value.encode("utf-8")
     except UnicodeEncodeError as error:
-        raise SystemExit(f"{field}: invalid UTF-8 ({error})") from error
+        message = f"{field}: invalid UTF-8 ({error})"
+        raise SystemExit(message) from error
 
 
 def source_bytes(case: JsonObject) -> bytes:
