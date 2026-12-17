@@ -16,6 +16,7 @@
 - [CI and hooks](ci.md)
 - [Checking comment decisions](assurance.md)
   - [Comment block verification decision](adr/verify-comment-block-decisions.md)
+  - [Verifying edits and source maps](adr/check-edit-refinement.md)
 - [Docker](docker.md)
 - [Library](library.md)
 - [Plugins](plugins.md)
