@@ -507,8 +507,10 @@ fn item_of(
     } else {
         Decision::AmongStatements
     };
-    let new = match (&decision, doc_prefix(file.language)) {
-        (Decision::ExplainsTheItemBelow, Some(prefix)) => promote(source, prefix),
+    let new = match (&decision, run.kind, doc_prefix(file.language)) {
+        (Decision::ExplainsTheItemBelow, CommentKind::Line, Some(prefix)) => {
+            promote(source, prefix)
+        }
         _ => Vec::new(),
     };
     let subject = matches!(decision, Decision::ExplainsTheItemBelow)

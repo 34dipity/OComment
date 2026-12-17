@@ -552,6 +552,23 @@ fn blocks_sharing_a_line_with_code_keep_their_own_decision() {
 }
 
 #[test]
+fn documentation_hints_do_not_replace_block_delimiters_with_line_markers() {
+    let directory = tempfile::tempdir().unwrap();
+    let file = directory.path().join("items.rs");
+    for block in ["/* explain */", "/* explain\n   the type */"] {
+        std::fs::write(&file, format!("{block}\nstruct Item;\n")).unwrap();
+        let output = run(directory.path(), &["check", "--format", "json", "items.rs"]);
+        assert_eq!(output.status.code(), Some(1));
+        let json: serde_json::Value = serde_json::from_slice(&output.stdout).unwrap();
+        let group = &json["decisions"][0];
+        assert_eq!(group["decision"], "explains-the-item-below");
+        let finding = &group["findings"][0];
+        assert!(finding.get("new").is_none(), "{finding}");
+        assert_eq!(finding["span"]["end"], block.len());
+    }
+}
+
+#[test]
 fn long_prefixes_leave_the_comment_visible_in_bounded_excerpts() {
     let directory = tempfile::tempdir().unwrap();
     let file = directory.path().join("wide.rs");
