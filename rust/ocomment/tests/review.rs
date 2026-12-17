@@ -529,6 +529,29 @@ fn a_label_after_a_block_cannot_supply_its_promise_tag() {
 }
 
 #[test]
+fn blocks_sharing_a_line_with_code_keep_their_own_decision() {
+    let directory = tempfile::tempdir().unwrap();
+    let file = directory.path().join("items.rs");
+    for block in ["/* explain */", "/* explain\n   the type */"] {
+        let code = format!("{block} pub struct Item;\n/* next */\npub fn next() {{}}\n");
+        std::fs::write(&file, &code).unwrap();
+        let output = run(directory.path(), &["check", "--format", "json", "items.rs"]);
+        assert_eq!(output.status.code(), Some(1));
+        let json: serde_json::Value = serde_json::from_slice(&output.stdout).unwrap();
+        let groups = json["decisions"].as_array().unwrap();
+        let first = groups
+            .iter()
+            .find(|group| group["findings"][0]["span"]["start"] == 0)
+            .unwrap();
+        assert_eq!(first["decision"], "among-statements", "{groups:?}");
+        let finding = &first["findings"][0];
+        assert_eq!(finding["span"]["end"], block.len());
+        assert!(finding.get("new").is_none());
+        assert_eq!(groups.len(), 2);
+    }
+}
+
+#[test]
 fn long_prefixes_leave_the_comment_visible_in_bounded_excerpts() {
     let directory = tempfile::tempdir().unwrap();
     let file = directory.path().join("wide.rs");

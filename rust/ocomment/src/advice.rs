@@ -247,8 +247,8 @@ fn file_items(
                     && open.last + 1 == placed.first
                     && open.tag.is_none()
                     && placed.tag.is_none()
-                    && !open.beside
-                    && !placed.beside
+                    && open.placement == Placement::Standalone
+                    && placed.placement == Placement::Standalone
                     && open.shape == placed.shape
                     && open.kind == placed.kind =>
             {
@@ -265,7 +265,7 @@ fn file_items(
                 comments: 1,
                 tag: placed.tag,
                 shape: placed.shape,
-                beside: placed.beside,
+                placement: placed.placement,
                 kind: placed.kind,
             }),
         }
@@ -395,6 +395,13 @@ fn style_item(
     ))
 }
 
+#[derive(Eq, PartialEq)]
+enum Placement {
+    Standalone,
+    AfterText,
+    BeforeText,
+}
+
 struct Run {
     start: usize,
     end: usize,
@@ -404,7 +411,7 @@ struct Run {
     comments: usize,
     tag: Option<String>,
     shape: Option<ShapeRule>,
-    beside: bool,
+    placement: Placement,
     kind: CommentKind,
 }
 
@@ -418,7 +425,7 @@ impl Run {
         comments: 0,
         tag: None,
         shape: None,
-        beside: false,
+        placement: Placement::Standalone,
         kind: CommentKind::Line,
     };
 }
@@ -483,8 +490,10 @@ fn item_of(
         }
     } else if run.tag.is_some() {
         Decision::Promise
-    } else if run.beside {
+    } else if run.placement == Placement::AfterText {
         Decision::BesideCode
+    } else if run.placement == Placement::BeforeText {
+        Decision::AmongStatements
     } else if reads_as_code(&body) {
         Decision::CommentedOutCode
     } else if below.as_deref().is_some_and(opens_an_item) {
@@ -512,7 +521,7 @@ fn item_of(
             start: run.start,
             end: run.end,
             column: run.column,
-            beside: run.beside,
+            beside: run.placement != Placement::Standalone,
             first_line: run.first,
             last_line: run.last,
             comments: run.comments,
@@ -537,7 +546,7 @@ struct Placed {
     column: usize,
     tag: Option<String>,
     shape: Option<ShapeRule>,
-    beside: bool,
+    placement: Placement,
     kind: CommentKind,
 }
 
@@ -559,9 +568,20 @@ fn place(
     }
     let line = lines[first - 1];
     let tag = promise_tag(&body_of(line, column, span.len()));
-    let beside = !String::from_utf8_lossy(line.get(..column - 1)?)
+    let placement = if !String::from_utf8_lossy(line.get(..column - 1)?)
         .trim()
-        .is_empty();
+        .is_empty()
+    {
+        Placement::AfterText
+    } else if last_column > 1
+        && !String::from_utf8_lossy(lines[last - 1].get(last_column - 1..)?)
+            .trim()
+            .is_empty()
+    {
+        Placement::BeforeText
+    } else {
+        Placement::Standalone
+    };
     Some(Placed {
         start: span.start,
         end: span.end,
@@ -570,7 +590,7 @@ fn place(
         column,
         tag,
         shape: comment.shape().cloned(),
-        beside,
+        placement,
         kind: comment.kind,
     })
 }
