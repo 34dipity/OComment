@@ -256,18 +256,7 @@ fn file_items(
                 open.end = placed.end;
                 open.comments += 1;
             }
-            _ => runs.push(Run {
-                start: placed.start,
-                end: placed.end,
-                first: placed.first,
-                last: placed.last,
-                column: placed.column,
-                comments: 1,
-                tag: placed.tag,
-                shape: placed.shape,
-                placement: placed.placement,
-                kind: placed.kind,
-            }),
+            _ => runs.push(placed),
         }
     }
     let mut items: Vec<(Decision, Item)> = runs
@@ -540,24 +529,12 @@ fn item_of(
     ))
 }
 
-struct Placed {
-    start: usize,
-    end: usize,
-    first: usize,
-    last: usize,
-    column: usize,
-    tag: Option<String>,
-    shape: Option<ShapeRule>,
-    placement: Placement,
-    kind: CommentKind,
-}
-
 fn place(
     lines: &[&[u8]],
     index: &crate::output::LineIndex,
     comment: &Comment,
     span: ByteSpan,
-) -> Option<Placed> {
+) -> Option<Run> {
     let (first, column) = index.line_column(span.start);
     let (last_line, last_column) = index.line_column(span.end);
     let last = if last_column == 1 {
@@ -584,7 +561,8 @@ fn place(
     } else {
         Placement::Standalone
     };
-    Some(Placed {
+    Some(Run {
+        comments: 1,
         start: span.start,
         end: span.end,
         first,
