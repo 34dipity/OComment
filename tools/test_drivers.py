@@ -256,6 +256,17 @@ class RequestStream(unittest.TestCase):
             '{"id":1,"options":{"policy":"all","policy":"none"},' + scan,
         )
 
+    def test_largest_finite_integer_ids_survive_conversion(self) -> None:
+        largest = int(sys.float_info.max)
+        scan = {"operation": "scan", "language": "rust", "source_base64": ""}
+        for value in (largest, -largest):
+            self.assert_malformed_lines(json.dumps({**scan, "id": value * 2}))
+            for driver in (RUST, OCAML):
+                with self.subTest(driver=driver, value=value):
+                    reply, = run(driver, [{**scan, "id": value}])
+                    self.assertEqual(reply["id"], value)
+                    self.assertTrue(reply["ok"]["valid"])
+
     def test_large_ids_keep_their_value_on_success_and_refusal(self) -> None:
         common = {"operation": "scan", "language": "rust", "source_base64": ""}
         for driver in (RUST, OCAML):
