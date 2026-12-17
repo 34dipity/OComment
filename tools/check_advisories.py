@@ -35,6 +35,7 @@ import tomllib
 import urllib.error
 import urllib.request
 from http import HTTPStatus
+from http.client import HTTPException
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING or __package__:
@@ -210,7 +211,7 @@ def advisories(packages: list[tuple[str, str, str]]) -> Affected:
     while pending:
         try:
             results = fetch_page([queries[index] for index in pending])
-        except ValueError as error:
+        except (ValueError, HTTPException) as error:
             raise InvalidResponseError(str(error), found) from error
         except (urllib.error.URLError, TimeoutError) as error:
             if isinstance(error, urllib.error.HTTPError):

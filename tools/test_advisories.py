@@ -1,6 +1,7 @@
 import json
 import unittest
 from email.message import Message
+from http.client import IncompleteRead
 from io import BytesIO, StringIO
 from unittest.mock import patch
 from urllib.error import HTTPError
@@ -155,6 +156,18 @@ class BatchReplies(unittest.TestCase):
         self.assertIn("first is reported against npm:a", errors.getvalue())
         self.assertIn("invalid OSV response", errors.getvalue())
         self.assertNotIn("no longer reports", errors.getvalue())
+
+    def test_an_incomplete_http_body_fails_even_in_best_effort_mode(self) -> None:
+        response = BytesIO()
+        with (
+            patch("urllib.request.urlopen", return_value=response),
+            patch.object(response, "read", side_effect=IncompleteRead(b"{", 12)),
+            patch("sys.stderr", new_callable=StringIO) as errors,
+        ):
+            status = check_advisories.check_packages([("npm", "a", "1")], best_effort=True)
+        self.assertEqual(status, 1)
+        self.assertIn("invalid OSV response", errors.getvalue())
+        self.assertTrue(response.closed)
 
     def test_only_best_effort_allows_an_unreachable_service(self) -> None:
         for flags, status in (([], 1), (["--best-effort"], 0)):
