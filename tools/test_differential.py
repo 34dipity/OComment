@@ -59,6 +59,12 @@ class EditRefinement(unittest.TestCase):
         ):
             return differential.main([]), errors.getvalue()
 
+    def test_driver_mismatch_names_the_refinement_check(self) -> None:
+        changed = {**self.result, "output_base64": "WGM="}
+        code, message = self.compare(self.case, changed, self.result)
+        self.assertEqual(code, 1)
+        self.assertIn("refinement: driver mismatch: at-zero (rust)", message)
+
     def test_matching_replies_must_preserve_untouched_bytes(self) -> None:
         self.assertEqual(self.compare(self.case, self.result, self.result), (0, ""))
         corrupted = {**self.result, "output_base64": "WGM="}

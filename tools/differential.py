@@ -317,7 +317,7 @@ def main(argv):
         label = f"{case['id']} ({case['language']})"
         if not same_json(left, right):
             failures += 1
-            print(f"mismatch: {label}", file=sys.stderr)
+            print(f"refinement: driver mismatch: {label}", file=sys.stderr)
             print(json.dumps({"rust": left, "ocaml": right}, indent=2), file=sys.stderr)
             continue
         if "ok" not in left:
