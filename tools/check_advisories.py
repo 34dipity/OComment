@@ -172,10 +172,12 @@ def result_page(result: object) -> tuple[list[str], str]:
 
 def batch_results(document: object, count: int) -> list[tuple[list[str], str]]:
     if not isinstance(document, dict) or "error" in document:
-        raise InvalidResponseError("OSV returned an invalid batch")
+        message = "OSV returned an invalid batch"
+        raise InvalidResponseError(message)
     results = document.get("results")
     if not isinstance(results, list) or len(results) != count:
-        raise InvalidResponseError(f"OSV must return exactly {count} package results")
+        message = f"OSV must return exactly {count} package results"
+        raise InvalidResponseError(message)
     return [result_page(result) for result in results]
 
 
