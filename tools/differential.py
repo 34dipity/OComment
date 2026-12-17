@@ -80,7 +80,7 @@ def load_cases(documents: Documents) -> list[JsonObject]:
     cases = unique_cases(documents)
     minimum = load_floor()["cases"]
     if len(cases) < minimum:
-        raise SystemExit(
+        sys.exit(
             f"the corpus holds {len(cases)} case(s), fewer than the {minimum} required by "
             f"{FLOOR.relative_to(ROOT)}; cases live in {CORPUS.relative_to(ROOT)}/*.json"
         )
