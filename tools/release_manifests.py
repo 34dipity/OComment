@@ -79,7 +79,7 @@ end
 '''
 
 
-def scoop_manifest(repository: str, version: str, hashes: dict[str, str]) -> dict:
+def scoop_manifest(repository: str, version: str, hashes: dict[str, str]) -> dict[str, object]:
     target, suffix = TARGETS["windows_x64"]
     return {
         "version": version,

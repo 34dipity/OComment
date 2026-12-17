@@ -46,7 +46,7 @@ jobs:
         with:
           version: v2026.12.7
           install_args: python uv actionlint jq shfmt
-      - run: mise x -- uv run --with-requirements tools/requirements-ci.txt python -m mypy --strict tools/check_ci_contracts.py tools/sync_release_docs.py tools/test_sync_release_docs.py
+      - run: mise x -- uv run --with-requirements tools/requirements-ci.txt python -m mypy --strict --explicit-package-bases tools
       - run: mise x -- uv run --with-requirements tools/requirements-ci.txt python tools/check_ci_contracts.py
       - run: mise x -- actionlint
 
@@ -89,7 +89,7 @@ jobs:
         run: python3 tools/check_advisories.py
       - run: python3 tools/sync_release_docs.py --check
       - run: cargo build --manifest-path rust/Cargo.toml --locked -p ocomment
-      - run: mise x -- uv run --with-requirements tools/requirements-ci.txt python -m unittest tools/test_differential.py tools/test_hooks.py tools/test_release_metadata.py tools/test_publish_crates.py tools/test_docker_build.py tools/test_sync_release_docs.py tools/test_yaml_roundtrip.py
+      - run: mise x -- uv run --with-requirements tools/requirements-ci.txt python -m unittest tools/test_action_pins.py tools/test_differential.py tools/test_hooks.py tools/test_release_metadata.py tools/test_publish_crates.py tools/test_docker_build.py tools/test_sync_release_docs.py tools/test_validate_schemas.py tools/test_yaml_roundtrip.py
       - run: python3 tools/release_metadata.py --workspace --binary rust/target/debug/ocomment
       - run: python3 tools/check_directives.py
       - run: python3 tools/gen_docs.py --check
@@ -158,7 +158,7 @@ jobs:
           toolchain: 1.100.1
           components: rustfmt
       - run: cargo build --manifest-path rust/Cargo.toml --locked -p ocomment
-      - run: python3 -m pip install --disable-pip-version-check pyyaml==6.0.3
+      - run: python3 -m pip install --disable-pip-version-check --constraint tools/requirements-ci.txt PyYAML
       - name: Removing YAML comments never changes what the document parses to
         run: python3 tools/yaml_roundtrip.py --cases 200
       - name: Report the environment and the configuration OComment resolved

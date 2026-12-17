@@ -27,17 +27,18 @@ from __future__ import annotations
 import argparse
 import json
 import os
-import pathlib
 import re
 import shutil
 import subprocess
 import sys
 import urllib.error
 import urllib.request
+from typing import TYPE_CHECKING
 
-sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
-
-from check_ci_contracts import PINS
+if TYPE_CHECKING or __package__:
+    from .check_ci_contracts import PINS
+else:
+    from check_ci_contracts import PINS
 
 API = "https://api.github.com"
 
@@ -64,7 +65,7 @@ def github_token() -> str | None:
     return result.stdout.strip() or None if result.returncode == 0 else None
 
 
-def fetch(path: str) -> dict | None:
+def fetch(path: str) -> object:
     request = urllib.request.Request(f"{API}{path}")
     request.add_header("Accept", "application/vnd.github+json")
     token = github_token()
@@ -74,20 +75,26 @@ def fetch(path: str) -> dict | None:
         with urllib.request.urlopen(request, timeout=30) as response:
             return json.load(response)
     except urllib.error.HTTPError as error:
+        error.close()
         if error.code == 404:
             return None
-        raise Refused(f"{error.code} {error.reason}") from error
+        message = f"{error.code} {error.reason}"
+        raise Refused(message) from error
+
+
+def tag_target(document: object) -> tuple[str, str] | None:
+    match document:
+        case {"object": {"type": str() as kind, "sha": str() as digest}}:
+            if re.fullmatch(r"[0-9a-f]{40}", digest):
+                return kind, digest
+    return None
 
 
 def commit_for_tag(repo: str, tag: str) -> str | None:
-    reference = fetch(f"/repos/{repo}/git/ref/tags/{tag}")
-    if reference is None:
-        return None
-    target = reference["object"]
-    if target["type"] != "tag":
-        return target["sha"]
-    annotated = fetch(f"/repos/{repo}/git/tags/{target['sha']}")
-    return annotated["object"]["sha"] if annotated else target["sha"]
+    target = tag_target(fetch(f"/repos/{repo}/git/ref/tags/{tag}"))
+    if target and target[0] == "tag":
+        target = tag_target(fetch(f"/repos/{repo}/git/tags/{target[1]}"))
+    return target[1] if target and target[0] == "commit" else None
 
 
 def repository_of(action: str) -> str:
@@ -105,14 +112,15 @@ def check(name: str, digest: str, label: str) -> list[str]:
                     f"pointed it at, not the commit that was reviewed."
                 )
             ]
-        if fetch(f"/repos/{repo}/commits/{digest}") is None:
+        commit = fetch(f"/repos/{repo}/commits/{digest}")
+        if not isinstance(commit, dict) or commit.get("sha") != digest:
             return [f"{name}: {digest} is not a commit of {repo}"]
         return []
     if name in UNTAGGED:
         return [f"{name}: carries version {label} and is also listed as untagged"]
     tagged = commit_for_tag(repo, label)
     if tagged is None:
-        return [f"{name}: {repo} publishes no tag {label}"]
+        return [f"{name}: {repo} tag {label} does not resolve to a commit"]
     if tagged != digest:
         return [
             (
@@ -151,8 +159,7 @@ def main() -> int:
     parser.add_argument(
         "--best-effort",
         action="store_true",
-        help="report and pass when the API cannot be read, whatever the reason; "
-        "for a laptop, never for CI",
+        help="skip unavailable API responses locally and still fail on mismatched pins",
     )
     arguments = parser.parse_args()
 
@@ -160,13 +167,15 @@ def main() -> int:
         return 1
 
     failures: list[str] = []
+    incomplete = False
     for name, (digest, label) in sorted(PINS.items()):
         try:
             failures.extend(check(name, digest, label))
         except (Refused, urllib.error.URLError, TimeoutError) as error:
             if arguments.best_effort:
                 print(f"not checked: {name} could not be read ({error})")
-                return 0
+                incomplete = True
+                continue
             print(
                 f"{name}: could not read the GitHub API ({error}). This is the "
                 f"only check that can see an untrue pin, so it fails rather than "
@@ -179,6 +188,8 @@ def main() -> int:
         for failure in failures:
             print(failure, file=sys.stderr)
         return 1
+    if incomplete:
+        return 0
     exact = sum(1 for _, label in PINS.values() if EXACT_VERSION.match(label))
     print(
         f"{exact} action pins are the commit their version tag names upstream, "

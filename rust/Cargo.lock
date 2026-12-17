@@ -886,6 +886,12 @@ dependencies = [
 ]
 
 [[package]]
+name = "justjson"
+version = "0.3.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "d7e253b574775d0ebd7975c471fc18f72f0775a4d42b563b5fbc3c4068aa1075"
+
+[[package]]
 name = "leb128"
 version = "0.2.7"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -1028,6 +1034,7 @@ name = "ocomment-core"
 version = "0.1.0"
 dependencies = [
  "base64",
+ "justjson",
  "memchr",
  "proptest",
  "regex",

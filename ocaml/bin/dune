@@ -1,3 +1,3 @@
 (executable
  (name main)
- (libraries ocomment_ref yojson base64))
+ (libraries ocomment_ref yojson base64 jsonm))

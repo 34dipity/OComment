@@ -56,7 +56,7 @@ mise x -- uv run --with-requirements tools/requirements-ci.txt cargo xtask prefl
 ```
 
 Waiting eight minutes to be told about a stale manual page is not a review cycle.
-The preflight runs Ruff on the Python tools and mypy on the CI and documentation checks.
+The preflight runs Ruff and strict mypy checks on all Python tools and tests.
 Ruff uses the pinned defaults and ignores personal settings.
 The preflight also runs native tests, checks the generated documentation, and replays the regression cases.
 Every gate below that a laptop can run, runs there, in the order that fails soonest for the least money — and `tools/check_ci_contracts.py` holds the task against `.github/workflows/ci.yml`, so a gate added to CI cannot quietly stop running locally.
@@ -87,12 +87,13 @@ python3 tools/check_embedded_specs.py
 mise x -- uv run --with-requirements tools/requirements-ci.txt python tools/check_hooks.py
 mise x -- uv run --with-requirements tools/requirements-ci.txt python -m unittest tools/test_hooks.py tools/test_yaml_roundtrip.py
 mise x -- uv run --with-requirements tools/requirements-ci.txt python -m ruff check --isolated tools
+mise x -- uv run --with-requirements tools/requirements-ci.txt python -m mypy --strict --explicit-package-bases tools
 python3 tools/check_editor_ids.py
 mise x -- uv run --with-requirements tools/requirements-ci.txt python tools/check_ci_contracts.py
 python3 -m unittest tools/test_release_metadata.py tools/test_publish_crates.py
 python3 tools/check_directives.py
 python3 tools/validate_schemas.py
-python3 tools/yaml_roundtrip.py
+mise x -- uv run --with-requirements tools/requirements-ci.txt python tools/yaml_roundtrip.py
 cargo xtask package-list
 ocomment
 actionlint
@@ -119,11 +120,10 @@ It strips every one of them under all three layouts and all three policies — `
 A document PyYAML rejects *before* the removal is skipped: YAML has shapes a lexer cannot rule out and a parser will not take.
 
 ```sh
-python3 -m pip install pyyaml
 cargo build --manifest-path rust/Cargo.toml --locked -p ocomment
-python3 tools/yaml_roundtrip.py
-python3 tools/yaml_roundtrip.py --cases 200
-python3 tools/yaml_roundtrip.py --cases 20000 --seed 7
+mise x -- uv run --with-requirements tools/requirements-ci.txt python tools/yaml_roundtrip.py
+mise x -- uv run --with-requirements tools/requirements-ci.txt python tools/yaml_roundtrip.py --cases 200
+mise x -- uv run --with-requirements tools/requirements-ci.txt python tools/yaml_roundtrip.py --cases 20000 --seed 7
 ```
 
 CI runs `python3 tools/yaml_roundtrip.py --cases 200` in the `dogfood` job: the corpus and both enumerated sweeps run in full there — they are where the hazard lives and they are the same documents on every run — and only the pseudo-random set is cut, because its cost is linear and its value is not.

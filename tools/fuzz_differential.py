@@ -6,11 +6,12 @@ import pathlib
 import random
 import sys
 import tomllib
+from typing import TYPE_CHECKING
 
-if __package__:
-    from .differential import run
+if TYPE_CHECKING or __package__:
+    from .differential import JsonObject, run, same_json
 else:
-    from differential import run
+    from differential import JsonObject, run, same_json
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 RUST = ROOT / "rust/target/debug/examples/ref_driver"
@@ -18,6 +19,14 @@ OCAML = ROOT / "ocaml/_build/default/bin/main.exe"
 LANGUAGES = ROOT / "spec/languages.toml"
 
 DEFAULT_CASES = 2000
+
+Languages = list[tuple[str, list[str]]]
+Tokens = list[str | bytes]
+Options = dict[str, str | bool]
+Difference = tuple[JsonObject, JsonObject, JsonObject]
+FieldDifference = tuple[str, str, str]
+Signature = tuple[str, tuple[str, ...], tuple[FieldDifference, ...]]
+Reproduction = tuple[bytes, JsonObject, JsonObject, JsonObject]
 
 COMMENT_MARKERS = [
     "//", "///", "//!", "/*", "*/", "/**", "/*!", "(*", "*)", "<!--", "-->",
@@ -202,25 +211,27 @@ POLICIES = ["conservative", "standard", "all"]
 LAYOUTS = ["lines", "columns", "compact"]
 
 
-def built_in_languages():
+def built_in_languages() -> Languages:
     table = tomllib.loads(LANGUAGES.read_text(encoding="utf-8"))
     return [(entry["name"], entry["dialects"]) for entry in table["languages"]]
 
 
-def random_tokens(rng):
-    tokens = [rng.choice(TOKENS) for _ in range(rng.randint(1, 24))]
+def random_tokens(rng: random.Random) -> Tokens:
+    tokens: Tokens = [rng.choice(TOKENS) for _ in range(rng.randint(1, 24))]
     if rng.random() < 0.1:
         tokens[rng.randrange(len(tokens))] = rng.choice(INVALID_UTF8)
     return tokens
 
 
-def assemble(tokens):
+def assemble(tokens: Tokens) -> bytes:
     return b"".join(
         token if isinstance(token, bytes) else token.encode("utf-8") for token in tokens
     )
 
 
-def request(identifier, language, source, options, operation):
+def request(
+    identifier: str, language: str, source: bytes, options: Options, operation: str
+) -> JsonObject:
     return {
         "id": identifier,
         "operation": operation,
@@ -230,8 +241,8 @@ def request(identifier, language, source, options, operation):
     }
 
 
-def random_options(rng, dialects):
-    options = {"policy": rng.choice(POLICIES), "layout": rng.choice(LAYOUTS)}
+def random_options(rng: random.Random, dialects: list[str]) -> Options:
+    options: Options = {"policy": rng.choice(POLICIES), "layout": rng.choice(LAYOUTS)}
     if len(dialects) > 1:
         options["dialect"] = rng.choice(dialects)
     if rng.random() < 0.1:
@@ -241,89 +252,85 @@ def random_options(rng, dialects):
     return options
 
 
-def compare(requests):
+def compare(requests: list[JsonObject]) -> list[Difference]:
     rust = run(RUST, requests)
     ocaml = run(OCAML, requests)
     return [
         (item, left, right)
         for item, left, right in zip(requests, rust, ocaml, strict=True)
-        if left != right
+        if not same_json(left, right)
     ]
 
 
-def difference_paths(left, right, prefix=""):
+def field_differences(left: object, right: object, prefix: str = "") -> list[FieldDifference]:
     if type(left) is not type(right):
-        return [f"{prefix}:type"]
-    if isinstance(left, dict):
-        paths = []
+        return [(f"{prefix}:type", type(left).__name__, type(right).__name__)]
+    if isinstance(left, dict) and isinstance(right, dict):
+        differences: list[FieldDifference] = []
         for key in sorted(set(left) | set(right)):
+            field = f"{prefix}.{key}"
             if key not in left or key not in right:
-                paths.append(f"{prefix}.{key}:absent")
+                differences.append((f"{field}:absent", str(key in left), str(key in right)))
             else:
-                paths.extend(difference_paths(left[key], right[key], f"{prefix}.{key}"))
-        return paths
-    if isinstance(left, list):
+                differences.extend(field_differences(left[key], right[key], field))
+        return differences
+    if isinstance(left, list) and isinstance(right, list):
         if len(left) != len(right):
-            return [f"{prefix}:length"]
-        paths = []
-        for item, other in zip(left, right):
-            paths.extend(difference_paths(item, other, f"{prefix}[]"))
-        return sorted(set(paths))
-    return [] if left == right else [prefix]
+            longer = "left" if len(left) > len(right) else "right"
+            return [(f"{prefix}:length", longer, "")]
+        return [
+            difference
+            for item, other in zip(left, right, strict=True)
+            for difference in field_differences(item, other, f"{prefix}[]")
+        ]
+    if left == right:
+        return []
+    named = prefix.endswith((".message", ".kind", ".code", ".action", ".reason"))
+    values = (json.dumps(left), json.dumps(right)) if named else ("", "")
+    return [(prefix, *values)]
 
 
-def signature(language, left, right):
-    paths = tuple(sorted(set(difference_paths(left, right))))
-    named = []
-    for path in paths:
-        if path.endswith((".message", ".kind", ".code", ".action", ".reason")):
-            named.append((path, extract(left, path), extract(right, path)))
-    return (language, paths, tuple(named))
+def signature(language: str, left: object, right: object) -> Signature:
+    differences = field_differences(left, right)
+    paths = tuple(sorted({field for field, _, _ in differences}))
+    return language, paths, tuple(differences)
 
 
-def extract(value, path):
-    for step in path.lstrip(".").split("."):
-        if step.endswith("[]"):
-            step = step[:-2]
-            if not isinstance(value, dict) or step not in value:
-                return None
-            value = value[step]
-            if not isinstance(value, list) or not value:
-                return None
-            value = value[0]
-        elif isinstance(value, dict) and step in value:
-            value = value[step]
-        else:
-            return None
-    return value
+def mismatch_key(difference: Difference) -> Signature:
+    item, left, right = difference
+    return signature(item["language"], left.get("ok", left), right.get("ok", right))
 
 
-def shrink(item, tokens, language, budget):
+def shrink(
+    difference: Difference, tokens: Tokens, key: Signature, budget: int
+) -> Reproduction:
     current = list(tokens)
-    probes = budget
     changed = True
-    while changed and probes > 0:
+    while changed and budget > 0:
         changed = False
         index = 0
-        while index < len(current) and probes > 0:
+        while index < len(current) and budget > 0:
             candidate = current[:index] + current[index + 1 :]
             if not candidate:
                 break
-            probes -= 1
-            probe = request(item["id"], language, assemble(candidate), item["options"],
-                            item["operation"])
-            if compare([probe]):
+            budget -= 1
+            item = difference[0]
+            probe = request(
+                item["id"], item["language"], assemble(candidate), item["options"], item["operation"]
+            )
+            results = compare([probe])
+            if results and mismatch_key(results[0]) == key:
                 current = candidate
+                difference = results[0]
                 changed = True
             else:
                 index += 1
-    probe = request(item["id"], language, assemble(current), item["options"],
-                    item["operation"])
-    _, left, right = compare([probe])[0]
-    return assemble(current), left, right
+    return assemble(current), *difference
 
 
-def sweep(seed, cases, languages):
+def sweep(
+    seed: int, cases: int, languages: Languages
+) -> tuple[int, dict[str, Tokens], list[Difference]]:
     rng = random.Random(seed)
     total = 0
     divergences = []
@@ -353,7 +360,7 @@ def sweep(seed, cases, languages):
     return total, sources, divergences
 
 
-def main(argv):
+def main(argv: list[str]) -> int:
     parser = argparse.ArgumentParser(
         description="Fuzz the Rust engine against the OCaml reference.",
         epilog="An on-demand check. What it finds belongs in spec/fixtures/v1/hazards.json.",
@@ -371,6 +378,10 @@ def main(argv):
         help="single-token removals the shrinker may try per signature (default: 400)",
     )
     arguments = parser.parse_args(argv)
+    if arguments.cases <= 0:
+        parser.error("--cases must be positive")
+    if arguments.shrink_probes < 0:
+        parser.error("--shrink-probes cannot be negative")
     for executable, command in (
         (
             RUST,
@@ -389,22 +400,21 @@ def main(argv):
     seeds = arguments.seed or [1]
     languages = built_in_languages()
 
-    found = {}
+    found: dict[Signature, Reproduction] = {}
     total = 0
     diverged = 0
     for seed in seeds:
         count, sources, divergences = sweep(seed, arguments.cases, languages)
         total += count
         diverged += len(divergences)
-        for item, left, right in divergences:
-            key = signature(item["language"], left.get("ok", left), right.get("ok", right))
-            if key in found and len(assemble(sources[item["id"]])) >= len(found[key][0]):
+        for difference in divergences:
+            key = mismatch_key(difference)
+            tokens = sources[difference[0]["id"]]
+            if key in found and len(assemble(tokens)) >= len(found[key][0]):
                 continue
-            repro, shrunk_left, shrunk_right = shrink(
-                item, sources[item["id"]], item["language"], arguments.shrink_probes
-            )
-            if key not in found or len(repro) < len(found[key][0]):
-                found[key] = (repro, item, shrunk_left, shrunk_right)
+            reproduction = shrink(difference, tokens, key, arguments.shrink_probes)
+            if key not in found or len(reproduction[0]) < len(found[key][0]):
+                found[key] = reproduction
 
     print(
         f"{total} request(s) over {len(seeds)} seed(s) x {len(languages)} language(s) "

@@ -1,11 +1,15 @@
 #!/usr/bin/env python3
 import base64
 import json
+import math
 import pathlib
 import subprocess
 import sys
 import unicodedata
 from typing import Any
+
+JsonObject = dict[str, Any]
+Documents = list[tuple[pathlib.Path, JsonObject]]
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 RUST = ROOT / "rust/target/debug/examples/ref_driver"
@@ -25,7 +29,7 @@ TEXT_SAFE_CONTROL = frozenset("\n\r\t")
 TEXT_UNSAFE = frozenset("\u2028\u2029")
 
 
-def load_floor():
+def load_floor() -> dict[str, int]:
     floor = {}
     for number, line in enumerate(FLOOR.read_text(encoding="utf-8").splitlines(), start=1):
         stripped = line.strip()
@@ -33,84 +37,138 @@ def load_floor():
             continue
         parts = stripped.split()
         if len(parts) != 2 or not parts[1].isdigit():
-            raise SystemExit(f"{FLOOR.name}:{number}: expected `name count`, got {line!r}")
+            sys.exit(f"{FLOOR.name}:{number}: expected `name count`, got {line!r}")
+        if parts[0] in floor:
+            sys.exit(f"{FLOOR.name}:{number}: duplicate floor {parts[0]!r}")
         floor[parts[0]] = int(parts[1])
     for name in ("cases", "expectations"):
         if name not in floor:
-            raise SystemExit(f"{FLOOR.name}: no `{name}` floor")
+            sys.exit(f"{FLOOR.name}: no `{name}` floor")
     return floor
 
 
-FLOORS = load_floor()
-
-
-def load_documents():
+def load_documents() -> Documents:
     documents = []
     for path in sorted(CORPUS.glob("*.json")):
-        document = json.loads(path.read_text(encoding="utf-8"))
-        if document.get("version") != 1:
-            raise SystemExit(f"{path.name}: unsupported corpus version {document.get('version')!r}")
+        document = parse_object(path.read_text(encoding="utf-8"), path.name)
+        if not same_json(document.get("version"), 1):
+            sys.exit(f"{path.name}: unsupported corpus version {document.get('version')!r}")
+        if not isinstance(document.get("cases"), list):
+            sys.exit(f"{path.name}: expected an array of cases")
         documents.append((path, document))
     return documents
 
 
-def load_cases(documents):
+def unique_cases(documents: Documents) -> list[JsonObject]:
     cases = []
-    origin = {}
+    origin: dict[str, str] = {}
     for path, document in documents:
-        for case in document["cases"]:
-            identifier = case["id"]
+        for position, case in enumerate(document["cases"], start=1):
+            identifier = case.get("id") if isinstance(case, dict) else None
+            if not isinstance(identifier, str) or not identifier.strip():
+                sys.exit(f"{path.name}: expected a fixture id in case {position}")
             if identifier in origin:
-                raise SystemExit(
+                sys.exit(
                     f"duplicate fixture id `{identifier}` in {origin[identifier]} and {path.name}"
                 )
             origin[identifier] = path.name
             cases.append(case)
-    if len(cases) < FLOORS["cases"]:
-        raise SystemExit(
-            f"the corpus holds {len(cases)} case(s), fewer than the {FLOORS['cases']} required by "
+    return cases
+
+
+def load_cases(documents: Documents) -> list[JsonObject]:
+    cases = unique_cases(documents)
+    minimum = load_floor()["cases"]
+    if len(cases) < minimum:
+        sys.exit(
+            f"the corpus holds {len(cases)} case(s), fewer than the {minimum} required by "
             f"{FLOOR.relative_to(ROOT)}; cases live in {CORPUS.relative_to(ROOT)}/*.json"
         )
     return cases
 
 
-def source_bytes(case):
+def decode_binary(field: str, value: object) -> bytes:
+    try:
+        return canonical_bytes(field, value)
+    except (ValueError, TypeError) as error:
+        raise SystemExit(str(error)) from error
+
+
+def text_bytes(field: str, value: object) -> bytes:
+    if not isinstance(value, str):
+        sys.exit(f"{field}: expected a string")
+    try:
+        return value.encode("utf-8")
+    except UnicodeEncodeError as error:
+        message = f"{field}: invalid UTF-8 ({error})"
+        raise SystemExit(message) from error
+
+
+def source_bytes(case: JsonObject) -> bytes:
     encoded = "source_base64" in case
     text = "source_utf8" in case
     if encoded == text:
-        raise SystemExit(f"{case['id']}: exactly one of `source_utf8` and `source_base64`")
+        sys.exit(f"{case['id']}: exactly one of `source_utf8` and `source_base64`")
     if encoded:
-        return base64.b64decode(case["source_base64"], validate=True)
-    return case["source_utf8"].encode("utf-8")
+        return decode_binary("source_base64", case["source_base64"])
+    return text_bytes("source_utf8", case["source_utf8"])
 
 
-def request(case):
+def operation_payload(case: JsonObject, operation: str) -> JsonObject:
+    match operation:
+        case "scan" | "transform":
+            required = None
+        case "transform-spans":
+            required = "spans"
+        case "apply_edits":
+            required = "edits"
+        case "scan-profile" | "transform-profile":
+            required = "profile"
+        case _:
+            sys.exit(f"{case['id']}: unknown operation {operation!r}")
+    payload = {key: case[key] for key in PAYLOAD_KEYS if key in case}
+    if payload.keys() - {required}:
+        sys.exit(f"{case['id']}: unexpected payload for {operation}")
+    if required and not isinstance(payload.get(required), dict if required == "profile" else list):
+        sys.exit(f"{case['id']}: expected {required} for {operation}")
+    return payload
+
+
+def request(case: JsonObject) -> JsonObject:
+    if unknown := case.keys() - FIELD_ORDER:
+        sys.exit(f"{case['id']}: unknown fixture fields {sorted(unknown)}")
+    for name in ("language", "operation", "dialect", "note"):
+        if (name == "language" or name in case) and not isinstance(case.get(name), str):
+            sys.exit(f"{case['id']}: expected a string for {name}")
+    overrides = case.get("options", {})
+    if not isinstance(overrides, dict):
+        sys.exit(f"{case['id']}: expected an options object")
     options = dict(DEFAULT_OPTIONS)
-    options.update(case.get("options", {}))
+    options.update(overrides)
     if "dialect" in case:
+        if "dialect" in overrides:
+            sys.exit(f"{case['id']}: define dialect only once")
         options["dialect"] = case["dialect"]
-    value = {
+    operation = case.get("operation", "transform")
+    return {
         "id": case["id"],
-        "operation": case.get("operation", "transform"),
+        "operation": operation,
         "language": case["language"],
         "source_base64": base64.b64encode(source_bytes(case)).decode(),
         "options": options,
+        **operation_payload(case, operation),
     }
-    for key in PAYLOAD_KEYS:
-        if key in case:
-            value[key] = case[key]
-    return value
 
 
-def expected_bytes(expect):
+def expected_bytes(expect: JsonObject) -> bytes | None:
     if "output_base64" in expect:
-        return base64.b64decode(expect["output_base64"], validate=True)
+        return decode_binary("output_base64", expect["output_base64"])
     if "output_utf8" in expect:
-        return expect["output_utf8"].encode("utf-8")
+        return text_bytes("output_utf8", expect["output_utf8"])
     return None
 
 
-def observed_comments(report):
+def observed_comments(report: JsonObject) -> list[JsonObject]:
     return [
         {
             "start": comment["span"]["start"],
@@ -122,7 +180,7 @@ def observed_comments(report):
     ]
 
 
-def observed_runs(report):
+def observed_runs(report: JsonObject) -> list[JsonObject]:
     return [
         {
             "start": run["span"]["start"],
@@ -135,18 +193,25 @@ def observed_runs(report):
     ]
 
 
-def observed_diagnostics(report):
+def observed_diagnostics(report: JsonObject) -> list[JsonObject]:
     return [
         {"code": item["code"], "start": item["span"]["start"], "end": item["span"]["end"]}
         for item in report["diagnostics"]
     ]
 
 
-def check_expect(case, payload):
+def check_expect(case: JsonObject, payload: JsonObject) -> list[str]:
     expect = case["expect"]
+    if not isinstance(expect, dict):
+        sys.exit("expect: expected an object")
+    fields = {"valid", "comments", "runs", "diagnostics", "output_utf8", "output_base64"}
+    if unknown := expect.keys() - fields:
+        sys.exit(f"expect: unknown fields {sorted(unknown)}")
+    if "output_base64" in expect and "output_utf8" in expect:
+        sys.exit("expect: choose either output_base64 or output_utf8")
     report = payload.get("report", payload)
     failures = []
-    if "valid" in expect and report["valid"] != expect["valid"]:
+    if "valid" in expect and not same_json(report["valid"], expect["valid"]):
         failures.append(f"valid: expected {expect['valid']}, got {report['valid']}")
     for name, observed in (
         ("comments", observed_comments),
@@ -155,7 +220,7 @@ def check_expect(case, payload):
     ):
         if name in expect:
             actual = observed(report)
-            if actual != expect[name]:
+            if not same_json(actual, expect[name]):
                 failures.append(
                     f"{name}: expected {json.dumps(expect[name])}, got {json.dumps(actual)}"
                 )
@@ -164,30 +229,75 @@ def check_expect(case, payload):
         if "output_base64" not in payload:
             failures.append("output: this operation writes no bytes to pin")
         else:
-            actual = base64.b64decode(payload["output_base64"], validate=True)
-            if actual != wanted:
-                failures.append(f"output: expected {wanted!r}, got {actual!r}")
+            output = decode_binary("output_base64", payload["output_base64"])
+            if output != wanted:
+                failures.append(f"output: expected {wanted!r}, got {output!r}")
     return failures
 
 
-def run(executable, requests):
+def same_json(left: object, right: object) -> bool:
+    return json.dumps(left, sort_keys=True) == json.dumps(right, sort_keys=True)
+
+
+def parse_object(text: str, origin: str) -> JsonObject:
+    def unique(pairs: list[tuple[str, object]]) -> JsonObject:
+        fields: JsonObject = {}
+        for key, value in pairs:
+            if key in fields:
+                sys.exit(f"{origin}: duplicate JSON field {key!r}")
+            fields[key] = value
+        return fields
+
+    def finite(token: str) -> float:
+        number = float(token)
+        if not math.isfinite(number):
+            sys.exit(f"{origin}: expected a finite number, got {token!r}")
+        return number
+
+    result = json.loads(text, object_pairs_hook=unique, parse_float=finite, parse_constant=finite)
+    if not isinstance(result, dict):
+        sys.exit(f"{origin}: expected a JSON object")
+    return result
+
+
+def complete_report(operation: str | None, payload: JsonObject) -> bool:
+    if operation in (None, "apply_edits"):
+        return True
+    report = payload if operation in ("scan", "scan-profile") else payload.get("report")
+    return (
+        isinstance(report, dict)
+        and isinstance(report.get("language"), str)
+        and isinstance(report.get("valid"), bool)
+        and isinstance(report.get("comments"), list)
+        and isinstance(report.get("diagnostics"), list)
+        and isinstance(report.get("runs", []), list)
+    )
+
+
+def run(executable: pathlib.Path | str, requests: list[JsonObject]) -> list[JsonObject]:
     payload = "".join(json.dumps(item, separators=(",", ":")) + "\n" for item in requests)
     completed = subprocess.run([str(executable)], input=payload, text=True, capture_output=True, check=True)
-    replies = [json.loads(line) for line in completed.stdout.split("\n") if line]
+    replies = [parse_object(line, str(executable)) for line in completed.stdout.split("\n") if line]
     if len(replies) != len(requests):
         message = f"{executable}: {len(replies)} replies to {len(requests)} requests"
         raise SystemExit(message)
     for item, reply in zip(requests, replies, strict=True):
-        if not isinstance(reply, dict) or reply.get("id") != item["id"]:
+        if "id" not in reply or not same_json(reply["id"], item["id"]):
             message = f"{executable}: expected reply for {item['id']!r}, got {reply!r}"
             raise SystemExit(message)
         if ("ok" in reply) == ("error" in reply):
             message = f"{executable}: expected one outcome for {item['id']!r}"
             raise SystemExit(message)
+        if ("ok" in reply and not isinstance(reply["ok"], dict)) or (
+            "error" in reply and not isinstance(reply["error"], str)
+        ):
+            sys.exit(f"{executable}: invalid outcome for {item['id']!r}")
+        if "ok" in reply and not complete_report(item.get("operation"), reply["ok"]):
+            sys.exit(f"{executable}: malformed report for {item['id']!r}")
     return replies
 
 
-def text_safe(raw):
+def text_safe(raw: bytes) -> bool:
     try:
         text = raw.decode("utf-8")
     except UnicodeDecodeError:
@@ -199,9 +309,9 @@ def text_safe(raw):
     )
 
 
-def recorded_expect(payload):
+def recorded_expect(payload: JsonObject) -> JsonObject:
     report = payload.get("report", payload)
-    expect = {}
+    expect: JsonObject = {}
     if "comments" in report:
         expect["valid"] = report["valid"]
         expect["comments"] = observed_comments(report)
@@ -210,7 +320,7 @@ def recorded_expect(payload):
             expect["runs"] = runs
         expect["diagnostics"] = observed_diagnostics(report)
     if "output_base64" in payload:
-        output = base64.b64decode(payload["output_base64"], validate=True)
+        output = decode_binary("output_base64", payload["output_base64"])
         if len(output) <= MAX_RECORDED_OUTPUT:
             if text_safe(output):
                 expect["output_utf8"] = output.decode("utf-8")
@@ -219,14 +329,18 @@ def recorded_expect(payload):
     return expect
 
 
-def record(documents, agreed):
-    added = 0
+def record(documents: Documents, agreed: dict[str, JsonObject]) -> int:
+    expectations = {
+        case["id"]: recorded_expect(agreed[case["id"]])
+        for case in unique_cases(documents)
+        if "expect" not in case
+    }
     for path, document in documents:
-        for case in document["cases"]:
-            if "expect" in case:
-                continue
-            case["expect"] = recorded_expect(agreed[case["id"]])
-            added += 1
+        missing = [case for case in document["cases"] if "expect" not in case]
+        if not missing:
+            continue
+        for case in missing:
+            case["expect"] = expectations[case["id"]]
         document["cases"] = [
             {key: case[key] for key in FIELD_ORDER if key in case} for case in document["cases"]
         ]
@@ -234,11 +348,7 @@ def record(documents, agreed):
         if text != path.read_text(encoding="utf-8"):
             path.write_text(text, encoding="utf-8")
             print(f"{path.name}: rewritten")
-    return added
-
-
-def same_json(left: object, right: object) -> bool:
-    return json.dumps(left, sort_keys=True) == json.dumps(right, sort_keys=True)
+    return len(expectations)
 
 
 def check_edit_replay(case: dict[str, Any], payload: dict[str, Any]) -> str | None:
@@ -304,7 +414,7 @@ def _replay(case: dict[str, Any], payload: dict[str, Any]) -> str | None:
     return None
 
 
-def main(argv):
+def main(argv: list[str]) -> int:
     unknown = [argument for argument in argv if argument != "--record"]
     if unknown:
         print(f"unsupported argument(s): {' '.join(unknown)}", file=sys.stderr)

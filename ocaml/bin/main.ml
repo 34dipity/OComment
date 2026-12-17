@@ -59,13 +59,12 @@ let transform_json result = `Assoc [
   "report", scan_json result.report;
   "source_map", `List (List.map source_map_json result.source_map)]
 
-let member_string name json = Yojson.Safe.Util.member name json |> Yojson.Safe.Util.to_string
-
 let comment_kind_of_string = function
   | "line" -> Line | "block" -> Block | "doc-line" -> DocLine
   | "doc-block" -> DocBlock | "directive" -> Directive | "license" -> License
   | "html-comment" -> HtmlComment | "shebang" -> Shebang | "encoding" -> Encoding
   | "optimizer-hint" -> OptimizerHint | "version-comment" -> VersionComment
+  | "load-bearing" -> LoadBearing
   | value -> failwith ("unknown comment kind `" ^ value ^ "`")
 
 let dialect_of_string = function
@@ -93,30 +92,37 @@ let dialect_of_string = function
   | "cryptol-markdown" -> CryptolMarkdown
   | value -> failwith ("unknown dialect `" ^ value ^ "`")
 
-let strings name json =
-  match Yojson.Safe.Util.member name json with
-  | `Null -> []
-  | value -> Yojson.Safe.Util.to_list value |> List.map Yojson.Safe.Util.to_string
+let read_fields label json read =
+  let remaining = ref (Yojson.Safe.Util.to_assoc json) in
+  let get name fallback =
+    match List.assoc_opt name !remaining with
+    | None -> fallback
+    | Some value ->
+      remaining := List.remove_assoc name !remaining;
+      value in
+  let result = read get in
+  match !remaining with
+  | [] -> result
+  | (name, _) :: _ -> failwith ("unknown " ^ label ^ " field " ^ name)
+
+let byte_span get =
+  let open Yojson.Safe.Util in
+  { start = get "start" `Null |> to_int; finish = get "end" `Null |> to_int }
 
 let external_spans json =
-  match Yojson.Safe.Util.member "spans" json with
-  | `Null -> []
-  | value -> Yojson.Safe.Util.to_list value |> List.map (fun item ->
-      let start = Yojson.Safe.Util.member "start" item |> Yojson.Safe.Util.to_int in
-      let finish = Yojson.Safe.Util.member "end" item |> Yojson.Safe.Util.to_int in
-      let kind = Yojson.Safe.Util.member "kind" item |> Yojson.Safe.Util.to_string |>
-        comment_kind_of_string in
-      ({ start; finish }, kind))
+  let open Yojson.Safe.Util in
+  to_list json |> List.map (fun item ->
+    read_fields "span" item (fun get ->
+      let kind = get "kind" `Null |> to_string |> comment_kind_of_string in
+      byte_span get, kind))
 
 let edits_of_json source_length json =
-  let edits = match Yojson.Safe.Util.member "edits" json with
-    | `Null -> failwith "missing edits"
-    | value -> Yojson.Safe.Util.to_list value |> List.map (fun item ->
-      let span = Yojson.Safe.Util.member "span" item in
-      let start = Yojson.Safe.Util.member "start" span |> Yojson.Safe.Util.to_int in
-      let finish = Yojson.Safe.Util.member "end" span |> Yojson.Safe.Util.to_int in
-      let replacement = member_string "replacement_base64" item |> base64_decode in
-      ({ span = { start; finish }; replacement } : edit)) in
+  let open Yojson.Safe.Util in
+  let edits = to_list json |> List.map (fun item ->
+    read_fields "edit" item (fun get ->
+      let span = read_fields "edit span" (get "span" `Null) byte_span in
+      let replacement = get "replacement_base64" `Null |> to_string |> base64_decode in
+      ({ span; replacement } : edit))) in
   let rec validate cursor index = function
     | [] -> edits
     | edit :: tail ->
@@ -126,126 +132,196 @@ let edits_of_json source_length json =
       else validate edit.span.finish (index + 1) tail in
   validate 0 0 edits
 
-let bool_or default name json =
-  match Yojson.Safe.Util.member name json with `Bool value -> value | _ -> default
+let expiring_tag (tag, age) =
+  let invalid () = failwith ("invalid expiry for " ^ tag) in
+  let days, scale = match age with
+    | `Int days -> days, 1
+    | `String value ->
+      let value = unicode_trim value in
+      let digits, scale = match String.length value with
+        | 0 -> invalid ()
+        | length ->
+          let prefix () = unicode_trim (String.sub value 0 (length - 1)) in
+          match value.[length - 1] with
+          | 'w' | 'W' -> prefix (), 7
+          | 'd' | 'D' -> prefix (), 1
+          | _ -> value, 1 in
+      let digits = if String.starts_with ~prefix:"+" digits then
+          String.sub digits 1 (String.length digits - 1)
+        else digits in
+      if not (String.for_all (function '0' .. '9' -> true | _ -> false) digits)
+      then invalid ();
+      (match int_of_string_opt digits with Some days -> days, scale | None -> invalid ())
+    | _ -> invalid () in
+  if days < 0 || days > 4_294_967_295 / scale then invalid ();
+  tag
 
-let string_or default name json =
-  match Yojson.Safe.Util.member name json with `String value -> value | _ -> default
+let allow_rules json = read_fields "allow" json (fun get ->
+  let open Yojson.Safe.Util in
+  let line_limit name minimum = match get name `Null with
+    | `Null -> None
+    | `Int value when value >= minimum -> Some value
+    | `Intlit digits when Option.is_some (Nativeint.of_string_opt ("0u" ^ digits)) -> Some max_int
+    | _ -> failwith ("invalid " ^ name) in
+  { tags = get "tags" (`List []) |> to_list |> List.map to_string;
+    max_lines = line_limit "max_lines" 0;
+    max_doc_lines = line_limit "max_doc_lines" 1;
+    trailing = get "trailing" `Null |> to_bool_option;
+    expiring_tags = get "expiry" (`Assoc []) |> to_assoc |> List.map expiring_tag })
 
-let list_or_empty name json =
-  match Yojson.Safe.Util.member name json with
-  | `Null -> [] | value -> Yojson.Safe.Util.to_list value
+let style_rules json = read_fields "style" json (fun get ->
+  let open Yojson.Safe.Util in
+  let wrap = match get "wrap" (`String "preserve") with
+    | `String "sentence" -> Sentence
+    | `String "unwrap" -> Unwrap
+    | `String "preserve" -> Preserve
+    | _ -> failwith "invalid wrap" in
+  { wrap;
+    space_after_marker = get "space_after_marker" `Null |> to_bool_option;
+    trailing_whitespace = get "trailing_whitespace" `Null |> to_bool_option })
 
-let profile_of_json json =
-  let line_comments = list_or_empty "line_comments" json |> List.map (fun item ->
-    ({ line_start = member_string "start" item;
-       requires_boundary = bool_or false "requires_boundary" item;
-       requires_line_start = bool_or false "requires_line_start" item;
-       requires_first_nonblank = bool_or false "requires_first_nonblank" item;
-       ends_at_lf = bool_or false "ends_at_lf" item;
-       forbidden_after = string_or "" "forbidden_after" item;
-       line_kind = comment_kind_of_string (string_or "line" "kind" item) } : line_delimiter)) in
-  let block_comments = list_or_empty "block_comments" json |> List.map (fun item ->
-    ({ block_start = member_string "start" item;
-       block_end_token = member_string "end" item;
-       nested = bool_or false "nested" item;
-       block_kind = comment_kind_of_string (string_or "line" "kind" item) } : block_delimiter)) in
-  let string_delimiters = list_or_empty "strings" json |> List.map (fun item ->
-    ({ string_start = member_string "start" item;
-       string_end = member_string "end" item;
-       escape = (match Yojson.Safe.Util.member "escape" item with
-         | `String value -> Some value | _ -> None);
-       multiline = bool_or false "multiline" item } : string_delimiter)) in
-  let protected_patterns = list_or_empty "protected_patterns" json |> List.map (fun item ->
-    ({ pattern = member_string "contains" item; reason = member_string "reason" item;
-       tier = (match Yojson.Safe.Util.member "tier" item with
-         | `String "load-bearing" -> ProfileLoadBearing
-         | _ -> Tool) }
-      : protected_pattern)) in
-  ({ doc_continuation = bool_or false "doc_continuation" json;
-     name = member_string "name" json; extensions = strings "extensions" json;
-     line_comments; block_comments; strings = string_delimiters; protected_patterns }
-    : declarative_profile)
+let protected_pattern json = read_fields "protected pattern" json (fun get ->
+  let open Yojson.Safe.Util in
+  let tier = match get "tier" (`String "tool") with
+    | `String "tool" -> Tool
+    | `String "load-bearing" -> ProfileLoadBearing
+    | _ -> failwith "invalid protection tier" in
+  { pattern = get "contains" `Null |> to_string;
+    reason = get "reason" `Null |> to_string;
+    tier })
 
-let options json =
-  let policy = match Yojson.Safe.Util.member "policy" json with
+let string_list get name =
+  get name (`List []) |> Yojson.Safe.Util.to_list |> List.map Yojson.Safe.Util.to_string
+
+let profile_of_json json = read_fields "profile" json (fun get ->
+  let open Yojson.Safe.Util in
+  let items name read = get name (`List []) |> to_list |> List.map read in
+  let token get name = get name `Null |> to_string in
+  let flag get name = get name (`Bool false) |> to_bool in
+  let kind get = get "kind" (`String "line") |> to_string |> comment_kind_of_string in
+  let line item = read_fields "line delimiter" item (fun get ->
+    { line_start = token get "start";
+      requires_boundary = flag get "requires_boundary";
+      requires_line_start = flag get "requires_line_start";
+      requires_first_nonblank = flag get "requires_first_nonblank";
+      ends_at_lf = flag get "ends_at_lf";
+      forbidden_after = get "forbidden_after" (`String "") |> to_string;
+      line_kind = kind get }) in
+  let block item = read_fields "block delimiter" item (fun get ->
+    { block_start = token get "start";
+      block_end_token = token get "end";
+      nested = flag get "nested";
+      block_kind = kind get }) in
+  let string item = read_fields "string delimiter" item (fun get ->
+    { string_start = token get "start";
+      string_end = token get "end";
+      escape = get "escape" `Null |> to_string_option;
+      multiline = flag get "multiline" }) in
+  ignore (string_list get "filenames");
+  { name = token get "name";
+    doc_continuation = flag get "doc_continuation";
+    extensions = string_list get "extensions";
+    line_comments = items "line_comments" line;
+    block_comments = items "block_comments" block;
+    strings = items "strings" string;
+    protected_patterns = items "protected_patterns" protected_pattern })
+
+let options json = read_fields "options" json (fun get ->
+  let open Yojson.Safe.Util in
+  let policy = match get "policy" (`String "conservative") with
     | `String "all" -> All
     | `String ("standard" | "safe") -> (Standard : policy)
     | `String "none" -> RemoveNothing
-    | _ -> Conservative in
-  let layout = match Yojson.Safe.Util.member "layout" json with `String "columns" -> Columns | `String "compact" -> Compact | _ -> Lines in
-  let dialect = match Yojson.Safe.Util.member "dialect" json with `String value -> dialect_of_string value | _ -> Standard in
-  let force_invalid = match Yojson.Safe.Util.member "force_invalid" json with `Bool value -> value | _ -> false in
-  let force_protected = match Yojson.Safe.Util.member "force_protected" json with `Bool value -> value | _ -> false in
-  let keep_kinds = strings "keep_kinds" json |> List.map comment_kind_of_string in
-  let remove_kinds = strings "remove_kinds" json |> List.map comment_kind_of_string in
-  let keep_regex = strings "keep_regex" json in
-  let remove_regex = strings "remove_regex" json in
+    | `String ("conservative" | "legal") -> Conservative
+    | _ -> failwith "invalid policy" in
+  let layout = match get "layout" (`String "lines") with
+    | `String "columns" -> Columns
+    | `String "compact" -> Compact
+    | `String "lines" -> Lines
+    | _ -> failwith "invalid layout" in
+  let dialect = get "dialect" (`String "standard") |> to_string |> dialect_of_string in
+  let force_invalid = get "force_invalid" (`Bool false) |> to_bool in
+  let force_protected = get "force_protected" (`Bool false) |> to_bool in
+  let strings = string_list get in
+  let keep_kinds = strings "keep_kinds" |> List.map comment_kind_of_string in
+  let remove_kinds = strings "remove_kinds" |> List.map comment_kind_of_string in
+  let keep_regex = strings "keep_regex" in
+  let remove_regex = strings "remove_regex" in
+  let allow = allow_rules (get "allow" (`Assoc [])) in
+  let style = style_rules (get "style" (`Assoc [])) in
+  let protected = get "protected" (`List []) |> to_list |> List.map protected_pattern in
   ({ scan = { policy; dialect; force_invalid; force_protected; keep_kinds;
-      remove_kinds; keep_regex; remove_regex;
-      allow = (match Yojson.Safe.Util.member "allow" json with
-        | `Assoc _ as allow ->
-          { tags = (match Yojson.Safe.Util.member "tags" allow with
-              | `List items -> List.filter_map (function `String s -> Some s | _ -> None) items
-              | _ -> []);
-            max_lines = (match Yojson.Safe.Util.member "max_lines" allow with
-              | `Int value -> Some value | _ -> None);
-            max_doc_lines = (match Yojson.Safe.Util.member "max_doc_lines" allow with
-              | `Null -> None
-              | `Int value when value > 0 -> Some value
-              | `Intlit digits when Option.is_some (Nativeint.of_string_opt ("0u" ^ digits)) ->
-                Some max_int
-              | _ -> failwith "max_doc_lines must be a positive integer");
-            trailing = (match Yojson.Safe.Util.member "trailing" allow with
-              | `Bool value -> Some value | _ -> None);
-            expiring_tags = (match Yojson.Safe.Util.member "expiry" allow with
-              | `Assoc entries -> List.map fst entries
-              | _ -> []) }
-        | _ -> { tags = []; max_lines = None; max_doc_lines = None; trailing = None; expiring_tags = [] });
-      style = (match Yojson.Safe.Util.member "style" json with
-        | `Assoc _ as style ->
-          { wrap = (match Yojson.Safe.Util.member "wrap" style with
-              | `String "sentence" -> Sentence
-              | `String "unwrap" -> Unwrap
-              | _ -> Preserve);
-            space_after_marker = (match Yojson.Safe.Util.member "space_after_marker" style with
-              | `Bool value -> Some value | _ -> None);
-            trailing_whitespace = (match Yojson.Safe.Util.member "trailing_whitespace" style with
-              | `Bool value -> Some value | _ -> None) }
-        | _ -> { wrap = Preserve; space_after_marker = None; trailing_whitespace = None });
-      protected = list_or_empty "protected" json |> List.map (fun item ->
-        ({ pattern = member_string "contains" item; reason = member_string "reason" item;
-           tier = (match Yojson.Safe.Util.member "tier" item with
-             | `String "load-bearing" -> ProfileLoadBearing
-             | _ -> Tool) } : protected_pattern)) }; layout } : transform_options)
+      remove_kinds; keep_regex; remove_regex; allow; style; protected };
+     layout } : transform_options))
 
-let handle json =
-  let id = Yojson.Safe.Util.member "id" json in
+let handle id fields =
   try
-    let operation = member_string "operation" json in
-    let language = match language_of_string (member_string "language" json) with Ok value -> value | Error message -> failwith message in
-    let source = base64_decode (member_string "source_base64" json) in
-    let options = options (Yojson.Safe.Util.member "options" json) in
-    let ok = match operation with
+    let ok = read_fields "request" fields (fun get ->
+      let text name = get name `Null |> Yojson.Safe.Util.to_string in
+      let operation = text "operation" in
+      let language = match language_of_string (text "language") with
+        | Ok value -> value
+        | Error message -> failwith message in
+      let source = base64_decode (text "source_base64") in
+      let options = options (get "options" (`Assoc [])) in
+      match operation with
       | "apply_edits" ->
-        let edits = edits_of_json (Bytes.length source) json in
+        let edits = edits_of_json (Bytes.length source) (get "edits" `Null) in
         `Assoc ["output_base64", `String (base64_encode (apply_edits source edits))]
       | "scan" -> scan_json (scan source language options.scan)
       | "transform" -> transform_json (transform source language options)
-      | "transform-spans" -> (match transform_spans source language (external_spans json) options with
+      | "transform-spans" -> (match transform_spans source language (external_spans (get "spans" `Null)) options with
           | Ok result -> transform_json result | Error message -> failwith message)
       | "scan-profile" -> (match scan_profile source
-          (profile_of_json (Yojson.Safe.Util.member "profile" json)) options.scan with
+          (profile_of_json (get "profile" `Null)) options.scan with
           | Ok report -> scan_json report | Error message -> failwith message)
       | "transform-profile" -> (match transform_profile source
-          (profile_of_json (Yojson.Safe.Util.member "profile" json)) options with
+          (profile_of_json (get "profile" `Null)) options with
           | Ok result -> transform_json result | Error message -> failwith message)
-      | _ -> failwith ("unsupported operation `" ^ operation ^ "`")
+      | _ -> failwith ("unsupported operation `" ^ operation ^ "`"))
     in `Assoc ["id", id; "ok", ok]
   with exn -> `Assoc ["id", id; "error", `String (Printexc.to_string exn)]
+
+let valid_json line =
+  let module Names = Set.Make (String) in
+  let decoder = Jsonm.decoder ~encoding:`UTF_8 (`String line) in
+  let rec loop remaining objects =
+    match Jsonm.decode decoder with
+    | `Lexeme (`Os | `As) when remaining = 0 -> false
+    | `Lexeme `As -> loop (remaining - 1) objects
+    | `Lexeme `Ae -> loop (remaining + 1) objects
+    | `Lexeme `Os -> loop (remaining - 1) (Names.empty :: objects)
+    | `Lexeme `Oe ->
+      (match objects with _ :: rest -> loop (remaining + 1) rest | [] -> false)
+    | `Lexeme (`Name name) ->
+      (match objects with
+       | fields :: rest when not (Names.mem name fields) ->
+         loop remaining (Names.add name fields :: rest)
+       | _ -> false)
+    | `Lexeme (`Float number) when not (Float.is_finite number) -> false
+    | `Lexeme _ -> loop remaining objects
+    | `End -> true
+    | `Error _ | `Await -> false
+  in loop 127 []
+
+let response line =
+  let error message = `Assoc ["id", `Null; "error", `String message] in
+  if not (String.is_valid_utf_8 line) then error "invalid UTF-8" else
+  if not (valid_json line) then error "invalid JSON" else
+  match Yojson.Safe.from_string line with
+  | `Assoc fields ->
+    (match List.assoc_opt "id" fields with
+     | Some id -> handle id (`Assoc (List.remove_assoc "id" fields))
+     | None -> error "missing id")
+  | _ -> error "expected a request object"
+  | exception Yojson.Json_error message -> error message
 
 let () =
   try while true do
     let line = input_line stdin in
-    if String.trim line <> "" then (Yojson.Safe.from_string line |> handle |> Yojson.Safe.to_channel stdout; output_char stdout '\n'; flush stdout)
+    let blank = function ' ' | '\t' | '\r' -> true | _ -> false in
+    if not (String.for_all blank line) then (
+      Yojson.Safe.to_channel stdout (response line);
+      output_char stdout '\n';
+      flush stdout)
   done with End_of_file -> ()

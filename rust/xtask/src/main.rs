@@ -255,9 +255,8 @@ fn preflight(arguments: &[String]) -> Result<()> {
             "-m",
             "mypy",
             "--strict",
-            "tools/check_ci_contracts.py",
-            "tools/sync_release_docs.py",
-            "tools/test_sync_release_docs.py",
+            "--explicit-package-bases",
+            "tools",
         ],
     )?;
 
@@ -338,12 +337,14 @@ fn preflight(arguments: &[String]) -> Result<()> {
         [
             "-m",
             "unittest",
+            "tools/test_action_pins.py",
             "tools/test_differential.py",
             "tools/test_hooks.py",
             "tools/test_release_metadata.py",
             "tools/test_publish_crates.py",
             "tools/test_docker_build.py",
             "tools/test_sync_release_docs.py",
+            "tools/test_validate_schemas.py",
             "tools/test_yaml_roundtrip.py",
         ],
     )?;

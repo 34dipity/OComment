@@ -5,18 +5,28 @@ from __future__ import annotations
 import argparse
 import difflib
 import itertools
-import json
 import os
 import pathlib
 import re
 import subprocess
 import tempfile
 import tomllib
+from typing import TYPE_CHECKING, Any
 
-if __package__:
-    from .directive_samples import NIX_SHELL_INTERPRETERS, SampleKey, sample_keys
+if TYPE_CHECKING or __package__:
+    from .directive_samples import (
+        NIX_SHELL_INTERPRETERS,
+        SampleKey,
+        sample_keys,
+        scan_report,
+    )
 else:
-    from directive_samples import NIX_SHELL_INTERPRETERS, SampleKey, sample_keys
+    from directive_samples import (
+        NIX_SHELL_INTERPRETERS,
+        SampleKey,
+        sample_keys,
+        scan_report,
+    )
 
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
@@ -278,8 +288,16 @@ class Cli:
             )
         return completed
 
-    def text(self, arguments: list[str], **keywords) -> str:
-        return self.run(arguments, **keywords).stdout.decode("utf-8")
+    def text(
+        self,
+        arguments: list[str],
+        *,
+        source: bytes | None = None,
+        cwd: pathlib.Path | None = None,
+        expected: tuple[int, ...] = (0,),
+    ) -> str:
+        output = self.run(arguments, source=source, cwd=cwd, expected=expected)
+        return output.stdout.decode("utf-8")
 
 
 def fence(language: str, body: str) -> str:
@@ -966,10 +984,11 @@ def check_value_lists(cli: Cli) -> None:
     for flag, expected in (("--policy", POLICIES), ("--layout", LAYOUTS)):
         found = possible_values(help_text, flag)
         if found != list(expected):
-            raise SystemExit(
+            message = (
                 f"tools/gen_docs.py lists {list(expected)} for `{flag}`, but the"
                 f" binary accepts {found}; update the list in this file"
             )
+            raise SystemExit(message)
 
 
 def possible_values(help_text: str, flag: str) -> list[str]:
@@ -978,7 +997,8 @@ def possible_values(help_text: str, flag: str) -> list[str]:
         if line.strip().startswith(flag):
             break
     else:
-        raise SystemExit(f"`{flag}` is not in the help text")
+        message = f"`{flag}` is not in the help text"
+        raise SystemExit(message)
     values: list[str] = []
     seen_header = False
     for line in lines[index + 1 :]:
@@ -1090,16 +1110,18 @@ def policies_page(cli: Cli, workspace: pathlib.Path) -> str:
         counted = output.count(chr(10))
         if layout == "compact":
             if counted >= expected_lines:
-                raise SystemExit(
+                message = (
                     f"layout `compact` left all {expected_lines} lines standing;"
                     " docs/policies.md claims it drops the lines a removed comment"
                     " had to itself"
                 )
+                raise SystemExit(message)
         elif counted != expected_lines:
-            raise SystemExit(
+            message = (
                 f"layout `{layout}` turned {expected_lines} lines into"
                 f" {counted}; docs/policies.md claims the line count is preserved"
             )
+            raise SystemExit(message)
     same = [
         f"`{first}` and `{second}`"
         for first, second in itertools.combinations(LAYOUTS, 2)
@@ -1225,12 +1247,11 @@ would overrule the built-in rule instead."""
 
 def scan_comments(
     cli: Cli, language: str, dialect: str | None, source: bytes, cwd: pathlib.Path
-) -> list[dict]:
+) -> list[dict[str, Any]]:
     arguments = ["scan", "--format", "json", "--language", language]
     if dialect is not None:
         arguments += ["--dialect", dialect]
-    document = json.loads(cli.text(arguments + ["-"], source=source, cwd=cwd))
-    return document["files"][0]["report"]["comments"]
+    return scan_report(cli.text([*arguments, "-"], source=source, cwd=cwd))
 
 
 def policy_matrix() -> list[str]:
@@ -1259,10 +1280,11 @@ def policy_matrix() -> list[str]:
             elif kind in policy.get("keep_without_force_protected", []):
                 cells.append("kept unless `--force-protected`")
             else:
-                raise SystemExit(
+                message = (
                     f"`{kind}` is in no list of policy `{name}` in"
                     f" {DIRECTIVES.relative_to(ROOT)}"
                 )
+                raise SystemExit(message)
         lines.append(f"| `{cell(kind)}` | " + " | ".join(cells) + " |")
     return lines
 
@@ -1278,31 +1300,36 @@ def protected_table(cli: Cli, cwd: pathlib.Path) -> list[str]:
     ]
     for key in keys:
         if key not in PROTECTED_SAMPLES:
-            raise SystemExit(
+            message = (
                 f"`{key}` is protected by {DIRECTIVES.relative_to(ROOT)} and has no"
                 f" sample in {pathlib.Path(__file__).name}"
             )
+            raise SystemExit(message)
         language, dialect, source = PROTECTED_SAMPLES[key]
-        name = key
         if isinstance(key, tuple):
             name, expected = key
             if language != expected:
-                raise SystemExit(f"{key} uses a sample for {language}")
+                message = f"{key} uses a sample for {language}"
+                raise SystemExit(message)
+        else:
+            name = key
         comments = scan_comments(cli, language, dialect, source, cwd)
         if len(comments) != 1:
-            raise SystemExit(
+            message = (
                 f"the sample for `{name}` holds {count(len(comments), 'comment')},"
                 " so the row would describe the wrong one"
             )
+            raise SystemExit(message)
         comment = comments[0]
         span = comment["span"]
         text = source[span["start"] : span["end"]].decode("utf-8")
         disposition = comment["disposition"]
         if disposition.get("action") != "keep":
-            raise SystemExit(
+            message = (
                 f"`{name}` is listed as protected but the binary reports"
                 f" {disposition} for {text!r}"
             )
+            raise SystemExit(message)
         lines.append(
             f"| `{cell(name)}` | `{cell(language if dialect is None else dialect)}` |"
             f" `{cell(text)}` | `{cell(comment['kind'])}` |"

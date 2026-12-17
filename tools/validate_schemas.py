@@ -11,15 +11,8 @@ import tempfile
 import tomllib
 
 
-def _isolated_environment() -> dict[str, str]:
-    environment = dict(os.environ)
-    empty = tempfile.mkdtemp(prefix="ocomment-no-user-config-")
-    environment.update({"HOME": empty, "XDG_CONFIG_HOME": empty})
-    return environment
-
-
-ISOLATED = _isolated_environment()
-
+def _isolated_environment(home: str) -> dict[str, str]:
+    return {**os.environ, "HOME": home, "XDG_CONFIG_HOME": home}
 
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
@@ -122,7 +115,9 @@ def check_sarif_uri(location: object, where: str, failures: list[str]) -> None:
         failures.append(f"{where}.uriBaseId is {base!r}, expected {SARIF_SRCROOT!r}")
 
 
-def check_sarif_rules(driver: dict, where: str, failures: list[str]) -> dict[str, int]:
+def check_sarif_rules(
+    driver: dict[str, object], where: str, failures: list[str]
+) -> dict[str, int]:
     rules = driver.get("rules")
     if not isinstance(rules, list) or not rules:
         failures.append(f"{where}.rules is not a non-empty array")
@@ -347,7 +342,7 @@ def main() -> int:
                 cwd=directory,
                 check=False,
                 capture_output=True,
-                env=ISOLATED,
+                env=_isolated_environment(raw),
             )
             document = json.loads(completed.stdout)
             jsonschema.validate(document, result_schema)
@@ -361,7 +356,7 @@ def main() -> int:
             cwd=directory,
             check=False,
             capture_output=True,
-            env=ISOLATED,
+            env=_isolated_environment(raw),
         )
     seen: set[str] = set()
     for line in completed.stderr.decode().splitlines():
@@ -396,6 +391,7 @@ def main() -> int:
             subprocess.run(
                 [str(binary), *argv, ".", "--quiet", "--summary", str(summary_file)],
                 cwd=directory,
+                env=_isolated_environment(raw),
                 check=False,
                 capture_output=True,
             )

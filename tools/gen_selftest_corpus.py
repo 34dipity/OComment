@@ -6,10 +6,14 @@ import argparse
 import json
 import pathlib
 import sys
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING or __package__:
+    from .differential import load_documents, load_floor, unique_cases
+else:
+    from differential import load_documents, load_floor, unique_cases
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
-CORPUS = ROOT / "spec/fixtures/v1"
-FLOOR = CORPUS / "floor.txt"
 TARGET = ROOT / "rust/ocomment/assets/selftest-corpus.json"
 
 CASE_KEYS = (
@@ -26,35 +30,23 @@ CASE_KEYS = (
 EXPECT_KEYS = ("valid", "comments", "output_utf8", "output_base64")
 
 
-def floors() -> dict[str, int]:
-    found: dict[str, int] = {}
-    for number, line in enumerate(FLOOR.read_text(encoding="utf-8").splitlines(), 1):
-        stripped = line.strip()
-        if not stripped or stripped.startswith("#"):
-            continue
-        fields = stripped.split()
-        if len(fields) != 2:
-            raise SystemExit(f"floor.txt:{number}: expected `name count`, got {line!r}")
-        found[fields[0]] = int(fields[1])
-    for name in ("cases", "expectations"):
-        if name not in found:
-            raise SystemExit(f"floor.txt names no `{name}`")
-    return found
-
-
 def corpus() -> str:
     cases = []
-    for path in sorted(CORPUS.glob("*.json")):
-        document = json.loads(path.read_text(encoding="utf-8"))
-        for case in document["cases"]:
-            if "expect" not in case:
-                continue
-            slim = {key: case[key] for key in CASE_KEYS if key in case}
-            slim["expect"] = {
-                key: case["expect"][key] for key in EXPECT_KEYS if key in case["expect"]
-            }
-            cases.append(slim)
-    document = {"version": 1, "floors": floors(), "cases": cases}
+    for case in unique_cases(load_documents()):
+        if "expect" not in case:
+            continue
+        slim = {key: case[key] for key in CASE_KEYS if key in case}
+        slim["expect"] = {
+            key: case["expect"][key] for key in EXPECT_KEYS if key in case["expect"]
+        }
+        cases.append(slim)
+    floors = load_floor()
+    for name in ("cases", "expectations"):
+        if len(cases) < floors[name]:
+            sys.exit(
+                f"The {name} floor is {floors[name]}, but the embedded count is {len(cases)}."
+            )
+    document = {"version": 1, "floors": floors, "cases": cases}
     return json.dumps(document, separators=(",", ":"), ensure_ascii=False) + "\n"
 
 
