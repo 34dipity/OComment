@@ -244,19 +244,19 @@ def parse_object(text: str, origin: str) -> JsonObject:
         fields: JsonObject = {}
         for key, value in pairs:
             if key in fields:
-                raise SystemExit(f"{origin}: duplicate JSON field {key!r}")
+                sys.exit(f"{origin}: duplicate JSON field {key!r}")
             fields[key] = value
         return fields
 
     def finite(token: str) -> float:
         number = float(token)
         if not math.isfinite(number):
-            raise SystemExit(f"{origin}: expected a finite number, got {token!r}")
+            sys.exit(f"{origin}: expected a finite number, got {token!r}")
         return number
 
     result = json.loads(text, object_pairs_hook=unique, parse_float=finite, parse_constant=finite)
     if not isinstance(result, dict):
-        raise SystemExit(f"{origin}: expected a JSON object")
+        sys.exit(f"{origin}: expected a JSON object")
     return result
 
 
