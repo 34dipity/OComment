@@ -189,7 +189,8 @@ The `CommentEnds.hs` example checks form feeds, carriage returns, and CRLF line 
 The `Forward.hs` example passes a flag to the preprocessor across two pragmas.
 The `StringFlags.hs` example uses quoted compiler flags with a numeric escape.
 The `Mixed.hs` example enables multiline strings after a warning flag in a second `OPTIONS_GHC` pragma.
-The `External.hs` example must preserve the token stream and pass type checking with multiline strings enabled and disabled.
+GHC must accept `External.hs` with and without the `MultilineStrings` extension.
+Each run must preserve the token stream.
 The verifier reads the argument types of dynamic flags from GHC.
 It checks that passing an extension name as a flag argument leaves the selected string syntax unchanged.
 The argument can appear in the same pragma or the following one.
