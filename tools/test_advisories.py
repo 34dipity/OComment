@@ -9,6 +9,21 @@ from tools import check_advisories
 
 
 class LockedPackages(unittest.TestCase):
+    def test_a_duplicate_version_fails_before_sending_a_query(self) -> None:
+        cargo = '[[package]]\nname = "local"'
+        npm = '{"packages":{"node_modules/one":{"version":"1.0.0","version":"2.0.0"}}}'
+        with (
+            patch("sys.argv", ["check_advisories.py", "--best-effort"]),
+            patch("pathlib.Path.read_text", side_effect=[cargo, npm]),
+            patch("urllib.request.urlopen", side_effect=TimeoutError("offline")) as request,
+            patch("sys.stderr", new_callable=StringIO) as errors,
+            patch("sys.stdout", new_callable=StringIO),
+        ):
+            self.assertEqual(check_advisories.main(), 1)
+            self.assertIn("package-lock.json", errors.getvalue())
+            self.assertIn("duplicate JSON field 'version'", errors.getvalue())
+            request.assert_not_called()
+
     def test_best_effort_never_waives_an_invalid_local_file(self) -> None:
         cases = (
             ("", "{}", "Cargo.lock"),

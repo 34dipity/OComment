@@ -125,8 +125,8 @@ def crates() -> list[tuple[str, str, str]]:
 
 
 def npm_packages() -> list[tuple[str, str, str]]:
-    lock = json.loads(
-        (ROOT / "editors/vscode/package-lock.json").read_text(encoding="utf-8")
+    lock = decode_json(
+        (ROOT / "editors/vscode/package-lock.json").read_text(encoding="utf-8"), "package-lock.json"
     )
     packages = lock.get("packages") if isinstance(lock, dict) else None
     if not isinstance(packages, dict):
@@ -295,7 +295,7 @@ def main() -> int:
     except json.JSONDecodeError as error:
         print(f"invalid package-lock.json ({error})", file=sys.stderr)
         return 1
-    except (InvalidLockError, OSError, UnicodeDecodeError) as error:
+    except (OSError, ValueError) as error:
         print(f"cannot read locked packages ({error})", file=sys.stderr)
         return 1
     return check_packages(packages, best_effort=arguments.best_effort)
