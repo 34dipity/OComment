@@ -136,18 +136,18 @@ def operation_payload(case: JsonObject, operation: str) -> JsonObject:
 
 def request(case: JsonObject) -> JsonObject:
     if unknown := case.keys() - FIELD_ORDER:
-        raise SystemExit(f"{case['id']}: unknown fixture fields {sorted(unknown)}")
+        sys.exit(f"{case['id']}: unknown fixture fields {sorted(unknown)}")
     for name in ("language", "operation", "dialect", "note"):
         if (name == "language" or name in case) and not isinstance(case.get(name), str):
-            raise SystemExit(f"{case['id']}: expected a string for {name}")
+            sys.exit(f"{case['id']}: expected a string for {name}")
     overrides = case.get("options", {})
     if not isinstance(overrides, dict):
-        raise SystemExit(f"{case['id']}: expected an options object")
+        sys.exit(f"{case['id']}: expected an options object")
     options = dict(DEFAULT_OPTIONS)
     options.update(overrides)
     if "dialect" in case:
         if "dialect" in overrides:
-            raise SystemExit(f"{case['id']}: define dialect only once")
+            sys.exit(f"{case['id']}: define dialect only once")
         options["dialect"] = case["dialect"]
     operation = case.get("operation", "transform")
     return {
