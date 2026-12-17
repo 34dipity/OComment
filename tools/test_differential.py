@@ -3,6 +3,7 @@ import unittest
 from io import StringIO
 from pathlib import Path
 from tempfile import TemporaryDirectory
+from typing import ClassVar
 from unittest.mock import patch
 
 from tools import check_directives, differential, fuzz_differential, gen_docs
@@ -33,6 +34,99 @@ class DirectiveSamples(unittest.TestCase):
         }
         with self.assertRaisesRegex(ValueError, "lint:ignore"):
             sample_keys(table, "protected", ["lint:ignore"])
+
+
+class EditRefinement(unittest.TestCase):
+    case: ClassVar = {"id": "at-zero", "language": "rust", "source_utf8": "ab"}
+    edit: ClassVar = {"span": {"start": 0, "end": 1}, "replacement_base64": "WA=="}
+    segments: ClassVar = [
+        {"original": {"start": 0, "end": 1}, "output": {"start": 0, "end": 1}, "exact": False},
+        {"original": {"start": 1, "end": 2}, "output": {"start": 1, "end": 2}, "exact": True},
+    ]
+    result: ClassVar = {"output_base64": "WGI=", "edits": [edit], "source_map": segments}
+
+    @staticmethod
+    def compare(
+        case: dict[str, object], rust: dict[str, object], ocaml: dict[str, object],
+    ) -> tuple[int, str]:
+        replies = [[{"id": case["id"], "ok": reply}] for reply in (rust, ocaml)]
+        with (
+            patch.object(differential, "load_documents", return_value=[]),
+            patch.object(differential, "load_cases", return_value=[case]),
+            patch.object(differential, "run", side_effect=replies),
+            patch("sys.stderr", new_callable=StringIO) as errors,
+            patch("sys.stdout", new_callable=StringIO),
+        ):
+            return differential.main([]), errors.getvalue()
+
+    def test_driver_mismatch_names_the_refinement_check(self) -> None:
+        changed = {**self.result, "output_base64": "WGM="}
+        code, message = self.compare(self.case, changed, self.result)
+        self.assertEqual(code, 1)
+        self.assertIn("refinement: driver mismatch: at-zero (rust)", message)
+
+    def test_matching_replies_must_preserve_untouched_bytes(self) -> None:
+        self.assertEqual(self.compare(self.case, self.result, self.result), (0, ""))
+        corrupted = {**self.result, "output_base64": "WGM="}
+        code, message = self.compare(self.case, corrupted, corrupted)
+        self.assertEqual(code, 1)
+        self.assertIn("at-zero", message)
+        self.assertIn("edit replay", message)
+
+    def test_matching_replies_must_map_the_exact_suffix(self) -> None:
+        shifted = {**self.segments[1], "output": {"start": 0, "end": 1}}
+        for segments in ([self.segments[0], shifted], self.segments[:1], [*self.segments, shifted]):
+            with self.subTest(segments=segments):
+                corrupted = {**self.result, "source_map": segments}
+                code, message = self.compare(self.case, corrupted, corrupted)
+                self.assertEqual(code, 1)
+                self.assertIn("source map", message)
+
+    def test_boolean_coordinates_cannot_pass_as_offsets(self) -> None:
+        invalid = {**self.edit, "span": {"start": False, "end": True}}
+        corrupted = {**self.result, "edits": [invalid]}
+        for reply, other in [(corrupted, self.result), (corrupted, corrupted)]:
+            with self.subTest(other=other):
+                code, message = self.compare(self.case, reply, other)
+                self.assertEqual(code, 1)
+                self.assertIn("at-zero", message)
+
+    def test_unchanged_output_still_requires_an_array_of_edits(self) -> None:
+        span = {"start": 0, "end": 2}
+        payload: dict[str, object] = {
+            "output_base64": "YWI=",
+            "source_map": [{"original": span, "output": span, "exact": True}],
+            "edits": [],
+        }
+        self.assertEqual(self.compare(self.case, payload, payload), (0, ""))
+        for edits in ("", {}):
+            with self.subTest(edits=edits):
+                malformed = {**payload, "edits": edits}
+                code, message = self.compare(self.case, malformed, malformed)
+                self.assertEqual(code, 1)
+                self.assertIn("refinement: at-zero", message)
+                self.assertIn("array", message)
+
+    def test_edited_bytes_require_canonical_base64(self) -> None:
+        for field, payload in (
+            ("replacement_base64", {**self.result, "edits": [{**self.edit, "replacement_base64": "WB=="}]}),
+            ("output_base64", {**self.result, "output_base64": "WGJ="}),
+        ):
+            with self.subTest(field=field):
+                code, message = self.compare(self.case, payload, payload)
+                self.assertEqual(code, 1)
+                self.assertIn("refinement: at-zero", message)
+                self.assertIn(field, message)
+
+    def test_malformed_edits_report_the_case(self) -> None:
+        duplicate = [self.edit, self.edit]
+        invalid = {**self.edit, "replacement_base64": "!"}
+        for edits in (None, [None], [{}], [invalid], duplicate):
+            with self.subTest(edits=edits):
+                payload = {**self.result, "edits": edits}
+                code, message = self.compare(self.case, payload, payload)
+                self.assertEqual(code, 1)
+                self.assertIn("refinement: at-zero", message)
 
 
 class Protocol(unittest.TestCase):

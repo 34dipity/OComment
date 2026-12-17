@@ -380,6 +380,8 @@ impl Sandbox {
                     "--lib",
                     "--test",
                     "properties",
+                    "--test",
+                    "edit_contract",
                     "--",
                     "incremental",
                     "arbitrary_incremental",
@@ -390,6 +392,7 @@ impl Sandbox {
                     "safe_checkpoints_restart_every_builtin_scan_exactly",
                     "arbitrary_edits_leave_every_builtin_document_equal_to_a_full_scan",
                     "arbitrary_incremental_edits_match_full_scans_for_every_builtin",
+                    "arbitrary_edits_keep_the_untouched_bytes_and_both_positions",
                 ],
             )?;
         }

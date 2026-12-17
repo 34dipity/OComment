@@ -45,6 +45,27 @@ The prefix replacement ranges from 0 to 4 bytes.
 The two edits replace `0..2` with 0 to 4 bytes and `7..8` with 1 byte.
 Four probes reject operator removal, overlapping edits, a byte kept inside a deletion, and an offset that ignores an insertion.
 
+## Edit decisions and source maps
+
+The [edit decision tests](https://github.com/P4suta/OComment/blob/main/rust/xtask/tests/edit_decisions.rs) classify functions in `edits`, `transform`, `style`, and `reflow`.
+Each function has one entry.
+The tests reject duplicate entries, unlisted functions, stale names, and direct `Edit` literals in other core modules.
+The syntax check can't resolve aliases or expand macros.
+
+Bounds, byte preservation, and position mapping require a named Kani proof in the inventory.
+Other entries describe span values, calls to checked functions, external input spans, layout decisions, or text formatting.
+The last two depend on the length and contents of the input.
+
+`cargo xtask differential` compares the Rust and OCaml responses for each shared fixture.
+For each successful transformation it also replays the edits and checks the output and every source map segment.
+The replay can catch a shared mistake even when both drivers return the same bytes.
+
+`cargo xtask verify-local properties` runs the edit property five times.
+Each case builds up to 31 edits from independent byte sequences.
+The test checks every unchanged byte, both directions of the position map, and the end of each buffer.
+These tests cover generated inputs and the committed examples.
+The [decision record](adr/check-edit-refinement.md) describes the limits of the proof.
+
 ## Biome suppression headers
 
 The classifier recognizes the four headers in [Biome's suppression syntax](https://biomejs.dev/analyzer/suppressions/).
@@ -122,7 +143,8 @@ Run `mise x -- cargo xtask verify-local` from a Git checkout with Docker availab
 The command copies the working tree contents of tracked files into a temporary directory.
 Add new inputs to the Git index before running the checks.
 Each tracked path must name a regular file and contain no symbolic links.
-The verifier opens each directory separately and copies from the same file handle it checks.
+The verifier opens each directory in the path in turn.
+It copies the file through the same handle it checks.
 The containers use disposable volumes and never edit the checkout.
 The runner labels both Docker volumes with `io.github.p4suta.ocomment.verify-local` and prints the value for the run.
 It removes the volumes on exit and reports removal failures.
@@ -164,7 +186,8 @@ The `CommentEnds.hs` example checks form feeds, carriage returns, and CRLF line 
 The `Forward.hs` example passes a flag to the preprocessor across two pragmas.
 The `StringFlags.hs` example uses quoted compiler flags with a numeric escape.
 The `Mixed.hs` example enables multiline strings after a warning flag in a second `OPTIONS_GHC` pragma.
-The `External.hs` example must preserve the token stream and pass type checking with multiline strings enabled and disabled.
+GHC must accept `External.hs` with and without the `MultilineStrings` extension.
+Each run must preserve the token stream.
 The verifier reads the argument types of dynamic flags from GHC.
 It checks that passing an extension name as a flag argument leaves the selected string syntax unchanged.
 The argument can appear in the same pragma or the following one.

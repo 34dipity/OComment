@@ -5,6 +5,7 @@ import pathlib
 import subprocess
 import sys
 import unicodedata
+from typing import Any
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 RUST = ROOT / "rust/target/debug/examples/ref_driver"
@@ -236,6 +237,73 @@ def record(documents, agreed):
     return added
 
 
+def same_json(left: object, right: object) -> bool:
+    return json.dumps(left, sort_keys=True) == json.dumps(right, sort_keys=True)
+
+
+def check_edit_replay(case: dict[str, Any], payload: dict[str, Any]) -> str | None:
+    if case.get("operation") in {"scan", "scan-profile"}:
+        return None
+    try:
+        return _replay(case, payload)
+    except (KeyError, TypeError, ValueError) as error:
+        return f"malformed edit data ({error})"
+
+
+def canonical_bytes(field: str, value: object) -> bytes:
+    if not isinstance(value, str):
+        message = f"{field}: expected a Base64 string"
+        raise TypeError(message)
+    try:
+        raw = base64.b64decode(value, validate=True)
+    except ValueError as error:
+        message = f"{field}: invalid Base64 ({error})"
+        raise ValueError(message) from error
+    if base64.b64encode(raw).decode("ascii") != value:
+        message = f"{field}: expected canonical Base64"
+        raise ValueError(message)
+    return raw
+
+
+def _replay(case: dict[str, Any], payload: dict[str, Any]) -> str | None:
+    source = source_bytes(case)
+    applying = case.get("operation") == "apply_edits"
+    edits = case["edits"] if applying else payload["edits"]
+    if not isinstance(edits, list):
+        return "edits must be an array"
+    output = bytearray()
+    segments = []
+    cursor = 0
+
+    def append(end: int, replacement: bytes | None = None) -> None:
+        nonlocal cursor
+        offset = len(output)
+        output.extend(source[cursor:end] if replacement is None else replacement)
+        segments.append({
+            "original": {"start": cursor, "end": end},
+            "output": {"start": offset, "end": len(output)},
+            "exact": replacement is None,
+        })
+        cursor = end
+
+    for edit in edits:
+        start, end = edit["span"]["start"], edit["span"]["end"]
+        if type(start) is not int or type(end) is not int:
+            return "non-integer edit offset"
+        if not cursor <= start <= end <= len(source):
+            return "invalid edit order or bounds"
+        if start != cursor:
+            append(start)
+        append(end, canonical_bytes("replacement_base64", edit["replacement_base64"]))
+    if cursor < len(source) or not edits:
+        append(len(source))
+    if output != canonical_bytes("output_base64", payload["output_base64"]):
+        return "output differs from edit replay"
+    if not applying and not same_json(segments, payload.get("source_map")):
+        return "source map differs from edit replay"
+    return None
+
+
 def main(argv):
     unknown = [argument for argument in argv if argument != "--record"]
     if unknown:
@@ -250,14 +318,18 @@ def main(argv):
     expected = 0
     for case, left, right in zip(cases, rust, ocaml, strict=True):
         label = f"{case['id']} ({case['language']})"
-        if left != right:
+        if not same_json(left, right):
             failures += 1
-            print(f"mismatch: {label}", file=sys.stderr)
+            print(f"refinement: driver mismatch: {label}", file=sys.stderr)
             print(json.dumps({"rust": left, "ocaml": right}, indent=2), file=sys.stderr)
             continue
         if "ok" not in left:
             failures += 1
             print(f"refused: {label} {left.get('error')!r}", file=sys.stderr)
+            continue
+        if problem := check_edit_replay(case, left["ok"]):
+            failures += 1
+            print(f"refinement: {label} {problem}", file=sys.stderr)
             continue
         if "expect" not in case:
             continue

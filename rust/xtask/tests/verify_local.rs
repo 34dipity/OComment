@@ -23,16 +23,26 @@ fn reject_unknown_and_multiple_suites_before_preparing_a_container() {
 }
 
 #[cfg(unix)]
-#[test]
-fn prepare_shared_tools_before_the_first_build() {
+fn mock_commands(docker: &str) -> tempfile::TempDir {
     use std::{fs, os::unix::fs::PermissionsExt};
 
     let tools = tempfile::tempdir().unwrap();
     for (name, body) in [
         ("git", r"printf 'spec/fixtures/v1/haskell.json\000'"),
-        (
-            "docker",
-            r#"case "$*" in
+        ("docker", docker),
+    ] {
+        let file = tools.path().join(name);
+        fs::write(&file, format!("#!/bin/sh\n{body}\n")).unwrap();
+        fs::set_permissions(file, fs::Permissions::from_mode(0o755)).unwrap();
+    }
+    tools
+}
+
+#[cfg(unix)]
+#[test]
+fn prepare_shared_tools_before_the_first_build() {
+    let tools = mock_commands(
+        r#"case "$*" in
   "volume create "*) printf '%064d\n' 1 ;;
   "volume rm "*) ;;
   "run "*)
@@ -42,12 +52,7 @@ fn prepare_shared_tools_before_the_first_build() {
     esac ;;
   *) exit 2 ;;
 esac"#,
-        ),
-    ] {
-        let file = tools.path().join(name);
-        fs::write(&file, format!("#!/bin/sh\n{body}\n")).unwrap();
-        fs::set_permissions(file, fs::Permissions::from_mode(0o755)).unwrap();
-    }
+    );
     for args in [&[][..], &["ghc"][..]] {
         let result = Command::new(env!("CARGO_BIN_EXE_xtask"))
             .env("PATH", tools.path())
@@ -68,6 +73,45 @@ esac"#,
                 trace.contains(tool),
                 args.is_empty(),
                 "{tool} before build\n{trace}"
+            );
+        }
+    }
+}
+
+#[cfg(unix)]
+#[test]
+fn properties_require_the_edit_batch_check_on_every_pass() {
+    let tools = mock_commands(
+        r#"case "$*" in
+  "volume create "*) printf '%064d\n' 1 ;;
+  *" cargo test "*)
+    printf '%s\n' \
+      'test safe_checkpoints_restart_every_builtin_scan_exactly ... ok' \
+      'test arbitrary_edits_leave_every_builtin_document_equal_to_a_full_scan ... ok' \
+      'test arbitrary_incremental_edits_match_full_scans_for_every_builtin ... ok'
+    case " $* " in
+      *" --test edit_contract "*)
+        if [ "$BATCH" = yes ]; then
+          printf '%s\n' 'test arbitrary_edits_keep_the_untouched_bytes_and_both_positions ... ok'
+        fi ;;
+    esac ;;
+esac"#,
+    );
+    for (batch, passes) in [("no", false), ("yes", true)] {
+        let output = Command::new(env!("CARGO_BIN_EXE_xtask"))
+            .env("PATH", tools.path())
+            .env("BATCH", batch)
+            .args(["verify-local", "properties"])
+            .output()
+            .unwrap();
+        let stderr = String::from_utf8_lossy(&output.stderr);
+        assert_eq!(output.status.success(), passes, "{stderr}");
+        if passes {
+            assert!(String::from_utf8_lossy(&output.stdout).contains("pass 5 of 5"));
+        } else {
+            assert!(
+                stderr.contains("arbitrary_edits_keep_the_untouched_bytes_and_both_positions"),
+                "{stderr}"
             );
         }
     }
