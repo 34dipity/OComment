@@ -291,9 +291,9 @@ def run(executable: pathlib.Path | str, requests: list[JsonObject]) -> list[Json
         if ("ok" in reply and not isinstance(reply["ok"], dict)) or (
             "error" in reply and not isinstance(reply["error"], str)
         ):
-            raise SystemExit(f"{executable}: invalid outcome for {item['id']!r}")
+            sys.exit(f"{executable}: invalid outcome for {item['id']!r}")
         if "ok" in reply and not complete_report(item.get("operation"), reply["ok"]):
-            raise SystemExit(f"{executable}: malformed report for {item['id']!r}")
+            sys.exit(f"{executable}: malformed report for {item['id']!r}")
     return replies
 
 
