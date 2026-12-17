@@ -78,7 +78,8 @@ def fetch(path: str) -> object:
         error.close()
         if error.code == 404:
             return None
-        raise Refused(f"{error.code} {error.reason}") from error
+        message = f"{error.code} {error.reason}"
+        raise Refused(message) from error
 
 
 def tag_target(document: object) -> tuple[str, str] | None:
