@@ -252,7 +252,8 @@ def check_edit_replay(case: dict[str, Any], payload: dict[str, Any]) -> str | No
 
 def canonical_bytes(field: str, value: object) -> bytes:
     if not isinstance(value, str):
-        raise TypeError(f"{field}: expected a Base64 string")
+        message = f"{field}: expected a Base64 string"
+        raise TypeError(message)
     try:
         raw = base64.b64decode(value, validate=True)
     except ValueError as error:
