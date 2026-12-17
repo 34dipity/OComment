@@ -85,7 +85,9 @@ class InvalidLockError(ValueError):
 
 
 class InvalidResponseError(ValueError):
-    pass
+    def __init__(self, message: str, found: Affected | None = None) -> None:
+        super().__init__(message)
+        self.found = {} if found is None else found
 
 
 class UnavailableError(Exception):
@@ -208,6 +210,8 @@ def advisories(packages: list[tuple[str, str, str]]) -> Affected:
     while pending:
         try:
             results = fetch_page([queries[index] for index in pending])
+        except ValueError as error:
+            raise InvalidResponseError(str(error), found) from error
         except (urllib.error.URLError, TimeoutError) as error:
             if isinstance(error, urllib.error.HTTPError):
                 error.close()
@@ -220,7 +224,7 @@ def advisories(packages: list[tuple[str, str, str]]) -> Affected:
             if token:
                 if (index, token) in seen:
                     message = "OSV repeated a continuation token"
-                    raise InvalidResponseError(message)
+                    raise InvalidResponseError(message, found)
                 seen.add((index, token))
                 queries[index]["page_token"] = token
                 following.append(index)
@@ -304,7 +308,9 @@ def main() -> int:
 def check_packages(packages: list[tuple[str, str, str]], *, best_effort: bool) -> int:
     try:
         found = advisories(packages)
-    except ValueError as error:
+    except InvalidResponseError as error:
+        for failure in reported_failures(error.found):
+            print(failure, file=sys.stderr)
         print(f"invalid OSV response ({error})", file=sys.stderr)
         return 1
     except UnavailableError as error:

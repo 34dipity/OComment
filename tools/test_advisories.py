@@ -145,6 +145,17 @@ class BatchReplies(unittest.TestCase):
         self.assertIn("offline", errors.getvalue())
         self.assertNotIn("no longer reports", errors.getvalue())
 
+    def test_a_malformed_page_preserves_failures_from_complete_pages(self) -> None:
+        first = BytesIO(b'{"results":[{"vulns":[{"id":"first"}],"next_page_token":"a"}]}')
+        with (
+            patch("urllib.request.urlopen", side_effect=[first, BytesIO(b'{"results":[]}')]),
+            patch("sys.stderr", new_callable=StringIO) as errors,
+        ):
+            self.assertEqual(check_advisories.check_packages([("npm", "a", "1")], best_effort=True), 1)
+        self.assertIn("first is reported against npm:a", errors.getvalue())
+        self.assertIn("invalid OSV response", errors.getvalue())
+        self.assertNotIn("no longer reports", errors.getvalue())
+
     def test_only_best_effort_allows_an_unreachable_service(self) -> None:
         for flags, status in (([], 1), (["--best-effort"], 0)):
             with (
