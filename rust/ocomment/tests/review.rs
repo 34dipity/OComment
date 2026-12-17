@@ -511,6 +511,24 @@ fn a_comment_beyond_the_preview_keeps_its_decision() {
 }
 
 #[test]
+fn a_label_after_a_block_cannot_supply_its_promise_tag() {
+    let directory = tempfile::tempdir().unwrap();
+    let file = directory.path().join("labels.c");
+    for (content, expected) in [
+        ("/* */TODO: for (;;) {}", false),
+        ("/* TODO: stop */ for (;;) {}", true),
+    ] {
+        std::fs::write(&file, format!("void f(void) {{\n{content}\n}}\n")).unwrap();
+        let output = run(directory.path(), &["check", "--format", "json", "labels.c"]);
+        assert_eq!(output.status.code(), Some(1));
+        let json: serde_json::Value = serde_json::from_slice(&output.stdout).unwrap();
+        let group = &json["decisions"][0];
+        assert_eq!(group["decision"] == "promise", expected, "{group}");
+        assert_eq!(group["findings"][0]["line"], 2);
+    }
+}
+
+#[test]
 fn long_prefixes_leave_the_comment_visible_in_bounded_excerpts() {
     let directory = tempfile::tempdir().unwrap();
     let file = directory.path().join("wide.rs");

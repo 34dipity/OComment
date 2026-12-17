@@ -460,7 +460,7 @@ fn item_of(
         .iter()
         .map(|line| String::from_utf8_lossy(line))
         .find(|line| !line.trim().is_empty());
-    let body = body_of(lines[run.first - 1], run.column);
+    let body = body_of(lines[run.first - 1], run.column, run.end - run.start);
     let decision = if let Some(shape) = &run.shape {
         match shape {
             ShapeRule::Expired { age, limit, .. } => Decision::Expired {
@@ -558,7 +558,7 @@ fn place(
         return None;
     }
     let line = lines[first - 1];
-    let tag = promise_tag(&body_of(line, column));
+    let tag = promise_tag(&body_of(line, column, span.len()));
     let beside = !String::from_utf8_lossy(line.get(..column - 1)?)
         .trim()
         .is_empty();
@@ -580,8 +580,9 @@ fn gentler_policy(kind: CommentKind, policy: Policy) -> Option<Policy> {
     (keeps != policy && !policy.keeps(kind)).then_some(keeps)
 }
 
-fn body_of(line: &[u8], column: usize) -> String {
-    String::from_utf8_lossy(line.get(column - 1..).unwrap_or_default())
+fn body_of(line: &[u8], column: usize, length: usize) -> String {
+    let tail = line.get(column - 1..).unwrap_or_default();
+    String::from_utf8_lossy(&tail[..tail.len().min(length)])
         .trim_start_matches(['/', '*', '#', '-', '<', '!', ';', '%', '\'', ' '])
         .trim()
         .to_owned()
