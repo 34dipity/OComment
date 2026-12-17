@@ -569,6 +569,37 @@ fn documentation_hints_do_not_replace_block_delimiters_with_line_markers() {
 }
 
 #[test]
+fn promise_tags_use_the_block_text_from_the_scanner() {
+    let directory = tempfile::tempdir().unwrap();
+    for (name, token) in [
+        ("proof.v", "(* TODO: verify *)"),
+        ("guide.thy", "(* TODO: verify *)"),
+        ("logic.tla", "(* TODO: verify *)"),
+        ("model.hs", "{- TODO: verify -}"),
+        ("proof.agda", "{- TODO: verify -}"),
+        ("proof.idr", "{- TODO: verify -}"),
+        ("proof.lean", "/- TODO: verify -/"),
+        ("task.ml", "(* TODO: verify *)"),
+        ("task.lua", "--[=[ TODO: verify ]=]"),
+        ("task.acl2", "#| TODO: verify |#"),
+        ("task.cmake", "#[=[ TODO: verify ]=]"),
+        ("task.ps1", "<# TODO: verify #>"),
+    ] {
+        std::fs::write(directory.path().join(name), token).unwrap();
+        let output = run(directory.path(), &["check", "--format", "json", name]);
+        assert_eq!(output.status.code(), Some(1), "{name}");
+        let json: serde_json::Value = serde_json::from_slice(&output.stdout).unwrap();
+        let group = &json["decisions"][0];
+        assert_eq!(group["decision"], "promise", "{name}: {group}");
+        assert_eq!(group["findings"][0]["span"]["end"], token.len());
+        assert_eq!(
+            group["keep_instead"]["add"],
+            "[policy.allow]\ntags = [\"TODO\"]"
+        );
+    }
+}
+
+#[test]
 fn long_prefixes_leave_the_comment_visible_in_bounded_excerpts() {
     let directory = tempfile::tempdir().unwrap();
     let file = directory.path().join("wide.rs");

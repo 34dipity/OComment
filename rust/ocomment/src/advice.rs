@@ -236,7 +236,7 @@ fn file_items(
         let span = map
             .as_ref()
             .map_or(comment.span, |m| written_span(m, comment.span));
-        let Some(placed) = place(&lines, &index, comment, span) else {
+        let Some(placed) = place(&lines, &index, comment, span, &file.source) else {
             runs.push(Run::BREAK);
             continue;
         };
@@ -401,6 +401,7 @@ struct Run {
     tag: Option<String>,
     shape: Option<ShapeRule>,
     placement: Placement,
+    reads_as_code: bool,
     kind: CommentKind,
 }
 
@@ -415,6 +416,7 @@ impl Run {
         tag: None,
         shape: None,
         placement: Placement::Standalone,
+        reads_as_code: false,
         kind: CommentKind::Line,
     };
 }
@@ -456,7 +458,6 @@ fn item_of(
         .iter()
         .map(|line| String::from_utf8_lossy(line))
         .find(|line| !line.trim().is_empty());
-    let body = body_of(lines[run.first - 1], run.column, run.end - run.start);
     let decision = if let Some(shape) = &run.shape {
         match shape {
             ShapeRule::Expired { age, limit, .. } => Decision::Expired {
@@ -483,7 +484,7 @@ fn item_of(
         Decision::BesideCode
     } else if run.placement == Placement::BeforeText {
         Decision::AmongStatements
-    } else if reads_as_code(&body) {
+    } else if run.reads_as_code {
         Decision::CommentedOutCode
     } else if below.as_deref().is_some_and(opens_an_item) {
         Decision::ExplainsTheItemBelow
@@ -534,6 +535,7 @@ fn place(
     index: &crate::output::LineIndex,
     comment: &Comment,
     span: ByteSpan,
+    original: &[u8],
 ) -> Option<Run> {
     let (first, column) = index.line_column(span.start);
     let (last_line, last_column) = index.line_column(span.end);
@@ -546,7 +548,10 @@ fn place(
         return None;
     }
     let line = lines[first - 1];
-    let tag = promise_tag(&body_of(line, column, span.len()));
+    let text = String::from_utf8_lossy(comment.text(original)?);
+    let body = text.trim_start_matches(|ch: char| {
+        ch.is_whitespace() || matches!(ch, '*' | '!' | '-' | '/' | '#')
+    });
     let placement = if !String::from_utf8_lossy(line.get(..column - 1)?)
         .trim()
         .is_empty()
@@ -568,7 +573,8 @@ fn place(
         first,
         last,
         column,
-        tag,
+        tag: promise_tag(body),
+        reads_as_code: reads_as_code(body),
         shape: comment.shape().cloned(),
         placement,
         kind: comment.kind,
@@ -578,14 +584,6 @@ fn place(
 fn gentler_policy(kind: CommentKind, policy: Policy) -> Option<Policy> {
     let keeps = Policy::strongest_keeping(&[kind])?;
     (keeps != policy && !policy.keeps(kind)).then_some(keeps)
-}
-
-fn body_of(line: &[u8], column: usize, length: usize) -> String {
-    let tail = line.get(column - 1..).unwrap_or_default();
-    String::from_utf8_lossy(&tail[..tail.len().min(length)])
-        .trim_start_matches(['/', '*', '#', '-', '<', '!', ';', '%', '\'', ' '])
-        .trim()
-        .to_owned()
 }
 
 fn promise_tag(body: &str) -> Option<String> {
