@@ -1,9 +1,12 @@
 from __future__ import annotations
 
+import hashlib
+import json
 import os
 import shutil
 import subprocess
 import sys
+import tarfile
 import tempfile
 import unittest
 from pathlib import Path
@@ -12,6 +15,47 @@ import yaml
 
 ROOT = Path(__file__).resolve().parents[1]
 MANIFEST = ROOT / ".pre-commit-hooks.yaml"
+RELEASE_SERVER = """\
+#!/bin/sh
+for argument; do
+  case "${previous-}" in --output) output="${argument}" ;; esac
+  previous="${argument}"
+done
+cp "${RELEASES}/${argument#https://github.com/34dipity/OComment/releases/download/}" \\
+  "${output}"
+"""
+ATTESTATION_CLIENT = """\
+import argparse
+import hashlib
+import json
+import os
+import pathlib
+import subprocess
+import sys
+
+parser = argparse.ArgumentParser()
+parser.add_argument("group", choices=["attestation"])
+parser.add_argument("operation", choices=["download", "verify"])
+parser.add_argument("file", type=pathlib.Path)
+parser.add_argument("--repo", required=True)
+parser.add_argument("--bundle", type=pathlib.Path)
+parser.add_argument("--format", choices=["json"])
+parser.add_argument("--jq")
+options = parser.parse_args()
+digest = hashlib.sha256(options.file.read_bytes()).hexdigest()
+if options.operation == "download":
+    if options.repo != "34dipity/OComment":
+        sys.exit("the server knows the current name alone")
+    bundle = pathlib.Path(f"sha256{os.environ['SEPARATOR']}{digest}.jsonl")
+    bundle.write_text(os.environ["CERTIFICATE"], encoding="utf-8")
+    sys.exit()
+certificate = json.loads(options.bundle.read_text(encoding="utf-8"))
+if certificate["sourceRepository"] != options.repo:
+    sys.exit("the certificate names another repository")
+answer = [{"verificationResult": {"signature": {"certificate": certificate}}}]
+command = ["jq", "--raw-output", options.jq]
+subprocess.run(command, input=json.dumps(answer), text=True, check=True)
+"""
 
 
 class PublishedHooks(unittest.TestCase):
@@ -223,6 +267,65 @@ class InteractiveFix(unittest.TestCase):
             self.assertEqual(ordinary.read_bytes().strip(), b"fn main() {}")
             self.assertEqual(result.returncode, 1, result.stderr)
             self.assertIn(b"--include-generated", result.stderr)
+
+
+class InstalledRelease(unittest.TestCase):
+    def install(
+        self,
+        version: str,
+        recorded: str,
+        identifier: str = "1346052314",
+        separator: str = ":",
+    ) -> tuple[int, str, bool]:
+        package = "ocomment-x86_64-unknown-linux-musl"
+        certificate = {
+            "sourceRepository": recorded,
+            "sourceRepositoryIdentifier": identifier,
+        }
+        action = yaml.safe_load((ROOT / "action.yml").read_text(encoding="utf-8"))
+        steps = action["runs"]["steps"]
+        step = next(step for step in steps if step.get("id") == "download")
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            release = root / version
+            release.mkdir()
+            archive = release / f"{package}.tar.gz"
+            with tarfile.open(archive, "w:gz") as contents:
+                contents.addfile(tarfile.TarInfo(f"{package}/ocomment"))
+            digest = hashlib.sha256(archive.read_bytes()).hexdigest()
+            (release / "SHA256SUMS").write_text(
+                f"{digest}  {archive.name}\n", encoding="utf-8"
+            )
+            client = f"#!{sys.executable}\n{ATTESTATION_CLIENT}"
+            for name, source in (("curl", RELEASE_SERVER), ("gh", client)):
+                (root / name).write_text(source, encoding="utf-8")
+                (root / name).chmod(0o755)
+            result = subprocess.run(
+                ["bash", "-c", step["run"]],
+                env={
+                    **{k: v for k, v in step["env"].items() if "${{" not in v},
+                    "PATH": f"{directory}{os.pathsep}{os.environ['PATH']}",
+                    "OCOMMENT_VERSION": version,
+                    "VERIFY_ATTESTATION": "true",
+                    "RUNNER_OS_NAME": "Linux",
+                    "RUNNER_ARCH_NAME": "X64",
+                    "RUNNER_TEMP": str(root / "runner"),
+                    "GITHUB_OUTPUT": str(root / "outputs"),
+                    "GITHUB_PATH": str(root / "path"),
+                    "RELEASES": directory,
+                    "CERTIFICATE": json.dumps(certificate),
+                    "SEPARATOR": separator,
+                },
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            installed = (root / "outputs").exists() and (root / "path").exists()
+            return result.returncode, result.stdout + result.stderr, installed
+
+    def test_the_first_release_is_checked_under_the_recorded_name(self) -> None:
+        status, output, installed = self.install("v0.1.0", "P4suta/OComment")
+        self.assertEqual((status, installed), (0, True), output)
 
 
 class PublishedAction(unittest.TestCase):
