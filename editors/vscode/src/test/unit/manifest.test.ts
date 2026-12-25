@@ -32,6 +32,18 @@ test("the extension carries its own semantic version", () => {
 	assert.match(manifest.version, /^\d+\.\d+\.\d+$/u);
 });
 
+test("the manifest and the extension link to the same repository", () => {
+	const linked = ["package.json", join("src", "extension.ts")].map(
+		(file) =>
+			new Set(
+				readFileSync(join(extensionRoot, file), "utf8").match(
+					/https:\/\/github\.com\/[\w-]+\/[\w-]+/gu,
+				),
+			),
+	);
+	assert.deepEqual(linked[1], linked[0]);
+});
+
 test("every language the extension attaches to also activates it", () => {
 	const activated = manifest.activationEvents
 		.filter((event) => event.startsWith("onLanguage:"))
