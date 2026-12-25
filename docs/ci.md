@@ -43,7 +43,7 @@ Until then, a missing `ocomment` fails the hook with a "command not found" error
 
 ```yaml
 repos:
-  - repo: https://github.com/P4suta/OComment
+  - repo: https://github.com/34dipity/OComment
     rev: v0.1.0
     hooks:
       - id: ocomment-check
@@ -56,7 +56,7 @@ To let the hook write what a machine can settle, add `ocomment-tidy` in front of
 
 ```yaml
 repos:
-  - repo: https://github.com/P4suta/OComment
+  - repo: https://github.com/34dipity/OComment
     rev: v0.1.0
     hooks:
       - id: ocomment-tidy
@@ -72,7 +72,7 @@ It applies the removals too, including the comments above that were worth keepin
 
 ```yaml
 repos:
-  - repo: https://github.com/P4suta/OComment
+  - repo: https://github.com/34dipity/OComment
     rev: v0.1.0
     hooks:
       - id: ocomment-fix
@@ -204,7 +204,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - uses: P4suta/OComment@v0.1.0
+      - uses: 34dipity/OComment@v0.1.0
         with:
           paths: src tests
 ```
@@ -220,7 +220,7 @@ jobs:
       security-events: write
     steps:
       - uses: actions/checkout@v7
-      - uses: P4suta/OComment@v0.1.0
+      - uses: 34dipity/OComment@v0.1.0
         with:
           format: sarif
           upload-sarif: "true"
@@ -255,7 +255,7 @@ Run `ocomment diff --tidy` directly to preview style edits.
 A clean style preview can still contain comments that the removal policy rejects.
 
 Older releases of the action can pass `--tidy` through to the CLI.
-For example, [the action at v0.1.0](https://github.com/P4suta/OComment/blob/20655a95658732851f2177d52ada74f6e28b7085/action.yml#L272-L280) sets `OCOMMENT_BIN` to the binary path, `INPUT_COMMAND` to `diff` for a diff run, and `INPUT_UPLOAD_SARIF` to `true` or `false`.
+For example, [the action at v0.1.0](https://github.com/34dipity/OComment/blob/20655a95658732851f2177d52ada74f6e28b7085/action.yml#L272-L280) sets `OCOMMENT_BIN` to the binary path, `INPUT_COMMAND` to `diff` for a diff run, and `INPUT_UPLOAD_SARIF` to `true` or `false`.
 With all three settings, the CLI rejects `diff --tidy` with exit status 2.
 The action can truncate the SARIF file before calling the CLI, but the failed run produces no report and skips the upload.
 Use a separate workflow step for style previews and leave the action variables unset in that step.
@@ -280,7 +280,7 @@ The action fails if the binary omits a requested coverage result.
 
 ```yaml
       - id: comments
-        uses: P4suta/OComment@v0.1.0
+        uses: 34dipity/OComment@v0.1.0
         with:
           fail-on-findings: "false"
       - if: steps.comments.outputs.exit-code == '1'
@@ -290,7 +290,8 @@ The action fails if the binary omits a requested coverage result.
 ### What the action verifies
 
 Every downloaded archive is checked against the release `SHA256SUMS` before it is unpacked, and the run stops with exit 2 on a mismatch or on an archive that the checksum file does not list.
-With `verify-attestation: "true"` — the default — the archive is also checked against its GitHub build-provenance attestation with `gh attestation verify --repo P4suta/OComment`.
+With `verify-attestation: "true"`, the default, the action also runs `gh attestation verify` on the GitHub build-provenance attestation of the archive.
+It stops with exit 2 when the certificate holds the number of another repository, so [the first release](verify.md#the-first-release) passes under its former name.
 A runner without the `gh` CLI fails closed; `verify-attestation: "false"` is the only explicit opt-out.
 The action also validates SARIF structure before invoking the upload action, and reports a CLI exit 2 before any upload failure can obscure it.
 Inputs and binary version output containing line breaks are rejected before they can become workflow outputs.
@@ -324,7 +325,7 @@ This is how the repository's own `action-smoke` job tests the action against a f
 
 ### Pinning
 
-Version tags are immutable under the repository's release-tag ruleset, so `P4suta/OComment@v0.1.0` is a stable reference and there is no moving `v0` tag to follow.
+Version tags are immutable under the repository's release-tag ruleset, so `34dipity/OComment@v0.1.0` is a stable reference and there is no moving `v0` tag to follow.
 Pin to a full version, or to a commit SHA with a version comment if your policy requires it.
 
 ## Keeping the protected directives honest
@@ -510,7 +511,7 @@ Use `exit-code` to decide whether `check` passed.
 `files-with-findings`, `files-scanned`, `removed-count` and `summary-file` are available to later steps, and the job summary carries a table of the same numbers unless `step-summary: false`:
 
 ```yaml
-- uses: P4suta/OComment@v0
+- uses: 34dipity/OComment@v0
   id: comments
 - if: steps.comments.outputs.findings-count != '0'
   run: echo "still ${{ steps.comments.outputs.findings-count }} to go"
@@ -543,7 +544,7 @@ The candidates a walk finds are sorted before any of them is opened, so two runs
 
 ## The published pre-commit hooks
 
-The [hook manifest](https://github.com/P4suta/OComment/blob/main/.pre-commit-hooks.yaml) defines `ocomment-check`, `ocomment-tidy`, and `ocomment-fix`.
+The [hook manifest](https://github.com/34dipity/OComment/blob/main/.pre-commit-hooks.yaml) defines `ocomment-check`, `ocomment-tidy`, and `ocomment-fix`.
 Each hook accepts text files, including proof sources, build scripts, and CI workflows.
 See [choosing a scanner](languages.md#choosing-a-scanner) for ambiguous names such as `Proof.v`.
 See [manifest checks](#keeping-the-hook-manifest-honest) for the validation commands.
