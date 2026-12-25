@@ -20,8 +20,8 @@ PINNED_DOCS = (
 OPTIONAL_PINS = frozenset({pathlib.Path("README.md")})
 OCOMMENT_PIN = re.compile(
     r"(?:"
-    r"ghcr\.io/p4suta/ocomment:|"
-    r"P4suta/OComment@v|"
+    r"ghcr\.io/34dipity/ocomment:|"
+    r"34dipity/OComment@v|"
     r"\brev:\s+v|"
     r"gh release download v|"
     r"refs/tags/v"
