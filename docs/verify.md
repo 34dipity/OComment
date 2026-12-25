@@ -46,6 +46,7 @@ gh attestation verify ocomment-x86_64-unknown-linux-gnu.tar.gz \
 This is the shortest honest check, because `gh` resolves the trust root itself.
 It succeeds only for an archive built by a workflow run in this repository, and it prints the workflow and the commit that produced it.
 The composite GitHub Action verifies the same attestation on the runner, together with the repository number in its certificate, before it uses the binary.
+At the tag of the first release, the action [compares no number](ci.md#what-the-action-verifies).
 
 ## Check the signature
 
@@ -103,6 +104,23 @@ gh attestation verify FILE --bundle BUNDLE --repo P4suta/OComment --format json 
 `FILE` is the downloaded file, or `oci://ghcr.io/34dipity/ocomment:TAG` for the image.
 The first command writes `BUNDLE` into the current directory and names it after the digest of `FILE`.
 Accept `FILE` only when each line of the answer is `1346052314`.
+
+A `cosign` command compares names and no number.
+For the first release, let it compare the commit of the release as well:
+
+```sh
+cosign verify-blob FILE --bundle FILE.sigstore.json \
+  --certificate-identity 'https://github.com/P4suta/OComment/.github/workflows/release.yml@refs/tags/vTAG' \
+  --certificate-github-workflow-sha 20655a95658732851f2177d52ada74f6e28b7085 \
+  --certificate-oidc-issuer https://token.actions.githubusercontent.com
+
+cosign verify ghcr.io/34dipity/ocomment:TAG \
+  --certificate-identity 'https://github.com/P4suta/OComment/.github/workflows/release.yml@refs/tags/vTAG' \
+  --certificate-github-workflow-sha 20655a95658732851f2177d52ada74f6e28b7085 \
+  --certificate-oidc-issuer https://token.actions.githubusercontent.com
+```
+
+`TAG` is the version of the first release.
 
 ## If a check fails
 
