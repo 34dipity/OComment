@@ -4,9 +4,9 @@ description: "Byte-oriented scanner and JSONL differential oracle used by the OC
 maintainer: "OComment contributors"
 authors: "OComment contributors"
 license: "MIT OR Apache-2.0"
-homepage: "https://github.com/P4suta/OComment"
-bug-reports: "https://github.com/P4suta/OComment/issues"
-dev-repo: "git+https://github.com/P4suta/OComment.git"
+homepage: "https://github.com/34dipity/OComment"
+bug-reports: "https://github.com/34dipity/OComment/issues"
+dev-repo: "git+https://github.com/34dipity/OComment.git"
 depends: [
   "ocaml" {>= "5.5" & < "5.6"}
   "dune" {= "3.24.2"}
