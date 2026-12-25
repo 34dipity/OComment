@@ -17,7 +17,7 @@ Harassment, discrimination, threats, sexualized attention, deliberate intimidati
 Maintainers may edit or remove contributions, lock conversations, issue a warning, or temporarily or permanently restrict participation when behavior harms the project or its community.
 Enforcement decisions should be proportionate, documented privately, and applied consistently.
 
-For a confidential project-specific report, use the [private report form](https://github.com/P4suta/OComment/security/advisories/new) and begin the title with `Conduct:`.
+For a confidential project-specific report, use the [private report form](https://github.com/34dipity/OComment/security/advisories/new) and begin the title with `Conduct:`.
 For behavior governed by GitHub itself, use GitHub's abuse-reporting tools.
 Retaliation against a good-faith reporter is not tolerated.
 

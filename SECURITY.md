@@ -8,7 +8,7 @@ Older snapshots are not supported.
 
 ## Reporting a vulnerability
 
-Please use GitHub's [private vulnerability reporting form](https://github.com/P4suta/OComment/security/advisories/new).
+Please use GitHub's [private vulnerability reporting form](https://github.com/34dipity/OComment/security/advisories/new).
 Do not open a public issue for a suspected vulnerability.
 
 Include, when available:
