@@ -330,7 +330,7 @@ For Haskell fences the writer also sets `embedded_haskell` to `true` so earlier 
 The reader accepts reports with the flag alone.
 Use a reader that supports the layout language before replaying other fenced comments.
 Use the same source bytes that produced the report.
-The CLI publishes its own [result schema](https://github.com/P4suta/OComment/blob/main/spec/result.schema.json).
+The CLI publishes its own [result schema](https://github.com/34dipity/OComment/blob/main/spec/result.schema.json).
 
 The workspace follows semantic versioning, and every crate in it is released at the same version by the same tag.
 The minimum supported Rust version is 1.88, and a dedicated CI job builds the workspace against exactly that toolchain on every pull request, so a dependency that quietly raises it fails the build rather than a user's install.

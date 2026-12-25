@@ -2571,9 +2571,9 @@ pub struct JsonOptions {
     pub source_map: bool,
 }
 
-const TOOL_INFORMATION_URI: &str = "https://github.com/P4suta/OComment";
+const TOOL_INFORMATION_URI: &str = "https://github.com/34dipity/OComment";
 
-const KIND_HELP_URI: &str = "https://github.com/P4suta/OComment#why-was-this-comment-kept";
+const KIND_HELP_URI: &str = "https://github.com/34dipity/OComment#why-was-this-comment-kept";
 
 const SRCROOT: &str = "%SRCROOT%";
 

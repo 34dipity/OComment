@@ -1,6 +1,6 @@
 # Governance
 
-OComment is currently maintained by [@P4suta](https://github.com/P4suta), who is responsible for repository administration, final technical decisions, and release authorization.
+OComment is currently maintained by [@34dipity](https://github.com/34dipity), who is responsible for repository administration, final technical decisions, and release authorization.
 
 Design work is discussed in public issues or Discussions whenever possible.
 Decisions prioritize, in order, byte and file safety, compatibility with the documented lexical contracts, deterministic Rust/OCaml agreement, correctness,

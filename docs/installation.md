@@ -41,7 +41,7 @@ Each archive unpacks into an `ocomment-<target>/` directory holding the binary,
 both licences, the README, the `ocomment.1` manual page, and completion scripts for Bash, Zsh, fish, PowerShell, and Elvish.
 
 ```sh
-gh release download v0.1.0 --repo P4suta/OComment \
+gh release download v0.1.0 --repo 34dipity/OComment \
   --pattern 'ocomment-x86_64-unknown-linux-gnu.tar.gz*'
 tar -xzf ocomment-x86_64-unknown-linux-gnu.tar.gz
 install -m 0755 ocomment-x86_64-unknown-linux-gnu/ocomment ~/.local/bin/ocomment
@@ -69,7 +69,7 @@ Once those exist, the same generated files are what gets submitted to them, and 
 ## Container image
 
 ```sh
-docker run --rm -v "$PWD:/src" ghcr.io/p4suta/ocomment:0.1.0 check
+docker run --rm -v "$PWD:/src" ghcr.io/34dipity/ocomment:0.1.0 check
 ```
 
 The image is `scratch` plus one statically linked musl binary, built from the exact archives of the same release rather than from a second compilation.
@@ -78,7 +78,7 @@ The image is `scratch` plus one statically linked musl binary, built from the ex
 ## GitHub Actions
 
 ```yaml
-      - uses: P4suta/OComment@v0.1.0
+      - uses: 34dipity/OComment@v0.1.0
         with:
           paths: src tests
 ```
@@ -90,7 +90,7 @@ The composite action downloads the release archive for the runner, verifies its 
 
 ```yaml
 repos:
-  - repo: https://github.com/P4suta/OComment
+  - repo: https://github.com/34dipity/OComment
     rev: v0.1.0
     hooks:
       - id: ocomment-check
@@ -102,7 +102,7 @@ The hooks are `language: system`, so install the CLI through one of the channels
 ## Editor extension
 
 The VS Code extension is currently source-only: it has not been published to the Visual Studio Marketplace, Open VSX, or GitHub Releases.
-The source under [`editors/vscode`](https://github.com/P4suta/OComment/tree/main/editors/vscode) can be built and installed locally, but it has its own version and release lifecycle.
+The source under [`editors/vscode`](https://github.com/34dipity/OComment/tree/main/editors/vscode) can be built and installed locally, but it has its own version and release lifecycle.
 It is a client only and launches the separately installed `ocomment` binary.
 Every other LSP client can launch `ocomment lsp` directly —
 see [Editors and LSP](editors.md).
@@ -110,14 +110,14 @@ see [Editors and LSP](editors.md).
 ## From source
 
 ```sh
-git clone https://github.com/P4suta/OComment
+git clone https://github.com/34dipity/OComment
 cd OComment
 cargo build --manifest-path rust/Cargo.toml --release --locked -p ocomment
 ```
 
 The binary lands at `rust/target/release/ocomment`.
 Building the OCaml reference implementation and running the differential suite additionally needs OCaml 5.5,
-opam, Dune, and Python 3; see [CONTRIBUTING.md](https://github.com/P4suta/OComment/blob/main/CONTRIBUTING.md).
+opam, Dune, and Python 3; see [CONTRIBUTING.md](https://github.com/34dipity/OComment/blob/main/CONTRIBUTING.md).
 
 ## Check what you got
 

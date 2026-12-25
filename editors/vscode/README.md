@@ -1,6 +1,6 @@
 # OComment for VS Code
 
-Check and remove comments in the [supported languages](https://github.com/P4suta/OComment/blob/main/docs/languages.md), including Rust, OCaml, and Haskell.
+Check and remove comments in the [supported languages](https://github.com/34dipity/OComment/blob/main/docs/languages.md), including Rust, OCaml, and Haskell.
 The extension recognizes `haskell` for plain Haskell and `literate haskell` for literate source.
 It also recognizes proof and workflow identifiers such as `lean4`, `coq`, `github-actions-workflow`, and `gitlab-ci`.
 The language server uses the file name to select a dialect when a client reports a general language identifier.
@@ -34,7 +34,7 @@ The container image is intended for one-shot CLI checks.
 A VS Code language client must launch a long-running host executable and communicate with it over standard input/output, so pulling the Docker image alone does not install the binary this extension needs.
 Use a container only through a wrapper that keeps those streams and workspace paths intact; the ordinary setup is a host binary.
 
-Release archives for the CLI on Linux, macOS, and Windows are attached to every [GitHub release](https://github.com/P4suta/OComment/releases).
+Release archives for the CLI on Linux, macOS, and Windows are attached to every [GitHub release](https://github.com/34dipity/OComment/releases).
 If the binary lives somewhere else, point `ocomment.path` at it.
 
 ## Commands
@@ -55,11 +55,11 @@ The status bar shows how many removable comments the open files hold; clicking i
 | `ocomment.enable` | `true` | Run the server at all. |
 | `ocomment.path` | `""` | The `ocomment` executable. Empty means the first one on `PATH`; a relative path is resolved against the workspace, and a leading `~` is expanded. |
 | `ocomment.extraArgs` | `[]` | Extra arguments after `lsp`, such as `["--config", "tools/ocomment.toml"]`. |
-| `ocomment.languages` | [154 language identifiers](https://github.com/P4suta/OComment/blob/main/docs/editors.md#vs-code) | Choose which languages the server checks. |
+| `ocomment.languages` | [154 language identifiers](https://github.com/34dipity/OComment/blob/main/docs/editors.md#vs-code) | Choose which languages the server checks. |
 | `ocomment.trace.server` | `"off"` | Log the traffic to the output channel. |
 
 Everything else — which comments count as removable, which are protected, per directory overrides — is decided by `.ocomment.toml`, not by these settings.
-See [configuration](https://github.com/P4suta/OComment/blob/main/docs/configuration.md).
+See [configuration](https://github.com/34dipity/OComment/blob/main/docs/configuration.md).
 
 ## Removing comments on save
 

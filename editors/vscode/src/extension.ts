@@ -12,7 +12,7 @@ import { Serial } from "./serial";
 import { CommentStatus, type ServerState } from "./status";
 
 const SECTION = "ocomment";
-const QUICK_START = "https://github.com/P4suta/OComment#quick-start";
+const QUICK_START = "https://github.com/34dipity/OComment#quick-start";
 
 class OComment {
 	private readonly output: vscode.LogOutputChannel;

@@ -6,7 +6,7 @@ documentation, performance data, and code changes are all welcome.
 
 ## Before opening a change
 
-- Use [GitHub Discussions](https://github.com/P4suta/OComment/discussions) for design questions and support.
+- Use [GitHub Discussions](https://github.com/34dipity/OComment/discussions) for design questions and support.
 - Use an issue for confirmed bugs and scoped feature requests.
 - Report vulnerabilities through the private process in [SECURITY.md](SECURITY.md).
 

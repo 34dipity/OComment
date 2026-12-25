@@ -137,7 +137,7 @@ The status bar shows the number of removable comments in open files.
 ```
 
 `[lsp].on_save = true` in `.ocomment.toml` does the same thing for everyone working in the repository, rather than for one editor.
-The source and its development notes are under [`editors/vscode`](https://github.com/P4suta/OComment/blob/main/editors/vscode/README.md).
+The source and its development notes are under [`editors/vscode`](https://github.com/34dipity/OComment/blob/main/editors/vscode/README.md).
 
 The extension is disabled in untrusted workspaces, because `ocomment.path` names an executable it launches.
 Run `ocomment doctor` in the same environment when the editor cannot start the process.

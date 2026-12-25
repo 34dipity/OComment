@@ -10,7 +10,8 @@ They answer different questions, so it is worth knowing which one you are relyin
 | Build provenance (`gh attestation`) | Which workflow run, from which commit, produced it? |
 
 A digest alone proves nothing about origin: whoever could replace the archive could replace the digest beside it.
-The signature and the attestation are what tie the file to `P4suta/OComment` and to the tag it claims to come from.
+The signature and the attestation are what tie the file to `34dipity/OComment` and to the tag it claims to come from.
+The first release names a former login instead and needs [its own commands](#the-first-release).
 
 Examples pin `0.1.0` — use the version you want, and change it in every line of a command: the tag inside a signing identity is part of what the check proves,
 not a detail of the example.
@@ -18,7 +19,7 @@ not a detail of the example.
 ## Download
 
 ```sh
-gh release download v0.1.0 --repo P4suta/OComment \
+gh release download v0.1.0 --repo 34dipity/OComment \
   --pattern 'ocomment-x86_64-unknown-linux-gnu.tar.gz*' \
   --pattern 'SHA256SUMS*'
 ```
@@ -39,12 +40,12 @@ On macOS the command is `shasum -a 256`, and in PowerShell it is `Get-FileHash`.
 
 ```sh
 gh attestation verify ocomment-x86_64-unknown-linux-gnu.tar.gz \
-  --repo P4suta/OComment
+  --repo 34dipity/OComment
 ```
 
 This is the shortest honest check, because `gh` resolves the trust root itself.
 It succeeds only for an archive built by a workflow run in this repository, and it prints the workflow and the commit that produced it.
-The composite GitHub Action runs this same verification on the runner before it uses the binary.
+The composite GitHub Action verifies the same attestation on the runner, together with the repository number in its certificate, before it uses the binary.
 
 ## Check the signature
 
@@ -52,7 +53,7 @@ The composite GitHub Action runs this same verification on the runner before it 
 cosign verify-blob \
   --bundle ocomment-x86_64-unknown-linux-gnu.tar.gz.sigstore.json \
   --certificate-identity \
-    'https://github.com/P4suta/OComment/.github/workflows/release.yml@refs/tags/v0.1.0' \
+    'https://github.com/34dipity/OComment/.github/workflows/release.yml@refs/tags/v0.1.0' \
   --certificate-oidc-issuer https://token.actions.githubusercontent.com \
   ocomment-x86_64-unknown-linux-gnu.tar.gz
 ```
@@ -63,7 +64,7 @@ A script that accepts any released version wants the pattern instead:
 
 ```sh
   --certificate-identity-regexp \
-    '^https://github\.com/P4suta/OComment/\.github/workflows/release\.yml@refs/tags/v[0-9]+\.[0-9]+\.[0-9]+$'
+    '^https://github\.com/34dipity/OComment/\.github/workflows/release\.yml@refs/tags/v[0-9]+\.[0-9]+\.[0-9]+$'
 ```
 
 Do not relax that expression to match any ref.
@@ -75,20 +76,36 @@ The same command verifies any other signed asset of the release by name: the SPD
 ## Verify the container image
 
 ```sh
-cosign verify ghcr.io/p4suta/ocomment:0.1.0 \
+cosign verify ghcr.io/34dipity/ocomment:0.1.0 \
   --certificate-identity-regexp \
-    '^https://github\.com/P4suta/OComment/\.github/workflows/release\.yml@refs/tags/v[0-9]+\.[0-9]+\.[0-9]+$' \
+    '^https://github\.com/34dipity/OComment/\.github/workflows/release\.yml@refs/tags/v[0-9]+\.[0-9]+\.[0-9]+$' \
   --certificate-oidc-issuer https://token.actions.githubusercontent.com
 
-gh attestation verify oci://ghcr.io/p4suta/ocomment:0.1.0 --repo P4suta/OComment
+gh attestation verify oci://ghcr.io/34dipity/ocomment:0.1.0 --repo 34dipity/OComment
 ```
 
 The image carries the same musl binary the matching release archive contains,
 because the release workflow feeds the already-built archives to the image build rather than compiling the tag a second time.
 Verifying the archive and verifying the image therefore vouch for the same bytes.
 
+## The first release
+
+The certificates of the first release name the former login `P4suta`, so the commands in the previous sections refuse its files.
+A rename keeps the number of a repository, and this repository has the number `1346052314`.
+Compare the number for the files of the first release:
+
+```sh
+gh attestation download FILE --repo 34dipity/OComment
+gh attestation verify FILE --bundle BUNDLE --repo P4suta/OComment --format json \
+  --jq '.[].verificationResult.signature.certificate.sourceRepositoryIdentifier'
+```
+
+`FILE` is the downloaded file, or `oci://ghcr.io/34dipity/ocomment:TAG` for the image.
+The first command writes `BUNDLE` into the current directory and names it after the digest of `FILE`.
+Accept `FILE` only when each line of the answer is `1346052314`.
+
 ## If a check fails
 
 Do not install the file.
 A digest mismatch is usually a truncated download and is worth retrying once.
-A signature or attestation failure is not: report it through the process in [SECURITY.md](https://github.com/P4suta/OComment/blob/main/SECURITY.md) rather than opening a public issue.
+A signature or attestation failure is not: report it through the process in [SECURITY.md](https://github.com/34dipity/OComment/blob/main/SECURITY.md) rather than opening a public issue.

@@ -105,7 +105,7 @@ runs:
         INPUT_BINARY_PATH: ${{ inputs.binary-path }}
         INPUT_VERSION: ${{ inputs.version }}
         ACTION_REF: ${{ github.action_ref }}
-        OCOMMENT_REPO: P4suta/OComment
+        OCOMMENT_REPO: 34dipity/OComment
         GH_TOKEN: ${{ inputs.token }}
       run: |
         set -euo pipefail
@@ -188,7 +188,8 @@ runs:
         VERIFY_ATTESTATION: ${{ inputs.verify-attestation }}
         RUNNER_OS_NAME: ${{ runner.os }}
         RUNNER_ARCH_NAME: ${{ runner.arch }}
-        OCOMMENT_REPO: P4suta/OComment
+        OCOMMENT_REPO: 34dipity/OComment
+        OCOMMENT_REPO_ID: "1346052314"
         GH_TOKEN: ${{ inputs.token }}
       run: |
         set -euo pipefail
@@ -259,7 +260,23 @@ runs:
             echo "::error::verify-attestation is true but the gh CLI is unavailable; install gh or explicitly set verify-attestation to false"
             exit 2
           fi
-          gh attestation verify "${archive}" --repo "${OCOMMENT_REPO}"
+          case "${OCOMMENT_VERSION}" in
+            v0.1.0) recorded_repo=P4suta/OComment ;;
+            *) recorded_repo="${OCOMMENT_REPO}" ;;
+          esac
+          gh attestation download "${archive}" --repo "${OCOMMENT_REPO}"
+          bundle="sha256:${actual}.jsonl"
+          if [ ! -f "${bundle}" ]; then
+            bundle="sha256-${actual}.jsonl"
+          fi
+          identifier="$(gh attestation verify "${archive}" \
+            --bundle "${bundle}" --repo "${recorded_repo}" --format json \
+            --jq '[.[].verificationResult.signature.certificate.sourceRepositoryIdentifier] | unique | join(" ")')"
+          if [ "${identifier}" != "${OCOMMENT_REPO_ID}" ]; then
+            echo "::error::the attestation of ${archive} names another repository"
+            exit 2
+          fi
+          echo "Verified the build provenance of ${archive}"
         fi
 
         if [ "${extension}" = "zip" ]; then

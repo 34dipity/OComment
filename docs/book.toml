@@ -10,9 +10,9 @@ build-dir = "../target/book"
 create-missing = false
 
 [output.html]
-git-repository-url = "https://github.com/P4suta/OComment"
+git-repository-url = "https://github.com/34dipity/OComment"
 git-repository-icon = "fab-github"
-edit-url-template = "https://github.com/P4suta/OComment/edit/main/docs/{path}"
+edit-url-template = "https://github.com/34dipity/OComment/edit/main/docs/{path}"
 site-url = "/OComment/"
 default-theme = "rust"
 preferred-dark-theme = "ayu"

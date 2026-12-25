@@ -23,9 +23,9 @@ class SyncReleaseDocsTests(unittest.TestCase):
             encoding="utf-8",
         )
         examples = {
-            "README.md": "P4suta/OComment@v0.1.0\n",
+            "README.md": "34dipity/OComment@v0.1.0\n",
             "docs/ci.md": "rev: v0.1.0\n",
-            "docs/docker.md": "ghcr.io/p4suta/ocomment:0.1.0\n",
+            "docs/docker.md": "ghcr.io/34dipity/ocomment:0.1.0\n",
             "docs/installation.md": "gh release download v0.1.0\n",
             "docs/verify.md": "refs/tags/v0.1.0\n",
         }
@@ -36,9 +36,13 @@ class SyncReleaseDocsTests(unittest.TestCase):
         return root
 
     def test_reports_stale_pins(self) -> None:
-        problems = sync_release_docs.failures(self.fixture())
-        self.assertEqual(len(problems), len(sync_release_docs.PINNED_DOCS))
-        self.assertTrue(all("expected workspace version 0.2.0" in item for item in problems))
+        self.assertEqual(
+            sync_release_docs.failures(self.fixture()),
+            [
+                f"{relative} pins 0.1.0, expected workspace version 0.2.0"
+                for relative in sync_release_docs.PINNED_DOCS
+            ],
+        )
 
     def test_synchronizes_every_document(self) -> None:
         root = self.fixture()
