@@ -13,7 +13,7 @@ concurrency:
 
 jobs:
   prepare:
-    if: github.repository == 'P4suta/OComment' && github.ref == 'refs/heads/main'
+    if: github.repository_id == '1346052314' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     outputs:
