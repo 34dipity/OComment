@@ -292,6 +292,8 @@ The action fails if the binary omits a requested coverage result.
 Every downloaded archive is checked against the release `SHA256SUMS` before it is unpacked, and the run stops with exit 2 on a mismatch or on an archive that the checksum file does not list.
 With `verify-attestation: "true"`, the default, the action also runs `gh attestation verify` on the GitHub build-provenance attestation of the archive.
 It stops with exit 2 when the certificate holds the number of another repository, so [the first release](verify.md#the-first-release) passes under its former name.
+At the tag of the first release, the action compares only the former name.
+Until a newer release exists, pin a commit of the default branch to compare the number.
 A runner without the `gh` CLI fails closed; `verify-attestation: "false"` is the only explicit opt-out.
 The action also validates SARIF structure before invoking the upload action, and reports a CLI exit 2 before any upload failure can obscure it.
 Inputs and binary version output containing line breaks are rejected before they can become workflow outputs.
