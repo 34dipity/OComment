@@ -13,4 +13,4 @@ It resumes from a lexically neutral line checkpoint, stops when the unchanged le
 `last_rescan_span()` exposes the actual scan window; invalid source falls back to a conservative full scan.
 UTF-8, UTF-16, and UTF-32 position conversion is available through `PositionEncoding`.
 
-See the [project README](https://github.com/P4suta/OComment) for supported languages, policies, and examples.
+See the [project README](https://github.com/34dipity/OComment) for supported languages, policies, and examples.
