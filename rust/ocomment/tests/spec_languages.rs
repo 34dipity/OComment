@@ -729,7 +729,7 @@ fn every_written_language_count_matches_what_it_counts() {
             "editors/vscode/README.md",
             VSCODE_README,
             format!(
-                "[{identifiers} language identifiers](https://github.com/P4suta/OComment/blob/main/docs/editors.md#vs-code)"
+                "[{identifiers} language identifiers](https://github.com/34dipity/OComment/blob/main/docs/editors.md#vs-code)"
             ),
         ),
         (
