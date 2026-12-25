@@ -6096,7 +6096,7 @@ fn sarif_describes_every_rule_it_reports() {
     );
     assert_eq!(
         driver["informationUri"],
-        "https://github.com/P4suta/OComment"
+        "https://github.com/34dipity/OComment"
     );
 
     let rules = driver["rules"]
@@ -6114,7 +6114,7 @@ fn sarif_describes_every_rule_it_reports() {
         }
         let help = rule["helpUri"].as_str().unwrap_or_default();
         assert!(
-            help.starts_with("https://"),
+            help.starts_with("https://github.com/34dipity/OComment"),
             "rule `{id}` links nowhere: {help:?}"
         );
         let level = rule["defaultConfiguration"]["level"]
