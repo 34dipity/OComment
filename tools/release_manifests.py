@@ -139,7 +139,7 @@ def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--release-dir", required=True, type=pathlib.Path)
     parser.add_argument("--version", required=True)
-    parser.add_argument("--repository", default="P4suta/OComment")
+    parser.add_argument("--repository", default="34dipity/OComment")
     args = parser.parse_args()
 
     version = args.version.removeprefix("v")

@@ -2,14 +2,40 @@ from __future__ import annotations
 
 import pathlib
 import subprocess
+import sys
 import tempfile
 import unittest
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING or __package__:
-    from . import release_metadata
+    from . import release_manifests, release_metadata
 else:
+    import release_manifests
     import release_metadata
+
+
+class PackageManagerDefinitionTests(unittest.TestCase):
+    def test_definitions_link_to_the_current_repository(self) -> None:
+        with tempfile.TemporaryDirectory(prefix="ocomment-definitions-") as temporary:
+            release = pathlib.Path(temporary)
+            for target, suffix in release_manifests.TARGETS.values():
+                name = release_manifests.archive_name(target, suffix)
+                (release / name).write_text(name, encoding="utf-8")
+            script = pathlib.Path(__file__).with_name("release_manifests.py")
+            options = ["--release-dir", temporary, "--version", "1.2.3"]
+            subprocess.run(
+                [sys.executable, str(script), *options],
+                check=True,
+                stdout=subprocess.DEVNULL,
+            )
+            downloads = "https://github.com/34dipity/OComment/releases/download/v1.2.3/"
+            names = ["ocomment.rb", "ocomment-scoop.json", "ocomment.winget.yaml"]
+            linked = [
+                name
+                for name in names
+                if downloads in (release / name).read_text(encoding="utf-8")
+            ]
+            self.assertEqual(linked, names)
 
 
 class ReleaseMetadataTests(unittest.TestCase):
