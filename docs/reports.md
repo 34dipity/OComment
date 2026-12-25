@@ -86,7 +86,7 @@ See [Agents](agents.md) for examples with buffers and staged files.
 
 ## `json`, `jsonl`, `sarif`, `github`
 
-`--format json` writes a report that follows the [result schema](https://github.com/P4suta/OComment/blob/main/spec/result.schema.json).
+`--format json` writes a report that follows the [result schema](https://github.com/34dipity/OComment/blob/main/spec/result.schema.json).
 Each file identifies the language and the scanner in `language` and `read_by`.
 A profile or plugin can read a file even when the language is `unknown`.
 

@@ -43,5 +43,5 @@ The engine never requires the complete source to be UTF-8, so BOMs, CRLF line en
 - [Editors and LSP](editors.md), [CI and hooks](ci.md), and [Docker](docker.md) cover the integrations.
 - [Library](library.md) and [Plugins](plugins.md) are for building on it.
 
-OComment is available under either the [MIT license](https://github.com/P4suta/OComment/blob/main/LICENSE-MIT) or the [Apache License 2.0](https://github.com/P4suta/OComment/blob/main/LICENSE-APACHE),
+OComment is available under either the [MIT license](https://github.com/34dipity/OComment/blob/main/LICENSE-MIT) or the [Apache License 2.0](https://github.com/34dipity/OComment/blob/main/LICENSE-APACHE),
 at your option.
