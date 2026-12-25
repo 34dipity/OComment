@@ -7,8 +7,8 @@ Style rules still apply to kept comments.
 
 ## Checked properties
 
-The [proof inventory](https://github.com/P4suta/OComment/blob/main/proofs/inventory.toml) imports byte-for-byte snapshots of the actual Rust decision modules and proof admission function.
-It checks these bounded properties with Kani 0.68.0, pinned in [the proof tool configuration](https://github.com/P4suta/OComment/blob/main/proofs/mise.toml).
+The [proof inventory](https://github.com/34dipity/OComment/blob/main/proofs/inventory.toml) imports byte-for-byte snapshots of the actual Rust decision modules and proof admission function.
+It checks these bounded properties with Kani 0.68.0, pinned in [the proof tool configuration](https://github.com/34dipity/OComment/blob/main/proofs/mise.toml).
 
 Kani checks adjacency for gaps of 0 to 16 bytes.
 A gap must contain only whitespace and exactly one logical line ending.
@@ -47,7 +47,7 @@ Four probes reject operator removal, overlapping edits, a byte kept inside a del
 
 ## Edit decisions and source maps
 
-The [edit decision tests](https://github.com/P4suta/OComment/blob/main/rust/xtask/tests/edit_decisions.rs) classify functions in `edits`, `transform`, `style`, and `reflow`.
+The [edit decision tests](https://github.com/34dipity/OComment/blob/main/rust/xtask/tests/edit_decisions.rs) classify functions in `edits`, `transform`, `style`, and `reflow`.
 Each function has one entry.
 The tests reject duplicate entries, unlisted functions, stale names, and direct `Edit` literals in other core modules.
 The syntax check can't resolve aliases or expand macros.
