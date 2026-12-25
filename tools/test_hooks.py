@@ -327,6 +327,26 @@ class InstalledRelease(unittest.TestCase):
         status, output, installed = self.install("v0.1.0", "P4suta/OComment")
         self.assertEqual((status, installed), (0, True), output)
 
+    def test_a_later_release_is_checked_under_the_current_name(self) -> None:
+        status, output, installed = self.install("v0.2.0", "34dipity/OComment")
+        self.assertEqual((status, installed), (0, True), output)
+
+    def test_a_later_release_with_the_former_name_is_refused(self) -> None:
+        status, output, installed = self.install("v0.2.0", "P4suta/OComment")
+        self.assertEqual((status, installed), (1, False), output)
+
+    def test_a_release_of_another_repository_is_refused(self) -> None:
+        status, output, installed = self.install(
+            "v0.2.0", "34dipity/OComment", identifier="1"
+        )
+        self.assertEqual((status, installed), (2, False), output)
+
+    def test_the_bundle_name_of_windows_is_found(self) -> None:
+        status, output, installed = self.install(
+            "v0.2.0", "34dipity/OComment", separator="-"
+        )
+        self.assertEqual((status, installed), (0, True), output)
+
 
 class PublishedAction(unittest.TestCase):
     def check_counts(
