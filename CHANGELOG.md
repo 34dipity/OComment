@@ -5,6 +5,76 @@ All notable changes to OComment will be documented here. The project follows
 
 ## Unreleased
 
+## [0.2.0](https://github.com/34dipity/OComment/compare/v0.1.0...v0.2.0) - 2026-12-25
+
+### Added
+
+- *(go)* recognize declaration comments and limit documentation runs ([#154](https://github.com/34dipity/OComment/pull/154))
+- *(cli)* let checks reject generated file skips ([#143](https://github.com/34dipity/OComment/pull/143))
+- *(cli)* preview style changes with diff --tidy ([#124](https://github.com/34dipity/OComment/pull/124))
+- *(scanner)* protect proof and build syntax during comment edits ([#122](https://github.com/34dipity/OComment/pull/122))
+- *(haskell)* preserve operators and layout across comment edits ([#115](https://github.com/34dipity/OComment/pull/115))
+- [**breaking**] decide what a comment says, and write the half a machine can settle ([#64](https://github.com/34dipity/OComment/pull/64))
+- read Go's module files ([#52](https://github.com/34dipity/OComment/pull/52))
+- say which binary answered, and why a cached gate is not one ([#47](https://github.com/34dipity/OComment/pull/47))
+- make `--explain` answer under the report it is asked of ([#44](https://github.com/34dipity/OComment/pull/44))
+- make a report too large to read into one to navigate ([#43](https://github.com/34dipity/OComment/pull/43))
+- [**breaking**] report the decisions a run asks for, not the lines it found ([#42](https://github.com/34dipity/OComment/pull/42))
+- [**breaking**] make the deletion tool decide by what a comment promises, and answer the agent writing it ([#30](https://github.com/34dipity/OComment/pull/30))
+
+### Fixed
+
+- name the current GitHub login in links and release checks ([#179](https://github.com/34dipity/OComment/pull/179))
+- *(cli)* locate review decisions before shortening the preview ([#172](https://github.com/34dipity/OComment/pull/172))
+- *(cli)* keep edit guidance within the selected files and settings ([#171](https://github.com/34dipity/OComment/pull/171))
+- *(agent)* keep suggested commands within the original selection ([#169](https://github.com/34dipity/OComment/pull/169))
+- *(style)* report Rust summaries that need an editorial decision ([#162](https://github.com/34dipity/OComment/pull/162))
+- *(edits)* keep blank lines and tab stops consistent after rewrites ([#159](https://github.com/34dipity/OComment/pull/159))
+- *(go)* keep cgo export directives attached to functions ([#158](https://github.com/34dipity/OComment/pull/158))
+- *(go)* protect cgo preambles on direct and grouped imports ([#156](https://github.com/34dipity/OComment/pull/156))
+- *(scanner)* preserve inline Gitleaks allowances ([#152](https://github.com/34dipity/OComment/pull/152))
+- *(cli)* honor Git file selections in tree reports ([#147](https://github.com/34dipity/OComment/pull/147))
+- *(policy)* limit runtime comment exclusions to imported libraries ([#126](https://github.com/34dipity/OComment/pull/126))
+- *(vue)* keep template comments within their source region ([#120](https://github.com/34dipity/OComment/pull/120))
+- *(git)* apply the generated-file policy to staged files ([#86](https://github.com/34dipity/OComment/pull/86))
+- *(detect)* let a profile claim outrank HTML markers ([#103](https://github.com/34dipity/OComment/pull/103))
+- *(style)* keep a doubled opener out of the sentence reflow ([#101](https://github.com/34dipity/OComment/pull/101))
+- *(core)* collapse inline comment whitespace ([#95](https://github.com/34dipity/OComment/pull/95))
+- *(yaml)* preserve pinned action reference comments ([#93](https://github.com/34dipity/OComment/pull/93))
+- *(core)* distinguish generic arrows from JSX ([#92](https://github.com/34dipity/OComment/pull/92))
+- *(core)* preserve Biome suppression directives ([#91](https://github.com/34dipity/OComment/pull/91))
+- *(core)* preserve comment blocks matched by keep patterns ([#90](https://github.com/34dipity/OComment/pull/90))
+- *(markdown)* remove a fence's indentation before scanning its body ([#72](https://github.com/34dipity/OComment/pull/72))
+- keep mise task headers as directives, and keep the suite off an inherited GIT_DIR ([#68](https://github.com/34dipity/OComment/pull/68))
+- *(go)* require //go: and //line to begin at the comment marker ([#62](https://github.com/34dipity/OComment/pull/62))
+- a `#` inside a pattern is not a comment ([#54](https://github.com/34dipity/OComment/pull/54))
+- a gate that is off says so ([#51](https://github.com/34dipity/OComment/pull/51))
+- say which one — which reader answered, which comment a finding is ([#48](https://github.com/34dipity/OComment/pull/48))
+- when the policy is stricter than the kind, say so instead of guessing ([#46](https://github.com/34dipity/OComment/pull/46))
+- give a profile's reader the classification every other reader runs ([#41](https://github.com/34dipity/OComment/pull/41))
+- read what a `<style>` says it holds, and stop claiming it says nothing ([#37](https://github.com/34dipity/OComment/pull/37))
+- read what a `<script>` says it holds before reading it as JavaScript ([#36](https://github.com/34dipity/OComment/pull/36))
+- stop --force-invalid removing the code under an unterminated comment ([#35](https://github.com/34dipity/OComment/pull/35))
+- count the files the walk never reached ([#33](https://github.com/34dipity/OComment/pull/33))
+- ask whether a scan failed, rather than naming the severity that means it ([#45](https://github.com/34dipity/OComment/pull/45))
+- ask every language what its toolchain reads, not just the load-bearing tier ([#38](https://github.com/34dipity/OComment/pull/38))
+
+### Other
+
+- *(cli)* verify diagnostic paths without a package-only warning ([#168](https://github.com/34dipity/OComment/pull/168))
+- *(style)* replay the exact Rust reflow counterexample ([#150](https://github.com/34dipity/OComment/pull/150))
+- *(rust)* limit core parser dependencies to development targets ([#140](https://github.com/34dipity/OComment/pull/140))
+- *(deps)* update the similar crate to 3.3.0 ([#109](https://github.com/34dipity/OComment/pull/109))
+- *(git)* batch staged object reads and protect partial edits ([#125](https://github.com/34dipity/OComment/pull/125))
+- *(policy)* reject optional comments in project source ([#117](https://github.com/34dipity/OComment/pull/117))
+- streamline maintenance and refresh dependencies ([#63](https://github.com/34dipity/OComment/pull/63))
+- [**breaking**] make the task runner code, and let the compiler refuse a variant nobody classified ([#32](https://github.com/34dipity/OComment/pull/32))
+- automate preparation and publish only product crates ([#17](https://github.com/34dipity/OComment/pull/17))
+- *(tools)* type check all Python helpers and tests ([#176](https://github.com/34dipity/OComment/pull/176))
+- *(assurance)* verify edit decisions with proofs and reference cases ([#174](https://github.com/34dipity/OComment/pull/174))
+- name Renovate as the pin updater ([#74](https://github.com/34dipity/OComment/pull/74))
+- name every field of every verdict, so a new one cannot go unsaid ([#40](https://github.com/34dipity/OComment/pull/40))
+
 ### Added
 
 `ocomment diff --tidy` previews style changes in files, staged content, and standard input.

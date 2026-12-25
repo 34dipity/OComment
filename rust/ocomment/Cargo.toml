@@ -40,8 +40,8 @@ fxhash.workspace = true
 globset.workspace = true
 id-arena.workspace = true
 ignore.workspace = true
-ocomment-core = { version = "0.1.0", path = "../ocomment-core" }
-ocomment-plugin-sdk = { version = "0.1.0", path = "../ocomment-plugin-sdk" }
+ocomment-core = { version = "0.2.0", path = "../ocomment-core" }
+ocomment-plugin-sdk = { version = "0.2.0", path = "../ocomment-plugin-sdk" }
 percent-encoding.workspace = true
 rayon.workspace = true
 ref-cast.workspace = true

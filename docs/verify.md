@@ -13,13 +13,13 @@ A digest alone proves nothing about origin: whoever could replace the archive co
 The signature and the attestation are what tie the file to `34dipity/OComment` and to the tag it claims to come from.
 The first release names a former login instead and needs [its own commands](#the-first-release).
 
-Examples pin `0.1.0` — use the version you want, and change it in every line of a command: the tag inside a signing identity is part of what the check proves,
+Examples pin `0.2.0` — use the version you want, and change it in every line of a command: the tag inside a signing identity is part of what the check proves,
 not a detail of the example.
 
 ## Download
 
 ```sh
-gh release download v0.1.0 --repo 34dipity/OComment \
+gh release download v0.2.0 --repo 34dipity/OComment \
   --pattern 'ocomment-x86_64-unknown-linux-gnu.tar.gz*' \
   --pattern 'SHA256SUMS*'
 ```
@@ -54,7 +54,7 @@ At the tag of the first release, the action [compares no number](ci.md#what-the-
 cosign verify-blob \
   --bundle ocomment-x86_64-unknown-linux-gnu.tar.gz.sigstore.json \
   --certificate-identity \
-    'https://github.com/34dipity/OComment/.github/workflows/release.yml@refs/tags/v0.1.0' \
+    'https://github.com/34dipity/OComment/.github/workflows/release.yml@refs/tags/v0.2.0' \
   --certificate-oidc-issuer https://token.actions.githubusercontent.com \
   ocomment-x86_64-unknown-linux-gnu.tar.gz
 ```
@@ -77,12 +77,12 @@ The same command verifies any other signed asset of the release by name: the SPD
 ## Verify the container image
 
 ```sh
-cosign verify ghcr.io/34dipity/ocomment:0.1.0 \
+cosign verify ghcr.io/34dipity/ocomment:0.2.0 \
   --certificate-identity-regexp \
     '^https://github\.com/34dipity/OComment/\.github/workflows/release\.yml@refs/tags/v[0-9]+\.[0-9]+\.[0-9]+$' \
   --certificate-oidc-issuer https://token.actions.githubusercontent.com
 
-gh attestation verify oci://ghcr.io/34dipity/ocomment:0.1.0 --repo 34dipity/OComment
+gh attestation verify oci://ghcr.io/34dipity/ocomment:0.2.0 --repo 34dipity/OComment
 ```
 
 The image carries the same musl binary the matching release archive contains,
