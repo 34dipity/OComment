@@ -44,7 +44,7 @@ Until then, a missing `ocomment` fails the hook with a "command not found" error
 ```yaml
 repos:
   - repo: https://github.com/34dipity/OComment
-    rev: v0.1.0
+    rev: v0.2.0
     hooks:
       - id: ocomment-check
 ```
@@ -57,7 +57,7 @@ To let the hook write what a machine can settle, add `ocomment-tidy` in front of
 ```yaml
 repos:
   - repo: https://github.com/34dipity/OComment
-    rev: v0.1.0
+    rev: v0.2.0
     hooks:
       - id: ocomment-tidy
       - id: ocomment-check
@@ -73,7 +73,7 @@ It applies the removals too, including the comments above that were worth keepin
 ```yaml
 repos:
   - repo: https://github.com/34dipity/OComment
-    rev: v0.1.0
+    rev: v0.2.0
     hooks:
       - id: ocomment-fix
       - id: ocomment-check
@@ -204,7 +204,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - uses: 34dipity/OComment@v0.1.0
+      - uses: 34dipity/OComment@v0.2.0
         with:
           paths: src tests
 ```
@@ -220,7 +220,7 @@ jobs:
       security-events: write
     steps:
       - uses: actions/checkout@v7
-      - uses: 34dipity/OComment@v0.1.0
+      - uses: 34dipity/OComment@v0.2.0
         with:
           format: sarif
           upload-sarif: "true"
@@ -255,7 +255,7 @@ Run `ocomment diff --tidy` directly to preview style edits.
 A clean style preview can still contain comments that the removal policy rejects.
 
 Older releases of the action can pass `--tidy` through to the CLI.
-For example, [the action at v0.1.0](https://github.com/34dipity/OComment/blob/20655a95658732851f2177d52ada74f6e28b7085/action.yml#L272-L280) sets `OCOMMENT_BIN` to the binary path, `INPUT_COMMAND` to `diff` for a diff run, and `INPUT_UPLOAD_SARIF` to `true` or `false`.
+For example, [the action at v0.2.0](https://github.com/34dipity/OComment/blob/20655a95658732851f2177d52ada74f6e28b7085/action.yml#L272-L280) sets `OCOMMENT_BIN` to the binary path, `INPUT_COMMAND` to `diff` for a diff run, and `INPUT_UPLOAD_SARIF` to `true` or `false`.
 With all three settings, the CLI rejects `diff --tidy` with exit status 2.
 The action can truncate the SARIF file before calling the CLI, but the failed run produces no report and skips the upload.
 Use a separate workflow step for style previews and leave the action variables unset in that step.
@@ -280,7 +280,7 @@ The action fails if the binary omits a requested coverage result.
 
 ```yaml
       - id: comments
-        uses: 34dipity/OComment@v0.1.0
+        uses: 34dipity/OComment@v0.2.0
         with:
           fail-on-findings: "false"
       - if: steps.comments.outputs.exit-code == '1'
@@ -327,7 +327,7 @@ This is how the repository's own `action-smoke` job tests the action against a f
 
 ### Pinning
 
-Version tags are immutable under the repository's release-tag ruleset, so `34dipity/OComment@v0.1.0` is a stable reference and there is no moving `v0` tag to follow.
+Version tags are immutable under the repository's release-tag ruleset, so `34dipity/OComment@v0.2.0` is a stable reference and there is no moving `v0` tag to follow.
 Pin to a full version, or to a commit SHA with a version comment if your policy requires it.
 
 ## Keeping the protected directives honest
@@ -432,16 +432,16 @@ if _, err := os.ReadFile(binary); err != nil {
 ```
 
 Read the binary rather than recording `ocomment --version`.
-Two builds can answer `ocomment 0.1.0` and disagree about the same file — one from a release,
+Two builds can answer `ocomment 0.2.0` and disagree about the same file — one from a release,
 one from a working tree — and a version string cannot tell them apart.
 `ocomment doctor` says which one answered:
 
 ```console
 $ ocomment doctor
-ocomment 0.1.0
+ocomment 0.2.0
 binary: /usr/local/bin/ocomment (sha256:19010bf16aa8983d95a7f6d83b8aae9854369961ecd8dc1edff12c8a40a7208b)
 ``` This is
-not hypothetical: it is how the licence bug that `[policy] mode` fixed was reported as a failing gate in one shell and a passing one in another, on the same machine, on the same day, with `mise exec` and a bare `PATH` resolving to different `0.1.0`s.
+not hypothetical: it is how the licence bug that `[policy] mode` fixed was reported as a failing gate in one shell and a passing one in another, on the same machine, on the same day, with `mise exec` and a bare `PATH` resolving to different `0.2.0`s.
 
 The same hole is not Go's.
 Any runner that caches on declared inputs has it: a Cargo build script needs `cargo:rerun-if-changed` for a tool it shells out to,
